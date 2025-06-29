@@ -1,0 +1,34 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Repositories;
+using Fabric.Data.Repositories.Impl;
+using Fabric.Data.Services;
+using Common.Fabric;
+
+namespace Fabric.Data
+{
+    public static class DependencyInjection
+    {
+        public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
+        {
+            services.AddCommonFabric(cfg);
+            
+            services.AddDbContext<FabricDbContext>(o =>
+                o.UseSqlServer(cfg.GetConnectionString("FabricDb")));
+            services.AddScoped<IVaultRepository, VaultRepository>();
+            services.AddScoped<IIdentityRepository, IdentityRepository>();
+            services.AddScoped<IValueRepository, ValueRepository>();
+            services.AddScoped<ISequenceRepository, SequenceRepository>();
+
+            services.AddGrpc();
+            services.AddScoped<VaultGrpcService>();
+            services.AddScoped<IdentityGrpcService>();
+            services.AddScoped<ValuesGrpcService>();
+            services.AddScoped<SequenceGrpcService>();
+
+            return services;
+        }
+    }
+}

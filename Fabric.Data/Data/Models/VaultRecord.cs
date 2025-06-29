@@ -1,0 +1,19 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+namespace Fabric.Data.Data.Models
+{
+    public class VaultRecord
+    {
+        [Key] public Guid Id { get; set; }
+        public double Balance { get; set; }
+        public string EncryptedOwnerId { get; set; } = string.Empty;
+        public string VaultType { get; set; } = "Standard";
+        public bool IsPayLockXVault { get; set; } = false;
+        public int MultiSigThreshold { get; set; } = 1;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime LastModified { get; set; } = DateTime.UtcNow;
+        public string AuditTrail { get; set; } = string.Empty;
+        public bool IsLocked { get; set; } = false;
+    }
+}
