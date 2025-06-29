@@ -1,0 +1,16 @@
+apiVersion: v2
+name: korenet-api
+description: KoreNet API Gateway Helm Chart
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - korenet
+  - api
+  - gateway
+home: https://api.korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud

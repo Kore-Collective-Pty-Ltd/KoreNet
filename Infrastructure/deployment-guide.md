@@ -1,0 +1,139 @@
+# KoreNet.API Deployment Guide
+
+## Overview
+This guide provides instructions for deploying KoreNet.API to Azure App Service (WebhooksAPI) with custom domains hooks.korenet.cloud and api.korenet.cloud.
+
+## Prerequisites
+- Azure subscription with appropriate permissions
+- Azure CLI or PowerShell installed
+- .NET 9.0 SDK
+- Domain ownership verification for korenet.cloud
+
+## Deployment Options
+
+### Option 1: Azure DevOps Pipeline
+1. Import the `azure-pipelines.yml` file into your Azure DevOps project
+2. Configure the following variables in your pipeline:
+   - `JWT_SECRET_KEY`: JWT signing key
+   - `FABRIC_DB_CONNECTION_STRING`: Database connection string
+   - `PAYLOCKX_BASE_URL`: PayLockX API base URL
+   - `PAYLOCKX_API_KEY`: PayLockX API key
+3. Run the pipeline to deploy
+
+### Option 2: Bicep Template
+```bash
+# Deploy using Azure CLI
+az deployment group create \
+  --resource-group KoreNet-RG \
+  --template-file Infrastructure/bicep/app-service.bicep \
+  --parameters location="East US"
+```
+
+### Option 3: Terraform
+```bash
+# Initialize Terraform
+cd Infrastructure/terraform
+terraform init
+
+# Plan deployment
+terraform plan
+
+# Apply deployment
+terraform apply
+```
+
+### Option 4: Manual Deployment
+```bash
+# Build and publish the application
+dotnet publish KoreNet.API/KoreNet.API.csproj -c Release -o ./publish
+
+# Create deployment package
+cd publish
+zip -r ../korenet-api.zip .
+
+# Deploy using Azure CLI
+az webapp deployment source config-zip \
+  --resource-group KoreNet-RG \
+  --name WebhooksAPI \
+  --src korenet-api.zip
+```
+
+## Custom Domain Configuration
+
+### DNS Configuration
+Configure the following DNS records for your domain:
+
+```
+hooks.korenet.cloud    CNAME    webhooksapi.azurewebsites.net
+api.korenet.cloud      CNAME    webhooksapi.azurewebsites.net
+```
+
+### SSL Certificate Setup
+The deployment templates automatically configure managed SSL certificates for both custom domains.
+
+## Environment Configuration
+
+### App Settings
+Configure the following application settings in Azure App Service:
+
+| Setting | Value | Description |
+|---------|-------|-------------|
+| `ASPNETCORE_ENVIRONMENT` | Production | Environment name |
+| `JWT__SecretKey` | [Secret] | JWT signing key |
+| `JWT__Issuer` | korenet.cloud | JWT issuer |
+| `JWT__Audience` | api.korenet.cloud | JWT audience |
+| `ConnectionStrings__FabricDb` | [Connection String] | Database connection |
+| `PayLockX__BaseUrl` | [URL] | PayLockX API URL |
+| `PayLockX__ApiKey` | [Secret] | PayLockX API key |
+
+### Connection Strings
+Configure database connection strings in the Azure portal under Configuration > Connection strings.
+
+## Health Checks
+The application provides the following health check endpoints:
+
+- `/health` - General health status
+- `/health/ready` - Readiness probe
+- `/health/live` - Liveness probe
+- `/api/info` - Service information
+
+## Monitoring
+Application Insights is automatically configured for monitoring and telemetry.
+
+## Security Features
+- HTTPS enforcement
+- Custom security headers
+- Rate limiting
+- JWT authentication
+- Content compression
+- Static content caching
+
+## Troubleshooting
+
+### Common Issues
+1. **Custom domain not working**: Verify DNS configuration and SSL certificate status
+2. **Application not starting**: Check application logs in Azure portal
+3. **Database connection issues**: Verify connection string and firewall rules
+4. **PayLockX integration issues**: Check API key and endpoint configuration
+
+### Logs
+Access application logs through:
+- Azure portal > App Service > Log stream
+- Application Insights > Logs
+- Kudu console: `https://webhooksapi.scm.azurewebsites.net`
+
+## Scaling
+The App Service is configured with Premium v3 tier for production workloads. Scale out rules can be configured based on:
+- CPU usage
+- Memory usage
+- Request count
+- Response time
+
+## Backup and Recovery
+Configure automated backups in Azure App Service for:
+- Application files
+- Configuration settings
+- Database backups (separate configuration required)
+
+## Support
+For deployment issues, contact the KoreNet development team or refer to the main README.md for additional documentation.

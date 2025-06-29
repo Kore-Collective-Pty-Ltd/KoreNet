@@ -11,6 +11,8 @@ using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddApplicationInsightsTelemetry();
+
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
@@ -70,6 +72,28 @@ app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
+app.MapGet("/health", () => Results.Ok(new { 
+    status = "healthy", 
+    timestamp = DateTime.UtcNow,
+    version = "1.0.0",
+    environment = app.Environment.EnvironmentName
+}));
+
+app.MapGet("/health/ready", () => Results.Ok(new { 
+    status = "ready", 
+    timestamp = DateTime.UtcNow 
+}));
+
+app.MapGet("/health/live", () => Results.Ok(new { 
+    status = "live", 
+    timestamp = DateTime.UtcNow 
+}));
+
+app.MapGet("/api/info", () => Results.Ok(new {
+    service = "KoreNet.API",
+    version = "1.0.0",
+    domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
+    timestamp = DateTime.UtcNow
+}));
 
 app.Run();
