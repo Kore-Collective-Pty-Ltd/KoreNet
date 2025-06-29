@@ -26,11 +26,27 @@ global:
     jwtSecret: ""
     encryptionKey: ""
     
+  azure:
+    vaultUri: "https://korenet-vault.vault.azure.net"
+    managedHSMUri: "https://korenet-managed-hsm.azure.net"
+    managedIdentityClientId: ""
+  
   paylockx:
     baseUrl: "https://api.paylockx.com"
     apiKey: ""
     threadingEnabled: true
     maxConcurrentThreads: 20
+    lickConfiguration:
+      keySize: 4096
+      hardwareProtected: true
+      allowedAlgorithms: ["RS256", "PS256", "ES384"]
+      rotationInterval: "P90D"
+      fipsCompliance: "140-3"
+    auditConfiguration:
+      enableBlockchainAnchoring: true
+      auditRetentionDays: 2555
+      merkleTreeDepth: 16
+      blockchainNetwork: "EthereumMainnet"
 
 korenet-api:
   enabled: true

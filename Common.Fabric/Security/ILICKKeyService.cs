@@ -1,0 +1,14 @@
+using Azure.Security.KeyVault.Keys;
+
+namespace Common.Fabric.Security
+{
+    public interface ILICKKeyService
+    {
+        Task<string> CreateLICKKeyAsync(string keyName, int keySize = 4096, bool hardwareProtected = true);
+        Task<bool> ValidateLICKSignatureAsync(string keyId, string data, string signature);
+        Task<string> SignWithLICKKeyAsync(string keyId, string data);
+        Task<KeyVaultKey> GetLICKKeyAsync(string keyId);
+        Task<bool> RotateLICKKeyAsync(string keyId);
+        Task<List<string>> ListLICKKeysAsync();
+    }
+}

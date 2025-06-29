@@ -16,3 +16,12 @@ data:
   paylockx-max-threads: {{ .Values.global.paylockx.maxConcurrentThreads | quote }}
   api-domain: {{ .Values.global.domains.api | quote }}
   hooks-domain: {{ .Values.global.domains.hooks | quote }}
+  
+  azure-vault-uri: {{ .Values.global.azure.vaultUri | default "https://korenet-vault.vault.azure.net" | quote }}
+  lick-key-size: {{ .Values.global.paylockx.lickConfiguration.keySize | default 4096 | quote }}
+  lick-hardware-protected: {{ .Values.global.paylockx.lickConfiguration.hardwareProtected | default true | quote }}
+  lick-fips-compliance: {{ .Values.global.paylockx.lickConfiguration.fipsCompliance | default "140-3" | quote }}
+  
+  blockchain-anchoring-enabled: {{ .Values.global.paylockx.auditConfiguration.enableBlockchainAnchoring | default true | quote }}
+  audit-retention-days: {{ .Values.global.paylockx.auditConfiguration.auditRetentionDays | default 2555 | quote }}
+  blockchain-network: {{ .Values.global.paylockx.auditConfiguration.blockchainNetwork | default "EthereumMainnet" | quote }}

@@ -14,6 +14,7 @@ namespace Common.Fabric
         {
             services.AddScoped<IEncryptionService, EncryptionService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<ILICKKeyService, LICKKeyService>();
             services.AddScoped<IConfigurationManager, ConfigurationManager>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();

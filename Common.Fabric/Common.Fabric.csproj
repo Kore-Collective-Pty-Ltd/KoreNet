@@ -19,5 +19,7 @@
     <PackageReference Include="RabbitMQ.Client" Version="6.*" />
     <PackageReference Include="Newtonsoft.Json" Version="13.*" />
     <PackageReference Include="JsonSchema.Net" Version="5.*" />
+    <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.*" />
+    <PackageReference Include="Azure.Identity" Version="1.*" />
   </ItemGroup>
 </Project>

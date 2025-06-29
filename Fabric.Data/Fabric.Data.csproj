@@ -7,6 +7,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.*" />
     <PackageReference Include="Google.Protobuf" Version="3.*" />
     <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
+    <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.*" />
+    <PackageReference Include="Azure.Identity" Version="1.*" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.*" />
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="Protos/korefabric.proto" GrpcServices="Server" />

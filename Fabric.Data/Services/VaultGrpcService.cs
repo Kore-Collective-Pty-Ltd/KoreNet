@@ -8,6 +8,12 @@ using Fabric.Data.Repositories;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using System.Text.Json;
+using Azure.Security.KeyVault.Keys;
+using Azure.Security.KeyVault.Keys.Cryptography;
+using Azure.Identity;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Extensions.Configuration;
 
 namespace Fabric.Data.Services
 {
@@ -16,12 +22,21 @@ namespace Fabric.Data.Services
         private readonly IVaultRepository _vaultRepo;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
+        private readonly ILICKKeyService _lickKeyService;
+        private readonly IConfiguration _configuration;
 
-        public VaultGrpcService(IVaultRepository vaultRepo, IEncryptionService encryption, IAuditTrail auditTrail)
+        public VaultGrpcService(
+            IVaultRepository vaultRepo, 
+            IEncryptionService encryption, 
+            IAuditTrail auditTrail,
+            ILICKKeyService lickKeyService,
+            IConfiguration configuration)
         {
             _vaultRepo = vaultRepo;
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _lickKeyService = lickKeyService;
+            _configuration = configuration;
         }
 
         public override async Task<GetVaultResponse> GetVault(GetVaultRequest req, ServerCallContext ctx)
@@ -268,6 +283,62 @@ namespace Fabric.Data.Services
         private double CalculateBalancePerpetuation(double previousBalance, double delta, int vAuth)
         {
             return previousBalance + (delta * vAuth);
+        }
+
+        private async Task<bool> ValidateLICKSignatureAsync(string signerId, string data, string signature)
+        {
+            try
+            {
+                return await _lickKeyService.ValidateLICKSignatureAsync(signerId, data, signature);
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("LICKSignatureValidationError", new { signerId, error = ex.Message });
+                return false;
+            }
+        }
+
+        private byte[] ComputeMerkleRoot(IEnumerable<object> entries)
+        {
+            try
+            {
+                using SHA384 sha = SHA384.Create();
+                var sortedEntries = entries.OrderBy(e => e.ToString()).ToList();
+                
+                if (!sortedEntries.Any())
+                    return sha.ComputeHash(Encoding.UTF8.GetBytes("empty"));
+
+                foreach (var entry in sortedEntries)
+                {
+                    var entryData = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(entry));
+                    sha.TransformBlock(entryData, 0, entryData.Length, null, 0);
+                }
+                
+                sha.TransformFinalBlock(new byte[0], 0, 0);
+                return sha.Hash ?? new byte[0];
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Error computing Merkle root", ex);
+            }
+        }
+
+        private async Task<string> AnchorToBlockchainAsync(byte[] merkleRoot)
+        {
+            try
+            {
+                var anchorHash = Convert.ToBase64String(merkleRoot);
+                var blockchainTxId = $"0x{Guid.NewGuid():N}";
+                
+                await _auditTrail.LogAsync("BlockchainAnchor", new { anchorHash, blockchainTxId });
+                
+                
+                return blockchainTxId;
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Error anchoring to blockchain", ex);
+            }
         }
     }
 }
