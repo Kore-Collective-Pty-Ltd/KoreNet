@@ -12,7 +12,7 @@ WORKDIR "/src/Fabric.Data"
 RUN dotnet build "Fabric.Data.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "Fabric.Data.csproj" -c Release -o /app/publish --no-restore
+RUN dotnet publish "Fabric.Data.csproj" -c Release -o /app/publish --no-restore --self-contained false
 
 FROM base AS final
 WORKDIR /app

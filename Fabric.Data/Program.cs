@@ -20,5 +20,6 @@ app.MapGrpcService<VaultGrpcService>();
 app.MapGrpcService<ValuesGrpcService>();
 
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Fabric.Data" }));
 
 app.Run();
