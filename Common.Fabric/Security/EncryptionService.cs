@@ -19,17 +19,27 @@ namespace Common.Fabric.Security
             
             byte[] rawKey;
             
-            if (keyString.StartsWith("KoreNet-Enterprise-Encryption-Key"))
+            try
             {
-                rawKey = Encoding.UTF8.GetBytes(keyString);
-            }
-            else
-            {
-                try
+                var decodedKey = Convert.FromBase64String(keyString);
+                var decodedString = Encoding.UTF8.GetString(decodedKey);
+                
+                if (decodedString.StartsWith("KoreNet-Enterprise-Encryption-Key"))
                 {
-                    rawKey = Convert.FromBase64String(keyString);
+                    rawKey = Encoding.UTF8.GetBytes(decodedString);
                 }
-                catch
+                else
+                {
+                    rawKey = decodedKey;
+                }
+            }
+            catch
+            {
+                if (keyString.StartsWith("KoreNet-Enterprise-Encryption-Key"))
+                {
+                    rawKey = Encoding.UTF8.GetBytes(keyString);
+                }
+                else
                 {
                     rawKey = Encoding.UTF8.GetBytes(keyString);
                 }
