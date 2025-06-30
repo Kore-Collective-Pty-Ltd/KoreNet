@@ -18,13 +18,21 @@ namespace Common.Fabric.Security
             var keyString = _config["Encryption:Key"] ?? GenerateKey();
             
             byte[] rawKey;
-            try
-            {
-                rawKey = Convert.FromBase64String(keyString);
-            }
-            catch
+            
+            if (keyString.StartsWith("KoreNet-Enterprise-Encryption-Key"))
             {
                 rawKey = Encoding.UTF8.GetBytes(keyString);
+            }
+            else
+            {
+                try
+                {
+                    rawKey = Convert.FromBase64String(keyString);
+                }
+                catch
+                {
+                    rawKey = Encoding.UTF8.GetBytes(keyString);
+                }
             }
             
             _key = EnsureValidKeySize(rawKey);
