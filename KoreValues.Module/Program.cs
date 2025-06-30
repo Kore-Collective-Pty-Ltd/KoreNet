@@ -13,5 +13,6 @@ var app = builder.Build();
 
 app.MapGrpcService<ValuesService>();
 app.MapGet("/", () => "KoreValues Module - Data & Logic Processing Service");
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KoreValues.Module" }));
 
 app.Run();

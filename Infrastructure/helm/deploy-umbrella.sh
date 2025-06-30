@@ -57,24 +57,19 @@ if ! kubectl get namespace ingress-nginx &> /dev/null; then
         --set controller.service.type=LoadBalancer
 fi
 
-echo -e "${YELLOW}🔑 Creating secrets${NC}"
-kubectl create secret generic korenet-secrets \
-    --namespace=${NAMESPACE} \
-    --from-literal=database-connection-string="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password" \
-    --from-literal=jwt-secret-key="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade" \
-    --from-literal=encryption-key="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=" \
-    --from-literal=paylockx-api-key="your-paylockx-api-key" \
-    --from-literal=rabbitmq-password="korenet-rabbitmq-password" \
-    --dry-run=client -o yaml | kubectl apply -f -
+echo -e "${YELLOW}🔑 Removing any existing secrets to let Helm manage them${NC}"
+kubectl delete secret korenet-secrets -n ${NAMESPACE} --ignore-not-found=true
 
 echo -e "${YELLOW}🐳 Building Docker images${NC}"
-docker build -t korenet/api:1.0.0 ../KoreNet.API/
-docker build -t korenet/fabric-data:1.0.0 ../Fabric.Data/
-docker build -t korenet/koreid-module:1.0.0 ../KoreID.Module/
-docker build -t korenet/korevalues-module:1.0.0 ../KoreValues.Module/
-docker build -t korenet/lick-module:1.0.0 ../LICK.Module/
-docker build -t korenet/korepulse-module:1.0.0 ../KorePulse.Module/
-docker build -t korenet/stablecoin-module:1.0.0 ../Stablecoin.Module/
+cd ..
+docker build -t korenet/api:1.0.0 -f KoreNet.API/Dockerfile .
+docker build -t korenet/fabric-data:1.0.0 -f Fabric.Data/Dockerfile .
+docker build -t korenet/koreid-module:1.0.0 -f KoreID.Module/Dockerfile .
+docker build -t korenet/korevalues-module:1.0.0 -f KoreValues.Module/Dockerfile .
+docker build -t korenet/lick-module:1.0.0 -f LICK.Module/Dockerfile .
+docker build -t korenet/korepulse-module:1.0.0 -f KorePulse.Module/Dockerfile .
+docker build -t korenet/stablecoin-module:1.0.0 -f Stablecoin.Module/Dockerfile .
+cd Infrastructure
 
 echo -e "${YELLOW}📋 Updating Helm dependencies${NC}"
 cd ${CHART_PATH}
@@ -85,8 +80,7 @@ echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
     --values=${VALUES_FILE} \
-    --timeout=10m \
-    --wait
+    --timeout=10m
 
 echo -e "${YELLOW}⏳ Waiting for deployments to be ready${NC}"
 kubectl wait --for=condition=available --timeout=300s deployment --all -n ${NAMESPACE}

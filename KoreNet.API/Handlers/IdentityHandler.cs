@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
 {
@@ -17,11 +18,11 @@ namespace KoreNet.API.Handlers
 
     public class IdentityHandler : IIdentityHandler
     {
-        private readonly FabricData.FabricDataClient _client;
+        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
         private readonly IAuthenticationService _authService;
         private readonly IAuditTrail _auditTrail;
 
-        public IdentityHandler(FabricData.FabricDataClient client, IAuthenticationService authService, IAuditTrail auditTrail)
+        public IdentityHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IAuthenticationService authService, IAuditTrail auditTrail)
         {
             _client = client;
             _authService = authService;
