@@ -12,7 +12,7 @@ global:
     id: "id.korenet.cloud"
     values: "values.korenet.cloud"
     rrr: "rrr.korenet.cloud"
-    sadari: "sadari.korenet.cloud"
+    sahara: "sahara.korenet.cloud"
     control: "control.korenet.cloud"
     
   database:
@@ -107,7 +107,7 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
-      - host: sadari.korenet.cloud
+      - host: sahara.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
@@ -126,7 +126,7 @@ korenet-api:
           - id.korenet.cloud
           - values.korenet.cloud
           - rrr.korenet.cloud
-          - sadari.korenet.cloud
+          - sahara.korenet.cloud
           - control.korenet.cloud
   resources:
     limits:
