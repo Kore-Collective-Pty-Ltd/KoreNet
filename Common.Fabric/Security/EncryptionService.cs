@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,7 +15,32 @@ namespace Common.Fabric.Security
         public EncryptionService(IConfiguration config)
         {
             _config = config;
-            _key = Convert.FromBase64String(_config["Encryption:Key"] ?? GenerateKey());
+            var keyString = _config["Encryption:Key"] ?? GenerateKey();
+            
+            byte[] rawKey;
+            try
+            {
+                rawKey = Convert.FromBase64String(keyString);
+            }
+            catch
+            {
+                rawKey = Encoding.UTF8.GetBytes(keyString);
+            }
+            
+            _key = EnsureValidKeySize(rawKey);
+        }
+        
+        private byte[] EnsureValidKeySize(byte[] key)
+        {
+            if (key.Length == 16 || key.Length == 24 || key.Length == 32)
+                return key;
+            
+            if (key.Length > 32)
+                return key.Take(32).ToArray();
+            
+            var paddedKey = new byte[32];
+            Array.Copy(key, paddedKey, key.Length);
+            return paddedKey;
         }
 
         public async Task<string> EncryptAsync(string plaintext)
