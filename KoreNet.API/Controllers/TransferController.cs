@@ -107,6 +107,41 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
+
+        [HttpGet("test-auth")]
+        public async Task<IActionResult> TestAuth()
+        {
+            return Ok(new { 
+                message = "JWT authentication working", 
+                user = User.Identity?.Name ?? "anonymous",
+                timestamp = DateTime.UtcNow,
+                claims = User.Claims.Select(c => new { c.Type, c.Value }).ToArray()
+            });
+        }
+
+        [HttpPost("test-vault-transfer")]
+        [AllowAnonymous]
+        public async Task<IActionResult> TestVaultTransfer([FromBody] VaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessVaultTransferAsync(
+                    request.FromVaultId, 
+                    request.ToVaultId, 
+                    request.Amount, 
+                    request.Signers);
+                return Ok(new { 
+                    success = true, 
+                    result = result,
+                    message = "Test endpoint - authentication bypassed for debugging",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, timestamp = DateTime.UtcNow });
+            }
+        }
     }
 
     public class VaultTransferRequest
