@@ -57,15 +57,8 @@ if ! kubectl get namespace ingress-nginx &> /dev/null; then
         --set controller.service.type=LoadBalancer
 fi
 
-echo -e "${YELLOW}🔑 Creating secrets${NC}"
-kubectl create secret generic korenet-secrets \
-    --namespace=${NAMESPACE} \
-    --from-literal=database-connection-string="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password" \
-    --from-literal=jwt-secret-key="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade" \
-    --from-literal=encryption-key="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=" \
-    --from-literal=paylockx-api-key="your-paylockx-api-key" \
-    --from-literal=rabbitmq-password="korenet-rabbitmq-password" \
-    --dry-run=client -o yaml | kubectl apply -f -
+echo -e "${YELLOW}🔑 Removing any existing secrets to let Helm manage them${NC}"
+kubectl delete secret korenet-secrets -n ${NAMESPACE} --ignore-not-found=true
 
 echo -e "${YELLOW}🐳 Building Docker images${NC}"
 cd ..
