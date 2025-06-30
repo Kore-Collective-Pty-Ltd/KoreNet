@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
 {
@@ -16,11 +17,11 @@ namespace KoreNet.API.Handlers
 
     public class VaultHandler : IVaultHandler
     {
-        private readonly FabricDataClient _client;
+        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
 
-        public VaultHandler(FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail)
+        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail)
         {
             _client = client;
             _encryption = encryption;
