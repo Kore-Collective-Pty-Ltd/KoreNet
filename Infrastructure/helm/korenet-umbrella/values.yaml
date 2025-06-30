@@ -61,7 +61,7 @@ korenet-api:
   replicaCount: 3
   image:
     repository: korenet/api
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -203,7 +203,7 @@ lick-module:
   replicaCount: 2
   image:
     repository: korenet/lick-module
-    tag: "1.0.1"
+    tag: "1.0.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP

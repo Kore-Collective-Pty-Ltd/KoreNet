@@ -62,11 +62,11 @@ kubectl delete secret korenet-secrets -n ${NAMESPACE} --ignore-not-found=true
 
 echo -e "${YELLOW}🐳 Building Docker images${NC}"
 cd /home/ubuntu/korenet-enhanced
-docker build -t korenet/api:1.0.0 -f KoreNet.API/Dockerfile .
+docker build -t korenet/api:1.0.1 -f KoreNet.API/Dockerfile .
 docker build -t korenet/fabric-data:1.0.1 -f Fabric.Data/Dockerfile .
 docker build -t korenet/koreid-module:1.0.1 -f KoreID.Module/Dockerfile .
 docker build -t korenet/korevalues-module:1.0.1 -f KoreValues.Module/Dockerfile .
-docker build -t korenet/lick-module:1.0.1 -f LICK.Module/Dockerfile .
+docker build -t korenet/lick-module:1.0.2 -f LICK.Module/Dockerfile .
 docker build -t korenet/korepulse-module:1.0.1 -f KorePulse.Module/Dockerfile .
 docker build -t korenet/stablecoin-module:1.0.1 -f Stablecoin.Module/Dockerfile .
 cd Infrastructure
