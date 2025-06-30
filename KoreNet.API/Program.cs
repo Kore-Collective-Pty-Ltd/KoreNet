@@ -22,6 +22,9 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
+builder.Services.AddScoped<ITransferHandler, TransferHandler>();
+builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
+builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
 
 builder.Services.AddScoped(provider =>
 {
