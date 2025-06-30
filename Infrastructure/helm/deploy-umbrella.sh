@@ -68,13 +68,15 @@ kubectl create secret generic korenet-secrets \
     --dry-run=client -o yaml | kubectl apply -f -
 
 echo -e "${YELLOW}🐳 Building Docker images${NC}"
-docker build -t korenet/api:1.0.0 ../KoreNet.API/
-docker build -t korenet/fabric-data:1.0.0 ../Fabric.Data/
-docker build -t korenet/koreid-module:1.0.0 ../KoreID.Module/
-docker build -t korenet/korevalues-module:1.0.0 ../KoreValues.Module/
-docker build -t korenet/lick-module:1.0.0 ../LICK.Module/
-docker build -t korenet/korepulse-module:1.0.0 ../KorePulse.Module/
-docker build -t korenet/stablecoin-module:1.0.0 ../Stablecoin.Module/
+cd ..
+docker build -t korenet/api:1.0.0 -f KoreNet.API/Dockerfile .
+docker build -t korenet/fabric-data:1.0.0 -f Fabric.Data/Dockerfile .
+docker build -t korenet/koreid-module:1.0.0 -f KoreID.Module/Dockerfile .
+docker build -t korenet/korevalues-module:1.0.0 -f KoreValues.Module/Dockerfile .
+docker build -t korenet/lick-module:1.0.0 -f LICK.Module/Dockerfile .
+docker build -t korenet/korepulse-module:1.0.0 -f KorePulse.Module/Dockerfile .
+docker build -t korenet/stablecoin-module:1.0.0 -f Stablecoin.Module/Dockerfile .
+cd Infrastructure
 
 echo -e "${YELLOW}📋 Updating Helm dependencies${NC}"
 cd ${CHART_PATH}
