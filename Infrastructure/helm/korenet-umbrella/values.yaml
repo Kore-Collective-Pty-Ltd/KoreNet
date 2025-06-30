@@ -98,7 +98,7 @@ fabric-data:
   replicaCount: 2
   image:
     repository: korenet/fabric-data
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -117,7 +117,7 @@ koreid-module:
   replicaCount: 2
   image:
     repository: korenet/koreid-module
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -136,7 +136,7 @@ korevalues-module:
   replicaCount: 2
   image:
     repository: korenet/korevalues-module
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -155,7 +155,7 @@ lick-module:
   replicaCount: 2
   image:
     repository: korenet/lick-module
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -174,7 +174,7 @@ korepulse-module:
   replicaCount: 2
   image:
     repository: korenet/korepulse-module
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -193,7 +193,7 @@ stablecoin-module:
   replicaCount: 2
   image:
     repository: korenet/stablecoin-module
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
