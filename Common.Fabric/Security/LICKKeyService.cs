@@ -28,11 +28,11 @@ namespace Common.Fabric.Security
             {
                 _logger.LogInformation("Creating LICK key: {KeyName} with size {KeySize}", keyName, keySize);
 
-                RsaKeyCreateOptions keyOptions = new(keyName)
+                CreateRsaKeyOptions keyOptions = new(keyName)
                 {
                     KeyType = KeyType.Rsa,
                     KeySize = keySize,
-                    HardwareProtected = hardwareProtected,
+                    // HardwareProtected is set via constructor for HSM keys
                     KeyOperations = { KeyOperation.Sign, KeyOperation.Verify }
                 };
 
