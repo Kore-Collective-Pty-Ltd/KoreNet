@@ -15,8 +15,10 @@
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
+    <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+    <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
   </ItemGroup>
 </Project>

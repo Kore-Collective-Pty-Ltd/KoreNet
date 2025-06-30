@@ -13,5 +13,6 @@ var app = builder.Build();
 
 app.MapGrpcService<IdentityService>();
 app.MapGet("/", () => "KoreID Module - Identity & Authentication Service");
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KoreID.Module" }));
 
 app.Run();
