@@ -80,8 +80,7 @@ echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
     --values=${VALUES_FILE} \
-    --timeout=10m \
-    --wait
+    --timeout=10m
 
 echo -e "${YELLOW}⏳ Waiting for deployments to be ready${NC}"
 kubectl wait --for=condition=available --timeout=300s deployment --all -n ${NAMESPACE}
