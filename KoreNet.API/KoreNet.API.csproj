@@ -20,5 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
+    <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
+    <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
   </ItemGroup>
 </Project>
