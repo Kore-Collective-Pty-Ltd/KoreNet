@@ -86,5 +86,67 @@ namespace LICK.Module.Services
                 throw new ArgumentException("Invalid KRPT payload schema");
             }
         }
+
+        public async Task<string> ProcessCryptoMovementAsync(string vaultId, double amount, string currency, string destinationAddress)
+        {
+            try
+            {
+                var krptPayload = CreateKrptPayload(vaultId, "transfer", amount, new[] { "system" });
+                await ValidateKrptSchemaAsync(krptPayload);
+
+                await _auditTrail.LogVaultOperationAsync(vaultId, "CryptoMovement", new 
+                { 
+                    amount,
+                    currency,
+                    destinationAddress,
+                    movementType = "CRYPTO_TRANSFER",
+                    timestamp = DateTime.UtcNow
+                });
+
+                return "CRYPTO_MOVEMENT_PROCESSED";
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("CryptoMovementError", new { error = ex.Message });
+                throw;
+            }
+        }
+
+        public async Task<string> ProcessFiatMovementAsync(string vaultId, double amount, string fromCurrency, string toCurrency)
+        {
+            try
+            {
+                var krptPayload = CreateKrptPayload(vaultId, "mint", amount, new[] { "system" });
+                await ValidateKrptSchemaAsync(krptPayload);
+
+                await _auditTrail.LogVaultOperationAsync(vaultId, "FiatMovement", new 
+                { 
+                    amount,
+                    fromCurrency,
+                    toCurrency,
+                    movementType = "FIAT_CONVERSION",
+                    timestamp = DateTime.UtcNow
+                });
+
+                return "FIAT_MOVEMENT_PROCESSED";
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("FiatMovementError", new { error = ex.Message });
+                throw;
+            }
+        }
+
+        private string CreateKrptPayload(string vaultId, string instructionType, double amount, string[] signers)
+        {
+            return JsonConvert.SerializeObject(new
+            {
+                vault_id = vaultId,
+                instruction_type = instructionType,
+                amount = amount.ToString("F4"),
+                signers = signers,
+                timestamp = DateTime.UtcNow.ToString("O")
+            });
+        }
     }
 }

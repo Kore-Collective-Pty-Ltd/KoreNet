@@ -22,6 +22,11 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
+builder.Services.AddScoped<ITransferHandler, TransferHandler>();
+builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
+builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
+builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
+builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 
 builder.Services.AddScoped(provider =>
 {
@@ -40,7 +45,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuer = true,
             ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
             ValidateAudience = true,
-            ValidAudience = builder.Configuration["JWT:Audience"] ?? "korenet.api",
+            ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero
         };
@@ -94,6 +99,16 @@ app.MapGet("/api/info", () => Results.Ok(new {
     version = "1.0.0",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
+}));
+
+app.MapGet("/api/test-auth", () => Results.Ok(new {
+    message = "Test endpoint - no auth required",
+    timestamp = DateTime.UtcNow,
+    jwtConfig = new {
+        issuer = "korenet.cloud",
+        audience = "api.korenet.cloud",
+        secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
+    }
 }));
 
 app.Run();
