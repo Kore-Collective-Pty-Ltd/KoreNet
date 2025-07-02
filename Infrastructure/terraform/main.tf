@@ -131,6 +131,12 @@ variable "location" {
   default     = "East US"
 }
 
+variable "kubernetes_external_ip" {
+  description = "External IP address of the Kubernetes ingress controller"
+  type        = string
+  default     = "10.99.167.98"
+}
+
 output "app_service_url" {
   value = "https://${azurerm_windows_web_app.webhooks_api.default_hostname}"
 }
