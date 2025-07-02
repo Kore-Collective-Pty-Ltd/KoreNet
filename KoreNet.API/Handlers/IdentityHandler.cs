@@ -14,6 +14,7 @@ namespace KoreNet.API.Handlers
         Task<string> CreateUserAsync(string username, string email);
         Task<UserRecord> GetUserAsync(string userId);
         Task<bool> AuthenticateUserAsync(string userId, string token);
+        Task<bool> UsernameExistsAsync(string username);
     }
 
     public class IdentityHandler : IIdentityHandler
@@ -54,6 +55,20 @@ namespace KoreNet.API.Handlers
         {
             await _auditTrail.LogAsync("AuthenticateUser", new { userId });
             return await _authService.ValidateTokenAsync(userId, token);
+        }
+
+        public async Task<bool> UsernameExistsAsync(string username)
+        {
+            try
+            {
+                var request = new GetUserByUsernameRequest { Username = username };
+                var response = await _client.GetUserByUsernameAsync(request);
+                return response.Found;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

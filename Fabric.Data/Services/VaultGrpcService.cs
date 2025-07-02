@@ -21,19 +21,22 @@ namespace Fabric.Data.Services
     public class VaultGrpcService : FabricData.FabricDataBase
     {
         private readonly IVaultRepository _vaultRepo;
+        private readonly IIdentityRepository _identityRepository;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly ILICKKeyService _lickKeyService;
         private readonly IConfiguration _configuration;
 
         public VaultGrpcService(
-            IVaultRepository vaultRepo, 
+            IVaultRepository vaultRepo,
+            IIdentityRepository identityRepository,
             IEncryptionService encryption, 
             IAuditTrail auditTrail,
             ILICKKeyService lickKeyService,
             IConfiguration configuration)
         {
             _vaultRepo = vaultRepo;
+            _identityRepository = identityRepository;
             _encryption = encryption;
             _auditTrail = auditTrail;
             _lickKeyService = lickKeyService;
@@ -339,6 +342,26 @@ namespace Fabric.Data.Services
             catch (Exception ex)
             {
                 throw new InvalidOperationException("Error anchoring to blockchain", ex);
+            }
+        }
+
+        public override async Task<GetUserByUsernameResponse> GetUserByUsername(GetUserByUsernameRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var user = await _identityRepository.GetUserByUsernameAsync(request.Username);
+                return new GetUserByUsernameResponse
+                {
+                    Found = user != null,
+                    Username = user?.Username ?? "",
+                    Email = user?.Email ?? "",
+                    UserId = user?.UserId ?? "",
+                    DisplayNumber = user?.DisplayNumber ?? 0
+                };
+            }
+            catch
+            {
+                return new GetUserByUsernameResponse { Found = false };
             }
         }
     }

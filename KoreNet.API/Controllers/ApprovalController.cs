@@ -1,0 +1,285 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using Common.Fabric.Audit;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class ApprovalController : ControllerBase
+    {
+        private readonly IApprovalWorkflowService _approvalService;
+        private readonly IAuditTrail _auditTrail;
+
+        public ApprovalController(
+            IApprovalWorkflowService approvalService,
+            IAuditTrail auditTrail)
+        {
+            _approvalService = approvalService;
+            _auditTrail = auditTrail;
+        }
+
+        [HttpPost("initiate-payment")]
+        public async Task<IActionResult> InitiatePayment([FromBody] PaymentInitiationRequest request)
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value;
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
+
+                var approvalRequest = await _approvalService.InitiatePaymentApprovalAsync(request, userId);
+
+                return Ok(new
+                {
+                    success = true,
+                    requestId = approvalRequest.RequestId,
+                    paymentId = approvalRequest.PaymentId,
+                    status = approvalRequest.Status.ToString(),
+                    requiredApprovers = approvalRequest.RequiredApprovers,
+                    requiredApprovalCount = approvalRequest.RequiredApprovalCount,
+                    expiresAt = approvalRequest.ExpiresAt,
+                    message = "Payment approval request initiated. Approvers have been notified."
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("PaymentInitiationError", new { error = ex.Message, userId = User.FindFirst("sub")?.Value });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("requests/{requestId}")]
+        public async Task<IActionResult> GetApprovalRequest(string requestId)
+        {
+            try
+            {
+                var request = await _approvalService.GetApprovalRequestAsync(requestId);
+                return Ok(request);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new { success = false, error = "Approval request not found" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("pending")]
+        public async Task<IActionResult> GetPendingApprovals()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? User.FindFirst("name")?.Value;
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
+
+                var pendingApprovals = await _approvalService.GetPendingApprovalsForUserAsync(userId);
+                
+                return Ok(new
+                {
+                    success = true,
+                    count = pendingApprovals.Length,
+                    approvals = pendingApprovals.Select(a => new
+                    {
+                        requestId = a.RequestId,
+                        paymentId = a.PaymentId,
+                        paymentType = a.PaymentType,
+                        amount = a.Amount,
+                        currency = a.Currency,
+                        fromVaultId = a.FromVaultId,
+                        toAddress = a.ToAddress,
+                        initiatedBy = a.InitiatedBy,
+                        createdAt = a.CreatedAt,
+                        expiresAt = a.ExpiresAt,
+                        currentVotes = a.Votes.Length,
+                        requiredVotes = a.RequiredApprovalCount
+                    })
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("vote")]
+        public async Task<IActionResult> SubmitVote([FromBody] ApprovalVoteRequest voteRequest)
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? User.FindFirst("name")?.Value;
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
+
+                var updatedRequest = await _approvalService.SubmitVoteAsync(voteRequest.RequestId, voteRequest, userId);
+
+                return Ok(new
+                {
+                    success = true,
+                    requestId = updatedRequest.RequestId,
+                    status = updatedRequest.Status.ToString(),
+                    currentVotes = updatedRequest.Votes.Length,
+                    requiredVotes = updatedRequest.RequiredApprovalCount,
+                    isApproved = updatedRequest.Status == ApprovalStatus.Approved,
+                    message = $"Vote submitted successfully. Decision: {voteRequest.Decision}"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("status/{requestId}")]
+        public async Task<IActionResult> GetApprovalStatus(string requestId)
+        {
+            try
+            {
+                var isApproved = await _approvalService.IsPaymentApprovedAsync(requestId);
+                var request = await _approvalService.GetApprovalRequestAsync(requestId);
+
+                return Ok(new
+                {
+                    success = true,
+                    requestId,
+                    status = request.Status.ToString(),
+                    isApproved,
+                    currentVotes = request.Votes.Length,
+                    requiredVotes = request.RequiredApprovalCount,
+                    votes = request.Votes.Select(v => new
+                    {
+                        voter = v.VoterUsername,
+                        decision = v.Decision.ToString(),
+                        votedAt = v.VotedAt,
+                        reason = v.Reason
+                    })
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("rules")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> GetApprovalRules()
+        {
+            try
+            {
+                var rules = await _approvalService.GetApprovalRulesAsync();
+                return Ok(new { success = true, rules });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("rules")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> CreateApprovalRule([FromBody] ApprovalRule rule)
+        {
+            try
+            {
+                var createdRule = await _approvalService.CreateApprovalRuleAsync(rule);
+                return Ok(new { success = true, rule = createdRule });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPut("rules/{ruleId}")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> UpdateApprovalRule(string ruleId, [FromBody] ApprovalRule rule)
+        {
+            try
+            {
+                rule.RuleId = ruleId;
+                var updatedRule = await _approvalService.UpdateApprovalRuleAsync(rule);
+                return Ok(new { success = true, rule = updatedRule });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpDelete("rules/{ruleId}")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> DeleteApprovalRule(string ruleId)
+        {
+            try
+            {
+                var deleted = await _approvalService.DeleteApprovalRuleAsync(ruleId);
+                if (!deleted)
+                    return NotFound(new { success = false, error = "Approval rule not found" });
+
+                return Ok(new { success = true, message = "Approval rule deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("notifications")]
+        public async Task<IActionResult> GetNotifications()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? User.FindFirst("name")?.Value;
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
+
+                var notifications = await _approvalService.GetNotificationsForUserAsync(userId);
+                
+                return Ok(new
+                {
+                    success = true,
+                    count = notifications.Length,
+                    unreadCount = notifications.Count(n => !n.IsRead),
+                    notifications = notifications.Select(n => new
+                    {
+                        notificationId = n.NotificationId,
+                        requestId = n.RequestId,
+                        title = n.Title,
+                        message = n.Message,
+                        createdAt = n.CreatedAt,
+                        isRead = n.IsRead,
+                        actionUrl = n.ActionUrl
+                    })
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("notifications/{notificationId}/read")]
+        public async Task<IActionResult> MarkNotificationAsRead(string notificationId)
+        {
+            try
+            {
+                var marked = await _approvalService.MarkNotificationAsReadAsync(notificationId);
+                if (!marked)
+                    return NotFound(new { success = false, error = "Notification not found" });
+
+                return Ok(new { success = true, message = "Notification marked as read" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+    }
+}

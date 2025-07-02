@@ -1,0 +1,361 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Handlers;
+using System.Security.Cryptography;
+using System.Text;
+using Common.Fabric.Security;
+using Common.Fabric.Audit;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class OnboardingController : ControllerBase
+    {
+        private readonly IIdentityHandler _identityHandler;
+        private readonly IEncryptionService _encryption;
+        private readonly IAuditTrail _auditTrail;
+
+        public OnboardingController(
+            IIdentityHandler identityHandler,
+            IEncryptionService encryption,
+            IAuditTrail auditTrail)
+        {
+            _identityHandler = identityHandler;
+            _encryption = encryption;
+            _auditTrail = auditTrail;
+        }
+
+        [HttpPost("register")]
+        public async Task<IActionResult> RegisterUser([FromBody] UserRegistrationRequest request)
+        {
+            try
+            {
+                var username = await GenerateUsernameAsync(request.PreferredName, request.UserType);
+                var keyPair = GenerateSigningKeyPair();
+                
+                var userId = await _identityHandler.CreateUserAsync(username, request.Email);
+                
+                var userProfile = new UserProfile
+                {
+                    UserId = userId,
+                    Username = username,
+                    Email = request.Email,
+                    UserType = request.UserType,
+                    PublicKey = keyPair.PublicKey,
+                    PrivateKeyEncrypted = await _encryption.EncryptAsync(keyPair.PrivateKey),
+                    VaultAccess = request.RequestedVaultAccess,
+                    CreatedAt = DateTime.UtcNow,
+                    IsActive = false,
+                    RequiresApproval = request.UserType == "vip" || request.RequestedVaultAccess.Contains("kcsa")
+                };
+
+                await _auditTrail.LogAsync("UserRegistration", new 
+                { 
+                    username,
+                    email = request.Email,
+                    userType = request.UserType,
+                    vaultAccess = request.RequestedVaultAccess,
+                    requiresApproval = userProfile.RequiresApproval
+                });
+
+                return Ok(new UserRegistrationResponse
+                {
+                    Success = true,
+                    UserId = userId,
+                    Username = username,
+                    PublicKey = keyPair.PublicKey,
+                    RequiresApproval = userProfile.RequiresApproval,
+                    Message = userProfile.RequiresApproval 
+                        ? "Registration submitted for approval. You will receive credentials once approved."
+                        : "Registration successful. Please securely store your private key."
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("UserRegistrationError", new { error = ex.Message, email = request.Email });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("approve-user")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> ApproveUser([FromBody] UserApprovalRequest request)
+        {
+            try
+            {
+                var certificate = await GenerateUserCertificateAsync(request.UserId, request.ApprovedVaultAccess);
+                
+                await _auditTrail.LogAsync("UserApproval", new 
+                { 
+                    userId = request.UserId,
+                    approvedBy = User.Identity?.Name,
+                    vaultAccess = request.ApprovedVaultAccess,
+                    certificateId = certificate.CertificateId
+                });
+
+                return Ok(new UserApprovalResponse
+                {
+                    Success = true,
+                    CertificateId = certificate.CertificateId,
+                    ValidUntil = certificate.ValidUntil,
+                    VaultAccess = request.ApprovedVaultAccess
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("generate-signing-certificate")]
+        [Authorize]
+        public async Task<IActionResult> GenerateSigningCertificate([FromBody] CertificateRequest request)
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value;
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
+
+                var certificate = await GenerateUserCertificateAsync(userId, request.Operations);
+                
+                await _auditTrail.LogAsync("CertificateGeneration", new 
+                { 
+                    userId,
+                    operations = request.Operations,
+                    certificateId = certificate.CertificateId,
+                    validityMinutes = request.ValidityMinutes
+                });
+
+                return Ok(new CertificateResponse
+                {
+                    Success = true,
+                    CertificateId = certificate.CertificateId,
+                    Certificate = certificate.CertificateData,
+                    ValidUntil = certificate.ValidUntil,
+                    Operations = request.Operations
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("sign-payload")]
+        [Authorize]
+        public async Task<IActionResult> SignPayload([FromBody] SigningRequest request)
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value;
+                var username = User.FindFirst("name")?.Value;
+                
+                if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(username))
+                    return Unauthorized();
+
+                var signature = await GeneratePayloadSignatureAsync(request.Payload, userId, request.Algorithm);
+                
+                await _auditTrail.LogAsync("PayloadSigning", new 
+                { 
+                    userId,
+                    username,
+                    payloadHash = await _encryption.GenerateHashAsync(request.Payload),
+                    algorithm = request.Algorithm,
+                    signatureId = signature.SignatureId
+                });
+
+                return Ok(new SigningResponse
+                {
+                    Success = true,
+                    Signature = signature.SignatureData,
+                    SignatureId = signature.SignatureId,
+                    PublicKey = signature.PublicKey,
+                    Algorithm = request.Algorithm,
+                    Timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        private async Task<string> GenerateUsernameAsync(string preferredName, string userType)
+        {
+            var domain = userType.ToLower() == "vip" ? "@korenet.vip" : "@korenet.cloud";
+            var baseUsername = preferredName.ToLower().Replace(" ", ".");
+            
+            var username = $"{baseUsername}{domain}";
+            var counter = 1;
+            
+            while (await _identityHandler.UsernameExistsAsync(username))
+            {
+                username = $"{baseUsername}.{counter}{domain}";
+                counter++;
+            }
+            
+            return username;
+        }
+
+        private SigningKeyPair GenerateSigningKeyPair()
+        {
+            using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            var privateKey = Convert.ToBase64String(ecdsa.ExportECPrivateKey());
+            var publicKey = Convert.ToBase64String(ecdsa.ExportSubjectPublicKeyInfo());
+            
+            return new SigningKeyPair
+            {
+                PrivateKey = privateKey,
+                PublicKey = publicKey,
+                Algorithm = "ECDSA-P256"
+            };
+        }
+
+        private async Task<UserCertificate> GenerateUserCertificateAsync(string userId, string[] operations)
+        {
+            var certificateId = Guid.NewGuid().ToString();
+            var validUntil = DateTime.UtcNow.AddMinutes(15);
+            
+            var certificateData = new
+            {
+                certificateId,
+                userId,
+                operations,
+                validUntil,
+                issuer = "korenet.cloud",
+                audience = "api.korenet.cloud"
+            };
+            
+            var certificateJson = System.Text.Json.JsonSerializer.Serialize(certificateData);
+            var encryptedCertificate = await _encryption.EncryptAsync(certificateJson);
+            
+            return new UserCertificate
+            {
+                CertificateId = certificateId,
+                CertificateData = encryptedCertificate,
+                ValidUntil = validUntil,
+                Operations = operations
+            };
+        }
+
+        private async Task<PayloadSignature> GeneratePayloadSignatureAsync(string payload, string userId, string algorithm)
+        {
+            var signatureId = Guid.NewGuid().ToString();
+            var payloadHash = await _encryption.GenerateHashAsync(payload);
+            
+            using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            var signature = ecdsa.SignData(Encoding.UTF8.GetBytes(payloadHash), HashAlgorithmName.SHA256);
+            var publicKey = Convert.ToBase64String(ecdsa.ExportSubjectPublicKeyInfo());
+            
+            return new PayloadSignature
+            {
+                SignatureId = signatureId,
+                SignatureData = Convert.ToHexString(signature).ToLower(),
+                PublicKey = publicKey,
+                Algorithm = algorithm
+            };
+        }
+    }
+
+    public class UserRegistrationRequest
+    {
+        public string PreferredName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string UserType { get; set; } = "standard";
+        public string[] RequestedVaultAccess { get; set; } = Array.Empty<string>();
+    }
+
+    public class UserRegistrationResponse
+    {
+        public bool Success { get; set; }
+        public string UserId { get; set; } = string.Empty;
+        public string Username { get; set; } = string.Empty;
+        public string PublicKey { get; set; } = string.Empty;
+        public bool RequiresApproval { get; set; }
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class UserApprovalRequest
+    {
+        public string UserId { get; set; } = string.Empty;
+        public string[] ApprovedVaultAccess { get; set; } = Array.Empty<string>();
+    }
+
+    public class UserApprovalResponse
+    {
+        public bool Success { get; set; }
+        public string CertificateId { get; set; } = string.Empty;
+        public DateTime ValidUntil { get; set; }
+        public string[] VaultAccess { get; set; } = Array.Empty<string>();
+    }
+
+    public class CertificateRequest
+    {
+        public string[] Operations { get; set; } = Array.Empty<string>();
+        public int ValidityMinutes { get; set; } = 15;
+    }
+
+    public class CertificateResponse
+    {
+        public bool Success { get; set; }
+        public string CertificateId { get; set; } = string.Empty;
+        public string Certificate { get; set; } = string.Empty;
+        public DateTime ValidUntil { get; set; }
+        public string[] Operations { get; set; } = Array.Empty<string>();
+    }
+
+    public class SigningRequest
+    {
+        public string Payload { get; set; } = string.Empty;
+        public string Algorithm { get; set; } = "ECDSA-SHA256";
+    }
+
+    public class SigningResponse
+    {
+        public bool Success { get; set; }
+        public string Signature { get; set; } = string.Empty;
+        public string SignatureId { get; set; } = string.Empty;
+        public string PublicKey { get; set; } = string.Empty;
+        public string Algorithm { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
+    }
+
+    public class UserProfile
+    {
+        public string UserId { get; set; } = string.Empty;
+        public string Username { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string UserType { get; set; } = string.Empty;
+        public string PublicKey { get; set; } = string.Empty;
+        public string PrivateKeyEncrypted { get; set; } = string.Empty;
+        public string[] VaultAccess { get; set; } = Array.Empty<string>();
+        public DateTime CreatedAt { get; set; }
+        public bool IsActive { get; set; }
+        public bool RequiresApproval { get; set; }
+    }
+
+    public class SigningKeyPair
+    {
+        public string PrivateKey { get; set; } = string.Empty;
+        public string PublicKey { get; set; } = string.Empty;
+        public string Algorithm { get; set; } = string.Empty;
+    }
+
+    public class UserCertificate
+    {
+        public string CertificateId { get; set; } = string.Empty;
+        public string CertificateData { get; set; } = string.Empty;
+        public DateTime ValidUntil { get; set; }
+        public string[] Operations { get; set; } = Array.Empty<string>();
+    }
+
+    public class PayloadSignature
+    {
+        public string SignatureId { get; set; } = string.Empty;
+        public string SignatureData { get; set; } = string.Empty;
+        public string PublicKey { get; set; } = string.Empty;
+        public string Algorithm { get; set; } = string.Empty;
+    }
+}

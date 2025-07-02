@@ -11,6 +11,7 @@ service FabricData {
   rpc SetValue     (SetValueRequest)     returns (SetValueResponse);
   rpc GetValue     (GetValueRequest)     returns (GetValueResponse);
   rpc NextSequence(NextSeqRequest)       returns (NextSeqResponse);
+  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
   
   // PayLockX Integration
   rpc CreatePayLockXVault(CreatePayLockXVaultRequest) returns (CreatePayLockXVaultResponse);
@@ -50,6 +51,9 @@ message GetValueResponse { bool found=1; string value=2; }
 
 message NextSeqRequest { string type=1; string month_year=2; }
 message NextSeqResponse { int32 next_id=1; }
+
+message GetUserByUsernameRequest { string username=1; }
+message GetUserByUsernameResponse { bool found=1; string username=2; string email=3; int32 display_number=4; string user_id=5; }
 
 // PayLockX Integration Messages
 message CreatePayLockXVaultRequest {
