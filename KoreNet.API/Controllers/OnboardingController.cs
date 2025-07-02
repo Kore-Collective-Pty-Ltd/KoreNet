@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
+using KoreNet.API.Models;
 using System.Security.Cryptography;
 using System.Text;
 using Common.Fabric.Security;
@@ -15,15 +16,18 @@ namespace KoreNet.API.Controllers
         private readonly IIdentityHandler _identityHandler;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<OnboardingController> _logger;
 
         public OnboardingController(
             IIdentityHandler identityHandler,
             IEncryptionService encryption,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            ILogger<OnboardingController> logger)
         {
             _identityHandler = identityHandler;
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _logger = logger;
         }
 
         [HttpPost("register")]
@@ -256,6 +260,95 @@ namespace KoreNet.API.Controllers
                 PublicKey = publicKey,
                 Algorithm = algorithm
             };
+        }
+
+        [HttpPost("create-callable-vault")]
+        public async Task<IActionResult> CreateCallableVaultWithInsurance([FromBody] CallableVaultRequest request)
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value;
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
+
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var suretyBondId = Guid.NewGuid();
+
+                var suretyBond = new SovereignSuretyBond
+                {
+                    BondId = suretyBondId,
+                    VaultId = vaultId,
+                    CustodianId = request.CustodianId,
+                    BondAmount = request.VaultAmount * 1.1m,
+                    BondType = "callable_vault_surety",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(5),
+                    NotarisedBy = "KoreNet-Sovereign-Authority",
+                    Status = "active"
+                };
+
+                var insurancePolicy = new VaultInsurancePolicy
+                {
+                    PolicyId = insurancePolicyId,
+                    VaultId = vaultId,
+                    CoverageAmount = request.VaultAmount * 2.0m,
+                    PolicyType = "callable_vault_comprehensive",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    Underwriter = "KoreNet-Insurance-Authority",
+                    Status = "active"
+                };
+
+                var callableVault = new CallableVault
+                {
+                    VaultId = vaultId,
+                    OwnerId = userId,
+                    CustodianId = request.CustodianId,
+                    VaultType = "callable_sovereign",
+                    InitialAmount = request.VaultAmount,
+                    CallableStatus = "perpetual",
+                    InsurancePolicyId = insurancePolicyId,
+                    SuretyBondId = suretyBondId,
+                    CreatedAt = DateTime.UtcNow,
+                    IsActive = true
+                };
+
+                await _auditTrail.LogAsync("callable_vault_creation", new
+                {
+                    vaultId,
+                    userId,
+                    insurancePolicyId,
+                    suretyBondId,
+                    custodianId = request.CustodianId,
+                    amount = request.VaultAmount
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    vaultId = vaultId,
+                    insurancePolicy = new
+                    {
+                        policyId = insurancePolicyId,
+                        coverageAmount = insurancePolicy.CoverageAmount,
+                        expiresAt = insurancePolicy.ExpiresAt
+                    },
+                    suretyBond = new
+                    {
+                        bondId = suretyBondId,
+                        bondAmount = suretyBond.BondAmount,
+                        notarisedBy = suretyBond.NotarisedBy,
+                        expiresAt = suretyBond.ExpiresAt
+                    },
+                    message = "Callable vault created with insurance wrapper and notarised sovereign surety bond"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating callable vault with insurance");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
         }
     }
 

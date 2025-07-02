@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +19,79 @@ builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo 
+    { 
+        Title = "KoreNet API", 
+        Version = "v1",
+        Description = "Comprehensive KoreNet Enterprise API with Open Banking, Vault Management, and Multi-Signature Operations",
+        Contact = new OpenApiContact
+        {
+            Name = "KoreNet Support",
+            Email = "support@korenet.cloud",
+            Url = new Uri("https://korenet.cloud")
+        }
+    });
+    
+    c.SwaggerDoc("openbanking", new OpenApiInfo 
+    { 
+        Title = "KoreNet Open Banking API", 
+        Version = "v1",
+        Description = "Open Banking API with regional compliance (PSD2, CMA9, CDR) and settlement message relay",
+        Contact = new OpenApiContact
+        {
+            Name = "KoreNet Open Banking Support",
+            Email = "openbanking@korenet.cloud",
+            Url = new Uri("https://openbanking.korenet.cloud")
+        }
+    });
+
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                },
+                Scheme = "oauth2",
+                Name = "Bearer",
+                In = ParameterLocation.Header,
+            },
+            new List<string>()
+        }
+    });
+
+    c.TagActionsBy(api =>
+    {
+        if (api.ActionDescriptor.RouteValues["controller"] == "OpenBanking")
+            return new[] { "Open Banking" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "Transfer")
+            return new[] { "Transfers" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "Vault")
+            return new[] { "Vault Management" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "Approval")
+            return new[] { "DAO Approval Workflow" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "Onboarding")
+            return new[] { "User Onboarding" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "Identity")
+            return new[] { "Identity Management" };
+        
+        return new[] { api.ActionDescriptor.RouteValues["controller"] ?? "Default" };
+    });
+});
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
@@ -28,6 +101,11 @@ builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 
 builder.Services.AddScoped(provider =>
 {
@@ -104,11 +182,22 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+app.UseSwagger(c =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    c.RouteTemplate = "swagger/{documentName}/swagger.json";
+});
+
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet API v1");
+    c.SwaggerEndpoint("/swagger/openbanking/swagger.json", "KoreNet Open Banking API v1");
+    c.RoutePrefix = "swagger";
+    c.DocumentTitle = "KoreNet Enterprise API Documentation";
+    c.DefaultModelsExpandDepth(-1);
+    c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
+    c.EnableDeepLinking();
+    c.DisplayRequestDuration();
+});
 
 app.UseHttpsRedirection();
 app.UseRateLimiter();
