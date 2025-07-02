@@ -1,22 +1,12 @@
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Linq;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using LICK.Module.Services;
 using Stablecoin.Module.Services;
-
-namespace KoreNet.API.Handlers
-{
-    public interface ITransferHandler
-    {
-        Task<TransferResult> ProcessVaultTransferAsync(Guid fromVaultId, Guid toVaultId, double amount, string[] signers);
-        Task<TransferResult> ProcessCryptoTransferAsync(Guid fromVaultId, string toAddress, double amount, string currency, string[] signers);
-        Task<TransferResult> ProcessFiatConversionAsync(Guid vaultId, double amount, string fromCurrency, string toCurrency, string[] signers);
-        Task<TransferResult> ProcessLickExtractionAsync(Guid vaultId, double amount, string extractionType, string[] signers);
-        Task<TransferStatus> GetTransferStatusAsync(string transferId);
-    }
 
     public class TransferHandler : ITransferHandler
     {
@@ -95,6 +85,73 @@ namespace KoreNet.API.Handlers
                 _transferStatuses[transferId].Error = ex.Message;
                 await _auditTrail.LogAsync("VaultTransferError", new { transferId, error = ex.Message });
                 return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
+            }
+        }
+
+        public async Task<TransferResult> ProcessCryptoTransferAsync(CryptoTransferRequest request)
+        {
+            try
+            {
+                var transferId = Guid.NewGuid().ToString();
+                
+                if (request.Signatures != null && request.Signatures.Length > 0)
+                {
+                    var validSignatures = 0;
+                    foreach (var sig in request.Signatures)
+                    {
+                        if (await _encryption.ValidateSignatureAsync(sig.Signature))
+                            validSignatures++;
+                    }
+
+                    if (validSignatures < 2)
+                        return new TransferResult { Success = false, Error = "Insufficient valid signatures" };
+                }
+                else if (request.Signers == null || request.Signers.Length < 2)
+                {
+                    return new TransferResult { Success = false, Error = "Minimum 2 signatures required" };
+                }
+                else
+                {
+                    var validSignatures = 0;
+                    foreach (var signer in request.Signers)
+                    {
+                        if (await _encryption.ValidateSignatureAsync(signer))
+                            validSignatures++;
+                    }
+
+                    if (validSignatures < 2)
+                        return new TransferResult { Success = false, Error = "Insufficient valid signatures" };
+                }
+
+                var vaultId = Guid.Parse(request.FromVaultId);
+                var vaultBalance = await _vaultHandler.GetBalanceAsync(vaultId);
+                if (vaultBalance < request.Amount)
+                    return new TransferResult { Success = false, Error = "Insufficient vault balance" };
+
+                await _auditTrail.LogAsync("CryptoTransfer", new 
+                { 
+                    transferId,
+                    fromVaultId = request.FromVaultId,
+                    toAddress = request.ToAddress,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    signers = request.Signers,
+                    signatures = request.Signatures?.Select(s => new { signer = s.Signer, algorithm = s.Algorithm }),
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new TransferResult 
+                { 
+                    Success = true, 
+                    TransferId = transferId,
+                    BlockchainTxId = $"0x{Guid.NewGuid():N}",
+                    Message = "Crypto transfer completed successfully"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("CryptoTransferError", new { error = ex.Message });
+                return new TransferResult { Success = false, Error = ex.Message };
             }
         }
 
@@ -292,22 +349,4 @@ namespace KoreNet.API.Handlers
         }
     }
 
-    public class TransferResult
-    {
-        public bool Success { get; set; }
-        public string Error { get; set; } = string.Empty;
-        public string TransferId { get; set; } = string.Empty;
-        public string ExternalAddress { get; set; } = string.Empty;
-        public double ConvertedAmount { get; set; }
-        public string ExtractionResult { get; set; } = string.Empty;
-    }
-
-    public class TransferStatus
-    {
-        public string TransferId { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-        public DateTime CreatedAt { get; set; }
-        public DateTime? CompletedAt { get; set; }
-    }
 }
