@@ -296,45 +296,59 @@ namespace KoreNet.API.Services
 
         private Dictionary<string, SettlementEndpoint> InitializeSettlementEndpoints()
         {
-            return new Dictionary<string, SettlementEndpoint>
+            var endpoints = new Dictionary<string, SettlementEndpoint>();
+            
+            var regions = new[] { "UK", "EU", "US", "AU", "CA", "SG", "HK", "JP" };
+            
+            foreach (var region in regions)
             {
-                ["UK"] = new SettlementEndpoint
+                var urlKey = $"Settlement:{region}:Url";
+                var tokenKey = $"Settlement:{region}:AuthToken";
+                var secretKey = $"Settlement:{region}:WebhookSecret";
+                
+                var url = Environment.GetEnvironmentVariable(urlKey) ?? GetDefaultSettlementUrl(region);
+                var authToken = Environment.GetEnvironmentVariable(tokenKey) ?? GenerateTemporaryToken();
+                var webhookSecret = Environment.GetEnvironmentVariable(secretKey) ?? GenerateWebhookSecret();
+                
+                if (!string.IsNullOrEmpty(url))
                 {
-                    Region = "UK",
-                    Url = "https://settlement.openbanking.org.uk/webhooks",
-                    AuthToken = "uk_settlement_token",
-                    WebhookSecret = "uk_webhook_secret",
-                    IsActive = true,
-                    RegisteredAt = DateTime.UtcNow
-                },
-                ["EU"] = new SettlementEndpoint
-                {
-                    Region = "EU",
-                    Url = "https://settlement.psd2.eu/webhooks",
-                    AuthToken = "eu_settlement_token",
-                    WebhookSecret = "eu_webhook_secret",
-                    IsActive = true,
-                    RegisteredAt = DateTime.UtcNow
-                },
-                ["US"] = new SettlementEndpoint
-                {
-                    Region = "US",
-                    Url = "https://settlement.nacha.org/webhooks",
-                    AuthToken = "us_settlement_token",
-                    WebhookSecret = "us_webhook_secret",
-                    IsActive = true,
-                    RegisteredAt = DateTime.UtcNow
-                },
-                ["AU"] = new SettlementEndpoint
-                {
-                    Region = "AU",
-                    Url = "https://settlement.cdr.gov.au/webhooks",
-                    AuthToken = "au_settlement_token",
-                    WebhookSecret = "au_webhook_secret",
-                    IsActive = true,
-                    RegisteredAt = DateTime.UtcNow
+                    endpoints[region] = new SettlementEndpoint
+                    {
+                        Region = region,
+                        Url = url,
+                        AuthToken = authToken,
+                        WebhookSecret = webhookSecret,
+                        IsActive = true,
+                        RegisteredAt = DateTime.UtcNow
+                    };
                 }
+            }
+            
+            return endpoints;
+        }
+        
+        private string GetDefaultSettlementUrl(string region)
+        {
+            return region switch
+            {
+                "UK" => "https://settlement.openbanking.org.uk/webhooks",
+                "EU" => "https://settlement.psd2.eu/webhooks", 
+                "US" => "https://settlement.nacha.org/webhooks",
+                "AU" => "https://settlement.cdr.gov.au/webhooks",
+                "CA" => "https://settlement.payments.ca/webhooks",
+                "SG" => "https://settlement.mas.gov.sg/webhooks",
+                "HK" => "https://settlement.hkma.gov.hk/webhooks",
+                "JP" => "https://settlement.boj.or.jp/webhooks",
+                _ => string.Empty
             };
+        }
+        
+        private string GenerateTemporaryToken()
+        {
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[16];
+            rng.GetBytes(bytes);
+            return $"temp_{Convert.ToBase64String(bytes)}";
         }
     }
 
