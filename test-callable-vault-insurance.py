@@ -7,6 +7,7 @@ import requests
 import json
 import jwt
 import base64
+import os
 from datetime import datetime, timedelta, timezone
 
 def test_callable_vault_insurance():
@@ -15,7 +16,7 @@ def test_callable_vault_insurance():
     print("🏛️ CALLABLE VAULT INSURANCE TEST")
     print("=" * 60)
     
-    jwt_secret_b64 = "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
+    jwt_secret_b64 = os.getenv("JWT_SECRET_KEY", "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ==")
     jwt_secret = base64.b64decode(jwt_secret_b64)
     
     payload = {
