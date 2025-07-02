@@ -73,6 +73,48 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
+
+        [HttpPost("{vaultId}/issue-card")]
+        public async Task<IActionResult> IssueCard(Guid vaultId, [FromBody] IssueCardRequest request)
+        {
+            try
+            {
+                var cardId = await _vaultHandler.IssueVirtualCardAsync(vaultId, request.CardType, request.CardholderName);
+                return Ok(new { cardId, cardType = request.CardType, status = "issued" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/pair-wallet")]
+        public async Task<IActionResult> PairWallet(Guid vaultId, [FromBody] PairWalletRequest request)
+        {
+            try
+            {
+                var pairingId = await _vaultHandler.PairTRC20WalletAsync(vaultId, request.WalletAddress, request.WalletType);
+                return Ok(new { pairingId, walletAddress = request.WalletAddress, status = "paired" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/transfer-usdt")]
+        public async Task<IActionResult> TransferUSDT(Guid vaultId, [FromBody] USDTTransferRequest request)
+        {
+            try
+            {
+                var transferId = await _vaultHandler.TransferUSDTAsync(vaultId, request.ToAddress, request.Amount, request.Signers);
+                return Ok(new { transferId, amount = request.Amount, currency = "USDT", status = "completed" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
     }
 
     public class UpdateBalanceRequest
@@ -84,11 +126,34 @@ namespace KoreNet.API.Controllers
     {
         public string OwnerId { get; set; } = string.Empty;
         public double InitialBalance { get; set; }
+        public string Currency { get; set; } = "EUR";
+        public string VaultName { get; set; } = string.Empty;
+        public int MultiSigThreshold { get; set; } = 2;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
     }
 
     public class ValidateMultiSigRequest
     {
         public string[] Signers { get; set; } = Array.Empty<string>();
         public int Threshold { get; set; }
+    }
+
+    public class IssueCardRequest
+    {
+        public string CardType { get; set; } = string.Empty;
+        public string CardholderName { get; set; } = string.Empty;
+    }
+
+    public class PairWalletRequest
+    {
+        public string WalletAddress { get; set; } = string.Empty;
+        public string WalletType { get; set; } = "TRC20";
+    }
+
+    public class USDTTransferRequest
+    {
+        public string ToAddress { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string[] Signers { get; set; } = Array.Empty<string>();
     }
 }

@@ -132,15 +132,20 @@ namespace Fabric.Data.Services
                     AuthorizedSigners = req.AuthorizedSigners.ToArray(),
                     CreatedAt = DateTime.UtcNow,
                     LastModified = DateTime.UtcNow,
-                    IsLocked = false
+                    IsLocked = false,
+                    Currency = req.Currency ?? "EUR",
+                    VaultName = req.VaultName ?? "Operational Vault"
                 };
 
                 await _vaultRepo.CreateAsync(vault);
+                
+                await GenerateCallableInsuranceAsync(vaultId.ToString(), req.InitialBalance, req.Currency ?? "EUR");
                 
                 await _auditTrail.LogVaultOperationAsync(vaultId.ToString(), "CreatePayLockXVault", new 
                 { 
                     ownerId = req.OwnerId,
                     initialBalance = req.InitialBalance,
+                    currency = req.Currency,
                     threshold = req.MultiSigThreshold,
                     signers = req.AuthorizedSigners.ToArray(),
                     requestedBy = ctx.Peer
@@ -355,13 +360,37 @@ namespace Fabric.Data.Services
                     Found = user != null,
                     Username = user?.Username ?? "",
                     Email = user?.Email ?? "",
-                    UserId = user?.UserId ?? "",
+                    UserId = user?.UserId.ToString() ?? "",
                     DisplayNumber = user?.DisplayNumber ?? 0
                 };
             }
             catch
             {
                 return new GetUserByUsernameResponse { Found = false };
+            }
+        }
+
+        private async Task GenerateCallableInsuranceAsync(string vaultId, double amount, string currency)
+        {
+            try
+            {
+                var insuranceId = Guid.NewGuid().ToString();
+                var bondId = Guid.NewGuid().ToString();
+                var overCollateralization = amount * 0.10;
+                
+                await _auditTrail.LogVaultOperationAsync(vaultId, "GenerateCallableInsurance", new 
+                { 
+                    insuranceId,
+                    bondId,
+                    amount,
+                    currency,
+                    overCollateralization,
+                    generatedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GenerateCallableInsuranceError", new { vaultId, error = ex.Message });
             }
         }
     }

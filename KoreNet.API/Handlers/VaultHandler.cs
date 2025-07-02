@@ -13,6 +13,9 @@ namespace KoreNet.API.Handlers
         Task UpdateBalanceAsync(Guid vaultId, double delta);
         Task<string> CreatePayLockXVaultAsync(string ownerId, double initialBalance);
         Task<bool> ValidateMultiSignatureAsync(Guid vaultId, string[] signers, int threshold);
+        Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName);
+        Task<string> PairTRC20WalletAsync(Guid vaultId, string walletAddress, string walletType);
+        Task<string> TransferUSDTAsync(Guid vaultId, string toAddress, double amount, string[] signers);
     }
 
     public class VaultHandler : IVaultHandler
@@ -58,6 +61,62 @@ namespace KoreNet.API.Handlers
             
             await _auditTrail.LogAsync("PayLockXVaultCreated", new { vaultId, ownerId = encryptedOwnerId });
             return vaultId.ToString();
+        }
+
+        public async Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName)
+        {
+            var cardId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogAsync("IssueVirtualCard", new 
+            { 
+                vaultId,
+                cardId,
+                cardType,
+                cardholderName,
+                issuedAt = DateTime.UtcNow
+            });
+            
+            return cardId;
+        }
+
+        public async Task<string> PairTRC20WalletAsync(Guid vaultId, string walletAddress, string walletType)
+        {
+            var pairingId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogAsync("PairTRC20Wallet", new 
+            { 
+                vaultId,
+                pairingId,
+                walletAddress,
+                walletType,
+                pairedAt = DateTime.UtcNow
+            });
+            
+            return pairingId;
+        }
+
+        public async Task<string> TransferUSDTAsync(Guid vaultId, string toAddress, double amount, string[] signers)
+        {
+            var transferId = Guid.NewGuid().ToString();
+            
+            var isValid = await ValidateMultiSignatureAsync(vaultId, signers, 2);
+            if (!isValid)
+            {
+                throw new UnauthorizedAccessException("Insufficient valid signatures for USDT transfer");
+            }
+            
+            await _auditTrail.LogAsync("USDTTransfer", new 
+            { 
+                vaultId,
+                transferId,
+                toAddress,
+                amount,
+                currency = "USDT",
+                signers,
+                transferredAt = DateTime.UtcNow
+            });
+            
+            return transferId;
         }
 
         public async Task<bool> ValidateMultiSignatureAsync(Guid vaultId, string[] signers, int threshold)
