@@ -61,6 +61,8 @@ message CreatePayLockXVaultRequest {
   double initial_balance = 2;
   int32 multi_sig_threshold = 3;
   repeated string authorized_signers = 4;
+  string currency = 5;
+  string vault_name = 6;
 }
 message CreatePayLockXVaultResponse {
   bool success = 1;
