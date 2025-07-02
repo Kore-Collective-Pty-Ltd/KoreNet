@@ -43,9 +43,12 @@ az deployment group create \
 
 ## DNS Records Configuration
 
-### korenet.cloud A Records
+### korenet.cloud DNS Records
+
+#### A Records
 All subdomains point to Kubernetes ingress IP `10.99.167.98`:
 
+**Application Subdomains:**
 | Subdomain | Type | Value | TTL |
 |-----------|------|-------|-----|
 | api | A | 10.99.167.98 | 300 |
@@ -61,6 +64,34 @@ All subdomains point to Kubernetes ingress IP `10.99.167.98`:
 | rrr | A | 10.99.167.98 | 300 |
 | sahara | A | 10.99.167.98 | 300 |
 | control | A | 10.99.167.98 | 300 |
+
+**Customer Production Subdomains:**
+| Subdomain | Type | Value | TTL |
+|-----------|------|-------|-----|
+| admin | A | 10.99.167.98 | 300 |
+| vault | A | 10.99.167.98 | 300 |
+| auth | A | 10.99.167.98 | 300 |
+| chain | A | 10.99.167.98 | 300 |
+| payments | A | 10.99.167.98 | 300 |
+| benjii | A | 10.99.167.98 | 300 |
+| command | A | 10.99.167.98 | 300 |
+
+#### MX Records for Microsoft 365 Email
+| Name | Type | Priority | Value | TTL |
+|------|------|----------|-------|-----|
+| @ | MX | 0 | korenet-cloud.mail.protection.outlook.com | 300 |
+
+#### TXT Records for Email Authentication
+| Name | Type | Value | TTL |
+|------|------|-------|-----|
+| @ | TXT | v=spf1 include:spf.protection.outlook.com -all | 300 |
+
+#### CNAME Records for Staging Environments
+| Name | Type | Value | TTL |
+|------|------|-------|-----|
+| staging.api | CNAME | api.korenet.cloud | 300 |
+| staging.hooks | CNAME | hooks.korenet.cloud | 300 |
+| staging.openbanking | CNAME | openbanking.korenet.cloud | 300 |
 
 ### korenet.vip A Records
 | Subdomain | Type | Value | TTL |

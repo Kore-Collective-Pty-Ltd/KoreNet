@@ -148,6 +148,117 @@ output "dns_zone_vip_name_servers" {
   value       = azurerm_dns_zone.korenet_vip.name_servers
 }
 
+resource "azurerm_dns_mx_record" "korenet_mail" {
+  name                = "@"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+
+  record {
+    preference = 0
+    exchange   = "korenet-cloud.mail.protection.outlook.com"
+  }
+}
+
+resource "azurerm_dns_txt_record" "spf" {
+  name                = "@"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+
+  record {
+    value = "v=spf1 include:spf.protection.outlook.com -all"
+  }
+}
+
+resource "azurerm_dns_a_record" "admin" {
+  name                = "admin"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "vault" {
+  name                = "vault"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "auth" {
+  name                = "auth"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "chain" {
+  name                = "chain"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "payments" {
+  name                = "payments"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "benjii" {
+  name                = "benjii"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "command" {
+  name                = "command"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_cname_record" "staging_api" {
+  name                = "staging.api"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  record              = "api.korenet.cloud"
+}
+
+resource "azurerm_dns_cname_record" "staging_hooks" {
+  name                = "staging.hooks"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  record              = "hooks.korenet.cloud"
+}
+
+resource "azurerm_dns_cname_record" "staging_openbanking" {
+  name                = "staging.openbanking"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  record              = "openbanking.korenet.cloud"
+}
+
+resource "azurerm_dns_cname_record" "autodiscover" {
+  name                = "autodiscover"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  record              = "autodiscover.outlook.com"
+}
+
 output "dns_zone_id" {
   description = "ID of the korenet.cloud DNS zone"
   value       = azurerm_dns_zone.korenet_cloud.id
