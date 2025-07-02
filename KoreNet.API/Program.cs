@@ -23,6 +23,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
+builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
@@ -37,18 +38,57 @@ builder.Services.AddScoped(provider =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        byte[] keyBytes;
+        
+        Console.WriteLine($"JWT: Raw secret from config: {jwtSecret}");
+        
+        try
+        {
+            var decodedSecret = Convert.FromBase64String(jwtSecret);
+            var secretString = Encoding.UTF8.GetString(decodedSecret);
+            Console.WriteLine($"JWT: Decoded K8s secret: {secretString}");
+            
+            keyBytes = Convert.FromBase64String(secretString);
+            Console.WriteLine($"JWT: Successfully decoded double base64 secret, final length: {keyBytes.Length} bytes");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"JWT: Failed to decode double base64, trying single decode: {ex.Message}");
+            try
+            {
+                keyBytes = Convert.FromBase64String(jwtSecret);
+                Console.WriteLine($"JWT: Successfully decoded single base64 secret, length: {keyBytes.Length} bytes");
+            }
+            catch (Exception ex2)
+            {
+                Console.WriteLine($"JWT: Failed to decode base64, using UTF8: {ex2.Message}");
+                keyBytes = Encoding.UTF8.GetBytes(jwtSecret);
+                Console.WriteLine($"JWT: Using UTF8 secret, length: {keyBytes.Length} bytes");
+            }
+        }
+        
+        if (keyBytes.Length != 16 && keyBytes.Length != 24 && keyBytes.Length != 32)
+        {
+            Console.WriteLine($"JWT: Invalid key size {keyBytes.Length}, using SHA256 hash");
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            keyBytes = sha256.ComputeHash(keyBytes);
+            Console.WriteLine($"JWT: Final key size after SHA256: {keyBytes.Length} bytes");
+        }
+        
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(
-                builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Default-Secret-Key-2024-Enterprise")),
+            IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
             ValidateIssuer = true,
             ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
             ValidateAudience = true,
             ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
             ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero
+            ClockSkew = TimeSpan.FromMinutes(5)
         };
+        
+        Console.WriteLine($"JWT: Configuration complete - Issuer: {options.TokenValidationParameters.ValidIssuer}, Audience: {options.TokenValidationParameters.ValidAudience}");
     });
 
 builder.Services.AddRateLimiter(options =>

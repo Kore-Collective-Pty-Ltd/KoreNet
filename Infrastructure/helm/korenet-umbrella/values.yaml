@@ -6,6 +6,8 @@ global:
   domains:
     api: "api.korenet.cloud"
     hooks: "hooks.korenet.cloud"
+    onboarding: "onboarding.korenet.cloud"
+    vip: "*.korenet.vip"
     lick: "lick.korenet.cloud"
     pulse: "pulse.korenet.cloud"
     ids: "ids.korenet.cloud"
@@ -31,8 +33,8 @@ global:
     port: 6379
     
   security:
-    jwtSecret: ""
-    encryptionKey: ""
+    jwtSecret: ""  # Set via environment variable JWT_SECRET
+    encryptionKey: ""  # Set via environment variable ENCRYPTION_KEY
     
   azure:
     vaultUri: "https://korenet-vault.vault.azure.net"
@@ -115,6 +117,10 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
+      - host: onboarding.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
     tls:
       - secretName: korenet-api-tls
         hosts:
@@ -128,6 +134,7 @@ korenet-api:
           - rrr.korenet.cloud
           - sahara.korenet.cloud
           - control.korenet.cloud
+          - onboarding.korenet.cloud
   resources:
     limits:
       cpu: 1000m
@@ -277,9 +284,9 @@ common-fabric:
 postgresql:
   enabled: true
   auth:
-    postgresPassword: "korenet-postgres-password"
+    postgresPassword: ""  # Set via environment variable POSTGRES_PASSWORD
     username: "korenet"
-    password: "korenet-password"
+    password: ""  # Set via environment variable POSTGRES_USER_PASSWORD
     database: "korenet_fabric"
   primary:
     persistence:
@@ -297,7 +304,7 @@ redis:
   enabled: true
   auth:
     enabled: true
-    password: "korenet-redis-password"
+    password: ""  # Set via environment variable REDIS_PASSWORD
   master:
     persistence:
       enabled: true
@@ -314,7 +321,7 @@ rabbitmq:
   enabled: true
   auth:
     username: "korenet"
-    password: "korenet-rabbitmq-password"
+    password: ""  # Set via environment variable RABBITMQ_PASSWORD
   persistence:
     enabled: true
     size: 8Gi
