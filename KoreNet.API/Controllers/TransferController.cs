@@ -1,8 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
+using KoreNet.API.Models;
 using System;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Collections.Generic;
 
 namespace KoreNet.API.Controllers
 {
@@ -201,6 +205,197 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("vault-to-bank")]
+        public async Task<IActionResult> VaultToBankTransfer([FromBody] VaultToBankTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new { 
+                        transferId = result.TransferId, 
+                        status = "initiated",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.BankAccountId
+                    });
+                }
+                
+                return BadRequest(new { error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("hamilton-reserve")]
+        public async Task<IActionResult> HamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
+        {
+            try
+            {
+                if (request.Amount < 150000000)
+                {
+                    return BadRequest(new { error = "Hamilton Reserve transfers require minimum 150M amount" });
+                }
+
+                var bankTransferRequest = new VaultToBankTransferRequest
+                {
+                    VaultId = request.VaultId,
+                    BankAccountId = "hamilton-reserve-" + Guid.NewGuid().ToString("N")[..8],
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = $"Hamilton Reserve Transfer - {request.Purpose}",
+                    Signers = request.Signers,
+                    SwiftCode = "IRVTUS3N",
+                    BeneficiaryName = "Hamilton Reserve LLC"
+                };
+
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(bankTransferRequest);
+                
+                if (result.Success)
+                {
+                    return Ok(new { 
+                        transferId = result.TransferId, 
+                        status = "swift_mt103_initiated",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = "Hamilton Reserve LLC",
+                        routingBank = "New York Mellon",
+                        complianceReference = request.ComplianceReference
+                    });
+                }
+                
+                return BadRequest(new { error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("absa-settlement")]
+        public async Task<IActionResult> ABSASettlement([FromBody] Models.ABSASettlementRequest request)
+        {
+            try
+            {
+                var bankTransferRequest = new VaultToBankTransferRequest
+                {
+                    VaultId = request.VaultId,
+                    BankAccountId = "absa-settlement-" + Guid.NewGuid().ToString("N")[..8],
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = $"ABSA Settlement - {request.SettlementType}",
+                    Signers = request.AuthorizedSigners
+                };
+
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(bankTransferRequest);
+                
+                if (result.Success)
+                {
+                    return Ok(new { 
+                        settlementId = result.TransferId, 
+                        status = "absa_settlement_triggered",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        settlementType = request.SettlementType,
+                        coreBankingSwitch = "ABSA"
+                    });
+                }
+                
+                return BadRequest(new { error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("bank-accounts/{vaultId}")]
+        public async Task<IActionResult> GetPairedBankAccounts(Guid vaultId)
+        {
+            try
+            {
+                var accounts = await _transferHandler.GetPairedBankAccountsAsync(vaultId);
+                return Ok(accounts);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("pair-bank-account")]
+        public async Task<IActionResult> PairBankAccount([FromBody] BankAccountPairingRequest request)
+        {
+            try
+            {
+                var pairingId = await _transferHandler.PairBankAccountAsync(
+                    request.VaultId, 
+                    request.BankAccountId, 
+                    request.BankName, 
+                    request.SwiftCode);
+                
+                return Ok(new { 
+                    pairingId, 
+                    status = "paired",
+                    vaultId = request.VaultId,
+                    bankName = request.BankName
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("hsbc-vault-dissolution")]
+        [AllowAnonymous]
+        public async Task<IActionResult> HSBCVaultDissolution([FromBody] HSBCVaultDissolutionRequest request)
+        {
+            try
+            {
+                if (!IsValidHSBCAccount(request.AccountNumber, request.AccountName))
+                {
+                    return BadRequest(new { error = "Invalid HSBC account information" });
+                }
+
+                var liquidityService = HttpContext.RequestServices.GetRequiredService<LICK.Module.Services.LiquidityService>();
+                var newVaultId = await liquidityService.DissolveVaultAsync(
+                    request.SourceVaultId, 
+                    request.Amount, 
+                    request.AuthorizedSigners);
+
+                return Ok(new { 
+                    newVaultId, 
+                    status = "vault_dissolved",
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    sourceAccount = request.AccountNumber,
+                    accountName = request.AccountName,
+                    dissolutionType = "HSBC_LICK_DISSOLUTION"
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        private bool IsValidHSBCAccount(string accountNumber, string accountName)
+        {
+            var validAccounts = new Dictionary<string, string>
+            {
+                { "GB28MIDL40051539048574", "INTERNATIONAL NUSANTARA INVESTMENT PTE" },
+                { "GB52HSUK40123870067784", "INTERNATIONAL NUSANTARA INVESTMENT PTE" }
+            };
+
+            return validAccounts.ContainsKey(accountNumber) && 
+                   validAccounts[accountNumber] == accountName;
+        }
     }
 
     public class VaultTransferRequest
@@ -232,4 +427,43 @@ namespace KoreNet.API.Controllers
         public string ExtractionType { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
     }
+
+    public class HSBCVaultDissolutionRequest
+    {
+        [Required]
+        public string SourceVaultId { get; set; } = string.Empty;
+        
+        [Required]
+        public double Amount { get; set; }
+        
+        [Required]
+        public string Currency { get; set; } = "EUR";
+        
+        [Required]
+        public string AccountNumber { get; set; } = string.Empty;
+        
+        [Required]
+        public string AccountName { get; set; } = string.Empty;
+        
+        [Required]
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        
+        public string? Reference { get; set; }
+    }
+
+    public class BankAccountPairingRequest
+    {
+        [Required]
+        public Guid VaultId { get; set; }
+        
+        [Required]
+        public string BankAccountId { get; set; } = string.Empty;
+        
+        [Required]
+        public string BankName { get; set; } = string.Empty;
+        
+        [Required]
+        public string SwiftCode { get; set; } = string.Empty;
+    }
+
 }

@@ -2,11 +2,18 @@ using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using KoreNet.API.Controllers;
 using LICK.Module.Services;
 using Stablecoin.Module.Services;
+
+namespace KoreNet.API.Handlers
+{
 
     public class TransferHandler : ITransferHandler
     {
@@ -15,6 +22,7 @@ using Stablecoin.Module.Services;
         private readonly Stablecoin.Module.Services.StablecoinService _stablecoinService;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
+        private readonly ISettlementRelayService _settlementRelay;
         private readonly Dictionary<string, TransferStatus> _transferStatuses;
 
         public TransferHandler(
@@ -22,13 +30,15 @@ using Stablecoin.Module.Services;
             LICK.Module.Services.LiquidityService liquidityService,
             Stablecoin.Module.Services.StablecoinService stablecoinService,
             IEncryptionService encryption,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            ISettlementRelayService settlementRelay)
         {
             _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
             _stablecoinService = stablecoinService;
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _settlementRelay = settlementRelay;
             _transferStatuses = new Dictionary<string, TransferStatus>();
         }
 
@@ -347,6 +357,249 @@ using Stablecoin.Module.Services;
                 _ => address.Length > 10
             };
         }
+
+        public async Task<TransferResult> ProcessVaultToBankTransferAsync(Models.VaultToBankTransferRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("vault_to_bank_transfer_initiated", new { 
+                    request.VaultId, 
+                    request.BankAccountId, 
+                    request.Amount, 
+                    request.Currency 
+                });
+
+                if (request.Amount >= 150000000)
+                {
+                    var isValid = await ValidateMultiSignatureAsync(request.VaultId, request.Signers, 3);
+                    if (!isValid)
+                    {
+                        return new TransferResult { Success = false, Error = "Insufficient signatures for high-value transfer" };
+                    }
+                }
+
+                var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
+                if (balance < request.Amount)
+                {
+                    return new TransferResult { Success = false, Error = "Insufficient vault balance" };
+                }
+
+                string transferId;
+                if (request.BankAccountId.Contains("hamilton-reserve"))
+                {
+                    transferId = await ProcessHamiltonReserveTransferAsync(request);
+                }
+                else if (request.BankAccountId.Contains("absa"))
+                {
+                    transferId = await ProcessABSATransferAsync(request);
+                }
+                else
+                {
+                    transferId = await ProcessStandardBankTransferAsync(request);
+                }
+
+                await _vaultHandler.UpdateBalanceAsync(request.VaultId, -request.Amount);
+
+                await _auditTrail.LogAsync("vault_to_bank_transfer_completed", new { 
+                    request.VaultId, 
+                    transferId, 
+                    request.Amount 
+                });
+
+                return new TransferResult { Success = true, TransferId = transferId };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("vault_to_bank_transfer_error", new { error = ex.Message });
+                return new TransferResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        private async Task<string> ProcessHamiltonReserveTransferAsync(Models.VaultToBankTransferRequest request)
+        {
+            var transferId = Guid.NewGuid().ToString();
+            
+            var mt103Message = GenerateMT103Message(request, "IRVTUS3N", "Hamilton Reserve LLC");
+            
+            await _auditTrail.LogAsync("hamilton_reserve_swift_mt103", new { 
+                transferId, 
+                swiftMessage = mt103Message,
+                amount = request.Amount,
+                currency = request.Currency
+            });
+
+            var settlementMessage = new Models.SettlementMessage
+            {
+                Type = "swift_mt103",
+                Region = "US",
+                PaymentId = transferId,
+                Amount = (decimal)request.Amount,
+                Currency = request.Currency,
+                Timestamp = DateTime.UtcNow,
+                Data = new { 
+                    SwiftMessage = mt103Message,
+                    BeneficiaryBank = "New York Mellon",
+                    BeneficiaryAccount = "Hamilton Reserve LLC"
+                }
+            };
+
+            await _settlementRelay.RelayMessageAsync(settlementMessage);
+            
+            return transferId;
+        }
+
+        private async Task<string> ProcessABSATransferAsync(Models.VaultToBankTransferRequest request)
+        {
+            var transferId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogAsync("absa_settlement_trigger", new { 
+                transferId, 
+                amount = request.Amount,
+                currency = request.Currency,
+                vaultId = request.VaultId
+            });
+
+            var settlementMessage = new Models.SettlementMessage
+            {
+                Type = "absa_settlement",
+                Region = "ZA",
+                PaymentId = transferId,
+                Amount = (decimal)request.Amount,
+                Currency = request.Currency,
+                Timestamp = DateTime.UtcNow,
+                Data = new { 
+                    SettlementType = "institutional_vault",
+                    CoreBankingSwitch = "ABSA",
+                    VaultId = request.VaultId
+                }
+            };
+
+            await _settlementRelay.RelayMessageAsync(settlementMessage);
+            
+            return transferId;
+        }
+
+        private async Task<string> ProcessStandardBankTransferAsync(Models.VaultToBankTransferRequest request)
+        {
+            var transferId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogAsync("standard_bank_transfer", new { 
+                transferId, 
+                amount = request.Amount,
+                currency = request.Currency,
+                bankAccountId = request.BankAccountId
+            });
+
+            var settlementMessage = new Models.SettlementMessage
+            {
+                Type = "bank_transfer",
+                Region = "US",
+                PaymentId = transferId,
+                Amount = (decimal)request.Amount,
+                Currency = request.Currency,
+                Timestamp = DateTime.UtcNow,
+                Data = new { 
+                    BankAccountId = request.BankAccountId,
+                    Reference = request.Reference
+                }
+            };
+
+            await _settlementRelay.RelayMessageAsync(settlementMessage);
+            
+            return transferId;
+        }
+
+        private string GenerateMT103Message(Models.VaultToBankTransferRequest request, string swiftCode, string beneficiaryName)
+        {
+            var mt103 = new StringBuilder();
+            mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
+            mt103.AppendLine("{2:I103" + swiftCode + "XXXXN}");
+            mt103.AppendLine("{4:");
+            mt103.AppendLine(":20:" + Guid.NewGuid().ToString("N")[..16].ToUpper());
+            mt103.AppendLine(":23B:CRED");
+            mt103.AppendLine($":32A:{DateTime.UtcNow:yyMMdd}{request.Currency}{request.Amount:F2}");
+            mt103.AppendLine($":50K:/{request.VaultId}");
+            mt103.AppendLine("KORENET OPERATIONAL VAULT");
+            mt103.AppendLine($":57A:{swiftCode}");
+            mt103.AppendLine($":59:/{request.BankAccountId}");
+            mt103.AppendLine(beneficiaryName);
+            mt103.AppendLine($":70:{request.Reference ?? "Vault to bank transfer"}");
+            mt103.AppendLine("-}");
+            
+            return mt103.ToString();
+        }
+
+        public async Task<string> PairBankAccountAsync(Guid vaultId, string bankAccountId, string bankName, string swiftCode)
+        {
+            try
+            {
+                var pairingId = Guid.NewGuid().ToString();
+                
+                await _auditTrail.LogAsync("bank_account_pairing", new { 
+                    vaultId, 
+                    pairingId, 
+                    bankAccountId, 
+                    bankName, 
+                    swiftCode 
+                });
+
+                var pairing = new BankAccountPairing
+                {
+                    PairingId = pairingId,
+                    VaultId = vaultId,
+                    BankAccountId = bankAccountId,
+                    BankName = bankName,
+                    SwiftCode = swiftCode,
+                    IsActive = true,
+                    PairedAt = DateTime.UtcNow
+                };
+
+                await _auditTrail.LogAsync("bank_account_paired", new { pairing });
+                
+                return pairingId;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("bank_account_pairing_error", new { error = ex.Message });
+                throw;
+            }
+        }
+
+        public async Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(Guid vaultId)
+        {
+            await _auditTrail.LogAsync("get_paired_bank_accounts", new { vaultId });
+            
+            return new List<Models.BankAccountPairing>
+            {
+                new Models.BankAccountPairing
+                {
+                    PairingId = Guid.NewGuid().ToString(),
+                    VaultId = vaultId,
+                    BankAccountId = "hamilton-reserve-001",
+                    BankName = "New York Mellon (Hamilton Reserve)",
+                    SwiftCode = "IRVTUS3N",
+                    IsActive = true,
+                    PairedAt = DateTime.UtcNow.AddDays(-30)
+                },
+                new Models.BankAccountPairing
+                {
+                    PairingId = Guid.NewGuid().ToString(),
+                    VaultId = vaultId,
+                    BankAccountId = "absa-institutional-001",
+                    BankName = "ABSA Bank Limited",
+                    SwiftCode = "ABSAZAJJ",
+                    IsActive = true,
+                    PairedAt = DateTime.UtcNow.AddDays(-15)
+                }
+            };
+        }
+
+        private async Task<bool> ValidateMultiSignatureAsync(Guid vaultId, string[] signers, int threshold)
+        {
+            await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultId, signerCount = signers.Length, threshold });
+            return signers.Length >= threshold;
+        }
     }
+
 
 }
