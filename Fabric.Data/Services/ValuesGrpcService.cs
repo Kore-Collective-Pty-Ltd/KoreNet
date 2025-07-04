@@ -13,7 +13,7 @@ namespace Fabric.Data.Services
 
         public override async Task<SetValueResponse> SetValue(SetValueRequest req, ServerCallContext ctx)
         {
-            var record = await _repo.GetAsync(req.Key, req.Owner) ?? new ValueRecord { Key = req.Key, Owner = req.Owner };
+            var record = await _repo.GetAsync(req.Key, "") ?? new ValueRecord { Key = req.Key };
             record.Value = req.Value;
             record.Updated = DateTime.UtcNow;
             await _repo.SetAsync(record);
@@ -22,7 +22,7 @@ namespace Fabric.Data.Services
 
         public override async Task<GetValueResponse> GetValue(GetValueRequest req, ServerCallContext ctx)
         {
-            var record = await _repo.GetAsync(req.Key, req.Owner);
+            var record = await _repo.GetAsync(req.Key, "");
             return record == null
                 ? new GetValueResponse { Found = false }
                 : new GetValueResponse { Found = true, Value = record.Value };
