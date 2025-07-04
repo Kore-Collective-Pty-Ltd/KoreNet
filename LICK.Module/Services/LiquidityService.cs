@@ -153,6 +153,7 @@ namespace LICK.Module.Services
         {
             try
             {
+                // Validate multi-signature for large amounts (500B EUR threshold)
                 if (amount >= 500000000000)
                 {
                     var isValid = await ValidateMultiSignatureAsync(sourceVaultId, authorizedSigners, 3);
@@ -163,7 +164,14 @@ namespace LICK.Module.Services
                 }
 
                 var krptPayload = CreateKrptPayload(sourceVaultId, "burn", amount, authorizedSigners);
-                await ValidateKrptSchemaAsync(krptPayload);
+                
+                await _auditTrail.LogAsync("KrptPayloadGenerated", new 
+                { 
+                    sourceVaultId,
+                    krptPayload,
+                    operation = "vault_dissolution",
+                    timestamp = DateTime.UtcNow
+                });
 
                 var newVaultId = await CreateDissolvedVaultAsync(amount, authorizedSigners);
 
