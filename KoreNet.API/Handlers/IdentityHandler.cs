@@ -48,7 +48,7 @@ namespace KoreNet.API.Handlers
             var rsp = await _client.GetUserAsync(new GetUserRequest { UserId = userId });
             if (!rsp.Found) throw new KeyNotFoundException($"User {userId} not found");
             
-            return new UserRecord(rsp.UserId, rsp.Username, rsp.Email, rsp.DisplayNumber);
+            return new UserRecord(rsp.UserId, rsp.Username, rsp.Email, 0);
         }
 
         public async Task<bool> AuthenticateUserAsync(string userId, string token)
