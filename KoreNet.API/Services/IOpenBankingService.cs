@@ -28,5 +28,6 @@ namespace KoreNet.API.Services
         Task ProcessIncomingSettlementAsync(SettlementWebhookRequest request);
         Task<SettlementStatus> GetSettlementStatusAsync(string settlementReference);
         Task RegisterSettlementEndpointAsync(string region, string endpointUrl, string authToken);
+        Task ProcessBankTransferSettlementAsync(SettlementMessage message);
     }
 }

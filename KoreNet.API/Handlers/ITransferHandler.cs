@@ -1,5 +1,7 @@
 using System;
 using System.Threading.Tasks;
+using System.Collections.Generic;
+using KoreNet.API.Controllers;
 
 namespace KoreNet.API.Handlers
 {
@@ -11,6 +13,9 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ProcessFiatConversionAsync(Guid vaultId, double amount, string fromCurrency, string toCurrency, string[] signers);
         Task<TransferResult> ProcessLickExtractionAsync(Guid vaultId, double amount, string extractionType, string[] signers);
         Task<TransferStatus> GetTransferStatusAsync(string transferId);
+        Task<TransferResult> ProcessVaultToBankTransferAsync(Models.VaultToBankTransferRequest request);
+        Task<string> PairBankAccountAsync(Guid vaultId, string bankAccountId, string bankName, string swiftCode);
+        Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(Guid vaultId);
     }
 
     public class CryptoTransferRequest

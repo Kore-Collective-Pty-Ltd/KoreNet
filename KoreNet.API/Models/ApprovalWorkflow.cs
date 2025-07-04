@@ -63,16 +63,6 @@ namespace KoreNet.API.Models
         public string Description { get; set; } = string.Empty;
     }
 
-    public class PaymentInitiationRequest
-    {
-        public string PaymentType { get; set; } = string.Empty;
-        public double Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string FromVaultId { get; set; } = string.Empty;
-        public string ToAddress { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string Metadata { get; set; } = string.Empty;
-    }
 
     public class ApprovalVoteRequest
     {
