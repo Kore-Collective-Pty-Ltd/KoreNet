@@ -350,6 +350,93 @@ namespace KoreNet.API.Services
             rng.GetBytes(bytes);
             return $"temp_{Convert.ToBase64String(bytes)}";
         }
+
+        public async Task ProcessBankTransferSettlementAsync(SettlementMessage message)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("bank_transfer_settlement_processing", new { 
+                    message.Type, 
+                    message.PaymentId, 
+                    message.Amount 
+                });
+
+                switch (message.Type)
+                {
+                    case "swift_mt103":
+                        await ProcessSWIFTSettlementAsync(message);
+                        break;
+                    case "absa_settlement":
+                        await ProcessABSASettlementAsync(message);
+                        break;
+                    default:
+                        await ProcessStandardBankSettlementAsync(message);
+                        break;
+                }
+
+                _logger.LogInformation("Bank transfer settlement processed: {Type} for payment {PaymentId}", 
+                    message.Type, message.PaymentId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing bank transfer settlement");
+                throw;
+            }
+        }
+
+        private async Task ProcessSWIFTSettlementAsync(SettlementMessage message)
+        {
+            await _auditTrail.LogAsync("swift_mt103_settlement", new { 
+                message.PaymentId, 
+                message.Data 
+            });
+
+            var swiftEndpoint = _settlementEndpoints.GetValueOrDefault("SWIFT") ?? 
+                new SettlementEndpoint 
+                { 
+                    Region = "SWIFT", 
+                    Url = "https://swift.korenet.cloud/mt103", 
+                    IsActive = true 
+                };
+
+            await ForwardToExternalSettlementAsync(message, swiftEndpoint);
+        }
+
+        private async Task ProcessABSASettlementAsync(SettlementMessage message)
+        {
+            await _auditTrail.LogAsync("absa_core_banking_settlement", new { 
+                message.PaymentId, 
+                message.Data 
+            });
+
+            var absaEndpoint = _settlementEndpoints.GetValueOrDefault("ABSA") ?? 
+                new SettlementEndpoint 
+                { 
+                    Region = "ZA", 
+                    Url = "https://absa.korenet.cloud/settlement", 
+                    IsActive = true 
+                };
+
+            await ForwardToExternalSettlementAsync(message, absaEndpoint);
+        }
+
+        private async Task ProcessStandardBankSettlementAsync(SettlementMessage message)
+        {
+            await _auditTrail.LogAsync("standard_bank_settlement", new { 
+                message.PaymentId, 
+                message.Data 
+            });
+
+            var endpoint = _settlementEndpoints.GetValueOrDefault(message.Region) ?? 
+                new SettlementEndpoint 
+                { 
+                    Region = message.Region, 
+                    Url = $"https://banking.{message.Region.ToLower()}.korenet.cloud/settlement", 
+                    IsActive = true 
+                };
+
+            await ForwardToExternalSettlementAsync(message, endpoint);
+        }
     }
 
     public class SettlementEndpoint

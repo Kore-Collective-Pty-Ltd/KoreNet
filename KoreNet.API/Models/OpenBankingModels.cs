@@ -219,4 +219,5 @@ namespace KoreNet.API.Models
         public string NotarisedBy { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
     }
+
 }

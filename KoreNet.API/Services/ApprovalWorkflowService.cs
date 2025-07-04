@@ -31,23 +31,23 @@ namespace KoreNet.API.Services
         {
             var rule = await GetApplicableRuleAsync(request);
             if (rule == null)
-                throw new InvalidOperationException($"No approval rule found for payment type: {request.PaymentType}");
+                throw new InvalidOperationException($"No approval rule found for payment type: bank_transfer");
 
             var approvalRequest = new ApprovalRequest
             {
                 PaymentId = Guid.NewGuid().ToString(),
-                PaymentType = request.PaymentType,
-                Amount = request.Amount,
+                PaymentType = "bank_transfer",
+                Amount = (double)request.Amount,
                 Currency = request.Currency,
-                FromVaultId = request.FromVaultId,
-                ToAddress = request.ToAddress,
+                FromVaultId = request.DebtorAccountId,
+                ToAddress = request.CreditorAccountId,
                 InitiatedBy = initiatedBy,
                 RequiredApprovers = rule.RequiredApprovers,
                 RequiredApprovalCount = rule.RequiredApprovalCount,
                 ExpiresAt = DateTime.UtcNow.AddHours(rule.ExpirationHours),
                 Metadata = JsonSerializer.Serialize(new { 
-                    description = request.Description,
-                    metadata = request.Metadata,
+                    reference = request.Reference,
+                    remittanceInformation = request.RemittanceInformation,
                     ruleId = rule.RuleId
                 })
             };
@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
             {
                 requestId = approvalRequest.RequestId,
                 paymentId = approvalRequest.PaymentId,
-                paymentType = request.PaymentType,
+                paymentType = "bank_transfer",
                 amount = request.Amount,
                 currency = request.Currency,
                 initiatedBy,
@@ -297,9 +297,9 @@ namespace KoreNet.API.Services
         {
             return _approvalRules.Values
                 .Where(r => r.IsActive &&
-                           r.PaymentType == request.PaymentType &&
-                           request.Amount >= r.MinAmount &&
-                           request.Amount <= r.MaxAmount &&
+                           r.PaymentType == "bank_transfer" &&
+                           (double)request.Amount >= r.MinAmount &&
+                           (double)request.Amount <= r.MaxAmount &&
                            (string.IsNullOrEmpty(r.Currency) || r.Currency == request.Currency))
                 .OrderByDescending(r => r.MinAmount)
                 .FirstOrDefault();
