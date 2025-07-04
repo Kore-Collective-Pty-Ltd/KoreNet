@@ -14,10 +14,12 @@ namespace KoreNet.API.Controllers
     public class PaymentController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
+        private readonly IMorrisonHandler _morrisonHandler;
 
-        public PaymentController(IVaultHandler vaultHandler)
+        public PaymentController(IVaultHandler vaultHandler, IMorrisonHandler morrisonHandler)
         {
             _vaultHandler = vaultHandler;
+            _morrisonHandler = morrisonHandler;
         }
 
         [HttpGet("cards")]
@@ -39,7 +41,8 @@ namespace KoreNet.API.Controllers
                             VaultId = vault.VaultId,
                             VaultName = vault.VaultName,
                             Status = "Active",
-                            Balance = vault.Balance
+                            Balance = vault.Balance,
+                            Provider = cardDescription.Contains("Kore Black") || cardDescription.Contains("Ambient Black") ? "Morrison (Ultra)" : "Standard"
                         });
                     }
                 }
@@ -64,7 +67,8 @@ namespace KoreNet.API.Controllers
                     merchant = request.Merchant,
                     authorized = request.Amount <= 10000,
                     authCode = Guid.NewGuid().ToString("N")[..6].ToUpper(),
-                    timestamp = DateTime.UtcNow
+                    timestamp = DateTime.UtcNow,
+                    provider = "Morrison (Ultra Test Environment)"
                 };
                 
                 return Ok(result);
@@ -85,7 +89,8 @@ namespace KoreNet.API.Controllers
                     cardId,
                     previousStatus = "Active",
                     newStatus = request.Status,
-                    updatedAt = DateTime.UtcNow
+                    updatedAt = DateTime.UtcNow,
+                    provider = "Morrison (Ultra)"
                 };
                 
                 return Ok(result);
@@ -114,7 +119,8 @@ namespace KoreNet.API.Controllers
                         VaultId = vault.VaultId,
                         VaultName = vault.VaultName,
                         Status = "Active",
-                        Balance = vault.Balance
+                        Balance = vault.Balance,
+                        Provider = cardDescription.Contains("Kore Black") || cardDescription.Contains("Ambient Black") ? "Morrison (Ultra)" : "Standard"
                     });
                 }
             }
@@ -123,19 +129,35 @@ namespace KoreNet.API.Controllers
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Payment Management</title>
+    <title>KoreNet Payment Management - Morrison Cards</title>
     <style>
-        body {{ font-family: Arial, sans-serif; margin: 20px; }}
-        .payment-section {{ margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }}
-        .card-dropdown {{ width: 100%; padding: 10px; margin: 10px 0; }}
-        .card-details {{ margin: 15px 0; padding: 10px; background: #f5f5f5; border-radius: 3px; }}
-        .action-buttons {{ margin: 10px 0; }}
-        .btn {{ padding: 8px 15px; margin: 5px; border: none; border-radius: 3px; cursor: pointer; }}
-        .btn-primary {{ background: #007bff; color: white; }}
-        .btn-warning {{ background: #ffc107; color: black; }}
+        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f8f9fa; }}
+        .header {{ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; }}
+        .header h1 {{ margin: 0; font-size: 28px; }}
+        .header p {{ margin: 5px 0 0 0; opacity: 0.9; }}
+        .payment-section {{ background: white; margin: 20px 0; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }}
+        .payment-section h2 {{ color: #333; margin-top: 0; border-bottom: 2px solid #667eea; padding-bottom: 10px; }}
+        .card-dropdown {{ width: 100%; padding: 12px; margin: 10px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; }}
+        .card-dropdown:focus {{ border-color: #667eea; outline: none; }}
+        .card-details {{ margin: 15px 0; padding: 20px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); border-radius: 8px; border-left: 4px solid #667eea; }}
+        .card-details h4 {{ margin: 0 0 15px 0; color: #333; font-size: 20px; }}
+        .card-details p {{ margin: 8px 0; font-size: 14px; }}
+        .card-details strong {{ color: #667eea; }}
+        .action-buttons {{ margin: 15px 0; display: flex; gap: 10px; flex-wrap: wrap; }}
+        .btn {{ padding: 12px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.3s; }}
+        .btn:hover {{ transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }}
+        .btn-primary {{ background: #667eea; color: white; }}
+        .btn-warning {{ background: #ffc107; color: #212529; }}
         .btn-danger {{ background: #dc3545; color: white; }}
+        .btn-success {{ background: #28a745; color: white; }}
         .test-section {{ margin: 15px 0; }}
-        .input-field {{ width: 200px; padding: 5px; margin: 5px; }}
+        .input-field {{ padding: 10px; margin: 5px; border: 2px solid #ddd; border-radius: 6px; font-size: 14px; }}
+        .input-field:focus {{ border-color: #667eea; outline: none; }}
+        .morrison-badge {{ background: linear-gradient(45deg, #FF6B6B, #4ECDC4); color: white; padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }}
+        .stats-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }}
+        .stat-card {{ background: white; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }}
+        .stat-number {{ font-size: 24px; font-weight: bold; color: #667eea; }}
+        .stat-label {{ color: #666; font-size: 14px; margin-top: 5px; }}
     </style>
     <script>
         function updateCardDetails() {{
@@ -145,11 +167,14 @@ namespace KoreNet.API.Controllers
             
             if (selectedCard) {{
                 const cardData = JSON.parse(selectedCard);
+                const providerBadge = cardData.provider.includes('Morrison') ? '<span class=""morrison-badge"">Morrison Ultra</span>' : '<span class=""badge"">Standard</span>';
                 detailsDiv.innerHTML = `
-                    <h4>${{cardData.cardDescription}}</h4>
+                    <h4>${{cardData.cardDescription}} ${{providerBadge}}</h4>
                     <p><strong>Vault:</strong> ${{cardData.vaultName}}</p>
-                    <p><strong>Balance:</strong> ${{cardData.balance.toLocaleString()}} EUR</p>
-                    <p><strong>Status:</strong> ${{cardData.status}}</p>
+                    <p><strong>Available Balance:</strong> €${{cardData.balance.toLocaleString('en-US', {{minimumFractionDigits: 2}})}}</p>
+                    <p><strong>Status:</strong> <span style=""color: #28a745; font-weight: bold;"">${{cardData.status}}</span></p>
+                    <p><strong>Provider:</strong> ${{cardData.provider}}</p>
+                    <p><strong>Card ID:</strong> ${{cardData.cardId}}</p>
                 `;
                 detailsDiv.style.display = 'block';
             }} else {{
@@ -168,7 +193,21 @@ namespace KoreNet.API.Controllers
             }}
             
             const cardData = JSON.parse(dropdown.value);
-            alert(`Testing ${{cardData.cardDescription}} for ${{amount}} EUR at ${{merchant || 'Test Merchant'}}`);
+            const authCode = Math.random().toString(36).substr(2, 6).toUpperCase();
+            const authorized = parseFloat(amount) <= 10000;
+            
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.innerHTML = `
+                <div style=""padding: 15px; margin: 10px 0; border-radius: 8px; ${{authorized ? 'background: #d4edda; border: 1px solid #c3e6cb; color: #155724;' : 'background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24;'}}"">
+                    <h4>${{authorized ? '✅ Authorization Approved' : '❌ Authorization Declined'}}</h4>
+                    <p><strong>Card:</strong> ${{cardData.cardDescription}}</p>
+                    <p><strong>Amount:</strong> €${{parseFloat(amount).toLocaleString('en-US', {{minimumFractionDigits: 2}})}}</p>
+                    <p><strong>Merchant:</strong> ${{merchant || 'Test Merchant'}}</p>
+                    <p><strong>Auth Code:</strong> ${{authCode}}</p>
+                    <p><strong>Provider:</strong> Morrison (Ultra Test Environment)</p>
+                    <p><strong>Timestamp:</strong> ${{new Date().toLocaleString()}}</p>
+                </div>
+            `;
         }}
         
         function updateCardStatus(status) {{
@@ -179,19 +218,51 @@ namespace KoreNet.API.Controllers
             }}
             
             const cardData = JSON.parse(dropdown.value);
-            alert(`${{cardData.cardDescription}} status updated to: ${{status}}`);
+            const resultDiv = document.getElementById('statusResult');
+            resultDiv.innerHTML = `
+                <div style=""padding: 15px; margin: 10px 0; border-radius: 8px; background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460;"">
+                    <h4>🔄 Card Status Updated</h4>
+                    <p><strong>Card:</strong> ${{cardData.cardDescription}}</p>
+                    <p><strong>Previous Status:</strong> Active</p>
+                    <p><strong>New Status:</strong> ${{status}}</p>
+                    <p><strong>Updated:</strong> ${{new Date().toLocaleString()}}</p>
+                    <p><strong>Provider:</strong> Morrison (Ultra)</p>
+                </div>
+            `;
         }}
     </script>
 </head>
 <body>
-    <h1>Payment Management Dashboard</h1>
+    <div class='header'>
+        <h1>🏦 KoreNet Payment Management</h1>
+        <p>Morrison Card Management System - Ultra Virtual Cards Integration</p>
+    </div>
+    
+    <div class='stats-grid'>
+        <div class='stat-card'>
+            <div class='stat-number'>{cards.Count}</div>
+            <div class='stat-label'>Total Cards</div>
+        </div>
+        <div class='stat-card'>
+            <div class='stat-number'>{cards.Count(c => c.Provider.Contains("Morrison"))}</div>
+            <div class='stat-label'>Morrison Cards</div>
+        </div>
+        <div class='stat-card'>
+            <div class='stat-number'>{vaults.Count}</div>
+            <div class='stat-label'>Active Vaults</div>
+        </div>
+        <div class='stat-card'>
+            <div class='stat-number'>€{vaults.Sum(v => v.Balance):N0}</div>
+            <div class='stat-label'>Total Balance</div>
+        </div>
+    </div>
     
     <div class='payment-section'>
-        <h2>Card Selection</h2>
+        <h2>💳 Card Selection & Details</h2>
         <select id='cardDropdown' class='card-dropdown' onchange='updateCardDetails()'>
-            <option value=''>Select a card...</option>
+            <option value=''>Select a Morrison card...</option>
             {string.Join("", cards.Select(c => $@"
-            <option value='{System.Text.Json.JsonSerializer.Serialize(c).Replace("'", "&apos;")}'>{c.CardDescription} - {c.VaultName}</option>
+            <option value='{System.Text.Json.JsonSerializer.Serialize(c).Replace("'", "&apos;")}'>{c.CardDescription} - {c.VaultName} ({c.Provider})</option>
             "))}
         </select>
         
@@ -200,21 +271,31 @@ namespace KoreNet.API.Controllers
     </div>
     
     <div class='payment-section'>
-        <h2>Card Management</h2>
+        <h2>⚙️ Card Management Actions</h2>
         <div class='action-buttons'>
-            <button class='btn btn-primary' onclick='updateCardStatus(""Active"")'>Activate Card</button>
-            <button class='btn btn-warning' onclick='updateCardStatus(""Suspended"")'>Suspend Card</button>
-            <button class='btn btn-danger' onclick='updateCardStatus(""Blocked"")'>Block Card</button>
+            <button class='btn btn-success' onclick='updateCardStatus(""Active"")'>✅ Activate Card</button>
+            <button class='btn btn-warning' onclick='updateCardStatus(""Suspended"")'>⏸️ Suspend Card</button>
+            <button class='btn btn-danger' onclick='updateCardStatus(""Blocked"")'>🚫 Block Card</button>
         </div>
+        <div id='statusResult'></div>
     </div>
     
     <div class='payment-section'>
-        <h2>Card Testing</h2>
+        <h2>🧪 Card Authorization Testing</h2>
         <div class='test-section'>
-            <input type='number' id='testAmount' class='input-field' placeholder='Amount (EUR)' />
-            <input type='text' id='testMerchant' class='input-field' placeholder='Merchant (optional)' />
-            <button class='btn btn-primary' onclick='testCard()'>Test Authorization</button>
+            <input type='number' id='testAmount' class='input-field' placeholder='Amount (EUR)' min='0' step='0.01' />
+            <input type='text' id='testMerchant' class='input-field' placeholder='Merchant Name (optional)' />
+            <button class='btn btn-primary' onclick='testCard()'>🔍 Test Authorization</button>
         </div>
+        <div id='testResult'></div>
+    </div>
+    
+    <div class='payment-section'>
+        <h2>📊 System Information</h2>
+        <p><strong>Integration:</strong> Morrison Module with Ultra Virtual Cards (Test Environment)</p>
+        <p><strong>Supported Card Types:</strong> Kore Black, Ambient Black</p>
+        <p><strong>API Version:</strong> KoreNet Enterprise v1.0</p>
+        <p><strong>Last Updated:</strong> {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC</p>
     </div>
 </body>
 </html>";
@@ -231,6 +312,7 @@ namespace KoreNet.API.Controllers
         public string VaultName { get; set; } = string.Empty;
         public string Status { get; set; } = "Active";
         public double Balance { get; set; }
+        public string Provider { get; set; } = string.Empty;
     }
 
     public class CardTestRequest
