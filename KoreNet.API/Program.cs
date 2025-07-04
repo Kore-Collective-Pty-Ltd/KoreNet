@@ -88,6 +88,8 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "User Onboarding" };
         if (api.ActionDescriptor.RouteValues["controller"] == "Identity")
             return new[] { "Identity Management" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "Morrison")
+            return new[] { "Morrison Card Issuance" };
         
         return new[] { api.ActionDescriptor.RouteValues["controller"] ?? "Default" };
     });
@@ -95,6 +97,7 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
+builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
 builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
