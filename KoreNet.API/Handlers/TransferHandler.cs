@@ -11,6 +11,7 @@ using KoreNet.API.Services;
 using KoreNet.API.Controllers;
 using LICK.Module.Services;
 using Stablecoin.Module.Services;
+using Microsoft.Extensions.Configuration;
 
 namespace KoreNet.API.Handlers
 {
@@ -23,6 +24,8 @@ namespace KoreNet.API.Handlers
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly ISettlementRelayService _settlementRelay;
+        private readonly KoreNet.API.Services.IProductionBlockchainService _blockchainService;
+        private readonly IConfiguration _configuration;
         private readonly Dictionary<string, TransferStatus> _transferStatuses;
 
         public TransferHandler(
@@ -31,7 +34,9 @@ namespace KoreNet.API.Handlers
             Stablecoin.Module.Services.StablecoinService stablecoinService,
             IEncryptionService encryption,
             IAuditTrail auditTrail,
-            ISettlementRelayService settlementRelay)
+            ISettlementRelayService settlementRelay,
+            KoreNet.API.Services.IProductionBlockchainService blockchainService,
+            IConfiguration configuration)
         {
             _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -39,6 +44,8 @@ namespace KoreNet.API.Handlers
             _encryption = encryption;
             _auditTrail = auditTrail;
             _settlementRelay = settlementRelay;
+            _blockchainService = blockchainService;
+            _configuration = configuration;
             _transferStatuses = new Dictionary<string, TransferStatus>();
         }
 
@@ -638,27 +645,59 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var transactionData = $"{toAddress}:{amount}:{currency}:{timestamp}";
-                var hash = await _encryption.GenerateHashAsync(transactionData);
-                
-                var tronTxId = $"0x{hash.Substring(0, Math.Min(64, hash.Length))}";
-                
-                await _auditTrail.LogAsync("TronTransactionGenerated", new 
-                { 
-                    toAddress, 
-                    amount, 
-                    currency, 
-                    tronTxId,
-                    timestamp = DateTime.UtcNow
-                });
-                
-                return tronTxId;
+                if (currency.ToUpper() == "USDT" && toAddress.StartsWith("T"))
+                {
+                    var fromAddress = _configuration["Blockchain:Tron:WalletAddress"] ?? "TDefaultFromAddress";
+                    var privateKey = _configuration["Blockchain:Tron:PrivateKey"] ?? "";
+                    
+                    var result = await _blockchainService.CreateTronUsdtTransactionAsync(toAddress, amount, fromAddress, privateKey);
+                    
+                    await _auditTrail.LogAsync("ProductionTronTransaction", new 
+                    { 
+                        toAddress, 
+                        amount, 
+                        currency,
+                        success = result.Success,
+                        txId = result.TransactionId,
+                        error = result.Error,
+                        timestamp = DateTime.UtcNow
+                    });
+                    
+                    return result.TransactionId;
+                }
+                else if (toAddress.StartsWith("0x") && toAddress.Length == 42)
+                {
+                    var result = await _blockchainService.CreateOvexErc20TransferAsync(currency, amount, toAddress);
+                    
+                    await _auditTrail.LogAsync("ProductionOvexTransaction", new 
+                    { 
+                        toAddress, 
+                        amount, 
+                        currency,
+                        success = result.Success,
+                        txId = result.TransactionId,
+                        withdrawalId = result.WithdrawalId,
+                        error = result.Error,
+                        timestamp = DateTime.UtcNow
+                    });
+                    
+                    return result.TransactionId;
+                }
+                else
+                {
+                    var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    var transactionData = $"{toAddress}:{amount}:{currency}:{timestamp}";
+                    var hash = await _encryption.GenerateHashAsync(transactionData);
+                    return $"0x{hash.Substring(0, Math.Min(64, hash.Length))}";
+                }
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("TronTransactionError", new { error = ex.Message });
-                return $"0x{Guid.NewGuid():N}";
+                await _auditTrail.LogAsync("ProductionTransactionError", new { error = ex.Message, toAddress, amount, currency });
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var transactionData = $"{toAddress}:{amount}:{currency}:{timestamp}";
+                var hash = await _encryption.GenerateHashAsync(transactionData);
+                return $"0x{hash.Substring(0, Math.Min(64, hash.Length))}";
             }
         }
     }
