@@ -114,22 +114,18 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var ovexApiKey = _configuration["Blockchain:Ovex:ApiKey"];
-                var ovexSecret = _configuration["Blockchain:Ovex:Secret"];
+                var ovexJwtToken = _configuration["Blockchain:Ovex:JwtToken"];
                 
-                if (string.IsNullOrEmpty(ovexApiKey) || string.IsNullOrEmpty(ovexSecret))
+                if (string.IsNullOrEmpty(ovexJwtToken))
                 {
-                    await _auditTrail.LogAsync("OvexCredentialsMissing", new { currency, amount, toAddress });
+                    await _auditTrail.LogAsync("OvexJwtTokenMissing", new { currency, amount, toAddress });
                     return new BlockchainTransactionResult 
                     { 
                         Success = false, 
-                        Error = "OVEX credentials not configured - using mock transaction",
+                        Error = "OVEX JWT token not configured - using mock transaction",
                         TransactionId = await GenerateMockErc20TransactionAsync(toAddress, amount, currency)
                     };
                 }
-
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-                var signature = GenerateOvexSignature(timestamp, ovexSecret);
 
                 var withdrawalData = new
                 {
@@ -140,9 +136,7 @@ namespace KoreNet.API.Services
                 };
 
                 _httpClient.DefaultRequestHeaders.Clear();
-                _httpClient.DefaultRequestHeaders.Add("X-OVEX-APIKEY", ovexApiKey);
-                _httpClient.DefaultRequestHeaders.Add("X-OVEX-SIGNATURE", signature);
-                _httpClient.DefaultRequestHeaders.Add("X-OVEX-TIMESTAMP", timestamp);
+                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ovexJwtToken}");
 
                 var response = await _httpClient.PostAsync(
                     $"{_ovexApiUrl}/withdrawals",
@@ -214,13 +208,6 @@ namespace KoreNet.API.Services
             return $"0x{hash[..64].ToLower()}";
         }
 
-        private string GenerateOvexSignature(string timestamp, string secret)
-        {
-            var message = $"{timestamp}GET/api/v2/withdrawals";
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
-            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
-            return Convert.ToHexString(hash).ToLower();
-        }
 
         private async Task<JsonElement> SignTronTransactionAsync(JsonElement transaction, string privateKey)
         {
