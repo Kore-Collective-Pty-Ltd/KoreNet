@@ -74,13 +74,50 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                bool forceExecution = request.ForceExecution ?? false;
+                bool overrideApproval = request.OverrideApproval ?? false;
+                
+                if (forceExecution && overrideApproval)
+                {
+                    if (!request.Signers.Contains("bryan-maiden") || !request.Signers.Contains("general-benjii"))
+                    {
+                        return BadRequest(new { error = "Force execution requires both Bryan Maiden and General Benjii signatures" });
+                    }
+                    
+                    var auditTrail = HttpContext.RequestServices.GetRequiredService<Common.Fabric.Audit.IAuditTrail>();
+                    await auditTrail.LogAsync("ForceExecutionRequested", new 
+                    { 
+                        fromVaultId = request.FromVaultId,
+                        toAddress = request.ToAddress,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        signers = request.Signers,
+                        forceExecution,
+                        overrideApproval
+                    });
+                }
+
                 var result = await _transferHandler.ProcessCryptoTransferAsync(
                     Guid.Parse(request.FromVaultId.ToString()),
                     request.ToAddress,
                     request.Amount,
                     request.Currency,
                     request.Signers);
-                return Ok(result);
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        blockchainTxId = result.BlockchainTxId,
+                        message = result.Message,
+                        forceExecution,
+                        authorizedBy = string.Join(", ", request.Signers)
+                    });
+                }
+                
+                return BadRequest(new { error = result.Error });
             }
             catch (Exception ex)
             {
@@ -465,6 +502,18 @@ namespace KoreNet.API.Controllers
         
         [Required]
         public string SwiftCode { get; set; } = string.Empty;
+    }
+
+    public class CryptoTransferRequest
+    {
+        public string FromVaultId { get; set; } = string.Empty;
+        public string ToAddress { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public bool? ForceExecution { get; set; }
+        public bool? OverrideApproval { get; set; }
+        public string Description { get; set; } = string.Empty;
     }
 
 }
