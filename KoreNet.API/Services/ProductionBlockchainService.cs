@@ -31,6 +31,7 @@ namespace KoreNet.API.Services
         public ProductionBlockchainService(HttpClient httpClient, IAuditTrail auditTrail, IConfiguration configuration)
         {
             _httpClient = httpClient;
+            _httpClient.Timeout = TimeSpan.FromSeconds(30); // 30 second timeout for blockchain API calls
             _auditTrail = auditTrail;
             _configuration = configuration;
         }
@@ -39,6 +40,28 @@ namespace KoreNet.API.Services
         {
             try
             {
+                if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("T") || toAddress.Length != 34)
+                {
+                    await _auditTrail.LogAsync("TronInvalidAddress", new { toAddress, amount });
+                    return new BlockchainTransactionResult 
+                    { 
+                        Success = false, 
+                        Error = "Invalid Tron address format",
+                        TransactionId = await GenerateMockTronTransactionAsync(toAddress, amount)
+                    };
+                }
+
+                if (amount <= 0 || amount > 1000000)
+                {
+                    await _auditTrail.LogAsync("TronInvalidAmount", new { toAddress, amount });
+                    return new BlockchainTransactionResult 
+                    { 
+                        Success = false, 
+                        Error = "Invalid transfer amount - must be between 0 and 1,000,000 USDT",
+                        TransactionId = await GenerateMockTronTransactionAsync(toAddress, amount)
+                    };
+                }
+
                 var tronApiKey = _configuration["Blockchain:Tron:ApiKey"];
                 if (string.IsNullOrEmpty(tronApiKey))
                 {
@@ -76,6 +99,26 @@ namespace KoreNet.API.Services
                     var responseContent = await response.Content.ReadAsStringAsync();
                     var txData = JsonSerializer.Deserialize<JsonElement>(responseContent);
                     
+                    if (txData.TryGetProperty("result", out var result) && 
+                        result.TryGetProperty("result", out var innerResult) && 
+                        !innerResult.GetBoolean())
+                    {
+                        var errorMessage = "Insufficient TRX for gas fees or bandwidth";
+                        if (txData.TryGetProperty("result", out var resultObj) && 
+                            resultObj.TryGetProperty("message", out var msgElement))
+                        {
+                            errorMessage = msgElement.GetString() ?? errorMessage;
+                        }
+
+                        await _auditTrail.LogAsync("TronInsufficientGas", new { toAddress, amount, error = errorMessage });
+                        return new BlockchainTransactionResult 
+                        { 
+                            Success = false, 
+                            Error = $"Tron transaction failed: {errorMessage}",
+                            TransactionId = await GenerateMockTronTransactionAsync(toAddress, amount)
+                        };
+                    }
+                    
                     var signedTx = await SignTronTransactionAsync(txData.GetProperty("transaction"), privateKey);
                     var broadcastResult = await BroadcastTronTransactionAsync(signedTx);
                     
@@ -91,10 +134,13 @@ namespace KoreNet.API.Services
                     return broadcastResult;
                 }
 
+                var errorContent = await response.Content.ReadAsStringAsync();
+                await _auditTrail.LogAsync("TronApiError", new { statusCode = response.StatusCode, error = errorContent, toAddress, amount });
+                
                 return new BlockchainTransactionResult 
                 { 
                     Success = false, 
-                    Error = $"Tron API error: {response.StatusCode}",
+                    Error = $"Tron API error {response.StatusCode}: {errorContent}",
                     TransactionId = await GenerateMockTronTransactionAsync(toAddress, amount)
                 };
             }
@@ -114,6 +160,28 @@ namespace KoreNet.API.Services
         {
             try
             {
+                if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
+                {
+                    await _auditTrail.LogAsync("OvexInvalidAddress", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult 
+                    { 
+                        Success = false, 
+                        Error = "Invalid Ethereum address format",
+                        TransactionId = await GenerateMockErc20TransactionAsync(toAddress, amount, currency)
+                    };
+                }
+
+                if (amount <= 0 || amount > 1000000)
+                {
+                    await _auditTrail.LogAsync("OvexInvalidAmount", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult 
+                    { 
+                        Success = false, 
+                        Error = "Invalid transfer amount - must be between 0 and 1,000,000",
+                        TransactionId = await GenerateMockErc20TransactionAsync(toAddress, amount, currency)
+                    };
+                }
+
                 var ovexJwtToken = _configuration["Blockchain:Ovex:JwtToken"];
                 
                 if (string.IsNullOrEmpty(ovexJwtToken))
@@ -123,6 +191,17 @@ namespace KoreNet.API.Services
                     { 
                         Success = false, 
                         Error = "OVEX JWT token not configured - using mock transaction",
+                        TransactionId = await GenerateMockErc20TransactionAsync(toAddress, amount, currency)
+                    };
+                }
+
+                if (!IsValidJwtFormat(ovexJwtToken))
+                {
+                    await _auditTrail.LogAsync("OvexInvalidJwtFormat", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult 
+                    { 
+                        Success = false, 
+                        Error = "Invalid OVEX JWT token format",
                         TransactionId = await GenerateMockErc20TransactionAsync(toAddress, amount, currency)
                     };
                 }
@@ -143,9 +222,10 @@ namespace KoreNet.API.Services
                     new StringContent(JsonSerializer.Serialize(withdrawalData), Encoding.UTF8, "application/json")
                 );
 
+                var responseContent = await response.Content.ReadAsStringAsync();
+
                 if (response.IsSuccessStatusCode)
                 {
-                    var responseContent = await response.Content.ReadAsStringAsync();
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
                     
                     var withdrawalId = result.GetProperty("id").GetString();
@@ -171,10 +251,31 @@ namespace KoreNet.API.Services
                     };
                 }
 
+                var errorMessage = $"OVEX API error {response.StatusCode}";
+                if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                {
+                    errorMessage = "Invalid or expired OVEX JWT token";
+                    await _auditTrail.LogAsync("OvexUnauthorized", new { currency, amount, toAddress, error = responseContent });
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                {
+                    errorMessage = $"OVEX API validation error: {responseContent}";
+                    await _auditTrail.LogAsync("OvexBadRequest", new { currency, amount, toAddress, error = responseContent });
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.InsufficientStorage)
+                {
+                    errorMessage = "Insufficient balance in OVEX account";
+                    await _auditTrail.LogAsync("OvexInsufficientBalance", new { currency, amount, toAddress, error = responseContent });
+                }
+                else
+                {
+                    await _auditTrail.LogAsync("OvexApiError", new { statusCode = response.StatusCode, currency, amount, toAddress, error = responseContent });
+                }
+
                 return new BlockchainTransactionResult 
                 { 
                     Success = false, 
-                    Error = $"OVEX API error: {response.StatusCode}",
+                    Error = errorMessage,
                     TransactionId = await GenerateMockErc20TransactionAsync(toAddress, amount, currency)
                 };
             }
@@ -239,6 +340,24 @@ namespace KoreNet.API.Services
                 Network = network,
                 TransactionId = txId
             };
+        }
+
+        private bool IsValidJwtFormat(string token)
+        {
+            if (string.IsNullOrEmpty(token))
+                return false;
+
+            var parts = token.Split('.');
+            if (parts.Length != 3)
+                return false;
+
+            foreach (var part in parts)
+            {
+                if (string.IsNullOrEmpty(part))
+                    return false;
+            }
+
+            return true;
         }
     }
 
