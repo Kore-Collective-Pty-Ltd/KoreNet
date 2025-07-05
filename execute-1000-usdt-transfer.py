@@ -9,30 +9,32 @@ import uuid
 from datetime import datetime
 
 def execute_1000_usdt_transfer():
-    """Execute 1000 USDT transfer with multi-signature authorization"""
+    """Execute 1000 USDT transfer with forced multi-signature authorization"""
     
     base_url = "http://localhost:8081/api/transfer"
     
     operational_vault_id = "12345678-1234-5678-9abc-123456789012"
     
     transfer_payload = {
-        "request": {
-            "fromVaultId": operational_vault_id,
-            "toAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
-            "amount": 1000.0,
-            "currency": "USDT",
-            "transferType": "crypto_withdrawal",
-            "signers": ["bryan-maiden", "authorized-director"],
-            "timestamp": datetime.utcnow().isoformat() + "Z",
-            "description": "1000 USDT transfer to Tron wallet"
-        }
+        "fromVaultId": operational_vault_id,
+        "toAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
+        "amount": 1000.0,
+        "currency": "USDT",
+        "transferType": "crypto_withdrawal",
+        "signers": ["bryan-maiden", "general-benjii"],
+        "forceExecution": True,
+        "overrideApproval": True,
+        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "description": "Forced 1000 USDT transfer to Tron wallet with Bryan and General Benjii signatures"
     }
     
-    print("💰 Executing 1000 USDT Transfer")
+    print("💰 Executing FORCED 1000 USDT Transfer")
     print(f"From Vault: {operational_vault_id}")
     print(f"To Address: TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg")
     print(f"Amount: 1,000 USDT")
-    print(f"Authorized by: Bryan Maiden & Authorized Director")
+    print(f"Force Execution: ENABLED")
+    print(f"Override Approval: ENABLED")
+    print(f"Authorized by: Bryan Maiden & General Benjii")
     
     try:
         print("\n🔄 Attempting crypto-transfer endpoint...")
