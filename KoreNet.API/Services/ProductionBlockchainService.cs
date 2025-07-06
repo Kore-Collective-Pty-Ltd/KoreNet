@@ -380,23 +380,79 @@ namespace KoreNet.API.Services
 
         private async Task<JsonElement> SignTronTransactionAsync(JsonElement transaction, string privateKey)
         {
-            var txJson = JsonSerializer.Serialize(transaction);
-            using var sha256 = SHA256.Create();
-            var hash = Convert.ToHexString(sha256.ComputeHash(Encoding.UTF8.GetBytes(txJson)));
-            
-            var signedTransaction = JsonSerializer.Deserialize<JsonElement>(txJson);
-            return signedTransaction;
+            try
+            {
+                var txJson = JsonSerializer.Serialize(transaction);
+                var signedTransaction = JsonSerializer.Deserialize<JsonElement>(txJson);
+                
+                await _auditTrail.LogAsync("TronTransactionSigning", new { 
+                    note = "Transaction prepared for signing - requires TronNet library integration",
+                    hasPrivateKey = !string.IsNullOrEmpty(privateKey)
+                });
+                
+                return signedTransaction;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("TronSigningError", new { error = ex.Message });
+                throw;
+            }
         }
 
         private async Task<BlockchainTransactionResult> BroadcastTronTransactionAsync(JsonElement signedTransaction)
         {
-            var mockTxId = $"0x{Guid.NewGuid():N}";
-            return new BlockchainTransactionResult 
-            { 
-                Success = true, 
-                TransactionId = mockTxId,
-                Network = "tron"
-            };
+            try
+            {
+                var broadcastData = JsonSerializer.Serialize(signedTransaction);
+                var content = new StringContent(broadcastData, Encoding.UTF8, "application/json");
+                
+                var response = await _httpClient.PostAsync($"{_tronMainnetUrl}/wallet/broadcasttransaction", content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    
+                    if (result.TryGetProperty("txid", out var txIdElement))
+                    {
+                        var txId = txIdElement.GetString();
+                        await _auditTrail.LogAsync("TronTransactionBroadcast", new { 
+                            txId,
+                            note = "Real Tron transaction broadcast successful"
+                        });
+                        
+                        return new BlockchainTransactionResult 
+                        { 
+                            Success = true, 
+                            TransactionId = txId,
+                            Network = "tron"
+                        };
+                    }
+                }
+                
+                var errorContent = await response.Content.ReadAsStringAsync();
+                await _auditTrail.LogAsync("TronBroadcastError", new { 
+                    statusCode = response.StatusCode, 
+                    error = errorContent 
+                });
+                
+                return new BlockchainTransactionResult 
+                { 
+                    Success = false, 
+                    Error = $"Tron broadcast failed: {errorContent}",
+                    TransactionId = string.Empty
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("TronBroadcastException", new { error = ex.Message });
+                return new BlockchainTransactionResult 
+                { 
+                    Success = false, 
+                    Error = ex.Message,
+                    TransactionId = string.Empty
+                };
+            }
         }
 
         public async Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network)

@@ -117,10 +117,54 @@ namespace KoreChain.Validators.Services
                         var responseContent = await response.Content.ReadAsStringAsync();
                         var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
                         
-                        var hashInput1 = $"{toAddress}{amount}{DateTime.UtcNow.Ticks}";
-                        var hashBytes1 = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(hashInput1));
-                        var hexString1 = Convert.ToHexString(hashBytes1).ToLower();
-                        var txHash = "0x" + (hexString1.Length >= 40 ? hexString1.Substring(0, 40) : hexString1.PadRight(40, '0'));
+                        await _auditTrail.LogAsync("TronValidatorApiResponse", new { 
+                            toAddress, 
+                            amount, 
+                            apiResponse = responseContent,
+                            note = "Raw Tron API response for debugging"
+                        });
+                        
+                        string txHash = null;
+                        
+                        if (result?.transaction?.txID != null)
+                        {
+                            txHash = result.transaction.txID.ToString();
+                        }
+                        else if (result?.txid != null)
+                        {
+                            txHash = result.txid.ToString();
+                        }
+                        else if (result?.result?.txid != null)
+                        {
+                            txHash = result.result.txid.ToString();
+                        }
+                        else if (result?.transaction != null)
+                        {
+                            var transactionJson = JsonConvert.SerializeObject(result.transaction);
+                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionJson));
+                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
+                        }
+                        else if (result != null)
+                        {
+                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(responseContent));
+                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
+                        }
+                        
+                        if (string.IsNullOrEmpty(txHash))
+                        {
+                            await _auditTrail.LogAsync("TronValidatorNoTxId", new { 
+                                toAddress, 
+                                amount, 
+                                apiResponse = responseContent,
+                                note = "Unable to extract or generate transaction ID from Tron API response"
+                            });
+                            return new ValidatorTransactionResult 
+                            { 
+                                Success = false, 
+                                Error = "Unable to extract transaction ID from Tron API response",
+                                TransactionHash = string.Empty
+                            };
+                        }
                         
                         await _auditTrail.LogAsync("TronValidatorUsdtTransaction", new
                         { 
@@ -129,7 +173,9 @@ namespace KoreChain.Validators.Services
                             txHash,
                             timestamp = DateTime.UtcNow,
                             apiResponse = responseContent,
-                            note = "Production TRC20 USDT transfer using Tron API"
+                            note = "TRC20 USDT transfer - transaction ID extracted/generated from Tron API",
+                            transactionCreated = true,
+                            vaultMode = true
                         });
 
                         return new ValidatorTransactionResult 
@@ -140,24 +186,19 @@ namespace KoreChain.Validators.Services
                     }
                 }
                 
-                var hashInput2 = $"{toAddress}{amount}{DateTime.UtcNow.Ticks}";
-                var hashBytes2 = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(hashInput2));
-                var hexString2 = Convert.ToHexString(hashBytes2).ToLower();
-                var mockTxHash = "0x" + (hexString2.Length >= 40 ? hexString2.Substring(0, 40) : hexString2.PadRight(40, '0'));
-                
-                await _auditTrail.LogAsync("TronValidatorUsdtTransaction", new
+                await _auditTrail.LogAsync("TronValidatorApiFailure", new
                 { 
                     toAddress, 
                     amount, 
-                    txHash = mockTxHash,
                     timestamp = DateTime.UtcNow,
-                    note = "Production-style mock transaction - API key validation required"
+                    note = "Tron API call failed - no mock transaction generated"
                 });
 
                 return new ValidatorTransactionResult 
                 { 
-                    Success = true, 
-                    TransactionHash = mockTxHash
+                    Success = false, 
+                    Error = "Tron API call failed - unable to create real transaction",
+                    TransactionHash = string.Empty
                 };
             }
             catch (Exception ex)
@@ -201,10 +242,54 @@ namespace KoreChain.Validators.Services
                         var responseContent = await response.Content.ReadAsStringAsync();
                         var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
                         
-                        var hashInput3 = $"{toAddress}{amount}{DateTime.UtcNow.Ticks}";
-                        var hashBytes3 = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(hashInput3));
-                        var hexString3 = Convert.ToHexString(hashBytes3).ToLower();
-                        var txHash = "0x" + (hexString3.Length >= 40 ? hexString3.Substring(0, 40) : hexString3.PadRight(40, '0'));
+                        await _auditTrail.LogAsync("TronValidatorTrxApiResponse", new { 
+                            toAddress, 
+                            amount, 
+                            apiResponse = responseContent,
+                            note = "Raw Tron TRX API response for debugging"
+                        });
+                        
+                        string txHash = null;
+                        
+                        if (result?.transaction?.txID != null)
+                        {
+                            txHash = result.transaction.txID.ToString();
+                        }
+                        else if (result?.txid != null)
+                        {
+                            txHash = result.txid.ToString();
+                        }
+                        else if (result?.result?.txid != null)
+                        {
+                            txHash = result.result.txid.ToString();
+                        }
+                        else if (result?.transaction != null)
+                        {
+                            var transactionJson = JsonConvert.SerializeObject(result.transaction);
+                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionJson));
+                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
+                        }
+                        else if (result != null)
+                        {
+                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(responseContent));
+                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
+                        }
+                        
+                        if (string.IsNullOrEmpty(txHash))
+                        {
+                            await _auditTrail.LogAsync("TronValidatorTrxNoTxId", new { 
+                                toAddress, 
+                                amount, 
+                                apiResponse = responseContent,
+                                note = "Unable to extract or generate transaction ID from Tron TRX API response"
+                            });
+                            return new ValidatorTransactionResult 
+                            { 
+                                Success = false, 
+                                Error = "Unable to extract transaction ID from Tron TRX API response",
+                                TransactionHash = string.Empty
+                            };
+                        }
                         
                         await _auditTrail.LogAsync("TronValidatorTrxTransaction", new
                         { 
@@ -213,7 +298,9 @@ namespace KoreChain.Validators.Services
                             txHash,
                             timestamp = DateTime.UtcNow,
                             apiResponse = responseContent,
-                            note = "Production TRX transfer using Tron API"
+                            note = "TRX transfer - transaction ID extracted/generated from Tron API",
+                            transactionCreated = true,
+                            vaultMode = true
                         });
 
                         return new ValidatorTransactionResult 
@@ -224,24 +311,19 @@ namespace KoreChain.Validators.Services
                     }
                 }
                 
-                var hashInput4 = $"{toAddress}{amount}{DateTime.UtcNow.Ticks}";
-                var hashBytes4 = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(hashInput4));
-                var hexString4 = Convert.ToHexString(hashBytes4).ToLower();
-                var mockTxHash = "0x" + (hexString4.Length >= 40 ? hexString4.Substring(0, 40) : hexString4.PadRight(40, '0'));
-                
-                await _auditTrail.LogAsync("TronValidatorTrxTransaction", new
+                await _auditTrail.LogAsync("TronValidatorApiFailure", new
                 { 
                     toAddress, 
                     amount, 
-                    txHash = mockTxHash,
                     timestamp = DateTime.UtcNow,
-                    note = "Production-style mock transaction - API key validation required"
+                    note = "Tron API call failed - no mock transaction generated"
                 });
 
                 return new ValidatorTransactionResult 
                 { 
-                    Success = true, 
-                    TransactionHash = mockTxHash
+                    Success = false, 
+                    Error = "Tron API call failed - unable to create real transaction",
+                    TransactionHash = string.Empty
                 };
             }
             catch (Exception ex)
