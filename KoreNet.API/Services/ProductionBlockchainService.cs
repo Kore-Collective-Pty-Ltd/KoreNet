@@ -8,7 +8,6 @@ using System.Security.Cryptography;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
-using KoreChain.Validators.Services;
 
 namespace KoreNet.API.Services
 {
@@ -24,7 +23,6 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
-        private readonly IValidatorCoordinatorService? _validatorCoordinator;
         
         private readonly string _tronMainnetUrl = "https://api.trongrid.io";
         private readonly string _ovexApiUrl = "https://api.ovex.io/v2";
@@ -33,14 +31,25 @@ namespace KoreNet.API.Services
         public ProductionBlockchainService(
             HttpClient httpClient, 
             IAuditTrail auditTrail, 
-            IConfiguration configuration,
-            IValidatorCoordinatorService? validatorCoordinator = null)
+            IConfiguration configuration)
         {
             _httpClient = httpClient;
             _httpClient.Timeout = TimeSpan.FromSeconds(30);
             _auditTrail = auditTrail;
             _configuration = configuration;
-            _validatorCoordinator = validatorCoordinator;
+            
+            var tronApiKey = Environment.GetEnvironmentVariable("TRON_API_KEY") ?? _configuration["Blockchain:Tron:ApiKey"];
+            var ovexJwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") ?? _configuration["Blockchain:Ovex:JwtToken"];
+            
+            if (!string.IsNullOrEmpty(tronApiKey))
+            {
+                _auditTrail.LogAsync("ProductionBlockchainServiceInitialized", new { message = "Tron API key configured from environment" });
+            }
+            
+            if (!string.IsNullOrEmpty(ovexJwtToken))
+            {
+                _auditTrail.LogAsync("ProductionBlockchainServiceInitialized", new { message = "OVEX JWT token configured from environment" });
+            }
         }
 
         public async Task<BlockchainTransactionResult> CreateTronUsdtTransactionAsync(string toAddress, double amount, string fromAddress, string privateKey)
@@ -69,35 +78,8 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                var useLocalValidator = _configuration.GetValue<bool>("KoreChain:Validators:Enabled", false);
-                
-                if (useLocalValidator && _validatorCoordinator != null)
-                {
-                    var validatorResult = await _validatorCoordinator.ExecuteBlockchainTransactionAsync("tron", toAddress, amount, "USDT");
-                    
-                    if (validatorResult.Success)
-                    {
-                        await _auditTrail.LogAsync("TronValidatorTransaction", new 
-                        { 
-                            toAddress, 
-                            amount, 
-                            txId = validatorResult.TransactionHash,
-                            network = "tron",
-                            timestamp = DateTime.UtcNow
-                        });
 
-                        return new BlockchainTransactionResult 
-                        { 
-                            Success = true, 
-                            TransactionId = validatorResult.TransactionHash,
-                            Network = "tron"
-                        };
-                    }
-                    
-                    await _auditTrail.LogAsync("TronValidatorFallbackToApi", new { toAddress, amount, error = validatorResult.Error });
-                }
-
-                var tronApiKey = _configuration["Blockchain:Tron:ApiKey"];
+                var tronApiKey = Environment.GetEnvironmentVariable("TRON_API_KEY") ?? _configuration["Blockchain:Tron:ApiKey"];
                 if (string.IsNullOrEmpty(tronApiKey))
                 {
                     await _auditTrail.LogAsync("TronApiKeyMissing", new { toAddress, amount });
@@ -217,36 +199,8 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                var useLocalValidator = _configuration.GetValue<bool>("KoreChain:Validators:Enabled", false);
-                
-                if (useLocalValidator && _validatorCoordinator != null)
-                {
-                    var validatorResult = await _validatorCoordinator.ExecuteBlockchainTransactionAsync("ethereum", toAddress, amount, currency);
-                    
-                    if (validatorResult.Success)
-                    {
-                        await _auditTrail.LogAsync("EthereumValidatorTransaction", new 
-                        { 
-                            currency, 
-                            amount, 
-                            toAddress, 
-                            txId = validatorResult.TransactionHash,
-                            network = "ethereum",
-                            timestamp = DateTime.UtcNow
-                        });
 
-                        return new BlockchainTransactionResult 
-                        { 
-                            Success = true, 
-                            TransactionId = validatorResult.TransactionHash,
-                            Network = "ethereum"
-                        };
-                    }
-                    
-                    await _auditTrail.LogAsync("EthereumValidatorFallbackToApi", new { currency, amount, toAddress, error = validatorResult.Error });
-                }
-
-                var ovexJwtToken = _configuration["Blockchain:Ovex:JwtToken"];
+                var ovexJwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") ?? _configuration["Blockchain:Ovex:JwtToken"];
                 
                 if (string.IsNullOrEmpty(ovexJwtToken))
                 {
