@@ -95,12 +95,14 @@ namespace KoreChain.Validators.Services
 
         private async Task<ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
         {
-            var amountInWei = Web3.Convert.ToWei(amount, 6);
+            var amountInUnits = new BigInteger(amount * 1000000); // USDT has 6 decimals
             var standardTokenService = new StandardTokenService(_web3, _usdtContractAddress);
             
-            var transferFunction = standardTokenService.GetTransferFunction();
-            transferFunction.To = toAddress;
-            transferFunction.Value = new BigInteger(amountInWei);
+            var transferFunction = new Nethereum.StandardTokenEIP20.ContractDefinition.TransferFunction()
+            {
+                To = toAddress,
+                Value = amountInUnits
+            };
             
             var txHash = await standardTokenService.TransferRequestAndWaitForReceiptAsync(transferFunction);
             
@@ -125,8 +127,8 @@ namespace KoreChain.Validators.Services
 
         private async Task<ValidatorTransactionResult> CreateEthTransactionAsync(string toAddress, double amount)
         {
-            var amountInWei = Web3.Convert.ToWei(amount);
-            var txHash = await _web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, amountInWei);
+            var amountInWei = Web3.Convert.ToWei((decimal)amount);
+            var txHash = await _web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, (decimal)amount);
             
             await _auditTrail.LogAsync("EthereumValidatorEthTransaction", new 
             { 
@@ -184,12 +186,4 @@ namespace KoreChain.Validators.Services
         }
     }
 
-    public class ValidatorTransactionResult
-    {
-        public bool Success { get; set; }
-        public string TransactionHash { get; set; } = string.Empty;
-        public string BlockNumber { get; set; } = string.Empty;
-        public string GasUsed { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-    }
 }
