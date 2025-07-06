@@ -57,6 +57,7 @@ message CreateUserResponse {
   bool success = 1;
   string user_id = 2;
   string error = 3;
+  int32 display_number = 4;
 }
 
 message GetUserRequest {
@@ -69,11 +70,13 @@ message GetUserResponse {
   string username = 3;
   string email = 4;
   string error = 5;
+  int32 display_number = 6;
 }
 
 message SetValueRequest {
   string key = 1;
   string value = 2;
+  string owner = 3;
 }
 
 message SetValueResponse {
@@ -83,6 +86,7 @@ message SetValueResponse {
 
 message GetValueRequest {
   string key = 1;
+  string owner = 2;
 }
 
 message GetValueResponse {
