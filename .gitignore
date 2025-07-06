@@ -1,0 +1,15 @@
+bin/
+obj/
+*.user
+*.suo
+.vs/
+packages/
+*.log
+appsettings.Development.json
+
+# Production credentials - NEVER commit
+configure-production-credentials.sh
+*.env
+.env.*
+secrets/
+credentials/

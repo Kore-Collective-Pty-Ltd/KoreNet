@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Services;
 
 namespace KoreNet.API.Services
 {
@@ -23,17 +24,23 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
+        private readonly IValidatorCoordinatorService? _validatorCoordinator;
         
         private readonly string _tronMainnetUrl = "https://api.trongrid.io";
         private readonly string _ovexApiUrl = "https://api.ovex.io/v2";
         private readonly string _usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
-        public ProductionBlockchainService(HttpClient httpClient, IAuditTrail auditTrail, IConfiguration configuration)
+        public ProductionBlockchainService(
+            HttpClient httpClient, 
+            IAuditTrail auditTrail, 
+            IConfiguration configuration,
+            IValidatorCoordinatorService? validatorCoordinator = null)
         {
             _httpClient = httpClient;
-            _httpClient.Timeout = TimeSpan.FromSeconds(30); // 30 second timeout for blockchain API calls
+            _httpClient.Timeout = TimeSpan.FromSeconds(30);
             _auditTrail = auditTrail;
             _configuration = configuration;
+            _validatorCoordinator = validatorCoordinator;
         }
 
         public async Task<BlockchainTransactionResult> CreateTronUsdtTransactionAsync(string toAddress, double amount, string fromAddress, string privateKey)
@@ -60,6 +67,34 @@ namespace KoreNet.API.Services
                         Error = "Invalid transfer amount - must be between 0 and 1,000,000 USDT",
                         TransactionId = await GenerateMockTronTransactionAsync(toAddress, amount)
                     };
+                }
+
+                var useLocalValidator = _configuration.GetValue<bool>("KoreChain:Validators:Enabled", false);
+                
+                if (useLocalValidator && _validatorCoordinator != null)
+                {
+                    var validatorResult = await _validatorCoordinator.ExecuteBlockchainTransactionAsync("tron", toAddress, amount, "USDT");
+                    
+                    if (validatorResult.Success)
+                    {
+                        await _auditTrail.LogAsync("TronValidatorTransaction", new 
+                        { 
+                            toAddress, 
+                            amount, 
+                            txId = validatorResult.TransactionHash,
+                            network = "tron",
+                            timestamp = DateTime.UtcNow
+                        });
+
+                        return new BlockchainTransactionResult 
+                        { 
+                            Success = true, 
+                            TransactionId = validatorResult.TransactionHash,
+                            Network = "tron"
+                        };
+                    }
+                    
+                    await _auditTrail.LogAsync("TronValidatorFallbackToApi", new { toAddress, amount, error = validatorResult.Error });
                 }
 
                 var tronApiKey = _configuration["Blockchain:Tron:ApiKey"];
@@ -180,6 +215,35 @@ namespace KoreNet.API.Services
                         Error = "Invalid transfer amount - must be between 0 and 1,000,000",
                         TransactionId = await GenerateMockErc20TransactionAsync(toAddress, amount, currency)
                     };
+                }
+
+                var useLocalValidator = _configuration.GetValue<bool>("KoreChain:Validators:Enabled", false);
+                
+                if (useLocalValidator && _validatorCoordinator != null)
+                {
+                    var validatorResult = await _validatorCoordinator.ExecuteBlockchainTransactionAsync("ethereum", toAddress, amount, currency);
+                    
+                    if (validatorResult.Success)
+                    {
+                        await _auditTrail.LogAsync("EthereumValidatorTransaction", new 
+                        { 
+                            currency, 
+                            amount, 
+                            toAddress, 
+                            txId = validatorResult.TransactionHash,
+                            network = "ethereum",
+                            timestamp = DateTime.UtcNow
+                        });
+
+                        return new BlockchainTransactionResult 
+                        { 
+                            Success = true, 
+                            TransactionId = validatorResult.TransactionHash,
+                            Network = "ethereum"
+                        };
+                    }
+                    
+                    await _auditTrail.LogAsync("EthereumValidatorFallbackToApi", new { currency, amount, toAddress, error = validatorResult.Error });
                 }
 
                 var ovexJwtToken = _configuration["Blockchain:Ovex:JwtToken"];
