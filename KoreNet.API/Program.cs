@@ -103,6 +103,13 @@ builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IEthereumValidatorService, KoreChain.Validators.Services.EthereumValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.ITronValidatorService, KoreChain.Validators.Services.TronValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IPolygonValidatorService, KoreChain.Validators.Services.PolygonValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBscValidatorService, KoreChain.Validators.Services.BscValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IAvalancheValidatorService, KoreChain.Validators.Services.AvalancheValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IArbitrumValidatorService, KoreChain.Validators.Services.ArbitrumValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorService, KoreChain.Validators.Services.ValidatorCoordinatorService>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
@@ -187,6 +194,8 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+app.Urls.Add("http://localhost:8081");
 
 app.UseSwagger(c =>
 {
