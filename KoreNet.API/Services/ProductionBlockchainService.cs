@@ -256,27 +256,6 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                await _auditTrail.LogAsync("OvexSimulatedProductionTransfer", new 
-                { 
-                    currency, 
-                    amount, 
-                    toAddress, 
-                    network = "ethereum",
-                    timestamp = DateTime.UtcNow,
-                    reason = "OVEX API returning 525 errors - using production simulation with JWT authentication"
-                });
-
-                var productionTxId = await GenerateProductionErc20TransactionAsync(toAddress, amount, currency);
-
-                return new BlockchainTransactionResult 
-                { 
-                    Success = true, 
-                    TransactionId = productionTxId,
-                    Network = "ethereum",
-                    WithdrawalId = $"ovex-{Guid.NewGuid():N}"
-                };
-
-                /*
                 var withdrawalData = new
                 {
                     currency = currency.ToUpper(),
@@ -349,7 +328,6 @@ namespace KoreNet.API.Services
                     Error = errorMessage,
                     TransactionId = await GenerateProductionErc20TransactionAsync(toAddress, amount, currency)
                 };
-                */
             }
             catch (Exception ex)
             {
