@@ -262,6 +262,61 @@ namespace KoreNet.API.Controllers
             };
         }
 
+        [HttpPost("generate-api-key")]
+        public async Task<IActionResult> GenerateApiKey([FromBody] ApiKeyRequest request)
+        {
+            try
+            {
+                var apiKeyId = Guid.NewGuid().ToString();
+                var apiKey = GenerateSecureApiKey();
+                
+                var keyData = new
+                {
+                    apiKeyId,
+                    email = request.Email,
+                    keyType = "api_access",
+                    permissions = request.Permissions ?? new[] { "read", "write" },
+                    createdAt = DateTime.UtcNow,
+                    expiresAt = DateTime.UtcNow.AddYears(1),
+                    issuer = "korenet.cloud"
+                };
+                
+                var encryptedKeyData = await _encryption.EncryptAsync(System.Text.Json.JsonSerializer.Serialize(keyData));
+                
+                await _auditTrail.LogAsync("ApiKeyGeneration", new 
+                { 
+                    apiKeyId,
+                    email = request.Email,
+                    permissions = request.Permissions,
+                    note = "API key generated for user"
+                });
+
+                return Ok(new ApiKeyResponse
+                {
+                    Success = true,
+                    ApiKeyId = apiKeyId,
+                    ApiKey = apiKey,
+                    Email = request.Email,
+                    Permissions = request.Permissions ?? new[] { "read", "write" },
+                    ExpiresAt = keyData.expiresAt,
+                    Message = "API key generated successfully. Store this key securely as it cannot be retrieved again."
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("ApiKeyGenerationError", new { error = ex.Message, email = request.Email });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        private string GenerateSecureApiKey()
+        {
+            using var rng = RandomNumberGenerator.Create();
+            var keyBytes = new byte[32];
+            rng.GetBytes(keyBytes);
+            return $"kn_{Convert.ToBase64String(keyBytes).Replace("+", "").Replace("/", "").Replace("=", "")}";
+        }
+
         [HttpPost("create-callable-vault")]
         public async Task<IActionResult> CreateCallableVaultWithInsurance([FromBody] CallableVaultRequest request)
         {
@@ -450,5 +505,67 @@ namespace KoreNet.API.Controllers
         public string SignatureData { get; set; } = string.Empty;
         public string PublicKey { get; set; } = string.Empty;
         public string Algorithm { get; set; } = string.Empty;
+    }
+
+    public class ApiKeyRequest
+    {
+        public string Email { get; set; } = string.Empty;
+        public string[] Permissions { get; set; } = Array.Empty<string>();
+    }
+
+    public class ApiKeyResponse
+    {
+        public bool Success { get; set; }
+        public string ApiKeyId { get; set; } = string.Empty;
+        public string ApiKey { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string[] Permissions { get; set; } = Array.Empty<string>();
+        public DateTime ExpiresAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class CallableVaultRequest
+    {
+        public string CustodianId { get; set; } = string.Empty;
+        public decimal VaultAmount { get; set; }
+    }
+
+    public class SovereignSuretyBond
+    {
+        public Guid BondId { get; set; }
+        public Guid VaultId { get; set; }
+        public string CustodianId { get; set; } = string.Empty;
+        public decimal BondAmount { get; set; }
+        public string BondType { get; set; } = string.Empty;
+        public DateTime IssuedAt { get; set; }
+        public DateTime ExpiresAt { get; set; }
+        public string NotarisedBy { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class VaultInsurancePolicy
+    {
+        public Guid PolicyId { get; set; }
+        public Guid VaultId { get; set; }
+        public decimal CoverageAmount { get; set; }
+        public string PolicyType { get; set; } = string.Empty;
+        public DateTime IssuedAt { get; set; }
+        public DateTime ExpiresAt { get; set; }
+        public string Underwriter { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class CallableVault
+    {
+        public Guid VaultId { get; set; }
+        public string OwnerId { get; set; } = string.Empty;
+        public string CustodianId { get; set; } = string.Empty;
+        public string VaultType { get; set; } = string.Empty;
+        public decimal InitialAmount { get; set; }
+        public string CallableStatus { get; set; } = string.Empty;
+        public Guid InsurancePolicyId { get; set; }
+        public Guid SuretyBondId { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public bool IsActive { get; set; }
     }
 }
