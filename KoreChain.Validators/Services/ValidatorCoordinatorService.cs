@@ -9,23 +9,36 @@ namespace KoreChain.Validators.Services
     {
         Task<ValidatorTransactionResult> ExecuteBlockchainTransactionAsync(string network, string toAddress, double amount, string currency);
         Task<bool> AreValidatorsHealthyAsync();
+        Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync();
     }
 
     public class ValidatorCoordinatorService : IValidatorCoordinatorService
     {
         private readonly IEthereumValidatorService _ethereumValidator;
         private readonly ITronValidatorService _tronValidator;
+        private readonly IPolygonValidatorService _polygonValidator;
+        private readonly IBscValidatorService _bscValidator;
+        private readonly IAvalancheValidatorService _avalancheValidator;
+        private readonly IArbitrumValidatorService _arbitrumValidator;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
 
         public ValidatorCoordinatorService(
             IEthereumValidatorService ethereumValidator,
             ITronValidatorService tronValidator,
+            IPolygonValidatorService polygonValidator,
+            IBscValidatorService bscValidator,
+            IAvalancheValidatorService avalancheValidator,
+            IArbitrumValidatorService arbitrumValidator,
             IAuditTrail auditTrail,
             IConfiguration configuration)
         {
             _ethereumValidator = ethereumValidator;
             _tronValidator = tronValidator;
+            _polygonValidator = polygonValidator;
+            _bscValidator = bscValidator;
+            _avalancheValidator = avalancheValidator;
+            _arbitrumValidator = arbitrumValidator;
             _auditTrail = auditTrail;
             _configuration = configuration;
         }
@@ -45,6 +58,22 @@ namespace KoreChain.Validators.Services
                     case "tron":
                     case "trc20":
                         result = await _tronValidator.CreateTronTransactionAsync(toAddress, amount, currency);
+                        break;
+                    case "polygon":
+                    case "matic":
+                        result = await _polygonValidator.CreatePolygonTransactionAsync(toAddress, amount, currency);
+                        break;
+                    case "bsc":
+                    case "binance":
+                        result = await _bscValidator.CreateBscTransactionAsync(toAddress, amount, currency);
+                        break;
+                    case "avalanche":
+                    case "avax":
+                        result = await _avalancheValidator.CreateAvalancheTransactionAsync(toAddress, amount, currency);
+                        break;
+                    case "arbitrum":
+                    case "arb":
+                        result = await _arbitrumValidator.CreateArbitrumTransactionAsync(toAddress, amount, currency);
                         break;
                     default:
                         await _auditTrail.LogAsync("ValidatorCoordinatorUnsupportedNetwork", new { network, toAddress, amount, currency });
@@ -86,15 +115,61 @@ namespace KoreChain.Validators.Services
         {
             var ethereumHealthy = await _ethereumValidator.IsValidatorRunningAsync();
             var tronHealthy = await _tronValidator.IsValidatorRunningAsync();
+            var polygonHealthy = await _polygonValidator.IsValidatorRunningAsync();
+            var bscHealthy = await _bscValidator.IsValidatorRunningAsync();
+            var avalancheHealthy = await _avalancheValidator.IsValidatorRunningAsync();
+            var arbitrumHealthy = await _arbitrumValidator.IsValidatorRunningAsync();
             
             await _auditTrail.LogAsync("ValidatorHealthCheck", new 
             { 
                 ethereumHealthy, 
-                tronHealthy, 
+                tronHealthy,
+                polygonHealthy,
+                bscHealthy,
+                avalancheHealthy,
+                arbitrumHealthy,
                 timestamp = DateTime.UtcNow 
             });
 
-            return ethereumHealthy && tronHealthy;
+            return ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy;
         }
+
+        public async Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync()
+        {
+            var ethereumHealthy = await _ethereumValidator.IsValidatorRunningAsync();
+            var tronHealthy = await _tronValidator.IsValidatorRunningAsync();
+            var polygonHealthy = await _polygonValidator.IsValidatorRunningAsync();
+            var bscHealthy = await _bscValidator.IsValidatorRunningAsync();
+            var avalancheHealthy = await _avalancheValidator.IsValidatorRunningAsync();
+            var arbitrumHealthy = await _arbitrumValidator.IsValidatorRunningAsync();
+
+            var status = new ValidatorHealthStatus
+            {
+                Ethereum = ethereumHealthy,
+                Tron = tronHealthy,
+                Polygon = polygonHealthy,
+                BSC = bscHealthy,
+                Avalanche = avalancheHealthy,
+                Arbitrum = arbitrumHealthy,
+                OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy,
+                Timestamp = DateTime.UtcNow
+            };
+
+            await _auditTrail.LogAsync("ValidatorDetailedHealthCheck", status);
+
+            return status;
+        }
+    }
+
+    public class ValidatorHealthStatus
+    {
+        public bool Ethereum { get; set; }
+        public bool Tron { get; set; }
+        public bool Polygon { get; set; }
+        public bool BSC { get; set; }
+        public bool Avalanche { get; set; }
+        public bool Arbitrum { get; set; }
+        public bool OverallHealthy { get; set; }
+        public DateTime Timestamp { get; set; }
     }
 }

@@ -6,7 +6,8 @@
   
   <ItemGroup>
     <PackageReference Include="Nethereum.Web3" Version="4.19.0" />
-    <PackageReference Include="TronNet" Version="3.0.0" />
+    <PackageReference Include="Nethereum.StandardTokenEIP20" Version="4.19.0" />
+    <PackageReference Include="TronNet" Version="0.2.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.57.0" />
