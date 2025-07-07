@@ -214,6 +214,63 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("absa/create-sovereign-vault")]
+        public async Task<IActionResult> CreateABSASovereignVault([FromBody] ABSASovereignVaultRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("ABSASovereignVaultCreationInitiated", new 
+                { 
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    kcsa_reference = "KCSA Vault (500B EUR Kore Collective SA)"
+                });
+
+                var vaultResult = await _vaultHandler.CreateABSASovereignVaultAsync(
+                    request.CustodianId,
+                    request.VaultAmount,
+                    request.VaultType,
+                    request.BondType,
+                    request.InsuranceType
+                );
+
+                await _auditTrail.LogAsync("ABSASovereignVaultCreated", new 
+                { 
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    bondType = request.BondType
+                });
+
+                return Ok(new 
+                { 
+                    success = true,
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    currency = "ZAR",
+                    bankName = "ABSA Bank Limited",
+                    swiftCode = "ABSAZAJJ",
+                    country = "South Africa",
+                    vaultType = request.VaultType,
+                    bondType = request.BondType,
+                    insuranceType = request.InsuranceType,
+                    authorizedSigners = new[] { "General Benjii", "BW Maiden" },
+                    multiSignatureThreshold = 2,
+                    weeklyTransferLimit = 500000000000.0,
+                    status = "active",
+                    message = "ABSA sovereign vault created successfully with KCSA vault integration"
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("ABSASovereignVaultCreationError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class DubaiPaymentRequest
@@ -247,89 +304,6 @@ namespace KoreNet.API.Controllers
         public double ReserveAmount { get; set; } = 8000000000; // 8B OMR
         public double PerpetualAmount { get; set; } = 40000000000; // 40B OMR
         public string VaultType { get; set; } = "perpetual_sovereign";
-        [HttpPost("abn-amro/create")]
-        public async Task<IActionResult> CreateAbnAmroVault([FromBody] AbnAmroVaultRequest request)
-        {
-            try
-            {
-                await LogPaymentRequest("AbnAmroVaultCreation", request);
-
-                var vaultId = Guid.NewGuid().ToString();
-                var result = new
-                {
-                    success = true,
-                    vaultId = vaultId,
-                    bankName = "ABN AMRO Bank N.V.",
-                    vaultType = "kore_collective_institutional",
-                    currency = "EUR",
-                    initialAmount = request.InitialAmount,
-                    jurisdiction = "Netherlands",
-                    swiftCode = "ABNANL2A",
-                    bankAddress = "Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands",
-                    custodianId = request.CustodianId,
-                    createdAt = DateTime.UtcNow,
-                    weeklyTransferLimit = 500000000.0, // 500M EUR weekly limit
-                    requiredApprovals = 2,
-                    regulatoryCompliance = new
-                    {
-                        dnb_license = "DNB-2024-KORE-COLLECTIVE",
-                        eu_banking_directive = "2013/36/EU",
-                        basel_iii_compliance = true
-                    },
-                    status = "active"
-                };
-
-                await LogPaymentResult("AbnAmroVaultCreation", result);
-                _logger.LogInformation("ABN AMRO vault created: {VaultId} with {Amount} EUR", vaultId, request.InitialAmount);
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating ABN AMRO vault");
-                return StatusCode(500, new { error = "Internal error creating ABN AMRO vault" });
-            }
-        }
-
-        [HttpPost("abn-amro/payment")]
-        public async Task<IActionResult> ProcessAbnAmroPayment([FromBody] AbnAmroPaymentRequest request)
-        {
-            try
-            {
-                await LogPaymentRequest("AbnAmroPayment", request);
-
-                var transactionId = $"ABN_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..8]}";
-                var paymentId = Guid.NewGuid().ToString();
-
-                var result = new
-                {
-                    success = true,
-                    paymentId = paymentId,
-                    transactionId = transactionId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    beneficiaryName = request.BeneficiaryName,
-                    beneficiaryAccount = request.BeneficiaryAccount,
-                    swiftCode = request.SwiftCode,
-                    routingPath = "ABN AMRO Kore Collective Vault -> SEPA Network -> Destination Account",
-                    status = "executed",
-                    executedAt = DateTime.UtcNow,
-                    sourceVault = request.SourceVault,
-                    paymentReference = request.PaymentReference
-                };
-
-                await LogPaymentResult("AbnAmroPayment", result);
-                _logger.LogInformation("ABN AMRO payment executed: {TransactionId} for {Amount} {Currency} to {Beneficiary}", 
-                    transactionId, request.Amount, request.Currency, request.BeneficiaryName);
-
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing ABN AMRO payment");
-                return StatusCode(500, new { error = "Internal error processing ABN AMRO payment" });
-            }
-        }
     }
 
     public class AbnAmroVaultRequest
@@ -358,5 +332,17 @@ namespace KoreNet.API.Controllers
         public bool UrgentFlag { get; set; }
         public string Description { get; set; } = string.Empty;
         public string SourceVault { get; set; } = string.Empty;
+    }
+
+    public class ABSASovereignVaultRequest
+    {
+        public string CustodianId { get; set; } = "kcsa-sovereign-custodian@korenet.vip";
+        public double VaultAmount { get; set; } = 500000000000;
+        public string VaultType { get; set; } = "perpetual_sovereign";
+        public string BondType { get; set; } = "notarised_sovereign";
+        public string InsuranceType { get; set; } = "sovereign_surety";
+        public string KCSAReference { get; set; } = "KCSA Vault (500B EUR Kore Collective SA)";
+        public string[] AuthorizedSigners { get; set; } = new[] { "General Benjii", "BW Maiden" };
+        public int MultiSignatureThreshold { get; set; } = 2;
     }
 }

@@ -66,6 +66,10 @@ namespace KoreNet.API.Models
         public string RoutingNumber { get; set; } = string.Empty;
         public bool IsActive { get; set; }
         public DateTime PairedAt { get; set; }
+        public string VaultType { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public int MultiSignatureThreshold { get; set; }
+        public string KCSAReference { get; set; } = string.Empty;
     }
 
 }

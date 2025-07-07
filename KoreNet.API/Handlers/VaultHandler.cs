@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNet.API.Models;
 using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
@@ -23,6 +24,7 @@ namespace KoreNet.API.Handlers
         Task<VaultResult> CreateIthalaInstitutionalVaultAsync(string custodianId, double initialBalance, double weeklyLimit, string vaultType);
         Task<VaultResult> CreatePhilippinesCentralBankVaultAsync(string custodianId, double reserveAmount, string vaultType, string specializedType);
         Task<VaultResult> CreateSoharBankVaultAsync(string custodianId, double reserveAmount, double perpetualAmount, string vaultType);
+        Task<VaultCreationResult> CreateABSASovereignVaultAsync(string custodianId, double vaultAmount, string vaultType, string bondType, string insuranceType);
     }
 
     public class VaultHandler : IVaultHandler
@@ -264,6 +266,71 @@ namespace KoreNet.API.Handlers
             };
         }
 
+        public async Task<VaultCreationResult> CreateABSASovereignVaultAsync(
+            string custodianId, 
+            double vaultAmount, 
+            string vaultType,
+            string bondType,
+            string insuranceType)
+        {
+            var vaultId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogAsync("absa_sovereign_vault_creation", new 
+            { 
+                vaultId,
+                custodianId,
+                vaultAmount,
+                vaultType,
+                bondType,
+                insuranceType,
+                bankName = "ABSA Bank Limited",
+                swiftCode = "ABSAZAJJ"
+            });
+
+            var suretyBondId = Guid.NewGuid();
+            var suretyBond = new Models.SovereignSuretyBond
+            {
+                BondId = suretyBondId,
+                VaultId = Guid.Parse(vaultId),
+                CustodianId = custodianId,
+                BondAmount = (decimal)vaultAmount,
+                BondType = bondType,
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(10),
+                NotarisedBy = "ABSA Sovereign Authority",
+                Status = "active"
+            };
+
+            var insurancePolicyId = Guid.NewGuid();
+            var insurancePolicy = new Models.VaultInsurancePolicy
+            {
+                PolicyId = insurancePolicyId,
+                VaultId = Guid.Parse(vaultId),
+                CoverageAmount = (decimal)vaultAmount,
+                PolicyType = insuranceType,
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(5),
+                Underwriter = "ABSA Sovereign Insurance",
+                Status = "active"
+            };
+
+            await _auditTrail.LogAsync("absa_sovereign_vault_created", new 
+            { 
+                vaultId,
+                suretyBondId,
+                insurancePolicyId,
+                custodianId,
+                vaultAmount
+            });
+
+            return new VaultCreationResult
+            {
+                VaultId = vaultId,
+                SuretyBondId = suretyBondId.ToString(),
+                InsurancePolicyId = insurancePolicyId.ToString()
+            };
+        }
+
         private string GenerateTransactionHash(string input)
         {
             using (var sha256 = System.Security.Cryptography.SHA256.Create())
@@ -301,5 +368,12 @@ namespace KoreNet.API.Handlers
         public string Status { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
         public string Country { get; set; } = string.Empty;
+    }
+
+    public class VaultCreationResult
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string SuretyBondId { get; set; } = string.Empty;
+        public string InsurancePolicyId { get; set; } = string.Empty;
     }
 }

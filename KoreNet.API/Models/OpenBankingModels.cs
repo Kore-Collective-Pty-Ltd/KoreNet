@@ -220,4 +220,23 @@ namespace KoreNet.API.Models
         public string Status { get; set; } = string.Empty;
     }
 
+    public class ABSASovereignVault
+    {
+        public Guid VaultId { get; set; }
+        public string CustodianId { get; set; } = string.Empty;
+        public string VaultType { get; set; } = "perpetual_sovereign";
+        public decimal VaultAmount { get; set; }
+        public string BankName { get; set; } = "ABSA Bank Limited";
+        public string SwiftCode { get; set; } = "ABSAZAJJ";
+        public string Country { get; set; } = "South Africa";
+        public string Currency { get; set; } = "ZAR";
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public int MultiSignatureThreshold { get; set; }
+        public string BondType { get; set; } = string.Empty;
+        public string InsuranceType { get; set; } = string.Empty;
+        public string KCSAReference { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
 }
