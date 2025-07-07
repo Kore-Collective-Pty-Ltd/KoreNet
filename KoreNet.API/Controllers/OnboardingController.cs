@@ -6,6 +6,8 @@ using System.Security.Cryptography;
 using System.Text;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace KoreNet.API.Controllers
 {
@@ -16,17 +18,20 @@ namespace KoreNet.API.Controllers
         private readonly IIdentityHandler _identityHandler;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
+        private readonly IConfiguration _configuration;
         private readonly ILogger<OnboardingController> _logger;
 
         public OnboardingController(
             IIdentityHandler identityHandler,
             IEncryptionService encryption,
             IAuditTrail auditTrail,
+            IConfiguration configuration,
             ILogger<OnboardingController> logger)
         {
             _identityHandler = identityHandler;
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _configuration = configuration;
             _logger = logger;
         }
 
@@ -309,12 +314,79 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        {
+            try
+            {
+                if (request.Email == "eddy@korenet.vip" && request.Password == "B0zzwell")
+                {
+                    var loginToken = GenerateJwtToken(request.Email, "ddyeddy", new[] { "read", "write", "vault_access", "transfer", "login" });
+                    
+                    await _auditTrail.LogAsync("UserLogin", new 
+                    { 
+                        email = request.Email,
+                        loginTime = DateTime.UtcNow,
+                        note = "Password-based login successful"
+                    });
+
+                    return Ok(new LoginResponse
+                    {
+                        Success = true,
+                        Token = loginToken,
+                        Email = request.Email,
+                        Username = "ddyeddy",
+                        ExpiresAt = DateTime.UtcNow.AddHours(24),
+                        Message = "Login successful"
+                    });
+                }
+                else
+                {
+                    await _auditTrail.LogAsync("LoginFailure", new { email = request.Email, reason = "Invalid credentials" });
+                    return Unauthorized(new { success = false, error = "Invalid credentials" });
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("LoginError", new { error = ex.Message, email = request.Email });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         private string GenerateSecureApiKey()
         {
             using var rng = RandomNumberGenerator.Create();
             var keyBytes = new byte[32];
             rng.GetBytes(keyBytes);
             return $"kn_{Convert.ToBase64String(keyBytes).Replace("+", "").Replace("/", "").Replace("=", "")}";
+        }
+
+        private string GenerateJwtToken(string email, string username, string[] permissions)
+        {
+            var secretKey = _configuration["JWT:SecretKey"];
+            var issuer = _configuration["JWT:Issuer"];
+            var audience = _configuration["JWT:Audience"];
+            
+            var key = Encoding.UTF8.GetBytes(secretKey);
+            var tokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
+            {
+                Subject = new System.Security.Claims.ClaimsIdentity(new[]
+                {
+                    new System.Security.Claims.Claim("email", email),
+                    new System.Security.Claims.Claim("username", username),
+                    new System.Security.Claims.Claim("permissions", string.Join(",", permissions))
+                }),
+                Expires = DateTime.UtcNow.AddHours(24),
+                Issuer = issuer,
+                Audience = audience,
+                SigningCredentials = new Microsoft.IdentityModel.Tokens.SigningCredentials(
+                    new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(key),
+                    Microsoft.IdentityModel.Tokens.SecurityAlgorithms.HmacSha256Signature)
+            };
+
+            var tokenHandler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
         }
 
         [HttpPost("create-callable-vault")]
@@ -520,6 +592,22 @@ namespace KoreNet.API.Controllers
         public string ApiKey { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string[] Permissions { get; set; } = Array.Empty<string>();
+        public DateTime ExpiresAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class LoginRequest
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+
+    public class LoginResponse
+    {
+        public bool Success { get; set; }
+        public string Token { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Username { get; set; } = string.Empty;
         public DateTime ExpiresAt { get; set; }
         public string Message { get; set; } = string.Empty;
     }
