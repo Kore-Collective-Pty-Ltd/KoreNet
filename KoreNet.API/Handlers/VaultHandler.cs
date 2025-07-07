@@ -18,6 +18,11 @@ namespace KoreNet.API.Handlers
         Task<string> PairTRC20WalletAsync(Guid vaultId, string walletAddress, string walletType);
         Task<string> TransferUSDTAsync(Guid vaultId, string toAddress, double amount, string[] signers);
         Task<List<VaultSummary>> GetAllVaultsAsync();
+        
+        Task<PaymentResult> ProcessDubaiVaultPaymentAsync(double amount, string currency, string beneficiaryAccount, string paymentReference, string swiftCode);
+        Task<VaultResult> CreateIthalaInstitutionalVaultAsync(string custodianId, double initialBalance, double weeklyLimit, string vaultType);
+        Task<VaultResult> CreatePhilippinesCentralBankVaultAsync(string custodianId, double reserveAmount, string vaultType, string specializedType);
+        Task<VaultResult> CreateSoharBankVaultAsync(string custodianId, double reserveAmount, double perpetualAmount, string vaultType);
     }
 
     public class VaultHandler : IVaultHandler
@@ -153,6 +158,120 @@ namespace KoreNet.API.Handlers
             await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultId, signerCount = signers.Length, threshold });
             return signers.Length >= threshold;
         }
+
+        public async Task<PaymentResult> ProcessDubaiVaultPaymentAsync(double amount, string currency, string beneficiaryAccount, string paymentReference, string swiftCode)
+        {
+            var paymentId = Guid.NewGuid().ToString();
+            var transactionHash = GenerateTransactionHash($"DUBAI_PAYMENT_{paymentId}_{amount}_{currency}");
+            
+            await _auditTrail.LogAsync("DubaiVaultPayment", new 
+            { 
+                paymentId, 
+                amount, 
+                currency, 
+                beneficiaryAccount, 
+                paymentReference, 
+                swiftCode,
+                transactionHash,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new PaymentResult
+            {
+                PaymentId = paymentId,
+                TransactionHash = transactionHash,
+                Amount = amount,
+                Currency = currency,
+                Status = "completed"
+            };
+        }
+
+        public async Task<VaultResult> CreateIthalaInstitutionalVaultAsync(string custodianId, double initialBalance, double weeklyLimit, string vaultType)
+        {
+            var vaultId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogAsync("IthalaInstitutionalVaultCreation", new 
+            { 
+                vaultId, 
+                custodianId, 
+                initialBalance, 
+                weeklyLimit, 
+                vaultType,
+                bankName = "Ithala Development Finance Corporation",
+                country = "South Africa",
+                currency = "ZAR",
+                timestamp = DateTime.UtcNow
+            });
+
+            return new VaultResult
+            {
+                VaultId = vaultId,
+                Status = "active",
+                BankName = "Ithala Development Finance Corporation",
+                Country = "South Africa"
+            };
+        }
+
+        public async Task<VaultResult> CreatePhilippinesCentralBankVaultAsync(string custodianId, double reserveAmount, string vaultType, string specializedType)
+        {
+            var vaultId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogAsync("PhilippinesCentralBankVaultCreation", new 
+            { 
+                vaultId, 
+                custodianId, 
+                reserveAmount, 
+                vaultType, 
+                specializedType,
+                bankName = "Bangko Sentral ng Pilipinas",
+                country = "Philippines",
+                currency = "PHP",
+                timestamp = DateTime.UtcNow
+            });
+
+            return new VaultResult
+            {
+                VaultId = vaultId,
+                Status = "active",
+                BankName = "Bangko Sentral ng Pilipinas",
+                Country = "Philippines"
+            };
+        }
+
+        public async Task<VaultResult> CreateSoharBankVaultAsync(string custodianId, double reserveAmount, double perpetualAmount, string vaultType)
+        {
+            var vaultId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogAsync("SoharBankVaultCreation", new 
+            { 
+                vaultId, 
+                custodianId, 
+                reserveAmount, 
+                perpetualAmount, 
+                vaultType,
+                bankName = "Sohar International Bank",
+                country = "Oman",
+                currency = "OMR",
+                timestamp = DateTime.UtcNow
+            });
+
+            return new VaultResult
+            {
+                VaultId = vaultId,
+                Status = "active",
+                BankName = "Sohar International Bank",
+                Country = "Oman"
+            };
+        }
+
+        private string GenerateTransactionHash(string input)
+        {
+            using (var sha256 = System.Security.Cryptography.SHA256.Create())
+            {
+                var hashBytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(input + DateTime.UtcNow.Ticks));
+                return Convert.ToHexString(hashBytes).ToLower();
+            }
+        }
     }
 
     public class VaultSummary
@@ -165,5 +284,22 @@ namespace KoreNet.API.Handlers
         public string[] IssuedCards { get; set; } = Array.Empty<string>();
         public string[] PairedWallets { get; set; } = Array.Empty<string>();
         public DateTime CreatedAt { get; set; }
+    }
+
+    public class PaymentResult
+    {
+        public string PaymentId { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class VaultResult
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string Country { get; set; } = string.Empty;
     }
 }
