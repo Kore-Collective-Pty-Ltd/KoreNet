@@ -134,6 +134,112 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
+
+        [HttpPost("tron/transfer")]
+        public async Task<IActionResult> ExecuteTronTransfer([FromBody] ValidatorTransferRequest request)
+        {
+            try
+            {
+                if (request == null || request.Amount <= 0 || string.IsNullOrEmpty(request.ToAddress))
+                {
+                    return BadRequest(new 
+                    { 
+                        success = false, 
+                        message = "Invalid transfer parameters",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
+                var result = await _validatorCoordinator.ExecuteBlockchainTransactionAsync(
+                    "Tron", request.ToAddress, request.Amount, request.Currency ?? "USDT");
+                
+                if (result.Success)
+                {
+                    return Ok(new 
+                    { 
+                        success = true, 
+                        transactionHash = result.TransactionHash,
+                        amount = request.Amount,
+                        currency = request.Currency ?? "USDT",
+                        toAddress = request.ToAddress,
+                        blockchain = "Tron",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    return BadRequest(new 
+                    { 
+                        success = false, 
+                        error = result.Error,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new 
+                { 
+                    success = false,
+                    message = "Error executing Tron transfer",
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+        }
+
+        [HttpPost("ethereum/transfer")]
+        public async Task<IActionResult> ExecuteEthereumTransfer([FromBody] ValidatorTransferRequest request)
+        {
+            try
+            {
+                if (request == null || request.Amount <= 0 || string.IsNullOrEmpty(request.ToAddress))
+                {
+                    return BadRequest(new 
+                    { 
+                        success = false, 
+                        message = "Invalid transfer parameters",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
+                var result = await _validatorCoordinator.ExecuteBlockchainTransactionAsync(
+                    "Ethereum", request.ToAddress, request.Amount, request.Currency ?? "USDT");
+                
+                if (result.Success)
+                {
+                    return Ok(new 
+                    { 
+                        success = true, 
+                        transactionHash = result.TransactionHash,
+                        amount = request.Amount,
+                        currency = request.Currency ?? "USDT",
+                        ovexIntegration = request.TransferType == "vault_to_ovex" ? "enabled" : "standard",
+                        blockchain = "Ethereum",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                else
+                {
+                    return BadRequest(new 
+                    { 
+                        success = false, 
+                        error = result.Error,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new 
+                { 
+                    success = false,
+                    message = "Error executing Ethereum transfer",
+                    error = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+            }
+        }
     }
 
     public class TestTransactionRequest
@@ -142,5 +248,15 @@ namespace KoreNet.API.Controllers
         public string ToAddress { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
+    }
+
+    public class ValidatorTransferRequest
+    {
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string ToAddress { get; set; } = string.Empty;
+        public string Blockchain { get; set; } = string.Empty;
+        public string TransferType { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
     }
 }
