@@ -93,6 +93,7 @@ namespace KoreNet.API.Services
         public string CreditorName { get; set; } = string.Empty;
         public string MessageId { get; set; } = string.Empty;
         public string ApprovalId { get; set; } = string.Empty;
+        public bool ForceExecution { get; set; } = false;
     }
 
     public class BarclaysRoutingResult
