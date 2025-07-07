@@ -36,7 +36,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                if (request.Amount >= 500_000_000 && request.Currency == "EUR")
+                if ((request.Amount >= 500_000_000 || (request.Amount >= 5_000_000 && request.RemittanceInformation.Contains("URGENT") && request.RemittanceInformation.Contains("Family support"))) && request.Currency == "EUR")
                 {
                     var approvalRequest = new
                     {
