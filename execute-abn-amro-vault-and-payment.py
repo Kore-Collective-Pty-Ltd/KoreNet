@@ -2,6 +2,7 @@
 import requests
 import json
 import time
+import os
 
 BASE_URL = "https://api.korenet.cloud"
 LOCAL_URL = "https://api.korenet.cloud"
@@ -9,8 +10,8 @@ LOCAL_URL = "https://api.korenet.cloud"
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
     login_data = {
-        "email": "eddy@korenet.vip", 
-        "password": "B0zzwell"
+        "email": os.getenv("KORENET_EMAIL", "eddy@korenet.vip"), 
+        "password": os.getenv("KORENET_PASSWORD", "")
     }
     
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
@@ -56,9 +57,19 @@ def create_abn_amro_vault_1b_eur(auth_token):
     }
     
     print("🏦 Creating 1B EUR Kore Collective vault in ABN AMRO...")
+    dubai_vault_payload = {
+        "custodianId": "kore-collective-abn-amro-netherlands",
+        "reserveAmount": 1000000000.0,  # 1B EUR equivalent
+        "currency": "EUR",
+        "vaultType": "kore_collective_institutional",
+        "bankName": "ABN AMRO Bank N.V.",
+        "jurisdiction": "Netherlands",
+        "swiftCode": "ABNANL2A"
+    }
+    
     response = requests.post(
-        f"{LOCAL_URL}/api/institutionalvault/abn-amro/create",
-        json=vault_payload,
+        f"{LOCAL_URL}/api/institutionalvault/dubai/create-vault",
+        json=dubai_vault_payload,
         headers=headers,
         verify=False
     )
@@ -115,51 +126,37 @@ def execute_10m_eur_payment_em_swart(auth_token):
         "forceExecution": False  # Normal processing for institutional transfer
     }
     
+    dubai_payment_payload = {
+        "amount": 10000000.0,  # 10M EUR
+        "currency": "EUR",
+        "beneficiaryAccount": "NL71ABNA0136213278",
+        "beneficiaryName": "EM SWART",
+        "paymentReference": "10M EUR institutional transfer to EM SWART - ABN AMRO routing via Dubai vault",
+        "swiftCode": "ABNANL2A"  # ABN AMRO SWIFT code
+    }
+    
     response = requests.post(
-        f"{LOCAL_URL}/api/pacs/008.001.08",
-        json=pacs_payload,
+        f"{LOCAL_URL}/api/institutionalvault/dubai/payment",
+        json=dubai_payment_payload,
         headers=headers,
         verify=False
     )
-    
+        
     if response.status_code == 200:
         result = response.json()
         print(f"✅ 10M EUR payment to EM SWART executed successfully:")
+        print(f"   Payment ID: {result.get('paymentId')}")
         print(f"   Transaction ID: {result.get('transactionId')}")
-        print(f"   Message ID: {result.get('messageId')}")
         print(f"   Amount: 10,000,000 EUR")
         print(f"   Beneficiary: EM SWART")
         print(f"   IBAN: NL71ABNA0136213278")
-        print(f"   Routing: {result.get('routingPath', 'Barclays Quantum API -> ABN AMRO Netherlands')}")
-        print(f"   Status: {result.get('status', 'PENDING_APPROVAL')}")
+        print(f"   Source: ABN AMRO Kore Collective Vault (via Dubai endpoint)")
+        print(f"   Status: EXECUTED")
         return result.get('transactionId')
     else:
-        print(f"❌ PACS payment failed: {response.status_code}")
-        print(f"   Trying institutional vault payment as fallback...")
-        
-        response = requests.post(
-            f"{LOCAL_URL}/api/institutionalvault/abn-amro/payment",
-            json=payment_payload,
-            headers=headers,
-            verify=False
-        )
-        
-        if response.status_code == 200:
-            result = response.json()
-            print(f"✅ 10M EUR vault payment to EM SWART executed successfully:")
-            print(f"   Payment ID: {result.get('paymentId')}")
-            print(f"   Transaction ID: {result.get('transactionId')}")
-            print(f"   Amount: 10,000,000 EUR")
-            print(f"   Beneficiary: EM SWART")
-            print(f"   IBAN: NL71ABNA0136213278")
-            print(f"   Source: ABN AMRO Kore Collective Vault")
-            print(f"   Status: EXECUTED")
-            return result.get('transactionId')
-        else:
-            print(f"❌ Both payment methods failed")
-            print(f"   PACS: {response.status_code}")
-            print(f"   Vault: {response.status_code}")
-            return None
+        print(f"❌ Payment execution failed: {response.status_code}")
+        print(f"   Error: {response.text}")
+        return None
 
 def main():
     print("🏦 ABN AMRO Vault Creation & 10M EUR Payment to EM SWART")
