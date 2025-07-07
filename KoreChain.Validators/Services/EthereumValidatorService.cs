@@ -98,11 +98,26 @@ namespace KoreChain.Validators.Services
             var amountInUnits = new BigInteger(amount * 1000000); // USDT has 6 decimals
             var standardTokenService = new StandardTokenService(_web3, _usdtContractAddress);
             
+            var gasPrice = await _web3.Eth.GasPrice.SendRequestAsync();
+            
             var transferFunction = new Nethereum.StandardTokenEIP20.ContractDefinition.TransferFunction()
             {
                 To = toAddress,
-                Value = amountInUnits
+                Value = amountInUnits,
+                Gas = 200000, // Increased gas limit for USDT transfers
+                GasPrice = gasPrice.Value * 2 // Use 2x current gas price for faster confirmation
             };
+            
+            try 
+            {
+                var gasEstimate = await standardTokenService.TransferRequestAsync(transferFunction).EstimateGasAsync();
+                transferFunction.Gas = gasEstimate.Value + 50000; // Add buffer to estimated gas
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("EthereumValidatorGasEstimationError", new { error = ex.Message, toAddress, amount });
+                transferFunction.Gas = 250000;
+            }
             
             var txHash = await standardTokenService.TransferRequestAndWaitForReceiptAsync(transferFunction);
             
