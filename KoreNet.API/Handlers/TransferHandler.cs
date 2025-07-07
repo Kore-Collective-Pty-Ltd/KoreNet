@@ -412,7 +412,7 @@ namespace KoreNet.API.Handlers
 
                 if (request.Amount >= 150000000)
                 {
-                    var isValid = await ValidateMultiSignatureAsync(request.VaultId, request.Signers, 3);
+                    var isValid = await ValidateMultiSignatureAsync(request.VaultId.ToString(), request.Signers, 3);
                     if (!isValid)
                     {
                         return new TransferResult { Success = false, Error = "Insufficient signatures for high-value transfer" };
@@ -497,21 +497,42 @@ namespace KoreNet.API.Handlers
                 transferId, 
                 amount = request.Amount,
                 currency = request.Currency,
-                vaultId = request.VaultId
+                vaultId = request.VaultId,
+                vaultType = "sovereign",
+                kcsa_reference = "KCSA Vault (500B EUR Kore Collective SA)"
             });
+
+            if (request.Amount >= 500000000000)
+            {
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await ValidateMultiSignatureAsync(
+                    request.VaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    throw new UnauthorizedAccessException("Sovereign vault transfer requires signatures from General Benjii and BW Maiden");
+                }
+            }
 
             var settlementMessage = new Models.SettlementMessage
             {
-                Type = "absa_settlement",
+                Type = "absa_sovereign_settlement",
                 Region = "ZA",
                 PaymentId = transferId,
                 Amount = (decimal)request.Amount,
                 Currency = request.Currency,
                 Timestamp = DateTime.UtcNow,
                 Data = new { 
-                    SettlementType = "institutional_vault",
+                    SettlementType = "sovereign_vault",
                     CoreBankingSwitch = "ABSA",
-                    VaultId = request.VaultId
+                    VaultId = request.VaultId,
+                    VaultType = "perpetual_sovereign",
+                    BondType = "notarised_sovereign",
+                    AuthorizedSigners = new[] { "General Benjii", "BW Maiden" },
+                    KCSAReference = "KCSA Vault (500B EUR Kore Collective SA)"
                 }
             };
 
@@ -626,16 +647,20 @@ namespace KoreNet.API.Handlers
                 {
                     PairingId = Guid.NewGuid().ToString(),
                     VaultId = vaultId,
-                    BankAccountId = "absa-institutional-001",
+                    BankAccountId = "absa-sovereign-001",
                     BankName = "ABSA Bank Limited",
                     SwiftCode = "ABSAZAJJ",
                     IsActive = true,
-                    PairedAt = DateTime.UtcNow.AddDays(-15)
+                    PairedAt = DateTime.UtcNow.AddDays(-15),
+                    VaultType = "perpetual_sovereign",
+                    AuthorizedSigners = new[] { "General Benjii", "BW Maiden" },
+                    MultiSignatureThreshold = 2,
+                    KCSAReference = "KCSA Vault (500B EUR Kore Collective SA)"
                 }
             };
         }
 
-        private async Task<bool> ValidateMultiSignatureAsync(Guid vaultId, string[] signers, int threshold)
+        private async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
         {
             await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultId, signerCount = signers.Length, threshold });
             return signers.Length >= threshold;
