@@ -178,11 +178,11 @@ namespace KoreNet.API.Handlers
             
             try
             {
-                bool forceExecution = signers.Contains("bryan-maiden") && signers.Contains("general-benjii");
+                bool approvedExecution = signers.Contains("bryan-maiden") && signers.Contains("general-benjii");
                 
-                if (forceExecution)
+                if (approvedExecution)
                 {
-                    await _auditTrail.LogAsync("ForceExecutionInitiated", new 
+                    await _auditTrail.LogAsync("ApprovedExecutionInitiated", new 
                     { 
                         transferId, 
                         fromVaultId, 
@@ -190,7 +190,7 @@ namespace KoreNet.API.Handlers
                         amount, 
                         currency,
                         authorizedSigners = signers,
-                        forceExecution = true,
+                        approvedExecution = true,
                         timestamp = DateTime.UtcNow
                     });
                     
@@ -208,7 +208,7 @@ namespace KoreNet.API.Handlers
                         Success = true, 
                         TransferId = transferId,
                         BlockchainTxId = blockchainTxId,
-                        Message = "Forced crypto transfer completed with Bryan Maiden & General Benjii signatures"
+                        Message = "Approved crypto transfer completed with Bryan Maiden & General Benjii signatures"
                     };
                 }
 
