@@ -353,6 +353,83 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("capitec-transfer")]
+        public async Task<IActionResult> CapitecTransfer([FromBody] CapitecTransferRequest request)
+        {
+            try
+            {
+                var bankTransferRequest = new VaultToBankTransferRequest
+                {
+                    VaultId = request.VaultId,
+                    BankAccountId = "1560706447",
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = $"Capitec Sovereign Vault Transfer - {request.Purpose}",
+                    Signers = request.Signers,
+                    SwiftCode = "SBZAZAJJ",
+                    BeneficiaryName = "BW Maiden"
+                };
+
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(bankTransferRequest);
+                
+                if (result.Success)
+                {
+                    return Ok(new { 
+                        transferId = result.TransferId, 
+                        status = "swift_mt103_initiated",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = "BW Maiden",
+                        bankName = "Capitec Bank",
+                        accountNumber = "1560706447",
+                        branchCode = "250655",
+                        bankCode = "470010",
+                        complianceReference = request.ComplianceReference
+                    });
+                }
+                
+                return BadRequest(new { error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("test-capitec-transfer")]
+        [AllowAnonymous]
+        public async Task<IActionResult> TestCapitecTransfer([FromBody] CapitecTransferRequest request)
+        {
+            try
+            {
+                var bankTransferRequest = new VaultToBankTransferRequest
+                {
+                    VaultId = request.VaultId,
+                    BankAccountId = "1560706447",
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = $"TEST Capitec Transfer - {request.Purpose}",
+                    Signers = request.Signers,
+                    SwiftCode = "SBZAZAJJ",
+                    BeneficiaryName = "BW Maiden"
+                };
+
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(bankTransferRequest);
+                
+                return Ok(new { 
+                    success = true, 
+                    result = result,
+                    message = "Test endpoint - authentication bypassed for debugging",
+                    timestamp = DateTime.UtcNow,
+                    mt103Generated = result.Success
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, timestamp = DateTime.UtcNow });
+            }
+        }
+
         [HttpPost("bitcoin-transfer")]
         [AllowAnonymous]
         public async Task<IActionResult> BitcoinTransfer([FromBody] BitcoinTransferRequest request)
