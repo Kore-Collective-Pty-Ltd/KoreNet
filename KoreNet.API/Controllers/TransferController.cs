@@ -68,6 +68,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
+
         [HttpPost("crypto-transfer-legacy")]
         [AllowAnonymous]
         public async Task<IActionResult> CryptoTransfer([FromBody] CryptoTransferRequest request)
@@ -349,6 +350,36 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("bitcoin-transfer")]
+        [AllowAnonymous]
+        public async Task<IActionResult> BitcoinTransfer([FromBody] BitcoinTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessBitcoinTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new { 
+                        success = true,
+                        transferId = result.TransferId,
+                        transactionHash = result.BlockchainTxId,
+                        amount = request.Amount,
+                        toAddress = request.ToAddress,
+                        status = "completed",
+                        message = result.Message,
+                        authorizedBy = string.Join(", ", request.Signers)
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
             }
         }
 

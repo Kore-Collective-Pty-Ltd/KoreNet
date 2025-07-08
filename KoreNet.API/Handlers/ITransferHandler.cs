@@ -16,6 +16,7 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ProcessVaultToBankTransferAsync(Models.VaultToBankTransferRequest request);
         Task<string> PairBankAccountAsync(Guid vaultId, string bankAccountId, string bankName, string swiftCode);
         Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(Guid vaultId);
+        Task<TransferResult> ProcessBitcoinTransferAsync(Models.BitcoinTransferRequest request);
     }
 
     public class CryptoTransferRequest
