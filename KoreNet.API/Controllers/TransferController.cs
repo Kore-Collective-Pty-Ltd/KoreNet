@@ -75,25 +75,25 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                bool forceExecution = request.ForceExecution ?? false;
+                bool approvedExecution = request.ApprovedExecution ?? false;
                 bool overrideApproval = request.OverrideApproval ?? false;
                 
-                if (forceExecution && overrideApproval)
+                if (approvedExecution && overrideApproval)
                 {
                     if (!request.Signers.Contains("bryan-maiden") || !request.Signers.Contains("general-benjii"))
                     {
-                        return BadRequest(new { error = "Force execution requires both Bryan Maiden and General Benjii signatures" });
+                        return BadRequest(new { error = "Approved execution requires both Bryan Maiden and General Benjii signatures" });
                     }
                     
                     var auditTrail = HttpContext.RequestServices.GetRequiredService<Common.Fabric.Audit.IAuditTrail>();
-                    await auditTrail.LogAsync("ForceExecutionRequested", new 
+                    await auditTrail.LogAsync("ApprovedExecutionRequested", new 
                     { 
                         fromVaultId = request.FromVaultId,
                         toAddress = request.ToAddress,
                         amount = request.Amount,
                         currency = request.Currency,
                         signers = request.Signers,
-                        forceExecution,
+                        approvedExecution,
                         overrideApproval
                     });
                 }
@@ -113,7 +113,7 @@ namespace KoreNet.API.Controllers
                         transferId = result.TransferId,
                         blockchainTxId = result.BlockchainTxId,
                         message = result.Message,
-                        forceExecution,
+                        approvedExecution,
                         authorizedBy = string.Join(", ", request.Signers)
                     });
                 }
@@ -619,7 +619,7 @@ namespace KoreNet.API.Controllers
         public double Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
-        public bool? ForceExecution { get; set; }
+        public bool? ApprovedExecution { get; set; }
         public bool? OverrideApproval { get; set; }
         public string Description { get; set; } = string.Empty;
     }

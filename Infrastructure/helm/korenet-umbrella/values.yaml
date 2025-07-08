@@ -18,6 +18,7 @@ global:
     rrr: "rrr.korenet.cloud"
     sahara: "sahara.korenet.cloud"
     control: "control.korenet.cloud"
+    korecollective: "api.korecollective.co.za"
     
   database:
     host: "postgresql"
@@ -123,6 +124,10 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
+      - host: api.korecollective.co.za
+        paths:
+          - path: /
+            pathType: Prefix
     tls:
       - secretName: korenet-api-tls
         hosts:
@@ -137,6 +142,7 @@ korenet-api:
           - sahara.korenet.cloud
           - control.korenet.cloud
           - onboarding.korenet.cloud
+          - api.korecollective.co.za
   resources:
     limits:
       cpu: 1000m
