@@ -877,5 +877,227 @@ namespace KoreNet.API.Handlers
         }
     }
 
+    public async Task<TransferResult> ExecuteBitcoinTransferAsync(double amount, string destination, string sourceVault)
+    {
+        try
+        {
+            if (sourceVault == "BUNKER_BITCOIN_RESERVE")
+            {
+                var bunkerResult = await _productionBlockchainService.CreateOvexBitcoinTransferAsync(
+                    "BTC", 
+                    amount, 
+                    destination
+                );
+                
+                return new TransferResult
+                {
+                    Success = bunkerResult.Success,
+                    TransactionHash = bunkerResult.TransactionId,
+                    Amount = amount,
+                    Currency = "BTC",
+                    Destination = destination,
+                    Source = "Bitcoin Reserve Vault"
+                };
+            }
+            
+            return await ExecuteRegularBitcoinTransferAsync(amount, destination);
+        }
+        catch (Exception ex)
+        {
+            return new TransferResult
+            {
+                Success = false,
+                Error = ex.Message
+            };
+        }
+    }
+
+    public async Task<TransferResult> ExecuteEthereumTransferAsync(double amount, string destination, string sourceVault)
+    {
+        try
+        {
+            if (sourceVault == "BUNKER_ETHEREUM_RESERVE")
+            {
+                var ethResult = await _productionBlockchainService.CreateEthereumTransferAsync(
+                    amount, 
+                    destination
+                );
+                
+                return new TransferResult
+                {
+                    Success = ethResult.Success,
+                    TransactionHash = ethResult.TransactionId,
+                    Amount = amount,
+                    Currency = "ETH",
+                    Destination = destination,
+                    Source = "Ethereum Reserve Vault"
+                };
+            }
+            
+            return new TransferResult { Success = false, Error = "Invalid source vault" };
+        }
+        catch (Exception ex)
+        {
+            return new TransferResult
+            {
+                Success = false,
+                Error = ex.Message
+            };
+        }
+    }
+
+    private async Task<TransferResult> ExecuteRegularBitcoinTransferAsync(double amount, string destination)
+    {
+        var regularResult = await _productionBlockchainService.CreateOvexBitcoinTransferAsync(
+            "BTC", 
+            amount, 
+            destination
+        );
+        
+        return new TransferResult
+        {
+            Success = regularResult.Success,
+            TransactionHash = regularResult.TransactionId,
+            Amount = amount,
+            Currency = "BTC",
+            Destination = destination,
+            Source = "KCSA Vault"
+        };
+    }
+
+    public async Task<VaultCreationResult> CreateUBAGhanaVaultAsync(string accountNumber, double initialBalance, string vaultType)
+    {
+        try
+        {
+            var vaultId = $"uba-ghana-{accountNumber}-{Guid.NewGuid():N}";
+            
+            await _auditTrail.LogAsync("UBAGhanaVaultCreated", new 
+            { 
+                vaultId = vaultId,
+                accountNumber = accountNumber,
+                initialBalance = initialBalance,
+                vaultType = vaultType,
+                bankName = "UBA Ghana"
+            });
+
+            return new VaultCreationResult
+            {
+                Success = true,
+                VaultId = vaultId,
+                AccountNumber = accountNumber,
+                InitialBalance = initialBalance,
+                Currency = "USD",
+                BankName = "UBA Ghana"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new VaultCreationResult
+            {
+                Success = false,
+                Error = ex.Message
+            };
+        }
+    }
+
+    public async Task<VaultCreationResult> CreateEcobankGhanaVaultAsync(string accountNumber, double initialBalance, double reserveAmount)
+    {
+        try
+        {
+            var vaultId = $"ecobank-ghana-{accountNumber}-{Guid.NewGuid():N}";
+            
+            await _auditTrail.LogAsync("EcobankGhanaVaultCreated", new 
+            { 
+                vaultId = vaultId,
+                accountNumber = accountNumber,
+                initialBalance = initialBalance,
+                reserveAmount = reserveAmount,
+                bankName = "Ecobank Ghana"
+            });
+
+            return new VaultCreationResult
+            {
+                Success = true,
+                VaultId = vaultId,
+                AccountNumber = accountNumber,
+                InitialBalance = initialBalance,
+                Currency = "USD",
+                BankName = "Ecobank Ghana"
+            };
+        }
+        catch (Exception ex)
+        {
+            return new VaultCreationResult
+            {
+                Success = false,
+                Error = ex.Message
+            };
+        }
+    }
+
+    public async Task<BankTransferResult> ExecuteFNBBankTransferAsync(double amount, string currency, string beneficiaryAccount, string beneficiaryName, string bankName, string branchCode, string swiftCode)
+    {
+        try
+        {
+            var transactionId = $"fnb-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+            
+            await _auditTrail.LogAsync("FNBBankTransferExecuted", new 
+            { 
+                transactionId = transactionId,
+                amount = amount,
+                currency = currency,
+                beneficiaryAccount = beneficiaryAccount,
+                beneficiaryName = beneficiaryName,
+                bankName = bankName,
+                branchCode = branchCode,
+                swiftCode = swiftCode
+            });
+
+            return new BankTransferResult
+            {
+                Success = true,
+                TransactionId = transactionId,
+                Amount = amount,
+                Currency = currency,
+                BeneficiaryAccount = beneficiaryAccount,
+                BeneficiaryName = beneficiaryName,
+                BankName = bankName,
+                SwiftCode = swiftCode
+            };
+        }
+        catch (Exception ex)
+        {
+            return new BankTransferResult
+            {
+                Success = false,
+                Error = ex.Message
+            };
+        }
+    }
+}
+
+public class VaultCreationResult
+{
+    public bool Success { get; set; }
+    public string VaultId { get; set; } = string.Empty;
+    public string AccountNumber { get; set; } = string.Empty;
+    public double InitialBalance { get; set; }
+    public string Currency { get; set; } = string.Empty;
+    public string BankName { get; set; } = string.Empty;
+    public string Error { get; set; } = string.Empty;
+}
+
+public class BankTransferResult
+{
+    public bool Success { get; set; }
+    public string TransactionId { get; set; } = string.Empty;
+    public double Amount { get; set; }
+    public string Currency { get; set; } = string.Empty;
+    public string BeneficiaryAccount { get; set; } = string.Empty;
+    public string BeneficiaryName { get; set; } = string.Empty;
+    public string BankName { get; set; } = string.Empty;
+    public string SwiftCode { get; set; } = string.Empty;
+    public string Error { get; set; } = string.Empty;
+}
 
 }
