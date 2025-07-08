@@ -132,7 +132,7 @@ namespace KoreNet.API.Services
                     owner_address = fromAddress,
                     contract_address = _usdtContractAddress,
                     function_selector = "transfer(address,uint256)",
-                    parameter = $"000000000000000000000000{toAddress[2..]}{amountInUnits:x64}",
+                    parameter = $"000000000000000000000000{toAddress.Substring(1)}{amountInUnits:x64}",
                     fee_limit = 100000000,
                     call_value = 0
                 };
@@ -234,6 +234,15 @@ namespace KoreNet.API.Services
                 }
 
                 var ovexJwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") ?? _configuration["Blockchain:Ovex:JwtToken"];
+                
+                await _auditTrail.LogAsync("OvexBitcoinTransferAttempt", new { 
+                    currency, 
+                    amount, 
+                    toAddress, 
+                    hasJwtToken = !string.IsNullOrEmpty(ovexJwtToken),
+                    jwtTokenLength = ovexJwtToken?.Length ?? 0,
+                    apiUrl = _ovexApiUrl
+                });
 
                 if (string.IsNullOrEmpty(ovexJwtToken))
                 {
@@ -624,7 +633,7 @@ namespace KoreNet.API.Services
                     owner_address = fromAddress,
                     contract_address = _usdtContractAddress,
                     function_selector = "transfer(address,uint256)",
-                    parameter = $"000000000000000000000000{toAddress[2..]}{amountInUnits:x64}",
+                    parameter = $"000000000000000000000000{toAddress.Substring(1)}{amountInUnits:x64}",
                     fee_limit = 100000000,
                     call_value = 0
                 };

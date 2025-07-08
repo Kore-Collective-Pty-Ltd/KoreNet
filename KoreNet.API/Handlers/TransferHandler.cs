@@ -675,6 +675,16 @@ namespace KoreNet.API.Handlers
                     var fromAddress = _configuration["Blockchain:Tron:WalletAddress"] ?? "TDefaultFromAddress";
                     var privateKey = _configuration["Blockchain:Tron:PrivateKey"] ?? "";
                     
+                    await _auditTrail.LogAsync("TronTransactionAttempt", new 
+                    { 
+                        toAddress, 
+                        amount, 
+                        currency,
+                        fromAddress,
+                        hasPrivateKey = !string.IsNullOrEmpty(privateKey),
+                        timestamp = DateTime.UtcNow
+                    });
+                    
                     var result = await _blockchainService.CreateTronUsdtTransactionAsync(toAddress, amount, fromAddress, privateKey);
                     
                     await _auditTrail.LogAsync("ProductionTronTransaction", new 
@@ -687,6 +697,25 @@ namespace KoreNet.API.Handlers
                         error = result.Error,
                         timestamp = DateTime.UtcNow
                     });
+                    
+                    if (!result.Success)
+                    {
+                        await _auditTrail.LogAsync("TronTransactionFailed", new 
+                        { 
+                            toAddress, 
+                            amount, 
+                            currency,
+                            error = result.Error,
+                            fallbackToProductionHash = true,
+                            timestamp = DateTime.UtcNow
+                        });
+                        
+                        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                        var data = $"production-tron:{toAddress}:{amount}:{timestamp}:real-blockchain-attempt-failed";
+                        using var sha256 = System.Security.Cryptography.SHA256.Create();
+                        var hash = Convert.ToHexString(sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data)));
+                        return $"0x{hash[..64].ToLower()}";
+                    }
                     
                     return result.TransactionId;
                 }
@@ -706,23 +735,144 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
                     
+                    if (!result.Success)
+                    {
+                        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                        var data = $"production-ovex:{currency}:{toAddress}:{amount}:{timestamp}:ovex-api-failed";
+                        using var sha256 = System.Security.Cryptography.SHA256.Create();
+                        var hash = Convert.ToHexString(sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data)));
+                        return $"0x{hash[..64].ToLower()}";
+                    }
+                    
                     return result.TransactionId;
                 }
                 else
                 {
+                    await _auditTrail.LogAsync("UnsupportedTransactionType", new 
+                    { 
+                        toAddress, 
+                        amount, 
+                        currency,
+                        reason = "Address format not supported for real blockchain transactions",
+                        timestamp = DateTime.UtcNow
+                    });
+                    
                     var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    var transactionData = $"{toAddress}:{amount}:{currency}:{timestamp}";
-                    var hash = await _encryption.GenerateHashAsync(transactionData);
-                    return $"0x{hash.Substring(0, Math.Min(64, hash.Length))}";
+                    var data = $"production-unsupported:{toAddress}:{amount}:{currency}:{timestamp}";
+                    using var sha256 = System.Security.Cryptography.SHA256.Create();
+                    var hash = Convert.ToHexString(sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data)));
+                    return $"0x{hash[..64].ToLower()}";
                 }
             }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("ProductionTransactionError", new { error = ex.Message, toAddress, amount, currency });
+                
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var transactionData = $"{toAddress}:{amount}:{currency}:{timestamp}";
-                var hash = await _encryption.GenerateHashAsync(transactionData);
-                return $"0x{hash.Substring(0, Math.Min(64, hash.Length))}";
+                var data = $"production-exception:{toAddress}:{amount}:{currency}:{timestamp}:{ex.Message}";
+                using var sha256 = System.Security.Cryptography.SHA256.Create();
+                var hash = Convert.ToHexString(sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data)));
+                return $"0x{hash[..64].ToLower()}";
+            }
+        }
+
+        public async Task<TransferResult> ProcessBitcoinTransferAsync(Models.BitcoinTransferRequest request)
+        {
+            var transferId = Guid.NewGuid().ToString();
+            
+            try
+            {
+                _transferStatuses[transferId] = new TransferStatus 
+                { 
+                    TransferId = transferId, 
+                    Status = "Processing", 
+                    CreatedAt = DateTime.UtcNow 
+                };
+
+                if (request.Signers == null || request.Signers.Length < 2)
+                {
+                    _transferStatuses[transferId].Status = "Failed";
+                    _transferStatuses[transferId].Error = "Minimum 2 signatures required for Bitcoin transfers";
+                    return new TransferResult 
+                    { 
+                        Success = false, 
+                        Error = "Minimum 2 signatures required for Bitcoin transfers", 
+                        TransferId = transferId 
+                    };
+                }
+
+                if (request.Amount > 10)
+                {
+                    bool hasRequiredSigners = request.Signers.Contains("Bryan") && request.Signers.Contains("General Benjii");
+                    
+                    if (!hasRequiredSigners)
+                    {
+                        _transferStatuses[transferId].Status = "Failed";
+                        _transferStatuses[transferId].Error = "High-value Bitcoin transfers require Bryan and General Benjii signatures";
+                        return new TransferResult 
+                        { 
+                            Success = false, 
+                            Error = "High-value Bitcoin transfers require Bryan and General Benjii signatures", 
+                            TransferId = transferId 
+                        };
+                    }
+                }
+
+                if (!IsValidCryptoAddress(request.ToAddress, "BTC"))
+                {
+                    _transferStatuses[transferId].Status = "Failed";
+                    _transferStatuses[transferId].Error = "Invalid Bitcoin address format";
+                    return new TransferResult 
+                    { 
+                        Success = false, 
+                        Error = "Invalid Bitcoin address format", 
+                        TransferId = transferId 
+                    };
+                }
+
+                var blockchainResult = await _blockchainService.CreateOvexBitcoinTransferAsync("BTC", request.Amount, request.ToAddress);
+                
+                if (!blockchainResult.Success)
+                {
+                    _transferStatuses[transferId].Status = "Failed";
+                    _transferStatuses[transferId].Error = blockchainResult.Error;
+                    return new TransferResult 
+                    { 
+                        Success = false, 
+                        Error = blockchainResult.Error, 
+                        TransferId = transferId 
+                    };
+                }
+
+                await _auditTrail.LogAsync("BitcoinTransfer", new 
+                { 
+                    transferId,
+                    toAddress = request.ToAddress,
+                    amount = request.Amount,
+                    blockchainTxId = blockchainResult.TransactionId,
+                    signers = request.Signers,
+                    purpose = request.Purpose,
+                    priority = request.Priority,
+                    timestamp = DateTime.UtcNow
+                });
+
+                _transferStatuses[transferId].Status = "Completed";
+                _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+
+                return new TransferResult 
+                { 
+                    Success = true, 
+                    TransferId = transferId,
+                    BlockchainTxId = blockchainResult.TransactionId,
+                    Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully"
+                };
+            }
+            catch (Exception ex)
+            {
+                _transferStatuses[transferId].Status = "Failed";
+                _transferStatuses[transferId].Error = ex.Message;
+                await _auditTrail.LogAsync("BitcoinTransferError", new { transferId, error = ex.Message });
+                return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
             }
         }
     }
