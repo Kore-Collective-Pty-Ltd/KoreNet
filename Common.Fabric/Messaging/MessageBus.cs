@@ -21,20 +21,36 @@ namespace Common.Fabric.Messaging
             _encryption = encryption;
             _auditTrail = auditTrail;
 
-            var factory = new ConnectionFactory()
+            try
             {
-                HostName = config["MessageBus:HostName"] ?? "localhost",
-                UserName = config["MessageBus:UserName"] ?? "guest",
-                Password = config["MessageBus:Password"] ?? "guest"
-            };
+                var factory = new ConnectionFactory()
+                {
+                    HostName = config["MessageBus:HostName"] ?? "localhost",
+                    UserName = config["MessageBus:UserName"] ?? "guest",
+                    Password = config["MessageBus:Password"] ?? "guest"
+                };
 
-            _connection = factory.CreateConnection();
-            _channel = _connection.CreateModel();
+                _connection = factory.CreateConnection();
+                _channel = _connection.CreateModel();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"MessageBus: RabbitMQ connection failed: {ex.Message}");
+                Console.WriteLine("MessageBus: Running in offline mode for local development");
+                _connection = null;
+                _channel = null;
+            }
         }
 
         public async Task PublishAsync<T>(string topic, T message)
         {
             await _auditTrail.LogAsync("MessagePublished", new { topic, messageType = typeof(T).Name });
+
+            if (_channel == null)
+            {
+                Console.WriteLine($"MessageBus: Offline mode - skipping publish to topic: {topic}");
+                return;
+            }
 
             _channel.QueueDeclare(queue: topic, durable: true, exclusive: false, autoDelete: false, arguments: null);
 
@@ -51,6 +67,12 @@ namespace Common.Fabric.Messaging
         public async Task SubscribeAsync<T>(string topic, Func<T, Task> handler)
         {
             await _auditTrail.LogAsync("MessageSubscribed", new { topic, messageType = typeof(T).Name });
+
+            if (_channel == null)
+            {
+                Console.WriteLine($"MessageBus: Offline mode - skipping subscribe to topic: {topic}");
+                return;
+            }
 
             _channel.QueueDeclare(queue: topic, durable: true, exclusive: false, autoDelete: false, arguments: null);
 

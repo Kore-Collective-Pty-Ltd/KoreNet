@@ -1,0 +1,33 @@
+using KoreNet.API.Models;
+
+namespace KoreNet.API.Services
+{
+    public interface IOpenBankingService
+    {
+        Task<IEnumerable<BankAccount>> GetAccountsAsync(string consentId, string region);
+        Task<PaymentInitiationResult> InitiatePaymentAsync(PaymentInitiationRequest request, string region);
+        Task<PaymentStatus> GetPaymentStatusAsync(string paymentId);
+        Task<ConsentAuthorizationResult> AuthorizeConsentAsync(ConsentAuthorizationRequest request, string region);
+        Task<TransactionHistory> GetTransactionsAsync(string accountId, string consentId, DateTime? fromDate, DateTime? toDate);
+        Task<BalanceInformation> GetBalanceAsync(string accountId, string consentId);
+    }
+
+    public interface IRegionalComplianceService
+    {
+        Task<string> DetectRegionAsync(string consentId);
+        Task<ConsentValidationResult> ValidateConsentAsync(string consentId, string region);
+        Task<ConsentValidationResult> ValidatePaymentConsentAsync(string consentId, decimal amount, string region);
+        Task<RegionalComplianceInfo> GetComplianceInfoAsync(string region);
+        Task<bool> ValidateStrongCustomerAuthenticationAsync(string userId, string authMethod, string region);
+    }
+
+    public interface ISettlementRelayService
+    {
+        Task RelayMessageAsync(SettlementMessage message);
+        Task<bool> ValidateWebhookSignatureAsync(SettlementWebhookRequest request);
+        Task ProcessIncomingSettlementAsync(SettlementWebhookRequest request);
+        Task<SettlementStatus> GetSettlementStatusAsync(string settlementReference);
+        Task RegisterSettlementEndpointAsync(string region, string endpointUrl, string authToken);
+        Task ProcessBankTransferSettlementAsync(SettlementMessage message);
+    }
+}

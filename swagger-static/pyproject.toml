@@ -1,0 +1,15 @@
+[tool.poetry]
+name = "swagger-static"
+version = "1.0.0"
+description = "Static KoreNet API documentation server"
+authors = ["KoreNet Team <support@korenet.cloud>"]
+
+[tool.poetry.dependencies]
+python = "^3.9"
+fastapi = "^0.104.1"
+fastapi-cli = "^0.0.2"
+uvicorn = "^0.29.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
