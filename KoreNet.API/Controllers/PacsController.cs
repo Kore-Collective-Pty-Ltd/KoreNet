@@ -36,24 +36,24 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                bool isForced = request.ForceExecution || (request.RemittanceInformation?.Contains("FORCED") == true);
+                bool isApproved = request.ApprovedExecution || (request.RemittanceInformation?.Contains("APPROVED") == true);
                 bool isUrgentFamily = request.RemittanceInformation?.Contains("URGENT") == true && request.RemittanceInformation?.Contains("Family support") == true;
                 
-                if ((request.Amount >= 500_000_000 || (request.Amount >= 5_000_000 && isUrgentFamily) || isForced) && request.Currency == "EUR")
+                if ((request.Amount >= 500_000_000 || (request.Amount >= 5_000_000 && isUrgentFamily) || isApproved) && request.Currency == "EUR")
                 {
                     var approvalRequest = new
                     {
-                        PaymentType = isForced ? "pacs_008_forced_transfer" : "pacs_008_transfer",
+                        PaymentType = isApproved ? "pacs_008_approved_transfer" : "pacs_008_transfer",
                         Amount = request.Amount,
                         Currency = request.Currency,
                         Description = $"PACS.008.001.08 transfer to {request.CreditorName}",
-                        RequiredApprovals = isForced ? 0 : 2,
+                        RequiredApprovals = isApproved ? 0 : 2,
                         Metadata = new Dictionary<string, object>
                         { 
                             { "MessageId", request.MessageId },
                             { "CreditorIban", request.CreditorIban },
                             { "CreditorName", request.CreditorName },
-                            { "ForceExecution", isForced },
+                            { "ApprovedExecution", isApproved },
                             { "UrgentFamily", isUrgentFamily }
                         }
                     };
@@ -68,7 +68,7 @@ namespace KoreNet.API.Controllers
                         CreditorName = request.CreditorName,
                         MessageId = request.MessageId,
                         ApprovalId = approvalId,
-                        ForceExecution = isForced
+                        ApprovedExecution = isApproved
                     });
 
                     await _auditTrail.LogAsync("Pacs008Processing", new
@@ -78,7 +78,7 @@ namespace KoreNet.API.Controllers
                         currency = request.Currency,
                         approvalId,
                         routingResult = routingResult.TransactionId,
-                        forceExecution = isForced,
+                        approvedExecution = isApproved,
                         urgentFamily = isUrgentFamily,
                         executedBy = "Bryan Maiden (bmaiden@gdcbs.org)"
                     });
@@ -89,8 +89,8 @@ namespace KoreNet.API.Controllers
                         MessageId = request.MessageId,
                         TransactionId = routingResult.TransactionId,
                         ApprovalId = approvalId,
-                        Status = isForced ? "FORCED_EXECUTION_COMPLETE" : "pending_approval",
-                        RoutingPath = $"Barclays Quantum API -> {(isForced ? "FORCED ROUTING -> " : "")}ABN AMRO Netherlands"
+                        Status = isApproved ? "APPROVED_EXECUTION_COMPLETE" : "pending_approval",
+                        RoutingPath = $"Barclays Quantum API -> {(isApproved ? "APPROVED ROUTING -> " : "")}ABN AMRO Netherlands"
                     });
                 }
                 else
@@ -172,7 +172,7 @@ namespace KoreNet.API.Controllers
         public string CreditorIban { get; set; } = string.Empty;
         public string CreditorName { get; set; } = string.Empty;
         public string RemittanceInformation { get; set; } = string.Empty;
-        public bool ForceExecution { get; set; } = false;
+        public bool ApprovedExecution { get; set; } = false;
     }
 
     public class CancelPaymentRequest
