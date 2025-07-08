@@ -1,97 +1,185 @@
 syntax = "proto3";
-package Fabric.Data.V1;
 
 option csharp_namespace = "Fabric.Data.Protos";
 
+package fabricdata;
+
 service FabricData {
-  rpc GetVault     (GetVaultRequest)     returns (GetVaultResponse);
-  rpc UpdateVault  (UpdateVaultRequest)  returns (UpdateVaultResponse);
-  rpc CreateUser   (CreateUserRequest)   returns (CreateUserResponse);
-  rpc GetUser      (GetUserRequest)      returns (GetUserResponse);
-  rpc SetValue     (SetValueRequest)     returns (SetValueResponse);
-  rpc GetValue     (GetValueRequest)     returns (GetValueResponse);
-  rpc NextSequence(NextSeqRequest)       returns (NextSeqResponse);
-  
-  // PayLockX Integration
+  rpc GetVault(GetVaultRequest) returns (GetVaultResponse);
+  rpc UpdateVault(UpdateVaultRequest) returns (UpdateVaultResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc SetValue(SetValueRequest) returns (SetValueResponse);
+  rpc GetValue(GetValueRequest) returns (GetValueResponse);
+  rpc NextSeq(NextSeqRequest) returns (NextSeqResponse);
+  rpc GetUserByUsername(GetUserByUsernameRequest) returns (GetUserByUsernameResponse);
   rpc CreatePayLockXVault(CreatePayLockXVaultRequest) returns (CreatePayLockXVaultResponse);
-  rpc ValidateMultiSignature(ValidateMultiSigRequest) returns (ValidateMultiSigResponse);
+  rpc GetAllVaults(GetAllVaultsRequest) returns (GetAllVaultsResponse);
+  rpc ValidateMultiSig(ValidateMultiSigRequest) returns (ValidateMultiSigResponse);
   rpc GetVaultBalance(GetVaultBalanceRequest) returns (GetVaultBalanceResponse);
   rpc LockVault(LockVaultRequest) returns (LockVaultResponse);
   rpc UnlockVault(UnlockVaultRequest) returns (UnlockVaultResponse);
   rpc GetVaultAuditTrail(GetVaultAuditTrailRequest) returns (GetVaultAuditTrailResponse);
 }
 
-message GetVaultRequest { string vault_id = 1; }
-message GetVaultResponse { 
-  bool found=1; 
-  string vault_id=2; 
-  double balance=3; 
-  string vault_type=4;
-  bool is_paylockx_vault=5;
-  bool is_locked=6;
+message GetVaultRequest {
+  string vault_id = 1;
 }
-message UpdateVaultRequest { 
-  string vault_id=1; 
-  double delta=2; 
-  repeated string signers=3;
-  string operation_type=4;
+
+message GetVaultResponse {
+  bool found = 1;
+  string vault_id = 2;
+  double balance = 3;
+  string currency = 4;
+  string owner_id = 5;
+  repeated string issued_cards = 6;
+  repeated string paired_wallets = 7;
+  string error = 8;
 }
-message UpdateVaultResponse { bool success=1; string error=2; }
 
-message CreateUserRequest { string username=1; string email=2; }
-message CreateUserResponse { bool success=1; string user_id=2; int32 display_number=3; string error=4; }
-message GetUserRequest { string user_id=1; }
-message GetUserResponse { bool found=1; string username=2; string email=3; int32 display_number=4; string user_id=5; }
+message UpdateVaultRequest {
+  string vault_id = 1;
+  double delta = 2;
+}
 
-message SetValueRequest { string key=1; string value=2; string owner=3; }
-message SetValueResponse { bool success=1; }
-message GetValueRequest { string key=1; string owner=2; }
-message GetValueResponse { bool found=1; string value=2; }
+message UpdateVaultResponse {
+  bool success = 1;
+  string error = 2;
+}
 
-message NextSeqRequest { string type=1; string month_year=2; }
-message NextSeqResponse { int32 next_id=1; }
+message CreateUserRequest {
+  string username = 1;
+  string email = 2;
+  string password_hash = 3;
+}
 
-// PayLockX Integration Messages
+message CreateUserResponse {
+  bool success = 1;
+  string user_id = 2;
+  string error = 3;
+  int32 display_number = 4;
+}
+
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUserResponse {
+  bool found = 1;
+  string user_id = 2;
+  string username = 3;
+  string email = 4;
+  string error = 5;
+  int32 display_number = 6;
+}
+
+message SetValueRequest {
+  string key = 1;
+  string value = 2;
+  string owner = 3;
+}
+
+message SetValueResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message GetValueRequest {
+  string key = 1;
+  string owner = 2;
+}
+
+message GetValueResponse {
+  bool found = 1;
+  string value = 2;
+  string error = 3;
+}
+
+message NextSeqRequest {
+  string sequence_name = 1;
+}
+
+message NextSeqResponse {
+  int64 next_value = 1;
+  string error = 2;
+}
+
+message GetUserByUsernameRequest {
+  string username = 1;
+}
+
+message GetUserByUsernameResponse {
+  bool found = 1;
+  string user_id = 2;
+  string username = 3;
+  string email = 4;
+  string error = 5;
+}
+
 message CreatePayLockXVaultRequest {
   string owner_id = 1;
   double initial_balance = 2;
-  int32 multi_sig_threshold = 3;
-  repeated string authorized_signers = 4;
+  string currency = 3;
+  string vault_name = 4;
+  int32 multi_sig_threshold = 5;
+  repeated string authorized_signers = 6;
 }
+
 message CreatePayLockXVaultResponse {
   bool success = 1;
   string vault_id = 2;
   string error = 3;
 }
 
+message GetAllVaultsRequest {
+  string owner_filter = 1;
+  bool include_locked = 2;
+}
+
+message GetAllVaultsResponse {
+  bool success = 1;
+  repeated VaultSummaryProto vaults = 2;
+  string error = 3;
+}
+
+message VaultSummaryProto {
+  string vault_id = 1;
+  string vault_name = 2;
+  double balance = 3;
+  string currency = 4;
+  string owner_id = 5;
+  repeated string issued_cards = 6;
+  repeated string paired_wallets = 7;
+  string created_at = 8;
+}
+
 message ValidateMultiSigRequest {
   string vault_id = 1;
   repeated string signers = 2;
   int32 threshold = 3;
-  string operation_type = 4;
 }
+
 message ValidateMultiSigResponse {
   bool is_valid = 1;
-  int32 valid_signatures = 2;
-  string error = 3;
+  string error = 2;
 }
 
 message GetVaultBalanceRequest {
   string vault_id = 1;
-  bool include_pending = 2;
 }
+
 message GetVaultBalanceResponse {
   bool success = 1;
   double balance = 2;
-  double pending_balance = 3;
+  string currency = 3;
   string error = 4;
 }
 
 message LockVaultRequest {
   string vault_id = 1;
   string reason = 2;
-  string locked_by = 3;
 }
+
 message LockVaultResponse {
   bool success = 1;
   string error = 2;
@@ -99,9 +187,9 @@ message LockVaultResponse {
 
 message UnlockVaultRequest {
   string vault_id = 1;
-  string unlocked_by = 2;
-  repeated string signers = 3;
+  string reason = 2;
 }
+
 message UnlockVaultResponse {
   bool success = 1;
   string error = 2;
@@ -110,11 +198,17 @@ message UnlockVaultResponse {
 message GetVaultAuditTrailRequest {
   string vault_id = 1;
   int32 limit = 2;
-  string from_date = 3;
-  string to_date = 4;
 }
+
 message GetVaultAuditTrailResponse {
   bool success = 1;
-  repeated string audit_entries = 2;
+  repeated AuditEntry entries = 2;
   string error = 3;
+}
+
+message AuditEntry {
+  string timestamp = 1;
+  string action = 2;
+  string user_id = 3;
+  string details = 4;
 }

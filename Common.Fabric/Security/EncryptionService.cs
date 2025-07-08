@@ -74,11 +74,15 @@ namespace Common.Fabric.Security
                 return key;
             
             if (key.Length > 32)
+            {
+                Console.WriteLine($"EncryptionService: Truncating key from {key.Length} to 32 bytes");
                 return key.Take(32).ToArray();
+            }
             
-            var paddedKey = new byte[32];
-            Array.Copy(key, paddedKey, key.Length);
-            return paddedKey;
+            Console.WriteLine($"EncryptionService: Padding key from {key.Length} to 32 bytes using SHA256");
+            using var sha256 = SHA256.Create();
+            var hashedKey = sha256.ComputeHash(key);
+            return hashedKey; // SHA256 always produces 32 bytes
         }
 
         public async Task<string> EncryptAsync(string plaintext)
@@ -121,7 +125,23 @@ namespace Common.Fabric.Security
 
         public async Task<bool> ValidateSignatureAsync(string signature)
         {
-            return !string.IsNullOrEmpty(signature) && signature.Length >= 64;
+            if (string.IsNullOrEmpty(signature) || signature.Length < 64)
+                return false;
+                
+            try
+            {
+                if (signature.StartsWith("0x"))
+                    signature = signature[2..];
+                    
+                if (signature.Length < 64 || signature.Length > 130)
+                    return false;
+                    
+                return signature.All(c => "0123456789abcdefABCDEF".Contains(c));
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public async Task<string> GenerateHashAsync(string input)
