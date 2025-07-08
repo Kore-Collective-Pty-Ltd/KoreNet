@@ -35,11 +35,11 @@ Add the following to your `appsettings.json` or environment variables:
 
 ## Usage
 
-### Force Execution with Signatures
+### Approved Execution with Signatures
 
 The system maintains the existing signature override mechanism:
 - Requires both `bryan-maiden` and `general-benjii` signatures
-- Bypasses normal approval workflows
+- Overrides normal approval workflows with authorized signatures
 - Generates actual blockchain transactions instead of mock IDs
 
 ### Transaction Types

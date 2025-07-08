@@ -58,6 +58,10 @@ ingress:
       paths:
         - path: /api/open-banking/webhooks
           pathType: Prefix
+    - host: api.korecollective.co.za
+      paths:
+        - path: /
+          pathType: Prefix
   tls:
     - secretName: korenet-api-tls
       hosts:
@@ -65,6 +69,7 @@ ingress:
         - hooks.korenet.cloud
         - openbanking.korenet.cloud
         - settlement.korenet.cloud
+        - api.korecollective.co.za
 
 resources:
   limits:

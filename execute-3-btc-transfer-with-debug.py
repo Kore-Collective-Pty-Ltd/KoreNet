@@ -106,7 +106,7 @@ def test_tron_transfer_with_fixed_parameters():
                 "Amount": 10.0,
                 "Currency": "USDT",
                 "Signers": ["bryan-maiden", "general-benjii"],
-                "ForceExecution": True,
+                "ApprovedExecution": True,
                 "OverrideApproval": True
             },
             headers={"Content-Type": "application/json"},

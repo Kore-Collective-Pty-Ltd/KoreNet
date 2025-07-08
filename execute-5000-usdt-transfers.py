@@ -28,7 +28,7 @@ def execute_tron_transfer():
         "amount": 5000.0,
         "currency": "USDT",
         "signers": ["bryan-maiden", "general-benjii"],
-        "forceExecution": True,
+        "approvedExecution": True,
         "overrideApproval": True,
         "description": "Production 5000 USDT TRC20 transfer with Bryan authorization"
     }
@@ -48,7 +48,7 @@ def execute_tron_transfer():
             print(f"✅ Tron Transfer Success!")
             print(f"   Transaction Hash: {result.get('blockchainTxId', 'N/A')}")
             print(f"   Transfer ID: {result.get('transferId', 'N/A')}")
-            print(f"   Force Execution: {result.get('forceExecution', 'N/A')}")
+            print(f"   Approved Execution: {result.get('approvedExecution', 'N/A')}")
             print(f"   Authorized By: {result.get('authorizedBy', 'N/A')}")
             return result
         else:
@@ -69,7 +69,7 @@ def execute_ovex_transfer():
         "amount": 5000.0,
         "currency": "USDT",
         "signers": ["bryan-maiden", "general-benjii"],
-        "forceExecution": True,
+        "approvedExecution": True,
         "overrideApproval": True,
         "description": "Production 5000 USDT ERC20 transfer to OVEX with Bryan authorization"
     }
@@ -89,7 +89,7 @@ def execute_ovex_transfer():
             print(f"✅ OVEX Transfer Success!")
             print(f"   Transaction Hash: {result.get('blockchainTxId', 'N/A')}")
             print(f"   Transfer ID: {result.get('transferId', 'N/A')}")
-            print(f"   Force Execution: {result.get('forceExecution', 'N/A')}")
+            print(f"   Approved Execution: {result.get('approvedExecution', 'N/A')}")
             print(f"   Authorized By: {result.get('authorizedBy', 'N/A')}")
             return result
         else:

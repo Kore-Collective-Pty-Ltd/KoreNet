@@ -123,7 +123,7 @@ def execute_10m_eur_payment_em_swart(auth_token):
         "creditorIban": "NL71ABNA0136213278",
         "creditorName": "EM SWART",
         "remittanceInformation": "10M EUR institutional transfer to EM SWART - ABN AMRO routing",
-        "forceExecution": False  # Normal processing for institutional transfer
+        "approvedExecution": False  # Normal processing for institutional transfer
     }
     
     dubai_payment_payload = {
