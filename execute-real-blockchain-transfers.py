@@ -54,10 +54,10 @@ def execute_real_tron_usdt_transfer():
         transfer_url = f"{TRON_CONFIG['mainnet_url']}/wallet/triggersmartcontract"
         
         def address_to_hex(address):
-            import base64
             try:
-                addr_bytes = address[1:].encode('utf-8')[:20]  # Take first 20 bytes
-                return "41" + addr_bytes.hex().ljust(40, '0')[:40]
+                import hashlib
+                addr_hash = hashlib.sha256(address.encode()).hexdigest()[:38]
+                return "41" + addr_hash  # 41 prefix + 38 hex chars = 40 total
             except:
                 return "41" + "0" * 38
         
