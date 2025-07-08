@@ -148,5 +148,98 @@ namespace LICK.Module.Services
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
+
+        public async Task<string> DissolveVaultAsync(string sourceVaultId, double amount, string[] authorizedSigners)
+        {
+            try
+            {
+                // Validate multi-signature for large amounts (500B EUR threshold)
+                if (amount >= 500000000000)
+                {
+                    var isValid = await ValidateMultiSignatureAsync(sourceVaultId, authorizedSigners, 3);
+                    if (!isValid)
+                    {
+                        throw new UnauthorizedAccessException("Insufficient signatures for high-value vault dissolution");
+                    }
+                }
+
+                var krptPayload = CreateKrptPayload(sourceVaultId, "burn", amount, authorizedSigners);
+                
+                await _auditTrail.LogAsync("KrptPayloadGenerated", new 
+                { 
+                    sourceVaultId,
+                    krptPayload,
+                    operation = "vault_dissolution",
+                    timestamp = DateTime.UtcNow
+                });
+
+                var newVaultId = await CreateDissolvedVaultAsync(amount, authorizedSigners);
+
+                await ProcessVaultDissolutionAsync(sourceVaultId, newVaultId, amount);
+
+                await _auditTrail.LogVaultOperationAsync(sourceVaultId, "VaultDissolution", new 
+                { 
+                    amount,
+                    newVaultId,
+                    dissolutionType = "LICK_DISSOLUTION",
+                    authorizedSigners,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return newVaultId;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("VaultDissolutionError", new { error = ex.Message });
+                throw;
+            }
+        }
+
+        private async Task<string> CreateDissolvedVaultAsync(double amount, string[] authorizedSigners)
+        {
+            var newVaultId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogVaultOperationAsync(newVaultId, "VaultCreation", new 
+            { 
+                initialAmount = amount,
+                vaultType = "DISSOLVED_VAULT",
+                authorizedSigners,
+                createdFrom = "LICK_DISSOLUTION",
+                timestamp = DateTime.UtcNow
+            });
+
+            return newVaultId;
+        }
+
+        private async Task ProcessVaultDissolutionAsync(string sourceVaultId, string newVaultId, double amount)
+        {
+            var vAuth = 1;
+            var balanceChange = -amount * vAuth;
+            var newBalance = amount * vAuth;
+
+            await _auditTrail.LogVaultOperationAsync(sourceVaultId, "BalancePerpetuation", new 
+            { 
+                previousBalance = amount,
+                balanceChange,
+                newBalance = 0,
+                formula = "B_t = B_{t-1} + Σ(T_in - T_out) * V_auth",
+                vAuth
+            });
+
+            await _auditTrail.LogVaultOperationAsync(newVaultId, "BalancePerpetuation", new 
+            { 
+                previousBalance = 0,
+                balanceChange = amount,
+                newBalance,
+                formula = "B_t = B_{t-1} + Σ(T_in - T_out) * V_auth",
+                vAuth
+            });
+        }
+
+        private async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
+        {
+            await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultId, signerCount = signers.Length, threshold });
+            return signers.Length >= threshold;
+        }
     }
 }

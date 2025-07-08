@@ -1,0 +1,265 @@
+resource "azurerm_dns_zone" "korenet_cloud" {
+  name                = "korenet.cloud"
+  resource_group_name = azurerm_resource_group.korenet.name
+
+  tags = {
+    Environment = "Production"
+    Project     = "KoreNet"
+    ManagedBy   = "Terraform"
+  }
+}
+
+resource "azurerm_dns_a_record" "api" {
+  name                = "api"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "hooks" {
+  name                = "hooks"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "openbanking" {
+  name                = "openbanking"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "settlement" {
+  name                = "settlement"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "onboarding" {
+  name                = "onboarding"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "lick" {
+  name                = "lick"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "pulse" {
+  name                = "pulse"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "ids" {
+  name                = "ids"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "id" {
+  name                = "id"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "values" {
+  name                = "values"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "rrr" {
+  name                = "rrr"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "sahara" {
+  name                = "sahara"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "control" {
+  name                = "control"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_zone" "korenet_vip" {
+  name                = "korenet.vip"
+  resource_group_name = azurerm_resource_group.korenet.name
+
+  tags = {
+    Environment = "Production"
+    Project     = "KoreNet"
+    ManagedBy   = "Terraform"
+  }
+}
+
+resource "azurerm_dns_a_record" "vip_wildcard" {
+  name                = "*"
+  zone_name           = azurerm_dns_zone.korenet_vip.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+variable "kubernetes_external_ip" {
+  description = "External IP address of the Kubernetes ingress controller"
+  type        = string
+  default     = "10.99.167.98"
+}
+
+output "dns_zone_name_servers" {
+  description = "Name servers for the korenet.cloud DNS zone"
+  value       = azurerm_dns_zone.korenet_cloud.name_servers
+}
+
+output "dns_zone_vip_name_servers" {
+  description = "Name servers for the korenet.vip DNS zone"
+  value       = azurerm_dns_zone.korenet_vip.name_servers
+}
+
+resource "azurerm_dns_mx_record" "korenet_mail" {
+  name                = "@"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+
+  record {
+    preference = 0
+    exchange   = "korenet-cloud.mail.protection.outlook.com"
+  }
+}
+
+resource "azurerm_dns_txt_record" "spf" {
+  name                = "@"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+
+  record {
+    value = "v=spf1 include:spf.protection.outlook.com -all"
+  }
+}
+
+resource "azurerm_dns_a_record" "admin" {
+  name                = "admin"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "vault" {
+  name                = "vault"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "auth" {
+  name                = "auth"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "chain" {
+  name                = "chain"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "payments" {
+  name                = "payments"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "benjii" {
+  name                = "benjii"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "command" {
+  name                = "command"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_cname_record" "staging_api" {
+  name                = "staging.api"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  record              = "api.korenet.cloud"
+}
+
+resource "azurerm_dns_cname_record" "staging_hooks" {
+  name                = "staging.hooks"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  record              = "hooks.korenet.cloud"
+}
+
+resource "azurerm_dns_cname_record" "staging_openbanking" {
+  name                = "staging.openbanking"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  record              = "openbanking.korenet.cloud"
+}
+
+resource "azurerm_dns_cname_record" "autodiscover" {
+  name                = "autodiscover"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  record              = "autodiscover.outlook.com"
+}
+
+output "dns_zone_id" {
+  description = "ID of the korenet.cloud DNS zone"
+  value       = azurerm_dns_zone.korenet_cloud.id
+}
