@@ -72,4 +72,25 @@ namespace KoreNet.API.Models
         public string KCSAReference { get; set; } = string.Empty;
     }
 
+    public class CapitecTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public double Amount { get; set; } = 15000000;
+        public string Currency { get; set; } = "ZAR";
+        public string Purpose { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public string ComplianceReference { get; set; } = string.Empty;
+    }
+
+    public class BitcoinTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string ToAddress { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "BTC";
+        public string Purpose { get; set; } = string.Empty;
+        public string Priority { get; set; } = "Normal";
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
 }
