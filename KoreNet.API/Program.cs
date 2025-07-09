@@ -223,6 +223,8 @@ builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinSegwitValidator
 builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinNodeService, KoreChain.Validators.Services.BitcoinNodeService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBridgeService, KoreChain.Validators.Services.BitcoinBridgeService>();
 
+builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
+
 builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorService, KoreChain.Validators.Services.ValidatorCoordinatorService>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
