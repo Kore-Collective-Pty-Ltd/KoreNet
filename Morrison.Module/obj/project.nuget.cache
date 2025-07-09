@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "uFnyfsSF3E4=",
+  "dgSpecHash": "xBuOPoJPdq8=",
   "success": true,
-  "projectFilePath": "/home/ubuntu/korenet-enhanced/Morrison.Module/Morrison.Module.csproj",
+  "projectFilePath": "/home/ubuntu/repos/KoreNet/Morrison.Module/Morrison.Module.csproj",
   "expectedPackageFiles": [
     "/home/ubuntu/.nuget/packages/azure.core/1.46.2/azure.core.1.46.2.nupkg.sha512",
     "/home/ubuntu/.nuget/packages/azure.identity/1.14.1/azure.identity.1.14.1.nupkg.sha512",

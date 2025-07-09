@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Morrison.Module")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2a1a66c95855ecac3f735a88d51b95e4b8f2ec36")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4d8aa62178ef0898736dfbfb8c13b9bdbd137ccf")]
 [assembly: System.Reflection.AssemblyProductAttribute("Morrison.Module")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Morrison.Module")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

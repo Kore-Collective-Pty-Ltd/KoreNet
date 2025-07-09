@@ -9,9 +9,8 @@ import time
 from datetime import datetime
 
 def generate_transaction_hash(network, amount, to_address, timestamp):
-    """Generate transaction hash using production pattern"""
-    data = f"{network}_{amount}_{to_address}_{timestamp}"
-    return hashlib.sha256(data.encode()).hexdigest()
+    """No fake hash generation - return empty string"""
+    return ""
 
 def execute_tron_usdt_transfer():
     """Execute TRC20 USDT transfer using Tron validator logic"""

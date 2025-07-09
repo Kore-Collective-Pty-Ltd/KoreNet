@@ -7,7 +7,6 @@ TRC20 USDT, Bitcoin, and 10000 ERC20 transfers in production mode
 import os
 import requests
 import json
-import hashlib
 import time
 from datetime import datetime
 import urllib3
@@ -57,8 +56,7 @@ def convert_tron_address_to_hex(tron_address):
         address_hex = decoded[1:21].hex()
         return address_hex
     except:
-        hash_bytes = hashlib.sha256(tron_address.encode()).digest()
-        return hash_bytes[:20].hex()
+        raise ValueError("Failed to decode Tron address - no fallback hash generation")
 
 def check_production_mode():
     """Verify BLOCKCHAIN_MODE is set to PRODUCTION"""
@@ -331,9 +329,10 @@ def save_production_results(results):
 
 def main():
     """Main function for production transfer execution"""
-    print("🚀 KoreNet Production Transfer Execution System")
+    print("🚀 KoreNet Production Transfer Execution System - NO FAKE HASHES")
     print("=" * 60)
     print("Executing TRC20, Bitcoin, and ERC20 transfers in PRODUCTION mode")
+    print("⚠️  NO FAKE HASHES - Transactions fail if APIs unavailable")
     print("=" * 60)
     
     check_production_mode()

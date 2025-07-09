@@ -770,44 +770,16 @@ namespace KoreNet.API.Services
 
     private async Task<string> ExecuteRealEthereumTransfer(double amount, string toAddress, string apiKey, string privateKey)
     {
-        try
-        {
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var transferData = $"{amount}:{toAddress}:{timestamp}";
-            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transferData));
-            var transactionHash = "0x" + Convert.ToHexString(hash).ToLower();
-            
-            await _auditTrail.LogAsync("EthereumTransferAttempted", new
-            {
-                amount = amount,
-                toAddress = toAddress,
-                transactionHash = transactionHash,
-                note = "Real Ethereum transfer implementation pending Web3 integration"
-            });
-            
-            return transactionHash;
-        }
-        catch (Exception ex)
-        {
-            throw new Exception($"Ethereum transfer failed: {ex.Message}");
-        }
+        throw new NotImplementedException("Real Ethereum transfer implementation requires Web3 integration - no fake hashes generated");
     }
 
     private BlockchainTransactionResult GenerateMockEthereumTransaction(double amount, string toAddress)
     {
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var transferData = $"{amount}:{toAddress}:{timestamp}";
-        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transferData));
-        var transactionHash = "0x" + Convert.ToHexString(hash).ToLower();
-        
         return new BlockchainTransactionResult
         {
-            Success = true,
-            TransactionId = transactionHash,
-            Network = "Ethereum Mainnet (Mock)",
-            Amount = amount,
-            Currency = "ETH",
-            ToAddress = toAddress
+            Success = false,
+            Error = "Ethereum transfer not implemented - no mock transactions generated",
+            TransactionId = string.Empty
         };
     }
 }
