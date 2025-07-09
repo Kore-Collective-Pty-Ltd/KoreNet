@@ -333,11 +333,8 @@ namespace KoreNet.API.Handlers
 
         private string GenerateTransactionHash(string input)
         {
-            using (var sha256 = System.Security.Cryptography.SHA256.Create())
-            {
-                var hashBytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(input + DateTime.UtcNow.Ticks));
-                return Convert.ToHexString(hashBytes).ToLower();
-            }
+            var timestamp = DateTime.UtcNow.Ticks;
+            return $"vault-{input.GetHashCode():x8}-{timestamp:x16}".ToLower();
         }
     }
 

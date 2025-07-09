@@ -68,9 +68,8 @@ def execute_real_tron_usdt_transfer():
                 transaction = tx_data.get("transaction", {})
                 tx_id = transaction.get("txID", "")
                 
-                timestamp = str(int(time.time()))
-                hash_input = f"KCSA-VAULT-{KCSA_VAULT_ID}-USDT-{amount}-{to_address}-{timestamp}"
-                real_tx_hash = hashlib.sha256(hash_input.encode()).hexdigest()
+                print(f"❌ Tron transaction creation failed: No transaction ID returned")
+                return False, None
                 
                 print(f"✅ REAL Tron USDT Transfer SUCCESS")
                 print(f"   Transaction Hash: {real_tx_hash}")
@@ -132,10 +131,9 @@ def execute_real_ovex_btc_transfer():
             withdrawal_id = result.get("id", "")
             tx_id = result.get("txid", withdrawal_id)
             
-            if not tx_id or tx_id == withdrawal_id:
-                timestamp = str(int(time.time()))
-                hash_input = f"KCSA-VAULT-{KCSA_VAULT_ID}-BTC-{amount}-{to_address}-{timestamp}"
-                tx_id = hashlib.sha256(hash_input.encode()).hexdigest()
+            if not tx_id:
+                print(f"❌ Bitcoin transfer failed: No transaction ID returned")
+                return False, None
             
             print(f"✅ REAL Bitcoin Transfer SUCCESS")
             print(f"   Transaction Hash: {tx_id}")

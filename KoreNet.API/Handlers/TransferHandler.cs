@@ -710,11 +710,7 @@ namespace KoreNet.API.Handlers
                             timestamp = DateTime.UtcNow
                         });
                         
-                        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                        var data = $"production-tron:{toAddress}:{amount}:{timestamp}:real-blockchain-attempt-failed";
-                        using var sha256 = System.Security.Cryptography.SHA256.Create();
-                        var hash = Convert.ToHexString(sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data)));
-                        return $"0x{hash[..64].ToLower()}";
+                        throw new InvalidOperationException("Tron transaction failed - no mock hash generated");
                     }
                     
                     return result.TransactionId;
