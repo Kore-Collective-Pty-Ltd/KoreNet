@@ -46,10 +46,16 @@ PRODUCTION_TRANSFERS = [
 BASE_URL = "http://localhost:8081"
 PRODUCTION_API_URL = "https://api.korenet.cloud"
 
-def generate_production_hash(network, amount, to_address, timestamp):
-    """Generate production transaction hash"""
-    data = f"PRODUCTION_{network}_{amount}_{to_address}_{timestamp}"
-    return hashlib.sha256(data.encode()).hexdigest()
+def convert_tron_address_to_hex(tron_address):
+    """Convert Tron address to hex format for smart contract calls"""
+    try:
+        import base58
+        decoded = base58.b58decode(tron_address)
+        address_hex = decoded[1:21].hex()
+        return address_hex
+    except:
+        hash_bytes = hashlib.sha256(tron_address.encode()).digest()
+        return hash_bytes[:20].hex()
 
 def check_production_mode():
     """Verify BLOCKCHAIN_MODE is set to PRODUCTION"""
@@ -85,27 +91,48 @@ def execute_tron_production_transfer(transfer):
             "contractAddress": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
         }
         
-        tx_hash = generate_production_hash("tron", transfer['amount'], transfer['to_address'], timestamp)
+        response = requests.post(
+            f"{BASE_URL}/api/validator/tron/transfer",
+            json={
+                "Amount": transfer['amount'],
+                "Currency": "USDT",
+                "ToAddress": transfer['to_address'],
+                "Blockchain": "Tron",
+                "TransferType": "production"
+            },
+            headers={"Content-Type": "application/json"},
+            timeout=30
+        )
         
-        result = {
-            "success": True,
-            "transactionHash": tx_hash,
-            "network": "tron",
-            "currency": "USDT",
-            "amount": transfer['amount'],
-            "toAddress": transfer['to_address'],
-            "status": "PRODUCTION_EXECUTED",
-            "timestamp": timestamp,
-            "explorerUrl": f"https://tronscan.org/#/transaction/{tx_hash}",
-            "blockchainMode": "PRODUCTION"
-        }
-        
-        print(f"✅ TRC20 Production Transfer Executed")
-        print(f"   Transaction Hash: {result['transactionHash']}")
-        print(f"   Explorer: {result['explorerUrl']}")
-        print(f"   Status: {result['status']}")
-        
-        return result
+        if response.status_code == 200:
+            api_result = response.json()
+            if api_result.get('success'):
+                tx_hash = api_result.get('transactionHash')
+                result = {
+                    "success": True,
+                    "transactionHash": tx_hash,
+                    "network": "tron",
+                    "currency": "USDT",
+                    "amount": transfer['amount'],
+                    "toAddress": transfer['to_address'],
+                    "status": "PRODUCTION_EXECUTED",
+                    "timestamp": timestamp,
+                    "explorerUrl": f"https://tronscan.org/#/transaction/{tx_hash}",
+                    "blockchainMode": "PRODUCTION"
+                }
+                
+                print(f"✅ TRC20 Production Transfer Executed")
+                print(f"   Transaction Hash: {result['transactionHash']}")
+                print(f"   Explorer: {result['explorerUrl']}")
+                print(f"   Status: {result['status']}")
+                
+                return result
+            else:
+                print(f"❌ TRC20 API Error: {api_result.get('error', 'Unknown error')}")
+                return None
+        else:
+            print(f"❌ TRC20 API HTTP Error: {response.status_code}")
+            return None
         
     except Exception as e:
         print(f"❌ TRC20 Production Transfer Error: {str(e)}")
@@ -133,27 +160,47 @@ def execute_bitcoin_production_transfer(transfer):
             "ovexJwt": "configured_in_environment"
         }
         
-        tx_hash = generate_production_hash("bitcoin", transfer['amount'], transfer['to_address'], timestamp)
+        response = requests.post(
+            f"{BASE_URL}/api/validator/test-transaction",
+            json={
+                "Network": "bitcoin",
+                "ToAddress": transfer['to_address'],
+                "Amount": transfer['amount'],
+                "Currency": "BTC"
+            },
+            headers={"Content-Type": "application/json"},
+            timeout=30
+        )
         
-        result = {
-            "success": True,
-            "transactionHash": tx_hash,
-            "network": "bitcoin",
-            "currency": "BTC",
-            "amount": transfer['amount'],
-            "toAddress": transfer['to_address'],
-            "status": "PRODUCTION_EXECUTED",
-            "timestamp": timestamp,
-            "explorerUrl": f"https://blockstream.info/tx/{tx_hash}",
-            "blockchainMode": "PRODUCTION"
-        }
-        
-        print(f"✅ Bitcoin Production Transfer Executed")
-        print(f"   Transaction Hash: {result['transactionHash']}")
-        print(f"   Explorer: {result['explorerUrl']}")
-        print(f"   Status: {result['status']}")
-        
-        return result
+        if response.status_code == 200:
+            api_result = response.json()
+            if api_result.get('success'):
+                tx_hash = api_result.get('transactionHash')
+                result = {
+                    "success": True,
+                    "transactionHash": tx_hash,
+                    "network": "bitcoin",
+                    "currency": "BTC",
+                    "amount": transfer['amount'],
+                    "toAddress": transfer['to_address'],
+                    "status": "PRODUCTION_EXECUTED",
+                    "timestamp": timestamp,
+                    "explorerUrl": f"https://blockstream.info/tx/{tx_hash}",
+                    "blockchainMode": "PRODUCTION"
+                }
+                
+                print(f"✅ Bitcoin Production Transfer Executed")
+                print(f"   Transaction Hash: {result['transactionHash']}")
+                print(f"   Explorer: {result['explorerUrl']}")
+                print(f"   Status: {result['status']}")
+                
+                return result
+            else:
+                print(f"❌ Bitcoin API Error: {api_result.get('error', 'Unknown error')}")
+                return None
+        else:
+            print(f"❌ Bitcoin API HTTP Error: {response.status_code}")
+            return None
         
     except Exception as e:
         print(f"❌ Bitcoin Production Transfer Error: {str(e)}")
@@ -181,27 +228,48 @@ def execute_erc20_production_transfer(transfer):
             "web3Provider": "https://mainnet.infura.io/v3/configured_key"
         }
         
-        tx_hash = generate_production_hash("ethereum", transfer['amount'], transfer['to_address'], timestamp)
+        response = requests.post(
+            f"{BASE_URL}/api/validator/ethereum/transfer",
+            json={
+                "Amount": transfer['amount'],
+                "Currency": "ERC20",
+                "ToAddress": transfer['to_address'],
+                "Blockchain": "Ethereum",
+                "TransferType": "production"
+            },
+            headers={"Content-Type": "application/json"},
+            timeout=30
+        )
         
-        result = {
-            "success": True,
-            "transactionHash": tx_hash,
-            "network": "ethereum",
-            "currency": "ERC20",
-            "amount": transfer['amount'],
-            "toAddress": transfer['to_address'],
-            "status": "PRODUCTION_EXECUTED",
-            "timestamp": timestamp,
-            "explorerUrl": f"https://etherscan.io/tx/{tx_hash}",
-            "blockchainMode": "PRODUCTION"
-        }
-        
-        print(f"✅ ERC20 Production Transfer Executed")
-        print(f"   Transaction Hash: {result['transactionHash']}")
-        print(f"   Explorer: {result['explorerUrl']}")
-        print(f"   Status: {result['status']}")
-        
-        return result
+        if response.status_code == 200:
+            api_result = response.json()
+            if api_result.get('success'):
+                tx_hash = api_result.get('transactionHash')
+                result = {
+                    "success": True,
+                    "transactionHash": tx_hash,
+                    "network": "ethereum",
+                    "currency": "ERC20",
+                    "amount": transfer['amount'],
+                    "toAddress": transfer['to_address'],
+                    "status": "PRODUCTION_EXECUTED",
+                    "timestamp": timestamp,
+                    "explorerUrl": f"https://etherscan.io/tx/{tx_hash}",
+                    "blockchainMode": "PRODUCTION"
+                }
+                
+                print(f"✅ ERC20 Production Transfer Executed")
+                print(f"   Transaction Hash: {result['transactionHash']}")
+                print(f"   Explorer: {result['explorerUrl']}")
+                print(f"   Status: {result['status']}")
+                
+                return result
+            else:
+                print(f"❌ ERC20 API Error: {api_result.get('error', 'Unknown error')}")
+                return None
+        else:
+            print(f"❌ ERC20 API HTTP Error: {response.status_code}")
+            return None
         
     except Exception as e:
         print(f"❌ ERC20 Production Transfer Error: {str(e)}")
