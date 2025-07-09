@@ -43,7 +43,7 @@ PRODUCTION_TRANSFERS = [
     }
 ]
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = "https://api.korenet.cloud"
 PRODUCTION_API_URL = "https://api.korenet.cloud"
 
 def convert_tron_address_to_hex(tron_address):
