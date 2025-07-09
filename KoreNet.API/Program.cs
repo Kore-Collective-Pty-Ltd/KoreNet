@@ -197,6 +197,32 @@ builder.Services.AddScoped<KoreChain.Validators.Services.ISecretValidatorService
 builder.Services.AddScoped<KoreChain.Validators.Services.IInjectiveValidatorService, KoreChain.Validators.Services.InjectiveValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IOsmosisValidatorService, KoreChain.Validators.Services.OsmosisValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IThorchainValidatorService, KoreChain.Validators.Services.ThorchainValidatorService>();
+
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinCoreValidatorService, KoreChain.Validators.Services.BitcoinCoreValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinCashValidatorService, KoreChain.Validators.Services.BitcoinCashValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinSVValidatorService, KoreChain.Validators.Services.BitcoinSVValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinGoldValidatorService, KoreChain.Validators.Services.BitcoinGoldValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinDiamondValidatorService, KoreChain.Validators.Services.BitcoinDiamondValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinPrivateValidatorService, KoreChain.Validators.Services.BitcoinPrivateValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinZValidatorService, KoreChain.Validators.Services.BitcoinZValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinAtomValidatorService, KoreChain.Validators.Services.BitcoinAtomValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinRhodiumValidatorService, KoreChain.Validators.Services.BitcoinRhodiumValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinInterestValidatorService, KoreChain.Validators.Services.BitcoinInterestValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinHDValidatorService, KoreChain.Validators.Services.BitcoinHDValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinXValidatorService, KoreChain.Validators.Services.BitcoinXValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinPlusValidatorService, KoreChain.Validators.Services.BitcoinPlusValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinDarkValidatorService, KoreChain.Validators.Services.BitcoinDarkValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinFastValidatorService, KoreChain.Validators.Services.BitcoinFastValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinGreenValidatorService, KoreChain.Validators.Services.BitcoinGreenValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinRedValidatorService, KoreChain.Validators.Services.BitcoinRedValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinWhiteValidatorService, KoreChain.Validators.Services.BitcoinWhiteValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBlueValidatorService, KoreChain.Validators.Services.BitcoinBlueValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinLightningValidatorService, KoreChain.Validators.Services.BitcoinLightningValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinSegwitValidatorService, KoreChain.Validators.Services.BitcoinSegwitValidatorService>();
+
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinNodeService, KoreChain.Validators.Services.BitcoinNodeService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBridgeService, KoreChain.Validators.Services.BitcoinBridgeService>();
+
 builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorService, KoreChain.Validators.Services.ValidatorCoordinatorService>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();

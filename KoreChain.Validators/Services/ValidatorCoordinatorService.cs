@@ -107,6 +107,29 @@ namespace KoreChain.Validators.Services
         private readonly IInjectiveValidatorService _injectiveValidator;
         private readonly IOsmosisValidatorService _osmosisValidator;
         private readonly IThorchainValidatorService _thorchainValidator;
+        
+        private readonly IBitcoinCoreValidatorService _bitcoinCoreValidator;
+        private readonly IBitcoinCashValidatorService _bitcoinCashValidator;
+        private readonly IBitcoinSVValidatorService _bitcoinSVValidator;
+        private readonly IBitcoinGoldValidatorService _bitcoinGoldValidator;
+        private readonly IBitcoinDiamondValidatorService _bitcoinDiamondValidator;
+        private readonly IBitcoinPrivateValidatorService _bitcoinPrivateValidator;
+        private readonly IBitcoinZValidatorService _bitcoinZValidator;
+        private readonly IBitcoinAtomValidatorService _bitcoinAtomValidator;
+        private readonly IBitcoinRhodiumValidatorService _bitcoinRhodiumValidator;
+        private readonly IBitcoinInterestValidatorService _bitcoinInterestValidator;
+        private readonly IBitcoinHDValidatorService _bitcoinHDValidator;
+        private readonly IBitcoinXValidatorService _bitcoinXValidator;
+        private readonly IBitcoinPlusValidatorService _bitcoinPlusValidator;
+        private readonly IBitcoinDarkValidatorService _bitcoinDarkValidator;
+        private readonly IBitcoinFastValidatorService _bitcoinFastValidator;
+        private readonly IBitcoinGreenValidatorService _bitcoinGreenValidator;
+        private readonly IBitcoinRedValidatorService _bitcoinRedValidator;
+        private readonly IBitcoinWhiteValidatorService _bitcoinWhiteValidator;
+        private readonly IBitcoinBlueValidatorService _bitcoinBlueValidator;
+        private readonly IBitcoinLightningValidatorService _bitcoinLightningValidator;
+        private readonly IBitcoinSegwitValidatorService _bitcoinSegwitValidator;
+        
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
 
@@ -204,6 +227,27 @@ namespace KoreChain.Validators.Services
             IInjectiveValidatorService injectiveValidator,
             IOsmosisValidatorService osmosisValidator,
             IThorchainValidatorService thorchainValidator,
+            IBitcoinCoreValidatorService bitcoinCoreValidator,
+            IBitcoinCashValidatorService bitcoinCashValidator,
+            IBitcoinSVValidatorService bitcoinSVValidator,
+            IBitcoinGoldValidatorService bitcoinGoldValidator,
+            IBitcoinDiamondValidatorService bitcoinDiamondValidator,
+            IBitcoinPrivateValidatorService bitcoinPrivateValidator,
+            IBitcoinZValidatorService bitcoinZValidator,
+            IBitcoinAtomValidatorService bitcoinAtomValidator,
+            IBitcoinRhodiumValidatorService bitcoinRhodiumValidator,
+            IBitcoinInterestValidatorService bitcoinInterestValidator,
+            IBitcoinHDValidatorService bitcoinHDValidator,
+            IBitcoinXValidatorService bitcoinXValidator,
+            IBitcoinPlusValidatorService bitcoinPlusValidator,
+            IBitcoinDarkValidatorService bitcoinDarkValidator,
+            IBitcoinFastValidatorService bitcoinFastValidator,
+            IBitcoinGreenValidatorService bitcoinGreenValidator,
+            IBitcoinRedValidatorService bitcoinRedValidator,
+            IBitcoinWhiteValidatorService bitcoinWhiteValidator,
+            IBitcoinBlueValidatorService bitcoinBlueValidator,
+            IBitcoinLightningValidatorService bitcoinLightningValidator,
+            IBitcoinSegwitValidatorService bitcoinSegwitValidator,
             IAuditTrail auditTrail,
             IConfiguration configuration)
         {
@@ -300,6 +344,27 @@ namespace KoreChain.Validators.Services
             _injectiveValidator = injectiveValidator;
             _osmosisValidator = osmosisValidator;
             _thorchainValidator = thorchainValidator;
+            _bitcoinCoreValidator = bitcoinCoreValidator;
+            _bitcoinCashValidator = bitcoinCashValidator;
+            _bitcoinSVValidator = bitcoinSVValidator;
+            _bitcoinGoldValidator = bitcoinGoldValidator;
+            _bitcoinDiamondValidator = bitcoinDiamondValidator;
+            _bitcoinPrivateValidator = bitcoinPrivateValidator;
+            _bitcoinZValidator = bitcoinZValidator;
+            _bitcoinAtomValidator = bitcoinAtomValidator;
+            _bitcoinRhodiumValidator = bitcoinRhodiumValidator;
+            _bitcoinInterestValidator = bitcoinInterestValidator;
+            _bitcoinHDValidator = bitcoinHDValidator;
+            _bitcoinXValidator = bitcoinXValidator;
+            _bitcoinPlusValidator = bitcoinPlusValidator;
+            _bitcoinDarkValidator = bitcoinDarkValidator;
+            _bitcoinFastValidator = bitcoinFastValidator;
+            _bitcoinGreenValidator = bitcoinGreenValidator;
+            _bitcoinRedValidator = bitcoinRedValidator;
+            _bitcoinWhiteValidator = bitcoinWhiteValidator;
+            _bitcoinBlueValidator = bitcoinBlueValidator;
+            _bitcoinLightningValidator = bitcoinLightningValidator;
+            _bitcoinSegwitValidator = bitcoinSegwitValidator;
             _auditTrail = auditTrail;
             _configuration = configuration;
         }
@@ -684,6 +749,90 @@ namespace KoreChain.Validators.Services
                     case "rune":
                         result = await _thorchainValidator.CreateThorchainTransactionAsync(toAddress, amount, currency);
                         break;
+                    case "bitcoincore":
+                    case "btc":
+                        result = await _bitcoinCoreValidator.CreateBitcoinCoreTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoincash":
+                    case "bch":
+                        result = await _bitcoinCashValidator.CreateBitcoinCashTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinsv":
+                    case "bsv":
+                        result = await _bitcoinSVValidator.CreateBitcoinSVTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoingold":
+                    case "btg":
+                        result = await _bitcoinGoldValidator.CreateBitcoinGoldTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoindiamond":
+                    case "bcd":
+                        result = await _bitcoinDiamondValidator.CreateBitcoinDiamondTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinprivate":
+                    case "btcp":
+                        result = await _bitcoinPrivateValidator.CreateBitcoinPrivateTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinz":
+                    case "btcz":
+                        result = await _bitcoinZValidator.CreateBitcoinZTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinatom":
+                    case "bca":
+                        result = await _bitcoinAtomValidator.CreateBitcoinAtomTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinrhodium":
+                    case "xrc":
+                        result = await _bitcoinRhodiumValidator.CreateBitcoinRhodiumTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoininterest":
+                    case "bci":
+                        result = await _bitcoinInterestValidator.CreateBitcoinInterestTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinhd":
+                    case "bhd":
+                        result = await _bitcoinHDValidator.CreateBitcoinHDTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinx":
+                    case "bcx":
+                        result = await _bitcoinXValidator.CreateBitcoinXTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinplus":
+                    case "xbc":
+                        result = await _bitcoinPlusValidator.CreateBitcoinPlusTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoindark":
+                    case "btcd":
+                        result = await _bitcoinDarkValidator.CreateBitcoinDarkTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinfast":
+                    case "bcf":
+                        result = await _bitcoinFastValidator.CreateBitcoinFastTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoingreen":
+                    case "bitg":
+                        result = await _bitcoinGreenValidator.CreateBitcoinGreenTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinred":
+                    case "btcred":
+                        result = await _bitcoinRedValidator.CreateBitcoinRedTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinwhite":
+                    case "btw":
+                        result = await _bitcoinWhiteValidator.CreateBitcoinWhiteTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinblue":
+                    case "blue":
+                        result = await _bitcoinBlueValidator.CreateBitcoinBlueTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinlightning":
+                    case "btcln":
+                        result = await _bitcoinLightningValidator.CreateBitcoinLightningTransactionAsync(toAddress, amount);
+                        break;
+                    case "bitcoinsegwit":
+                    case "btcsegwit":
+                        result = await _bitcoinSegwitValidator.CreateBitcoinSegwitTransactionAsync(toAddress, amount);
+                        break;
                     default:
                         await _auditTrail.LogAsync("ValidatorCoordinatorUnsupportedNetwork", new { network, toAddress, amount, currency });
                         return new ValidatorTransactionResult 
@@ -815,6 +964,27 @@ namespace KoreChain.Validators.Services
             var injectiveHealthy = await _injectiveValidator.IsValidatorRunningAsync();
             var osmosisHealthy = await _osmosisValidator.IsValidatorRunningAsync();
             var thorchainHealthy = await _thorchainValidator.IsValidatorRunningAsync();
+            var bitcoinCoreHealthy = await _bitcoinCoreValidator.IsValidatorRunningAsync();
+            var bitcoinCashValidatorHealthy = await _bitcoinCashValidator.IsValidatorRunningAsync();
+            var bitcoinSVHealthy = await _bitcoinSVValidator.IsValidatorRunningAsync();
+            var bitcoinGoldHealthy = await _bitcoinGoldValidator.IsValidatorRunningAsync();
+            var bitcoinDiamondHealthy = await _bitcoinDiamondValidator.IsValidatorRunningAsync();
+            var bitcoinPrivateHealthy = await _bitcoinPrivateValidator.IsValidatorRunningAsync();
+            var bitcoinZHealthy = await _bitcoinZValidator.IsValidatorRunningAsync();
+            var bitcoinAtomHealthy = await _bitcoinAtomValidator.IsValidatorRunningAsync();
+            var bitcoinRhodiumHealthy = await _bitcoinRhodiumValidator.IsValidatorRunningAsync();
+            var bitcoinInterestHealthy = await _bitcoinInterestValidator.IsValidatorRunningAsync();
+            var bitcoinHDHealthy = await _bitcoinHDValidator.IsValidatorRunningAsync();
+            var bitcoinXHealthy = await _bitcoinXValidator.IsValidatorRunningAsync();
+            var bitcoinPlusHealthy = await _bitcoinPlusValidator.IsValidatorRunningAsync();
+            var bitcoinDarkHealthy = await _bitcoinDarkValidator.IsValidatorRunningAsync();
+            var bitcoinFastHealthy = await _bitcoinFastValidator.IsValidatorRunningAsync();
+            var bitcoinGreenHealthy = await _bitcoinGreenValidator.IsValidatorRunningAsync();
+            var bitcoinRedHealthy = await _bitcoinRedValidator.IsValidatorRunningAsync();
+            var bitcoinWhiteHealthy = await _bitcoinWhiteValidator.IsValidatorRunningAsync();
+            var bitcoinBlueHealthy = await _bitcoinBlueValidator.IsValidatorRunningAsync();
+            var bitcoinLightningHealthy = await _bitcoinLightningValidator.IsValidatorRunningAsync();
+            var bitcoinSegwitHealthy = await _bitcoinSegwitValidator.IsValidatorRunningAsync();
             
             await _auditTrail.LogAsync("ValidatorHealthCheck", new 
             { 
@@ -834,6 +1004,10 @@ namespace KoreChain.Validators.Services
                 internetComputerHealthy, thetaHealthy, veChainHealthy, iotaHealthy, ontologyHealthy,
                 iconHealthy, qtumHealthy, stratisHealthy, liskL2Healthy, arkHealthy, nanoHealthy,
                 minaHealthy, kadenaHealthy, secretHealthy, injectiveHealthy, osmosisHealthy, thorchainHealthy,
+                bitcoinCoreHealthy, bitcoinCashValidatorHealthy, bitcoinSVHealthy, bitcoinGoldHealthy, bitcoinDiamondHealthy,
+                bitcoinPrivateHealthy, bitcoinZHealthy, bitcoinAtomHealthy, bitcoinRhodiumHealthy, bitcoinInterestHealthy,
+                bitcoinHDHealthy, bitcoinXHealthy, bitcoinPlusHealthy, bitcoinDarkHealthy, bitcoinFastHealthy,
+                bitcoinGreenHealthy, bitcoinRedHealthy, bitcoinWhiteHealthy, bitcoinBlueHealthy, bitcoinLightningHealthy, bitcoinSegwitHealthy,
                 timestamp = DateTime.UtcNow 
             });
 
@@ -852,7 +1026,11 @@ namespace KoreChain.Validators.Services
                    arbitrumOneHealthy && optimismMainnetHealthy && polygonPosHealthy && xDaiHealthy && roninHealthy &&
                    internetComputerHealthy && thetaHealthy && veChainHealthy && iotaHealthy && ontologyHealthy &&
                    iconHealthy && qtumHealthy && stratisHealthy && liskL2Healthy && arkHealthy && nanoHealthy &&
-                   minaHealthy && kadenaHealthy && secretHealthy && injectiveHealthy && osmosisHealthy && thorchainHealthy;
+                   minaHealthy && kadenaHealthy && secretHealthy && injectiveHealthy && osmosisHealthy && thorchainHealthy &&
+                   bitcoinCoreHealthy && bitcoinCashValidatorHealthy && bitcoinSVHealthy && bitcoinGoldHealthy && bitcoinDiamondHealthy &&
+                   bitcoinPrivateHealthy && bitcoinZHealthy && bitcoinAtomHealthy && bitcoinRhodiumHealthy && bitcoinInterestHealthy &&
+                   bitcoinHDHealthy && bitcoinXHealthy && bitcoinPlusHealthy && bitcoinDarkHealthy && bitcoinFastHealthy &&
+                   bitcoinGreenHealthy && bitcoinRedHealthy && bitcoinWhiteHealthy && bitcoinBlueHealthy && bitcoinLightningHealthy && bitcoinSegwitHealthy;
         }
 
         public async Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync()
@@ -884,7 +1062,7 @@ namespace KoreChain.Validators.Services
                 Optimism = optimismHealthy,
                 Solana = solanaHealthy,
                 Cardano = cardanoHealthy,
-                TotalValidators = 83,
+                TotalValidators = 104,
                 OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy &&
                                 fantomHealthy && cronosHealthy && moonbeamHealthy && optimismHealthy && solanaHealthy && cardanoHealthy,
                 Timestamp = DateTime.UtcNow
