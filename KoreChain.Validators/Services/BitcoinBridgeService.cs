@@ -165,8 +165,7 @@ namespace KoreChain.Validators.Services
                 throw new InvalidOperationException("Bitcoin node is not available for bridge operations");
             }
 
-            var txHash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(bridgeData));
-            return Convert.ToHexString(txHash).ToLower();
+            throw new InvalidOperationException($"Bitcoin bridge operation failed: No real bridge connection available for {fromNetwork} to {toNetwork}");
         }
 
         private bool IsSupportedBitcoinNetwork(string network)

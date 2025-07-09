@@ -79,9 +79,14 @@ namespace KoreChain.Validators.Services
 
         protected override async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)
         {
-            var txData = $"{_networkName}{toAddress}{amount}{DateTime.UtcNow.Ticks}";
-            var txHash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(txData));
-            return Convert.ToHexString(txHash).ToLower();
+            await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new { 
+                toAddress, 
+                amount, 
+                error = "No real Bitcoin node connection available",
+                note = "Failing instead of generating mock hash"
+            });
+            
+            throw new InvalidOperationException($"Bitcoin transaction failed: No real {_networkName} node connection available");
         }
     }
 }
