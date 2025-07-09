@@ -737,11 +737,17 @@ namespace KoreNet.API.Handlers
                     
                     if (!result.Success)
                     {
-                        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                        var data = $"production-ovex:{currency}:{toAddress}:{amount}:{timestamp}:ovex-api-failed";
-                        using var sha256 = System.Security.Cryptography.SHA256.Create();
-                        var hash = Convert.ToHexString(sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data)));
-                        return $"0x{hash[..64].ToLower()}";
+                        await _auditTrail.LogAsync("ProductionOvexTransactionFailed", new 
+                        { 
+                            toAddress, 
+                            amount, 
+                            currency,
+                            error = result.Error,
+                            note = "OVEX transaction failed - no fallback hash generated",
+                            timestamp = DateTime.UtcNow
+                        });
+                        
+                        throw new InvalidOperationException($"OVEX transaction failed: {result.Error}");
                     }
                     
                     return result.TransactionId;
@@ -757,22 +763,20 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
                     
-                    var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    var data = $"production-unsupported:{toAddress}:{amount}:{currency}:{timestamp}";
-                    using var sha256 = System.Security.Cryptography.SHA256.Create();
-                    var hash = Convert.ToHexString(sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data)));
-                    return $"0x{hash[..64].ToLower()}";
+                    throw new InvalidOperationException($"Unsupported address format for real blockchain transactions: {toAddress}");
                 }
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ProductionTransactionError", new { error = ex.Message, toAddress, amount, currency });
+                await _auditTrail.LogAsync("ProductionTransactionError", new { 
+                    error = ex.Message, 
+                    toAddress, 
+                    amount, 
+                    currency,
+                    note = "Production transaction failed - no fallback hash generated"
+                });
                 
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var data = $"production-exception:{toAddress}:{amount}:{currency}:{timestamp}:{ex.Message}";
-                using var sha256 = System.Security.Cryptography.SHA256.Create();
-                var hash = Convert.ToHexString(sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(data)));
-                return $"0x{hash[..64].ToLower()}";
+                throw;
             }
         }
 

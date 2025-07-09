@@ -138,17 +138,6 @@ namespace KoreChain.Validators.Services
                         {
                             txHash = result.result.txid.ToString();
                         }
-                        else if (result?.transaction != null)
-                        {
-                            var transactionJson = JsonConvert.SerializeObject(result.transaction);
-                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionJson));
-                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                        }
-                        else if (result != null)
-                        {
-                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(responseContent));
-                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                        }
                         
                         if (string.IsNullOrEmpty(txHash))
                         {
@@ -262,17 +251,6 @@ namespace KoreChain.Validators.Services
                         else if (result?.result?.txid != null)
                         {
                             txHash = result.result.txid.ToString();
-                        }
-                        else if (result?.transaction != null)
-                        {
-                            var transactionJson = JsonConvert.SerializeObject(result.transaction);
-                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionJson));
-                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                        }
-                        else if (result != null)
-                        {
-                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(responseContent));
-                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
                         }
                         
                         if (string.IsNullOrEmpty(txHash))
