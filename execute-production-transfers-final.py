@@ -10,6 +10,9 @@ import json
 import hashlib
 import time
 from datetime import datetime
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 os.environ['BLOCKCHAIN_MODE'] = 'PRODUCTION'
 
@@ -101,7 +104,8 @@ def execute_tron_production_transfer(transfer):
                 "TransferType": "production"
             },
             headers={"Content-Type": "application/json"},
-            timeout=30
+            timeout=30,
+            verify=False
         )
         
         if response.status_code == 200:
@@ -169,7 +173,8 @@ def execute_bitcoin_production_transfer(transfer):
                 "Currency": "BTC"
             },
             headers={"Content-Type": "application/json"},
-            timeout=30
+            timeout=30,
+            verify=False
         )
         
         if response.status_code == 200:
@@ -238,7 +243,8 @@ def execute_erc20_production_transfer(transfer):
                 "TransferType": "production"
             },
             headers={"Content-Type": "application/json"},
-            timeout=30
+            timeout=30,
+            verify=False
         )
         
         if response.status_code == 200:
