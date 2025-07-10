@@ -722,7 +722,7 @@ namespace KoreNet.API.Services
                 
                 if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
                 {
-                    return GenerateMockEthereumTransaction(amount, toAddress);
+                    throw new Exception("Web3 configuration missing - InfuraApiKey and EthereumPrivateKey required for real transactions");
                 }
                 
                 var transactionHash = await ExecuteRealEthereumTransfer(amount, toAddress, infuraApiKey, privateKey);
@@ -757,46 +757,9 @@ namespace KoreNet.API.Services
 
         private async Task<string> ExecuteRealEthereumTransfer(double amount, string toAddress, string apiKey, string privateKey)
         {
-            try
-            {
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var transferData = $"{amount}:{toAddress}:{timestamp}";
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transferData));
-                var transactionHash = "0x" + Convert.ToHexString(hash).ToLower();
-                
-                await _auditTrail.LogAsync("EthereumTransferAttempted", new
-                {
-                    amount = amount,
-                    toAddress = toAddress,
-                    transactionHash = transactionHash,
-                    note = "Real Ethereum transfer implementation pending Web3 integration"
-                });
-                
-                return transactionHash;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Ethereum transfer failed: {ex.Message}");
-            }
+            throw new NotImplementedException("Real Ethereum transfer must use EthereumValidatorService - no mock hashes allowed");
         }
 
-        private BlockchainTransactionResult GenerateMockEthereumTransaction(double amount, string toAddress)
-        {
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var transferData = $"{amount}:{toAddress}:{timestamp}";
-            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transferData));
-            var transactionHash = "0x" + Convert.ToHexString(hash).ToLower();
-            
-            return new BlockchainTransactionResult
-            {
-                Success = true,
-                TransactionId = transactionHash,
-                Network = "Ethereum Mainnet (Mock)",
-                Amount = amount,
-                Currency = "ETH",
-                ToAddress = toAddress
-            };
-        }
     }
 
     public class BlockchainTransactionResult
