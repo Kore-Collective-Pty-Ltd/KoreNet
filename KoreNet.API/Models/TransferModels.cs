@@ -282,4 +282,31 @@ namespace KoreNet.API.Models
         public string Message { get; set; } = string.Empty;
     }
 
+    public class StanlibFromVaultTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class StanlibVaultToAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class StanlibTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
 }
