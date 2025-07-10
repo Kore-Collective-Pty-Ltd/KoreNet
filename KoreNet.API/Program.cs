@@ -120,6 +120,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 
 builder.Services.AddScoped(provider =>
 {

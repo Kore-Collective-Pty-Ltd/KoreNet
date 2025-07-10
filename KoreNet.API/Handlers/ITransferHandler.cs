@@ -14,6 +14,7 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ProcessLickExtractionAsync(Guid vaultId, double amount, string extractionType, string[] signers);
         Task<TransferStatus> GetTransferStatusAsync(string transferId);
         Task<TransferResult> ProcessVaultToBankTransferAsync(Models.VaultToBankTransferRequest request);
+        Task<TransferResult> ProcessAbsaFromVaultTransferAsync(Models.AbsaFromVaultTransferRequest request);
         Task<string> PairBankAccountAsync(Guid vaultId, string bankAccountId, string bankName, string swiftCode);
         Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(Guid vaultId);
         Task<TransferResult> ProcessBitcoinTransferAsync(Models.BitcoinTransferRequest request);
