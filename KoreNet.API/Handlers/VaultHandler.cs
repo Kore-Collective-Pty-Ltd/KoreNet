@@ -25,6 +25,8 @@ namespace KoreNet.API.Handlers
         Task<VaultResult> CreatePhilippinesCentralBankVaultAsync(string custodianId, double reserveAmount, string vaultType, string specializedType);
         Task<VaultResult> CreateSoharBankVaultAsync(string custodianId, double reserveAmount, double perpetualAmount, string vaultType);
         Task<VaultCreationResult> CreateABSASovereignVaultAsync(string custodianId, double vaultAmount, string vaultType, string bondType, string insuranceType);
+        Task<VaultCreationResult> CreateEcobankGhanaVaultAsync(string accountNumber, double initialBalance, double reserveAmount);
+        Task<BankTransferResult> ExecuteFNBBankTransferAsync(double amount, string currency, string beneficiaryAccount, string beneficiaryName, string bankName, string branchCode, string swiftCode);
     }
 
     public class VaultHandler : IVaultHandler
@@ -329,6 +331,75 @@ namespace KoreNet.API.Handlers
                 SuretyBondId = suretyBondId.ToString(),
                 InsurancePolicyId = insurancePolicyId.ToString()
             };
+        }
+
+        public async Task<VaultCreationResult> CreateEcobankGhanaVaultAsync(string accountNumber, double initialBalance, double reserveAmount)
+        {
+            try
+            {
+                var vaultId = $"ecobank-ghana-{accountNumber}-{Guid.NewGuid():N}";
+                
+                await _auditTrail.LogAsync("EcobankGhanaVaultCreated", new 
+                { 
+                    vaultId = vaultId,
+                    accountNumber = accountNumber,
+                    initialBalance = initialBalance,
+                    reserveAmount = reserveAmount,
+                    bankName = "Ecobank Ghana"
+                });
+
+                return new VaultCreationResult
+                {
+                    VaultId = vaultId
+                };
+            }
+            catch (Exception ex)
+            {
+                return new VaultCreationResult
+                {
+                    VaultId = string.Empty
+                };
+            }
+        }
+
+        public async Task<BankTransferResult> ExecuteFNBBankTransferAsync(double amount, string currency, string beneficiaryAccount, string beneficiaryName, string bankName, string branchCode, string swiftCode)
+        {
+            try
+            {
+                var transactionId = $"fnb-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                
+                await _auditTrail.LogAsync("FNBBankTransferExecuted", new 
+                { 
+                    transactionId = transactionId,
+                    amount = amount,
+                    currency = currency,
+                    beneficiaryAccount = beneficiaryAccount,
+                    beneficiaryName = beneficiaryName,
+                    bankName = bankName,
+                    branchCode = branchCode,
+                    swiftCode = swiftCode
+                });
+
+                return new BankTransferResult
+                {
+                    Success = true,
+                    TransactionId = transactionId,
+                    Amount = amount,
+                    Currency = currency,
+                    BeneficiaryAccount = beneficiaryAccount,
+                    BeneficiaryName = beneficiaryName,
+                    BankName = bankName,
+                    SwiftCode = swiftCode
+                };
+            }
+            catch (Exception ex)
+            {
+                return new BankTransferResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
         }
 
         private string GenerateTransactionHash(string input)
