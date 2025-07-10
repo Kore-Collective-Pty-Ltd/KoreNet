@@ -227,8 +227,6 @@ resource "azurerm_dns_a_record" "command" {
   records             = [var.kubernetes_external_ip]
 }
 
-  record              = "openbanking.korenet.cloud"
-}
 
 resource "azurerm_dns_cname_record" "autodiscover" {
   name                = "autodiscover"
