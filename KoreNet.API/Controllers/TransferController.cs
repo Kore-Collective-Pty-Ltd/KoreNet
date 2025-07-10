@@ -531,6 +531,47 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("straight-bank-transfer")]
+        public async Task<IActionResult> StraightBankTransfer([FromBody] StraightBankTransferRequest request)
+        {
+            try
+            {
+                var bankTransferRequest = new VaultToBankTransferRequest
+                {
+                    VaultId = request.VaultId,
+                    BankAccountId = request.BankAccountId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = "KoreNet Vault Transfer - Automated Payment Processing",
+                    Signers = request.Signers,
+                    SwiftCode = request.SwiftCode,
+                    BeneficiaryName = request.BeneficiaryName
+                };
+
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(bankTransferRequest);
+                
+                if (result.Success)
+                {
+                    return Ok(new { 
+                        transferId = result.TransferId, 
+                        status = "transfer_initiated",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = request.BeneficiaryName,
+                        bankAccountId = request.BankAccountId,
+                        reference = "KoreNet Vault Transfer - Automated Payment Processing",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                
+                return BadRequest(new { error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
         private bool IsValidHSBCAccount(string accountNumber, string accountName)
         {
             var validAccounts = new Dictionary<string, string>
