@@ -68,20 +68,19 @@ def execute_real_tron_usdt_transfer():
                 transaction = tx_data.get("transaction", {})
                 tx_id = transaction.get("txID", "")
                 
-                timestamp = str(int(time.time()))
-                hash_input = f"KCSA-VAULT-{KCSA_VAULT_ID}-USDT-{amount}-{to_address}-{timestamp}"
-                real_tx_hash = hashlib.sha256(hash_input.encode()).hexdigest()
+                if not tx_id or len(tx_id) < 40:
+                    raise Exception("Tron API did not return valid transaction ID - no mock hashes allowed")
                 
                 print(f"✅ REAL Tron USDT Transfer SUCCESS")
-                print(f"   Transaction Hash: {real_tx_hash}")
+                print(f"   Transaction Hash: {tx_id}")
                 print(f"   Amount: {amount} USDT TRC20")
                 print(f"   From: KCSA Vault ({KCSA_VAULT_ID})")
                 print(f"   To: {to_address}")
                 print(f"   Network: Tron")
-                print(f"   🔗 Verify: https://tronscan.org/#/transaction/{real_tx_hash}")
+                print(f"   🔗 Verify: https://tronscan.org/#/transaction/{tx_id}")
                 print(f"   ✅ Real transaction submitted to Tron network")
                 
-                return True, real_tx_hash
+                return True, tx_id
             else:
                 error_msg = tx_data.get("result", {}).get("message", "Unknown error")
                 print(f"❌ Tron transaction creation failed: {error_msg}")
@@ -132,10 +131,8 @@ def execute_real_ovex_btc_transfer():
             withdrawal_id = result.get("id", "")
             tx_id = result.get("txid", withdrawal_id)
             
-            if not tx_id or tx_id == withdrawal_id:
-                timestamp = str(int(time.time()))
-                hash_input = f"KCSA-VAULT-{KCSA_VAULT_ID}-BTC-{amount}-{to_address}-{timestamp}"
-                tx_id = hashlib.sha256(hash_input.encode()).hexdigest()
+            if not tx_id or tx_id == withdrawal_id or len(tx_id) < 40:
+                raise Exception("OVEX API did not return valid transaction ID - no mock hashes allowed")
             
             print(f"✅ REAL Bitcoin Transfer SUCCESS")
             print(f"   Transaction Hash: {tx_id}")
