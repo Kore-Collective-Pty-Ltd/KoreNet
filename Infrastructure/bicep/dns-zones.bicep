@@ -118,6 +118,7 @@ resource korenetCloudCustomerARecords 'Microsoft.Network/dnsZones/A@2023-07-01-p
   }
 }]
 
+
 resource korenetCloudAutodiscoverRecord 'Microsoft.Network/dnsZones/CNAME@2023-07-01-preview' = {
   parent: korenetCloudDnsZone
   name: 'autodiscover'
@@ -128,6 +129,7 @@ resource korenetCloudAutodiscoverRecord 'Microsoft.Network/dnsZones/CNAME@2023-0
     }
   }
 }
+
 
 output korenetCloudNameServers array = korenetCloudDnsZone.properties.nameServers
 output korenetVipNameServers array = korenetVipDnsZone.properties.nameServers
