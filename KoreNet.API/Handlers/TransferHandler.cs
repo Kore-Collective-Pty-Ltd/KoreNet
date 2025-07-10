@@ -1587,6 +1587,79 @@ namespace KoreNet.API.Handlers
                 Error = ex.Message
             };
         }
+
+        public async Task<TransferResult> ProcessStanlibFromVaultTransferAsync(Models.StanlibFromVaultTransferRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("stanlib_from_vault_transfer_initiated", new
+                {
+                    request.VaultId,
+                    request.AccountId,
+                    request.Amount,
+                    request.Currency,
+                    request.Signers
+                });
+
+                var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
+                if (!isValidSig)
+                {
+                    return new TransferResult { Success = false, Error = "Invalid signatures for Stanlib vault transfer" };
+                }
+
+                var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
+                if (balance < request.Amount)
+                {
+                    return new TransferResult { Success = false, Error = "Insufficient vault balance" };
+                }
+
+                var stanlibApiService = _serviceProvider.GetService<Services.IStanlibApiService>();
+                if (stanlibApiService == null)
+                {
+                    return new TransferResult { Success = false, Error = "Stanlib API service not available" };
+                }
+
+                var stanlibRequest = new Models.StanlibVaultToAccountRequest
+                {
+                    VaultId = request.VaultId.ToString(),
+                    AccountId = request.AccountId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = request.Reference
+                };
+
+                var stanlibResult = await stanlibApiService.TransferFromVaultToAccountAsync(stanlibRequest);
+                
+                if (stanlibResult.Success)
+                {
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -request.Amount);
+
+                    await _auditTrail.LogAsync("stanlib_from_vault_transfer_completed", new
+                    {
+                        request.VaultId,
+                        transferId = stanlibResult.TransferId,
+                        request.Amount,
+                        request.Currency
+                    });
+
+                    return new TransferResult 
+                    { 
+                        Success = true, 
+                        TransferId = stanlibResult.TransferId,
+                        Message = stanlibResult.Message
+                    };
+                }
+                else
+                {
+                    return new TransferResult { Success = false, Error = stanlibResult.Error };
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("stanlib_from_vault_transfer_error", new { error = ex.Message });
+                return new TransferResult { Success = false, Error = ex.Message };
+            }
+        }
     }
 }
 

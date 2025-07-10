@@ -134,6 +134,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Serv
 builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped(provider =>
 {
