@@ -583,12 +583,12 @@ namespace KoreNet.API.Handlers
             mt103.AppendLine(":20:" + Guid.NewGuid().ToString("N")[..16].ToUpper());
             mt103.AppendLine(":23B:CRED");
             mt103.AppendLine($":32A:{DateTime.UtcNow:yyMMdd}{request.Currency}{request.Amount:F2}");
-            mt103.AppendLine(":50K:/1234567890");
-            mt103.AppendLine("KORENET OPERATIONAL VAULT");
+            mt103.AppendLine(":50K:/8033128801");
+            mt103.AppendLine("HAMILTON RESERVE BANK LTD");
             mt103.AppendLine($":57A:{swiftCode}");
             mt103.AppendLine($":59:/{request.BankAccountId}");
             mt103.AppendLine(beneficiaryName);
-            mt103.AppendLine($":70:{request.Reference ?? "Vault to bank transfer"}");
+            mt103.AppendLine($":70://{request.Reference ?? "Vault to bank transfer"}");
             mt103.AppendLine($"KOREID: {koreId}");
             mt103.AppendLine("-}");
             
