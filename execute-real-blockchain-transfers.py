@@ -55,11 +55,12 @@ def execute_real_tron_usdt_transfer():
         
         def address_to_hex(address):
             try:
-                import hashlib
-                addr_hash = hashlib.sha256(address.encode()).hexdigest()[:38]
-                return "41" + addr_hash  # 41 prefix + 38 hex chars = 40 total
+                if address.startswith("T") and len(address) == 34:
+                    raise Exception("Tron address conversion not implemented - no mock hashes allowed")
+                else:
+                    raise Exception("Invalid Tron address format")
             except:
-                return "41" + "0" * 38
+                raise Exception("Tron address conversion failed - no mock hashes allowed")
         
         to_address_hex = address_to_hex("TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")
         amount_hex = format(1000 * 1000000, "064x")  # 1000 USDT with 6 decimals
