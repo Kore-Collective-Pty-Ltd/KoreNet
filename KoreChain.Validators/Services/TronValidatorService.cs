@@ -138,16 +138,9 @@ namespace KoreChain.Validators.Services
                         {
                             txHash = result.result.txid.ToString();
                         }
-                        else if (result?.transaction != null)
+                        else
                         {
-                            var transactionJson = JsonConvert.SerializeObject(result.transaction);
-                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionJson));
-                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                        }
-                        else if (result != null)
-                        {
-                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(responseContent));
-                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
+                            throw new Exception("Real Tron transaction failed - no mock hashes allowed");
                         }
                         
                         if (string.IsNullOrEmpty(txHash))
@@ -263,16 +256,9 @@ namespace KoreChain.Validators.Services
                         {
                             txHash = result.result.txid.ToString();
                         }
-                        else if (result?.transaction != null)
+                        else
                         {
-                            var transactionJson = JsonConvert.SerializeObject(result.transaction);
-                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionJson));
-                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                        }
-                        else if (result != null)
-                        {
-                            var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(responseContent));
-                            txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
+                            throw new Exception("Real Tron transaction failed - no mock hashes allowed");
                         }
                         
                         if (string.IsNullOrEmpty(txHash))
@@ -362,18 +348,9 @@ namespace KoreChain.Validators.Services
 
         private string ConvertTronAddressToHex(string tronAddress)
         {
-            try
-            {
-                var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(tronAddress));
-                var hexString = BitConverter.ToString(hash).Replace("-", "").ToLower();
-                return hexString.Length >= 40 ? hexString.Substring(0, 40) : hexString.PadRight(40, '0');
-            }
-            catch
-            {
-                var bytes = System.Text.Encoding.UTF8.GetBytes(tronAddress);
-                var hex = BitConverter.ToString(bytes).Replace("-", "").ToLower();
-                return hex.Length >= 40 ? hex.Substring(0, 40) : hex.PadRight(40, '0');
-            }
+            var bytes = System.Text.Encoding.UTF8.GetBytes(tronAddress);
+            var hex = BitConverter.ToString(bytes).Replace("-", "").ToLower();
+            return hex.Length >= 40 ? hex.Substring(0, 40) : hex.PadRight(40, '0');
         }
     }
 }
