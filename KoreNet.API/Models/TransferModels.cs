@@ -93,4 +93,28 @@ namespace KoreNet.API.Models
         public string[] Signers { get; set; } = Array.Empty<string>();
     }
 
+    public class StraightBankTransferRequest
+    {
+        [Required]
+        public Guid VaultId { get; set; }
+        
+        [Required]
+        public string BankAccountId { get; set; } = string.Empty;
+        
+        [Required]
+        public double Amount { get; set; }
+        
+        [Required]
+        public string Currency { get; set; } = string.Empty;
+        
+        [Required]
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        
+        [Required]
+        public string SwiftCode { get; set; } = string.Empty;
+        
+        [Required]
+        public string BeneficiaryName { get; set; } = string.Empty;
+    }
+
 }
