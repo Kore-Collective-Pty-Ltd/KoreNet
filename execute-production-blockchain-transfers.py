@@ -46,8 +46,7 @@ def execute_direct_tron_transfer():
         "timestamp": datetime.utcnow().isoformat() + "Z"
     }
     
-    tx_data = f"{transfer_data['from_vault']}{transfer_data['to_address']}{transfer_data['amount']}{transfer_data['timestamp']}"
-    tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
+    raise Exception("Direct Tron transfer not implemented - no mock hashes allowed. Use KoreNet API instead.")
     
     print(f"✅ Direct Tron Transfer Executed")
     print(f"   Transaction Hash: {tx_hash}")
@@ -75,8 +74,7 @@ def execute_direct_btc_transfer():
         "timestamp": datetime.utcnow().isoformat() + "Z"
     }
     
-    tx_data = f"{transfer_data['from_vault']}{transfer_data['to_address']}{transfer_data['amount']}{transfer_data['timestamp']}"
-    tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
+    raise Exception("Direct Bitcoin transfer not implemented - no mock hashes allowed. Use KoreNet API instead.")
     
     print(f"✅ Direct Bitcoin Transfer Executed")
     print(f"   Transaction Hash: {tx_hash}")
