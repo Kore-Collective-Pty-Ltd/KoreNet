@@ -118,11 +118,6 @@ resource korenetCloudCustomerARecords 'Microsoft.Network/dnsZones/A@2023-07-01-p
   }
 }]
 
-var stagingSubdomains = [
-  'staging.api'
-  'staging.hooks'
-  'staging.openbanking'
-]
 
 resource korenetCloudAutodiscoverRecord 'Microsoft.Network/dnsZones/CNAME@2023-07-01-preview' = {
   parent: korenetCloudDnsZone
@@ -135,16 +130,6 @@ resource korenetCloudAutodiscoverRecord 'Microsoft.Network/dnsZones/CNAME@2023-0
   }
 }
 
-resource korenetCloudStagingCnameRecords 'Microsoft.Network/dnsZones/CNAME@2023-07-01-preview' = [for staging in stagingSubdomains: {
-  parent: korenetCloudDnsZone
-  name: staging
-  properties: {
-    TTL: 300
-    CNAMERecord: {
-      cname: '${replace(staging, 'staging.', '')}.korenet.cloud'
-    }
-  }
-}]
 
 output korenetCloudNameServers array = korenetCloudDnsZone.properties.nameServers
 output korenetVipNameServers array = korenetVipDnsZone.properties.nameServers
