@@ -1100,6 +1100,8 @@ namespace KoreNet.API.Handlers
             mt103.AppendLine($":59:/{request.BankAccountId}");
             mt103.AppendLine(beneficiaryName);
             mt103.AppendLine($":70:{request.Reference ?? "Vault to bank transfer"}");
+            mt103.AppendLine(":71A:BEN");
+            mt103.AppendLine(":72:/ACK/REQUEST ACKNOWLEDGMENT");
             mt103.AppendLine("-}");
             
             return mt103.ToString();
