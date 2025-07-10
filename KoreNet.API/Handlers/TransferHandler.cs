@@ -589,7 +589,7 @@ namespace KoreNet.API.Handlers
             mt103.AppendLine($":59:/{request.BankAccountId}");
             mt103.AppendLine(beneficiaryName);
             mt103.AppendLine($":70://{request.Reference ?? "Vault to bank transfer"}");
-            mt103.AppendLine(koreId);
+            mt103.AppendLine($"KOREID: {koreId}");
             mt103.AppendLine("-}");
             
             return mt103.ToString();
