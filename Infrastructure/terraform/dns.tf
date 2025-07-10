@@ -227,6 +227,7 @@ resource "azurerm_dns_a_record" "command" {
   records             = [var.kubernetes_external_ip]
 }
 
+
 resource "azurerm_dns_cname_record" "autodiscover" {
   name                = "autodiscover"
   zone_name           = azurerm_dns_zone.korenet_cloud.name
