@@ -86,6 +86,7 @@ All subdomains point to Kubernetes ingress IP `10.99.167.98`:
 |------|------|-------|-----|
 | @ | TXT | v=spf1 include:spf.protection.outlook.com -all | 300 |
 
+
 ### korenet.vip A Records
 | Subdomain | Type | Value | TTL |
 |-----------|------|-------|-----|
