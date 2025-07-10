@@ -1099,5 +1099,3 @@ public class BankTransferResult
     public string SwiftCode { get; set; } = string.Empty;
     public string Error { get; set; } = string.Empty;
 }
-
-}
