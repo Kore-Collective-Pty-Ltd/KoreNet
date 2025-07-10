@@ -122,6 +122,18 @@ builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.INedbankApiService, KoreNet.API.Services.NedbankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.NedbankApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.ITymebankApiService, KoreNet.API.Services.TymebankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.TymebankApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAfricanBankApiService, KoreNet.API.Services.AfricanBankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.AfricanBankApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.Services.IthalaApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
 
 builder.Services.AddScoped(provider =>
 {
