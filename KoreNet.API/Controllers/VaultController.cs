@@ -47,6 +47,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("paylockx")]
+        [AllowAnonymous]
         public async Task<IActionResult> CreatePayLockXVault([FromBody] CreatePayLockXVaultRequest request)
         {
             try
