@@ -460,7 +460,7 @@ namespace KoreNet.API.Handlers
         {
             var transferId = Guid.NewGuid().ToString();
             
-            var mt103Message = GenerateMT103Message(request, "IRVTUS3N", "Hamilton Reserve LLC");
+            var mt103Message = await GenerateMT103MessageAsync(request, "IRVTUS3N", "Hamilton Reserve LLC");
             
             await _auditTrail.LogAsync("hamilton_reserve_swift_mt103", new { 
                 transferId, 
@@ -571,8 +571,11 @@ namespace KoreNet.API.Handlers
             return transferId;
         }
 
-        private string GenerateMT103Message(Models.VaultToBankTransferRequest request, string swiftCode, string beneficiaryName)
+        private async Task<string> GenerateMT103MessageAsync(Models.VaultToBankTransferRequest request, string swiftCode, string beneficiaryName)
         {
+            var koreIdService = new Sentinel.Core.Services.KoreIDValidationService(_logger);
+            var koreId = await koreIdService.GenerateKoreIDAsync();
+            
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
             mt103.AppendLine("{2:I103" + swiftCode + "XXXXN}");
@@ -580,12 +583,13 @@ namespace KoreNet.API.Handlers
             mt103.AppendLine(":20:" + Guid.NewGuid().ToString("N")[..16].ToUpper());
             mt103.AppendLine(":23B:CRED");
             mt103.AppendLine($":32A:{DateTime.UtcNow:yyMMdd}{request.Currency}{request.Amount:F2}");
-            mt103.AppendLine($":50K:/{request.VaultId}");
+            mt103.AppendLine(":50K:/1234567890");
             mt103.AppendLine("KORENET OPERATIONAL VAULT");
             mt103.AppendLine($":57A:{swiftCode}");
             mt103.AppendLine($":59:/{request.BankAccountId}");
             mt103.AppendLine(beneficiaryName);
             mt103.AppendLine($":70:{request.Reference ?? "Vault to bank transfer"}");
+            mt103.AppendLine($"KOREID: {koreId}");
             mt103.AppendLine("-}");
             
             return mt103.ToString();
