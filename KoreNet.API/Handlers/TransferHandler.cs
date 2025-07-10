@@ -26,6 +26,7 @@ namespace KoreNet.API.Handlers
         private readonly ISettlementRelayService _settlementRelay;
         private readonly KoreNet.API.Services.IProductionBlockchainService _blockchainService;
         private readonly IConfiguration _configuration;
+        private readonly IServiceProvider _serviceProvider;
         private readonly Dictionary<string, TransferStatus> _transferStatuses;
 
         public TransferHandler(
@@ -36,7 +37,8 @@ namespace KoreNet.API.Handlers
             IAuditTrail auditTrail,
             ISettlementRelayService settlementRelay,
             KoreNet.API.Services.IProductionBlockchainService blockchainService,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IServiceProvider serviceProvider)
         {
             _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -46,6 +48,7 @@ namespace KoreNet.API.Handlers
             _settlementRelay = settlementRelay;
             _blockchainService = blockchainService;
             _configuration = configuration;
+            _serviceProvider = serviceProvider;
             _transferStatuses = new Dictionary<string, TransferStatus>();
         }
 
@@ -539,6 +542,79 @@ namespace KoreNet.API.Handlers
             await _settlementRelay.RelayMessageAsync(settlementMessage);
             
             return transferId;
+        }
+
+        public async Task<TransferResult> ProcessAbsaFromVaultTransferAsync(Models.AbsaFromVaultTransferRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("absa_from_vault_transfer_initiated", new
+                {
+                    request.VaultId,
+                    request.AccountId,
+                    request.Amount,
+                    request.Currency,
+                    request.Signers
+                });
+
+                var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
+                if (!isValidSig)
+                {
+                    return new TransferResult { Success = false, Error = "Invalid signatures for ABSA vault transfer" };
+                }
+
+                var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
+                if (balance < request.Amount)
+                {
+                    return new TransferResult { Success = false, Error = "Insufficient vault balance" };
+                }
+
+                var absaApiService = _serviceProvider.GetService<Services.IAbsaApiService>();
+                if (absaApiService == null)
+                {
+                    return new TransferResult { Success = false, Error = "ABSA API service not available" };
+                }
+
+                var absaRequest = new Models.AbsaVaultToAccountRequest
+                {
+                    VaultId = request.VaultId.ToString(),
+                    AccountId = request.AccountId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = request.Reference
+                };
+
+                var absaResult = await absaApiService.TransferFromVaultToAccountAsync(absaRequest);
+                
+                if (absaResult.Success)
+                {
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -request.Amount);
+
+                    await _auditTrail.LogAsync("absa_from_vault_transfer_completed", new
+                    {
+                        request.VaultId,
+                        transferId = absaResult.TransferId,
+                        request.Amount,
+                        request.Currency
+                    });
+
+                    return new TransferResult 
+                    { 
+                        Success = true, 
+                        TransferId = absaResult.TransferId,
+                        Message = absaResult.Message
+                    };
+                }
+                else
+                {
+                    return new TransferResult { Success = false, Error = absaResult.Error };
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("absa_from_vault_transfer_error", new { error = ex.Message });
+                return new TransferResult { Success = false, Error = ex.Message };
+            }
         }
 
         private async Task<string> ProcessStandardBankTransferAsync(Models.VaultToBankTransferRequest request)
