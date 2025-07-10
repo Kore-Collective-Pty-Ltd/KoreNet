@@ -166,7 +166,7 @@ namespace KoreNet.API.Handlers
         public async Task<PaymentResult> ProcessDubaiVaultPaymentAsync(double amount, string currency, string beneficiaryAccount, string paymentReference, string swiftCode)
         {
             var paymentId = Guid.NewGuid().ToString();
-            var transactionHash = GenerateTransactionHash($"DUBAI_PAYMENT_{paymentId}_{amount}_{currency}");
+            throw new NotImplementedException("Dubai vault payments must use real blockchain services - no mock hashes allowed");
             
             await _auditTrail.LogAsync("DubaiVaultPayment", new 
             { 
@@ -402,14 +402,6 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        private string GenerateTransactionHash(string input)
-        {
-            using (var sha256 = System.Security.Cryptography.SHA256.Create())
-            {
-                var hashBytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(input + DateTime.UtcNow.Ticks));
-                return Convert.ToHexString(hashBytes).ToLower();
-            }
-        }
     }
 
     public class VaultSummary
