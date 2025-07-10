@@ -366,7 +366,7 @@ namespace KoreNet.API.Controllers
                     Currency = request.Currency,
                     Reference = $"Capitec Sovereign Vault Transfer - {request.Purpose}",
                     Signers = request.Signers,
-                    SwiftCode = "SBZAZAJJ",
+                    SwiftCode = "CABLZAJJ",
                     BeneficiaryName = "BW Maiden"
                 };
 
@@ -410,7 +410,7 @@ namespace KoreNet.API.Controllers
                     Currency = request.Currency,
                     Reference = $"TEST Capitec Transfer - {request.Purpose}",
                     Signers = request.Signers,
-                    SwiftCode = "SBZAZAJJ",
+                    SwiftCode = "CABLZAJJ",
                     BeneficiaryName = "BW Maiden"
                 };
 
