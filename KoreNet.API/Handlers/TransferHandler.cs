@@ -395,6 +395,7 @@ namespace KoreNet.API.Handlers
                 "BTC" => address.StartsWith("1") || address.StartsWith("3") || address.StartsWith("bc1"),
                 "ETH" => address.StartsWith("0x") && address.Length == 42,
                 "USDT" => address.StartsWith("0x") && address.Length == 42,
+                "USDC" => address.StartsWith("0x") && address.Length == 42,
                 _ => address.Length > 10
             };
         }
