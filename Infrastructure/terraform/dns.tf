@@ -227,30 +227,6 @@ resource "azurerm_dns_a_record" "command" {
   records             = [var.kubernetes_external_ip]
 }
 
-resource "azurerm_dns_cname_record" "staging_api" {
-  name                = "staging.api"
-  zone_name           = azurerm_dns_zone.korenet_cloud.name
-  resource_group_name = azurerm_resource_group.korenet.name
-  ttl                 = 300
-  record              = "api.korenet.cloud"
-}
-
-resource "azurerm_dns_cname_record" "staging_hooks" {
-  name                = "staging.hooks"
-  zone_name           = azurerm_dns_zone.korenet_cloud.name
-  resource_group_name = azurerm_resource_group.korenet.name
-  ttl                 = 300
-  record              = "hooks.korenet.cloud"
-}
-
-resource "azurerm_dns_cname_record" "staging_openbanking" {
-  name                = "staging.openbanking"
-  zone_name           = azurerm_dns_zone.korenet_cloud.name
-  resource_group_name = azurerm_resource_group.korenet.name
-  ttl                 = 300
-  record              = "openbanking.korenet.cloud"
-}
-
 resource "azurerm_dns_cname_record" "autodiscover" {
   name                = "autodiscover"
   zone_name           = azurerm_dns_zone.korenet_cloud.name
