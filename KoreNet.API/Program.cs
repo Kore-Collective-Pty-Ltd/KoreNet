@@ -119,7 +119,10 @@ builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 
 builder.Services.AddScoped(provider =>
 {
