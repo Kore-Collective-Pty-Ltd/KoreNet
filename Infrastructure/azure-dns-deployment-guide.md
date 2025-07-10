@@ -86,12 +86,6 @@ All subdomains point to Kubernetes ingress IP `10.99.167.98`:
 |------|------|-------|-----|
 | @ | TXT | v=spf1 include:spf.protection.outlook.com -all | 300 |
 
-#### CNAME Records for Staging Environments
-| Name | Type | Value | TTL |
-|------|------|-------|-----|
-| staging.api | CNAME | api.korenet.cloud | 300 |
-| staging.hooks | CNAME | hooks.korenet.cloud | 300 |
-| staging.openbanking | CNAME | openbanking.korenet.cloud | 300 |
 
 ### korenet.vip A Records
 | Subdomain | Type | Value | TTL |
