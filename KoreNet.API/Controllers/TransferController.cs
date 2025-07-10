@@ -560,6 +560,180 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("nedbank-from-vault")]
+        public async Task<IActionResult> NedbankFromVaultTransfer([FromBody] Models.NedbankFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessNedbankFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("tymebank-from-vault")]
+        public async Task<IActionResult> TymebankFromVaultTransfer([FromBody] Models.TymebankFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessTymebankFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("africanbank-from-vault")]
+        public async Task<IActionResult> AfricanBankFromVaultTransfer([FromBody] Models.AfricanBankFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessAfricanBankFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("ithala-from-vault")]
+        public async Task<IActionResult> IthalaFromVaultTransfer([FromBody] Models.IthalaFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessIthalaFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("fnb-from-vault")]
+        public async Task<IActionResult> FnbFromVaultTransfer([FromBody] Models.FnbFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessFnbFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("capitec-from-vault")]
+        public async Task<IActionResult> CapitecFromVaultTransfer([FromBody] Models.CapitecFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessCapitecFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
         private bool IsValidHSBCAccount(string accountNumber, string accountName)
         {
             var validAccounts = new Dictionary<string, string>
