@@ -531,6 +531,35 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("absa-from-vault")]
+        public async Task<IActionResult> AbsaFromVaultTransfer([FromBody] Models.AbsaFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessAbsaFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
         private bool IsValidHSBCAccount(string accountNumber, string accountName)
         {
             var validAccounts = new Dictionary<string, string>
