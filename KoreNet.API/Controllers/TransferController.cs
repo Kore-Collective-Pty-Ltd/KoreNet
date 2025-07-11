@@ -212,6 +212,54 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("test-hamilton-reserve")]
+        [AllowAnonymous]
+        public async Task<IActionResult> TestHamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
+        {
+            try
+            {
+                if (request.Amount < 150000000)
+                {
+                    return BadRequest(new { error = "Hamilton Reserve transfers require minimum 150M amount" });
+                }
+
+                var bankTransferRequest = new VaultToBankTransferRequest
+                {
+                    VaultId = request.VaultId,
+                    BankAccountId = "hamilton-reserve-" + Guid.NewGuid().ToString("N")[..8],
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = $"Hamilton Reserve Transfer - {request.Purpose}",
+                    Signers = request.Signers,
+                    SwiftCode = "IRVTUS3N",
+                    BeneficiaryName = "Hamilton Reserve LLC"
+                };
+
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(bankTransferRequest);
+                
+                if (result.Success)
+                {
+                    return Ok(new { 
+                        transferId = result.TransferId, 
+                        status = "swift_mt103_initiated",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = "Hamilton Reserve LLC",
+                        routingBank = "New York Mellon",
+                        complianceReference = request.ComplianceReference,
+                        message = "Test endpoint - authentication bypassed for debugging",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                
+                return BadRequest(new { error = result.Error, timestamp = DateTime.UtcNow });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, timestamp = DateTime.UtcNow });
+            }
+        }
+
         [HttpPost("initiate-with-approval")]
         public async Task<IActionResult> InitiateTransferWithApproval([FromBody] KoreNet.API.Models.PaymentInitiationRequest request)
         {

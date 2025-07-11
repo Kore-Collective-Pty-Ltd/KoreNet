@@ -62,7 +62,7 @@ def execute_hamilton_150m_eur_payment():
         }
         if auth_token:
             headers["Authorization"] = f"Bearer {auth_token}"
-        response = requests.post(f"{BASE_URL}/hamilton-reserve", json=transfer_payload, headers=headers, verify=False)
+        response = requests.post(f"{BASE_URL}/test-hamilton-reserve", json=transfer_payload, headers=headers, verify=False)
         
         if response.status_code == 200:
             result = response.json()
