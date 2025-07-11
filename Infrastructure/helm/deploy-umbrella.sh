@@ -67,14 +67,8 @@ kubectl create secret generic korenet-secrets \
     --from-literal=rabbitmq-password="korenet-rabbitmq-password" \
     --dry-run=client -o yaml | kubectl apply -f -
 
-echo -e "${YELLOW}🐳 Building Docker images${NC}"
-docker build -t korenet/api:1.0.0 ../KoreNet.API/
-docker build -t korenet/fabric-data:1.0.0 ../Fabric.Data/
-docker build -t korenet/koreid-module:1.0.0 ../KoreID.Module/
-docker build -t korenet/korevalues-module:1.0.0 ../KoreValues.Module/
-docker build -t korenet/lick-module:1.0.0 ../LICK.Module/
-docker build -t korenet/korepulse-module:1.0.0 ../KorePulse.Module/
-docker build -t korenet/stablecoin-module:1.0.0 ../Stablecoin.Module/
+echo -e "${YELLOW}📋 Note: Docker images should be built separately using ./build-images.sh${NC}"
+echo -e "${YELLOW}📋 Skipping Docker builds in deployment phase for faster startup${NC}"
 
 echo -e "${YELLOW}📋 Updating Helm dependencies${NC}"
 cd ${CHART_PATH}
@@ -85,11 +79,11 @@ echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
     --values=${VALUES_FILE} \
-    --timeout=10m \
+    --timeout=7m \
     --wait
 
 echo -e "${YELLOW}⏳ Waiting for deployments to be ready${NC}"
-kubectl wait --for=condition=available --timeout=300s deployment --all -n ${NAMESPACE}
+kubectl wait --for=condition=available --timeout=240s deployment --all -n ${NAMESPACE}
 
 echo -e "${GREEN}📊 Deployment Status${NC}"
 echo "===================="
