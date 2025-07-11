@@ -3,8 +3,8 @@ version: '3.8'
 services:
   korenet-api:
     build:
-      context: ../KoreNet.API
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KoreNet.API/Dockerfile
     ports:
       - "5000:80"
       - "5001:443"
@@ -132,11 +132,6 @@ services:
     networks:
       - korenet-network
 
-volumes:
-  sqlserver_data:
-  rabbitmq_data:
-  redis_data:
-
   ethereum-node:
     image: ethereum/client-go:latest
     container_name: korenet-ethereum-node
@@ -155,6 +150,11 @@ volumes:
       - "50051:50051"
     networks:
       - korenet-network
+
+volumes:
+  sqlserver_data:
+  rabbitmq_data:
+  redis_data:
 
 networks:
   korenet-network:
