@@ -272,6 +272,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("hamilton-reserve")]
+        [AllowAnonymous]
         public async Task<IActionResult> HamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
         {
             try
