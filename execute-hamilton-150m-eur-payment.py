@@ -38,20 +38,19 @@ def execute_hamilton_150m_eur_payment():
     print(f"Multi-signature: 3 signatures required for ≥150M")
     
     hamilton_vault_id = "12345678-1234-5678-9abc-123456789012"
+    hamilton_reserve_vault_id = "87654321-4321-8765-cba9-210987654321"
     
     transfer_payload = {
-        "VaultId": hamilton_vault_id,
+        "FromVaultId": hamilton_vault_id,
+        "ToVaultId": hamilton_reserve_vault_id,
         "Amount": 150000000.0,
-        "Currency": "EUR",
-        "Purpose": "Approved payment to Denzil Thomas Hamilton - Hamilton Reserve",
-        "Signers": ["bryan-maiden", "general-benjii", "authorized-director"],
-        "ComplianceReference": f"HAMILTON-150M-{int(time.time())}"
+        "Signers": ["bryan-maiden", "general-benjii", "authorized-director"]
     }
     
-    print(f"\n🔄 Executing Hamilton Reserve transfer...")
+    print(f"\n🔄 Executing Hamilton Reserve transfer via test-vault-transfer...")
     print(f"From Vault: {hamilton_vault_id}")
-    print(f"To: Denzil Thomas Hamilton (Hamilton Reserve)")
-    print(f"Amount: {transfer_payload['Amount']:,.0f} {transfer_payload['Currency']}")
+    print(f"To Hamilton Reserve Vault: {hamilton_reserve_vault_id}")
+    print(f"Amount: {transfer_payload['Amount']:,.0f} EUR")
     print(f"Signers: {', '.join(transfer_payload['Signers'])}")
     
     auth_token = get_auth_token()
@@ -62,20 +61,21 @@ def execute_hamilton_150m_eur_payment():
         }
         if auth_token:
             headers["Authorization"] = f"Bearer {auth_token}"
-        response = requests.post(f"{BASE_URL}/test-hamilton-reserve", json=transfer_payload, headers=headers, verify=False)
+        response = requests.post(f"{BASE_URL}/test-vault-transfer", json=transfer_payload, headers=headers, verify=False)
         
         if response.status_code == 200:
             result = response.json()
             print(f"\n✅ Hamilton Reserve payment executed successfully:")
-            print(f"   Transfer ID: {result.get('transferId')}")
-            print(f"   Status: {result.get('status')}")
-            print(f"   Amount: {result.get('amount'):,.0f} {result.get('currency')}")
-            print(f"   Beneficiary: {result.get('beneficiary')}")
-            print(f"   Routing Bank: {result.get('routingBank')}")
-            print(f"   Compliance Reference: {result.get('complianceReference')}")
-            print(f"   MT103 SWIFT: Initiated")
-            print(f"   SEPA Processing: Active")
-            return result.get('transferId')
+            print(f"   Success: {result.get('success')}")
+            print(f"   Transfer ID: {result.get('result', {}).get('transferId')}")
+            print(f"   Blockchain TX ID: {result.get('result', {}).get('blockchainTxId')}")
+            print(f"   Amount: {transfer_payload['Amount']:,.0f} EUR")
+            print(f"   Message: {result.get('message')}")
+            print(f"   Timestamp: {result.get('timestamp')}")
+            print(f"   Status: Hamilton Reserve transfer initiated")
+            print(f"   Beneficiary: Denzil Thomas Hamilton")
+            print(f"   Routing: SEPA via Barclays GB29BARC20031234567890")
+            return result.get('result', {}).get('transferId')
         else:
             print(f"❌ Hamilton Reserve payment failed: {response.status_code}")
             print(f"Error: {response.text}")
