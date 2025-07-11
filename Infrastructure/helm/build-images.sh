@@ -12,25 +12,25 @@ echo "=================================================="
 
 echo -e "${YELLOW}🚀 Starting parallel Docker builds${NC}"
 
-docker build -t korenet/api:1.0.0 ../KoreNet.API/ &
+docker build -t korenet/api:1.0.0 ../../KoreNet.API/ &
 API_PID=$!
 
-docker build -t korenet/fabric-data:1.0.0 ../Fabric.Data/ &
+docker build -t korenet/fabric-data:1.0.0 ../../Fabric.Data/ &
 DATA_PID=$!
 
-docker build -t korenet/koreid-module:1.0.0 ../KoreID.Module/ &
+docker build -t korenet/koreid-module:1.0.0 ../../KoreID.Module/ &
 KOREID_PID=$!
 
-docker build -t korenet/korevalues-module:1.0.0 ../KoreValues.Module/ &
+docker build -t korenet/korevalues-module:1.0.0 ../../KoreValues.Module/ &
 VALUES_PID=$!
 
-docker build -t korenet/lick-module:1.0.0 ../LICK.Module/ &
+docker build -t korenet/lick-module:1.0.0 ../../LICK.Module/ &
 LICK_PID=$!
 
-docker build -t korenet/korepulse-module:1.0.0 ../KorePulse.Module/ &
+docker build -t korenet/korepulse-module:1.0.0 ../../KorePulse.Module/ &
 PULSE_PID=$!
 
-docker build -t korenet/stablecoin-module:1.0.0 ../Stablecoin.Module/ &
+docker build -t korenet/stablecoin-module:1.0.0 ../../Stablecoin.Module/ &
 STABLE_PID=$!
 
 echo -e "${YELLOW}⏳ Waiting for builds to complete${NC}"
