@@ -224,10 +224,15 @@ namespace KoreNet.API.Controllers
                     CustodianId = "kore-collective-custodian@korenet.vip",
                     BondAmount = request.BondAmount,
                     BondType = "callable_surety_bond",
+                    BeneficiaryName = request.BeneficiaryName,
+                    BeneficiaryBank = request.BeneficiaryBank,
+                    BeneficiaryAccountNumber = request.BeneficiaryAccountId,
+                    BeneficiaryBranchCode = request.BeneficiaryBranchCode,
                     IssuedAt = DateTime.UtcNow,
                     ExpiresAt = DateTime.UtcNow.AddYears(10),
                     NotarisedBy = "KoreNet-Sovereign-Authority",
-                    Status = "active"
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true
                 };
 
                 var insurancePolicy = new
@@ -248,7 +253,7 @@ namespace KoreNet.API.Controllers
                     AccountId = request.BeneficiaryAccountId,
                     Amount = (double)request.BondAmount,
                     Currency = request.Currency,
-                    Reference = $"Callable Bond {bondId} - Latham Dixon - Kore Collective Ref",
+                    Reference = $"Callable Bond {bondId} - LW Dixon Att Trust FNB {request.BeneficiaryAccountId} - Kore Collective Ref",
                     Signers = new[] { "General Benjii", "BW Maiden" }
                 };
 
@@ -263,13 +268,16 @@ namespace KoreNet.API.Controllers
                 {
                     bondId,
                     vaultId,
-                    beneficiary = "Latham Dixon",
+                    beneficiary = request.BeneficiaryName,
+                    beneficiaryBank = request.BeneficiaryBank,
+                    beneficiaryAccountNumber = request.BeneficiaryAccountId,
+                    beneficiaryBranchCode = request.BeneficiaryBranchCode,
                     koreCollectiveRef = "Kore Collective",
                     bondAmount = request.BondAmount,
                     currency = request.Currency,
                     transferId = transferResult.TransferId,
                     sourceVaultId = request.SourceVaultId,
-                    beneficiaryAccountId = request.BeneficiaryAccountId
+                    immediateDrawdownExecuted = true
                 });
 
                 return Ok(new
@@ -277,7 +285,10 @@ namespace KoreNet.API.Controllers
                     success = true,
                     bondId = bondId,
                     transferId = transferResult.TransferId,
-                    beneficiary = "Latham Dixon",
+                    beneficiary = request.BeneficiaryName,
+                    beneficiaryBank = request.BeneficiaryBank,
+                    beneficiaryAccountNumber = request.BeneficiaryAccountId,
+                    beneficiaryBranchCode = request.BeneficiaryBranchCode,
                     koreCollectiveReference = "Kore Collective",
                     suretyBond = new
                     {
@@ -301,7 +312,7 @@ namespace KoreNet.API.Controllers
                         beneficiaryAccount = request.BeneficiaryAccountId,
                         reference = absaTransferRequest.Reference
                     },
-                    message = "1B callable surety bond issued to Latham Dixon with immediate ABSA vault drawdown completed"
+                    message = $"1B callable surety bond issued to {request.BeneficiaryName} ({request.BeneficiaryBank} Account: {request.BeneficiaryAccountId}) with immediate ABSA vault drawdown completed"
                 });
             }
             catch (Exception ex)
