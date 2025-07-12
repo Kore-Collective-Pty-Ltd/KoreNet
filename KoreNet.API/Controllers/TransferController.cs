@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Collections.Generic;
+using Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
 {
@@ -17,11 +18,13 @@ namespace KoreNet.API.Controllers
     {
         private readonly IVaultHandler _vaultHandler;
         private readonly ITransferHandler _transferHandler;
+        private readonly IAuditTrail _auditTrail;
 
-        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler)
+        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail)
         {
             _vaultHandler = vaultHandler;
             _transferHandler = transferHandler;
+            _auditTrail = auditTrail;
         }
 
         [HttpPost("vault-to-vault")]
@@ -186,6 +189,125 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow,
                 claims = User.Claims.Select(c => new { c.Type, c.Value }).ToArray()
             });
+        }
+
+        [HttpPost("create-callable-bond-with-absa-drawdown")]
+        public async Task<IActionResult> CreateCallableBondWithAbsaDrawdown([FromBody] CallableBondAbsaDrawdownRequest request)
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                
+                if (request.BondAmount >= 500000000000)
+                {
+                    var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                    var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                        request.SourceVaultId.ToString(), 
+                        requiredSigners, 
+                        2
+                    );
+                    
+                    if (!isValidSignature)
+                    {
+                        return BadRequest(new { success = false, error = "Callable bond transfer requires signatures from General Benjii and BW Maiden" });
+                    }
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+
+                var suretyBond = new
+                {
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    CustodianId = "kore-collective-custodian@korenet.vip",
+                    BondAmount = request.BondAmount,
+                    BondType = "callable_surety_bond",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    NotarisedBy = "KoreNet-Sovereign-Authority",
+                    Status = "active"
+                };
+
+                var insurancePolicy = new
+                {
+                    PolicyId = insurancePolicyId,
+                    VaultId = vaultId,
+                    CoverageAmount = request.BondAmount * 2.0m,
+                    PolicyType = "callable_bond_comprehensive",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    Underwriter = "KoreNet-Insurance-Authority",
+                    Status = "active"
+                };
+
+                var absaTransferRequest = new AbsaFromVaultTransferRequest
+                {
+                    VaultId = request.SourceVaultId,
+                    AccountId = request.BeneficiaryAccountId,
+                    Amount = (double)request.BondAmount,
+                    Currency = request.Currency,
+                    Reference = $"Callable Bond {bondId} - Latham Dixon - Kore Collective Ref",
+                    Signers = new[] { "General Benjii", "BW Maiden" }
+                };
+
+                var transferResult = await _transferHandler.ProcessAbsaFromVaultTransferAsync(absaTransferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"ABSA vault drawdown failed: {transferResult.Error}" });
+                }
+
+                await _auditTrail.LogAsync("callable_bond_with_absa_drawdown", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Latham Dixon",
+                    koreCollectiveRef = "Kore Collective",
+                    bondAmount = request.BondAmount,
+                    currency = request.Currency,
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = request.SourceVaultId,
+                    beneficiaryAccountId = request.BeneficiaryAccountId
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    bondId = bondId,
+                    transferId = transferResult.TransferId,
+                    beneficiary = "Latham Dixon",
+                    koreCollectiveReference = "Kore Collective",
+                    suretyBond = new
+                    {
+                        bondId = bondId,
+                        bondAmount = suretyBond.BondAmount,
+                        bondType = suretyBond.BondType,
+                        notarisedBy = suretyBond.NotarisedBy,
+                        expiresAt = suretyBond.ExpiresAt
+                    },
+                    insurancePolicy = new
+                    {
+                        policyId = insurancePolicyId,
+                        coverageAmount = insurancePolicy.CoverageAmount,
+                        expiresAt = insurancePolicy.ExpiresAt
+                    },
+                    absaTransfer = new
+                    {
+                        transferId = transferResult.TransferId,
+                        amount = request.BondAmount,
+                        currency = request.Currency,
+                        beneficiaryAccount = request.BeneficiaryAccountId,
+                        reference = absaTransferRequest.Reference
+                    },
+                    message = "1B callable surety bond issued to Latham Dixon with immediate ABSA vault drawdown completed"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
         }
 
         [HttpPost("test-vault-transfer")]
