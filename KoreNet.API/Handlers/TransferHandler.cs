@@ -1662,6 +1662,16 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = ex.Message };
             }
         }
+
+        public async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
+        {
+            await _auditTrail.LogAsync("multi_signature_validation", new { vaultId, signerCount = signers.Length, threshold });
+            
+            var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+            var hasRequiredSigners = requiredSigners.All(required => signers.Contains(required));
+            
+            return hasRequiredSigners && signers.Length >= threshold;
+        }
     }
 }
 
