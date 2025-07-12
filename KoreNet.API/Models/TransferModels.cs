@@ -309,4 +309,15 @@ namespace KoreNet.API.Models
         public string Message { get; set; } = string.Empty;
     }
 
+    public class CallableBondAbsaDrawdownRequest
+    {
+        public Guid SourceVaultId { get; set; }
+        public string BeneficiaryAccountId { get; set; } = string.Empty;
+        public decimal BondAmount { get; set; } = 1000000000;
+        public string Currency { get; set; } = "USD";
+        public string BeneficiaryName { get; set; } = "Latham Dixon";
+        public string KoreCollectiveReference { get; set; } = "Kore Collective";
+        public string[] Signers { get; set; } = new[] { "General Benjii", "BW Maiden" };
+    }
+
 }
