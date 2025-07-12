@@ -13,6 +13,7 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ProcessFiatConversionAsync(Guid vaultId, double amount, string fromCurrency, string toCurrency, string[] signers);
         Task<TransferResult> ProcessLickExtractionAsync(Guid vaultId, double amount, string extractionType, string[] signers);
         Task<TransferStatus> GetTransferStatusAsync(string transferId);
+        Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold);
         Task<TransferResult> ProcessVaultToBankTransferAsync(Models.VaultToBankTransferRequest request);
         Task<TransferResult> ProcessAbsaFromVaultTransferAsync(Models.AbsaFromVaultTransferRequest request);
         Task<TransferResult> ProcessNedbankFromVaultTransferAsync(Models.NedbankFromVaultTransferRequest request);
