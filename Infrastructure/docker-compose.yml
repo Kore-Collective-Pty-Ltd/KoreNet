@@ -3,8 +3,8 @@ version: '3.8'
 services:
   korenet-api:
     build:
-      context: ../KoreNet.API
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KoreNet.API/Dockerfile
     ports:
       - "5000:80"
       - "5001:443"
