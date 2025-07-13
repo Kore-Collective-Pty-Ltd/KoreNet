@@ -42,6 +42,18 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreSettlement.Module", "KoreSettlement.Module\KoreSettlement.Module.csproj", "{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}"
 EndProject
 
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreOracle.Module", "KoreOracle.Module\KoreOracle.Module.csproj", "{N5O6P7Q8-R9S0-ABCD-789A-456789ABCDEF}"
+EndProject
+
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreBridge.Module", "KoreBridge.Module\KoreBridge.Module.csproj", "{O6P7Q8R9-S0T1-BCDE-89AB-56789ABCDEF0}"
+EndProject
+
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreMesh.Module", "KoreMesh.Module\KoreMesh.Module.csproj", "{P7Q8R9S0-T1U2-CDEF-9ABC-6789ABCDEF01}"
+EndProject
+
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVaultDAO.Module", "KoreVaultDAO.Module\KoreVaultDAO.Module.csproj", "{Q8R9S0T1-U2V3-DEF0-ABCD-789ABCDEF012}"
+EndProject
+
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -100,5 +112,21 @@ Global
 		{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{N5O6P7Q8-R9S0-ABCD-789A-456789ABCDEF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{N5O6P7Q8-R9S0-ABCD-789A-456789ABCDEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{N5O6P7Q8-R9S0-ABCD-789A-456789ABCDEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{N5O6P7Q8-R9S0-ABCD-789A-456789ABCDEF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{O6P7Q8R9-S0T1-BCDE-89AB-56789ABCDEF0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{O6P7Q8R9-S0T1-BCDE-89AB-56789ABCDEF0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{O6P7Q8R9-S0T1-BCDE-89AB-56789ABCDEF0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{O6P7Q8R9-S0T1-BCDE-89AB-56789ABCDEF0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{P7Q8R9S0-T1U2-CDEF-9ABC-6789ABCDEF01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{P7Q8R9S0-T1U2-CDEF-9ABC-6789ABCDEF01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{P7Q8R9S0-T1U2-CDEF-9ABC-6789ABCDEF01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{P7Q8R9S0-T1U2-CDEF-9ABC-6789ABCDEF01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{Q8R9S0T1-U2V3-DEF0-ABCD-789ABCDEF012}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{Q8R9S0T1-U2V3-DEF0-ABCD-789ABCDEF012}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{Q8R9S0T1-U2V3-DEF0-ABCD-789ABCDEF012}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{Q8R9S0T1-U2V3-DEF0-ABCD-789ABCDEF012}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
