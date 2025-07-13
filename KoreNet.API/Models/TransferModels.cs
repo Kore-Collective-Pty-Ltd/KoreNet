@@ -93,7 +93,32 @@ namespace KoreNet.API.Models
         public string[] Signers { get; set; } = Array.Empty<string>();
     }
 
-    public class AbsaFromVaultTransferRequest
+
+    public class StraightBankTransferRequest
+    {
+        [Required]
+        public Guid VaultId { get; set; }
+        
+        [Required]
+        public string BankAccountId { get; set; } = string.Empty;
+        
+        [Required]
+        public double Amount { get; set; }
+        
+        [Required]
+        public string Currency { get; set; } = string.Empty;
+        
+        [Required]
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        
+        [Required]
+        public string SwiftCode { get; set; } = string.Empty;
+        
+        [Required]
+        public string BeneficiaryName { get; set; } = string.Empty;
+}
+
+        public class AbsaFromVaultTransferRequest
     {
         public Guid VaultId { get; set; }
         public string AccountId { get; set; } = string.Empty;
@@ -318,6 +343,5 @@ namespace KoreNet.API.Models
         public string BeneficiaryName { get; set; } = "Latham Dixon";
         public string KoreCollectiveReference { get; set; } = "Kore Collective";
         public string[] Signers { get; set; } = new[] { "General Benjii", "BW Maiden" };
-    }
 
-}
+    }
