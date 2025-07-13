@@ -57,13 +57,27 @@ dotnet restore
 dotnet build
 ```
 
-### Running with Docker
+### Running with Docker (Compliance Optimized)
+```bash
+# Option 1: Quick deployment (images pre-built)
+./start.sh
+
+# Option 2: Full build and deploy
+./start.sh --build
+
+# Option 3: Manual separated build and deploy
+cd Infrastructure/helm
+./build-images.sh  # Parallel builds
+./deploy-umbrella.sh  # Fast deployment
+```
+
+### Running with Docker Compose (Development)
 ```bash
 cd Infrastructure
 docker-compose up -d
 ```
 
-### Running Individual Services
+### Running Individual Services (Development)
 ```bash
 # API Gateway
 cd KoreNet.API
@@ -71,10 +85,6 @@ dotnet run
 
 # Data Layer
 cd Fabric.Data
-dotnet run
-
-# Business Modules
-cd KoreID.Module
 dotnet run
 ```
 

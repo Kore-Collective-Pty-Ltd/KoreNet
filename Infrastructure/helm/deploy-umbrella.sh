@@ -58,23 +58,25 @@ if ! kubectl get namespace ingress-nginx &> /dev/null; then
 fi
 
 echo -e "${YELLOW}🔑 Creating secrets${NC}"
+echo -e "${YELLOW}⚠️  Please set the following environment variables before deployment:${NC}"
+echo "  DATABASE_CONNECTION_STRING, JWT_SECRET_KEY, ENCRYPTION_KEY, PAYLOCKX_API_KEY, RABBITMQ_PASSWORD"
+
+if [ -z "$DATABASE_CONNECTION_STRING" ] || [ -z "$JWT_SECRET_KEY" ] || [ -z "$ENCRYPTION_KEY" ] || [ -z "$PAYLOCKX_API_KEY" ] || [ -z "$RABBITMQ_PASSWORD" ]; then
+    echo -e "${RED}❌ Required environment variables are not set. Please configure secrets before deployment.${NC}"
+    exit 1
+fi
+
 kubectl create secret generic korenet-secrets \
     --namespace=${NAMESPACE} \
-    --from-literal=database-connection-string="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password" \
-    --from-literal=jwt-secret-key="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade" \
-    --from-literal=encryption-key="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=" \
-    --from-literal=paylockx-api-key="your-paylockx-api-key" \
-    --from-literal=rabbitmq-password="korenet-rabbitmq-password" \
+    --from-literal=database-connection-string="${DATABASE_CONNECTION_STRING}" \
+    --from-literal=jwt-secret-key="${JWT_SECRET_KEY}" \
+    --from-literal=encryption-key="${ENCRYPTION_KEY}" \
+    --from-literal=paylockx-api-key="${PAYLOCKX_API_KEY}" \
+    --from-literal=rabbitmq-password="${RABBITMQ_PASSWORD}" \
     --dry-run=client -o yaml | kubectl apply -f -
 
-echo -e "${YELLOW}🐳 Building Docker images${NC}"
-docker build -t korenet/api:1.0.0 ../KoreNet.API/
-docker build -t korenet/fabric-data:1.0.0 ../Fabric.Data/
-docker build -t korenet/koreid-module:1.0.0 ../KoreID.Module/
-docker build -t korenet/korevalues-module:1.0.0 ../KoreValues.Module/
-docker build -t korenet/lick-module:1.0.0 ../LICK.Module/
-docker build -t korenet/korepulse-module:1.0.0 ../KorePulse.Module/
-docker build -t korenet/stablecoin-module:1.0.0 ../Stablecoin.Module/
+echo -e "${YELLOW}📋 Note: Docker images should be built separately using ./build-images.sh${NC}"
+echo -e "${YELLOW}📋 Skipping Docker builds in deployment phase for faster startup${NC}"
 
 echo -e "${YELLOW}📋 Updating Helm dependencies${NC}"
 cd ${CHART_PATH}
@@ -85,11 +87,11 @@ echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
     --values=${VALUES_FILE} \
-    --timeout=10m \
+    --timeout=7m \
     --wait
 
 echo -e "${YELLOW}⏳ Waiting for deployments to be ready${NC}"
-kubectl wait --for=condition=available --timeout=300s deployment --all -n ${NAMESPACE}
+kubectl wait --for=condition=available --timeout=240s deployment --all -n ${NAMESPACE}
 
 echo -e "${GREEN}📊 Deployment Status${NC}"
 echo "===================="
