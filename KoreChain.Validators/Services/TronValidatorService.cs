@@ -138,6 +138,10 @@ namespace KoreChain.Validators.Services
                         {
                             txHash = result.result.txid.ToString();
                         }
+                        else
+                        {
+                            throw new Exception("Real Tron transaction failed - no mock hashes allowed");
+                        }
                         
                         if (string.IsNullOrEmpty(txHash))
                         {
@@ -252,6 +256,11 @@ namespace KoreChain.Validators.Services
                         {
                             txHash = result.result.txid.ToString();
                         }
+                        else
+                        {
+                            throw new Exception("Real Tron transaction failed - no mock hashes allowed");
+                        }
+
                         
                         if (string.IsNullOrEmpty(txHash))
                         {
@@ -340,6 +349,7 @@ namespace KoreChain.Validators.Services
 
         private string ConvertTronAddressToHex(string tronAddress)
         {
+
             try
             {
                 if (tronAddress.StartsWith("T") && tronAddress.Length == 34)

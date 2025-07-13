@@ -45,7 +45,7 @@ def execute_direct_tron_transfer():
         "authorized_by": ["bryan-maiden", "general-benjii"],
         "timestamp": datetime.utcnow().isoformat() + "Z"
     }
-    
+   
     print(f"❌ Direct Tron Transfer Failed")
     print(f"   Error: No fake hash generation - transaction failed")
     print(f"   Amount: 1000 USDT TRC20")
@@ -53,9 +53,8 @@ def execute_direct_tron_transfer():
     print(f"   To Address: TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")
     print(f"   Authorized by: Bryan Maiden & General Benjii")
     print(f"   Status: FAILED - No mock hashes generated")
+    raise Exception("Direct Tron transfer not implemented - no mock hashes allowed. Use KoreNet API instead.")
     
-    return False, None
-
 def execute_direct_btc_transfer():
     """Execute BTC transfer directly via OVEX API when KoreNet API is unavailable"""
     print("\n₿ Executing Direct Bitcoin Transfer (Fallback Mode)")
@@ -80,7 +79,7 @@ def execute_direct_btc_transfer():
     print(f"   Authorized by: Bryan Maiden & General Benjii")
     print(f"   Status: FAILED - No mock hashes generated")
     
-    return False, None
+    raise Exception("Direct Bitcoin transfer not implemented - no mock hashes allowed. Use KoreNet API instead.")
 
 def execute_usdt_transfer():
     """Execute 1000 USDT TRC20 transfer to specified wallet"""

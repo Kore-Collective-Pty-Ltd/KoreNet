@@ -62,7 +62,7 @@ def execute_real_tron_usdt_transfer():
                 else:
                     raise ValueError("Invalid Tron address format")
             except:
-                raise ValueError("Failed to convert Tron address to hex")
+                raise Exception("Tron address conversion failed - no mock hashes allowed")
         
         to_address_hex = address_to_hex("TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")
         amount_hex = format(1000 * 1000000, "064x")  # 1000 USDT with 6 decimals
