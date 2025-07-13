@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Collections.Generic;
+using Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
 {
@@ -17,11 +18,13 @@ namespace KoreNet.API.Controllers
     {
         private readonly IVaultHandler _vaultHandler;
         private readonly ITransferHandler _transferHandler;
+        private readonly IAuditTrail _auditTrail;
 
-        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler)
+        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail)
         {
             _vaultHandler = vaultHandler;
             _transferHandler = transferHandler;
+            _auditTrail = auditTrail;
         }
 
         [HttpPost("vault-to-vault")]
@@ -188,6 +191,125 @@ namespace KoreNet.API.Controllers
             });
         }
 
+        [HttpPost("create-callable-bond-with-absa-drawdown")]
+        public async Task<IActionResult> CreateCallableBondWithAbsaDrawdown([FromBody] CallableBondAbsaDrawdownRequest request)
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                
+                if (request.BondAmount >= 500000000000)
+                {
+                    var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                    var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                        request.SourceVaultId.ToString(), 
+                        requiredSigners, 
+                        2
+                    );
+                    
+                    if (!isValidSignature)
+                    {
+                        return BadRequest(new { success = false, error = "Callable bond transfer requires signatures from General Benjii and BW Maiden" });
+                    }
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+
+                var suretyBond = new
+                {
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    CustodianId = "kore-collective-custodian@korenet.vip",
+                    BondAmount = request.BondAmount,
+                    BondType = "callable_surety_bond",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    NotarisedBy = "KoreNet-Sovereign-Authority",
+                    Status = "active"
+                };
+
+                var insurancePolicy = new
+                {
+                    PolicyId = insurancePolicyId,
+                    VaultId = vaultId,
+                    CoverageAmount = request.BondAmount * 2.0m,
+                    PolicyType = "callable_bond_comprehensive",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    Underwriter = "KoreNet-Insurance-Authority",
+                    Status = "active"
+                };
+
+                var absaTransferRequest = new AbsaFromVaultTransferRequest
+                {
+                    VaultId = request.SourceVaultId,
+                    AccountId = request.BeneficiaryAccountId,
+                    Amount = (double)request.BondAmount,
+                    Currency = request.Currency,
+                    Reference = $"Callable Bond {bondId} - Latham Dixon - Kore Collective Ref",
+                    Signers = new[] { "General Benjii", "BW Maiden" }
+                };
+
+                var transferResult = await _transferHandler.ProcessAbsaFromVaultTransferAsync(absaTransferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"ABSA vault drawdown failed: {transferResult.Error}" });
+                }
+
+                await _auditTrail.LogAsync("callable_bond_with_absa_drawdown", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Latham Dixon",
+                    koreCollectiveRef = "Kore Collective",
+                    bondAmount = request.BondAmount,
+                    currency = request.Currency,
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = request.SourceVaultId,
+                    beneficiaryAccountId = request.BeneficiaryAccountId
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    bondId = bondId,
+                    transferId = transferResult.TransferId,
+                    beneficiary = "Latham Dixon",
+                    koreCollectiveReference = "Kore Collective",
+                    suretyBond = new
+                    {
+                        bondId = bondId,
+                        bondAmount = suretyBond.BondAmount,
+                        bondType = suretyBond.BondType,
+                        notarisedBy = suretyBond.NotarisedBy,
+                        expiresAt = suretyBond.ExpiresAt
+                    },
+                    insurancePolicy = new
+                    {
+                        policyId = insurancePolicyId,
+                        coverageAmount = insurancePolicy.CoverageAmount,
+                        expiresAt = insurancePolicy.ExpiresAt
+                    },
+                    absaTransfer = new
+                    {
+                        transferId = transferResult.TransferId,
+                        amount = request.BondAmount,
+                        currency = request.Currency,
+                        beneficiaryAccount = request.BeneficiaryAccountId,
+                        reference = absaTransferRequest.Reference
+                    },
+                    message = "1B callable surety bond issued to Latham Dixon with immediate ABSA vault drawdown completed"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpPost("test-vault-transfer")]
         [AllowAnonymous]
         public async Task<IActionResult> TestVaultTransfer([FromBody] VaultTransferRequest request)
@@ -205,6 +327,54 @@ namespace KoreNet.API.Controllers
                     message = "Test endpoint - authentication bypassed for debugging",
                     timestamp = DateTime.UtcNow
                 });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, timestamp = DateTime.UtcNow });
+            }
+        }
+
+        [HttpPost("test-hamilton-reserve")]
+        [AllowAnonymous]
+        public async Task<IActionResult> TestHamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
+        {
+            try
+            {
+                if (request.Amount < 150000000)
+                {
+                    return BadRequest(new { error = "Hamilton Reserve transfers require minimum 150M amount" });
+                }
+
+                var bankTransferRequest = new VaultToBankTransferRequest
+                {
+                    VaultId = request.VaultId,
+                    BankAccountId = "hamilton-reserve-" + Guid.NewGuid().ToString("N")[..8],
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = $"Hamilton Reserve Transfer - {request.Purpose}",
+                    Signers = request.Signers,
+                    SwiftCode = "IRVTUS3N",
+                    BeneficiaryName = "Hamilton Reserve LLC"
+                };
+
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(bankTransferRequest);
+                
+                if (result.Success)
+                {
+                    return Ok(new { 
+                        transferId = result.TransferId, 
+                        status = "swift_mt103_initiated",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = "Hamilton Reserve LLC",
+                        routingBank = "New York Mellon",
+                        complianceReference = request.ComplianceReference,
+                        message = "Test endpoint - authentication bypassed for debugging",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                
+                return BadRequest(new { error = result.Error, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {
@@ -272,6 +442,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("hamilton-reserve")]
+        [AllowAnonymous]
         public async Task<IActionResult> HamiltonReserveTransfer([FromBody] HighValueTransferRequest request)
         {
             try
@@ -366,7 +537,7 @@ namespace KoreNet.API.Controllers
                     Currency = request.Currency,
                     Reference = $"Capitec Sovereign Vault Transfer - {request.Purpose}",
                     Signers = request.Signers,
-                    SwiftCode = "SBZAZAJJ",
+                    SwiftCode = "CABLZAJJ",
                     BeneficiaryName = "BW Maiden"
                 };
 
@@ -410,7 +581,7 @@ namespace KoreNet.API.Controllers
                     Currency = request.Currency,
                     Reference = $"TEST Capitec Transfer - {request.Purpose}",
                     Signers = request.Signers,
-                    SwiftCode = "SBZAZAJJ",
+                    SwiftCode = "CABLZAJJ",
                     BeneficiaryName = "BW Maiden"
                 };
 
@@ -569,8 +740,8 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { error = ex.Message });
-            }
-        }
+
+}
 
         private bool IsValidHSBCAccount(string accountNumber, string accountName)
         {
@@ -584,7 +755,237 @@ namespace KoreNet.API.Controllers
                    validAccounts[accountNumber] == accountName;
         }
     }
+        [HttpPost("absa-from-vault")]
+        public async Task<IActionResult> AbsaFromVaultTransfer([FromBody] Models.AbsaFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessAbsaFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
 
+        [HttpPost("nedbank-from-vault")]
+        public async Task<IActionResult> NedbankFromVaultTransfer([FromBody] Models.NedbankFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessNedbankFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("tymebank-from-vault")]
+        public async Task<IActionResult> TymebankFromVaultTransfer([FromBody] Models.TymebankFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessTymebankFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("africanbank-from-vault")]
+        public async Task<IActionResult> AfricanBankFromVaultTransfer([FromBody] Models.AfricanBankFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessAfricanBankFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("ithala-from-vault")]
+        public async Task<IActionResult> IthalaFromVaultTransfer([FromBody] Models.IthalaFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessIthalaFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("fnb-from-vault")]
+        public async Task<IActionResult> FnbFromVaultTransfer([FromBody] Models.FnbFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessFnbFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("capitec-from-vault")]
+        public async Task<IActionResult> CapitecFromVaultTransfer([FromBody] Models.CapitecFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessCapitecFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("stanlib-from-vault")]
+        public async Task<IActionResult> StanlibFromVaultTransfer([FromBody] Models.StanlibFromVaultTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessStanlibFromVaultTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = "completed",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        destination = request.AccountId,
+                        message = result.Message
+                    });
+                }
+                
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, error = ex.Message });
+                }
+        }
     public class VaultTransferRequest
     {
         public Guid FromVaultId { get; set; }

@@ -1,0 +1,110 @@
+using System.Text;
+using System.Text.Json;
+using KoreNet.API.Models;
+
+namespace KoreNet.API.Services
+{
+    public class CapitecApiService : ICapitecApiService
+    {
+        private readonly HttpClient _httpClient;
+        private readonly IConfiguration _configuration;
+        private readonly ILogger<CapitecApiService> _logger;
+
+        public CapitecApiService(HttpClient httpClient, IConfiguration configuration, ILogger<CapitecApiService> logger)
+        {
+            _httpClient = httpClient;
+            _configuration = configuration;
+            _logger = logger;
+            _httpClient.BaseAddress = new Uri(_configuration["CapitecApi:BaseUrl"] ?? "https://api.capitecbank.co.za");
+        }
+
+        public async Task<CapitecTransferResult> TransferFromVaultToAccountAsync(CapitecVaultToAccountRequest request)
+        {
+            try
+            {
+                var accessToken = await GetAccessTokenAsync();
+                
+                var transferPayload = new
+                {
+                    source = new
+                    {
+                        type = "VAULT",
+                        id = request.VaultId,
+                        currency = request.Currency
+                    },
+                    destination = new
+                    {
+                        type = "ACCOUNT",
+                        id = request.AccountId,
+                        currency = request.Currency
+                    },
+                    amount = request.Amount.ToString("F2"),
+                    reference = request.Reference,
+                    initiated_by = "ADMIN_API_01",
+                    transaction_date = DateTime.Now.ToString("yyyy-MM-dd")
+                };
+
+                var json = JsonSerializer.Serialize(transferPayload);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
+
+                var response = await _httpClient.PostAsync("/v1/transfers/internal/vault-to-account", content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    
+                    return new CapitecTransferResult
+                    {
+                        Success = true,
+                        TransferId = result.GetProperty("transferId").GetString() ?? Guid.NewGuid().ToString(),
+                        Message = "Capitec vault to account transfer completed successfully"
+                    };
+                }
+                else
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    return new CapitecTransferResult
+                    {
+                        Success = false,
+                        Error = $"Capitec API error ({response.StatusCode}): {errorContent}"
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during Capitec vault to account transfer");
+                return new CapitecTransferResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        private async Task<string> GetAccessTokenAsync()
+        {
+            var clientId = _configuration["CapitecApi:ClientId"];
+            var clientSecret = _configuration["CapitecApi:ClientSecret"];
+
+            var tokenRequest = new FormUrlEncodedContent(new[]
+            {
+                new KeyValuePair<string, string>("grant_type", "client_credentials"),
+                new KeyValuePair<string, string>("client_id", clientId),
+                new KeyValuePair<string, string>("client_secret", clientSecret),
+                new KeyValuePair<string, string>("scope", "internal_transfer")
+            });
+
+            var response = await _httpClient.PostAsync("/auth/oauth2/token", tokenRequest);
+            response.EnsureSuccessStatusCode();
+
+            var content = await response.Content.ReadAsStringAsync();
+            var tokenResponse = JsonSerializer.Deserialize<JsonElement>(content);
+            return tokenResponse.GetProperty("access_token").GetString() ?? throw new Exception("Failed to get access token");
+        }
+    }
+}
