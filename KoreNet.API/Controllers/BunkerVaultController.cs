@@ -67,14 +67,14 @@ namespace KoreNet.API.Controllers
                 {
                     bunkers = new[]
                     {
-                        new { id = "BUNKER_1", location = "Switzerland", asset = "BTC", quantity = 17500, status = "LOCKED_IN_BUNKER_1" },
+                        new { id = "BUNKER_1", location = "Switzerland", asset = "BTC", quantity = 17500.0, status = "LOCKED_IN_BUNKER_1" },
                         new { id = "BUNKER_2", location = "Singapore", asset = "ETH", quantity = 6543.21, status = "LOCKED_IN_BUNKER_2" },
-                        new { id = "BUNKER_3", location = "Offshore MPC", asset = "USDT-TRC30", quantity = 12345, status = "LOCKED_IN_BUNKER_3" },
-                        new { id = "BUNKER_4", location = "Offshore MPC", asset = "USDT-TRC20", quantity = 7890, status = "LOCKED_IN_BUNKER_4" },
-                        new { id = "BUNKER_5", location = "Offshore MPC", asset = "USDT-ERC20", quantity = 4321, status = "LOCKED_IN_BUNKER_5" },
-                        new { id = "BUNKER_6", location = "Offshore MPC", asset = "USDC", quantity = 5678, status = "LOCKED_IN_BUNKER_6" },
-                        new { id = "BUNKER_7", location = "Offshore MPC", asset = "AFRI", quantity = 1234, status = "LOCKED_IN_BUNKER_7" },
-                        new { id = "BUNKER_8", location = "Brinks Vault, Zurich", asset = "XAU", quantity = 100, status = "PHYSICAL_BUNKER_8" }
+                        new { id = "BUNKER_3", location = "Offshore MPC", asset = "USDT-TRC30", quantity = 12345.0, status = "LOCKED_IN_BUNKER_3" },
+                        new { id = "BUNKER_4", location = "Offshore MPC", asset = "USDT-TRC20", quantity = 7890.0, status = "LOCKED_IN_BUNKER_4" },
+                        new { id = "BUNKER_5", location = "Offshore MPC", asset = "USDT-ERC20", quantity = 4321.0, status = "LOCKED_IN_BUNKER_5" },
+                        new { id = "BUNKER_6", location = "Offshore MPC", asset = "USDC", quantity = 5678.0, status = "LOCKED_IN_BUNKER_6" },
+                        new { id = "BUNKER_7", location = "Offshore MPC", asset = "AFRI", quantity = 1234.0, status = "LOCKED_IN_BUNKER_7" },
+                        new { id = "BUNKER_8", location = "Brinks Vault, Zurich", asset = "XAU", quantity = 100.0, status = "PHYSICAL_BUNKER_8" }
                     },
                     securityProtocols = new
                     {
