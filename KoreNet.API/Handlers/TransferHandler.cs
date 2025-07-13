@@ -996,6 +996,8 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = "Invalid signatures for Capitec vault transfer" };
                 }
 
+                await Task.Delay(10000);
+
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
                 if (balance < request.Amount)
                 {
