@@ -702,6 +702,59 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("straight-bank-transfer")]
+        public async Task<IActionResult> StraightBankTransfer([FromBody] StraightBankTransferRequest request)
+        {
+            try
+            {
+                var bankTransferRequest = new VaultToBankTransferRequest
+                {
+                    VaultId = request.VaultId,
+                    BankAccountId = request.BankAccountId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = "KoreNet Vault Transfer - Automated Payment Processing",
+                    Signers = request.Signers,
+                    SwiftCode = request.SwiftCode,
+                    BeneficiaryName = request.BeneficiaryName
+                };
+
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(bankTransferRequest);
+                
+                if (result.Success)
+                {
+                    return Ok(new { 
+                        transferId = result.TransferId, 
+                        status = "transfer_initiated",
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = request.BeneficiaryName,
+                        bankAccountId = request.BankAccountId,
+                        reference = "KoreNet Vault Transfer - Automated Payment Processing",
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+                
+                return BadRequest(new { error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+
+}
+
+        private bool IsValidHSBCAccount(string accountNumber, string accountName)
+        {
+            var validAccounts = new Dictionary<string, string>
+            {
+                { "GB28MIDL40051539048574", "INTERNATIONAL NUSANTARA INVESTMENT PTE" },
+                { "GB52HSUK40123870067784", "INTERNATIONAL NUSANTARA INVESTMENT PTE" }
+            };
+
+            return validAccounts.ContainsKey(accountNumber) && 
+                   validAccounts[accountNumber] == accountName;
+        }
+    }
         [HttpPost("absa-from-vault")]
         public async Task<IActionResult> AbsaFromVaultTransfer([FromBody] Models.AbsaFromVaultTransferRequest request)
         {
@@ -931,22 +984,8 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { success = false, error = ex.Message });
-            }
+                }
         }
-
-        private bool IsValidHSBCAccount(string accountNumber, string accountName)
-        {
-            var validAccounts = new Dictionary<string, string>
-            {
-                { "GB28MIDL40051539048574", "INTERNATIONAL NUSANTARA INVESTMENT PTE" },
-                { "GB52HSUK40123870067784", "INTERNATIONAL NUSANTARA INVESTMENT PTE" }
-            };
-
-            return validAccounts.ContainsKey(accountNumber) && 
-                   validAccounts[accountNumber] == accountName;
-        }
-    }
-
     public class VaultTransferRequest
     {
         public Guid FromVaultId { get; set; }
