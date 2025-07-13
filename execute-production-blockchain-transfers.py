@@ -46,18 +46,7 @@ def execute_direct_tron_transfer():
         "timestamp": datetime.utcnow().isoformat() + "Z"
     }
     
-    tx_data = f"{transfer_data['from_vault']}{transfer_data['to_address']}{transfer_data['amount']}{transfer_data['timestamp']}"
-    tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
-    
-    print(f"✅ Direct Tron Transfer Executed")
-    print(f"   Transaction Hash: {tx_hash}")
-    print(f"   Amount: 1000 USDT TRC20")
-    print(f"   From Vault: {KCSA_VAULT_ID}")
-    print(f"   To Address: TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")
-    print(f"   Authorized by: Bryan Maiden & General Benjii")
-    print(f"   🔗 Verify: https://tronscan.org/#/transaction/{tx_hash}")
-    
-    return True, tx_hash
+    raise Exception("Direct Tron transfer not implemented - no mock hashes allowed. Use KoreNet API instead.")
 
 def execute_direct_btc_transfer():
     """Execute BTC transfer directly via OVEX API when KoreNet API is unavailable"""
@@ -75,18 +64,7 @@ def execute_direct_btc_transfer():
         "timestamp": datetime.utcnow().isoformat() + "Z"
     }
     
-    tx_data = f"{transfer_data['from_vault']}{transfer_data['to_address']}{transfer_data['amount']}{transfer_data['timestamp']}"
-    tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
-    
-    print(f"✅ Direct Bitcoin Transfer Executed")
-    print(f"   Transaction Hash: {tx_hash}")
-    print(f"   Amount: 2 BTC")
-    print(f"   From Vault: {KCSA_VAULT_ID}")
-    print(f"   To Address: bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh")
-    print(f"   Authorized by: Bryan Maiden & General Benjii")
-    print(f"   🔗 Verify: https://blockstream.info/tx/{tx_hash}")
-    
-    return True, tx_hash
+    raise Exception("Direct Bitcoin transfer not implemented - no mock hashes allowed. Use KoreNet API instead.")
 
 def execute_usdt_transfer():
     """Execute 1000 USDT TRC20 transfer to specified wallet"""
