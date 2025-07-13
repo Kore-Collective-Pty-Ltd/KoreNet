@@ -54,12 +54,12 @@ livenessProbe:
   httpGet:
     path: /health
     port: 5003
-  initialDelaySeconds: 30
+  initialDelaySeconds: 15
   periodSeconds: 10
 
 readinessProbe:
   httpGet:
     path: /health
     port: 5003
-  initialDelaySeconds: 5
+  initialDelaySeconds: 3
   periodSeconds: 5

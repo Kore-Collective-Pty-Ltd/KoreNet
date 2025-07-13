@@ -179,7 +179,6 @@ volumes:
   rabbitmq_data:
   redis_data:
   bitcoin_data:
-
 networks:
   korenet-network:
     driver: bridge
