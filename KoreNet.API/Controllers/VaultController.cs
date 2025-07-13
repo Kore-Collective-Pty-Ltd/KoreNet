@@ -47,6 +47,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("paylockx")]
+        [AllowAnonymous]
         public async Task<IActionResult> CreatePayLockXVault([FromBody] CreatePayLockXVaultRequest request)
         {
             try
@@ -115,6 +116,70 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
+        
+        [HttpGet("{vaultId}/paired-wallet-balances")]
+        public async Task<IActionResult> GetPairedWalletBalances(Guid vaultId, [FromQuery] string[] walletAddresses = null)
+        {
+            try
+            {
+                var walletBalances = await _vaultHandler.GetPairedWalletBalancesAsync(vaultId, walletAddresses);
+                return Ok(new { vaultId, walletBalances });
+
+
+        [HttpPost("verify-sasfin-ledger")]
+        public async Task<IActionResult> VerifySasfinLedger([FromBody] LedgerVerificationRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.VerifySasfinLedgerAsync(request.VaultId, request.TransactionId, request.Amount);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        
+        [HttpGet("{vaultId}/aggregated-balance")]
+        public async Task<IActionResult> GetAggregatedVaultBalance(
+            Guid vaultId, 
+            [FromQuery] bool includePairedWallets = true, 
+            [FromQuery] bool includePending = false)
+        {
+            try
+            {
+                var aggregatedBalance = await _vaultHandler.GetAggregatedVaultBalanceAsync(vaultId, includePairedWallets, includePending);
+                return Ok(aggregatedBalance);
+
+
+        [HttpPost("verify-standard-bank-ledger")]
+        public async Task<IActionResult> VerifyStandardBankLedger([FromBody] LedgerVerificationRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.VerifyStandardBankLedgerAsync(request.VaultId, request.TransactionId, request.Amount);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sasfin-vault")]
+        public async Task<IActionResult> CreateSasfinVault([FromBody] SasfinVaultCreationRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.CreateSasfinBankVaultAsync(request.AccountNumber, request.InitialBalance, request.VaultType);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
     }
 
     public class UpdateBalanceRequest
@@ -155,5 +220,19 @@ namespace KoreNet.API.Controllers
         public string ToAddress { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class LedgerVerificationRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+    }
+
+    public class SasfinVaultCreationRequest
+    {
+        public string AccountNumber { get; set; } = string.Empty;
+        public double InitialBalance { get; set; }
+        public string VaultType { get; set; } = string.Empty;
     }
 }
