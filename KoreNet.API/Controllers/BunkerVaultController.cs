@@ -1,0 +1,129 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Handlers;
+using Common.Fabric.Audit;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class BunkerVaultController : ControllerBase
+    {
+        private readonly ITransferHandler _transferHandler;
+        private readonly IAuditTrail _auditTrail;
+
+        public BunkerVaultController(ITransferHandler transferHandler, IAuditTrail auditTrail)
+        {
+            _transferHandler = transferHandler;
+            _auditTrail = auditTrail;
+        }
+
+        [HttpPost("command")]
+        public async Task<IActionResult> ExecuteBunkerCommand([FromBody] BunkerCommandRequest request)
+        {
+            try
+            {
+                var userId = User.Identity?.Name ?? "unknown";
+                
+                if (userId != "general.benjii@korenet.cloud" && userId != "bryan@korenet.cloud")
+                {
+                    return Unauthorized(new { error = "Bunker commands require General Benjii or Bryan authorization" });
+                }
+
+                if (request.Command != "WITHDRAW")
+                {
+                    return BadRequest(new { error = "Only WITHDRAW command supported" });
+                }
+
+                var result = await ExecuteBunkerWithdrawal(request);
+                
+                await _auditTrail.LogAsync("BunkerCommandExecuted", new 
+                { 
+                    command = request.Command,
+                    targetVault = request.TargetVault,
+                    amount = request.Amount,
+                    destination = request.Destination,
+                    executedBy = userId
+                });
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BunkerCommandError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("status")]
+        public async Task<IActionResult> GetBunkerStatus()
+        {
+            try
+            {
+                var bunkerStatus = new
+                {
+                    bunkers = new[]
+                    {
+                        new { id = "BUNKER_1", location = "Switzerland", asset = "BTC", quantity = 17500.0, status = "LOCKED_IN_BUNKER_1" },
+                        new { id = "BUNKER_2", location = "Singapore", asset = "ETH", quantity = 6543.21, status = "LOCKED_IN_BUNKER_2" },
+                        new { id = "BUNKER_3", location = "Offshore MPC", asset = "USDT-TRC30", quantity = 12345.0, status = "LOCKED_IN_BUNKER_3" },
+                        new { id = "BUNKER_4", location = "Offshore MPC", asset = "USDT-TRC20", quantity = 7890.0, status = "LOCKED_IN_BUNKER_4" },
+                        new { id = "BUNKER_5", location = "Offshore MPC", asset = "USDT-ERC20", quantity = 4321.0, status = "LOCKED_IN_BUNKER_5" },
+                        new { id = "BUNKER_6", location = "Offshore MPC", asset = "USDC", quantity = 5678.0, status = "LOCKED_IN_BUNKER_6" },
+                        new { id = "BUNKER_7", location = "Offshore MPC", asset = "AFRI", quantity = 1234.0, status = "LOCKED_IN_BUNKER_7" },
+                        new { id = "BUNKER_8", location = "Brinks Vault, Zurich", asset = "XAU", quantity = 100.0, status = "PHYSICAL_BUNKER_8" }
+                    },
+                    securityProtocols = new
+                    {
+                        multisigThreshold = "3/5 Keys Required",
+                        signers = new[] { "Benjii", "Livinci", "Proxy1", "Proxy2", "Proxy3" },
+                        deadManSwitch = "Armed - 30 day inactivity trigger",
+                        faradayCages = "Active",
+                        intrusionDetection = "Enabled"
+                    },
+                    operationalStatus = "ACTIVE"
+                };
+
+                return Ok(bunkerStatus);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        private async Task<object> ExecuteBunkerWithdrawal(BunkerCommandRequest request)
+        {
+            switch (request.TargetVault)
+            {
+                case "Bitcoin Reserve Vault":
+                    return await _transferHandler.ExecuteBitcoinTransferAsync(
+                        request.Amount, 
+                        request.Destination, 
+                        "BUNKER_BITCOIN_RESERVE"
+                    );
+                    
+                case "Ethereum Reserve Vault":
+                    return await _transferHandler.ExecuteEthereumTransferAsync(
+                        request.Amount, 
+                        request.Destination, 
+                        "BUNKER_ETHEREUM_RESERVE"
+                    );
+                    
+                default:
+                    throw new ArgumentException($"Unknown target vault: {request.TargetVault}");
+            }
+        }
+    }
+
+    public class BunkerCommandRequest
+    {
+        public string Command { get; set; } = string.Empty;
+        public string TargetVault { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Destination { get; set; } = string.Empty;
+    }
+}
