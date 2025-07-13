@@ -71,6 +71,29 @@ docker build -t korenet/korepulse-module:1.0.1 -f KorePulse.Module/Dockerfile .
 docker build -t korenet/stablecoin-module:1.0.1 -f Stablecoin.Module/Dockerfile .
 cd Infrastructure
 
+echo -e "${YELLOW}🔑 Creating secrets${NC}"
+echo -e "${YELLOW}⚠️  Please set the following environment variables before deployment:${NC}"
+echo "  DATABASE_CONNECTION_STRING, JWT_SECRET_KEY, ENCRYPTION_KEY, PAYLOCKX_API_KEY, RABBITMQ_PASSWORD"
+
+if [ -z "$DATABASE_CONNECTION_STRING" ] || [ -z "$JWT_SECRET_KEY" ] || [ -z "$ENCRYPTION_KEY" ] || [ -z "$PAYLOCKX_API_KEY" ] || [ -z "$RABBITMQ_PASSWORD" ]; then
+    echo -e "${RED}❌ Required environment variables are not set. Please configure secrets before deployment.${NC}"
+    exit 1
+fi
+
+kubectl create secret generic korenet-secrets \
+    --namespace=${NAMESPACE} \
+    --from-literal=database-connection-string="${DATABASE_CONNECTION_STRING}" \
+    --from-literal=jwt-secret-key="${JWT_SECRET_KEY}" \
+    --from-literal=encryption-key="${ENCRYPTION_KEY}" \
+    --from-literal=paylockx-api-key="${PAYLOCKX_API_KEY}" \
+    --from-literal=rabbitmq-password="${RABBITMQ_PASSWORD}" \
+    --dry-run=client -o yaml | kubectl apply -f -
+
+echo -e "${YELLOW}📋 Note: Docker images should be built separately using ./build-images.sh${NC}"
+echo -e "${YELLOW}📋 Skipping Docker builds in deployment phase for faster startup${NC}"
+
+
+
 echo -e "${YELLOW}📋 Updating Helm dependencies${NC}"
 cd ${CHART_PATH}
 helm dependency update
@@ -79,11 +102,12 @@ cd -
 echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
-    --values=${VALUES_FILE} \
-    --timeout=10m
+    --values=${VALUES_FILE} 
+    --timeout=7m \
+    --wait
 
 echo -e "${YELLOW}⏳ Waiting for deployments to be ready${NC}"
-kubectl wait --for=condition=available --timeout=300s deployment --all -n ${NAMESPACE}
+kubectl wait --for=condition=available --timeout=240s deployment --all -n ${NAMESPACE}
 
 echo -e "${GREEN}📊 Deployment Status${NC}"
 echo "===================="
