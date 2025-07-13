@@ -20,6 +20,7 @@ namespace KoreChain.Validators.Services
         private readonly IBscValidatorService _bscValidator;
         private readonly IAvalancheValidatorService _avalancheValidator;
         private readonly IArbitrumValidatorService _arbitrumValidator;
+        private readonly IBitcoinValidatorService _bitcoinValidator;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
 
@@ -30,6 +31,7 @@ namespace KoreChain.Validators.Services
             IBscValidatorService bscValidator,
             IAvalancheValidatorService avalancheValidator,
             IArbitrumValidatorService arbitrumValidator,
+            IBitcoinValidatorService bitcoinValidator,
             IAuditTrail auditTrail,
             IConfiguration configuration)
         {
@@ -39,6 +41,7 @@ namespace KoreChain.Validators.Services
             _bscValidator = bscValidator;
             _avalancheValidator = avalancheValidator;
             _arbitrumValidator = arbitrumValidator;
+            _bitcoinValidator = bitcoinValidator;
             _auditTrail = auditTrail;
             _configuration = configuration;
         }
@@ -74,6 +77,10 @@ namespace KoreChain.Validators.Services
                     case "arbitrum":
                     case "arb":
                         result = await _arbitrumValidator.CreateArbitrumTransactionAsync(toAddress, amount, currency);
+                        break;
+                    case "bitcoin":
+                    case "btc":
+                        result = await _bitcoinValidator.CreateBitcoinTransactionAsync(toAddress, amount, currency);
                         break;
                     default:
                         await _auditTrail.LogAsync("ValidatorCoordinatorUnsupportedNetwork", new { network, toAddress, amount, currency });
@@ -119,6 +126,7 @@ namespace KoreChain.Validators.Services
             var bscHealthy = await _bscValidator.IsValidatorRunningAsync();
             var avalancheHealthy = await _avalancheValidator.IsValidatorRunningAsync();
             var arbitrumHealthy = await _arbitrumValidator.IsValidatorRunningAsync();
+            var bitcoinHealthy = await _bitcoinValidator.IsValidatorRunningAsync();
             
             await _auditTrail.LogAsync("ValidatorHealthCheck", new 
             { 
@@ -128,10 +136,11 @@ namespace KoreChain.Validators.Services
                 bscHealthy,
                 avalancheHealthy,
                 arbitrumHealthy,
+                bitcoinHealthy,
                 timestamp = DateTime.UtcNow 
             });
 
-            return ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy;
+            return ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy && bitcoinHealthy;
         }
 
         public async Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync()
@@ -142,6 +151,7 @@ namespace KoreChain.Validators.Services
             var bscHealthy = await _bscValidator.IsValidatorRunningAsync();
             var avalancheHealthy = await _avalancheValidator.IsValidatorRunningAsync();
             var arbitrumHealthy = await _arbitrumValidator.IsValidatorRunningAsync();
+            var bitcoinHealthy = await _bitcoinValidator.IsValidatorRunningAsync();
 
             var status = new ValidatorHealthStatus
             {
@@ -151,7 +161,8 @@ namespace KoreChain.Validators.Services
                 BSC = bscHealthy,
                 Avalanche = avalancheHealthy,
                 Arbitrum = arbitrumHealthy,
-                OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy,
+                Bitcoin = bitcoinHealthy,
+                OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy && bitcoinHealthy,
                 Timestamp = DateTime.UtcNow
             };
 
@@ -169,6 +180,7 @@ namespace KoreChain.Validators.Services
         public bool BSC { get; set; }
         public bool Avalanche { get; set; }
         public bool Arbitrum { get; set; }
+        public bool Bitcoin { get; set; }
         public bool OverallHealthy { get; set; }
         public DateTime Timestamp { get; set; }
     }
