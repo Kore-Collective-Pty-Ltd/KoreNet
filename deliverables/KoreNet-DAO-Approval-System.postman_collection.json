@@ -1,0 +1,332 @@
+{
+  "info": {
+    "name": "KoreNet DAO Approval System",
+    "description": "Complete DAO-style approval workflow for KoreNet payment authorization",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8081",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+      "type": "string"
+    },
+    {
+      "key": "request_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "User Onboarding",
+      "item": [
+        {
+          "name": "Register VIP User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferredName\": \"Treasury Manager\",\n  \"email\": \"treasury@korenet.vip\",\n  \"userType\": \"vip\",\n  \"requestedVaultAccess\": [\"kcsa\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/onboarding/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "onboarding", "register"]
+            }
+          }
+        },
+        {
+          "name": "Admin Approve User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"user-id-from-registration\",\n  \"approvedVaultAccess\": [\"kcsa\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/onboarding/approve-user",
+              "host": ["{{base_url}}"],
+              "path": ["api", "onboarding", "approve-user"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "DAO Approval Workflow",
+      "item": [
+        {
+          "name": "Initiate Payment Approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentType\": \"crypto_withdrawal\",\n  \"amount\": 1000.0,\n  \"currency\": \"USDT\",\n  \"fromVaultId\": \"12345678-1234-5678-9abc-123456789012\",\n  \"toAddress\": \"0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5\",\n  \"description\": \"DAO-approved USDT transfer for evening operations\",\n  \"metadata\": \"{\\\"priority\\\": \\\"high\\\", \\\"department\\\": \\\"treasury\\\"}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/approval/initiate-payment",
+              "host": ["{{base_url}}"],
+              "path": ["api", "approval", "initiate-payment"]
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "if (pm.response.code === 200) {",
+                    "    const response = pm.response.json();",
+                    "    pm.collectionVariables.set('request_id', response.requestId);",
+                    "    console.log('Request ID saved:', response.requestId);",
+                    "}"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get Pending Approvals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/approval/pending",
+              "host": ["{{base_url}}"],
+              "path": ["api", "approval", "pending"]
+            }
+          }
+        },
+        {
+          "name": "Submit Approval Vote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestId\": \"{{request_id}}\",\n  \"decision\": \"Approve\",\n  \"reason\": \"Approved for evening operations - amount within limits\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/approval/vote",
+              "host": ["{{base_url}}"],
+              "path": ["api", "approval", "vote"]
+            }
+          }
+        },
+        {
+          "name": "Check Approval Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/approval/status/{{request_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "approval", "status", "{{request_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfer Execution",
+      "item": [
+        {
+          "name": "Execute Approved Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request\": {\n    \"fromVaultId\": \"12345678-1234-5678-9abc-123456789012\",\n    \"toAddress\": \"0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5\",\n    \"amount\": 1000.0,\n    \"currency\": \"USDT\",\n    \"transferType\": \"crypto_withdrawal\",\n    \"description\": \"DAO-approved USDT transfer\",\n    \"signatures\": [\n      {\n        \"signer\": \"bryan.maiden@korenet.vip\",\n        \"signature\": \"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n        \"publicKey\": \"0x04bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n        \"algorithm\": \"ECDSA-SHA256\",\n        \"timestamp\": \"2025-07-02T02:00:00Z\"\n      },\n      {\n        \"signer\": \"cfo.authorized@korenet.vip\",\n        \"signature\": \"0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\n        \"publicKey\": \"0x04dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\n        \"algorithm\": \"ECDSA-SHA256\",\n        \"timestamp\": \"2025-07-02T02:00:00Z\"\n      }\n    ]\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/transfer/crypto-transfer",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transfer", "crypto-transfer"]
+            }
+          }
+        },
+        {
+          "name": "Initiate Transfer with Approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentType\": \"crypto_withdrawal\",\n  \"amount\": 1000.0,\n  \"currency\": \"USDT\",\n  \"fromVaultId\": \"12345678-1234-5678-9abc-123456789012\",\n  \"toAddress\": \"0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5\",\n  \"description\": \"Automated approval workflow test\",\n  \"metadata\": \"{\\\"priority\\\": \\\"high\\\"}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/transfer/initiate-with-approval",
+              "host": ["{{base_url}}"],
+              "path": ["api", "transfer", "initiate-with-approval"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approval Rules Management",
+      "item": [
+        {
+          "name": "Get Approval Rules",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/approval/rules",
+              "host": ["{{base_url}}"],
+              "path": ["api", "approval", "rules"]
+            }
+          }
+        },
+        {
+          "name": "Create Approval Rule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentType\": \"test_payment\",\n  \"minAmount\": 100.0,\n  \"maxAmount\": 1000.0,\n  \"currency\": \"USD\",\n  \"requiredApprovers\": [\"bryan.maiden@korenet.vip\"],\n  \"requiredApprovalCount\": 1,\n  \"expirationHours\": 6,\n  \"description\": \"Test payment rule for small amounts\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/approval/rules",
+              "host": ["{{base_url}}"],
+              "path": ["api", "approval", "rules"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/approval/notifications",
+              "host": ["{{base_url}}"],
+              "path": ["api", "approval", "notifications"]
+            }
+          }
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jwt_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/approval/notifications/notification-id/read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "approval", "notifications", "notification-id", "read"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

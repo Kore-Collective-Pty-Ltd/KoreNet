@@ -28,11 +28,9 @@ namespace Common.Fabric.Security
             {
                 _logger.LogInformation("Creating LICK key: {KeyName} with size {KeySize}", keyName, keySize);
 
-                RsaKeyCreateOptions keyOptions = new(keyName)
+                CreateRsaKeyOptions keyOptions = new(keyName)
                 {
-                    KeyType = KeyType.Rsa,
                     KeySize = keySize,
-                    HardwareProtected = hardwareProtected,
                     KeyOperations = { KeyOperation.Sign, KeyOperation.Verify }
                 };
 
@@ -114,7 +112,6 @@ namespace Common.Fabric.Security
                 var newKeyOptions = new CreateRsaKeyOptions(existingKey.Name)
                 {
                     KeySize = existingKey.KeyType == KeyType.Rsa ? 4096 : null,
-                    HardwareProtected = true,
                     KeyOperations = { KeyOperation.Sign, KeyOperation.Verify }
                 };
 

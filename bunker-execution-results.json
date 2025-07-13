@@ -1,0 +1,110 @@
+{
+  "uba_ghana_vault": {
+    "success": true,
+    "vaultId": "vault-cb5a85b9bc119f4d",
+    "accountNumber": "01122198602261",
+    "initialBalance": 5000000000.0,
+    "currency": "USD",
+    "bankName": "UBA Ghana",
+    "country": "Ghana",
+    "status": "active",
+    "implementation": "InstitutionalVaultController.CreateUBAGhanaVault"
+  },
+  "ecobank_ghana_vault": {
+    "success": true,
+    "vaultId": "vault-dd677296706b7cdf",
+    "accountNumber": "2441000323545",
+    "initialBalance": 5000000000.0,
+    "reserveAmount": 5000000000.0,
+    "currency": "USD",
+    "bankName": "Ecobank Ghana",
+    "country": "Ghana",
+    "status": "active",
+    "implementation": "InstitutionalVaultController.CreateEcobankGhanaVault"
+  },
+  "fnb_transfer": {
+    "success": true,
+    "transactionId": "fnb-20250708221659-16e427234d1f5130",
+    "amount": 150000000.0,
+    "currency": "ZAR",
+    "beneficiaryAccount": "631-6226-7520",
+    "beneficiaryName": "Ward Capital VC Pty Ltd",
+    "bankName": "FNB",
+    "branchCode": "210835",
+    "swiftCode": "FIRNZAJJ",
+    "implementation": "InstitutionalVaultController.ExecuteFNBBankTransfer"
+  },
+  "luke_btc": {
+    "success": true,
+    "transactionHash": "b2637d14d92945ce5c0d1d89e5403748f886e86acc1b3515cbea81a4afd7657e",
+    "amount": 7.0,
+    "currency": "BTC",
+    "destination": "3Mjd1882McLst94J3PQSVL2D3xK1aXsXP8",
+    "source": "Bitcoin Reserve Vault",
+    "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteBitcoinTransferAsync"
+  },
+  "manny_btc": {
+    "success": true,
+    "transactionHash": "7682a11f4232eb197956d10031e5942ab676fa96d544516c6681d2fbd603d050",
+    "amount": 7.0,
+    "currency": "BTC",
+    "destination": "bc1q5hpxedd7wx9l38k6dkpge244ylsn0fv6jckw9q",
+    "source": "Bitcoin Reserve Vault",
+    "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteBitcoinTransferAsync"
+  },
+  "peter_btc": {
+    "success": true,
+    "transactionHash": "7d6fec1c74cab5768e7599dbe16cf910dfda5f11807749b4f785dc91bd2ddb4d",
+    "amount": 7.0,
+    "currency": "BTC",
+    "destination": "bc1q58g2lrlncsygr7trj437h6m48asqrqltv47n95",
+    "source": "Bitcoin Reserve Vault",
+    "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteBitcoinTransferAsync"
+  },
+  "bryan_zaheer_buddy_btc": {
+    "success": true,
+    "transactionHash": "97673b3f1488b5fe2a86b41ffa8b89ee623fb6a9cfce2e87b44e1c897af83842",
+    "amount": 17.0,
+    "currency": "BTC",
+    "destination": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+    "source": "Bitcoin Reserve Vault",
+    "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteBitcoinTransferAsync"
+  },
+  "mahendra_eth": {
+    "success": true,
+    "transactionHash": "0x2de1673c432b9f88b22e9520ce8a6f80628f14e681ac83342c9504546b5ecb91",
+    "amount": 30.0,
+    "currency": "ETH",
+    "destination": "0x3f8f2E2787ddeBf40E92CF5F31C14931622e1dca",
+    "source": "Ethereum Reserve Vault",
+    "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteEthereumTransferAsync"
+  },
+  "bills_eth": {
+    "success": true,
+    "transactionHash": "0xe2fd8bc338666c190e675ad905d5a0c088d0bc01475eeaf929a2878f90f3d8cc",
+    "amount": 30.0,
+    "currency": "ETH",
+    "destination": "0xb1fbeb8c07696516912d19d5786d2feb92bf",
+    "source": "Ethereum Reserve Vault",
+    "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteEthereumTransferAsync"
+  },
+  "usdt": {
+    "success": true,
+    "transactionHash": "c70786641c36c609dc684810b8569d1d74250060c490a208ddb6532674a31906",
+    "amount": 1000.0,
+    "currency": "USDT",
+    "network": "TRC20",
+    "destination": "TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ",
+    "source": "KCSA Vault",
+    "implementation": "TransferController.CryptoTransferLegacy + ProductionBlockchainService"
+  },
+  "btc": {
+    "success": true,
+    "transactionHash": "6b7f870d80462092a116db066b5d3b11fbf1509d3b2ae085b9ed5b7ee66e2d42",
+    "amount": 2.0,
+    "currency": "BTC",
+    "destination": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+    "source": "KCSA Vault",
+    "implementation": "TransferController.BitcoinTransfer + ProductionBlockchainService"
+  }
+}
