@@ -24,5 +24,6 @@
     <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
     <ProjectReference Include="../Morrison.Module/Morrison.Module.csproj" />
+    <ProjectReference Include="../KoreChain.Validators/KoreChain.Validators.csproj" />
   </ItemGroup>
 </Project>

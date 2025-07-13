@@ -8,6 +8,7 @@ using Fabric.Data.Repositories;
 using Fabric.Data.Data.Models;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Microsoft.Extensions.Logging;
 
 namespace Fabric.Data.Services
 {
@@ -16,12 +17,20 @@ namespace Fabric.Data.Services
         private readonly IVaultRepository _vaultRepo;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<VaultGrpcService> _logger;
+        private readonly PayLockXClient _paylockxClient;
 
-        public VaultGrpcService(IVaultRepository vaultRepo, IEncryptionService encryption, IAuditTrail auditTrail)
+        public VaultGrpcService(
+            IVaultRepository vaultRepo, 
+            IEncryptionService encryption, 
+            IAuditTrail auditTrail,
+            ILogger<VaultGrpcService> logger = null)
         {
             _vaultRepo = vaultRepo;
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _logger = logger;
+            _paylockxClient = new PayLockXClient(logger, auditTrail);
         }
 
         public override async Task<GetVaultResponse> GetVault(GetVaultRequest request, ServerCallContext context)
@@ -149,6 +158,181 @@ namespace Fabric.Data.Services
             {
                 await _auditTrail.LogAsync("GetAllVaultsError", new { error = ex.Message });
                 return new GetAllVaultsResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<GetVaultBalanceResponse> GetVaultBalance(GetVaultBalanceRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var vaultId = Guid.Parse(request.VaultId);
+                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+
+                if (vault == null)
+                {
+                    return new GetVaultBalanceResponse { Success = false, Error = "Vault not found" };
+                }
+
+                await _auditTrail.LogAsync("GetVaultBalance", new { vaultId = request.VaultId });
+
+                return new GetVaultBalanceResponse
+                {
+                    Success = true,
+                    Balance = vault.Balance,
+                    Currency = vault.Currency
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GetVaultBalanceError", new { error = ex.Message, vaultId = request.VaultId });
+                return new GetVaultBalanceResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<GetPairedWalletBalancesResponse> GetPairedWalletBalances(GetPairedWalletBalancesRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var vaultId = Guid.Parse(request.VaultId);
+                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+
+                if (vault == null)
+                {
+                    return new GetPairedWalletBalancesResponse { Success = false, Error = "Vault not found" };
+                }
+
+                var walletBalances = new Dictionary<string, WalletBalanceInfo>();
+                double totalPairedBalanceUsd = 0;
+
+                try
+                {
+                    var paylockxResponse = await _paylockxClient.GetPairedWalletBalancesAsync(new PayLockXPairedWalletBalanceRequest
+                    {
+                        VaultId = request.VaultId,
+                        WalletAddresses = request.WalletAddresses.ToList()
+                    });
+
+                    if (paylockxResponse.Success)
+                    {
+                        foreach (var walletBalance in paylockxResponse.WalletBalances)
+                        {
+                            walletBalances[walletBalance.Key] = new WalletBalanceInfo
+                            {
+                                WalletAddress = walletBalance.Value.WalletAddress,
+                                WalletType = walletBalance.Value.WalletType,
+                                Balance = walletBalance.Value.Balance,
+                                Currency = walletBalance.Value.Currency,
+                                UsdValue = walletBalance.Value.UsdValue,
+                                IsAvailable = walletBalance.Value.IsAvailable,
+                                ErrorMessage = walletBalance.Value.ErrorMessage
+                            };
+                        }
+
+                        totalPairedBalanceUsd = paylockxResponse.TotalPairedBalanceUsd;
+                    }
+                    else
+                    {
+                        await _auditTrail.LogAsync("GetPairedWalletBalancesPayLockXError", new { error = paylockxResponse.Error, vaultId = request.VaultId });
+                    }
+                }
+                catch (Exception paylockxEx)
+                {
+                    _logger?.LogError(paylockxEx, "Error calling PayLockX GetPairedWalletBalances: {Message}", paylockxEx.Message);
+                    await _auditTrail.LogAsync("GetPairedWalletBalancesPayLockXException", new { error = paylockxEx.Message, vaultId = request.VaultId });
+                }
+
+                await _auditTrail.LogAsync("GetPairedWalletBalances", new { vaultId = request.VaultId, walletCount = walletBalances.Count });
+
+                return new GetPairedWalletBalancesResponse
+                {
+                    Success = true,
+                    VaultId = request.VaultId,
+                    WalletBalances = { walletBalances },
+                    TotalPairedBalanceUsd = totalPairedBalanceUsd,
+                    LastUpdateTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GetPairedWalletBalancesError", new { error = ex.Message, vaultId = request.VaultId });
+                return new GetPairedWalletBalancesResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<GetAggregatedVaultBalanceResponse> GetAggregatedVaultBalance(GetAggregatedVaultBalanceRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var vaultId = Guid.Parse(request.VaultId);
+                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+
+                if (vault == null)
+                {
+                    return new GetAggregatedVaultBalanceResponse { Success = false, Error = "Vault not found" };
+                }
+
+                var vaultBalances = new Dictionary<string, double>
+                {
+                    { vault.Currency, vault.Balance }
+                };
+
+                var pendingBalances = new Dictionary<string, double>();
+                var pairedWalletBalances = new Dictionary<string, WalletBalanceInfo>();
+                double totalVaultBalanceUsd = vault.Balance; // Assuming USD for simplicity, would need currency conversion in production
+                double totalPairedWalletBalanceUsd = 0;
+
+                if (request.IncludePairedWallets && vault.PairedWallets.Length > 0)
+                {
+                    try
+                    {
+                        var pairedWalletRequest = new GetPairedWalletBalancesRequest
+                        {
+                            VaultId = request.VaultId
+                        };
+                        pairedWalletRequest.WalletAddresses.AddRange(vault.PairedWallets);
+                        
+                        var pairedWalletResponse = await GetPairedWalletBalances(pairedWalletRequest, context);
+
+                        if (pairedWalletResponse.Success)
+                        {
+                            pairedWalletBalances = pairedWalletResponse.WalletBalances;
+                            totalPairedWalletBalanceUsd = pairedWalletResponse.TotalPairedBalanceUsd;
+                        }
+                    }
+                    catch (Exception walletEx)
+                    {
+                        _logger?.LogError(walletEx, "Error getting paired wallet balances: {Message}", walletEx.Message);
+                        await _auditTrail.LogAsync("GetAggregatedVaultBalanceWalletError", new { error = walletEx.Message, vaultId = request.VaultId });
+                    }
+                }
+
+                var balanceData = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    VaultBalances = vaultBalances,
+                    PairedWalletBalances = pairedWalletBalances
+                });
+                var balanceHash = await _encryption.HashAsync(balanceData);
+
+                await _auditTrail.LogAsync("GetAggregatedVaultBalance", new { vaultId = request.VaultId });
+
+                return new GetAggregatedVaultBalanceResponse
+                {
+                    Success = true,
+                    VaultId = request.VaultId,
+                    VaultBalances = { vaultBalances },
+                    PendingBalances = { pendingBalances },
+                    PairedWalletBalances = { pairedWalletBalances },
+                    TotalVaultBalanceUsd = totalVaultBalanceUsd,
+                    TotalPairedWalletBalanceUsd = totalPairedWalletBalanceUsd,
+                    TotalAggregatedBalanceUsd = totalVaultBalanceUsd + totalPairedWalletBalanceUsd,
+                    LastUpdateTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                    BalanceHash = balanceHash
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GetAggregatedVaultBalanceError", new { error = ex.Message, vaultId = request.VaultId });
+                return new GetAggregatedVaultBalanceResponse { Success = false, Error = ex.Message };
             }
         }
 
