@@ -271,6 +271,89 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("ecobank-ghana/create-vault")]
+        public async Task<IActionResult> CreateEcobankGhanaVault([FromBody] EcobankGhanaVaultRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("EcobankGhanaVaultCreationInitiated", new 
+                { 
+                    accountNumber = request.AccountNumber,
+                    initialBalance = request.InitialBalance,
+                    reserveAmount = request.ReserveAmount
+                });
+
+                var vaultResult = await _vaultHandler.CreateEcobankGhanaVaultAsync(
+                    request.AccountNumber,
+                    request.InitialBalance,
+                    request.ReserveAmount
+                );
+
+                return Ok(new 
+                { 
+                    success = true,
+                    vaultId = vaultResult.VaultId,
+                    accountNumber = request.AccountNumber,
+                    initialBalance = request.InitialBalance,
+                    reserveAmount = request.ReserveAmount,
+                    currency = "USD",
+                    bankName = "Ecobank Ghana",
+                    country = "Ghana",
+                    status = "active",
+                    message = "Ecobank Ghana vault created successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("EcobankGhanaVaultCreationError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("fnb/bank-transfer")]
+        public async Task<IActionResult> ExecuteFNBBankTransfer([FromBody] FNBBankTransferRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("FNBBankTransferInitiated", new 
+                { 
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    beneficiaryAccount = request.BeneficiaryAccount,
+                    beneficiaryName = request.BeneficiaryName
+                });
+
+                var transferResult = await _vaultHandler.ExecuteFNBBankTransferAsync(
+                    request.Amount,
+                    request.Currency,
+                    request.BeneficiaryAccount,
+                    request.BeneficiaryName,
+                    request.BankName,
+                    request.BranchCode,
+                    request.SwiftCode
+                );
+
+                return Ok(new 
+                { 
+                    success = true,
+                    transactionId = transferResult.TransactionId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    beneficiaryAccount = request.BeneficiaryAccount,
+                    beneficiaryName = request.BeneficiaryName,
+                    bankName = request.BankName,
+                    swiftCode = request.SwiftCode,
+                    status = "executed",
+                    message = "FNB bank transfer executed successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("FNBBankTransferError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class DubaiPaymentRequest
@@ -346,127 +429,6 @@ namespace KoreNet.API.Controllers
         public int MultiSignatureThreshold { get; set; } = 2;
     }
 
-    [HttpPost("uba-ghana/create-vault")]
-    public async Task<IActionResult> CreateUBAGhanaVault([FromBody] UBAGhanaVaultRequest request)
-    {
-        try
-        {
-            await _auditTrail.LogAsync("UBAGhanaVaultCreationInitiated", new 
-            { 
-                accountNumber = request.AccountNumber,
-                initialBalance = request.InitialBalance,
-                vaultType = request.VaultType
-            });
-
-            var vaultResult = await _vaultHandler.CreateUBAGhanaVaultAsync(
-                request.AccountNumber,
-                request.InitialBalance,
-                request.VaultType
-            );
-
-            return Ok(new 
-            { 
-                success = true,
-                vaultId = vaultResult.VaultId,
-                accountNumber = request.AccountNumber,
-                initialBalance = request.InitialBalance,
-                currency = "USD",
-                bankName = "UBA Ghana",
-                country = "Ghana",
-                status = "active",
-                message = "UBA Ghana vault created successfully"
-            });
-        }
-        catch (Exception ex)
-        {
-            await _auditTrail.LogAsync("UBAGhanaVaultCreationError", new { error = ex.Message, request });
-            return BadRequest(new { success = false, error = ex.Message });
-        }
-    }
-
-    [HttpPost("ecobank-ghana/create-vault")]
-    public async Task<IActionResult> CreateEcobankGhanaVault([FromBody] EcobankGhanaVaultRequest request)
-    {
-        try
-        {
-            await _auditTrail.LogAsync("EcobankGhanaVaultCreationInitiated", new 
-            { 
-                accountNumber = request.AccountNumber,
-                initialBalance = request.InitialBalance,
-                reserveAmount = request.ReserveAmount
-            });
-
-            var vaultResult = await _vaultHandler.CreateEcobankGhanaVaultAsync(
-                request.AccountNumber,
-                request.InitialBalance,
-                request.ReserveAmount
-            );
-
-            return Ok(new 
-            { 
-                success = true,
-                vaultId = vaultResult.VaultId,
-                accountNumber = request.AccountNumber,
-                initialBalance = request.InitialBalance,
-                reserveAmount = request.ReserveAmount,
-                currency = "USD",
-                bankName = "Ecobank Ghana",
-                country = "Ghana",
-                status = "active",
-                message = "Ecobank Ghana vault created successfully"
-            });
-        }
-        catch (Exception ex)
-        {
-            await _auditTrail.LogAsync("EcobankGhanaVaultCreationError", new { error = ex.Message, request });
-            return BadRequest(new { success = false, error = ex.Message });
-        }
-    }
-
-    [HttpPost("fnb/bank-transfer")]
-    public async Task<IActionResult> ExecuteFNBBankTransfer([FromBody] FNBBankTransferRequest request)
-    {
-        try
-        {
-            await _auditTrail.LogAsync("FNBBankTransferInitiated", new 
-            { 
-                amount = request.Amount,
-                currency = request.Currency,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                beneficiaryName = request.BeneficiaryName
-            });
-
-            var transferResult = await _vaultHandler.ExecuteFNBBankTransferAsync(
-                request.Amount,
-                request.Currency,
-                request.BeneficiaryAccount,
-                request.BeneficiaryName,
-                request.BankName,
-                request.BranchCode,
-                request.SwiftCode
-            );
-
-            return Ok(new 
-            { 
-                success = true,
-                transactionId = transferResult.TransactionId,
-                amount = request.Amount,
-                currency = request.Currency,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                beneficiaryName = request.BeneficiaryName,
-                bankName = request.BankName,
-                swiftCode = request.SwiftCode,
-                status = "executed",
-                message = "FNB bank transfer executed successfully"
-            });
-        }
-        catch (Exception ex)
-        {
-            await _auditTrail.LogAsync("FNBBankTransferError", new { error = ex.Message, request });
-            return BadRequest(new { success = false, error = ex.Message });
-        }
-    }
-}
 
 public class UBAGhanaVaultRequest
 {
@@ -491,4 +453,5 @@ public class FNBBankTransferRequest
     public string BankName { get; set; } = "FNB";
     public string BranchCode { get; set; } = "210835";
     public string SwiftCode { get; set; } = "FIRNZAJJ";
+}
 }
