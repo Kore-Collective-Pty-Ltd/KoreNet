@@ -45,7 +45,7 @@ global:
     managedIdentityClientId: ""
   
   paylockx:
-    baseUrl: "https://api.paylockx.com"
+    baseUrl: "https://app-lpbqwbwd.fly.dev"
     apiKey: ""
     threadingEnabled: true
     maxConcurrentThreads: 20
