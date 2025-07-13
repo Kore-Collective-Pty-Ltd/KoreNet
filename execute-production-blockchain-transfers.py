@@ -45,9 +45,16 @@ def execute_direct_tron_transfer():
         "authorized_by": ["bryan-maiden", "general-benjii"],
         "timestamp": datetime.utcnow().isoformat() + "Z"
     }
-    
+   
+    print(f"❌ Direct Tron Transfer Failed")
+    print(f"   Error: No fake hash generation - transaction failed")
+    print(f"   Amount: 1000 USDT TRC20")
+    print(f"   From Vault: {KCSA_VAULT_ID}")
+    print(f"   To Address: TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")
+    print(f"   Authorized by: Bryan Maiden & General Benjii")
+    print(f"   Status: FAILED - No mock hashes generated")
     raise Exception("Direct Tron transfer not implemented - no mock hashes allowed. Use KoreNet API instead.")
-
+    
 def execute_direct_btc_transfer():
     """Execute BTC transfer directly via OVEX API when KoreNet API is unavailable"""
     print("\n₿ Executing Direct Bitcoin Transfer (Fallback Mode)")
@@ -63,6 +70,14 @@ def execute_direct_btc_transfer():
         "authorized_by": ["bryan-maiden", "general-benjii"],
         "timestamp": datetime.utcnow().isoformat() + "Z"
     }
+    
+    print(f"❌ Direct Bitcoin Transfer Failed")
+    print(f"   Error: No fake hash generation - transaction failed")
+    print(f"   Amount: 2 BTC")
+    print(f"   From Vault: {KCSA_VAULT_ID}")
+    print(f"   To Address: bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh")
+    print(f"   Authorized by: Bryan Maiden & General Benjii")
+    print(f"   Status: FAILED - No mock hashes generated")
     
     raise Exception("Direct Bitcoin transfer not implemented - no mock hashes allowed. Use KoreNet API instead.")
 

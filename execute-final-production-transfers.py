@@ -68,6 +68,7 @@ def execute_real_tron_usdt_transfer():
                 transaction = tx_data.get("transaction", {})
                 tx_id = transaction.get("txID", "")
                 
+     
                 if not tx_id or len(tx_id) < 40:
                     raise Exception("Tron API did not return valid transaction ID - no mock hashes allowed")
                 
@@ -130,9 +131,9 @@ def execute_real_ovex_btc_transfer():
             result = response.json()
             withdrawal_id = result.get("id", "")
             tx_id = result.get("txid", withdrawal_id)
-            
             if not tx_id or tx_id == withdrawal_id or len(tx_id) < 40:
                 raise Exception("OVEX API did not return valid transaction ID - no mock hashes allowed")
+
             
             print(f"✅ REAL Bitcoin Transfer SUCCESS")
             print(f"   Transaction Hash: {tx_id}")
