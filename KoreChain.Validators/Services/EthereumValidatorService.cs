@@ -26,6 +26,7 @@ namespace KoreChain.Validators.Services
         private readonly IEncryptionService _encryption;
         
         private readonly string _usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+        private readonly string _usdcContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 
         public EthereumValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
         {
@@ -65,6 +66,10 @@ namespace KoreChain.Validators.Services
                 if (currency.ToUpper() == "USDT")
                 {
                     return await CreateUsdtTransactionAsync(toAddress, amount);
+                }
+                else if (currency.ToUpper() == "USDC")
+                {
+                    return await CreateUsdcTransactionAsync(toAddress, amount);
                 }
                 else if (currency.ToUpper() == "ETH")
                 {
@@ -108,16 +113,7 @@ namespace KoreChain.Validators.Services
                 GasPrice = gasPrice.Value * 2 // Use 2x current gas price for faster confirmation
             };
             
-            try 
-            {
-                var gasEstimate = await standardTokenService.TransferRequestAsync(transferFunction).EstimateGasAsync();
-                transferFunction.Gas = gasEstimate.Value + 50000; // Add buffer to estimated gas
-            }
-            catch (Exception ex)
-            {
-                await _auditTrail.LogAsync("EthereumValidatorGasEstimationError", new { error = ex.Message, toAddress, amount });
-                transferFunction.Gas = 250000;
-            }
+            transferFunction.Gas = 250000; // Use fixed gas limit for USDT transfers
             
             var txHash = await standardTokenService.TransferRequestAndWaitForReceiptAsync(transferFunction);
             
@@ -199,6 +195,43 @@ namespace KoreChain.Validators.Services
                 return false;
             }
         }
-    }
 
+        private async Task<ValidatorTransactionResult> CreateUsdcTransactionAsync(string toAddress, double amount)
+        {
+            var amountInUnits = new BigInteger(amount * Math.Pow(10, 18));
+            var standardTokenService = new StandardTokenService(_web3, _usdcContractAddress);
+            
+            var gasPrice = await _web3.Eth.GasPrice.SendRequestAsync();
+            
+            var transferFunction = new Nethereum.StandardTokenEIP20.ContractDefinition.TransferFunction()
+            {
+                To = toAddress,
+                Value = amountInUnits,
+                Gas = 200000,
+                GasPrice = gasPrice.Value * 2
+            };
+            
+            transferFunction.Gas = 250000; // Use fixed gas limit for USDC transfers
+            
+            var txHash = await standardTokenService.TransferRequestAndWaitForReceiptAsync(transferFunction);
+            
+            await _auditTrail.LogAsync("EthereumValidatorUsdcTransaction", new 
+            { 
+                toAddress, 
+                amount, 
+                txHash = txHash.TransactionHash,
+                blockNumber = txHash.BlockNumber.Value,
+                gasUsed = txHash.GasUsed.Value,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new ValidatorTransactionResult 
+            { 
+                Success = true, 
+                TransactionHash = txHash.TransactionHash,
+                BlockNumber = txHash.BlockNumber.Value.ToString(),
+                GasUsed = txHash.GasUsed.Value.ToString()
+            };
+        }
+    }
 }
