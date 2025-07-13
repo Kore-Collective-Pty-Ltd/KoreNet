@@ -209,6 +209,11 @@ namespace KoreNet.API.Services
 
         public async Task<BlockchainTransactionResult> CreateOvexBitcoinTransferAsync(string currency, double amount, string toAddress)
         {
+            return await CreateOvexBitcoinTransferWithRetryAsync(currency, amount, toAddress, maxRetries: 10, baseDelaySeconds: 60);
+        }
+
+        private async Task<BlockchainTransactionResult> CreateOvexBitcoinTransferWithRetryAsync(string currency, double amount, string toAddress, int maxRetries = 10, int baseDelaySeconds = 60)
+        {
             try
             {
                 if (string.IsNullOrEmpty(toAddress) || (!toAddress.StartsWith("1") && !toAddress.StartsWith("3") && !toAddress.StartsWith("bc1")))
@@ -241,7 +246,9 @@ namespace KoreNet.API.Services
                     toAddress, 
                     hasJwtToken = !string.IsNullOrEmpty(ovexJwtToken),
                     jwtTokenLength = ovexJwtToken?.Length ?? 0,
-                    apiUrl = _ovexApiUrl
+                    apiUrl = _ovexApiUrl,
+                    maxRetries,
+                    baseDelaySeconds
                 });
 
                 if (string.IsNullOrEmpty(ovexJwtToken))
@@ -274,68 +281,202 @@ namespace KoreNet.API.Services
                     network = "bitcoin"
                 };
 
-                _httpClient.DefaultRequestHeaders.Clear();
-                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ovexJwtToken}");
-
-                var response = await _httpClient.PostAsync(
-                    $"{_ovexApiUrl}/withdrawals",
-                    new StringContent(JsonSerializer.Serialize(withdrawalData), Encoding.UTF8, "application/json")
-                );
-
-                var responseContent = await response.Content.ReadAsStringAsync();
-
-                if (response.IsSuccessStatusCode)
+                for (int attempt = 1; attempt <= maxRetries; attempt++)
                 {
-                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
-
-                    var withdrawalId = result.GetProperty("id").GetString();
-                    var txId = result.TryGetProperty("txid", out var txIdElement) ? txIdElement.GetString() : withdrawalId;
-
-                    await _auditTrail.LogAsync("OvexProductionBitcoinWithdrawal", new
+                    try
                     {
-                        currency = "BTC",
-                        amount,
-                        toAddress,
-                        withdrawalId,
-                        txId,
-                        network = "bitcoin",
-                        timestamp = DateTime.UtcNow
-                    });
+                        await _auditTrail.LogAsync("OvexBitcoinRetryAttempt", new { 
+                            attempt, 
+                            maxRetries, 
+                            currency, 
+                            amount, 
+                            toAddress,
+                            timestamp = DateTime.UtcNow
+                        });
 
-                    return new BlockchainTransactionResult
+                        _httpClient.DefaultRequestHeaders.Clear();
+                        _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {ovexJwtToken}");
+
+                        var response = await _httpClient.PostAsync(
+                            $"{_ovexApiUrl}/withdrawals",
+                            new StringContent(JsonSerializer.Serialize(withdrawalData), Encoding.UTF8, "application/json")
+                        );
+
+                        var responseContent = await response.Content.ReadAsStringAsync();
+
+                        if (response.IsSuccessStatusCode)
+                        {
+                            var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                            var withdrawalId = result.GetProperty("id").GetString();
+                            var txId = result.TryGetProperty("txid", out var txIdElement) ? txIdElement.GetString() : withdrawalId;
+
+                            await _auditTrail.LogAsync("OvexProductionBitcoinWithdrawal", new
+                            {
+                                currency = "BTC",
+                                amount,
+                                toAddress,
+                                withdrawalId,
+                                txId,
+                                network = "bitcoin",
+                                timestamp = DateTime.UtcNow,
+                                successfulAttempt = attempt,
+                                totalAttempts = maxRetries
+                            });
+
+                            return new BlockchainTransactionResult
+                            {
+                                Success = true,
+                                TransactionId = txId,
+                                Network = "bitcoin",
+                                WithdrawalId = withdrawalId
+                            };
+                        }
+
+                        var isRetryableError = ((int)response.StatusCode >= 500) || 
+                                             response.StatusCode == System.Net.HttpStatusCode.RequestTimeout ||
+                                             response.StatusCode == System.Net.HttpStatusCode.TooManyRequests;
+
+                        var errorMessage = $"OVEX Bitcoin API error {response.StatusCode}";
+                        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                        {
+                            errorMessage = "Invalid or expired OVEX JWT token";
+                            await _auditTrail.LogAsync("OvexUnauthorized", new { currency, amount, toAddress, error = responseContent, attempt });
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = errorMessage,
+                                TransactionId = string.Empty
+                            };
+                        }
+                        else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                        {
+                            errorMessage = $"OVEX Bitcoin API validation error: {responseContent}";
+                            await _auditTrail.LogAsync("OvexBadRequest", new { currency, amount, toAddress, error = responseContent, attempt });
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = errorMessage,
+                                TransactionId = string.Empty
+                            };
+                        }
+                        else if (response.StatusCode == System.Net.HttpStatusCode.InsufficientStorage)
+                        {
+                            errorMessage = "Insufficient Bitcoin balance in OVEX account";
+                            await _auditTrail.LogAsync("OvexInsufficientBalance", new { currency, amount, toAddress, error = responseContent, attempt });
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = errorMessage,
+                                TransactionId = string.Empty
+                            };
+                        }
+                        else
+                        {
+                            await _auditTrail.LogAsync("OvexBitcoinApiError", new { statusCode = response.StatusCode, currency, amount, toAddress, error = responseContent, attempt, isRetryableError });
+                        }
+
+                        if (attempt >= maxRetries || !isRetryableError)
+                        {
+                            await _auditTrail.LogAsync("OvexBitcoinTransferFinalFailure", new { 
+                                finalError = errorMessage, 
+                                totalAttempts = attempt, 
+                                maxRetries, 
+                                currency, 
+                                amount, 
+                                toAddress 
+                            });
+
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = errorMessage,
+                                TransactionId = string.Empty
+                            };
+                        }
+
+                        var delaySeconds = baseDelaySeconds * Math.Pow(2, attempt - 1);
+                        var maxDelaySeconds = 300; // Cap at 5 minutes
+                        delaySeconds = Math.Min(delaySeconds, maxDelaySeconds);
+
+                        await _auditTrail.LogAsync("OvexBitcoinRetryDelay", new { 
+                            attempt, 
+                            delaySeconds, 
+                            nextAttemptIn = $"{delaySeconds} seconds",
+                            error = errorMessage,
+                            currency, 
+                            amount, 
+                            toAddress 
+                        });
+
+                        await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+                    }
+                    catch (HttpRequestException httpEx)
                     {
-                        Success = true,
-                        TransactionId = txId,
-                        Network = "bitcoin",
-                        WithdrawalId = withdrawalId
-                    };
+                        await _auditTrail.LogAsync("OvexBitcoinHttpError", new { 
+                            error = httpEx.Message, 
+                            attempt, 
+                            maxRetries, 
+                            currency, 
+                            amount, 
+                            toAddress 
+                        });
+
+                        if (attempt >= maxRetries)
+                        {
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = $"OVEX API connection failed after {maxRetries} attempts: {httpEx.Message}",
+                                TransactionId = string.Empty
+                            };
+                        }
+
+                        var delaySeconds = baseDelaySeconds * Math.Pow(2, attempt - 1);
+                        var maxDelaySeconds = 300;
+                        delaySeconds = Math.Min(delaySeconds, maxDelaySeconds);
+                        await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+                    }
+                    catch (TaskCanceledException timeoutEx)
+                    {
+                        await _auditTrail.LogAsync("OvexBitcoinTimeout", new { 
+                            error = timeoutEx.Message, 
+                            attempt, 
+                            maxRetries, 
+                            currency, 
+                            amount, 
+                            toAddress 
+                        });
+
+                        if (attempt >= maxRetries)
+                        {
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = $"OVEX API timeout after {maxRetries} attempts",
+                                TransactionId = string.Empty
+                            };
+                        }
+
+                        var delaySeconds = baseDelaySeconds * Math.Pow(2, attempt - 1);
+                        var maxDelaySeconds = 300;
+                        delaySeconds = Math.Min(delaySeconds, maxDelaySeconds);
+                        await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+                    }
                 }
 
-                var errorMessage = $"OVEX Bitcoin API error {response.StatusCode}";
-                if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-                {
-                    errorMessage = "Invalid or expired OVEX JWT token";
-                    await _auditTrail.LogAsync("OvexUnauthorized", new { currency, amount, toAddress, error = responseContent });
-                }
-                else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
-                {
-                    errorMessage = $"OVEX Bitcoin API validation error: {responseContent}";
-                    await _auditTrail.LogAsync("OvexBadRequest", new { currency, amount, toAddress, error = responseContent });
-                }
-                else if (response.StatusCode == System.Net.HttpStatusCode.InsufficientStorage)
-                {
-                    errorMessage = "Insufficient Bitcoin balance in OVEX account";
-                    await _auditTrail.LogAsync("OvexInsufficientBalance", new { currency, amount, toAddress, error = responseContent });
-                }
-                else
-                {
-                    await _auditTrail.LogAsync("OvexBitcoinApiError", new { statusCode = response.StatusCode, currency, amount, toAddress, error = responseContent });
-                }
+                await _auditTrail.LogAsync("OvexBitcoinAllRetriesFailed", new { 
+                    maxRetries, 
+                    currency, 
+                    amount, 
+                    toAddress,
+                    finalMessage = "All retry attempts exhausted"
+                });
 
                 return new BlockchainTransactionResult
                 {
                     Success = false,
-                    Error = errorMessage,
+                    Error = $"OVEX Bitcoin API failed after {maxRetries} retry attempts",
                     TransactionId = string.Empty
                 };
             }
