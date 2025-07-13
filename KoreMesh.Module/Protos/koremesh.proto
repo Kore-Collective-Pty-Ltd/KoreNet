@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreMesh.Module.Protos";
+
+package koremesh;
+
+service KoreMeshService {
+  rpc RegisterSatelliteNode(SatelliteRegistrationRequest) returns (SatelliteRegistrationResponse);
+  rpc SynchronizeQuantumState(QuantumSyncRequest) returns (QuantumSyncResponse);
+  rpc GetNetworkTopology(NetworkTopologyRequest) returns (NetworkTopologyResponse);
+  rpc InitiateQuantumEntanglement(QuantumEntanglementRequest) returns (QuantumEntanglementResponse);
+  rpc ValidateConsensus(ConsensusValidationRequest) returns (ConsensusValidationResponse);
+  rpc GetOfflineCapabilities(OfflineCapabilitiesRequest) returns (OfflineCapabilitiesResponse);
+}
+
+message SatelliteRegistrationRequest {
+  string node_kore_id = 1; // Node KoreID
+  string location = 2; // Geographic location
+  string satellite_type = 3; // "QUANTUM", "STANDARD", "RELAY"
+  repeated string capabilities = 4;
+  string quantum_key = 5; // Quantum encryption key
+  double latitude = 6;
+  double longitude = 7;
+}
+
+message SatelliteRegistrationResponse {
+  string node_kore_id = 1; // Node KoreID
+  string registration_kore_id = 2; // Registration KoreID
+  bool success = 3;
+  string status_message = 4;
+  string assigned_cluster = 5;
+  repeated string peer_nodes = 6;
+  string quantum_entanglement_key = 7;
+}
+
+message QuantumSyncRequest {
+  string node_kore_id = 1; // Node KoreID
+  string sync_kore_id = 2; // Sync KoreID
+  string quantum_state = 3; // Quantum state data
+  string entanglement_proof = 4;
+  repeated string target_nodes = 5;
+  string sync_priority = 6; // "CRITICAL", "HIGH", "NORMAL"
+}
+
+message QuantumSyncResponse {
+  string sync_kore_id = 1; // Sync KoreID
+  string result_kore_id = 2; // Result KoreID
+  bool success = 3;
+  string sync_status = 4; // "SYNCHRONIZED", "PARTIAL", "FAILED"
+  repeated SyncResult node_results = 5;
+  string quantum_proof = 6;
+  double sync_time_seconds = 7;
+}
+
+message SyncResult {
+  string node_kore_id = 1; // Node KoreID
+  string status = 2; // "SUCCESS", "FAILED", "TIMEOUT"
+  string quantum_signature = 3;
+  double latency_ms = 4;
+}
+
+message NetworkTopologyRequest {
+  string requester_kore_id = 1; // Requester KoreID
+  string region = 2; // Geographic region filter
+  bool include_offline = 3;
+}
+
+message NetworkTopologyResponse {
+  string topology_kore_id = 1; // Topology KoreID
+  repeated SatelliteNode active_nodes = 2;
+  repeated SatelliteNode offline_nodes = 3;
+  repeated QuantumLink quantum_links = 4;
+  string network_health = 5; // "OPTIMAL", "DEGRADED", "CRITICAL"
+  double total_coverage_percentage = 6;
+}
+
+message SatelliteNode {
+  string node_kore_id = 1; // Node KoreID
+  string location = 2;
+  string status = 3; // "ACTIVE", "OFFLINE", "MAINTENANCE"
+  string node_type = 4;
+  double uptime_percentage = 5;
+  double quantum_coherence = 6;
+  repeated string connected_peers = 7;
+  string last_sync = 8;
+}
+
+message QuantumLink {
+  string link_kore_id = 1; // Link KoreID
+  string source_node_kore_id = 2; // Source Node KoreID
+  string target_node_kore_id = 3; // Target Node KoreID
+  string entanglement_strength = 4; // "STRONG", "MODERATE", "WEAK"
+  double fidelity_percentage = 5;
+  string established_timestamp = 6;
+}
+
+message QuantumEntanglementRequest {
+  string initiator_kore_id = 1; // Initiator KoreID
+  string target_kore_id = 2; // Target KoreID
+  string entanglement_type = 3; // "BELL_STATE", "GHZ_STATE", "CLUSTER_STATE"
+  string quantum_protocol = 4; // "BB84", "E91", "SARG04"
+  int32 key_length = 5;
+}
+
+message QuantumEntanglementResponse {
+  string entanglement_kore_id = 1; // Entanglement KoreID
+  bool success = 2;
+  string quantum_key = 3;
+  string entanglement_proof = 4;
+  double fidelity = 5;
+  string established_timestamp = 6;
+  int32 expected_lifetime_seconds = 7;
+}
+
+message ConsensusValidationRequest {
+  string validator_kore_id = 1; // Validator KoreID
+  string consensus_kore_id = 2; // Consensus KoreID
+  string transaction_data = 3;
+  repeated string validator_signatures = 4;
+  string consensus_algorithm = 5; // "QUANTUM_BFT", "PROOF_OF_ENTANGLEMENT", "HYBRID_CONSENSUS"
+}
+
+message ConsensusValidationResponse {
+  string validation_kore_id = 1; // Validation KoreID
+  bool is_valid = 2;
+  string consensus_result = 3; // "ACCEPTED", "REJECTED", "PENDING"
+  repeated ValidatorResult validator_results = 4;
+  string quantum_proof = 5;
+  double consensus_confidence = 6;
+}
+
+message ValidatorResult {
+  string validator_kore_id = 1; // Validator KoreID
+  string vote = 2; // "ACCEPT", "REJECT", "ABSTAIN"
+  string quantum_signature = 3;
+  double stake_weight = 4;
+}
+
+message OfflineCapabilitiesRequest {
+  string node_kore_id = 1; // Node KoreID
+  string region = 2;
+  repeated string required_services = 3;
+}
+
+message OfflineCapabilitiesResponse {
+  string capabilities_kore_id = 1; // Capabilities KoreID
+  repeated OfflineService available_services = 2;
+  string fallback_mode = 3; // "FULL", "LIMITED", "EMERGENCY"
+  double estimated_uptime_hours = 4;
+  repeated string backup_nodes = 5;
+}
+
+message OfflineService {
+  string service_kore_id = 1; // Service KoreID
+  string service_name = 2;
+  string availability = 3; // "AVAILABLE", "LIMITED", "UNAVAILABLE"
+  double capacity_percentage = 4;
+  string last_sync = 5;
+}

@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreOracle.Module.Protos";
+
+package koreoracle;
+
+service KoreOracleService {
+  rpc GetFXRates(FXRateRequest) returns (FXRateResponse);
+  rpc GetAssetPricing(AssetPricingRequest) returns (AssetPricingResponse);
+  rpc GetBondMaturity(BondMaturityRequest) returns (BondMaturityResponse);
+  rpc GetRealWorldData(RealWorldDataRequest) returns (RealWorldDataResponse);
+  rpc UpdateDataFeed(UpdateDataFeedRequest) returns (UpdateDataFeedResponse);
+}
+
+message FXRateRequest {
+  string base_currency = 1;
+  string target_currency = 2;
+  string data_source = 3; // "REUTERS", "BLOOMBERG", "CENTRAL_BANK"
+  string timestamp = 4;
+}
+
+message FXRateResponse {
+  string rate_kore_id = 1; // Rate KoreID
+  double exchange_rate = 2;
+  double bid_rate = 3;
+  double ask_rate = 4;
+  string source = 5;
+  string timestamp = 6;
+  double confidence_score = 7;
+}
+
+message AssetPricingRequest {
+  string asset_kore_id = 1; // Asset KoreID
+  string asset_type = 2; // "BOND", "CRYPTO", "COMMODITY", "EQUITY"
+  string pricing_source = 3;
+}
+
+message AssetPricingResponse {
+  string asset_kore_id = 1; // Asset KoreID
+  string pricing_kore_id = 2; // Pricing KoreID
+  double current_price = 3;
+  double daily_change = 4;
+  double volume_24h = 5;
+  string currency = 6;
+  string timestamp = 7;
+  repeated PriceHistory history = 8;
+}
+
+message PriceHistory {
+  string timestamp = 1;
+  double price = 2;
+  double volume = 3;
+}
+
+message BondMaturityRequest {
+  string bond_kore_id = 1; // Bond KoreID
+  string issuer_kore_id = 2; // Issuer KoreID
+}
+
+message BondMaturityResponse {
+  string bond_kore_id = 1; // Bond KoreID
+  string maturity_kore_id = 2; // Maturity KoreID
+  string maturity_date = 3;
+  string callable_date = 4;
+  double yield_to_maturity = 5;
+  double accrued_interest = 6;
+  string rating = 7;
+  double duration = 8;
+}
+
+message RealWorldDataRequest {
+  string data_type = 1; // "WEATHER", "COMMODITY", "ECONOMIC_INDICATOR"
+  string location = 2;
+  string metric = 3;
+  string timeframe = 4;
+}
+
+message RealWorldDataResponse {
+  string data_kore_id = 1; // Data KoreID
+  string data_type = 2;
+  string value = 3;
+  string unit = 4;
+  string timestamp = 5;
+  double reliability_score = 6;
+  string source = 7;
+}
+
+message UpdateDataFeedRequest {
+  string feed_kore_id = 1; // Feed KoreID
+  string data_source = 2;
+  string update_frequency = 3; // "REAL_TIME", "HOURLY", "DAILY"
+  repeated string subscribed_assets = 4;
+}
+
+message UpdateDataFeedResponse {
+  string feed_kore_id = 1; // Feed KoreID
+  bool success = 2;
+  string status_message = 3;
+  string next_update = 4;
+  int32 active_subscriptions = 5;
+}
