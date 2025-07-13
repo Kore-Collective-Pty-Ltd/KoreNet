@@ -30,7 +30,7 @@ namespace Fabric.Data.Services
             _encryption = encryption;
             _auditTrail = auditTrail;
             _logger = logger;
-            _paylockxClient = new PayLockXClient(logger, auditTrail);
+            _paylockxClient = new PayLockXClient(null, auditTrail);
         }
 
         public override async Task<GetVaultResponse> GetVault(GetVaultRequest request, ServerCallContext context)
@@ -295,7 +295,7 @@ namespace Fabric.Data.Services
 
                         if (pairedWalletResponse.Success)
                         {
-                            pairedWalletBalances = pairedWalletResponse.WalletBalances;
+                            pairedWalletBalances = pairedWalletResponse.WalletBalances.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
                             totalPairedWalletBalanceUsd = pairedWalletResponse.TotalPairedBalanceUsd;
                         }
                     }
@@ -311,7 +311,7 @@ namespace Fabric.Data.Services
                     VaultBalances = vaultBalances,
                     PairedWalletBalances = pairedWalletBalances
                 });
-                var balanceHash = await _encryption.HashAsync(balanceData);
+                var balanceHash = await _encryption.GenerateHashAsync(balanceData);
 
                 await _auditTrail.LogAsync("GetAggregatedVaultBalance", new { vaultId = request.VaultId });
 
