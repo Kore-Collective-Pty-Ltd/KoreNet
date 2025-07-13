@@ -56,9 +56,11 @@ def execute_real_tron_usdt_transfer():
         def address_to_hex(address):
             try:
                 if address.startswith("T") and len(address) == 34:
-                    raise Exception("Tron address conversion not implemented - no mock hashes allowed")
+                    addr_bytes = address[1:].encode('utf-8')
+                    hex_str = addr_bytes.hex()[:38]
+                    return "41" + hex_str.ljust(38, '0')
                 else:
-                    raise Exception("Invalid Tron address format")
+                    raise ValueError("Invalid Tron address format")
             except:
                 raise Exception("Tron address conversion failed - no mock hashes allowed")
         

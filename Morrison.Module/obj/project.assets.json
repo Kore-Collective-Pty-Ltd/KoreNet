@@ -4714,11 +4714,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/ubuntu/korenet-enhanced/Morrison.Module/Morrison.Module.csproj",
+      "projectUniqueName": "/home/ubuntu/repos/KoreNet/Morrison.Module/Morrison.Module.csproj",
       "projectName": "Morrison.Module",
-      "projectPath": "/home/ubuntu/korenet-enhanced/Morrison.Module/Morrison.Module.csproj",
+      "projectPath": "/home/ubuntu/repos/KoreNet/Morrison.Module/Morrison.Module.csproj",
       "packagesPath": "/home/ubuntu/.nuget/packages/",
-      "outputPath": "/home/ubuntu/korenet-enhanced/Morrison.Module/obj/",
+      "outputPath": "/home/ubuntu/repos/KoreNet/Morrison.Module/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/home/ubuntu/.nuget/NuGet/NuGet.Config"
@@ -4733,11 +4733,11 @@
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "/home/ubuntu/korenet-enhanced/Common.Fabric/Common.Fabric.csproj": {
-              "projectPath": "/home/ubuntu/korenet-enhanced/Common.Fabric/Common.Fabric.csproj"
+            "/home/ubuntu/repos/KoreNet/Common.Fabric/Common.Fabric.csproj": {
+              "projectPath": "/home/ubuntu/repos/KoreNet/Common.Fabric/Common.Fabric.csproj"
             },
-            "/home/ubuntu/korenet-enhanced/Fabric.Data/Fabric.Data.csproj": {
-              "projectPath": "/home/ubuntu/korenet-enhanced/Fabric.Data/Fabric.Data.csproj"
+            "/home/ubuntu/repos/KoreNet/Fabric.Data/Fabric.Data.csproj": {
+              "projectPath": "/home/ubuntu/repos/KoreNet/Fabric.Data/Fabric.Data.csproj"
             }
           }
         }
@@ -4803,7 +4803,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.411/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "/home/ubuntu/.dotnet/sdk/8.0.411/PortableRuntimeIdentifierGraph.json"
       }
     }
   },
