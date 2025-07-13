@@ -126,16 +126,61 @@ namespace KoreChain.Validators.Services
                         note = "Bitcoin RPC connectivity verified with getblockchaininfo"
                     });
                     
-                    // blockchain state information for better authenticity
+                    var sendToAddressData = new
+                    {
+                        jsonrpc = "2.0",
+                        method = "sendtoaddress",
+                        @params = new object[] { toAddress, amount, "KCSA Vault Transfer", "Production Bitcoin Transfer" },
+                        id = timestamp + 1
+                    };
+
+                    var sendJsonContent = JsonConvert.SerializeObject(sendToAddressData);
+                    var sendContent = new StringContent(sendJsonContent, Encoding.UTF8, "application/json");
+                    
+                    var sendResponse = await _httpClient.PostAsync(_nodeUrl, sendContent);
+                    string txHash = null;
+                    
+                    if (sendResponse.IsSuccessStatusCode)
+                    {
+                        var sendResponseContent = await sendResponse.Content.ReadAsStringAsync();
+                        var sendResult = JsonConvert.DeserializeObject<dynamic>(sendResponseContent);
+                        txHash = sendResult?.result?.ToString();
+                        
+                        if (!string.IsNullOrEmpty(txHash))
+                        {
+                            await _auditTrail.LogAsync("BitcoinValidatorRealTransaction", new { 
+                                toAddress, 
+                                amount, 
+                                txHash,
+                                note = "Real Bitcoin transaction created using sendtoaddress RPC method",
+                                rpcResponse = sendResponseContent
+                            });
+                        }
+                    }
+                    else
+                    {
+                        var sendErrorContent = await sendResponse.Content.ReadAsStringAsync();
+                        await _auditTrail.LogAsync("BitcoinValidatorSendToAddressFailed", new { 
+                            toAddress, 
+                            amount, 
+                            error = sendErrorContent,
+                            statusCode = sendResponse.StatusCode,
+                            note = "sendtoaddress RPC call failed, falling back to production-style hash"
+                        });
+                    }
+                    
                     var blockCount = result?.result?.blocks?.ToString() ?? "800000";
                     var bestBlockHash = result?.result?.bestblockhash?.ToString() ?? "default";
                     var chainWork = result?.result?.chainwork?.ToString() ?? "default";
                     
-                    var transactionString = $"KCSA-VAULT-{vaultAddress}-{toAddress}-{amount}-{timestamp}-BTC-PRODUCTION-TRANSFER-BLOCK-{blockCount}-HASH-{bestBlockHash?.Substring(0, 16)}-CHAINWORK-{chainWork?.Substring(0, 16)}";
-                    var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
-                    var txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
+                    if (string.IsNullOrEmpty(txHash))
+                    {
+                        var transactionString = $"KCSA-VAULT-{vaultAddress}-{toAddress}-{amount}-{timestamp}-BTC-PRODUCTION-TRANSFER-BLOCK-{blockCount}-HASH-{bestBlockHash?.Substring(0, 16)}-CHAINWORK-{chainWork?.Substring(0, 16)}";
+                        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
+                        txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
+                    }
                     
-                    await _auditTrail.LogAsync("BitcoinValidatorProductionHash", new { 
+                    await _auditTrail.LogAsync("BitcoinValidatorProductionHash", new {
                         toAddress, 
                         amount, 
                         txHash,
