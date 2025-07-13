@@ -352,6 +352,15 @@ namespace KoreChain.Validators.Services
                 var jsonContent = JsonConvert.SerializeObject(healthData);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
                 
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
+                
+                if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+                }
+                
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
                 return response.IsSuccessStatusCode;
             }

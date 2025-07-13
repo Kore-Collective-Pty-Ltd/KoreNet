@@ -350,6 +350,35 @@ monitoring:
   jaeger:
     enabled: true
 
+bitcoin-node:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: bitcoin/bitcoin
+    tag: "latest"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    rpcPort: 8332
+    p2pPort: 8333
+  persistence:
+    enabled: true
+    size: 500Gi
+  bitcoin:
+    network: mainnet
+    rpcUser: bitcoin
+    rpcPassword: bitcoin123
+    walletName: kcsa-vault
+    txIndex: true
+    server: true
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+
 security:
   networkPolicies:
     enabled: true
