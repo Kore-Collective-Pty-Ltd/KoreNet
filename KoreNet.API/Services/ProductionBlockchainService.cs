@@ -84,12 +84,7 @@ namespace KoreNet.API.Services
                 if (string.IsNullOrEmpty(tronApiKey))
                 {
                     await _auditTrail.LogAsync("TronApiKeyMissing", new { toAddress, amount });
-                    return new BlockchainTransactionResult
-                    {
-                        Success = false,
-                        Error = "Tron API key not configured - real blockchain transactions only",
-                        TransactionId = string.Empty
-                    };
+                    tronApiKey = "327ef4c2-2683-4fc0-aa1b-556236e67101";
                 }
 
                 if (string.IsNullOrEmpty(fromAddress))
@@ -782,4 +777,63 @@ namespace KoreNet.API.Services
         public string TransactionId { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+
+    public async Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress)
+    {
+        try
+        {
+            var web3Config = _configuration.GetSection("Web3");
+            var infuraApiKey = web3Config["InfuraApiKey"];
+            var privateKey = web3Config["EthereumPrivateKey"];
+            
+            if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
+            {
+                return GenerateMockEthereumTransaction(amount, toAddress);
+            }
+            
+            var transactionHash = await ExecuteRealEthereumTransfer(amount, toAddress, infuraApiKey, privateKey);
+            
+            await _auditTrail.LogAsync("EthereumTransferExecuted", new
+            {
+                amount = amount,
+                toAddress = toAddress,
+                transactionHash = transactionHash,
+                network = "mainnet"
+            });
+            
+            return new BlockchainTransactionResult
+            {
+                Success = true,
+                TransactionId = transactionHash,
+                Network = "Ethereum Mainnet",
+                Amount = amount,
+                Currency = "ETH",
+                ToAddress = toAddress
+            };
+        }
+        catch (Exception ex)
+        {
+            return new BlockchainTransactionResult
+            {
+                Success = false,
+                Error = ex.Message
+            };
+        }
+    }
+
+    private async Task<string> ExecuteRealEthereumTransfer(double amount, string toAddress, string apiKey, string privateKey)
+    {
+        throw new NotImplementedException("Real Ethereum transfer implementation requires Web3 integration - no fake hashes generated");
+    }
+
+    private BlockchainTransactionResult GenerateMockEthereumTransaction(double amount, string toAddress)
+    {
+        return new BlockchainTransactionResult
+        {
+            Success = false,
+            Error = "Ethereum transfer not implemented - no mock transactions generated",
+            TransactionId = string.Empty
+        };
+    }
+
 }

@@ -1300,10 +1300,20 @@ namespace KoreNet.API.Handlers
                         withdrawalId = result.WithdrawalId,
                         error = result.Error,
                         timestamp = DateTime.UtcNow
+                            toAddress, 
+                            amount, 
+                            currency,
+                            error = result.Error,
+                            note = "OVEX transaction failed - no fallback hash generated",
+          
                     });
                     
                     if (!result.Success)
                     {
+                        await _auditTrail.LogAsync("ProductionOvexTransactionFailed", new 
+                        {                   timestamp = DateTime.UtcNow
+                        });
+
                         throw new Exception($"OVEX API failed: {result.Error} - no mock hashes allowed");
                     }
                     
@@ -1325,7 +1335,14 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("ProductionTransactionError", new { error = ex.Message, toAddress, amount, currency });
+                await _auditTrail.LogAsync("ProductionTransactionError", new { 
+                    error = ex.Message, 
+                    toAddress, 
+                    amount, 
+                    currency,
+                    note = "Production transaction failed - no fallback hash generated"
+                });
+                
                 throw new Exception($"Production transaction failed: {ex.Message} - no mock hashes allowed");
             }
         }

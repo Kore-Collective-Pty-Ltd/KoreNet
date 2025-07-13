@@ -260,6 +260,7 @@ namespace KoreChain.Validators.Services
                         {
                             throw new Exception("Real Tron transaction failed - no mock hashes allowed");
                         }
+
                         
                         if (string.IsNullOrEmpty(txHash))
                         {
@@ -348,9 +349,21 @@ namespace KoreChain.Validators.Services
 
         private string ConvertTronAddressToHex(string tronAddress)
         {
-            var bytes = System.Text.Encoding.UTF8.GetBytes(tronAddress);
-            var hex = BitConverter.ToString(bytes).Replace("-", "").ToLower();
-            return hex.Length >= 40 ? hex.Substring(0, 40) : hex.PadRight(40, '0');
+
+            try
+            {
+                if (tronAddress.StartsWith("T") && tronAddress.Length == 34)
+                {
+                    var addressBytes = System.Text.Encoding.UTF8.GetBytes(tronAddress.Substring(1));
+                    var hex = BitConverter.ToString(addressBytes).Replace("-", "").ToLower();
+                    return hex.Length >= 40 ? hex.Substring(0, 40) : hex.PadRight(40, '0');
+                }
+                throw new ArgumentException("Invalid Tron address format");
+            }
+            catch
+            {
+                throw new ArgumentException("Failed to convert Tron address to hex format");
+            }
         }
     }
 }
