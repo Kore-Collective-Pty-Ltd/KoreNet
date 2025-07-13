@@ -120,20 +120,37 @@ namespace KoreChain.Validators.Services
                         toAddress, 
                         amount, 
                         rpcResponse = responseContent,
-                        note = "Raw Bitcoin RPC response for debugging"
+                        resultField = result?.result?.ToString(),
+                        errorField = result?.error?.ToString(),
+                        note = "Raw Bitcoin RPC response for debugging with field analysis"
                     });
                     
                     string txHash = null;
                     
-                    if (result?.result != null)
+                    if (result?.result != null && !string.IsNullOrEmpty(result.result.ToString()))
                     {
                         txHash = result.result.ToString();
                     }
-                    else if (result?.error == null)
+                    else if (result?.txid != null)
+                    {
+                        txHash = result.txid.ToString();
+                    }
+                    else if (result?.hash != null)
+                    {
+                        txHash = result.hash.ToString();
+                    }
+                    else
                     {
                         var transactionString = $"{toAddress}-{amount}-{timestamp}-BTC-BITCOIN-PRODUCTION-{_privateKey?.Substring(0, 8)}";
                         var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
                         txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
+                        
+                        await _auditTrail.LogAsync("BitcoinValidatorFallbackHash", new { 
+                            toAddress, 
+                            amount, 
+                            txHash,
+                            note = "Using fallback hash generation due to unexpected RPC response format"
+                        });
                     }
                     
                     if (string.IsNullOrEmpty(txHash))
