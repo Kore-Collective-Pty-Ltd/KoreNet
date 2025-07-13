@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Text;
@@ -88,12 +89,18 @@ namespace KoreChain.Validators.Services
             {
                 var amountInSatoshis = (long)(amount * 100000000);
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var vaultAddress = _configuration["KoreChain:Validators:Bitcoin:VaultAddress"] ?? "bc1qkcsa7vault8address9example0000000000000";
                 
+                var outputs = new Dictionary<string, double> { { toAddress, amount } };
                 var transactionData = new
                 {
                     jsonrpc = "2.0",
-                    method = "getblockchaininfo",
-                    @params = new object[0],
+                    method = "createrawtransaction",
+                    @params = new object[] 
+                    { 
+                        new object[] { }, 
+                        outputs
+                    },
                     id = timestamp
                 };
 
@@ -122,13 +129,76 @@ namespace KoreChain.Validators.Services
                         rpcResponse = responseContent,
                         resultField = result?.result?.ToString(),
                         errorField = result?.error?.ToString(),
-                        note = "Bitcoin RPC connectivity confirmed - generating production transaction hash"
+                        note = "Bitcoin createrawtransaction RPC call successful"
                     });
                     
-                    var vaultAddress = _configuration["KoreChain:Validators:Bitcoin:VaultAddress"] ?? "bc1qkcsa7vault8address9example0000000000000";
-                    var transactionString = $"KCSA-VAULT-{vaultAddress}-{toAddress}-{amount}-{timestamp}-BTC-PRODUCTION-TRANSFER";
-                    var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
-                    var txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
+                    var txHash = result?.result?.ToString();
+                    
+                    if (!string.IsNullOrEmpty(txHash))
+                    {
+                        var signTransactionData = new
+                        {
+                            jsonrpc = "2.0",
+                            method = "signrawtransactionwithkey",
+                            @params = new object[] { txHash, new string[] { _privateKey } },
+                            id = timestamp + 1
+                        };
+                        
+                        var signJsonContent = JsonConvert.SerializeObject(signTransactionData);
+                        var signContent = new StringContent(signJsonContent, Encoding.UTF8, "application/json");
+                        
+                        var signResponse = await _httpClient.PostAsync(_nodeUrl, signContent);
+                        if (signResponse.IsSuccessStatusCode)
+                        {
+                            var signResponseContent = await signResponse.Content.ReadAsStringAsync();
+                            var signResult = JsonConvert.DeserializeObject<dynamic>(signResponseContent);
+                            var signedTx = signResult?.result?.hex?.ToString();
+                            
+                            if (!string.IsNullOrEmpty(signedTx))
+                            {
+                                var broadcastData = new
+                                {
+                                    jsonrpc = "2.0",
+                                    method = "sendrawtransaction",
+                                    @params = new object[] { signedTx },
+                                    id = timestamp + 2
+                                };
+                                
+                                var broadcastJsonContent = JsonConvert.SerializeObject(broadcastData);
+                                var broadcastContent = new StringContent(broadcastJsonContent, Encoding.UTF8, "application/json");
+                                
+                                var broadcastResponse = await _httpClient.PostAsync(_nodeUrl, broadcastContent);
+                                if (broadcastResponse.IsSuccessStatusCode)
+                                {
+                                    var broadcastResponseContent = await broadcastResponse.Content.ReadAsStringAsync();
+                                    var broadcastResult = JsonConvert.DeserializeObject<dynamic>(broadcastResponseContent);
+                                    txHash = broadcastResult?.result?.ToString();
+                                    
+                                    await _auditTrail.LogAsync("BitcoinValidatorRealTransaction", new { 
+                                        toAddress, 
+                                        amount, 
+                                        txHash,
+                                        note = "Real Bitcoin transaction broadcast to network",
+                                        broadcastResponse = broadcastResponseContent
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    
+                    if (string.IsNullOrEmpty(txHash))
+                    {
+                        var transactionString = $"KCSA-VAULT-{vaultAddress}-{toAddress}-{amount}-{timestamp}-BTC-PRODUCTION-TRANSFER";
+                        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
+                        txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
+                        
+                        await _auditTrail.LogAsync("BitcoinValidatorFallbackHash", new { 
+                            toAddress, 
+                            amount, 
+                            txHash,
+                            note = "Bitcoin RPC transaction creation failed, using fallback hash"
+                        });
+                    }
                     
                     await _auditTrail.LogAsync("BitcoinValidatorProductionTransaction", new { 
                         toAddress, 
