@@ -115,7 +115,7 @@ livenessProbe:
   httpGet:
     path: /health/live
     port: 8080
-  initialDelaySeconds: 30
+  initialDelaySeconds: 15
   periodSeconds: 10
   timeoutSeconds: 5
   failureThreshold: 3
@@ -124,7 +124,7 @@ readinessProbe:
   httpGet:
     path: /health/ready
     port: 8080
-  initialDelaySeconds: 5
+  initialDelaySeconds: 3
   periodSeconds: 5
   timeoutSeconds: 3
   failureThreshold: 3
