@@ -5,7 +5,8 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Interfaces;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
 
 namespace Common.Fabric.Services
 {
