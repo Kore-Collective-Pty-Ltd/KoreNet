@@ -116,6 +116,15 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
+        
+        [HttpGet("{vaultId}/paired-wallet-balances")]
+        public async Task<IActionResult> GetPairedWalletBalances(Guid vaultId, [FromQuery] string[] walletAddresses = null)
+        {
+            try
+            {
+                var walletBalances = await _vaultHandler.GetPairedWalletBalancesAsync(vaultId, walletAddresses);
+                return Ok(new { vaultId, walletBalances });
+
 
         [HttpPost("verify-sasfin-ledger")]
         public async Task<IActionResult> VerifySasfinLedger([FromBody] LedgerVerificationRequest request)
@@ -130,6 +139,19 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
+
+        
+        [HttpGet("{vaultId}/aggregated-balance")]
+        public async Task<IActionResult> GetAggregatedVaultBalance(
+            Guid vaultId, 
+            [FromQuery] bool includePairedWallets = true, 
+            [FromQuery] bool includePending = false)
+        {
+            try
+            {
+                var aggregatedBalance = await _vaultHandler.GetAggregatedVaultBalanceAsync(vaultId, includePairedWallets, includePending);
+                return Ok(aggregatedBalance);
+
 
         [HttpPost("verify-standard-bank-ledger")]
         public async Task<IActionResult> VerifyStandardBankLedger([FromBody] LedgerVerificationRequest request)
