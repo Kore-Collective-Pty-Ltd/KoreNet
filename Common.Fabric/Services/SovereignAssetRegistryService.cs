@@ -6,10 +6,28 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Interfaces;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
 
 namespace Common.Fabric.Services
 {
+    public class SovereignRegistryInfo
+    {
+        public string SovereignRegistryKoreId { get; set; } = string.Empty;
+        public string AssetKoreId { get; set; } = string.Empty;
+        public string Jurisdiction { get; set; } = string.Empty;
+        public string AssetClass { get; set; } = string.Empty;
+        public string SovereignAuthority { get; set; } = string.Empty;
+        public DateTime RegistrationTimestamp { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string ComplianceLevel { get; set; } = string.Empty;
+        public string LegalFramework { get; set; } = string.Empty;
+        public List<string> TreatyRecognition { get; set; } = new();
+        public string SovereignHash { get; set; } = string.Empty;
+        public string LegalProof { get; set; } = string.Empty;
+        public bool MultiJurisdictionalRecognition { get; set; }
+    }
+
     public interface ISovereignAssetRegistryService
     {
         Task<SovereignRegistryResponse> RegisterSovereignAssetAsync(SovereignRegistryRequest request);
@@ -408,22 +426,6 @@ namespace Common.Fabric.Services
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(proofData));
         }
 
-        private class SovereignRegistryInfo
-        {
-            public string SovereignRegistryKoreId { get; set; } = string.Empty;
-            public string AssetKoreId { get; set; } = string.Empty;
-            public string Jurisdiction { get; set; } = string.Empty;
-            public string AssetClass { get; set; } = string.Empty;
-            public string SovereignAuthority { get; set; } = string.Empty;
-            public DateTime RegistrationTimestamp { get; set; }
-            public string Status { get; set; } = string.Empty;
-            public string ComplianceLevel { get; set; } = string.Empty;
-            public string LegalFramework { get; set; } = string.Empty;
-            public List<string> TreatyRecognition { get; set; } = new();
-            public string SovereignHash { get; set; } = string.Empty;
-            public string LegalProof { get; set; } = string.Empty;
-            public bool MultiJurisdictionalRecognition { get; set; }
-        }
 
         private class SovereignFundConnection
         {

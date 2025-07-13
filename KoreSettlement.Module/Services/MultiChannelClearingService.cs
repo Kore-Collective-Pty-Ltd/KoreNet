@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Interfaces;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
 using Common.Fabric.Services;
 
 namespace KoreSettlement.Module.Services
