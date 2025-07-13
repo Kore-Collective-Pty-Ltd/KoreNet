@@ -1,0 +1,110 @@
+{
+  "report_type": "STANDARD_BANK_LEDGER_VERIFICATION",
+  "bank_name": "The Standard Bank of South Africa Limited",
+  "report_id": "STDB_AUDIT_1752244347",
+  "generation_timestamp": "2025-07-11T14:32:27.488706",
+  "reporting_period": {
+    "start_date": "2025-06-11T14:32:27.488706",
+    "end_date": "2025-07-11T14:32:27.488706"
+  },
+  "regulatory_framework": "South African Reserve Bank (SARB)",
+  "compliance_standards": [
+    "SARB Regulations",
+    "Basel III",
+    "POPIA",
+    "JSE Listings Requirements"
+  ],
+  "vault_types_audited": [
+    "corporate_banking",
+    "investment_banking",
+    "retail_banking",
+    "treasury"
+  ],
+  "summary": {
+    "total_transactions": 3,
+    "verified_transactions": 3,
+    "total_amount_audited": 11750000.0,
+    "currencies": [
+      "ZAR",
+      "USD"
+    ],
+    "compliance_rate": "100%"
+  },
+  "transactions": [
+    {
+      "vault_id": "standard-corporate-ZAR001-54321",
+      "transaction_id": "STDB_TXN_001_2025071114",
+      "amount": 10000000.0,
+      "currency": "ZAR",
+      "vault_type": "corporate_banking",
+      "transaction_type": "deposit",
+      "timestamp": "2025-07-11T14:10:00Z",
+      "beneficiary": "Standard Bank Corporate Treasury",
+      "reference": "CORP_TREASURY_DEPOSIT_001",
+      "ledger_verification": {
+        "vault_id": "standard-corporate-ZAR001-54321",
+        "transaction_id": "STDB_TXN_001_2025071114",
+        "amount": 10000000.0,
+        "is_verified": true,
+        "ledger_hash": "8425c99ab5bb056aa9dd3b80707b17655a4d6501075610b04283878961de37ea",
+        "verification_timestamp": "2025-07-11T14:32:27.489505",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Cryptographic Hash Verification"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT"
+    },
+    {
+      "vault_id": "standard-investment-USD001-98765",
+      "transaction_id": "STDB_TXN_002_2025071114",
+      "amount": 500000.0,
+      "currency": "USD",
+      "vault_type": "investment_banking",
+      "transaction_type": "investment",
+      "timestamp": "2025-07-11T14:12:00Z",
+      "beneficiary": "Investment Portfolio Alpha",
+      "reference": "INV_PORTFOLIO_002",
+      "ledger_verification": {
+        "vault_id": "standard-investment-USD001-98765",
+        "transaction_id": "STDB_TXN_002_2025071114",
+        "amount": 500000.0,
+        "is_verified": true,
+        "ledger_hash": "8ae95cae3bdc09dc822634b9636678c96773eed71ed42f489dc8b5fb371c188a",
+        "verification_timestamp": "2025-07-11T14:32:27.489530",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Cryptographic Hash Verification"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT"
+    },
+    {
+      "vault_id": "standard-retail-ZAR002-13579",
+      "transaction_id": "STDB_TXN_003_2025071114",
+      "amount": 1250000.0,
+      "currency": "ZAR",
+      "vault_type": "retail_banking",
+      "transaction_type": "transfer",
+      "timestamp": "2025-07-11T14:18:00Z",
+      "beneficiary": "Retail Banking Operations",
+      "reference": "RETAIL_OPS_TRANSFER_003",
+      "ledger_verification": {
+        "vault_id": "standard-retail-ZAR002-13579",
+        "transaction_id": "STDB_TXN_003_2025071114",
+        "amount": 1250000.0,
+        "is_verified": true,
+        "ledger_hash": "40dddf7f8294259613c3c50d29c71c3f392c8f93f96e17a73f5f24994cdc40d6",
+        "verification_timestamp": "2025-07-11T14:32:27.489542",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Cryptographic Hash Verification"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT"
+    }
+  ],
+  "audit_trail_hash": "bcfee5a71428f631ff93356b3b07f3f536d583a83e2d4324173d9af6c2c4a7a4aadf1a8ab56236df8191307b788017e9",
+  "auditor_signature": "KoreNet Audit System v1.0",
+  "next_audit_due": "2025-10-09T14:32:27.488706"
+}

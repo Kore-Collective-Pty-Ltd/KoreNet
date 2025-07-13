@@ -1,0 +1,55 @@
+{
+  "execution_timestamp": "2025-07-09T15:11:06.867324",
+  "blockchain_mode": "PRODUCTION",
+  "total_transfers": 3,
+  "successful_transfers": 0,
+  "transfers": [
+    {
+      "success": false,
+      "error": "Failed to execute TRC20_USDT transfer",
+      "transfer": {
+        "type": "TRC20_USDT",
+        "amount": 1000,
+        "currency": "USDT",
+        "network": "tron",
+        "to_address": "TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ",
+        "from_vault": "KCSA_PRODUCTION_VAULT",
+        "description": "1000 USDT TRC20 production transfer"
+      },
+      "timestamp": "2025-07-09T15:11:01.106184"
+    },
+    {
+      "success": false,
+      "error": "Failed to execute BITCOIN transfer",
+      "transfer": {
+        "type": "BITCOIN",
+        "amount": 2,
+        "currency": "BTC",
+        "network": "bitcoin",
+        "to_address": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+        "from_vault": "KCSA_PRODUCTION_VAULT",
+        "description": "2 BTC production transfer"
+      },
+      "timestamp": "2025-07-09T15:11:03.992791"
+    },
+    {
+      "success": false,
+      "error": "Failed to execute ERC20_TOKEN transfer",
+      "transfer": {
+        "type": "ERC20_TOKEN",
+        "amount": 10000,
+        "currency": "ERC20",
+        "network": "ethereum",
+        "to_address": "0x3f8f2E2787ddeBf40E92CF5F31C14931622e1dca",
+        "from_vault": "KCSA_PRODUCTION_VAULT",
+        "description": "10000 ERC20 token production transfer"
+      },
+      "timestamp": "2025-07-09T15:11:06.867248"
+    }
+  ],
+  "summary": {
+    "trc20_usdt": null,
+    "bitcoin": null,
+    "erc20_token": null
+  }
+}

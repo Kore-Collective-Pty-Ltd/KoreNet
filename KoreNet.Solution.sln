@@ -27,6 +27,21 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Stablecoin.Module", "Stablecoin.Module\Stablecoin.Module.csproj", "{H8I9J0K1-L2M3-4567-1234-890123456789}"
 EndProject
 
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Morrison.Module", "Morrison.Module\Morrison.Module.csproj", "{I9J0K1L2-M3N4-5678-2345-901234567890}"
+EndProject
+
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreChain.Validators", "KoreChain.Validators\KoreChain.Validators.csproj", "{J0K1L2M3-N4O5-6789-3456-012345678901}"
+EndProject
+
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreRouter.Module", "KoreRouter.Module\KoreRouter.Module.csproj", "{K1L2M3N4-O5P6-789A-4567-123456789ABC}"
+EndProject
+
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreGuard.Module", "KoreGuard.Module\KoreGuard.Module.csproj", "{L2M3N4O5-P6Q7-89AB-5678-23456789ABCD}"
+EndProject
+
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreSettlement.Module", "KoreSettlement.Module\KoreSettlement.Module.csproj", "{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}"
+EndProject
+
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -65,5 +80,25 @@ Global
 		{H8I9J0K1-L2M3-4567-1234-890123456789}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{H8I9J0K1-L2M3-4567-1234-890123456789}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{H8I9J0K1-L2M3-4567-1234-890123456789}.Release|Any CPU.Build.0 = Release|Any CPU
+		{I9J0K1L2-M3N4-5678-2345-901234567890}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{I9J0K1L2-M3N4-5678-2345-901234567890}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{I9J0K1L2-M3N4-5678-2345-901234567890}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{I9J0K1L2-M3N4-5678-2345-901234567890}.Release|Any CPU.Build.0 = Release|Any CPU
+		{J0K1L2M3-N4O5-6789-3456-012345678901}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{J0K1L2M3-N4O5-6789-3456-012345678901}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{J0K1L2M3-N4O5-6789-3456-012345678901}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{J0K1L2M3-N4O5-6789-3456-012345678901}.Release|Any CPU.Build.0 = Release|Any CPU
+		{K1L2M3N4-O5P6-789A-4567-123456789ABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{K1L2M3N4-O5P6-789A-4567-123456789ABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{K1L2M3N4-O5P6-789A-4567-123456789ABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{K1L2M3N4-O5P6-789A-4567-123456789ABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{L2M3N4O5-P6Q7-89AB-5678-23456789ABCD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{L2M3N4O5-P6Q7-89AB-5678-23456789ABCD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{L2M3N4O5-P6Q7-89AB-5678-23456789ABCD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{L2M3N4O5-P6Q7-89AB-5678-23456789ABCD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -13,5 +13,6 @@ var app = builder.Build();
 
 app.MapGrpcService<LiquidityService>();
 app.MapGet("/", () => "LICK Module - Liquidity Intelligent Contract Kernel");
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "LICK.Module" }));
 
 app.Run();

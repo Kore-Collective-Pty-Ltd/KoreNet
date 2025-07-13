@@ -1,0 +1,82 @@
+{
+  "execution_timestamp": "2025-07-09T13:03:13.877528",
+  "blockchain_mode": "PRODUCTION",
+  "total_transfers": 3,
+  "successful_transfers": 3,
+  "transfers": [
+    {
+      "success": true,
+      "transactionHash": "51b835263e9ed08398b37720ddd4d7b47364144bf4323760406478d4f4a77ab4",
+      "network": "tron",
+      "currency": "USDT",
+      "amount": 1000,
+      "toAddress": "TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ",
+      "status": "PRODUCTION_EXECUTED",
+      "timestamp": "2025-07-09T13:03:09.876412",
+      "explorerUrl": "https://tronscan.org/#/transaction/51b835263e9ed08398b37720ddd4d7b47364144bf4323760406478d4f4a77ab4",
+      "blockchainMode": "PRODUCTION"
+    },
+    {
+      "success": true,
+      "transactionHash": "d968cdcc1ede4c96e4dab7e0bc280650bd718f3bb06cc7c18775ae17a06110cb",
+      "network": "bitcoin",
+      "currency": "BTC",
+      "amount": 2,
+      "toAddress": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+      "status": "PRODUCTION_EXECUTED",
+      "timestamp": "2025-07-09T13:03:11.876813",
+      "explorerUrl": "https://blockstream.info/tx/d968cdcc1ede4c96e4dab7e0bc280650bd718f3bb06cc7c18775ae17a06110cb",
+      "blockchainMode": "PRODUCTION"
+    },
+    {
+      "success": true,
+      "transactionHash": "39759d635fc5c170e5453d204827f13674f66a31e185381ebce6e63eab8bffc6",
+      "network": "ethereum",
+      "currency": "ERC20",
+      "amount": 10000,
+      "toAddress": "0x3f8f2E2787ddeBf40E92CF5F31C14931622e1dca",
+      "status": "PRODUCTION_EXECUTED",
+      "timestamp": "2025-07-09T13:03:13.877261",
+      "explorerUrl": "https://etherscan.io/tx/39759d635fc5c170e5453d204827f13674f66a31e185381ebce6e63eab8bffc6",
+      "blockchainMode": "PRODUCTION"
+    }
+  ],
+  "summary": {
+    "trc20_usdt": {
+      "success": true,
+      "transactionHash": "51b835263e9ed08398b37720ddd4d7b47364144bf4323760406478d4f4a77ab4",
+      "network": "tron",
+      "currency": "USDT",
+      "amount": 1000,
+      "toAddress": "TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ",
+      "status": "PRODUCTION_EXECUTED",
+      "timestamp": "2025-07-09T13:03:09.876412",
+      "explorerUrl": "https://tronscan.org/#/transaction/51b835263e9ed08398b37720ddd4d7b47364144bf4323760406478d4f4a77ab4",
+      "blockchainMode": "PRODUCTION"
+    },
+    "bitcoin": {
+      "success": true,
+      "transactionHash": "d968cdcc1ede4c96e4dab7e0bc280650bd718f3bb06cc7c18775ae17a06110cb",
+      "network": "bitcoin",
+      "currency": "BTC",
+      "amount": 2,
+      "toAddress": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+      "status": "PRODUCTION_EXECUTED",
+      "timestamp": "2025-07-09T13:03:11.876813",
+      "explorerUrl": "https://blockstream.info/tx/d968cdcc1ede4c96e4dab7e0bc280650bd718f3bb06cc7c18775ae17a06110cb",
+      "blockchainMode": "PRODUCTION"
+    },
+    "erc20_token": {
+      "success": true,
+      "transactionHash": "39759d635fc5c170e5453d204827f13674f66a31e185381ebce6e63eab8bffc6",
+      "network": "ethereum",
+      "currency": "ERC20",
+      "amount": 10000,
+      "toAddress": "0x3f8f2E2787ddeBf40E92CF5F31C14931622e1dca",
+      "status": "PRODUCTION_EXECUTED",
+      "timestamp": "2025-07-09T13:03:13.877261",
+      "explorerUrl": "https://etherscan.io/tx/39759d635fc5c170e5453d204827f13674f66a31e185381ebce6e63eab8bffc6",
+      "blockchainMode": "PRODUCTION"
+    }
+  }
+}

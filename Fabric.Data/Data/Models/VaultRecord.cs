@@ -15,5 +15,9 @@ namespace Fabric.Data.Data.Models
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
         public string AuditTrail { get; set; } = string.Empty;
         public bool IsLocked { get; set; } = false;
+        public string Currency { get; set; } = "EUR";
+        public string VaultName { get; set; } = string.Empty;
+        public string[] PairedWallets { get; set; } = Array.Empty<string>();
+        public string[] IssuedCards { get; set; } = Array.Empty<string>();
     }
 }

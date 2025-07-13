@@ -13,5 +13,6 @@ var app = builder.Build();
 
 app.MapGrpcService<PulseService>();
 app.MapGet("/", () => "KorePulse Module - Monitoring & Ingestion Service");
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KorePulse.Module" }));
 
 app.Run();
