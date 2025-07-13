@@ -26,6 +26,8 @@ namespace KoreNet.API.Handlers
         Task<string> PairBankAccountAsync(Guid vaultId, string bankAccountId, string bankName, string swiftCode);
         Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(Guid vaultId);
         Task<TransferResult> ProcessBitcoinTransferAsync(Models.BitcoinTransferRequest request);
+        Task<TransferResult> ExecuteBitcoinTransferAsync(double amount, string destination, string sourceVault);
+        Task<TransferResult> ExecuteEthereumTransferAsync(double amount, string destination, string sourceVault);
     }
 
     public class CryptoTransferRequest
@@ -65,6 +67,11 @@ namespace KoreNet.API.Handlers
         public string ExternalAddress { get; set; } = string.Empty;
         public double ConvertedAmount { get; set; }
         public string ExtractionResult { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Destination { get; set; } = string.Empty;
+        public string Source { get; set; } = string.Empty;
     }
 
     public class TransferStatus
