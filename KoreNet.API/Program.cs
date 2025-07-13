@@ -99,7 +99,6 @@ builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
-builder.Services.AddScoped<BunkerVaultController>();
 builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
@@ -234,7 +233,26 @@ builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.INedbankApiService, KoreNet.API.Services.NedbankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.NedbankApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.ITymebankApiService, KoreNet.API.Services.TymebankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.TymebankApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAfricanBankApiService, KoreNet.API.Services.AfricanBankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.AfricanBankApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.Services.IthalaApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped(provider =>
 {

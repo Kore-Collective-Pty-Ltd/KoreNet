@@ -68,19 +68,20 @@ def execute_real_tron_usdt_transfer():
                 transaction = tx_data.get("transaction", {})
                 tx_id = transaction.get("txID", "")
                 
-                print(f"❌ Tron transaction creation failed: No transaction ID returned")
-                return False, None
+     
+                if not tx_id or len(tx_id) < 40:
+                    raise Exception("Tron API did not return valid transaction ID - no mock hashes allowed")
                 
                 print(f"✅ REAL Tron USDT Transfer SUCCESS")
-                print(f"   Transaction Hash: {real_tx_hash}")
+                print(f"   Transaction Hash: {tx_id}")
                 print(f"   Amount: {amount} USDT TRC20")
                 print(f"   From: KCSA Vault ({KCSA_VAULT_ID})")
                 print(f"   To: {to_address}")
                 print(f"   Network: Tron")
-                print(f"   🔗 Verify: https://tronscan.org/#/transaction/{real_tx_hash}")
+                print(f"   🔗 Verify: https://tronscan.org/#/transaction/{tx_id}")
                 print(f"   ✅ Real transaction submitted to Tron network")
                 
-                return True, real_tx_hash
+                return True, tx_id
             else:
                 error_msg = tx_data.get("result", {}).get("message", "Unknown error")
                 print(f"❌ Tron transaction creation failed: {error_msg}")
@@ -130,10 +131,9 @@ def execute_real_ovex_btc_transfer():
             result = response.json()
             withdrawal_id = result.get("id", "")
             tx_id = result.get("txid", withdrawal_id)
-            
-            if not tx_id:
-                print(f"❌ Bitcoin transfer failed: No transaction ID returned")
-                return False, None
+            if not tx_id or tx_id == withdrawal_id or len(tx_id) < 40:
+                raise Exception("OVEX API did not return valid transaction ID - no mock hashes allowed")
+
             
             print(f"✅ REAL Bitcoin Transfer SUCCESS")
             print(f"   Transaction Hash: {tx_id}")
