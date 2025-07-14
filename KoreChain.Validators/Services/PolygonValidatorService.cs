@@ -4,17 +4,17 @@ using System.Numerics;
 using Nethereum.Web3;
 using Nethereum.Web3.Accounts;
 using Nethereum.Contracts;
-using Nethereum.StandardTokenEIP20;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
     public interface IPolygonValidatorService
     {
-        Task<ValidatorTransactionResult> CreatePolygonTransactionAsync(string toAddress, double amount, string currency);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreatePolygonTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
     }
 
@@ -47,14 +47,14 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        public async Task<ValidatorTransactionResult> CreatePolygonTransactionAsync(string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreatePolygonTransactionAsync(string toAddress, double amount, string currency)
         {
             try
             {
                 if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
                 {
                     await _auditTrail.LogAsync("PolygonValidatorInvalidAddress", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
                     { 
                         Success = false, 
                         Error = "Invalid Polygon address format",
@@ -73,7 +73,7 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     await _auditTrail.LogAsync("PolygonValidatorUnsupportedCurrency", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
                     { 
                         Success = false, 
                         Error = $"Unsupported currency: {currency}",
@@ -84,7 +84,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("PolygonValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = false, 
                     Error = ex.Message,
@@ -93,7 +93,7 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
         {
             var amountInUnits = new BigInteger(amount * 1000000); // USDT has 6 decimals
             var standardTokenService = new StandardTokenService(_web3, _usdtContractAddress);
@@ -116,7 +116,7 @@ namespace KoreChain.Validators.Services
                 timestamp = DateTime.UtcNow
             });
 
-            return new ValidatorTransactionResult 
+            return new KoreChain.Validators.Types.ValidatorTransactionResult 
             { 
                 Success = true, 
                 TransactionHash = txHash.TransactionHash,
@@ -125,7 +125,7 @@ namespace KoreChain.Validators.Services
             };
         }
 
-        private async Task<ValidatorTransactionResult> CreateMaticTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateMaticTransactionAsync(string toAddress, double amount)
         {
             var amountInWei = Web3.Convert.ToWei((decimal)amount);
             var txHash = await _web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, (decimal)amount);
@@ -140,7 +140,7 @@ namespace KoreChain.Validators.Services
                 timestamp = DateTime.UtcNow
             });
 
-            return new ValidatorTransactionResult 
+            return new KoreChain.Validators.Types.ValidatorTransactionResult 
             { 
                 Success = true, 
                 TransactionHash = txHash.TransactionHash,
@@ -149,13 +149,13 @@ namespace KoreChain.Validators.Services
             };
         }
 
-        public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
             var receipt = await _web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
             
             if (receipt != null)
             {
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = receipt.Status.Value == 1,
                     TransactionHash = txHash,
@@ -164,7 +164,7 @@ namespace KoreChain.Validators.Services
                 };
             }
 
-            return new ValidatorTransactionResult 
+            return new KoreChain.Validators.Types.ValidatorTransactionResult 
             { 
                 Success = false, 
                 Error = "Transaction not found",

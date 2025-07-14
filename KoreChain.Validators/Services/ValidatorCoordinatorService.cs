@@ -2,12 +2,13 @@ using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
     public interface IValidatorCoordinatorService
     {
-        Task<ValidatorTransactionResult> ExecuteBlockchainTransactionAsync(string network, string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ExecuteBlockchainTransactionAsync(string network, string toAddress, double amount, string currency);
         Task<bool> AreValidatorsHealthyAsync();
         Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync();
     }
@@ -109,7 +110,6 @@ namespace KoreChain.Validators.Services
         private readonly IThorchainValidatorService _thorchainValidator;
         
         private readonly IBitcoinCoreValidatorService _bitcoinCoreValidator;
-        private readonly IBitcoinCashValidatorService _bitcoinCashValidator;
         private readonly IBitcoinSVValidatorService _bitcoinSVValidator;
         private readonly IBitcoinGoldValidatorService _bitcoinGoldValidator;
         private readonly IBitcoinDiamondValidatorService _bitcoinDiamondValidator;
@@ -228,7 +228,6 @@ namespace KoreChain.Validators.Services
             IOsmosisValidatorService osmosisValidator,
             IThorchainValidatorService thorchainValidator,
             IBitcoinCoreValidatorService bitcoinCoreValidator,
-            IBitcoinCashValidatorService bitcoinCashValidator,
             IBitcoinSVValidatorService bitcoinSVValidator,
             IBitcoinGoldValidatorService bitcoinGoldValidator,
             IBitcoinDiamondValidatorService bitcoinDiamondValidator,
@@ -345,7 +344,6 @@ namespace KoreChain.Validators.Services
             _osmosisValidator = osmosisValidator;
             _thorchainValidator = thorchainValidator;
             _bitcoinCoreValidator = bitcoinCoreValidator;
-            _bitcoinCashValidator = bitcoinCashValidator;
             _bitcoinSVValidator = bitcoinSVValidator;
             _bitcoinGoldValidator = bitcoinGoldValidator;
             _bitcoinDiamondValidator = bitcoinDiamondValidator;
@@ -369,11 +367,11 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
         }
 
-        public async Task<ValidatorTransactionResult> ExecuteBlockchainTransactionAsync(string network, string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ExecuteBlockchainTransactionAsync(string network, string toAddress, double amount, string currency)
         {
             try
             {
-                ValidatorTransactionResult result;
+                KoreChain.Validators.Types.ValidatorTransactionResult result;
 
                 switch (network.ToLower())
                 {
@@ -426,38 +424,29 @@ namespace KoreChain.Validators.Services
                         result = await _harmonyValidator.CreateHarmonyTransactionAsync(toAddress, amount, currency);
                         break;
                     case "celo":
-                    case "celo":
                         result = await _celoValidator.CreateCeloTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "aurora":
                     case "aurora":
                         result = await _auroraValidator.CreateAuroraTransactionAsync(toAddress, amount, currency);
                         break;
                     case "evmos":
-                    case "evmos":
                         result = await _evmosValidator.CreateEvmosTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "kava":
                     case "kava":
                         result = await _kavaValidator.CreateKavaTransactionAsync(toAddress, amount, currency);
                         break;
                     case "metis":
-                    case "metis":
                         result = await _metisValidator.CreateMetisTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "boba":
                     case "boba":
                         result = await _bobaValidator.CreateBobaTransactionAsync(toAddress, amount, currency);
                         break;
                     case "base":
-                    case "base":
                         result = await _baseValidator.CreateBaseTransactionAsync(toAddress, amount, currency);
                         break;
                     case "linea":
-                    case "linea":
                         result = await _lineaValidator.CreateLineaTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "scroll":
                     case "scroll":
                         result = await _scrollValidator.CreateScrollTransactionAsync(toAddress, amount, currency);
                         break;
@@ -478,14 +467,11 @@ namespace KoreChain.Validators.Services
                         result = await _mantleValidator.CreateMantleTransactionAsync(toAddress, amount, currency);
                         break;
                     case "blast":
-                    case "blast":
                         result = await _blastValidator.CreateBlastTransactionAsync(toAddress, amount, currency);
                         break;
                     case "mode":
-                    case "mode":
                         result = await _modeValidator.CreateModeTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "frax":
                     case "frax":
                         result = await _fraxValidator.CreateFraxTransactionAsync(toAddress, amount, currency);
                         break;
@@ -514,7 +500,6 @@ namespace KoreChain.Validators.Services
                         result = await _oasisValidator.CreateOasisTransactionAsync(toAddress, amount, currency);
                         break;
                     case "fuse":
-                    case "fuse":
                         result = await _fuseValidator.CreateFuseTransactionAsync(toAddress, amount, currency);
                         break;
                     case "solana":
@@ -534,7 +519,6 @@ namespace KoreChain.Validators.Services
                         result = await _cosmosValidator.CreateCosmosTransactionAsync(toAddress, amount, currency);
                         break;
                     case "near":
-                    case "near":
                         result = await _nearValidator.CreateNearTransactionAsync(toAddress, amount, currency);
                         break;
                     case "aptos":
@@ -549,7 +533,6 @@ namespace KoreChain.Validators.Services
                     case "algo":
                         result = await _algorandValidator.CreateAlgorandTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "sui":
                     case "sui":
                         result = await _suiValidator.CreateSuiTransactionAsync(toAddress, amount, currency);
                         break;
@@ -586,7 +569,6 @@ namespace KoreChain.Validators.Services
                         result = await _moneroValidator.CreateMoneroTransactionAsync(toAddress, amount, currency);
                         break;
                     case "dash":
-                    case "dash":
                         result = await _dashValidator.CreateDashTransactionAsync(toAddress, amount, currency);
                         break;
                     case "filecoin":
@@ -602,7 +584,6 @@ namespace KoreChain.Validators.Services
                         result = await _tezosValidator.CreateTezosTransactionAsync(toAddress, amount, currency);
                         break;
                     case "flow":
-                    case "flow":
                         result = await _flowValidator.CreateFlowTransactionAsync(toAddress, amount, currency);
                         break;
                     case "elrond":
@@ -614,10 +595,8 @@ namespace KoreChain.Validators.Services
                         result = await _zilliqaValidator.CreateZilliqaTransactionAsync(toAddress, amount, currency);
                         break;
                     case "waves":
-                    case "waves":
                         result = await _wavesValidator.CreateWavesTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "neo":
                     case "neo":
                         result = await _neoValidator.CreateNeoTransactionAsync(toAddress, amount, currency);
                         break;
@@ -630,7 +609,6 @@ namespace KoreChain.Validators.Services
                         result = await _loopringValidator.CreateLoopringTransactionAsync(toAddress, amount, currency);
                         break;
                     case "dydx":
-                    case "dydx":
                         result = await _dyDxValidator.CreateDyDxTransactionAsync(toAddress, amount, currency);
                         break;
                     case "polygonhermez":
@@ -638,10 +616,8 @@ namespace KoreChain.Validators.Services
                         result = await _polygonHermezValidator.CreatePolygonHermezTransactionAsync(toAddress, amount, currency);
                         break;
                     case "aztec":
-                    case "aztec":
                         result = await _aztecValidator.CreateAztecTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "fuel":
                     case "fuel":
                         result = await _fuelValidator.CreateFuelTransactionAsync(toAddress, amount, currency);
                         break;
@@ -835,7 +811,7 @@ namespace KoreChain.Validators.Services
                         break;
                     default:
                         await _auditTrail.LogAsync("ValidatorCoordinatorUnsupportedNetwork", new { network, toAddress, amount, currency });
-                        return new ValidatorTransactionResult 
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult 
                         { 
                             Success = false, 
                             Error = $"Unsupported network: {network}",
@@ -860,7 +836,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("ValidatorCoordinatorError", new { error = ex.Message, network, toAddress, amount, currency });
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = false, 
                     Error = ex.Message,
