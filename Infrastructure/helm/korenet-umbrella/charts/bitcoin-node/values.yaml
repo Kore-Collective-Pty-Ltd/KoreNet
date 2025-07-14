@@ -50,7 +50,7 @@ persistence:
   enabled: true
   storageClass: ""
   accessMode: ReadWriteOnce
-  size: 2048Gi
+  size: 8192Gi
 
 bitcoin:
   network: mainnet
