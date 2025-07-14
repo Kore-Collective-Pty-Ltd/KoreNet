@@ -16,11 +16,11 @@ namespace KoreNet.API.Handlers
 
     public class VaultHandler : IVaultHandler
     {
-        private readonly FabricData.FabricDataClient _client;
+        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
 
-        public VaultHandler(FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail)
+        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail)
         {
             _client = client;
             _encryption = encryption;
