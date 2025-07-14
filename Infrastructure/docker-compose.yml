@@ -1,0 +1,187 @@
+version: '3.8'
+
+services:
+  korenet-api:
+    build:
+      context: ..
+      dockerfile: KoreNet.API/Dockerfile
+    ports:
+      - "5000:80"
+      - "5001:443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
+    depends_on:
+      - sqlserver
+      - rabbitmq
+    networks:
+      - korenet-network
+
+  fabric-data:
+    build:
+      context: ../Fabric.Data
+      dockerfile: Dockerfile
+    ports:
+      - "5002:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
+    depends_on:
+      - sqlserver
+    networks:
+      - korenet-network
+
+  koreid-module:
+    build:
+      context: ../KoreID.Module
+      dockerfile: Dockerfile
+    ports:
+      - "5003:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
+    depends_on:
+      - sqlserver
+    networks:
+      - korenet-network
+
+  korevalues-module:
+    build:
+      context: ../KoreValues.Module
+      dockerfile: Dockerfile
+    ports:
+      - "5004:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
+    depends_on:
+      - sqlserver
+    networks:
+      - korenet-network
+
+  lick-module:
+    build:
+      context: ../LICK.Module
+      dockerfile: Dockerfile
+    ports:
+      - "5005:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - sqlserver
+    networks:
+      - korenet-network
+
+  korepulse-module:
+    build:
+      context: ../KorePulse.Module
+      dockerfile: Dockerfile
+    ports:
+      - "5006:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - sqlserver
+    networks:
+      - korenet-network
+
+  stablecoin-module:
+    build:
+      context: ../Stablecoin.Module
+      dockerfile: Dockerfile
+    ports:
+      - "5007:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - sqlserver
+    networks:
+      - korenet-network
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - korenet-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      - RABBITMQ_DEFAULT_USER=korenet
+      - RABBITMQ_DEFAULT_PASS=korenet123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - korenet-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - korenet-network
+
+  ethereum-node:
+    image: ethereum/client-go:latest
+    container_name: korenet-ethereum-node
+    ports:
+      - "8545:8545"
+      - "8546:8546"
+    command: --http --http.addr 0.0.0.0 --http.port 8545 --http.api eth,net,web3 --ws --ws.addr 0.0.0.0 --ws.port 8546
+    networks:
+      - korenet-network
+
+  tron-node:
+    image: tronprotocol/java-tron:latest
+    container_name: korenet-tron-node
+    ports:
+      - "8090:8090"
+      - "50051:50051"
+    networks:
+      - korenet-network
+
+  bitcoin-node:
+    image: bitcoin/bitcoin:latest
+    container_name: korenet-bitcoin-node
+    ports:
+      - "8332:8332"
+      - "8333:8333"
+    environment:
+      - BITCOIN_RPC_USER=${BITCOIN_RPC_USER}
+      - BITCOIN_RPC_PASSWORD=${BITCOIN_RPC_PASSWORD}
+    command: >
+      bitcoind
+      -server=1
+      -rpcallowip=0.0.0.0/0
+      -rpcbind=0.0.0.0:8332
+      -rpcuser=${BITCOIN_RPC_USER}
+      -rpcpassword=${BITCOIN_RPC_PASSWORD}
+      -wallet=kcsa-vault
+      -deprecatedrpc=create_bdb
+      -txindex=1
+      -daemon=0
+      -printtoconsole=1
+    volumes:
+      - bitcoin_data:/home/bitcoin/.bitcoin
+    networks:
+      - korenet-network
+
+volumes:
+  sqlserver_data:
+  rabbitmq_data:
+  redis_data:
+  bitcoin_data:
+networks:
+  korenet-network:
+    driver: bridge
