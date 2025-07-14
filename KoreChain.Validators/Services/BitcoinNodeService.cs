@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {

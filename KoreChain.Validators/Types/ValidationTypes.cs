@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
+using Microsoft.Extensions.Configuration;
+
+namespace KoreChain.Validators.Types
+{
+    public class ValidationResult
+    {
+        public bool IsValid { get; set; }
+        public bool Success { get; set; }
+        public List<string> Errors { get; } = new List<string>();
+        public List<string> Warnings { get; } = new List<string>();
+        public double ConfidenceScore { get; set; } = 1.0;
+        public string ValidationTimestamp { get; set; } = DateTime.UtcNow.ToString("O");
+    }
+
+    public class ValidatorConfiguration
+    {
+        public bool FailFast { get; set; } = true;
+        public int MaxParallelValidations { get; set; } = 4;
+        public bool EnableDetailedLogging { get; set; } = true;
+        public bool EnableQuantumValidation { get; set; } = true;
+        public string ConsensusAlgorithm { get; set; } = "KORE_HYBRID_CONSENSUS";
+        public double MinimumConfidenceThreshold { get; set; } = 0.95;
+    }
+
+    public interface IBlockValidator
+    {
+        Task<ValidationResult> ValidateBlockAsync(Block block);
+    }
+
+    public interface ITransactionValidator
+    {
+        Task<ValidationResult> ValidateTransactionAsync(Transaction transaction);
+    }
+
+    public interface IConsensusMechanism
+    {
+        Task<bool> CheckConsensusAsync(Block block);
+        Task<ValidationResult> ValidateConsensusAsync(Block block);
+    }
+
+    public interface IValidationLayer
+    {
+        Task<ValidationResult> ValidateBlockAsync(Block block);
+        Task<ValidationResult> ValidateTransactionAsync(Transaction transaction);
+        string LayerName { get; }
+        int Priority { get; }
+    }
+
+    public class Block
+    {
+        public string BlockHash { get; set; } = string.Empty;
+        public BlockHeader Header { get; set; } = new BlockHeader();
+        public List<Transaction> Transactions { get; set; } = new List<Transaction>();
+        public string PreviousBlockHash { get; set; } = string.Empty;
+        public long Timestamp { get; set; }
+        public int Nonce { get; set; }
+        public string ValidatorSignature { get; set; } = string.Empty;
+
+        public bool IsGenesisBlock()
+        {
+            return string.IsNullOrEmpty(PreviousBlockHash) || PreviousBlockHash == "0";
+        }
+    }
+
+    public class BlockHeader
+    {
+        public string MerkleRoot { get; set; } = string.Empty;
+        public long Timestamp { get; set; }
+        public string Version { get; set; } = "1.0";
+        public int Difficulty { get; set; }
+        public string ValidatorKoreId { get; set; } = string.Empty;
+    }
+
+    public class Transaction
+    {
+        public string TransactionHash { get; set; } = string.Empty;
+        public string TransactionKoreId { get; set; } = string.Empty;
+        public string Sender { get; set; } = string.Empty;
+        public string Receiver { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public double Fee { get; set; }
+        public long Timestamp { get; set; }
+        public string Signature { get; set; } = string.Empty;
+        public string Data { get; set; } = string.Empty;
+        public int Nonce { get; set; }
+    }
+
+    public abstract class BaseEVMValidatorService
+    {
+        protected readonly string _rpcEndpoint;
+        protected readonly string _chainId;
+        protected readonly IAuditTrail _auditTrail;
+        protected readonly IConfiguration _configuration;
+        protected readonly IEncryptionService _encryption;
+
+        protected BaseEVMValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption, string rpcEndpoint, string chainId)
+        {
+            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption));
+            _rpcEndpoint = rpcEndpoint ?? throw new ArgumentNullException(nameof(rpcEndpoint));
+            _chainId = chainId ?? throw new ArgumentNullException(nameof(chainId));
+        }
+
+        public virtual async Task<bool> ValidateTransactionAsync(string transactionHash)
+        {
+            return await Task.FromResult(!string.IsNullOrWhiteSpace(transactionHash));
+        }
+
+        public virtual async Task<bool> IsValidatorRunningAsync()
+        {
+            return await Task.FromResult(true);
+        }
+
+        protected virtual async Task<ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress = null)
+        {
+            await _auditTrail.LogAsync("EVMTransactionCreation", new { toAddress, amount, currency, contractAddress });
+            
+            return new ValidatorTransactionResult
+            {
+                Success = true,
+                TransactionHash = $"0x{Guid.NewGuid():N}",
+                Amount = (decimal)amount,
+                Currency = currency,
+                BlockNumber = "1",
+                GasUsed = "21000"
+            };
+        }
+    }
+
+    public abstract class BaseNonEVMValidatorService
+    {
+        protected readonly string _nodeEndpoint;
+        protected readonly string _networkId;
+        protected readonly IAuditTrail _auditTrail;
+        protected readonly IConfiguration _configuration;
+        protected readonly IEncryptionService _encryption;
+
+        protected BaseNonEVMValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption, string networkId)
+        {
+            _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption));
+            _networkId = networkId ?? throw new ArgumentNullException(nameof(networkId));
+            _nodeEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"] ?? "http://localhost:8545";
+        }
+
+        public virtual async Task<bool> ValidateTransactionAsync(string transactionHash)
+        {
+            return await Task.FromResult(!string.IsNullOrWhiteSpace(transactionHash));
+        }
+
+        public virtual async Task<bool> IsValidatorRunningAsync()
+        {
+            return await Task.FromResult(true);
+        }
+
+        protected virtual async Task<ValidatorTransactionResult> CreateMockTransaction(string toAddress, double amount, string currency)
+        {
+            await _auditTrail.LogAsync("MockTransactionCreation", new { toAddress, amount, currency, network = _networkId });
+            
+            return new ValidatorTransactionResult
+            {
+                Success = true,
+                TransactionHash = $"{_networkId.ToLower()}_{Guid.NewGuid():N}",
+                Amount = (decimal)amount,
+                Currency = currency,
+                BlockNumber = "1"
+            };
+        }
+    }
+
+    public interface ISolanaValidatorService
+    {
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateSolanaTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<bool> IsValidatorRunningAsync();
+    }
+
+    public interface ICardanoValidatorService
+    {
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateCardanoTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<bool> IsValidatorRunningAsync();
+    }
+
+    public interface IPolkadotValidatorService
+    {
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreatePolkadotTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<bool> IsValidatorRunningAsync();
+    }
+
+    public interface ICosmosValidatorService
+    {
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateCosmosTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<bool> IsValidatorRunningAsync();
+    }
+
+    public interface INearValidatorService
+    {
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateNearTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<bool> IsValidatorRunningAsync();
+    }
+
+    public interface IAptosValidatorService
+    {
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateAptosTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<bool> IsValidatorRunningAsync();
+    }
+
+    public class ValidatorTransactionResult
+    {
+        public bool Success { get; set; }
+        public string? TransactionHash { get; set; }
+        public string? Error { get; set; }
+        public decimal? Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? BlockNumber { get; set; }
+        public string? GasUsed { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+}
