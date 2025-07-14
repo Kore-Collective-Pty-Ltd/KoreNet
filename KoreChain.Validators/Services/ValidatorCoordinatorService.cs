@@ -480,7 +480,6 @@ namespace KoreChain.Validators.Services
                         result = await _liskValidator.CreateLiskTransactionAsync(toAddress, amount, currency);
                         break;
                     case "taiko":
-                    case "taiko":
                         result = await _taikoValidator.CreateTaikoTransactionAsync(toAddress, amount, currency);
                         break;
                     case "immutablex":
@@ -554,7 +553,7 @@ namespace KoreChain.Validators.Services
                         break;
                     case "bitcoincash":
                     case "bch":
-                        result = await _bitcoinCashValidator.CreateBitcoinCashTransactionAsync(toAddress, amount, currency);
+                        result = await _bitcoinCashValidator.CreateBitcoinCashTransactionAsync(toAddress, amount);
                         break;
                     case "dogecoin":
                     case "doge":
@@ -650,7 +649,6 @@ namespace KoreChain.Validators.Services
                         result = await _polygonPosValidator.CreatePolygonPosTransactionAsync(toAddress, amount, currency);
                         break;
                     case "xdai":
-                    case "xdai":
                         result = await _xDaiValidator.CreateXDaiTransactionAsync(toAddress, amount, currency);
                         break;
                     case "ronin":
@@ -661,7 +659,6 @@ namespace KoreChain.Validators.Services
                     case "icp":
                         result = await _internetComputerValidator.CreateInternetComputerTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "theta":
                     case "theta":
                         result = await _thetaValidator.CreateThetaTransactionAsync(toAddress, amount, currency);
                         break;
@@ -682,7 +679,6 @@ namespace KoreChain.Validators.Services
                         result = await _iconValidator.CreateIconTransactionAsync(toAddress, amount, currency);
                         break;
                     case "qtum":
-                    case "qtum":
                         result = await _qtumValidator.CreateQtumTransactionAsync(toAddress, amount, currency);
                         break;
                     case "stratis":
@@ -694,14 +690,11 @@ namespace KoreChain.Validators.Services
                         result = await _liskL2Validator.CreateLiskL2TransactionAsync(toAddress, amount, currency);
                         break;
                     case "ark":
-                    case "ark":
                         result = await _arkValidator.CreateArkTransactionAsync(toAddress, amount, currency);
                         break;
                     case "nano":
-                    case "nano":
                         result = await _nanoValidator.CreateNanoTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "mina":
                     case "mina":
                         result = await _minaValidator.CreateMinaTransactionAsync(toAddress, amount, currency);
                         break;
@@ -728,10 +721,6 @@ namespace KoreChain.Validators.Services
                     case "bitcoincore":
                     case "btc":
                         result = await _bitcoinCoreValidator.CreateBitcoinCoreTransactionAsync(toAddress, amount);
-                        break;
-                    case "bitcoincash":
-                    case "bch":
-                        result = await _bitcoinCashValidator.CreateBitcoinCashTransactionAsync(toAddress, amount);
                         break;
                     case "bitcoinsv":
                     case "bsv":
