@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
+using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
 using KoreChain.Validators.Types;
 
@@ -8,19 +9,20 @@ namespace KoreChain.Validators.Services
 {
     public interface IValidatorCoordinatorService
     {
+
+        Task<ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount, string currency);
+        Task<ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount);
+        Task<ValidatorTransactionResult> ValidateTransactionAsync(string blockchain, string txHash);
+        Task<ValidatorHealthStatus> GetValidatorHealthAsync();
+
         Task<KoreChain.Validators.Types.ValidatorTransactionResult> ExecuteBlockchainTransactionAsync(string network, string toAddress, double amount, string currency);
         Task<bool> AreValidatorsHealthyAsync();
-        Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync();
     }
 
     public class ValidatorCoordinatorService : IValidatorCoordinatorService
     {
         private readonly IEthereumValidatorService _ethereumValidator;
         private readonly ITronValidatorService _tronValidator;
-        private readonly IPolygonValidatorService _polygonValidator;
-        private readonly IBscValidatorService _bscValidator;
-        private readonly IAvalancheValidatorService _avalancheValidator;
-        private readonly IArbitrumValidatorService _arbitrumValidator;
         private readonly IBitcoinValidatorService _bitcoinValidator;
         private readonly IFantomValidatorService _fantomValidator;
         private readonly ICronosValidatorService _cronosValidator;
@@ -136,14 +138,11 @@ namespace KoreChain.Validators.Services
         public ValidatorCoordinatorService(
             IEthereumValidatorService ethereumValidator,
             ITronValidatorService tronValidator,
+            IBitcoinValidatorService bitcoinValidator)
             IPolygonValidatorService polygonValidator,
             IBscValidatorService bscValidator,
             IAvalancheValidatorService avalancheValidator,
             IArbitrumValidatorService arbitrumValidator,
-<<<<<<< HEAD
-            IBitcoinValidatorService bitcoinValidator,
-||||||| 5df19c0b
-=======
             IFantomValidatorService fantomValidator,
             ICronosValidatorService cronosValidator,
             IMoonbeamValidatorService moonbeamValidator,
@@ -251,20 +250,19 @@ namespace KoreChain.Validators.Services
             IBitcoinBlueValidatorService bitcoinBlueValidator,
             IBitcoinLightningValidatorService bitcoinLightningValidator,
             IBitcoinSegwitValidatorService bitcoinSegwitValidator,
->>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
             IAuditTrail auditTrail,
             IConfiguration configuration)
         {
             _ethereumValidator = ethereumValidator;
             _tronValidator = tronValidator;
-            _polygonValidator = polygonValidator;
-            _bscValidator = bscValidator;
-            _avalancheValidator = avalancheValidator;
-            _arbitrumValidator = arbitrumValidator;
-<<<<<<< HEAD
             _bitcoinValidator = bitcoinValidator;
-||||||| 5df19c0b
-=======
+        }
+
+        public async Task<ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount, string currency)
+        {
+            try
+            {
+                ValidatorTransactionResult result = null;
             _fantomValidator = fantomValidator;
             _cronosValidator = cronosValidator;
             _moonbeamValidator = moonbeamValidator;
@@ -372,7 +370,6 @@ namespace KoreChain.Validators.Services
             _bitcoinBlueValidator = bitcoinBlueValidator;
             _bitcoinLightningValidator = bitcoinLightningValidator;
             _bitcoinSegwitValidator = bitcoinSegwitValidator;
->>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
             _auditTrail = auditTrail;
             _configuration = configuration;
         }
@@ -383,39 +380,22 @@ namespace KoreChain.Validators.Services
             {
                 KoreChain.Validators.Types.ValidatorTransactionResult result;
 
-                switch (network.ToLower())
+                switch (blockchain.ToLower())
                 {
                     case "ethereum":
-                    case "erc20":
+                    case "eth":
                         result = await _ethereumValidator.CreateEthereumTransactionAsync(toAddress, amount, currency);
                         break;
                     case "tron":
-                    case "trc20":
+                    case "trx":
                         result = await _tronValidator.CreateTronTransactionAsync(toAddress, amount, currency);
                         break;
-                    case "polygon":
-                    case "matic":
-                        result = await _polygonValidator.CreatePolygonTransactionAsync(toAddress, amount, currency);
-                        break;
-                    case "bsc":
-                    case "binance":
-                        result = await _bscValidator.CreateBscTransactionAsync(toAddress, amount, currency);
-                        break;
-                    case "avalanche":
-                    case "avax":
-                        result = await _avalancheValidator.CreateAvalancheTransactionAsync(toAddress, amount, currency);
-                        break;
-                    case "arbitrum":
-                    case "arb":
-                        result = await _arbitrumValidator.CreateArbitrumTransactionAsync(toAddress, amount, currency);
-                        break;
-<<<<<<< HEAD
                     case "bitcoin":
                     case "btc":
                         result = await _bitcoinValidator.CreateBitcoinTransactionAsync(toAddress, amount, currency);
                         break;
-||||||| 5df19c0b
-=======
+                    default:
+                        return new ValidatorTransactionResult 
                     case "fantom":
                     case "ftm":
                         result = await _fantomValidator.CreateFantomTransactionAsync(toAddress, amount, currency);
@@ -815,33 +795,26 @@ namespace KoreChain.Validators.Services
                     case "btcsegwit":
                         result = await _bitcoinSegwitValidator.CreateBitcoinSegwitTransactionAsync(toAddress, amount);
                         break;
->>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
                     default:
                         await _auditTrail.LogAsync("ValidatorCoordinatorUnsupportedNetwork", new { network, toAddress, amount, currency });
                         return new KoreChain.Validators.Types.ValidatorTransactionResult 
                         { 
                             Success = false, 
-                            Error = $"Unsupported network: {network}",
+                            Error = $"Unsupported blockchain: {blockchain}",
                             TransactionHash = string.Empty
                         };
                 }
 
-                await _auditTrail.LogAsync("ValidatorCoordinatorTransaction", new 
+                return result ?? new ValidatorTransactionResult 
                 { 
-                    network, 
-                    toAddress, 
-                    amount, 
-                    currency,
-                    success = result.Success,
-                    txHash = result.TransactionHash,
-                    error = result.Error,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return result;
+                    Success = false, 
+                    Error = "Transaction creation failed",
+                    TransactionHash = string.Empty
+                };
             }
             catch (Exception ex)
             {
+                return new ValidatorTransactionResult 
                 await _auditTrail.LogAsync("ValidatorCoordinatorError", new { error = ex.Message, network, toAddress, amount, currency });
                 return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
@@ -852,272 +825,85 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        public async Task<bool> AreValidatorsHealthyAsync()
+        public async Task<ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount)
         {
-            var ethereumHealthy = await _ethereumValidator.IsValidatorRunningAsync();
-            var tronHealthy = await _tronValidator.IsValidatorRunningAsync();
-            var polygonHealthy = await _polygonValidator.IsValidatorRunningAsync();
-            var bscHealthy = await _bscValidator.IsValidatorRunningAsync();
-            var avalancheHealthy = await _avalancheValidator.IsValidatorRunningAsync();
-            var arbitrumHealthy = await _arbitrumValidator.IsValidatorRunningAsync();
-<<<<<<< HEAD
-            var bitcoinHealthy = await _bitcoinValidator.IsValidatorRunningAsync();
-||||||| 5df19c0b
-=======
-            var fantomHealthy = await _fantomValidator.IsValidatorRunningAsync();
-            var cronosHealthy = await _cronosValidator.IsValidatorRunningAsync();
-            var moonbeamHealthy = await _moonbeamValidator.IsValidatorRunningAsync();
-            var optimismHealthy = await _optimismValidator.IsValidatorRunningAsync();
-            var moonriverHealthy = await _moonriverValidator.IsValidatorRunningAsync();
-            var harmonyHealthy = await _harmonyValidator.IsValidatorRunningAsync();
-            var celoHealthy = await _celoValidator.IsValidatorRunningAsync();
-            var auroraHealthy = await _auroraValidator.IsValidatorRunningAsync();
-            var evmosHealthy = await _evmosValidator.IsValidatorRunningAsync();
-            var kavaHealthy = await _kavaValidator.IsValidatorRunningAsync();
-            var metisHealthy = await _metisValidator.IsValidatorRunningAsync();
-            var bobaHealthy = await _bobaValidator.IsValidatorRunningAsync();
-            var baseHealthy = await _baseValidator.IsValidatorRunningAsync();
-            var lineaHealthy = await _lineaValidator.IsValidatorRunningAsync();
-            var scrollHealthy = await _scrollValidator.IsValidatorRunningAsync();
-            var zkSyncEraHealthy = await _zkSyncEraValidator.IsValidatorRunningAsync();
-            var polygonZkEvmHealthy = await _polygonZkEvmValidator.IsValidatorRunningAsync();
-            var arbitrumNovaHealthy = await _arbitrumNovaValidator.IsValidatorRunningAsync();
-            var mantleHealthy = await _mantleValidator.IsValidatorRunningAsync();
-            var blastHealthy = await _blastValidator.IsValidatorRunningAsync();
-            var modeHealthy = await _modeValidator.IsValidatorRunningAsync();
-            var fraxHealthy = await _fraxValidator.IsValidatorRunningAsync();
-            var liskHealthy = await _liskValidator.IsValidatorRunningAsync();
-            var taikoHealthy = await _taikoValidator.IsValidatorRunningAsync();
-            var immutableXHealthy = await _immutableXValidator.IsValidatorRunningAsync();
-            var gnosisHealthy = await _gnosisValidator.IsValidatorRunningAsync();
-            var klaytnHealthy = await _klaytnValidator.IsValidatorRunningAsync();
-            var oasisHealthy = await _oasisValidator.IsValidatorRunningAsync();
-            var fuseHealthy = await _fuseValidator.IsValidatorRunningAsync();
-            var solanaHealthy = await _solanaValidator.IsValidatorRunningAsync();
-            var cardanoHealthy = await _cardanoValidator.IsValidatorRunningAsync();
-            var polkadotHealthy = await _polkadotValidator.IsValidatorRunningAsync();
-            var cosmosHealthy = await _cosmosValidator.IsValidatorRunningAsync();
-            var nearHealthy = await _nearValidator.IsValidatorRunningAsync();
-            var aptosHealthy = await _aptosValidator.IsValidatorRunningAsync();
-            var terraHealthy = await _terraValidator.IsValidatorRunningAsync();
-            var algorandHealthy = await _algorandValidator.IsValidatorRunningAsync();
-            var suiHealthy = await _suiValidator.IsValidatorRunningAsync();
-            var hederaHealthy = await _hederaValidator.IsValidatorRunningAsync();
-            var stellarHealthy = await _stellarValidator.IsValidatorRunningAsync();
-            var rippleHealthy = await _rippleValidator.IsValidatorRunningAsync();
-            var litecoinHealthy = await _litecoinValidator.IsValidatorRunningAsync();
-            var bitcoinCashHealthy = await _bitcoinCashValidator.IsValidatorRunningAsync();
-            var dogecoinHealthy = await _dogecoinValidator.IsValidatorRunningAsync();
-            var zcashHealthy = await _zcashValidator.IsValidatorRunningAsync();
-            var moneroHealthy = await _moneroValidator.IsValidatorRunningAsync();
-            var dashHealthy = await _dashValidator.IsValidatorRunningAsync();
-            var filecoinHealthy = await _filecoinValidator.IsValidatorRunningAsync();
-            var kusamaHealthy = await _kusamaValidator.IsValidatorRunningAsync();
-            var tezosHealthy = await _tezosValidator.IsValidatorRunningAsync();
-            var flowHealthy = await _flowValidator.IsValidatorRunningAsync();
-            var elrondHealthy = await _elrondValidator.IsValidatorRunningAsync();
-            var zilliqaHealthy = await _zilliqaValidator.IsValidatorRunningAsync();
-            var wavesHealthy = await _wavesValidator.IsValidatorRunningAsync();
-            var neoHealthy = await _neoValidator.IsValidatorRunningAsync();
-            var starknetHealthy = await _starknetValidator.IsValidatorRunningAsync();
-            var loopringHealthy = await _loopringValidator.IsValidatorRunningAsync();
-            var dyDxHealthy = await _dyDxValidator.IsValidatorRunningAsync();
-            var polygonHermezHealthy = await _polygonHermezValidator.IsValidatorRunningAsync();
-            var aztecHealthy = await _aztecValidator.IsValidatorRunningAsync();
-            var fuelHealthy = await _fuelValidator.IsValidatorRunningAsync();
-            var cartesiHealthy = await _cartesiValidator.IsValidatorRunningAsync();
-            var skaleHealthy = await _skaleValidator.IsValidatorRunningAsync();
-            var maticPlasmaHealthy = await _maticPlasmaValidator.IsValidatorRunningAsync();
-            var omgNetworkHealthy = await _omgNetworkValidator.IsValidatorRunningAsync();
-            var arbitrumOneHealthy = await _arbitrumOneValidator.IsValidatorRunningAsync();
-            var optimismMainnetHealthy = await _optimismMainnetValidator.IsValidatorRunningAsync();
-            var polygonPosHealthy = await _polygonPosValidator.IsValidatorRunningAsync();
-            var xDaiHealthy = await _xDaiValidator.IsValidatorRunningAsync();
-            var roninHealthy = await _roninValidator.IsValidatorRunningAsync();
-            var internetComputerHealthy = await _internetComputerValidator.IsValidatorRunningAsync();
-            var thetaHealthy = await _thetaValidator.IsValidatorRunningAsync();
-            var veChainHealthy = await _veChainValidator.IsValidatorRunningAsync();
-            var iotaHealthy = await _iotaValidator.IsValidatorRunningAsync();
-            var ontologyHealthy = await _ontologyValidator.IsValidatorRunningAsync();
-            var iconHealthy = await _iconValidator.IsValidatorRunningAsync();
-            var qtumHealthy = await _qtumValidator.IsValidatorRunningAsync();
-            var stratisHealthy = await _stratisValidator.IsValidatorRunningAsync();
-            var liskL2Healthy = await _liskL2Validator.IsValidatorRunningAsync();
-            var arkHealthy = await _arkValidator.IsValidatorRunningAsync();
-            var nanoHealthy = await _nanoValidator.IsValidatorRunningAsync();
-            var minaHealthy = await _minaValidator.IsValidatorRunningAsync();
-            var kadenaHealthy = await _kadenaValidator.IsValidatorRunningAsync();
-            var secretHealthy = await _secretValidator.IsValidatorRunningAsync();
-            var injectiveHealthy = await _injectiveValidator.IsValidatorRunningAsync();
-            var osmosisHealthy = await _osmosisValidator.IsValidatorRunningAsync();
-            var thorchainHealthy = await _thorchainValidator.IsValidatorRunningAsync();
-            var bitcoinCoreHealthy = await _bitcoinCoreValidator.IsValidatorRunningAsync();
-            var bitcoinCashValidatorHealthy = await _bitcoinCashValidator.IsValidatorRunningAsync();
-            var bitcoinSVHealthy = await _bitcoinSVValidator.IsValidatorRunningAsync();
-            var bitcoinGoldHealthy = await _bitcoinGoldValidator.IsValidatorRunningAsync();
-            var bitcoinDiamondHealthy = await _bitcoinDiamondValidator.IsValidatorRunningAsync();
-            var bitcoinPrivateHealthy = await _bitcoinPrivateValidator.IsValidatorRunningAsync();
-            var bitcoinZHealthy = await _bitcoinZValidator.IsValidatorRunningAsync();
-            var bitcoinAtomHealthy = await _bitcoinAtomValidator.IsValidatorRunningAsync();
-            var bitcoinRhodiumHealthy = await _bitcoinRhodiumValidator.IsValidatorRunningAsync();
-            var bitcoinInterestHealthy = await _bitcoinInterestValidator.IsValidatorRunningAsync();
-            var bitcoinHDHealthy = await _bitcoinHDValidator.IsValidatorRunningAsync();
-            var bitcoinXHealthy = await _bitcoinXValidator.IsValidatorRunningAsync();
-            var bitcoinPlusHealthy = await _bitcoinPlusValidator.IsValidatorRunningAsync();
-            var bitcoinDarkHealthy = await _bitcoinDarkValidator.IsValidatorRunningAsync();
-            var bitcoinFastHealthy = await _bitcoinFastValidator.IsValidatorRunningAsync();
-            var bitcoinGreenHealthy = await _bitcoinGreenValidator.IsValidatorRunningAsync();
-            var bitcoinRedHealthy = await _bitcoinRedValidator.IsValidatorRunningAsync();
-            var bitcoinWhiteHealthy = await _bitcoinWhiteValidator.IsValidatorRunningAsync();
-            var bitcoinBlueHealthy = await _bitcoinBlueValidator.IsValidatorRunningAsync();
-            var bitcoinLightningHealthy = await _bitcoinLightningValidator.IsValidatorRunningAsync();
-            var bitcoinSegwitHealthy = await _bitcoinSegwitValidator.IsValidatorRunningAsync();
->>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
-            
-            await _auditTrail.LogAsync("ValidatorHealthCheck", new 
-            { 
-<<<<<<< HEAD
-                ethereumHealthy, 
-                tronHealthy,
-                polygonHealthy,
-                bscHealthy,
-                avalancheHealthy,
-                arbitrumHealthy,
-                bitcoinHealthy,
-||||||| 5df19c0b
-                ethereumHealthy, 
-                tronHealthy,
-                polygonHealthy,
-                bscHealthy,
-                avalancheHealthy,
-                arbitrumHealthy,
-=======
-                ethereumHealthy, tronHealthy, polygonHealthy, bscHealthy, avalancheHealthy, arbitrumHealthy,
-                fantomHealthy, cronosHealthy, moonbeamHealthy, optimismHealthy, moonriverHealthy, harmonyHealthy,
-                celoHealthy, auroraHealthy, evmosHealthy, kavaHealthy, metisHealthy, bobaHealthy, baseHealthy,
-                lineaHealthy, scrollHealthy, zkSyncEraHealthy, polygonZkEvmHealthy, arbitrumNovaHealthy,
-                mantleHealthy, blastHealthy, modeHealthy, fraxHealthy, liskHealthy, taikoHealthy,
-                immutableXHealthy, gnosisHealthy, klaytnHealthy, oasisHealthy, fuseHealthy, solanaHealthy,
-                cardanoHealthy, polkadotHealthy, cosmosHealthy, nearHealthy, aptosHealthy, terraHealthy,
-                algorandHealthy, suiHealthy, hederaHealthy, stellarHealthy, rippleHealthy, litecoinHealthy,
-                bitcoinCashHealthy, dogecoinHealthy, zcashHealthy, moneroHealthy, dashHealthy, filecoinHealthy,
-                kusamaHealthy, tezosHealthy, flowHealthy, elrondHealthy, zilliqaHealthy, wavesHealthy,
-                neoHealthy, starknetHealthy, loopringHealthy, dyDxHealthy, polygonHermezHealthy, aztecHealthy,
-                fuelHealthy, cartesiHealthy, skaleHealthy, maticPlasmaHealthy, omgNetworkHealthy,
-                arbitrumOneHealthy, optimismMainnetHealthy, polygonPosHealthy, xDaiHealthy, roninHealthy,
-                internetComputerHealthy, thetaHealthy, veChainHealthy, iotaHealthy, ontologyHealthy,
-                iconHealthy, qtumHealthy, stratisHealthy, liskL2Healthy, arkHealthy, nanoHealthy,
-                minaHealthy, kadenaHealthy, secretHealthy, injectiveHealthy, osmosisHealthy, thorchainHealthy,
-                bitcoinCoreHealthy, bitcoinCashValidatorHealthy, bitcoinSVHealthy, bitcoinGoldHealthy, bitcoinDiamondHealthy,
-                bitcoinPrivateHealthy, bitcoinZHealthy, bitcoinAtomHealthy, bitcoinRhodiumHealthy, bitcoinInterestHealthy,
-                bitcoinHDHealthy, bitcoinXHealthy, bitcoinPlusHealthy, bitcoinDarkHealthy, bitcoinFastHealthy,
-                bitcoinGreenHealthy, bitcoinRedHealthy, bitcoinWhiteHealthy, bitcoinBlueHealthy, bitcoinLightningHealthy, bitcoinSegwitHealthy,
->>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
-                timestamp = DateTime.UtcNow 
-            });
-
-<<<<<<< HEAD
-            return ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy && bitcoinHealthy;
-||||||| 5df19c0b
-            return ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy;
-=======
-            return ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy &&
-                   fantomHealthy && cronosHealthy && moonbeamHealthy && optimismHealthy && moonriverHealthy && harmonyHealthy &&
-                   celoHealthy && auroraHealthy && evmosHealthy && kavaHealthy && metisHealthy && bobaHealthy && baseHealthy &&
-                   lineaHealthy && scrollHealthy && zkSyncEraHealthy && polygonZkEvmHealthy && arbitrumNovaHealthy &&
-                   mantleHealthy && blastHealthy && modeHealthy && fraxHealthy && liskHealthy && taikoHealthy &&
-                   immutableXHealthy && gnosisHealthy && klaytnHealthy && oasisHealthy && fuseHealthy && solanaHealthy &&
-                   cardanoHealthy && polkadotHealthy && cosmosHealthy && nearHealthy && aptosHealthy && terraHealthy &&
-                   algorandHealthy && suiHealthy && hederaHealthy && stellarHealthy && rippleHealthy && litecoinHealthy &&
-                   bitcoinCashHealthy && dogecoinHealthy && zcashHealthy && moneroHealthy && dashHealthy && filecoinHealthy &&
-                   kusamaHealthy && tezosHealthy && flowHealthy && elrondHealthy && zilliqaHealthy && wavesHealthy &&
-                   neoHealthy && starknetHealthy && loopringHealthy && dyDxHealthy && polygonHermezHealthy && aztecHealthy &&
-                   fuelHealthy && cartesiHealthy && skaleHealthy && maticPlasmaHealthy && omgNetworkHealthy &&
-                   arbitrumOneHealthy && optimismMainnetHealthy && polygonPosHealthy && xDaiHealthy && roninHealthy &&
-                   internetComputerHealthy && thetaHealthy && veChainHealthy && iotaHealthy && ontologyHealthy &&
-                   iconHealthy && qtumHealthy && stratisHealthy && liskL2Healthy && arkHealthy && nanoHealthy &&
-                   minaHealthy && kadenaHealthy && secretHealthy && injectiveHealthy && osmosisHealthy && thorchainHealthy &&
-                   bitcoinCoreHealthy && bitcoinCashValidatorHealthy && bitcoinSVHealthy && bitcoinGoldHealthy && bitcoinDiamondHealthy &&
-                   bitcoinPrivateHealthy && bitcoinZHealthy && bitcoinAtomHealthy && bitcoinRhodiumHealthy && bitcoinInterestHealthy &&
-                   bitcoinHDHealthy && bitcoinXHealthy && bitcoinPlusHealthy && bitcoinDarkHealthy && bitcoinFastHealthy &&
-                   bitcoinGreenHealthy && bitcoinRedHealthy && bitcoinWhiteHealthy && bitcoinBlueHealthy && bitcoinLightningHealthy && bitcoinSegwitHealthy;
->>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
+            return await CreateTransactionAsync(blockchain, toAddress, amount, blockchain.ToUpper());
         }
 
-        public async Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync()
+        public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string blockchain, string txHash)
         {
-            var ethereumHealthy = await _ethereumValidator.IsValidatorRunningAsync();
-            var tronHealthy = await _tronValidator.IsValidatorRunningAsync();
-            var polygonHealthy = await _polygonValidator.IsValidatorRunningAsync();
-            var bscHealthy = await _bscValidator.IsValidatorRunningAsync();
-            var avalancheHealthy = await _avalancheValidator.IsValidatorRunningAsync();
-            var arbitrumHealthy = await _arbitrumValidator.IsValidatorRunningAsync();
-<<<<<<< HEAD
-            var bitcoinHealthy = await _bitcoinValidator.IsValidatorRunningAsync();
-||||||| 5df19c0b
-=======
-            var fantomHealthy = await _fantomValidator.IsValidatorRunningAsync();
-            var cronosHealthy = await _cronosValidator.IsValidatorRunningAsync();
-            var moonbeamHealthy = await _moonbeamValidator.IsValidatorRunningAsync();
-            var optimismHealthy = await _optimismValidator.IsValidatorRunningAsync();
-            var solanaHealthy = await _solanaValidator.IsValidatorRunningAsync();
-            var cardanoHealthy = await _cardanoValidator.IsValidatorRunningAsync();
->>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
-
-            var status = new ValidatorHealthStatus
+            try
             {
-                Ethereum = ethereumHealthy,
-                Tron = tronHealthy,
-                Polygon = polygonHealthy,
-                BSC = bscHealthy,
-                Avalanche = avalancheHealthy,
-                Arbitrum = arbitrumHealthy,
-<<<<<<< HEAD
-                Bitcoin = bitcoinHealthy,
-                OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy && bitcoinHealthy,
-||||||| 5df19c0b
-                OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy,
-=======
-                Fantom = fantomHealthy,
-                Cronos = cronosHealthy,
-                Moonbeam = moonbeamHealthy,
-                Optimism = optimismHealthy,
-                Solana = solanaHealthy,
-                Cardano = cardanoHealthy,
-                TotalValidators = 104,
-                OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy &&
-                                fantomHealthy && cronosHealthy && moonbeamHealthy && optimismHealthy && solanaHealthy && cardanoHealthy,
->>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
-                Timestamp = DateTime.UtcNow
-            };
+                switch (blockchain.ToLower())
+                {
+                    case "ethereum":
+                    case "eth":
+                        return await _ethereumValidator.ValidateTransactionAsync(txHash);
+                    case "tron":
+                    case "trx":
+                        return await _tronValidator.ValidateTransactionAsync(txHash);
+                    case "bitcoin":
+                    case "btc":
+                        return await _bitcoinValidator.ValidateTransactionAsync(txHash);
+                    default:
+                        return new ValidatorTransactionResult 
+                        { 
+                            Success = false, 
+                            Error = $"Unsupported blockchain: {blockchain}",
+                            TransactionHash = txHash
+                        };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new ValidatorTransactionResult 
+                { 
+                    Success = false, 
+                    Error = ex.Message,
+                    TransactionHash = txHash
+                };
+            }
+        }
 
-            await _auditTrail.LogAsync("ValidatorDetailedHealthCheck", status);
+        public async Task<ValidatorHealthStatus> GetValidatorHealthAsync()
+        {
+            try
+            {
+                var ethereumHealth = await _ethereumValidator.IsValidatorRunningAsync();
+                var tronHealth = await _tronValidator.IsValidatorRunningAsync();
+                var bitcoinHealth = await _bitcoinValidator.IsValidatorRunningAsync();
 
-            return status;
+                return new ValidatorHealthStatus
+                {
+                    IsHealthy = ethereumHealth && tronHealth && bitcoinHealth,
+                    EthereumValidator = ethereumHealth,
+                    TronValidator = tronHealth,
+                    BitcoinValidator = bitcoinHealth,
+                    LastChecked = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ValidatorHealthStatus
+                {
+                    IsHealthy = false,
+                    EthereumValidator = false,
+                    TronValidator = false,
+                    BitcoinValidator = false,
+                    LastChecked = DateTime.UtcNow,
+                    Error = ex.Message
+                };
+            }
         }
     }
 
     public class ValidatorHealthStatus
     {
-        public bool Ethereum { get; set; }
-        public bool Tron { get; set; }
-        public bool Polygon { get; set; }
-        public bool BSC { get; set; }
-        public bool Avalanche { get; set; }
-        public bool Arbitrum { get; set; }
-<<<<<<< HEAD
-        public bool Bitcoin { get; set; }
-||||||| 5df19c0b
-=======
-        public bool Fantom { get; set; }
-        public bool Cronos { get; set; }
-        public bool Moonbeam { get; set; }
-        public bool Optimism { get; set; }
-        public bool Solana { get; set; }
-        public bool Cardano { get; set; }
-        public int TotalValidators { get; set; }
->>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
-        public bool OverallHealthy { get; set; }
-        public DateTime Timestamp { get; set; }
+        public bool IsHealthy { get; set; }
+        public bool EthereumValidator { get; set; }
+        public bool TronValidator { get; set; }
+        public bool BitcoinValidator { get; set; }
+        public DateTime LastChecked { get; set; }
+        public string Error { get; set; } = string.Empty;
     }
 }

@@ -105,10 +105,6 @@ builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, Ko
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IEthereumValidatorService, KoreChain.Validators.Services.EthereumValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.ITronValidatorService, KoreChain.Validators.Services.TronValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IPolygonValidatorService, KoreChain.Validators.Services.PolygonValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBscValidatorService, KoreChain.Validators.Services.BscValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IAvalancheValidatorService, KoreChain.Validators.Services.AvalancheValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IArbitrumValidatorService, KoreChain.Validators.Services.ArbitrumValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IFantomValidatorService, KoreChain.Validators.Services.FantomValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.ICronosValidatorService, KoreChain.Validators.Services.CronosValidatorService>();
@@ -222,6 +218,7 @@ builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinSegwitValidator
 
 builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinNodeService, KoreChain.Validators.Services.BitcoinNodeService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBridgeService, KoreChain.Validators.Services.IBitcoinBridgeService>();
+
 
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorService, KoreChain.Validators.Services.ValidatorCoordinatorService>();
