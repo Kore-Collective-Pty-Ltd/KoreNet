@@ -5,17 +5,17 @@ using System.Numerics;
 using Nethereum.Web3;
 using Nethereum.Web3.Accounts;
 using Nethereum.Contracts;
-using Nethereum.StandardTokenEIP20;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
     public interface IAvalancheValidatorService
     {
-        Task<ValidatorTransactionResult> CreateAvalancheTransactionAsync(string toAddress, double amount, string currency);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateAvalancheTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
     }
 
@@ -50,14 +50,14 @@ namespace KoreChain.Validators.Services
             _web3 = null; // Set to null to avoid any Web3 calls
         }
 
-        public async Task<ValidatorTransactionResult> CreateAvalancheTransactionAsync(string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateAvalancheTransactionAsync(string toAddress, double amount, string currency)
         {
             try
             {
                 if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
                 {
                     await _auditTrail.LogAsync("AvalancheValidatorInvalidAddress", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
                     { 
                         Success = false, 
                         Error = "Invalid Avalanche address format",
@@ -76,7 +76,7 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     await _auditTrail.LogAsync("AvalancheValidatorUnsupportedCurrency", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
                     { 
                         Success = false, 
                         Error = $"Unsupported currency: {currency}",
@@ -87,7 +87,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("AvalancheValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = false, 
                     Error = ex.Message,
@@ -96,8 +96,9 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
         {
+
             try
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -142,7 +143,7 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateAvaxTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateAvaxTransactionAsync(string toAddress, double amount)
         {
             try
             {
@@ -187,7 +188,7 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
             try
             {
@@ -227,6 +228,12 @@ namespace KoreChain.Validators.Services
                     TransactionHash = txHash
                 };
             }
+            return new KoreChain.Validators.Types.ValidatorTransactionResult 
+            { 
+                Success = false, 
+                Error = "Transaction not found",
+                TransactionHash = txHash
+            };
         }
 
         public async Task<bool> IsValidatorRunningAsync()

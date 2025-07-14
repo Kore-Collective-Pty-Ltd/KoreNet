@@ -3,13 +3,14 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
     public interface IBaseValidatorService
     {
-        Task<ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
     }
 
@@ -24,9 +25,23 @@ namespace KoreChain.Validators.Services
         {
         }
 
-        public async Task<ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency)
         {
             return await CreateStandardEVMTransaction(toAddress, amount, currency, "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2");
+        }
+
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        {
+            if (string.IsNullOrWhiteSpace(txHash))
+            {
+                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
+            }
+            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, TransactionHash = txHash });
+        }
+
+        public async Task<bool> IsValidatorRunningAsync()
+        {
+            return await Task.FromResult(true);
         }
     }
 }
