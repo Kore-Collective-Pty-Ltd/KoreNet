@@ -139,12 +139,12 @@ builder.Services.AddScoped<KoreChain.Validators.Services.IGnosisValidatorService
 builder.Services.AddScoped<KoreChain.Validators.Services.IKlaytnValidatorService, KoreChain.Validators.Services.KlaytnValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IOasisValidatorService, KoreChain.Validators.Services.OasisValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IFuseValidatorService, KoreChain.Validators.Services.FuseValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ISolanaValidatorService, KoreChain.Validators.Services.SolanaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ICardanoValidatorService, KoreChain.Validators.Services.CardanoValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IPolkadotValidatorService, KoreChain.Validators.Services.PolkadotValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ICosmosValidatorService, KoreChain.Validators.Services.CosmosValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.INearValidatorService, KoreChain.Validators.Services.NearValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IAptosValidatorService, KoreChain.Validators.Services.AptosValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.ISolanaValidatorService, KoreChain.Validators.Services.SolanaValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.ICardanoValidatorService, KoreChain.Validators.Services.CardanoValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.IPolkadotValidatorService, KoreChain.Validators.Services.PolkadotValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.ICosmosValidatorService, KoreChain.Validators.Services.CosmosValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.INearValidatorService, KoreChain.Validators.Services.NearValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.IAptosValidatorService, KoreChain.Validators.Services.AptosValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.ITerraValidatorService, KoreChain.Validators.Services.TerraValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IAlgorandValidatorService, KoreChain.Validators.Services.AlgorandValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.ISuiValidatorService, KoreChain.Validators.Services.SuiValidatorService>();
