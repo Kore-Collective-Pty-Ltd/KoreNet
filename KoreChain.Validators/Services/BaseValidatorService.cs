@@ -18,7 +18,8 @@ namespace KoreChain.Validators.Services
         private readonly string _usdtContractAddress = "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2";
 
         public BaseValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
-            : base(auditTrail, configuration, encryption, configuration["KoreChain:Validators:Base:NodeUrl"] ?? "https://mainnet.base.org",
+            : base(auditTrail, configuration, encryption, "Base", 
+                   configuration["KoreChain:Validators:Base:NodeUrl"] ?? "https://mainnet.base.org",
                    configuration["KoreChain:Validators:Base:PrivateKey"])
         {
         }
