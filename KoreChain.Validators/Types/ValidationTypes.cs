@@ -226,6 +226,7 @@ namespace KoreChain.Validators.Types
         public string? Currency { get; set; }
         public string? BlockNumber { get; set; }
         public string? GasUsed { get; set; }
+        public string? NetworkName { get; set; }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     }
 }

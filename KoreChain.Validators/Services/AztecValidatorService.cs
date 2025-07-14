@@ -29,8 +29,8 @@ namespace KoreChain.Validators.Services
                 Success = result.Success,
                 TransactionHash = result.TransactionHash,
                 Error = result.Error,
-                NetworkName = result.NetworkName,
-                Timestamp = result.Timestamp
+                NetworkName = "Aztec",
+                Timestamp = DateTime.UtcNow
             };
         }
 
@@ -38,9 +38,9 @@ namespace KoreChain.Validators.Services
         {
             if (string.IsNullOrWhiteSpace(txHash))
             {
-                return new ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty" };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = "Transaction hash cannot be null or empty", NetworkName = "Aztec", Timestamp = DateTime.UtcNow };
             }
-            return await Task.FromResult(new ValidatorTransactionResult { Success = true });
+            return await Task.FromResult(new KoreChain.Validators.Types.ValidatorTransactionResult { Success = true, NetworkName = "Aztec", Timestamp = DateTime.UtcNow });
         }
 
         public async Task<bool> IsValidatorRunningAsync()
