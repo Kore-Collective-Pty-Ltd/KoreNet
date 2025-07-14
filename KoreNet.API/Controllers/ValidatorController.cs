@@ -18,9 +18,9 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var status = await _validatorCoordinator.GetValidatorHealthStatusAsync();
+                var status = await _validatorCoordinator.GetValidatorHealthAsync();
                 
-                if (status.OverallHealthy)
+                if (status.IsHealthy)
                 {
                     return Ok(new 
                     { 
@@ -58,7 +58,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var isHealthy = await _validatorCoordinator.AreValidatorsHealthyAsync();
+                var healthStatus = await _validatorCoordinator.GetValidatorHealthAsync();
+                var isHealthy = healthStatus.IsHealthy;
                 
                 return Ok(new 
                 { 
@@ -97,7 +98,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var result = await _validatorCoordinator.ExecuteBlockchainTransactionAsync(
+                var result = await _validatorCoordinator.CreateTransactionAsync(
                     request.Network, request.ToAddress, request.Amount, request.Currency);
                 
                 if (result.Success)
@@ -150,7 +151,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var result = await _validatorCoordinator.ExecuteBlockchainTransactionAsync(
+                var result = await _validatorCoordinator.CreateTransactionAsync(
                     "Tron", request.ToAddress, request.Amount, request.Currency ?? "USDT");
                 
                 if (result.Success)
@@ -203,7 +204,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var result = await _validatorCoordinator.ExecuteBlockchainTransactionAsync(
+                var result = await _validatorCoordinator.CreateTransactionAsync(
                     "Ethereum", request.ToAddress, request.Amount, request.Currency ?? "USDT");
                 
                 if (result.Success)

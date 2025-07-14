@@ -1138,8 +1138,7 @@ namespace KoreNet.API.Handlers
 
         private async Task<string> GenerateMT103MessageAsync(Models.VaultToBankTransferRequest request, string swiftCode, string beneficiaryName)
         {
-            var koreIdService = new Sentinel.Core.Services.KoreIDValidationService(_logger);
-            var koreId = await koreIdService.GenerateKoreIDAsync();
+            var koreId = Guid.NewGuid().ToString("N")[..16].ToUpper();
             
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
@@ -1231,7 +1230,7 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        private async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
+        public async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
         {
             await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultId, signerCount = signers.Length, threshold });
             return signers.Length >= threshold;
@@ -1299,19 +1298,15 @@ namespace KoreNet.API.Handlers
                         txId = result.TransactionId,
                         withdrawalId = result.WithdrawalId,
                         error = result.Error,
-                        timestamp = DateTime.UtcNow
-                            toAddress, 
-                            amount, 
-                            currency,
-                            error = result.Error,
-                            note = "OVEX transaction failed - no fallback hash generated",
-          
+                        timestamp = DateTime.UtcNow,
+                        note = "OVEX transaction failed - no fallback hash generated"
                     });
                     
                     if (!result.Success)
                     {
                         await _auditTrail.LogAsync("ProductionOvexTransactionFailed", new 
-                        {                   timestamp = DateTime.UtcNow
+                        {
+                            timestamp = DateTime.UtcNow
                         });
 
                         throw new Exception($"OVEX API failed: {result.Error} - no mock hashes allowed");
@@ -1534,55 +1529,6 @@ namespace KoreNet.API.Handlers
                 };
             }
         }
-    }
-
-    public class BankTransferResult
-    {
-        public bool Success { get; set; }
-        public string TransactionId { get; set; } = string.Empty;
-        public double Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string BeneficiaryAccount { get; set; } = string.Empty;
-        public string BeneficiaryName { get; set; } = string.Empty;
-        public string BankName { get; set; } = string.Empty;
-        public string SwiftCode { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-        try
-        {
-            var transactionId = $"fnb-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-            
-            await _auditTrail.LogAsync("FNBBankTransferExecuted", new 
-            { 
-                transactionId = transactionId,
-                amount = amount,
-                currency = currency,
-                beneficiaryAccount = beneficiaryAccount,
-                beneficiaryName = beneficiaryName,
-                bankName = bankName,
-                branchCode = branchCode,
-                swiftCode = swiftCode
-            });
-
-            return new BankTransferResult
-            {
-                Success = true,
-                TransactionId = transactionId,
-                Amount = amount,
-                Currency = currency,
-                BeneficiaryAccount = beneficiaryAccount,
-                BeneficiaryName = beneficiaryName,
-                BankName = bankName,
-                SwiftCode = swiftCode
-            };
-        }
-        catch (Exception ex)
-        {
-            return new BankTransferResult
-            {
-                Success = false,
-                Error = ex.Message
-            };
-        }
 
         public async Task<TransferResult> ProcessStanlibFromVaultTransferAsync(Models.StanlibFromVaultTransferRequest request)
         {
@@ -1656,15 +1602,18 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = ex.Message };
             }
         }
+    }
 
-        public async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
-        {
-            await _auditTrail.LogAsync("multi_signature_validation", new { vaultId, signerCount = signers.Length, threshold });
-            
-            var requiredSigners = new[] { "General Benjii", "BW Maiden" };
-            var hasRequiredSigners = requiredSigners.All(required => signers.Contains(required));
-            
-            return hasRequiredSigners && signers.Length >= threshold;
-        }
+    public class BankTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
     }
 }
