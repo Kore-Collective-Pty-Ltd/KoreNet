@@ -363,7 +363,7 @@ bitcoin-node:
     p2pPort: 8333
   persistence:
     enabled: true
-    size: 2048Gi
+    size: 8192Gi
   bitcoin:
     network: mainnet
     rpcUser: bitcoin
