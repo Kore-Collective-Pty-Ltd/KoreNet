@@ -1140,6 +1140,7 @@ namespace KoreNet.API.Handlers
 
         private async Task<string> GenerateMT103MessageAsync(Models.VaultToBankTransferRequest request, string swiftCode, string beneficiaryName)
         {
+
             var koreIdService = new Common.Fabric.Services.KoreIdService();
             var koreId = koreIdService.GenerateKoreId();
             
@@ -1301,6 +1302,8 @@ namespace KoreNet.API.Handlers
                         withdrawalId = result.WithdrawalId,
                         timestamp = DateTime.UtcNow,
                         error = result.Error,
+
+                        timestamp = DateTime.UtcNow,
                         note = "OVEX transaction failed - no fallback hash generated"
                     });
                     
