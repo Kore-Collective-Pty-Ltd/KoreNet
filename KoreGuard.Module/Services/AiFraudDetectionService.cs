@@ -46,9 +46,9 @@ namespace KoreGuard.Module.Services
         {
             await _auditTrail.LogAsync("FraudAnalysisStarted", new 
             { 
-                transactionId = request.TransactionId,
+                transactionId = request.TransactionKoreId,
                 amount = request.Amount,
-                userId = request.UserId
+                userId = request.UserKoreId
             });
 
             var fraudScore = await CalculateFraudScoreAsync(request);
@@ -58,7 +58,7 @@ namespace KoreGuard.Module.Services
 
             var response = new TransactionAnalysisResponse
             {
-                TransactionId = request.TransactionId,
+                TransactionKoreId = request.TransactionKoreId,
                 FraudScore = fraudScore,
                 RiskLevel = riskLevel,
                 RequiresManualReview = fraudScore > 0.7 || riskLevel == "CRITICAL",
@@ -70,7 +70,7 @@ namespace KoreGuard.Module.Services
 
             await _auditTrail.LogAsync("FraudAnalysisCompleted", new 
             { 
-                transactionId = request.TransactionId,
+                transactionId = request.TransactionKoreId,
                 fraudScore = fraudScore,
                 riskLevel = riskLevel,
                 requiresReview = response.RequiresManualReview
@@ -83,18 +83,18 @@ namespace KoreGuard.Module.Services
         {
             await _auditTrail.LogAsync("AnomalyDetectionStarted", new 
             { 
-                userId = request.UserId,
+                userId = request.UserKoreId,
                 transactionCount = request.RecentTransactions.Count,
                 detectionWindow = request.DetectionWindow
             });
 
-            var anomalies = await DetectTransactionAnomaliesAsync(request.RecentTransactions.ToList(), request.UserId);
+            var anomalies = await DetectTransactionAnomaliesAsync(request.RecentTransactions.ToList(), request.UserKoreId);
             var overallRiskScore = CalculateOverallRiskScore(anomalies);
             var recommendation = GenerateAnomalyRecommendation(anomalies, overallRiskScore);
 
             var response = new AnomalyDetectionResponse
             {
-                UserId = request.UserId,
+                UserKoreId = request.UserKoreId,
                 OverallRiskScore = overallRiskScore,
                 Recommendation = recommendation
             };
@@ -103,7 +103,7 @@ namespace KoreGuard.Module.Services
 
             await _auditTrail.LogAsync("AnomalyDetectionCompleted", new 
             { 
-                userId = request.UserId,
+                userId = request.UserKoreId,
                 anomalyCount = anomalies.Count,
                 overallRiskScore = overallRiskScore
             });
@@ -163,7 +163,7 @@ namespace KoreGuard.Module.Services
         {
             await _auditTrail.LogAsync("ThreatIntelligenceQuery", new 
             { 
-                accountId = request.AccountId,
+                accountId = request.AccountKoreId,
                 ipAddress = request.IpAddress,
                 countryCode = request.CountryCode
             });
@@ -191,10 +191,10 @@ namespace KoreGuard.Module.Services
                 HourOfDay = DateTime.Parse(request.Timestamp).Hour,
                 IsWeekend = DateTime.Parse(request.Timestamp).DayOfWeek == DayOfWeek.Saturday || 
                            DateTime.Parse(request.Timestamp).DayOfWeek == DayOfWeek.Sunday,
-                CountryRiskScore = await GetCountryRiskScoreAsync(request.CountryCode),
-                AccountAgeScore = await GetAccountAgeScoreAsync(request.UserId),
-                TransactionVelocity = await CalculateTransactionVelocityAsync(request.UserId),
-                AmountDeviationScore = await CalculateAmountDeviationAsync(request.UserId, request.Amount)
+                CountryRiskScore = (float)await GetCountryRiskScoreAsync(request.CountryCode),
+                AccountAgeScore = (float)await GetAccountAgeScoreAsync(request.UserKoreId),
+                TransactionVelocity = (float)await CalculateTransactionVelocityAsync(request.UserKoreId),
+                AmountDeviationScore = (float)await CalculateAmountDeviationAsync(request.UserKoreId, request.Amount)
             };
 
             if (_fraudModel != null)
@@ -271,7 +271,7 @@ namespace KoreGuard.Module.Services
             if (request.Amount > 50000)
                 riskFactors.Add("LARGE_TRANSACTION_AMOUNT");
 
-            if (await IsNewAccountAsync(request.UserId))
+            if (await IsNewAccountAsync(request.UserKoreId))
                 riskFactors.Add("NEW_ACCOUNT");
 
             return riskFactors;
