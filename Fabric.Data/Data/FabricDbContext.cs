@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Models;
+
 namespace Fabric.Data.Data
 {
     public class FabricDbContext : DbContext
