@@ -751,8 +751,8 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { error = ex.Message });
-
-}
+            }
+        }
 
         private bool IsValidHSBCAccount(string accountNumber, string accountName)
         {
@@ -765,7 +765,7 @@ namespace KoreNet.API.Controllers
             return validAccounts.ContainsKey(accountNumber) && 
                    validAccounts[accountNumber] == accountName;
         }
-    }
+
         [HttpPost("absa-from-vault")]
         public async Task<IActionResult> AbsaFromVaultTransfer([FromBody] Models.AbsaFromVaultTransferRequest request)
         {
@@ -995,8 +995,9 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { success = false, error = ex.Message });
-                }
+            }
         }
+    }
     public class VaultTransferRequest
     {
         public Guid FromVaultId { get; set; }
