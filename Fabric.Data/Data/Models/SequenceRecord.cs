@@ -1,4 +1,4 @@
-fnbusing System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 namespace Fabric.Data.Data.Models
 {
     public class SequenceRecord
