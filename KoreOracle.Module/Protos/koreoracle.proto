@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreOracle.Module.Protos";
+
+package koreoracle;
+
+service KoreOracleService {
+  rpc GetFxRates(FxRatesRequest) returns (FxRatesResponse);
+  rpc GetAssetPricing(AssetPricingRequest) returns (AssetPricingResponse);
+  rpc GetBondMaturity(BondMaturityRequest) returns (BondMaturityResponse);
+  rpc PredictiveAnalysis(PredictiveAnalysisRequest) returns (PredictiveAnalysisResponse);
+  rpc GetRealWorldData(RealWorldDataRequest) returns (RealWorldDataResponse);
+}
+
+message FxRatesRequest {
+  string base_currency = 1;
+  string target_currency = 2;
+  string oracle_kore_id = 3; // Oracle KoreID
+  string timestamp = 4;
+}
+
+message FxRatesResponse {
+  string oracle_kore_id = 1; // Oracle KoreID
+  double exchange_rate = 2;
+  double bid_rate = 3;
+  double ask_rate = 4;
+  string timestamp = 5;
+  string data_source = 6;
+  double confidence_score = 7;
+}
+
+message AssetPricingRequest {
+  string asset_kore_id = 1; // Asset KoreID
+  string asset_type = 2; // "BOND", "EQUITY", "COMMODITY", "CRYPTO", "RWA"
+  string pricing_model = 3;
+}
+
+message AssetPricingResponse {
+  string asset_kore_id = 1; // Asset KoreID
+  double current_price = 2;
+  double fair_value = 3;
+  double volatility = 4;
+  repeated PriceComponent components = 5;
+  string timestamp = 6;
+}
+
+message PriceComponent {
+  string component_type = 1;
+  double value = 2;
+  double weight = 3;
+}
+
+message BondMaturityRequest {
+  string bond_kore_id = 1; // Bond KoreID
+  string issuer = 2;
+  string maturity_date = 3;
+}
+
+message BondMaturityResponse {
+  string bond_kore_id = 1; // Bond KoreID
+  double yield_to_maturity = 2;
+  double duration = 3;
+  double convexity = 4;
+  string credit_rating = 5;
+  double default_probability = 6;
+}
+
+message PredictiveAnalysisRequest {
+  string analysis_kore_id = 1; // Analysis KoreID
+  string prediction_type = 2; // "SETTLEMENT", "LIQUIDITY", "VOLATILITY"
+  repeated string historical_data = 3;
+  string time_horizon = 4;
+}
+
+message PredictiveAnalysisResponse {
+  string analysis_kore_id = 1; // Analysis KoreID
+  repeated Prediction predictions = 2;
+  double confidence_interval = 3;
+  string model_version = 4;
+}
+
+message Prediction {
+  string timestamp = 1;
+  double predicted_value = 2;
+  double probability = 3;
+  string scenario = 4;
+}
+
+message RealWorldDataRequest {
+  string data_kore_id = 1; // Data KoreID
+  string data_type = 2; // "WEATHER", "ECONOMIC", "GEOPOLITICAL", "SUPPLY_CHAIN"
+  string location = 3;
+  string time_range = 4;
+}
+
+message RealWorldDataResponse {
+  string data_kore_id = 1; // Data KoreID
+  repeated DataPoint data_points = 2;
+  string source = 3;
+  double reliability_score = 4;
+}
+
+message DataPoint {
+  string timestamp = 1;
+  string metric = 2;
+  double value = 3;
+  string unit = 4;
+}

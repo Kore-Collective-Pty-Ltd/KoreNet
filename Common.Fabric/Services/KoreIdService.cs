@@ -28,7 +28,12 @@ namespace Common.Fabric.Services
         Voucher,
         Krpt,
         Lick,
-        Entity
+        Entity,
+        BiometricIdentity,
+        SovereignRegistry,
+        QuantumSatellite,
+        OracleData,
+        CrossChainBridge
     }
 
     public class KoreIdService : IKoreIdService
@@ -53,6 +58,11 @@ namespace Common.Fabric.Services
                 KoreIdType.Krpt => GenerateKrptKoreId(),
                 KoreIdType.Lick => GenerateLickKoreId(),
                 KoreIdType.Entity => GenerateEntityKoreId(),
+                KoreIdType.BiometricIdentity => GenerateTypedKoreId("BIO"),
+                KoreIdType.SovereignRegistry => GenerateTypedKoreId("SOV"),
+                KoreIdType.QuantumSatellite => GenerateTypedKoreId("QST"),
+                KoreIdType.OracleData => GenerateTypedKoreId("ORC"),
+                KoreIdType.CrossChainBridge => GenerateTypedKoreId("CCB"),
                 _ => GenerateStandardKoreId()
             };
         }

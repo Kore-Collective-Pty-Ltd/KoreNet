@@ -4,17 +4,17 @@ using System.Numerics;
 using Nethereum.Web3;
 using Nethereum.Web3.Accounts;
 using Nethereum.Contracts;
-using Nethereum.StandardTokenEIP20;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
     public interface IBscValidatorService
     {
-        Task<ValidatorTransactionResult> CreateBscTransactionAsync(string toAddress, double amount, string currency);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBscTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
     }
 
@@ -47,7 +47,7 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        public async Task<ValidatorTransactionResult> CreateBscTransactionAsync(string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBscTransactionAsync(string toAddress, double amount, string currency)
         {
             try
             {
@@ -93,7 +93,7 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdtTransactionAsync(string toAddress, double amount)
         {
             var amountInUnits = new BigInteger(amount * 1000000000000000000); // BSC USDT has 18 decimals
             var standardTokenService = new StandardTokenService(_web3, _usdtContractAddress);
@@ -125,7 +125,7 @@ namespace KoreChain.Validators.Services
             };
         }
 
-        private async Task<ValidatorTransactionResult> CreateBnbTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBnbTransactionAsync(string toAddress, double amount)
         {
             var amountInWei = Web3.Convert.ToWei((decimal)amount);
             var txHash = await _web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, (decimal)amount);
@@ -149,7 +149,7 @@ namespace KoreChain.Validators.Services
             };
         }
 
-        public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
             var receipt = await _web3.Eth.Transactions.GetTransactionReceipt.SendRequestAsync(txHash);
             
