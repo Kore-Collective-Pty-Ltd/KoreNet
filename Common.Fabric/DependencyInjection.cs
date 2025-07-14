@@ -4,6 +4,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -19,6 +20,9 @@ namespace Common.Fabric
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();
             services.AddScoped<IAuditTrail, AuditTrail>();
+            services.AddScoped<IKoreIdService, KoreIdService>();
+            services.AddScoped<IKoreIdDisplayService, KoreIdDisplayService>();
+            services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
 
             return services;
         }
