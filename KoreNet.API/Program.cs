@@ -109,6 +109,7 @@ builder.Services.AddScoped<KoreChain.Validators.Services.IPolygonValidatorServic
 builder.Services.AddScoped<KoreChain.Validators.Services.IBscValidatorService, KoreChain.Validators.Services.BscValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IAvalancheValidatorService, KoreChain.Validators.Services.AvalancheValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IArbitrumValidatorService, KoreChain.Validators.Services.ArbitrumValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IFantomValidatorService, KoreChain.Validators.Services.FantomValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.ICronosValidatorService, KoreChain.Validators.Services.CronosValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IMoonbeamValidatorService, KoreChain.Validators.Services.MoonbeamValidatorService>();
@@ -220,10 +221,9 @@ builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinLightningValida
 builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinSegwitValidatorService, KoreChain.Validators.Services.BitcoinSegwitValidatorService>();
 
 builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinNodeService, KoreChain.Validators.Services.BitcoinNodeService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBridgeService, KoreChain.Validators.Services.BitcoinBridgeService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBridgeService, KoreChain.Validators.Services.IBitcoinBridgeService>();
 
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
-
 builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorService, KoreChain.Validators.Services.ValidatorCoordinatorService>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
@@ -329,7 +329,7 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
-app.Urls.Add("http://localhost:8081");
+app.Urls.Add("http://0.0.0.0:80");
 
 app.UseSwagger(c =>
 {

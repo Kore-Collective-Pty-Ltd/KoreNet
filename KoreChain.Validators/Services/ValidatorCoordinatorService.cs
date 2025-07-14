@@ -21,6 +21,7 @@ namespace KoreChain.Validators.Services
         private readonly IBscValidatorService _bscValidator;
         private readonly IAvalancheValidatorService _avalancheValidator;
         private readonly IArbitrumValidatorService _arbitrumValidator;
+        private readonly IBitcoinValidatorService _bitcoinValidator;
         private readonly IFantomValidatorService _fantomValidator;
         private readonly ICronosValidatorService _cronosValidator;
         private readonly IMoonbeamValidatorService _moonbeamValidator;
@@ -129,7 +130,6 @@ namespace KoreChain.Validators.Services
         private readonly IBitcoinBlueValidatorService _bitcoinBlueValidator;
         private readonly IBitcoinLightningValidatorService _bitcoinLightningValidator;
         private readonly IBitcoinSegwitValidatorService _bitcoinSegwitValidator;
-        
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
 
@@ -140,6 +140,10 @@ namespace KoreChain.Validators.Services
             IBscValidatorService bscValidator,
             IAvalancheValidatorService avalancheValidator,
             IArbitrumValidatorService arbitrumValidator,
+<<<<<<< HEAD
+            IBitcoinValidatorService bitcoinValidator,
+||||||| 5df19c0b
+=======
             IFantomValidatorService fantomValidator,
             ICronosValidatorService cronosValidator,
             IMoonbeamValidatorService moonbeamValidator,
@@ -247,6 +251,7 @@ namespace KoreChain.Validators.Services
             IBitcoinBlueValidatorService bitcoinBlueValidator,
             IBitcoinLightningValidatorService bitcoinLightningValidator,
             IBitcoinSegwitValidatorService bitcoinSegwitValidator,
+>>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
             IAuditTrail auditTrail,
             IConfiguration configuration)
         {
@@ -256,6 +261,10 @@ namespace KoreChain.Validators.Services
             _bscValidator = bscValidator;
             _avalancheValidator = avalancheValidator;
             _arbitrumValidator = arbitrumValidator;
+<<<<<<< HEAD
+            _bitcoinValidator = bitcoinValidator;
+||||||| 5df19c0b
+=======
             _fantomValidator = fantomValidator;
             _cronosValidator = cronosValidator;
             _moonbeamValidator = moonbeamValidator;
@@ -363,6 +372,7 @@ namespace KoreChain.Validators.Services
             _bitcoinBlueValidator = bitcoinBlueValidator;
             _bitcoinLightningValidator = bitcoinLightningValidator;
             _bitcoinSegwitValidator = bitcoinSegwitValidator;
+>>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
             _auditTrail = auditTrail;
             _configuration = configuration;
         }
@@ -399,6 +409,13 @@ namespace KoreChain.Validators.Services
                     case "arb":
                         result = await _arbitrumValidator.CreateArbitrumTransactionAsync(toAddress, amount, currency);
                         break;
+<<<<<<< HEAD
+                    case "bitcoin":
+                    case "btc":
+                        result = await _bitcoinValidator.CreateBitcoinTransactionAsync(toAddress, amount, currency);
+                        break;
+||||||| 5df19c0b
+=======
                     case "fantom":
                     case "ftm":
                         result = await _fantomValidator.CreateFantomTransactionAsync(toAddress, amount, currency);
@@ -798,6 +815,7 @@ namespace KoreChain.Validators.Services
                     case "btcsegwit":
                         result = await _bitcoinSegwitValidator.CreateBitcoinSegwitTransactionAsync(toAddress, amount);
                         break;
+>>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
                     default:
                         await _auditTrail.LogAsync("ValidatorCoordinatorUnsupportedNetwork", new { network, toAddress, amount, currency });
                         return new KoreChain.Validators.Types.ValidatorTransactionResult 
@@ -842,6 +860,10 @@ namespace KoreChain.Validators.Services
             var bscHealthy = await _bscValidator.IsValidatorRunningAsync();
             var avalancheHealthy = await _avalancheValidator.IsValidatorRunningAsync();
             var arbitrumHealthy = await _arbitrumValidator.IsValidatorRunningAsync();
+<<<<<<< HEAD
+            var bitcoinHealthy = await _bitcoinValidator.IsValidatorRunningAsync();
+||||||| 5df19c0b
+=======
             var fantomHealthy = await _fantomValidator.IsValidatorRunningAsync();
             var cronosHealthy = await _cronosValidator.IsValidatorRunningAsync();
             var moonbeamHealthy = await _moonbeamValidator.IsValidatorRunningAsync();
@@ -950,9 +972,26 @@ namespace KoreChain.Validators.Services
             var bitcoinBlueHealthy = await _bitcoinBlueValidator.IsValidatorRunningAsync();
             var bitcoinLightningHealthy = await _bitcoinLightningValidator.IsValidatorRunningAsync();
             var bitcoinSegwitHealthy = await _bitcoinSegwitValidator.IsValidatorRunningAsync();
+>>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
             
             await _auditTrail.LogAsync("ValidatorHealthCheck", new 
             { 
+<<<<<<< HEAD
+                ethereumHealthy, 
+                tronHealthy,
+                polygonHealthy,
+                bscHealthy,
+                avalancheHealthy,
+                arbitrumHealthy,
+                bitcoinHealthy,
+||||||| 5df19c0b
+                ethereumHealthy, 
+                tronHealthy,
+                polygonHealthy,
+                bscHealthy,
+                avalancheHealthy,
+                arbitrumHealthy,
+=======
                 ethereumHealthy, tronHealthy, polygonHealthy, bscHealthy, avalancheHealthy, arbitrumHealthy,
                 fantomHealthy, cronosHealthy, moonbeamHealthy, optimismHealthy, moonriverHealthy, harmonyHealthy,
                 celoHealthy, auroraHealthy, evmosHealthy, kavaHealthy, metisHealthy, bobaHealthy, baseHealthy,
@@ -973,9 +1012,15 @@ namespace KoreChain.Validators.Services
                 bitcoinPrivateHealthy, bitcoinZHealthy, bitcoinAtomHealthy, bitcoinRhodiumHealthy, bitcoinInterestHealthy,
                 bitcoinHDHealthy, bitcoinXHealthy, bitcoinPlusHealthy, bitcoinDarkHealthy, bitcoinFastHealthy,
                 bitcoinGreenHealthy, bitcoinRedHealthy, bitcoinWhiteHealthy, bitcoinBlueHealthy, bitcoinLightningHealthy, bitcoinSegwitHealthy,
+>>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
                 timestamp = DateTime.UtcNow 
             });
 
+<<<<<<< HEAD
+            return ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy && bitcoinHealthy;
+||||||| 5df19c0b
+            return ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy;
+=======
             return ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy &&
                    fantomHealthy && cronosHealthy && moonbeamHealthy && optimismHealthy && moonriverHealthy && harmonyHealthy &&
                    celoHealthy && auroraHealthy && evmosHealthy && kavaHealthy && metisHealthy && bobaHealthy && baseHealthy &&
@@ -996,6 +1041,7 @@ namespace KoreChain.Validators.Services
                    bitcoinPrivateHealthy && bitcoinZHealthy && bitcoinAtomHealthy && bitcoinRhodiumHealthy && bitcoinInterestHealthy &&
                    bitcoinHDHealthy && bitcoinXHealthy && bitcoinPlusHealthy && bitcoinDarkHealthy && bitcoinFastHealthy &&
                    bitcoinGreenHealthy && bitcoinRedHealthy && bitcoinWhiteHealthy && bitcoinBlueHealthy && bitcoinLightningHealthy && bitcoinSegwitHealthy;
+>>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
         }
 
         public async Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync()
@@ -1006,12 +1052,17 @@ namespace KoreChain.Validators.Services
             var bscHealthy = await _bscValidator.IsValidatorRunningAsync();
             var avalancheHealthy = await _avalancheValidator.IsValidatorRunningAsync();
             var arbitrumHealthy = await _arbitrumValidator.IsValidatorRunningAsync();
+<<<<<<< HEAD
+            var bitcoinHealthy = await _bitcoinValidator.IsValidatorRunningAsync();
+||||||| 5df19c0b
+=======
             var fantomHealthy = await _fantomValidator.IsValidatorRunningAsync();
             var cronosHealthy = await _cronosValidator.IsValidatorRunningAsync();
             var moonbeamHealthy = await _moonbeamValidator.IsValidatorRunningAsync();
             var optimismHealthy = await _optimismValidator.IsValidatorRunningAsync();
             var solanaHealthy = await _solanaValidator.IsValidatorRunningAsync();
             var cardanoHealthy = await _cardanoValidator.IsValidatorRunningAsync();
+>>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
 
             var status = new ValidatorHealthStatus
             {
@@ -1021,6 +1072,12 @@ namespace KoreChain.Validators.Services
                 BSC = bscHealthy,
                 Avalanche = avalancheHealthy,
                 Arbitrum = arbitrumHealthy,
+<<<<<<< HEAD
+                Bitcoin = bitcoinHealthy,
+                OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy && bitcoinHealthy,
+||||||| 5df19c0b
+                OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy,
+=======
                 Fantom = fantomHealthy,
                 Cronos = cronosHealthy,
                 Moonbeam = moonbeamHealthy,
@@ -1030,6 +1087,7 @@ namespace KoreChain.Validators.Services
                 TotalValidators = 104,
                 OverallHealthy = ethereumHealthy && tronHealthy && polygonHealthy && bscHealthy && avalancheHealthy && arbitrumHealthy &&
                                 fantomHealthy && cronosHealthy && moonbeamHealthy && optimismHealthy && solanaHealthy && cardanoHealthy,
+>>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
                 Timestamp = DateTime.UtcNow
             };
 
@@ -1047,6 +1105,10 @@ namespace KoreChain.Validators.Services
         public bool BSC { get; set; }
         public bool Avalanche { get; set; }
         public bool Arbitrum { get; set; }
+<<<<<<< HEAD
+        public bool Bitcoin { get; set; }
+||||||| 5df19c0b
+=======
         public bool Fantom { get; set; }
         public bool Cronos { get; set; }
         public bool Moonbeam { get; set; }
@@ -1054,6 +1116,7 @@ namespace KoreChain.Validators.Services
         public bool Solana { get; set; }
         public bool Cardano { get; set; }
         public int TotalValidators { get; set; }
+>>>>>>> 809ac84e22b92d9a3d9c20caa36ae4555a79767a
         public bool OverallHealthy { get; set; }
         public DateTime Timestamp { get; set; }
     }
