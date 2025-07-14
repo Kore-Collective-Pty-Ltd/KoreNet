@@ -26,7 +26,13 @@ namespace KoreChain.Validators.Services
             _privateKey = privateKey;
         }
 
-        public abstract Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        public virtual async Task<ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency)
+        {
+            return await CreateStandardBitcoinTransaction(toAddress, amount);
+        }
+
+        public abstract Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+
         public abstract Task<bool> IsValidatorRunningAsync();
         
         public abstract Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency);
