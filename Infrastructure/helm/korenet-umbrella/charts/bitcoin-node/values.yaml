@@ -1,0 +1,109 @@
+replicaCount: 1
+
+image:
+  repository: bitcoin/bitcoin
+  pullPolicy: Always
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+
+service:
+  type: ClusterIP
+  rpcPort: 8332
+  p2pPort: 8333
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 1000m
+    memory: 2Gi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+persistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 500Gi
+
+bitcoin:
+  network: mainnet
+  rpcUser: bitcoin
+  rpcPassword: bitcoin123
+  walletName: kcsa-vault
+  txIndex: true
+  server: true
+  rpcAllowIp: "0.0.0.0/0"
+  rpcBind: "0.0.0.0:8332"
+  daemon: false
+  printToConsole: true
+
+livenessProbe:
+  exec:
+    command:
+    - bitcoin-cli
+    - -rpcuser=bitcoin
+    - -rpcpassword=bitcoin123
+    - getblockchaininfo
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+
+readinessProbe:
+  exec:
+    command:
+    - bitcoin-cli
+    - -rpcuser=bitcoin
+    - -rpcpassword=bitcoin123
+    - getblockchaininfo
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+networkPolicy:
+  enabled: true
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: korenet
+      ports:
+        - protocol: TCP
+          port: 8332
+    - from: []
+      ports:
+        - protocol: TCP
+          port: 8333
+  egress:
+    - to: []
+      ports:
+        - protocol: TCP
+          port: 8333

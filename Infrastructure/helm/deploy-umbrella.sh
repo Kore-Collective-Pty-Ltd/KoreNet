@@ -68,6 +68,7 @@ docker build -t korenet/koreid-module:1.0.1 -f KoreID.Module/Dockerfile .
 docker build -t korenet/korevalues-module:1.0.1 -f KoreValues.Module/Dockerfile .
 docker build -t korenet/lick-module:1.0.2 -f LICK.Module/Dockerfile .
 docker build -t korenet/korepulse-module:1.0.1 -f KorePulse.Module/Dockerfile .
+docker build -t korenet/kore-doctor:1.0.0 -f KoreDoctor.Module/Dockerfile .
 docker build -t korenet/stablecoin-module:1.0.1 -f Stablecoin.Module/Dockerfile .
 cd Infrastructure
 
@@ -132,5 +133,6 @@ echo -e "${YELLOW}⚠️  DNS Configuration Required:${NC}"
 echo "Point the following DNS records to ${EXTERNAL_IP}:"
 echo "  api.korenet.cloud    A/CNAME    ${EXTERNAL_IP}"
 echo "  hooks.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  doctor.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
 
 echo -e "${GREEN}✅ KoreNet Enterprise deployment completed successfully!${NC}"
