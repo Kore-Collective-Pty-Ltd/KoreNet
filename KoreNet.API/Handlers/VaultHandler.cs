@@ -456,9 +456,6 @@ namespace KoreNet.API.Handlers
 
         public async Task<BankTransferResult> ExecuteFNBBankTransferAsync(double amount, string currency, string beneficiaryAccount, string beneficiaryName, string bankName, string branchCode, string swiftCode)
         {
-            var timestamp = DateTime.UtcNow.Ticks;
-            return $"vault-{input.GetHashCode():x8}-{timestamp:x16}".ToLower();
-
             try
             {
                 var transactionId = $"fnb-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
@@ -507,7 +504,7 @@ namespace KoreNet.API.Handlers
                 { 
                     vaultId = vaultId,
                     accountNumber = accountNumber,
-                    initialBalan           ce = initialBalance,
+                    initialBalance = initialBalance,
                     vaultType = vaultType,
                     bankName = "Sasfin Bank"
                 });
