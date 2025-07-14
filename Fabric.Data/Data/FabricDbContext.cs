@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Fabric.Data.Models;
+using Fabric.Data.Data.Models;
 
 namespace Fabric.Data.Data
 {
