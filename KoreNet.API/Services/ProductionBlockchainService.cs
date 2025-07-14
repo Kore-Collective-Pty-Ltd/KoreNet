@@ -918,4 +918,5 @@ namespace KoreNet.API.Services
         public string TransactionId { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+
 }
