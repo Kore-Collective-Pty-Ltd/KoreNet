@@ -10,7 +10,7 @@ sleep 3
 
 if [ "$1" = "--build" ]; then
     echo "🐳 Building Docker images..."
-    ./Infrastructure/helm/build-images.sh
+    cd Infrastructure/helm && ./build-images.sh && cd -
 fi
 
-./Infrastructure/helm/deploy-umbrella.sh
+cd Infrastructure/helm && ./deploy-umbrella.sh
