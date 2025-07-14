@@ -26,7 +26,7 @@ builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped(provider =>
 {
     var channel = GrpcChannel.ForAddress("https://localhost:5001");
-    return new FabricData.FabricDataClient(channel);
+    return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
