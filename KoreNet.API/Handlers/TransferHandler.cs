@@ -996,6 +996,8 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = "Invalid signatures for Capitec vault transfer" };
                 }
 
+                await Task.Delay(10000);
+
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
                 if (balance < request.Amount)
                 {
@@ -1138,7 +1140,9 @@ namespace KoreNet.API.Handlers
 
         private async Task<string> GenerateMT103MessageAsync(Models.VaultToBankTransferRequest request, string swiftCode, string beneficiaryName)
         {
-            var koreId = Guid.NewGuid().ToString("N")[..16].ToUpper();
+
+            var koreIdService = new Common.Fabric.Services.KoreIdService();
+            var koreId = koreIdService.GenerateKoreId();
             
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
@@ -1293,11 +1297,12 @@ namespace KoreNet.API.Handlers
                     { 
                         toAddress, 
                         amount, 
-                        currency,
                         success = result.Success,
                         txId = result.TransactionId,
                         withdrawalId = result.WithdrawalId,
+                        timestamp = DateTime.UtcNow,
                         error = result.Error,
+
                         timestamp = DateTime.UtcNow,
                         note = "OVEX transaction failed - no fallback hash generated"
                     });
@@ -1543,7 +1548,7 @@ namespace KoreNet.API.Handlers
                     request.Signers
                 });
 
-                var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
+                var isValidSig = await ValidateMultiSignatureAsync(request.VaultId.ToString(), request.Signers, 2);
                 if (!isValidSig)
                 {
                     return new TransferResult { Success = false, Error = "Invalid signatures for Stanlib vault transfer" };
@@ -1616,4 +1621,5 @@ namespace KoreNet.API.Handlers
         public string SwiftCode { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+
 }

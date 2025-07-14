@@ -1077,5 +1077,4 @@ namespace KoreNet.API.Controllers
         public bool? OverrideApproval { get; set; }
         public string Description { get; set; } = string.Empty;
     }
-
 }
