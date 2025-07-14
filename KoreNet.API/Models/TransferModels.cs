@@ -345,5 +345,5 @@ namespace KoreNet.API.Models
         public string BeneficiaryBranchCode { get; set; } = "250655";
         public string KoreCollectiveReference { get; set; } = "Kore Collective";
         public string[] Signers { get; set; } = new[] { "General Benjii", "BW Maiden" };
-
     }
+}
