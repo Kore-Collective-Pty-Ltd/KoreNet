@@ -14,4 +14,7 @@
   <ItemGroup>
     <Protobuf Include="Protos/korefabric.proto" GrpcServices="Server" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
+  </ItemGroup>
 </Project>

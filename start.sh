@@ -13,4 +13,4 @@ if [ "$1" = "--build" ]; then
     cd Infrastructure/helm && ./build-images.sh && cd -
 fi
 
-cd Infrastructure/helm && ./deploy-umbrella.sh
+cd Infrastructure/helm && ./deploy-umbrella.sh && cd -
