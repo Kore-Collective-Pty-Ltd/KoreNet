@@ -138,7 +138,7 @@ namespace KoreChain.Validators.Services
         public ValidatorCoordinatorService(
             IEthereumValidatorService ethereumValidator,
             ITronValidatorService tronValidator,
-            IBitcoinValidatorService bitcoinValidator)
+            IBitcoinValidatorService bitcoinValidator,
             IPolygonValidatorService polygonValidator,
             IBscValidatorService bscValidator,
             IAvalancheValidatorService avalancheValidator,
@@ -256,6 +256,114 @@ namespace KoreChain.Validators.Services
             _ethereumValidator = ethereumValidator;
             _tronValidator = tronValidator;
             _bitcoinValidator = bitcoinValidator;
+            _polygonValidator = polygonValidator;
+            _bscValidator = bscValidator;
+            _avalancheValidator = avalancheValidator;
+            _arbitrumValidator = arbitrumValidator;
+            _fantomValidator = fantomValidator;
+            _cronosValidator = cronosValidator;
+            _moonbeamValidator = moonbeamValidator;
+            _optimismValidator = optimismValidator;
+            _moonriverValidator = moonriverValidator;
+            _harmonyValidator = harmonyValidator;
+            _celoValidator = celoValidator;
+            _auroraValidator = auroraValidator;
+            _evmosValidator = evmosValidator;
+            _kavaValidator = kavaValidator;
+            _metisValidator = metisValidator;
+            _bobaValidator = bobaValidator;
+            _baseValidator = baseValidator;
+            _lineaValidator = lineaValidator;
+            _scrollValidator = scrollValidator;
+            _zkSyncEraValidator = zkSyncEraValidator;
+            _polygonZkEvmValidator = polygonZkEvmValidator;
+            _arbitrumNovaValidator = arbitrumNovaValidator;
+            _mantleValidator = mantleValidator;
+            _blastValidator = blastValidator;
+            _modeValidator = modeValidator;
+            _fraxValidator = fraxValidator;
+            _liskValidator = liskValidator;
+            _taikoValidator = taikoValidator;
+            _immutableXValidator = immutableXValidator;
+            _gnosisValidator = gnosisValidator;
+            _klaytnValidator = klaytnValidator;
+            _oasisValidator = oasisValidator;
+            _fuseValidator = fuseValidator;
+            _solanaValidator = solanaValidator;
+            _cardanoValidator = cardanoValidator;
+            _polkadotValidator = polkadotValidator;
+            _cosmosValidator = cosmosValidator;
+            _nearValidator = nearValidator;
+            _aptosValidator = aptosValidator;
+            _terraValidator = terraValidator;
+            _algorandValidator = algorandValidator;
+            _suiValidator = suiValidator;
+            _hederaValidator = hederaValidator;
+            _stellarValidator = stellarValidator;
+            _rippleValidator = rippleValidator;
+            _litecoinValidator = litecoinValidator;
+            _bitcoinCashValidator = bitcoinCashValidator;
+            _dogecoinValidator = dogecoinValidator;
+            _zcashValidator = zcashValidator;
+            _moneroValidator = moneroValidator;
+            _dashValidator = dashValidator;
+            _filecoinValidator = filecoinValidator;
+            _kusamaValidator = kusamaValidator;
+            _tezosValidator = tezosValidator;
+            _flowValidator = flowValidator;
+            _elrondValidator = elrondValidator;
+            _zilliqaValidator = zilliqaValidator;
+            _wavesValidator = wavesValidator;
+            _neoValidator = neoValidator;
+            _starknetValidator = starknetValidator;
+            _loopringValidator = loopringValidator;
+            _dyDxValidator = dyDxValidator;
+            _polygonHermezValidator = polygonHermezValidator;
+            _aztecValidator = aztecValidator;
+            _fuelValidator = fuelValidator;
+            _cartesiValidator = cartesiValidator;
+            _skaleValidator = skaleValidator;
+            _maticPlasmaValidator = maticPlasmaValidator;
+            _omgNetworkValidator = omgNetworkValidator;
+            _arbitrumOneValidator = arbitrumOneValidator;
+            _optimismMainnetValidator = optimismMainnetValidator;
+            _polygonPosValidator = polygonPosValidator;
+            _xDaiValidator = xDaiValidator;
+            _roninValidator = roninValidator;
+            _internetComputerValidator = internetComputerValidator;
+            _thetaValidator = thetaValidator;
+            _veChainValidator = veChainValidator;
+            _iotaValidator = iotaValidator;
+            _ontologyValidator = ontologyValidator;
+            _iconValidator = iconValidator;
+            _qtumValidator = qtumValidator;
+            _stratisValidator = stratisValidator;
+            _liskL2Validator = liskL2Validator;
+            _arkValidator = arkValidator;
+            _nanoValidator = nanoValidator;
+            _minaValidator = minaValidator;
+            _kadenaValidator = kadenaValidator;
+            _secretValidator = secretValidator;
+            _injectiveValidator = injectiveValidator;
+            _osmosisValidator = osmosisValidator;
+            _thorchainValidator = thorchainValidator;
+            _bitcoinCoreValidator = bitcoinCoreValidator;
+            _bitcoinSVValidator = bitcoinSVValidator;
+            _bitcoinGoldValidator = bitcoinGoldValidator;
+            _bitcoinDiamondValidator = bitcoinDiamondValidator;
+            _bitcoinPrivateValidator = bitcoinPrivateValidator;
+            _bitcoinZValidator = bitcoinZValidator;
+            _bitcoinAtomValidator = bitcoinAtomValidator;
+            _bitcoinRhodiumValidator = bitcoinRhodiumValidator;
+            _bitcoinInterestValidator = bitcoinInterestValidator;
+            _bitcoinHDValidator = bitcoinHDValidator;
+            _bitcoinXValidator = bitcoinXValidator;
+            _bitcoinPlusValidator = bitcoinPlusValidator;
+            _bitcoinDarkValidator = bitcoinDarkValidator;
+            _bitcoinFastValidator = bitcoinFastValidator;
+            _bitcoinGreenValidator = bitcoinGreenValidator;
+            _bitcoinRedValidator = bitcoinRedValidator;
+            _bitcoinWhiteValidator = bitcoinWhiteValidator;
         }
 
         public async Task<ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount, string currency)
@@ -380,7 +488,7 @@ namespace KoreChain.Validators.Services
             {
                 KoreChain.Validators.Types.ValidatorTransactionResult result;
 
-                switch (blockchain.ToLower())
+                switch (network.ToLower())
                 {
                     case "ethereum":
                     case "eth":
@@ -394,8 +502,6 @@ namespace KoreChain.Validators.Services
                     case "btc":
                         result = await _bitcoinValidator.CreateBitcoinTransactionAsync(toAddress, amount, currency);
                         break;
-                    default:
-                        return new ValidatorTransactionResult 
                     case "fantom":
                     case "ftm":
                         result = await _fantomValidator.CreateFantomTransactionAsync(toAddress, amount, currency);
@@ -800,12 +906,12 @@ namespace KoreChain.Validators.Services
                         return new KoreChain.Validators.Types.ValidatorTransactionResult 
                         { 
                             Success = false, 
-                            Error = $"Unsupported blockchain: {blockchain}",
+                            Error = $"Unsupported blockchain: {network}",
                             TransactionHash = string.Empty
                         };
                 }
 
-                return result ?? new ValidatorTransactionResult 
+                return result ?? new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = false, 
                     Error = "Transaction creation failed",
@@ -814,7 +920,6 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new ValidatorTransactionResult 
                 await _auditTrail.LogAsync("ValidatorCoordinatorError", new { error = ex.Message, network, toAddress, amount, currency });
                 return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
