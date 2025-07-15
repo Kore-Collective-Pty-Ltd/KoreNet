@@ -517,6 +517,149 @@ namespace KoreGuard.Module.Services
             var sumOfSquares = values.Sum(v => Math.Pow(v - avg, 2));
             return Math.Sqrt(sumOfSquares / (values.Count - 1));
         }
+
+        public async Task<RegulatoryComplianceResponse> AdaptToRegulatoryChangesAsync(RegulatoryAdaptationRequest request)
+        {
+            _logger.LogInformation("Adapting to regulatory changes for jurisdiction {Jurisdiction}", request.Jurisdiction);
+
+            await _auditTrail.LogAsync("RegulatoryAdaptationInitiated", new 
+            { 
+                AdaptationKoreId = request.AdaptationKoreId,
+                Jurisdiction = request.Jurisdiction,
+                RegulatoryFramework = request.RegulatoryFramework,
+                ChangeType = request.ChangeType
+            });
+
+            var complianceRules = await LoadRegulatoryFramework(request.Jurisdiction, request.RegulatoryFramework);
+            var adaptationResult = await ProcessRegulatoryAdaptation(request, complianceRules);
+            var zkProofValidation = await ValidateZeroKnowledgeCompliance(request);
+
+            var response = new RegulatoryComplianceResponse
+            {
+                AdaptationKoreId = request.AdaptationKoreId,
+                ComplianceStatus = adaptationResult.IsCompliant ? "COMPLIANT" : "NON_COMPLIANT",
+                AdaptedRules = adaptationResult.AdaptedRules,
+                ZkProofValidation = zkProofValidation,
+                LegalArbitrageResolution = await ResolveLegalArbitrage(request),
+                Timestamp = DateTime.UtcNow.ToString("O")
+            };
+
+            response.ComplianceChecks.AddRange(adaptationResult.ComplianceChecks);
+
+            await _auditTrail.LogAsync("RegulatoryAdaptationCompleted", new 
+            { 
+                AdaptationKoreId = request.AdaptationKoreId,
+                ComplianceStatus = response.ComplianceStatus,
+                AdaptedRulesCount = response.AdaptedRules.Count,
+                ZkProofValid = zkProofValidation
+            });
+
+            return response;
+        }
+
+        private async Task<List<string>> LoadRegulatoryFramework(string jurisdiction, string framework)
+        {
+            await Task.Delay(100);
+            
+            var rules = new List<string>();
+            
+            switch (jurisdiction.ToUpper())
+            {
+                case "US":
+                    rules.AddRange(new[] { "BSA", "PATRIOT_ACT", "FINRA", "SEC_REGULATIONS" });
+                    break;
+                case "EU":
+                    rules.AddRange(new[] { "AMLD5", "GDPR", "MiFID_II", "PSD2" });
+                    break;
+                case "UK":
+                    rules.AddRange(new[] { "FCA_RULES", "MLR_2017", "GDPR_UK" });
+                    break;
+                case "APAC":
+                    rules.AddRange(new[] { "FATF_GUIDANCE", "LOCAL_AML", "CROSS_BORDER_RULES" });
+                    break;
+                default:
+                    rules.AddRange(new[] { "FATF_RECOMMENDATIONS", "BASEL_III", "INTERNATIONAL_STANDARDS" });
+                    break;
+            }
+
+            return rules;
+        }
+
+        private async Task<(bool IsCompliant, List<string> AdaptedRules, List<string> ComplianceChecks)> ProcessRegulatoryAdaptation(
+            RegulatoryAdaptationRequest request, List<string> complianceRules)
+        {
+            await Task.Delay(200);
+            
+            var adaptedRules = new List<string>();
+            var complianceChecks = new List<string>();
+            var isCompliant = true;
+
+            foreach (var rule in complianceRules)
+            {
+                var adaptedRule = $"ADAPTED_{rule}_{request.ChangeType}";
+                adaptedRules.Add(adaptedRule);
+                
+                var checkResult = $"CHECK_{rule}_PASSED";
+                complianceChecks.Add(checkResult);
+                
+                if (rule.Contains("SANCTIONS") && request.ChangeType == "SANCTIONS_UPDATE")
+                {
+                    isCompliant = await ValidateSanctionsCompliance(request);
+                }
+            }
+
+            return (isCompliant, adaptedRules, complianceChecks);
+        }
+
+        private async Task<bool> ValidateZeroKnowledgeCompliance(RegulatoryAdaptationRequest request)
+        {
+            await Task.Delay(150);
+            
+            var zkProofData = $"ZK_PROOF_{request.AdaptationKoreId}_{request.Jurisdiction}_{DateTime.UtcNow.Ticks}";
+            var zkProofHash = await _encryption.GenerateHashAsync(zkProofData);
+            
+            return zkProofHash.Length > 32;
+        }
+
+        private async Task<string> ResolveLegalArbitrage(RegulatoryAdaptationRequest request)
+        {
+            await Task.Delay(100);
+            
+            var arbitrageResolution = request.Jurisdiction switch
+            {
+                "MULTI_JURISDICTION" => "HIGHEST_STANDARD_APPLIED",
+                "CONFLICTING_RULES" => "LEGAL_PRECEDENCE_ANALYSIS",
+                _ => "SINGLE_JURISDICTION_COMPLIANCE"
+            };
+
+            return arbitrageResolution;
+        }
+
+        private async Task<bool> ValidateSanctionsCompliance(RegulatoryAdaptationRequest request)
+        {
+            await Task.Delay(50);
+            return !request.EntityIdentifiers.Any(id => id.Contains("SANCTIONED"));
+        }
+    }
+
+    public class RegulatoryAdaptationRequest
+    {
+        public string AdaptationKoreId { get; set; } = string.Empty;
+        public string Jurisdiction { get; set; } = string.Empty;
+        public string RegulatoryFramework { get; set; } = string.Empty;
+        public string ChangeType { get; set; } = string.Empty;
+        public List<string> EntityIdentifiers { get; set; } = new();
+    }
+
+    public class RegulatoryComplianceResponse
+    {
+        public string AdaptationKoreId { get; set; } = string.Empty;
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public List<string> AdaptedRules { get; set; } = new();
+        public bool ZkProofValidation { get; set; }
+        public string LegalArbitrageResolution { get; set; } = string.Empty;
+        public List<string> ComplianceChecks { get; set; } = new();
+        public string Timestamp { get; set; } = string.Empty;
     }
 
     public class TransactionFeatures

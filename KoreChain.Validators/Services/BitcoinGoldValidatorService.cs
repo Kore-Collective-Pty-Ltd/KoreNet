@@ -3,13 +3,14 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
     public interface IBitcoinGoldValidatorService
     {
-        Task<ValidatorTransactionResult> CreateBitcoinGoldTransactionAsync(string toAddress, double amount);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinGoldTransactionAsync(string toAddress, double amount);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
     }
 
@@ -22,18 +23,18 @@ namespace KoreChain.Validators.Services
         {
         }
 
-        public async Task<ValidatorTransactionResult> CreateBitcoinGoldTransactionAsync(string toAddress, double amount)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinGoldTransactionAsync(string toAddress, double amount)
         {
             return await CreateStandardBitcoinTransaction(toAddress, amount);
         }
 
-        public override async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        public override async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
             try
             {
                 if (string.IsNullOrEmpty(txHash) || txHash.Length != 64)
                 {
-                    return new ValidatorTransactionResult 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
                     { 
                         Success = false, 
                         Error = "Invalid transaction hash format",
@@ -43,7 +44,7 @@ namespace KoreChain.Validators.Services
 
                 await _auditTrail.LogAsync("BitcoinGoldValidatorValidation", new { txHash, timestamp = DateTime.UtcNow });
                 
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = true, 
                     TransactionHash = txHash,
@@ -54,7 +55,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("BitcoinGoldValidatorValidationError", new { error = ex.Message, txHash });
-                return new ValidatorTransactionResult { Success = false, Error = ex.Message };
+                return new KoreChain.Validators.Types.ValidatorTransactionResult { Success = false, Error = ex.Message };
             }
         }
 
@@ -75,6 +76,11 @@ namespace KoreChain.Validators.Services
                 await _auditTrail.LogAsync("BitcoinGoldValidatorHealthError", new { error = ex.Message });
                 return false;
             }
+        }
+
+        public override async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency)
+        {
+            return await CreateStandardBitcoinTransaction(toAddress, amount);
         }
 
         protected override async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)

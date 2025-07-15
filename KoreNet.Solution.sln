@@ -42,16 +42,19 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreSettlement.Module", "KoreSettlement.Module\KoreSettlement.Module.csproj", "{M3N4O5P6-Q7R8-9ABC-6789-3456789ABCDE}"
 EndProject
 
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreOracle.Module", "KoreOracle.Module\KoreOracle.Module.csproj", "{N5O6P7Q8-R9S0-ABCD-789A-456789ABCDEF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreOracle.Module", "KoreOracle.Module\KoreOracle.Module.csproj", "{1F2E3D4C-5B6A-7E8F-9C0D-1E2F3A4B5C6D}"
 EndProject
 
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreBridge.Module", "KoreBridge.Module\KoreBridge.Module.csproj", "{O6P7Q8R9-S0T1-BCDE-89AB-56789ABCDEF0}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreBridge.Module", "KoreBridge.Module\KoreBridge.Module.csproj", "{2E3F4D5C-6A7B-8F9E-0D1C-2F3E4A5B6C7D}"
 EndProject
 
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreMesh.Module", "KoreMesh.Module\KoreMesh.Module.csproj", "{P7Q8R9S0-T1U2-CDEF-9ABC-6789ABCDEF01}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreMesh.Module", "KoreMesh.Module\KoreMesh.Module.csproj", "{3F4E5D6C-7B8A-9F0E-1D2C-3E4F5A6B7C8D}"
 EndProject
 
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVaultDAO.Module", "KoreVaultDAO.Module\KoreVaultDAO.Module.csproj", "{Q8R9S0T1-U2V3-DEF0-ABCD-789ABCDEF012}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVaultDAO.Module", "KoreVaultDAO.Module\KoreVaultDAO.Module.csproj", "{4E5F6D7C-8A9B-0F1E-2D3C-4F5E6A7B8C9D}"
+EndProject
+
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreDoctor.Module", "KoreDoctor.Module\KoreDoctor.Module.csproj", "{N4O5P6Q7-R8S9-ABCD-789A-456789ABCDEF}"
 EndProject
 
 Global
@@ -128,5 +131,17 @@ Global
 		{Q8R9S0T1-U2V3-DEF0-ABCD-789ABCDEF012}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{Q8R9S0T1-U2V3-DEF0-ABCD-789ABCDEF012}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{Q8R9S0T1-U2V3-DEF0-ABCD-789ABCDEF012}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2E3F4D5C-6A7B-8F9E-0D1C-2F3E4A5B6C7D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E3F4D5C-6A7B-8F9E-0D1C-2F3E4A5B6C7D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E3F4D5C-6A7B-8F9E-0D1C-2F3E4A5B6C7D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2E3F4D5C-6A7B-8F9E-0D1C-2F3E4A5B6C7D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3F4E5D6C-7B8A-9F0E-1D2C-3E4F5A6B7C8D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F4E5D6C-7B8A-9F0E-1D2C-3E4F5A6B7C8D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F4E5D6C-7B8A-9F0E-1D2C-3E4F5A6B7C8D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F4E5D6C-7B8A-9F0E-1D2C-3E4F5A6B7C8D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4E5F6D7C-8A9B-0F1E-2D3C-4F5E6A7B8C9D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4E5F6D7C-8A9B-0F1E-2D3C-4F5E6A7B8C9D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4E5F6D7C-8A9B-0F1E-2D3C-4F5E6A7B8C9D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4E5F6D7C-8A9B-0F1E-2D3C-4F5E6A7B8C9D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

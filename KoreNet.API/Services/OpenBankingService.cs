@@ -109,16 +109,8 @@ namespace KoreNet.API.Services
                 
                 var quantumRequest = new BarclaysWiseRoutingRequest
                 {
-                    TransactionId = paymentId,
                     Amount = request.Amount,
-                    Currency = request.Currency,
-                    CreditorAccount = request.CreditorAccountId,
-                    CreditorName = "BW Maiden",
-                    DebtorAccount = request.DebtorAccountId,
-                    RemittanceInformation = request.RemittanceInformation ?? $"Open Banking payment {paymentId}",
-                    UltimateCreditor = "BE55 9050 5002 6644",
-                    InstructionId = settlementReference,
-                    EndToEndId = paymentId
+                    Currency = request.Currency
                 };
 
                 var quantumResult = await _barclaysQuantumService.RouteToWiseAsync(quantumRequest);

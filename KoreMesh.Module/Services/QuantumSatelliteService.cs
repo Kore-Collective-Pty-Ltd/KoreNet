@@ -7,6 +7,7 @@ using Common.Fabric.Services;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
 using Newtonsoft.Json;
 
 namespace KoreMesh.Module.Services
@@ -19,6 +20,11 @@ namespace KoreMesh.Module.Services
         Task<QuantumEntanglementResponse> InitiateQuantumEntanglementAsync(QuantumEntanglementRequest request);
         Task<ConsensusValidationResponse> ValidateConsensusAsync(ConsensusValidationRequest request);
         Task<OfflineCapabilitiesResponse> GetOfflineCapabilitiesAsync(OfflineCapabilitiesRequest request);
+        Task<SatelliteNodeResponse> RegisterSatelliteNodeAsync(SatelliteNodeRequest request);
+        Task<MeshStatusResponse> GetMeshStatusAsync(MeshStatusRequest request);
+        Task<QuantumSyncResponse> SynchronizeQuantumStateAsync(QuantumSyncRequest request);
+        Task<GeofenceResponse> EstablishGeofenceAsync(GeofenceRequest request);
+        Task<EdgeNodeResponse> GetEdgeNodeStatusAsync(EdgeNodeRequest request);
     }
 
     public class QuantumSatelliteService : IQuantumSatelliteService
@@ -641,6 +647,7 @@ namespace KoreMesh.Module.Services
             public double Fidelity { get; set; }
             public DateTime EstablishedTimestamp { get; set; }
             public int ExpectedLifetimeSeconds { get; set; }
+
         }
     }
 }

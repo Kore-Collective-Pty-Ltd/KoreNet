@@ -156,4 +156,120 @@ message OfflineService {
   string availability = 3; // "AVAILABLE", "LIMITED", "UNAVAILABLE"
   double capacity_percentage = 4;
   string last_sync = 5;
+  rpc RegisterSatelliteNode(SatelliteNodeRequest) returns (SatelliteNodeResponse);
+  rpc GetMeshStatus(MeshStatusRequest) returns (MeshStatusResponse);
+  rpc SynchronizeQuantumState(QuantumSyncRequest) returns (QuantumSyncResponse);
+  rpc EstablishGeofence(GeofenceRequest) returns (GeofenceResponse);
+  rpc GetEdgeNodeStatus(EdgeNodeRequest) returns (EdgeNodeResponse);
+}
+
+message SatelliteNodeRequest {
+  string node_kore_id = 1; // Node KoreID
+  string satellite_id = 2;
+  double latitude = 3;
+  double longitude = 4;
+  double altitude = 5;
+  string node_type = 6; // "QUANTUM", "RELAY", "EDGE"
+  repeated string capabilities = 7;
+}
+
+message SatelliteNodeResponse {
+  string node_kore_id = 1; // Node KoreID
+  string registration_status = 2; // "REGISTERED", "PENDING", "REJECTED"
+  string mesh_address = 3;
+  repeated string assigned_zones = 4;
+  string quantum_key_id = 5;
+  double sync_frequency = 6;
+}
+
+message MeshStatusRequest {
+  string mesh_kore_id = 1; // Mesh KoreID
+  string zone_filter = 2;
+}
+
+message MeshStatusResponse {
+  string mesh_kore_id = 1; // Mesh KoreID
+  int32 active_nodes = 2;
+  int32 total_nodes = 3;
+  double network_health = 4;
+  repeated NodeStatus node_statuses = 5;
+  string last_sync_time = 6;
+}
+
+message NodeStatus {
+  string node_kore_id = 1; // Node KoreID
+  string status = 2; // "ONLINE", "OFFLINE", "SYNCING", "ERROR"
+  double latency_ms = 3;
+  double signal_strength = 4;
+  string location = 5;
+}
+
+message QuantumSyncRequest {
+  string sync_kore_id = 1; // Sync KoreID
+  string source_node_id = 2;
+  repeated string target_node_ids = 3;
+  string quantum_state_data = 4;
+  string encryption_algorithm = 5; // "CRYSTALS_DILITHIUM", "FALCON_512"
+}
+
+message QuantumSyncResponse {
+  string sync_kore_id = 1; // Sync KoreID
+  string sync_status = 2; // "SYNCHRONIZED", "PARTIAL", "FAILED"
+  repeated SyncResult results = 3;
+  double quantum_fidelity = 4;
+  string entanglement_proof = 5;
+}
+
+message SyncResult {
+  string target_node_id = 1;
+  string status = 2;
+  double fidelity_score = 3;
+  string error_message = 4;
+}
+
+message GeofenceRequest {
+  string geofence_kore_id = 1; // Geofence KoreID
+  string zone_name = 2;
+  repeated GeoPoint boundary_points = 3;
+  repeated string allowed_assets = 4;
+  repeated string restricted_operations = 5;
+  string sovereignty_level = 6; // "NATIONAL", "REGIONAL", "GLOBAL"
+}
+
+message GeoPoint {
+  double latitude = 1;
+  double longitude = 2;
+  double altitude = 3;
+}
+
+message GeofenceResponse {
+  string geofence_kore_id = 1; // Geofence KoreID
+  string establishment_status = 2; // "ESTABLISHED", "PENDING", "REJECTED"
+  repeated string affected_nodes = 3;
+  string enforcement_level = 4;
+  string activation_time = 5;
+}
+
+message EdgeNodeRequest {
+  string edge_kore_id = 1; // Edge KoreID
+  string node_type = 2; // "5G", "6G", "SATELLITE", "TERRESTRIAL"
+  string location_filter = 3;
+}
+
+message EdgeNodeResponse {
+  string edge_kore_id = 1; // Edge KoreID
+  repeated EdgeNodeInfo nodes = 2;
+  double average_latency = 3;
+  string coverage_area = 4;
+}
+
+message EdgeNodeInfo {
+  string node_kore_id = 1; // Node KoreID
+  string node_type = 2;
+  double latitude = 3;
+  double longitude = 4;
+  string status = 5;
+  double bandwidth_mbps = 6;
+  double latency_ms = 7;
+  repeated string supported_protocols = 8;
 }
