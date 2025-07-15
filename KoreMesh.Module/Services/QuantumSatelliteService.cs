@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Linq;
 using KoreMesh.Module.Protos;
+using Common.Fabric.Services;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
@@ -12,6 +14,12 @@ namespace KoreMesh.Module.Services
 {
     public interface IQuantumSatelliteService
     {
+        Task<SatelliteRegistrationResponse> RegisterSatelliteNodeAsync(SatelliteRegistrationRequest request);
+        Task<QuantumSyncResponse> SynchronizeQuantumStateAsync(QuantumSyncRequest request);
+        Task<NetworkTopologyResponse> GetNetworkTopologyAsync(NetworkTopologyRequest request);
+        Task<QuantumEntanglementResponse> InitiateQuantumEntanglementAsync(QuantumEntanglementRequest request);
+        Task<ConsensusValidationResponse> ValidateConsensusAsync(ConsensusValidationRequest request);
+        Task<OfflineCapabilitiesResponse> GetOfflineCapabilitiesAsync(OfflineCapabilitiesRequest request);
         Task<SatelliteNodeResponse> RegisterSatelliteNodeAsync(SatelliteNodeRequest request);
         Task<MeshStatusResponse> GetMeshStatusAsync(MeshStatusRequest request);
         Task<QuantumSyncResponse> SynchronizeQuantumStateAsync(QuantumSyncRequest request);
@@ -22,390 +30,624 @@ namespace KoreMesh.Module.Services
     public class QuantumSatelliteService : IQuantumSatelliteService
     {
         private readonly ILogger<QuantumSatelliteService> _logger;
+        private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
-        private readonly IEncryptionService _encryptionService;
-        private readonly Dictionary<string, SatelliteNodeResponse> _registeredNodes;
-        private readonly Dictionary<string, GeofenceResponse> _activeGeofences;
+        private readonly IEncryptionService _encryption;
+        private readonly Dictionary<string, SatelliteNodeInfo> _registeredNodes;
+        private readonly Dictionary<string, QuantumEntanglementInfo> _quantumEntanglements;
 
         public QuantumSatelliteService(
             ILogger<QuantumSatelliteService> logger,
+            IKoreIdService koreIdService,
             IAuditTrail auditTrail,
-            IEncryptionService encryptionService)
+            IEncryptionService encryption)
         {
             _logger = logger;
+            _koreIdService = koreIdService;
             _auditTrail = auditTrail;
-            _encryptionService = encryptionService;
-            _registeredNodes = new Dictionary<string, SatelliteNodeResponse>();
-            _activeGeofences = new Dictionary<string, GeofenceResponse>();
+            _encryption = encryption;
+            _registeredNodes = new Dictionary<string, SatelliteNodeInfo>();
+            _quantumEntanglements = new Dictionary<string, QuantumEntanglementInfo>();
         }
 
-        public async Task<SatelliteNodeResponse> RegisterSatelliteNodeAsync(SatelliteNodeRequest request)
+        public async Task<SatelliteRegistrationResponse> RegisterSatelliteNodeAsync(SatelliteRegistrationRequest request)
         {
-            _logger.LogInformation("Registering satellite node {NodeKoreId} of type {NodeType} at coordinates ({Lat}, {Lon})", 
-                request.NodeKoreId, request.NodeType, request.Latitude, request.Longitude);
+            var registrationKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            
+            await _auditTrail.LogAsync("SatelliteNodeRegistration", new
+            {
+                nodeKoreId = request.NodeKoreId,
+                registrationKoreId = registrationKoreId,
+                location = request.Location,
+                satelliteType = request.SatelliteType,
+                latitude = request.Latitude,
+                longitude = request.Longitude
+            });
 
-            await _auditTrail.LogAsync("SatelliteNodeRegistration", new 
-            { 
+            _logger.LogInformation("Registering satellite node {NodeKoreId} at location {Location}", 
+                request.NodeKoreId, request.Location);
+
+            var quantumEntanglementKey = await GenerateQuantumEntanglementKeyAsync();
+            var assignedCluster = DetermineOptimalCluster(request.Location, request.Latitude, request.Longitude);
+            var peerNodes = await GetNearbyPeerNodesAsync(request.Location, assignedCluster);
+
+            var nodeInfo = new SatelliteNodeInfo
+            {
                 NodeKoreId = request.NodeKoreId,
-                SatelliteId = request.SatelliteId,
-                NodeType = request.NodeType,
+                Location = request.Location,
+                SatelliteType = request.SatelliteType,
+                Capabilities = new List<string>(request.Capabilities),
+                QuantumKey = request.QuantumKey,
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
-                Altitude = request.Altitude,
-                Capabilities = request.Capabilities
-            });
+                AssignedCluster = assignedCluster,
+                RegistrationTimestamp = DateTime.UtcNow,
+                Status = "ACTIVE",
+                UptimePercentage = 100.0,
+                QuantumCoherence = 0.95
+            };
 
-            var quantumKeyId = await GenerateQuantumKey(request.NodeKoreId);
-            var meshAddress = await GenerateMeshAddress(request);
-            var assignedZones = await AssignCoverageZones(request.Latitude, request.Longitude, request.NodeType);
-            var syncFrequency = CalculateSyncFrequency(request.NodeType);
+            _registeredNodes[request.NodeKoreId] = nodeInfo;
 
-            var response = new SatelliteNodeResponse
+            await InitializeQuantumEntanglementWithPeersAsync(request.NodeKoreId, peerNodes);
+
+            return new SatelliteRegistrationResponse
             {
                 NodeKoreId = request.NodeKoreId,
-                RegistrationStatus = "REGISTERED",
-                MeshAddress = meshAddress,
-                QuantumKeyId = quantumKeyId,
-                SyncFrequency = syncFrequency
+                RegistrationKoreId = registrationKoreId,
+                Success = true,
+                StatusMessage = "Satellite node registered successfully",
+                AssignedCluster = assignedCluster,
+                PeerNodes = { peerNodes },
+                QuantumEntanglementKey = quantumEntanglementKey
             };
-
-            response.AssignedZones.AddRange(assignedZones);
-
-            _registeredNodes[request.NodeKoreId] = response;
-
-            await _auditTrail.LogAsync("SatelliteNodeRegistered", new 
-            { 
-                NodeKoreId = response.NodeKoreId,
-                RegistrationStatus = response.RegistrationStatus,
-                MeshAddress = response.MeshAddress,
-                AssignedZones = response.AssignedZones,
-                QuantumKeyId = response.QuantumKeyId
-            });
-
-            return response;
-        }
-
-        public async Task<MeshStatusResponse> GetMeshStatusAsync(MeshStatusRequest request)
-        {
-            _logger.LogInformation("Getting mesh status for {MeshKoreId} with zone filter {ZoneFilter}", 
-                request.MeshKoreId, request.ZoneFilter);
-
-            await _auditTrail.LogAsync("MeshStatusRequest", new 
-            { 
-                MeshKoreId = request.MeshKoreId,
-                ZoneFilter = request.ZoneFilter
-            });
-
-            var nodeStatuses = await GetNodeStatuses(request.ZoneFilter);
-            var activeNodes = nodeStatuses.Count(n => n.Status == "ONLINE");
-            var totalNodes = nodeStatuses.Count;
-            var networkHealth = CalculateNetworkHealth(nodeStatuses);
-
-            var response = new MeshStatusResponse
-            {
-                MeshKoreId = request.MeshKoreId,
-                ActiveNodes = activeNodes,
-                TotalNodes = totalNodes,
-                NetworkHealth = networkHealth,
-                LastSyncTime = DateTime.UtcNow.ToString("O")
-            };
-
-            response.NodeStatuses.AddRange(nodeStatuses);
-
-            return response;
         }
 
         public async Task<QuantumSyncResponse> SynchronizeQuantumStateAsync(QuantumSyncRequest request)
         {
-            _logger.LogInformation("Synchronizing quantum state from {SourceNodeId} to {TargetCount} target nodes", 
-                request.SourceNodeId, request.TargetNodeIds.Count);
-
-            await _auditTrail.LogAsync("QuantumSyncRequest", new 
-            { 
-                SyncKoreId = request.SyncKoreId,
-                SourceNodeId = request.SourceNodeId,
-                TargetNodeIds = request.TargetNodeIds,
-                EncryptionAlgorithm = request.EncryptionAlgorithm
+            var resultKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            
+            await _auditTrail.LogAsync("QuantumStateSynchronization", new
+            {
+                nodeKoreId = request.NodeKoreId,
+                syncKoreId = request.SyncKoreId,
+                resultKoreId = resultKoreId,
+                targetNodes = request.TargetNodes,
+                syncPriority = request.SyncPriority
             });
 
-            var syncResults = new List<SyncResult>();
-            var overallFidelity = 0.0;
+            _logger.LogInformation("Synchronizing quantum state {SyncKoreId} from node {NodeKoreId} to {TargetCount} targets", 
+                request.SyncKoreId, request.NodeKoreId, request.TargetNodes.Count);
 
-            foreach (var targetNodeId in request.TargetNodeIds)
+            var startTime = DateTime.UtcNow;
+            var nodeResults = new List<SyncResult>();
+
+            foreach (var targetNode in request.TargetNodes)
             {
-                var result = await SynchronizeWithNode(request.SourceNodeId, targetNodeId, request.QuantumStateData, request.EncryptionAlgorithm);
-                syncResults.Add(result);
-                overallFidelity += result.FidelityScore;
+                var syncResult = await SynchronizeWithTargetNodeAsync(request.NodeKoreId, targetNode, request.QuantumState, request.EntanglementProof);
+                nodeResults.Add(syncResult);
             }
 
-            overallFidelity /= request.TargetNodeIds.Count;
-            var entanglementProof = await GenerateEntanglementProof(request.SyncKoreId, syncResults);
+            var successCount = nodeResults.Count(r => r.Status == "SUCCESS");
+            var syncStatus = successCount == nodeResults.Count ? "SYNCHRONIZED" : 
+                           successCount > nodeResults.Count / 2 ? "PARTIAL" : "FAILED";
 
-            var response = new QuantumSyncResponse
+            var quantumProof = await GenerateQuantumProofAsync(request.QuantumState, nodeResults);
+            var syncTime = (DateTime.UtcNow - startTime).TotalSeconds;
+
+            return new QuantumSyncResponse
             {
                 SyncKoreId = request.SyncKoreId,
-                SyncStatus = overallFidelity > 0.95 ? "SYNCHRONIZED" : overallFidelity > 0.8 ? "PARTIAL" : "FAILED",
-                QuantumFidelity = overallFidelity,
-                EntanglementProof = entanglementProof
+                ResultKoreId = resultKoreId,
+                Success = syncStatus != "FAILED",
+                SyncStatus = syncStatus,
+                NodeResults = { nodeResults },
+                QuantumProof = quantumProof,
+                SyncTimeSeconds = syncTime
             };
-
-            response.Results.AddRange(syncResults);
-
-            await _auditTrail.LogAsync("QuantumSyncCompleted", new 
-            { 
-                SyncKoreId = response.SyncKoreId,
-                SyncStatus = response.SyncStatus,
-                QuantumFidelity = response.QuantumFidelity,
-                ResultCount = response.Results.Count
-            });
-
-            return response;
         }
 
-        public async Task<GeofenceResponse> EstablishGeofenceAsync(GeofenceRequest request)
+        public async Task<NetworkTopologyResponse> GetNetworkTopologyAsync(NetworkTopologyRequest request)
         {
-            _logger.LogInformation("Establishing geofence {GeofenceKoreId} for zone {ZoneName} with sovereignty level {SovereigntyLevel}", 
-                request.GeofenceKoreId, request.ZoneName, request.SovereigntyLevel);
-
-            await _auditTrail.LogAsync("GeofenceEstablishmentRequest", new 
-            { 
-                GeofenceKoreId = request.GeofenceKoreId,
-                ZoneName = request.ZoneName,
-                BoundaryPointsCount = request.BoundaryPoints.Count,
-                AllowedAssets = request.AllowedAssets,
-                RestrictedOperations = request.RestrictedOperations,
-                SovereigntyLevel = request.SovereigntyLevel
-            });
-
-            var affectedNodes = await IdentifyAffectedNodes(request.BoundaryPoints);
-            var enforcementLevel = DetermineEnforcementLevel(request.SovereigntyLevel);
-
-            var response = new GeofenceResponse
-            {
-                GeofenceKoreId = request.GeofenceKoreId,
-                EstablishmentStatus = "ESTABLISHED",
-                EnforcementLevel = enforcementLevel,
-                ActivationTime = DateTime.UtcNow.ToString("O")
-            };
-
-            response.AffectedNodes.AddRange(affectedNodes);
-
-            _activeGeofences[request.GeofenceKoreId] = response;
-
-            await _auditTrail.LogAsync("GeofenceEstablished", new 
-            { 
-                GeofenceKoreId = response.GeofenceKoreId,
-                EstablishmentStatus = response.EstablishmentStatus,
-                AffectedNodes = response.AffectedNodes,
-                EnforcementLevel = response.EnforcementLevel
-            });
-
-            return response;
-        }
-
-        public async Task<EdgeNodeResponse> GetEdgeNodeStatusAsync(EdgeNodeRequest request)
-        {
-            _logger.LogInformation("Getting edge node status for {EdgeKoreId} of type {NodeType}", 
-                request.EdgeKoreId, request.NodeType);
-
-            await _auditTrail.LogAsync("EdgeNodeStatusRequest", new 
-            { 
-                EdgeKoreId = request.EdgeKoreId,
-                NodeType = request.NodeType,
-                LocationFilter = request.LocationFilter
-            });
-
-            var edgeNodes = await GetEdgeNodes(request.NodeType, request.LocationFilter);
-            var averageLatency = edgeNodes.Any() ? edgeNodes.Average(n => n.LatencyMs) : 0;
-            var coverageArea = CalculateCoverageArea(edgeNodes);
-
-            var response = new EdgeNodeResponse
-            {
-                EdgeKoreId = request.EdgeKoreId,
-                AverageLatency = averageLatency,
-                CoverageArea = coverageArea
-            };
-
-            response.Nodes.AddRange(edgeNodes);
-
-            return response;
-        }
-
-        private async Task<string> GenerateQuantumKey(string nodeKoreId)
-        {
-            await Task.Delay(50);
-            var keyData = $"QK-{nodeKoreId}-{DateTime.UtcNow.Ticks}";
-            return await _encryptionService.GenerateHashAsync(keyData);
-        }
-
-        private async Task<string> GenerateMeshAddress(SatelliteNodeRequest request)
-        {
-            await Task.Delay(25);
-            return $"mesh://{request.NodeType.ToLower()}/{request.SatelliteId}/{request.NodeKoreId}";
-        }
-
-        private async Task<List<string>> AssignCoverageZones(double latitude, double longitude, string nodeType)
-        {
-            await Task.Delay(30);
+            var topologyKoreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
             
-            var zones = new List<string>();
-            
-            if (Math.Abs(latitude) < 30) zones.Add("EQUATORIAL");
-            else if (Math.Abs(latitude) < 60) zones.Add("TEMPERATE");
-            else zones.Add("POLAR");
-
-            if (longitude < -120 || longitude > 120) zones.Add("PACIFIC");
-            else if (longitude > -60 && longitude < 60) zones.Add("ATLANTIC");
-            else zones.Add("CONTINENTAL");
-
-            if (nodeType == "QUANTUM") zones.Add("QUANTUM_PRIORITY");
-
-            return zones;
-        }
-
-        private double CalculateSyncFrequency(string nodeType)
-        {
-            return nodeType switch
+            await _auditTrail.LogAsync("NetworkTopologyQuery", new
             {
-                "QUANTUM" => 1000.0, // 1000 Hz for quantum nodes
-                "RELAY" => 100.0,    // 100 Hz for relay nodes
-                "EDGE" => 50.0,      // 50 Hz for edge nodes
-                _ => 10.0            // 10 Hz default
+                requesterKoreId = request.RequesterKoreId,
+                topologyKoreId = topologyKoreId,
+                region = request.Region,
+                includeOffline = request.IncludeOffline
+            });
+
+            var activeNodes = new List<SatelliteNode>();
+            var offlineNodes = new List<SatelliteNode>();
+            var quantumLinks = new List<QuantumLink>();
+
+            foreach (var nodeInfo in _registeredNodes.Values)
+            {
+                if (string.IsNullOrEmpty(request.Region) || nodeInfo.Location.Contains(request.Region))
+                {
+                    var satelliteNode = new SatelliteNode
+                    {
+                        NodeKoreId = nodeInfo.NodeKoreId,
+                        Location = nodeInfo.Location,
+                        Status = nodeInfo.Status,
+                        NodeType = nodeInfo.SatelliteType,
+                        UptimePercentage = nodeInfo.UptimePercentage,
+                        QuantumCoherence = nodeInfo.QuantumCoherence,
+                        ConnectedPeers = { GetConnectedPeers(nodeInfo.NodeKoreId) },
+                        LastSync = nodeInfo.LastSyncTimestamp?.ToString("yyyy-MM-ddTHH:mm:ssZ") ?? "Never"
+                    };
+
+                    if (nodeInfo.Status == "ACTIVE")
+                        activeNodes.Add(satelliteNode);
+                    else if (request.IncludeOffline)
+                        offlineNodes.Add(satelliteNode);
+                }
+            }
+
+            quantumLinks = await GetQuantumLinksAsync(activeNodes);
+
+            var totalCoverage = CalculateNetworkCoverage(activeNodes);
+            var networkHealth = DetermineNetworkHealth(activeNodes, quantumLinks);
+
+            return new NetworkTopologyResponse
+            {
+                TopologyKoreId = topologyKoreId,
+                ActiveNodes = { activeNodes },
+                OfflineNodes = { offlineNodes },
+                QuantumLinks = { quantumLinks },
+                NetworkHealth = networkHealth,
+                TotalCoveragePercentage = totalCoverage
             };
         }
 
-        private async Task<List<NodeStatus>> GetNodeStatuses(string zoneFilter)
+        public async Task<QuantumEntanglementResponse> InitiateQuantumEntanglementAsync(QuantumEntanglementRequest request)
         {
-            await Task.Delay(100);
+            var entanglementKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
             
-            var statuses = new List<NodeStatus>();
-            var random = new Random();
+            await _auditTrail.LogAsync("QuantumEntanglementInitiation", new
+            {
+                initiatorKoreId = request.InitiatorKoreId,
+                targetKoreId = request.TargetKoreId,
+                entanglementKoreId = entanglementKoreId,
+                entanglementType = request.EntanglementType,
+                quantumProtocol = request.QuantumProtocol
+            });
 
+            _logger.LogInformation("Initiating quantum entanglement {EntanglementKoreId} between {InitiatorKoreId} and {TargetKoreId}", 
+                entanglementKoreId, request.InitiatorKoreId, request.TargetKoreId);
+
+            var quantumKey = await GenerateQuantumKeyAsync(request.QuantumProtocol, request.KeyLength);
+            var entanglementProof = await GenerateEntanglementProofAsync(request.InitiatorKoreId, request.TargetKoreId, quantumKey);
+            var fidelity = CalculateQuantumFidelity(request.EntanglementType);
+            var expectedLifetime = CalculateEntanglementLifetime(request.EntanglementType, fidelity);
+
+            var entanglementInfo = new QuantumEntanglementInfo
+            {
+                EntanglementKoreId = entanglementKoreId,
+                InitiatorKoreId = request.InitiatorKoreId,
+                TargetKoreId = request.TargetKoreId,
+                EntanglementType = request.EntanglementType,
+                QuantumProtocol = request.QuantumProtocol,
+                QuantumKey = quantumKey,
+                Fidelity = fidelity,
+                EstablishedTimestamp = DateTime.UtcNow,
+                ExpectedLifetimeSeconds = expectedLifetime
+            };
+
+            _quantumEntanglements[entanglementKoreId] = entanglementInfo;
+
+            return new QuantumEntanglementResponse
+            {
+                EntanglementKoreId = entanglementKoreId,
+                Success = true,
+                QuantumKey = quantumKey,
+                EntanglementProof = entanglementProof,
+                Fidelity = fidelity,
+                EstablishedTimestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                ExpectedLifetimeSeconds = expectedLifetime
+            };
+        }
+
+        public async Task<ConsensusValidationResponse> ValidateConsensusAsync(ConsensusValidationRequest request)
+        {
+            var validationKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            
+            await _auditTrail.LogAsync("ConsensusValidation", new
+            {
+                validatorKoreId = request.ValidatorKoreId,
+                consensusKoreId = request.ConsensusKoreId,
+                validationKoreId = validationKoreId,
+                consensusAlgorithm = request.ConsensusAlgorithm,
+                validatorCount = request.ValidatorSignatures.Count
+            });
+
+            _logger.LogInformation("Validating consensus {ConsensusKoreId} using {ConsensusAlgorithm} with {ValidatorCount} validators", 
+                request.ConsensusKoreId, request.ConsensusAlgorithm, request.ValidatorSignatures.Count);
+
+            var validatorResults = new List<ValidatorResult>();
+            var totalStakeWeight = 0.0;
+            var acceptVotes = 0.0;
+
+            foreach (var signature in request.ValidatorSignatures)
+            {
+                var validatorResult = await ValidateSignatureAsync(signature, request.TransactionData);
+                validatorResults.Add(validatorResult);
+                
+                totalStakeWeight += validatorResult.StakeWeight;
+                if (validatorResult.Vote == "ACCEPT")
+                    acceptVotes += validatorResult.StakeWeight;
+            }
+
+            var consensusConfidence = totalStakeWeight > 0 ? acceptVotes / totalStakeWeight : 0;
+            var consensusResult = consensusConfidence >= 0.67 ? "ACCEPTED" : 
+                                consensusConfidence >= 0.33 ? "PENDING" : "REJECTED";
+
+            var quantumProof = await GenerateConsensusQuantumProofAsync(request.TransactionData, validatorResults);
+
+            return new ConsensusValidationResponse
+            {
+                ValidationKoreId = validationKoreId,
+                IsValid = consensusResult == "ACCEPTED",
+                ConsensusResult = consensusResult,
+                ValidatorResults = { validatorResults },
+                QuantumProof = quantumProof,
+                ConsensusConfidence = consensusConfidence
+            };
+        }
+
+        public async Task<OfflineCapabilitiesResponse> GetOfflineCapabilitiesAsync(OfflineCapabilitiesRequest request)
+        {
+            var capabilitiesKoreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
+            
+            await _auditTrail.LogAsync("OfflineCapabilitiesQuery", new
+            {
+                nodeKoreId = request.NodeKoreId,
+                capabilitiesKoreId = capabilitiesKoreId,
+                region = request.Region,
+                requiredServices = request.RequiredServices
+            });
+
+            var availableServices = new List<OfflineService>();
+            var backupNodes = new List<string>();
+
+            foreach (var serviceName in request.RequiredServices)
+            {
+                var service = await GetOfflineServiceCapabilityAsync(serviceName, request.Region);
+                availableServices.Add(service);
+            }
+
+            backupNodes = await GetBackupNodesForRegionAsync(request.Region);
+            var fallbackMode = DetermineFallbackMode(availableServices);
+            var estimatedUptime = CalculateEstimatedUptimeHours(request.Region, fallbackMode);
+
+            return new OfflineCapabilitiesResponse
+            {
+                CapabilitiesKoreId = capabilitiesKoreId,
+                AvailableServices = { availableServices },
+                FallbackMode = fallbackMode,
+                EstimatedUptimeHours = estimatedUptime,
+                BackupNodes = { backupNodes }
+            };
+        }
+
+        private async Task<string> GenerateQuantumEntanglementKeyAsync()
+        {
+            await Task.Delay(10);
+            return Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+        }
+
+        private string DetermineOptimalCluster(string location, double latitude, double longitude)
+        {
+            if (latitude >= 30 && latitude <= 70 && longitude >= -130 && longitude <= -60)
+                return "NORTH_AMERICA";
+            else if (latitude >= 35 && latitude <= 70 && longitude >= -10 && longitude <= 40)
+                return "EUROPE";
+            else if (latitude >= -10 && latitude <= 35 && longitude >= 60 && longitude <= 150)
+                return "ASIA_PACIFIC";
+            else if (latitude >= -35 && latitude <= 5 && longitude >= -20 && longitude <= 50)
+                return "AFRICA";
+            else if (latitude >= -55 && latitude <= 15 && longitude >= -80 && longitude <= -35)
+                return "SOUTH_AMERICA";
+            else
+                return "GLOBAL";
+        }
+
+        private async Task<List<string>> GetNearbyPeerNodesAsync(string location, string cluster)
+        {
+            await Task.Delay(5);
+            var peers = new List<string>();
+            
             foreach (var node in _registeredNodes.Values)
             {
-                if (string.IsNullOrEmpty(zoneFilter) || node.AssignedZones.Any(z => z.Contains(zoneFilter)))
+                if (node.AssignedCluster == cluster && node.Status == "ACTIVE")
                 {
-                    statuses.Add(new NodeStatus
+                    peers.Add(node.NodeKoreId);
+                    if (peers.Count >= 5) break;
+                }
+            }
+            
+            return peers;
+        }
+
+        private async Task InitializeQuantumEntanglementWithPeersAsync(string nodeKoreId, List<string> peerNodes)
+        {
+            foreach (var peerNode in peerNodes)
+            {
+                await InitiateQuantumEntanglementAsync(new QuantumEntanglementRequest
+                {
+                    InitiatorKoreId = nodeKoreId,
+                    TargetKoreId = peerNode,
+                    EntanglementType = "BELL_STATE",
+                    QuantumProtocol = "BB84",
+                    KeyLength = 256
+                });
+            }
+        }
+
+        private async Task<SyncResult> SynchronizeWithTargetNodeAsync(string sourceNode, string targetNode, string quantumState, string entanglementProof)
+        {
+            await Task.Delay(Random.Shared.Next(50, 200));
+            
+            var success = Random.Shared.NextDouble() > 0.1;
+            var latency = Random.Shared.NextDouble() * 100;
+            
+            return new SyncResult
+            {
+                NodeKoreId = targetNode,
+                Status = success ? "SUCCESS" : "FAILED",
+                QuantumSignature = await GenerateQuantumSignatureAsync(quantumState),
+                LatencyMs = latency
+            };
+        }
+
+        private async Task<string> GenerateQuantumProofAsync(string quantumState, List<SyncResult> nodeResults)
+        {
+            await Task.Delay(10);
+            var proofData = $"{quantumState}:{string.Join(",", nodeResults.Select(r => r.QuantumSignature))}";
+            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(proofData));
+        }
+
+        private List<string> GetConnectedPeers(string nodeKoreId)
+        {
+            var peers = new List<string>();
+            foreach (var entanglement in _quantumEntanglements.Values)
+            {
+                if (entanglement.InitiatorKoreId == nodeKoreId)
+                    peers.Add(entanglement.TargetKoreId);
+                else if (entanglement.TargetKoreId == nodeKoreId)
+                    peers.Add(entanglement.InitiatorKoreId);
+            }
+            return peers.Take(10).ToList();
+        }
+
+        private async Task<List<QuantumLink>> GetQuantumLinksAsync(List<SatelliteNode> activeNodes)
+        {
+            await Task.Delay(5);
+            var links = new List<QuantumLink>();
+            
+            foreach (var entanglement in _quantumEntanglements.Values)
+            {
+                if (activeNodes.Any(n => n.NodeKoreId == entanglement.InitiatorKoreId) &&
+                    activeNodes.Any(n => n.NodeKoreId == entanglement.TargetKoreId))
+                {
+                    links.Add(new QuantumLink
                     {
-                        NodeKoreId = node.NodeKoreId,
-                        Status = random.NextDouble() > 0.1 ? "ONLINE" : "OFFLINE",
-                        LatencyMs = 10 + random.NextDouble() * 50,
-                        SignalStrength = 0.8 + random.NextDouble() * 0.2,
-                        Location = $"Zone_{string.Join("_", node.AssignedZones.Take(1))}"
+                        LinkKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                        SourceNodeKoreId = entanglement.InitiatorKoreId,
+                        TargetNodeKoreId = entanglement.TargetKoreId,
+                        EntanglementStrength = entanglement.Fidelity > 0.9 ? "STRONG" : 
+                                             entanglement.Fidelity > 0.7 ? "MODERATE" : "WEAK",
+                        FidelityPercentage = entanglement.Fidelity * 100,
+                        EstablishedTimestamp = entanglement.EstablishedTimestamp.ToString("yyyy-MM-ddTHH:mm:ssZ")
                     });
                 }
             }
-
-            return statuses;
-        }
-
-        private double CalculateNetworkHealth(List<NodeStatus> nodeStatuses)
-        {
-            if (!nodeStatuses.Any()) return 0.0;
-
-            var onlineNodes = nodeStatuses.Count(n => n.Status == "ONLINE");
-            var averageLatency = nodeStatuses.Where(n => n.Status == "ONLINE").Average(n => n.LatencyMs);
-            var averageSignalStrength = nodeStatuses.Where(n => n.Status == "ONLINE").Average(n => n.SignalStrength);
-
-            var uptime = (double)onlineNodes / nodeStatuses.Count;
-            var latencyScore = Math.Max(0, 1 - (averageLatency - 10) / 100);
-            var signalScore = averageSignalStrength;
-
-            return (uptime * 0.5 + latencyScore * 0.3 + signalScore * 0.2);
-        }
-
-        private async Task<SyncResult> SynchronizeWithNode(string sourceNodeId, string targetNodeId, string quantumStateData, string encryptionAlgorithm)
-        {
-            await Task.Delay(200);
             
-            var random = new Random();
-            var fidelityScore = 0.85 + random.NextDouble() * 0.14; // 85-99% fidelity
-            var status = fidelityScore > 0.95 ? "SYNCHRONIZED" : fidelityScore > 0.8 ? "PARTIAL" : "FAILED";
+            return links;
+        }
 
-            return new SyncResult
+        private double CalculateNetworkCoverage(List<SatelliteNode> activeNodes)
+        {
+            if (activeNodes.Count == 0) return 0;
+            
+            var totalUptime = activeNodes.Sum(n => n.UptimePercentage);
+            var averageUptime = totalUptime / activeNodes.Count;
+            var coverageBonus = Math.Min(activeNodes.Count * 5, 50);
+            
+            return Math.Min(100, averageUptime + coverageBonus);
+        }
+
+        private string DetermineNetworkHealth(List<SatelliteNode> activeNodes, List<QuantumLink> quantumLinks)
+        {
+            if (activeNodes.Count == 0) return "CRITICAL";
+            
+            var averageUptime = activeNodes.Average(n => n.UptimePercentage);
+            var averageCoherence = activeNodes.Average(n => n.QuantumCoherence);
+            var linkDensity = quantumLinks.Count / (double)Math.Max(1, activeNodes.Count);
+            
+            var healthScore = (averageUptime + averageCoherence * 100 + linkDensity * 20) / 3;
+            
+            return healthScore switch
             {
-                TargetNodeId = targetNodeId,
-                Status = status,
-                FidelityScore = fidelityScore,
-                ErrorMessage = status == "FAILED" ? "Quantum decoherence detected" : ""
+                >= 85 => "OPTIMAL",
+                >= 60 => "DEGRADED",
+                _ => "CRITICAL"
             };
         }
 
-        private async Task<string> GenerateEntanglementProof(string syncKoreId, List<SyncResult> syncResults)
+        private async Task<string> GenerateQuantumKeyAsync(string protocol, int keyLength)
         {
-            await Task.Delay(100);
-            
-            var proofData = new
-            {
-                SyncKoreId = syncKoreId,
-                Timestamp = DateTime.UtcNow,
-                Results = syncResults.Select(r => new { r.TargetNodeId, r.FidelityScore }),
-                Algorithm = "QUANTUM_ENTANGLEMENT_PROOF_v2.0"
-            };
-
-            var proofJson = JsonConvert.SerializeObject(proofData);
-            return await _encryptionService.GenerateHashAsync(proofJson);
+            await Task.Delay(25);
+            var keyBytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(keyLength / 8);
+            return Convert.ToBase64String(keyBytes);
         }
 
-        private async Task<List<string>> IdentifyAffectedNodes(IEnumerable<GeoPoint> boundaryPoints)
+        private async Task<string> GenerateEntanglementProofAsync(string initiatorKoreId, string targetKoreId, string quantumKey)
         {
-            await Task.Delay(75);
-            
-            var affectedNodes = new List<string>();
-            
-            foreach (var node in _registeredNodes.Keys)
+            await Task.Delay(15);
+            var proofData = $"{initiatorKoreId}:{targetKoreId}:{quantumKey}:{DateTime.UtcNow:O}";
+            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(proofData));
+        }
+
+        private double CalculateQuantumFidelity(string entanglementType)
+        {
+            return entanglementType switch
             {
-                if (new Random().NextDouble() > 0.3) // 70% chance node is affected
+                "BELL_STATE" => 0.95 + Random.Shared.NextDouble() * 0.04,
+                "GHZ_STATE" => 0.90 + Random.Shared.NextDouble() * 0.08,
+                "CLUSTER_STATE" => 0.85 + Random.Shared.NextDouble() * 0.10,
+                _ => 0.80 + Random.Shared.NextDouble() * 0.15
+            };
+        }
+
+        private int CalculateEntanglementLifetime(string entanglementType, double fidelity)
+        {
+            var baseLifetime = entanglementType switch
+            {
+                "BELL_STATE" => 3600,
+                "GHZ_STATE" => 1800,
+                "CLUSTER_STATE" => 7200,
+                _ => 1200
+            };
+            
+            return (int)(baseLifetime * fidelity);
+        }
+
+        private async Task<ValidatorResult> ValidateSignatureAsync(string signature, string transactionData)
+        {
+            await Task.Delay(Random.Shared.Next(10, 50));
+            
+            var validatorKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            var isValid = Random.Shared.NextDouble() > 0.05;
+            var stakeWeight = Random.Shared.NextDouble() * 100;
+            
+            return new ValidatorResult
+            {
+                ValidatorKoreId = validatorKoreId,
+                Vote = isValid ? "ACCEPT" : "REJECT",
+                QuantumSignature = await GenerateQuantumSignatureAsync(signature),
+                StakeWeight = stakeWeight
+            };
+        }
+
+        private async Task<string> GenerateConsensusQuantumProofAsync(string transactionData, List<ValidatorResult> validatorResults)
+        {
+            await Task.Delay(20);
+            var proofData = $"{transactionData}:{string.Join(",", validatorResults.Select(v => v.QuantumSignature))}";
+            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(proofData));
+        }
+
+        private async Task<OfflineService> GetOfflineServiceCapabilityAsync(string serviceName, string region)
+        {
+            await Task.Delay(5);
+            
+            var availability = Random.Shared.NextDouble() > 0.2 ? "AVAILABLE" : "LIMITED";
+            var capacity = Random.Shared.NextDouble() * 100;
+            
+            return new OfflineService
+            {
+                ServiceKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                ServiceName = serviceName,
+                Availability = availability,
+                CapacityPercentage = capacity,
+                LastSync = DateTime.UtcNow.AddMinutes(-Random.Shared.Next(1, 60)).ToString("yyyy-MM-ddTHH:mm:ssZ")
+            };
+        }
+
+        private async Task<List<string>> GetBackupNodesForRegionAsync(string region)
+        {
+            await Task.Delay(5);
+            var backupNodes = new List<string>();
+            
+            foreach (var node in _registeredNodes.Values)
+            {
+                if (node.Location.Contains(region) && node.Status == "ACTIVE")
                 {
-                    affectedNodes.Add(node);
+                    backupNodes.Add(node.NodeKoreId);
+                    if (backupNodes.Count >= 3) break;
                 }
             }
-
-            return affectedNodes;
+            
+            return backupNodes;
         }
 
-        private string DetermineEnforcementLevel(string sovereigntyLevel)
+        private string DetermineFallbackMode(List<OfflineService> availableServices)
         {
-            return sovereigntyLevel switch
+            var availableCount = availableServices.Count(s => s.Availability == "AVAILABLE");
+            var totalCount = availableServices.Count;
+            
+            if (totalCount == 0) return "EMERGENCY";
+            
+            var availabilityRatio = (double)availableCount / totalCount;
+            return availabilityRatio switch
             {
-                "NATIONAL" => "STRICT",
-                "REGIONAL" => "MODERATE",
-                "GLOBAL" => "ADVISORY",
-                _ => "STANDARD"
+                >= 0.8 => "FULL",
+                >= 0.5 => "LIMITED",
+                _ => "EMERGENCY"
             };
         }
 
-        private async Task<List<EdgeNodeInfo>> GetEdgeNodes(string nodeType, string locationFilter)
+        private double CalculateEstimatedUptimeHours(string region, string fallbackMode)
         {
-            await Task.Delay(150);
-            
-            var nodes = new List<EdgeNodeInfo>();
-            var random = new Random();
-
-            for (int i = 0; i < 10; i++)
+            var baseUptime = fallbackMode switch
             {
-                nodes.Add(new EdgeNodeInfo
-                {
-                    NodeKoreId = $"KORE-EDG-{Guid.NewGuid().ToString("N")[..8]}",
-                    NodeType = nodeType,
-                    Latitude = -90 + random.NextDouble() * 180,
-                    Longitude = -180 + random.NextDouble() * 360,
-                    Status = random.NextDouble() > 0.1 ? "ONLINE" : "OFFLINE",
-                    BandwidthMbps = 100 + random.NextDouble() * 900,
-                    LatencyMs = 1 + random.NextDouble() * 10,
-                    SupportedProtocols = { "5G", "6G", "QUANTUM", "MESH" }
-                });
-            }
-
-            return nodes;
+                "FULL" => 72,
+                "LIMITED" => 24,
+                "EMERGENCY" => 8,
+                _ => 4
+            };
+            
+            var regionMultiplier = region switch
+            {
+                "NORTH_AMERICA" => 1.2,
+                "EUROPE" => 1.1,
+                "ASIA_PACIFIC" => 1.0,
+                "AFRICA" => 0.8,
+                "SOUTH_AMERICA" => 0.9,
+                _ => 1.0
+            };
+            
+            return baseUptime * regionMultiplier;
         }
 
-        private string CalculateCoverageArea(List<EdgeNodeInfo> edgeNodes)
+        private async Task<string> GenerateQuantumSignatureAsync(string data)
         {
-            if (!edgeNodes.Any()) return "0 km²";
-            
-            var coverage = edgeNodes.Count * 100; // Simplified calculation
-            return $"{coverage} km²";
+            await Task.Delay(5);
+            var signatureData = $"QS:{data}:{DateTime.UtcNow:O}";
+            return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(signatureData));
+        }
+
+        private class SatelliteNodeInfo
+        {
+            public string NodeKoreId { get; set; } = string.Empty;
+            public string Location { get; set; } = string.Empty;
+            public string SatelliteType { get; set; } = string.Empty;
+            public List<string> Capabilities { get; set; } = new();
+            public string QuantumKey { get; set; } = string.Empty;
+            public double Latitude { get; set; }
+            public double Longitude { get; set; }
+            public string AssignedCluster { get; set; } = string.Empty;
+            public DateTime RegistrationTimestamp { get; set; }
+            public string Status { get; set; } = string.Empty;
+            public double UptimePercentage { get; set; }
+            public double QuantumCoherence { get; set; }
+            public DateTime? LastSyncTimestamp { get; set; }
+        }
+
+        private class QuantumEntanglementInfo
+        {
+            public string EntanglementKoreId { get; set; } = string.Empty;
+            public string InitiatorKoreId { get; set; } = string.Empty;
+            public string TargetKoreId { get; set; } = string.Empty;
+            public string EntanglementType { get; set; } = string.Empty;
+            public string QuantumProtocol { get; set; } = string.Empty;
+            public string QuantumKey { get; set; } = string.Empty;
+            public double Fidelity { get; set; }
+            public DateTime EstablishedTimestamp { get; set; }
+            public int ExpectedLifetimeSeconds { get; set; }
+
         }
     }
 }
