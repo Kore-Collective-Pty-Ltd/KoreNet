@@ -73,6 +73,20 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
+
+        [HttpGet("all-by-type")]
+        public async Task<IActionResult> GetAllVaultsByType([FromQuery] string ownerId)
+        {
+            try
+            {
+                var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(ownerId);
+                return Ok(new { success = true, vaultGroups });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class UpdateBalanceRequest

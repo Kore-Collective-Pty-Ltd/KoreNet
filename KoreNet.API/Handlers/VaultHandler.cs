@@ -12,6 +12,7 @@ namespace KoreNet.API.Handlers
         Task UpdateBalanceAsync(Guid vaultId, double delta);
         Task<string> CreatePayLockXVaultAsync(string ownerId, double initialBalance);
         Task<bool> ValidateMultiSignatureAsync(Guid vaultId, string[] signers, int threshold);
+        Task<object> GetAllVaultsByTypeAsync(string ownerId);
     }
 
     public class VaultHandler : IVaultHandler
@@ -74,6 +75,40 @@ namespace KoreNet.API.Handlers
             await _auditTrail.LogAsync("MultiSignatureValidated", new { vaultId, validSignatures, threshold, isValid });
             
             return isValid;
+        }
+
+        public async Task<object> GetAllVaultsByTypeAsync(string ownerId)
+        {
+            await _auditTrail.LogAsync("GetAllVaultsByType", new { ownerId });
+
+            var request = new Fabric.Data.Protos.GetAllVaultsByTypeRequest
+            {
+                OwnerId = ownerId
+            };
+
+            var response = await _client.GetAllVaultsByTypeAsync(request);
+            if (!response.Success)
+                throw new Exception(response.Error);
+
+            var vaultGroups = response.VaultGroups.Select(g => new
+            {
+                vaultType = g.VaultType,
+                count = g.Count,
+                vaults = g.Vaults.Select(v => new
+                {
+                    vaultId = v.VaultId,
+                    balance = v.Balance,
+                    vaultType = v.VaultType,
+                    multiSigThreshold = v.MultiSigThreshold,
+                    authorizedSigners = v.AuthorizedSigners.ToArray(),
+                    jurisdiction = v.Jurisdiction,
+                    weeklyLimit = v.WeeklyLimit,
+                    isLocked = v.IsLocked,
+                    createdAt = v.CreatedAt
+                }).ToArray()
+            }).ToArray();
+
+            return vaultGroups;
         }
     }
 }

@@ -7,10 +7,14 @@ namespace Fabric.Data.Data.Models
         [Key] public Guid Id { get; set; }
         public double Balance { get; set; }
         public string EncryptedOwnerId { get; set; } = string.Empty;
-        public string VaultType { get; set; } = "Standard";
+        public VaultType VaultType { get; set; } = VaultType.Standard;
         public bool IsPayLockXVault { get; set; } = false;
         public int MultiSigThreshold { get; set; } = 1;
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public double WeeklyLimit { get; set; } = 0;
+        public string CallableInsuranceBondId { get; set; } = string.Empty;
+        public JurisdictionType? Jurisdiction { get; set; }
+        public string RegulatoryComplianceLevel { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
         public string AuditTrail { get; set; } = string.Empty;

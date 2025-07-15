@@ -19,6 +19,7 @@ namespace Common.Fabric
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();
             services.AddScoped<IAuditTrail, AuditTrail>();
+            services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
 
             return services;
         }

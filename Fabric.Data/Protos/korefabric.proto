@@ -18,6 +18,14 @@ service FabricData {
   rpc GetVaultBalance(GetVaultBalanceRequest) returns (GetVaultBalanceResponse);
   rpc LockVault(LockVaultRequest) returns (LockVaultResponse);
   rpc UnlockVault(UnlockVaultRequest) returns (UnlockVaultResponse);
+  
+  // Bank Integration
+  rpc CreateInstitutionalVault(CreateInstitutionalVaultRequest) returns (CreateInstitutionalVaultResponse);
+  rpc CreateSovereignVault(CreateSovereignVaultRequest) returns (CreateSovereignVaultResponse);
+  rpc RegisterBankAccount(RegisterBankAccountRequest) returns (RegisterBankAccountResponse);
+  rpc ValidateJurisdictionCompliance(ValidateJurisdictionComplianceRequest) returns (ValidateJurisdictionComplianceResponse);
+  rpc GenerateCallableInsuranceBond(GenerateCallableInsuranceBondRequest) returns (GenerateCallableInsuranceBondResponse);
+  rpc GetAllVaultsByType(GetAllVaultsByTypeRequest) returns (GetAllVaultsByTypeResponse);
   rpc GetVaultAuditTrail(GetVaultAuditTrailRequest) returns (GetVaultAuditTrailResponse);
 }
 
@@ -105,6 +113,111 @@ message UnlockVaultRequest {
 message UnlockVaultResponse {
   bool success = 1;
   string error = 2;
+}
+
+message CreateInstitutionalVaultRequest {
+  string owner_id = 1;
+  double initial_balance = 2;
+  int32 multi_sig_threshold = 3;
+  repeated string authorized_signers = 4;
+  string vault_type = 5;
+  string jurisdiction = 6;
+  double weekly_limit = 7;
+  string regulatory_compliance_level = 8;
+}
+
+message CreateInstitutionalVaultResponse {
+  bool success = 1;
+  string vault_id = 2;
+  string error = 3;
+}
+
+message CreateSovereignVaultRequest {
+  string owner_id = 1;
+  double initial_balance = 2;
+  int32 multi_sig_threshold = 3;
+  repeated string authorized_signers = 4;
+  string jurisdiction = 5;
+  double weekly_limit = 6;
+  bool generate_callable_bond = 7;
+}
+
+message CreateSovereignVaultResponse {
+  bool success = 1;
+  string vault_id = 2;
+  string callable_insurance_bond_id = 3;
+  string error = 4;
+}
+
+message RegisterBankAccountRequest {
+  string vault_id = 1;
+  string bank_name = 2;
+  string swift_code = 3;
+  string routing_number = 4;
+  string iban = 5;
+  string account_number = 6;
+  repeated string authorized_signers = 7;
+  string jurisdiction = 8;
+}
+
+message RegisterBankAccountResponse {
+  bool success = 1;
+  string pairing_id = 2;
+  string error = 3;
+}
+
+message ValidateJurisdictionComplianceRequest {
+  string vault_id = 1;
+  string jurisdiction = 2;
+  string operation_type = 3;
+  double amount = 4;
+}
+
+message ValidateJurisdictionComplianceResponse {
+  bool is_compliant = 1;
+  repeated string compliance_issues = 2;
+  string error = 3;
+}
+
+message GenerateCallableInsuranceBondRequest {
+  string vault_id = 1;
+  string jurisdiction = 2;
+  double vault_balance = 3;
+}
+
+message GenerateCallableInsuranceBondResponse {
+  bool success = 1;
+  string bond_id = 2;
+  string bond_certificate = 3;
+  string error = 4;
+}
+
+message GetAllVaultsByTypeRequest {
+  string owner_id = 1;
+}
+
+message VaultTypeGroup {
+  string vault_type = 1;
+  int32 count = 2;
+  repeated VaultInfo vaults = 3;
+}
+
+message VaultInfo {
+  string vault_id = 1;
+  double balance = 2;
+  string vault_type = 3;
+  int32 multi_sig_threshold = 4;
+  repeated string authorized_signers = 5;
+  string jurisdiction = 6;
+  double weekly_limit = 7;
+  bool is_locked = 8;
+  string created_at = 9;
+}
+
+message GetAllVaultsByTypeResponse {
+  bool success = 1;
+  repeated VaultTypeGroup vault_groups = 2;
+  string error = 3;
 }
 
 message GetVaultAuditTrailRequest {
