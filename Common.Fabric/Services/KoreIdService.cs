@@ -39,6 +39,9 @@ namespace Common.Fabric.Services
         QuantumSatellite,
         AssetRegistry,
         ClearingChannel
+        OracleData,
+        CrossChainBridge
+
     }
 
     public class KoreIdService : IKoreIdService
@@ -68,11 +71,11 @@ namespace Common.Fabric.Services
                 KoreIdType.Krpt => GenerateKrptKoreId(),
                 KoreIdType.Lick => GenerateLickKoreId(),
                 KoreIdType.Entity => GenerateEntityKoreId(),
-                KoreIdType.BiometricIdentity => GenerateBiometricIdentityKoreId(),
-                KoreIdType.SovereignRegistry => GenerateSovereignRegistryKoreId(),
-                KoreIdType.QuantumSatellite => GenerateQuantumSatelliteKoreId(),
-                KoreIdType.AssetRegistry => GenerateAssetRegistryKoreId(),
-                KoreIdType.ClearingChannel => GenerateClearingChannelKoreId(),
+                KoreIdType.BiometricIdentity => GenerateTypedKoreId("BIO"),
+                KoreIdType.SovereignRegistry => GenerateTypedKoreId("SOV"),
+                KoreIdType.QuantumSatellite => GenerateTypedKoreId("QST"),
+                KoreIdType.OracleData => GenerateTypedKoreId("ORC"),
+                KoreIdType.CrossChainBridge => GenerateTypedKoreId("CCB"),
                 _ => GenerateStandardKoreId()
             };
         }

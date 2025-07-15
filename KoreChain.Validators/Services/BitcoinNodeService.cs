@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
@@ -124,7 +126,8 @@ namespace KoreChain.Validators.Services
                 }
 
                 var inputs = new object[] { };
-                var outputs = new { [toAddress] = amount };
+
+                var outputs = new Dictionary<string, double> { { toAddress, amount } };
                 
                 var response = await CallRpcMethodAsync("createrawtransaction", new object[] { inputs, outputs });
                 var rawTx = response?.GetProperty("result").GetString();

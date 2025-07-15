@@ -6,13 +6,14 @@ using Newtonsoft.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
     public interface ITronValidatorService
     {
-        Task<ValidatorTransactionResult> CreateTronTransactionAsync(string toAddress, double amount, string currency);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTronTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
     }
 
@@ -38,14 +39,14 @@ namespace KoreChain.Validators.Services
             _privateKey = _configuration["KoreChain:Validators:Tron:PrivateKey"];
         }
 
-        public async Task<ValidatorTransactionResult> CreateTronTransactionAsync(string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTronTransactionAsync(string toAddress, double amount, string currency)
         {
             try
             {
                 if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("T") || toAddress.Length != 34)
                 {
                     await _auditTrail.LogAsync("TronValidatorInvalidAddress", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
                     { 
                         Success = false, 
                         Error = "Invalid Tron address format",
@@ -64,7 +65,7 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     await _auditTrail.LogAsync("TronValidatorUnsupportedCurrency", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
                     { 
                         Success = false, 
                         Error = $"Unsupported currency: {currency}",
@@ -75,7 +76,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("TronValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = false, 
                     Error = ex.Message,
@@ -84,7 +85,7 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateUsdtTrc20TransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdtTrc20TransactionAsync(string toAddress, double amount)
         {
             var amountInUnits = (long)(amount * 1000000);
             
@@ -151,7 +152,7 @@ namespace KoreChain.Validators.Services
                                 apiResponse = responseContent,
                                 note = "Unable to extract or generate transaction ID from Tron API response"
                             });
-                            return new ValidatorTransactionResult 
+                            return new KoreChain.Validators.Types.ValidatorTransactionResult 
                             { 
                                 Success = false, 
                                 Error = "Unable to extract transaction ID from Tron API response",
@@ -171,7 +172,7 @@ namespace KoreChain.Validators.Services
                             vaultMode = true
                         });
 
-                        return new ValidatorTransactionResult 
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult 
                         { 
                             Success = true, 
                             TransactionHash = txHash
@@ -187,7 +188,7 @@ namespace KoreChain.Validators.Services
                     note = "Tron API call failed - no mock transaction generated"
                 });
 
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = false, 
                     Error = "Tron API call failed - unable to create real transaction",
@@ -197,7 +198,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("TronValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = false, 
                     Error = ex.Message,
@@ -206,7 +207,7 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateTrxTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTrxTransactionAsync(string toAddress, double amount)
         {
             var amountInSun = (long)(amount * 1000000);
             
@@ -270,7 +271,7 @@ namespace KoreChain.Validators.Services
                                 apiResponse = responseContent,
                                 note = "Unable to extract or generate transaction ID from Tron TRX API response"
                             });
-                            return new ValidatorTransactionResult 
+                            return new KoreChain.Validators.Types.ValidatorTransactionResult 
                             { 
                                 Success = false, 
                                 Error = "Unable to extract transaction ID from Tron TRX API response",
@@ -290,7 +291,7 @@ namespace KoreChain.Validators.Services
                             vaultMode = true
                         });
 
-                        return new ValidatorTransactionResult 
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult 
                         { 
                             Success = true, 
                             TransactionHash = txHash
@@ -306,7 +307,7 @@ namespace KoreChain.Validators.Services
                     note = "Tron API call failed - no mock transaction generated"
                 });
 
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = false, 
                     Error = "Tron API call failed - unable to create real transaction",
@@ -316,7 +317,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("TronValidatorTrxError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult 
                 { 
                     Success = false, 
                     Error = ex.Message,
@@ -325,9 +326,9 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            return new ValidatorTransactionResult 
+            return new KoreChain.Validators.Types.ValidatorTransactionResult 
             { 
                 Success = true, 
                 TransactionHash = txHash
