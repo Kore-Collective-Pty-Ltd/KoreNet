@@ -105,10 +105,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, Ko
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IEthereumValidatorService, KoreChain.Validators.Services.EthereumValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.ITronValidatorService, KoreChain.Validators.Services.TronValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IPolygonValidatorService, KoreChain.Validators.Services.PolygonValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBscValidatorService, KoreChain.Validators.Services.BscValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IAvalancheValidatorService, KoreChain.Validators.Services.AvalancheValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IArbitrumValidatorService, KoreChain.Validators.Services.ArbitrumValidatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IFantomValidatorService, KoreChain.Validators.Services.FantomValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.ICronosValidatorService, KoreChain.Validators.Services.CronosValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IMoonbeamValidatorService, KoreChain.Validators.Services.MoonbeamValidatorService>();
@@ -138,12 +135,12 @@ builder.Services.AddScoped<KoreChain.Validators.Services.IGnosisValidatorService
 builder.Services.AddScoped<KoreChain.Validators.Services.IKlaytnValidatorService, KoreChain.Validators.Services.KlaytnValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IOasisValidatorService, KoreChain.Validators.Services.OasisValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IFuseValidatorService, KoreChain.Validators.Services.FuseValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ISolanaValidatorService, KoreChain.Validators.Services.SolanaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ICardanoValidatorService, KoreChain.Validators.Services.CardanoValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IPolkadotValidatorService, KoreChain.Validators.Services.PolkadotValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ICosmosValidatorService, KoreChain.Validators.Services.CosmosValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.INearValidatorService, KoreChain.Validators.Services.NearValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IAptosValidatorService, KoreChain.Validators.Services.AptosValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.ISolanaValidatorService, KoreChain.Validators.Services.SolanaValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.ICardanoValidatorService, KoreChain.Validators.Services.CardanoValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.IPolkadotValidatorService, KoreChain.Validators.Services.PolkadotValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.ICosmosValidatorService, KoreChain.Validators.Services.CosmosValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.INearValidatorService, KoreChain.Validators.Services.NearValidatorService>();
+// builder.Services.AddScoped<KoreChain.Validators.Services.IAptosValidatorService, KoreChain.Validators.Services.AptosValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.ITerraValidatorService, KoreChain.Validators.Services.TerraValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.IAlgorandValidatorService, KoreChain.Validators.Services.AlgorandValidatorService>();
 builder.Services.AddScoped<KoreChain.Validators.Services.ISuiValidatorService, KoreChain.Validators.Services.SuiValidatorService>();
@@ -220,10 +217,10 @@ builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinLightningValida
 builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinSegwitValidatorService, KoreChain.Validators.Services.BitcoinSegwitValidatorService>();
 
 builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinNodeService, KoreChain.Validators.Services.BitcoinNodeService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBridgeService, KoreChain.Validators.Services.BitcoinBridgeService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBridgeService, KoreChain.Validators.Services.IBitcoinBridgeService>();
+
 
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
-
 builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorService, KoreChain.Validators.Services.ValidatorCoordinatorService>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
@@ -329,7 +326,7 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
-app.Urls.Add("http://localhost:8081");
+app.Urls.Add("http://0.0.0.0:80");
 
 app.UseSwagger(c =>
 {
