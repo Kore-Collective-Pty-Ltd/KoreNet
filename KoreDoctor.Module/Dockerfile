@@ -8,7 +8,6 @@ WORKDIR /src
 COPY ["KoreDoctor.Module/KoreDoctor.Module.csproj", "KoreDoctor.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
-COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
 COPY ["KorePulse.Module/KorePulse.Module.csproj", "KorePulse.Module/"]
 RUN dotnet restore "KoreDoctor.Module/KoreDoctor.Module.csproj"
 COPY . .
