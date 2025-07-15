@@ -16,7 +16,6 @@
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
-    <ProjectReference Include="../KoreChain.Validators/KoreChain.Validators.csproj" />
     <ProjectReference Include="../KorePulse.Module/KorePulse.Module.csproj" />
   </ItemGroup>
 
