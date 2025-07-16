@@ -90,6 +90,8 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "Identity Management" };
         if (api.ActionDescriptor.RouteValues["controller"] == "Morrison")
             return new[] { "Morrison Card Issuance" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "KoreNow")
+            return new[] { "KoreNow Global Patch 7777" };
         
         return new[] { api.ActionDescriptor.RouteValues["controller"] ?? "Default" };
     });
@@ -236,6 +238,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
 builder.Services.AddScoped<KoreNet.API.Services.INedbankApiService, KoreNet.API.Services.NedbankApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.NedbankApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITymebankApiService, KoreNet.API.Services.TymebankApiService>();
