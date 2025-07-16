@@ -33,6 +33,7 @@ namespace KoreNet.API.Handlers
         Task<VaultCreationResult> CreateSasfinBankVaultAsync(string accountNumber, double initialBalance, string vaultType);
         Task<LedgerVerificationResult> VerifySasfinLedgerAsync(string vaultId, string transactionId, double amount);
         Task<LedgerVerificationResult> VerifyStandardBankLedgerAsync(string vaultId, string transactionId, double amount);
+        Task<VaultCreationResult> CreateNedbankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
     }
 
     public class VaultHandler : IVaultHandler
@@ -595,6 +596,80 @@ namespace KoreNet.API.Handlers
                     VerificationTimestamp = DateTime.UtcNow
                 };
             }
+        }
+
+        public async Task<VaultCreationResult> CreateNedbankInstitutionalVaultAsync(
+            string custodianId, 
+            double vaultAmount, 
+            string vaultType, 
+            double weeklyLimit, 
+            string[] authorizedSigners, 
+            int multiSignatureThreshold)
+        {
+            var vaultId = $"nedbank-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            
+            await _auditTrail.LogAsync("NedbankInstitutionalVaultCreation", new 
+            { 
+                vaultId,
+                custodianId,
+                vaultAmount,
+                vaultType,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold,
+                bankName = "Nedbank Limited",
+                swiftCode = "NEDSZAJJ",
+                currency = "ZAR",
+                country = "South Africa",
+                vaulted = "koreid",
+                timestamp = DateTime.UtcNow
+            });
+
+            var suretyBondId = Guid.NewGuid();
+            var suretyBond = new Models.SovereignSuretyBond
+            {
+                BondId = suretyBondId,
+                VaultId = Guid.Parse(vaultId.Split('-').Last()),
+                CustodianId = custodianId,
+                BondAmount = (decimal)vaultAmount,
+                BondType = "institutional_surety",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(5),
+                NotarisedBy = "Nedbank Institutional Authority",
+                Status = "active"
+            };
+
+            var insurancePolicyId = Guid.NewGuid();
+            var insurancePolicy = new Models.VaultInsurancePolicy
+            {
+                PolicyId = insurancePolicyId,
+                VaultId = Guid.Parse(vaultId.Split('-').Last()),
+                CoverageAmount = (decimal)vaultAmount,
+                PolicyType = "institutional_coverage",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(3),
+                Underwriter = "Nedbank Institutional Insurance",
+                Status = "active"
+            };
+
+            await _auditTrail.LogAsync("NedbankInstitutionalVaultCreated", new 
+            { 
+                vaultId,
+                suretyBondId,
+                insurancePolicyId,
+                custodianId,
+                vaultAmount,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold
+            });
+
+            return new VaultCreationResult
+            {
+                VaultId = vaultId,
+                SuretyBondId = suretyBondId.ToString(),
+                InsurancePolicyId = insurancePolicyId.ToString()
+            };
         }
 
         private string GenerateSasfinLedgerHash(string vaultId, string transactionId, double amount)
