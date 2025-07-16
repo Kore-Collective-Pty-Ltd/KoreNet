@@ -5,6 +5,14 @@ option csharp_namespace = "KoreVaultDAO.Module.Protos";
 package korevaultdao;
 
 service KoreVaultDAOService {
+
+  rpc TokenizeBond(BondTokenizationRequest) returns (BondTokenizationResponse);
+  rpc CreateVoucher(VoucherCreationRequest) returns (VoucherCreationResponse);
+  rpc RedeemVoucher(VoucherRedemptionRequest) returns (VoucherRedemptionResponse);
+  rpc InitiateGovernanceProposal(GovernanceProposalRequest) returns (GovernanceProposalResponse);
+  rpc VoteOnProposal(GovernanceVoteRequest) returns (GovernanceVoteResponse);
+  rpc GetAssetTokenization(AssetTokenizationRequest) returns (AssetTokenizationResponse);
+  rpc ManageDigitalGold(DigitalGoldRequest) returns (DigitalGoldResponse);
   rpc TokenizeAsset(AssetTokenizationRequest) returns (AssetTokenizationResponse);
   rpc GetTokenizationStatus(TokenizationStatusRequest) returns (TokenizationStatusResponse);
   rpc ManageAssetCustody(CustodyRequest) returns (CustodyResponse);
@@ -23,8 +31,153 @@ message AssetTokenizationRequest {
   string custody_location = 8;
 }
 
+message BondTokenizationRequest {
+  string bond_kore_id = 1; // Bond KoreID
+  string issuer_kore_id = 2; // Issuer KoreID
+  string asset_type = 3; // "Callable Bond", "Sovereign Bond", "Corporate Bond"
+  double face_value = 4;
+  string currency = 5;
+  string callable_date = 6;
+  string maturity_date = 7;
+  string tokenized_on = 8; // "KoreChain", "Ethereum", "Solana"
+  repeated string compliance = 9; // ["Basel III", "SEC", "FATF"]
+  bool auditable = 10;
+}
+
+message BondTokenizationResponse {
+  string tokenization_kore_id = 1; // Tokenization KoreID
+  string bond_token_kore_id = 2; // Bond Token KoreID
+  string token_contract_address = 3;
+  string blockchain_network = 4;
+  double total_tokens_minted = 5;
+  string token_symbol = 6;
+  bool success = 7;
+  string status_message = 8;
+}
+
+message VoucherCreationRequest {
+  string voucher_kore_id = 1; // Voucher KoreID
+  double value = 2;
+  string currency = 3;
+  string redeemable_by_kore_id = 4; // Redeemable By KoreID
+  string expires = 5;
+  string linked_asset_kore_id = 6; // Linked Asset KoreID
+  string voucher_type = 7; // "PUBLIC", "PRIVATE", "AIRDROP"
+  repeated string restrictions = 8;
+}
+
+message VoucherCreationResponse {
+  string voucher_kore_id = 1; // Voucher KoreID
+  string creation_kore_id = 2; // Creation KoreID
+  bool success = 3;
+  string voucher_token_address = 4;
+  string qr_code_data = 5;
+  string redemption_url = 6;
+  string status_message = 7;
+}
+
+message VoucherRedemptionRequest {
+  string voucher_kore_id = 1; // Voucher KoreID
+  string redeemer_kore_id = 2; // Redeemer KoreID
+  string redemption_signature = 3;
+  string target_wallet_address = 4;
+}
+
+message VoucherRedemptionResponse {
+  string redemption_kore_id = 1; // Redemption KoreID
+  bool success = 2;
+  double redeemed_value = 3;
+  string currency = 4;
+  string transaction_hash = 5;
+  string linked_asset_transferred = 6;
+  string status_message = 7;
+}
+
+message GovernanceProposalRequest {
+  string proposer_kore_id = 1; // Proposer KoreID
+  string proposal_kore_id = 2; // Proposal KoreID
+  string proposal_type = 3; // "PARAMETER_CHANGE", "TREASURY_ALLOCATION", "PROTOCOL_UPGRADE"
+  string title = 4;
+  string description = 5;
+  repeated ProposalAction actions = 6;
+  int32 voting_period_hours = 7;
+  double minimum_quorum = 8;
+}
+
+message ProposalAction {
+  string action_kore_id = 1; // Action KoreID
+  string action_type = 2;
+  string target_contract = 3;
+  string function_call = 4;
+  repeated string parameters = 5;
+}
+
+message GovernanceProposalResponse {
+  string proposal_kore_id = 1; // Proposal KoreID
+  string governance_kore_id = 2; // Governance KoreID
+  bool success = 3;
+  string proposal_status = 4; // "ACTIVE", "PENDING", "FAILED"
+  string voting_start_time = 5;
+  string voting_end_time = 6;
+  string status_message = 7;
+}
+
+message GovernanceVoteRequest {
+  string voter_kore_id = 1; // Voter KoreID
+  string proposal_kore_id = 2; // Proposal KoreID
+  string vote = 3; // "YES", "NO", "ABSTAIN"
+  double voting_power = 4;
+  string vote_signature = 5;
+}
+
+message GovernanceVoteResponse {
+  string vote_kore_id = 1; // Vote KoreID
+  bool success = 2;
+  string vote_status = 3; // "RECORDED", "REJECTED", "INVALID"
+  double current_yes_votes = 4;
+  double current_no_votes = 5;
+  double current_abstain_votes = 6;
+  string status_message = 7;
+}
+
+message AssetTokenizationRequest {
+  string asset_kore_id = 1; // Asset KoreID
+  string asset_class = 2; // "SOVEREIGN_CREDIT", "DIGITAL_GOLD", "REAL_ESTATE", "COMMODITY"
+  double asset_value = 3;
+  string currency = 4;
+  string tokenization_standard = 5; // "ERC20", "ERC721", "SPL", "KORE_NATIVE"
+  repeated string regulatory_compliance = 6;
+}
+
 message AssetTokenizationResponse {
   string tokenization_kore_id = 1; // Tokenization KoreID
+  string asset_token_kore_id = 2; // Asset Token KoreID
+  string token_contract_address = 3;
+  double tokens_minted = 4;
+  string token_symbol = 5;
+  string blockchain_network = 6;
+  bool success = 7;
+  string status_message = 8;
+}
+
+message DigitalGoldRequest {
+  string request_kore_id = 1; // Request KoreID
+  string operation = 2; // "MINT", "BURN", "TRANSFER", "AUDIT"
+  double gold_ounces = 3;
+  string custodian_kore_id = 4; // Custodian KoreID
+  string vault_location = 5;
+  string audit_certificate = 6;
+}
+
+message DigitalGoldResponse {
+  string operation_kore_id = 1; // Operation KoreID
+  string gold_token_kore_id = 2; // Gold Token KoreID
+  bool success = 3;
+  double gold_tokens_affected = 4;
+  string custodian_signature = 5;
+  string audit_hash = 6;
+  string vault_receipt = 7;
+  string status_message = 8;
   string token_contract_address = 2;
   string token_id = 3;
   string tokenization_status = 4; // "TOKENIZED", "PENDING", "FAILED"
