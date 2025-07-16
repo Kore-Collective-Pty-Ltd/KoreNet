@@ -116,10 +116,11 @@ namespace Common.Fabric.Services
         {
             var currencyMappings = new Dictionary<string, string>
             {
-                { "EUR", "348" },
-                { "USD", "755" },
-                { "GBP", "474" },
-                { "ZAR", "7a6" }
+                { "EUR", "978" },
+                { "USD", "840" },
+                { "GBP", "826" },
+                { "ZAR", "710" },
+                { "AED", "784" }
             };
             
             if (currencyMappings.TryGetValue(currency, out var hex))
