@@ -76,7 +76,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("crypto-transfer-legacy")]
         [AllowAnonymous]
-        public async Task<IActionResult> CryptoTransfer([FromBody] LegacyCryptoTransferRequest request)
+        public async Task<IActionResult> LegacyCryptoTransfer([FromBody] LegacyCryptoTransferRequest request)
         {
             try
             {
