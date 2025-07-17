@@ -2,7 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
+using KoreSettlement.Module.Services;
+using KoreSettlement.Module.Protos;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -388,6 +391,18 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"FNB vault drawdown failed: {transferResult.Error}" });
                 }
 
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 60000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH",
+                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
                 var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_star_fresh_exports", new
@@ -505,6 +520,18 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"ABSA vault drawdown failed: {transferResult.Error}" });
                 }
 
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 60000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH",
+                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
                 var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_awan_property", new
@@ -621,6 +648,18 @@ namespace KoreNet.API.Controllers
                 {
                     return BadRequest(new { success = false, error = $"Capitec vault drawdown failed: {transferResult.Error}" });
                 }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 180000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH",
+                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
                 var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
 

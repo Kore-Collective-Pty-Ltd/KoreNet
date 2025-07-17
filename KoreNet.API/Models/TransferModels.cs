@@ -383,4 +383,27 @@ namespace KoreNet.API.Models
         public DateTime IssuedAt { get; set; }
         public string Error { get; set; } = string.Empty;
     }
+
+    public class AbsaVaultReinitializationRequest
+    {
+        public string Purpose { get; set; } = "sovereign_surety_bonds";
+        public bool EnableDrawdownManagement { get; set; } = true;
+        public bool EnableImmediatePayAndClear { get; set; } = true;
+        public string[] AuthorizedSigners { get; set; } = new[] { "General Benjii", "BW Maiden" };
+    }
+
+    public class AbsaVaultReinitializationResult
+    {
+        public bool Success { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string KrptId { get; set; } = string.Empty;
+        public string AbsaIntegrationStatus { get; set; } = string.Empty;
+        public string StandardBankPairingStatus { get; set; } = string.Empty;
+        public bool DrawdownManagementEnabled { get; set; }
+        public bool ImmediatePayAndClearEnabled { get; set; }
+        public string Capacity { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
 }
