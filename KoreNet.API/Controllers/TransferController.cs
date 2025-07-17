@@ -48,11 +48,11 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("crypto-transfer")]
-        public async Task<IActionResult> ProcessCryptoTransfer([FromBody] CryptoTransferRequestWrapper requestWrapper)
+        public async Task<IActionResult> ProcessCryptoTransfer([FromBody] KoreNet.API.Handlers.CryptoTransferRequest request)
         {
             try
             {
-                var result = await _transferHandler.ProcessCryptoTransferAsync(requestWrapper.Request);
+                var result = await _transferHandler.ProcessCryptoTransferAsync(request);
                 
                 if (result.Success)
                 {
@@ -1606,10 +1606,6 @@ namespace KoreNet.API.Controllers
         public string[] Signers { get; set; } = Array.Empty<string>();
     }
 
-    public class CryptoTransferRequestWrapper
-    {
-        public KoreNet.API.Handlers.CryptoTransferRequest Request { get; set; } = new();
-    }
 
     public class FiatConversionRequest
     {
