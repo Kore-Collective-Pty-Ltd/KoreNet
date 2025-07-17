@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
+using KoreNet.API.Models;
 using Common.Fabric.Services;
 using System;
 using System.Threading.Tasks;
@@ -239,6 +240,73 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("reinitialize-absa-vault")]
+        public async Task<IActionResult> ReinitializeAbsaVault([FromBody] AbsaVaultReinitializationRequest request)
+        {
+            try
+            {
+                var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+                
+                var vaultSetupRequest = new VaultSetupRequest
+                {
+                    OwnerKoreId = "KCSA-500B-EUR-VAULT",
+                    VaultType = "sovereign_surety_vault",
+                    InitialBalance = 500000000000m,
+                    Currency = "EUR",
+                    CoSigners = new[] { "General Benjii", "BW Maiden" },
+                    SignatureThreshold = 2,
+                    DeploymentConfigId = "ABSA-SOVEREIGN-INTEGRATION",
+                    EnableBankSideGrpc = true
+                };
+
+                var initResult = await _vaultSetupIntegrationService.InitializeVaultWithDeploymentConfigAsync(vaultSetupRequest);
+
+                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("ABSA", "VAULT_REINITIALIZATION", new 
+                {
+                    vaultId = kcsaVaultId,
+                    capacity = "500B EUR",
+                    purpose = request.Purpose,
+                    drawdownManagement = request.EnableDrawdownManagement,
+                    immediatePayAndClear = request.EnableImmediatePayAndClear,
+                    authorizedSigners = request.AuthorizedSigners,
+                    integrationLevel = "full_drawdown_control",
+                    settlementMode = "T+0"
+                });
+
+                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("Standard Bank", "VAULT_INTEGRATION_SETUP", new 
+                {
+                    vaultId = kcsaVaultId,
+                    swiftCode = "SBZAZAJJ",
+                    capacity = "25B ZAR",
+                    pairingReference = "KCSA-VAULT-500B-EUR",
+                    drawdownEnabled = request.EnableDrawdownManagement,
+                    immediateSettlement = request.EnableImmediatePayAndClear
+                });
+
+                return Ok(new AbsaVaultReinitializationResult
+                {
+                    Success = true,
+                    VaultId = kcsaVaultId.ToString(),
+                    KrptId = initResult.KrptId,
+                    AbsaIntegrationStatus = "active",
+                    StandardBankPairingStatus = "active",
+                    DrawdownManagementEnabled = request.EnableDrawdownManagement,
+                    ImmediatePayAndClearEnabled = request.EnableImmediatePayAndClear,
+                    Capacity = "500B EUR",
+                    AuthorizedSigners = request.AuthorizedSigners,
+                    Message = "ABSA vault successfully reinitialized with bank system integration for immediate pay and clear drawdown management"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new AbsaVaultReinitializationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
             }
         }
     }

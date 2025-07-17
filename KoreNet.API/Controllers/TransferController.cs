@@ -2,7 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
+using KoreSettlement.Module.Services;
+using KoreSettlement.Module.Protos;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -313,6 +316,393 @@ namespace KoreNet.API.Controllers
                         reference = absaTransferRequest.Reference
                     },
                     message = $"1B callable surety bond issued to {request.BeneficiaryName} ({request.BeneficiaryBank} Account: {request.BeneficiaryAccountId}) with immediate ABSA vault drawdown completed"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-star-fresh-exports")]
+        public async Task<IActionResult> CreateSovereignSuretyBondStarFreshExports()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var suretyBond = new Models.SovereignSuretyBond
+                {
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    CustodianId = "kore-collective-custodian@korenet.vip",
+                    BondAmount = 60000000m,
+                    BondType = "sovereign_surety_infrastructure",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    NotarisedBy = "KoreNet-Sovereign-Authority",
+                    Status = "active"
+                };
+
+                var insurancePolicy = new Models.VaultInsurancePolicy
+                {
+                    PolicyId = insurancePolicyId,
+                    VaultId = vaultId,
+                    CoverageAmount = 120000000m,
+                    PolicyType = "callable_surety_comprehensive",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    Underwriter = "KoreNet-Insurance-Authority",
+                    Status = "active"
+                };
+
+                var fnbTransferRequest = new FnbFromVaultTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    AccountId = "63021459705",
+                    Amount = 60000000.0,
+                    Currency = "ZAR",
+                    Reference = $"Sovereign Surety Bond {bondId} - Star Fresh Exports Infrastructure Development - KCSA Vault 500B EUR",
+                    Signers = new[] { "General Benjii", "BW Maiden" }
+                };
+
+                var transferResult = await _transferHandler.ProcessFnbFromVaultTransferAsync(fnbTransferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"FNB vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 60000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH",
+                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_star_fresh_exports", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Star Fresh Exports",
+                    beneficiaryBank = "FNB",
+                    beneficiaryAccountNumber = "63021459705",
+                    swiftCode = "FIRNZAJJ",
+                    bondAmount = 60000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
+                    purpose = "infrastructure_development",
+                    username = "star@korenet.cloud",
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 60000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "63021459705",
+                    BeneficiaryBank = "FNB",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-awan-property")]
+        public async Task<IActionResult> CreateSovereignSuretyBondAwanProperty()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var suretyBond = new Models.SovereignSuretyBond
+                {
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    CustodianId = "kore-collective-custodian@korenet.vip",
+                    BondAmount = 60000000m,
+                    BondType = "sovereign_surety_infrastructure",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    NotarisedBy = "KoreNet-Sovereign-Authority",
+                    Status = "active"
+                };
+
+                var insurancePolicy = new Models.VaultInsurancePolicy
+                {
+                    PolicyId = insurancePolicyId,
+                    VaultId = vaultId,
+                    CoverageAmount = 120000000m,
+                    PolicyType = "callable_surety_comprehensive",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    Underwriter = "KoreNet-Insurance-Authority",
+                    Status = "active"
+                };
+
+                var absaTransferRequest = new AbsaFromVaultTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    AccountId = "331436965",
+                    Amount = 60000000.0,
+                    Currency = "ZAR",
+                    Reference = $"Sovereign Surety Bond {bondId} - Awan Property Infrastructure Development - KCSA Vault 500B EUR",
+                    Signers = new[] { "General Benjii", "BW Maiden" }
+                };
+
+                var transferResult = await _transferHandler.ProcessAbsaFromVaultTransferAsync(absaTransferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"ABSA vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 60000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH",
+                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_awan_property", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Awan Property",
+                    beneficiaryBank = "Standard Bank",
+                    beneficiaryAccountNumber = "331436965",
+                    swiftCode = "SBZAZAJJ",
+                    bondAmount = 60000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
+                    purpose = "infrastructure_development",
+                    username = "awan@korenet.cloud",
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 60000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "331436965",
+                    BeneficiaryBank = "Standard Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-tocapitec")]
+        public async Task<IActionResult> CreateSovereignSuretyBondTocapitec()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var suretyBond = new Models.SovereignSuretyBond
+                {
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    CustodianId = "kore-collective-custodian@korenet.vip",
+                    BondAmount = 180000000m,
+                    BondType = "sovereign_surety_infrastructure",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    NotarisedBy = "KoreNet-Sovereign-Authority",
+                    Status = "active"
+                };
+
+                var insurancePolicy = new Models.VaultInsurancePolicy
+                {
+                    PolicyId = insurancePolicyId,
+                    VaultId = vaultId,
+                    CoverageAmount = 360000000m,
+                    PolicyType = "callable_surety_comprehensive",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    Underwriter = "KoreNet-Insurance-Authority",
+                    Status = "active"
+                };
+
+                var capitecTransferRequest = new CapitecFromVaultTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    AccountId = "4001262282",
+                    Amount = 180000000.0,
+                    Currency = "ZAR",
+                    Reference = $"Sovereign Surety Bond {bondId} - Lance Brogden Tocapitec Infrastructure Development - KCSA Vault 500B EUR",
+                    Signers = new[] { "General Benjii", "BW Maiden" }
+                };
+
+                var transferResult = await _transferHandler.ProcessCapitecFromVaultTransferAsync(capitecTransferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Capitec vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 180000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH",
+                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_tocapitec", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Lance Brogden Tocapitec",
+                    beneficiaryBank = "Capitec Business",
+                    beneficiaryAccountNumber = "4001262282",
+                    swiftCode = "CABLZAJJ",
+                    bondAmount = 180000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
+                    purpose = "infrastructure_development",
+                    username = "lance@korenet.cloud",
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 180000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "4001262282",
+                    BeneficiaryBank = "Capitec Business",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
                 });
             }
             catch (Exception ex)
