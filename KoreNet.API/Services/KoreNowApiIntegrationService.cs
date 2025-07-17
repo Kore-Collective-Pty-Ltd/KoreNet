@@ -123,21 +123,32 @@ namespace KoreNet.API.Services
                 {
                     vaultKoreId = vaultKoreId,
                     paymentSystems = paymentSystems,
-                    services = new[]
+                    koreNowEngine = new
                     {
-                        "SWIFT MT103/MT202 auto-interpreter",
-                        "Ledger API (debit, credit, transfer)",
-                        "Transaction compliance validator",
-                        "Off-ledger balance sync"
+                        function = "Real-time transactional engine and payment processor",
+                        services = new[]
+                        {
+                            "SWIFT MT103/MT202 auto-interpreter",
+                            "Ledger API (debit, credit, transfer)",
+                            "Transaction compliance validator",
+                            "Off-ledger balance sync"
+                        },
+                        globalIntegrations = new[]
+                        {
+                            "Postman Unified API Gateway",
+                            "Visa/Mastercard gateway", 
+                            "ACH/FedNow rails",
+                            "Crypto exchange endpoints (Binance, Coinbase, etc)",
+                            "Global banks (via ISO 20022)"
+                        }
                     },
-                    globalIntegrations = new[]
+                    compliance = new
                     {
-                        "Postman Unified API Gateway",
-                        "Visa/Mastercard gateway",
-                        "ACH/FedNow rails",
-                        "Crypto exchange endpoints",
-                        "Global banks (via ISO 20022)"
+                        globalStandards = new[] { "ISO 20022", "GDPR", "Basel III", "FATF", "MiCA", "SOX", "CCPA" },
+                        realTimeMonitoring = true,
+                        auditTrail = true
                     },
+                    postmanIntegration = "https://documenter.getpostman.com/view/9576712/2s7YtWCtNX",
                     timestamp = DateTime.UtcNow
                 };
 

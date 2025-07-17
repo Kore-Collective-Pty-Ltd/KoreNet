@@ -23,19 +23,25 @@ namespace KoreNet.API.Services
         private readonly IVaultBroadcastService _vaultBroadcastService;
         private readonly IKoreIdService _koreIdService;
         private readonly IKoreNowApiIntegrationService _koreNowApiService;
+        private readonly IKoreIdComplianceService _koreIdComplianceService;
+        private readonly IKoreVaultSecurityService _koreVaultSecurityService;
 
         public VaultSetupIntegrationService(
             ILogger<VaultSetupIntegrationService> logger,
             IDeploymentConfigurationService deploymentConfigService,
             IVaultBroadcastService vaultBroadcastService,
             IKoreIdService koreIdService,
-            IKoreNowApiIntegrationService koreNowApiService)
+            IKoreNowApiIntegrationService koreNowApiService,
+            IKoreIdComplianceService koreIdComplianceService,
+            IKoreVaultSecurityService koreVaultSecurityService)
         {
             _logger = logger;
             _deploymentConfigService = deploymentConfigService;
             _vaultBroadcastService = vaultBroadcastService;
             _koreIdService = koreIdService;
             _koreNowApiService = koreNowApiService;
+            _koreIdComplianceService = koreIdComplianceService;
+            _koreVaultSecurityService = koreVaultSecurityService;
         }
 
         public async Task<VaultSetupResult> InitializeVaultWithDeploymentConfigAsync(VaultSetupRequest request)
@@ -77,6 +83,39 @@ namespace KoreNet.API.Services
                 await _koreNowApiService.NotifyComplianceSystemAsync(vaultKoreId, deploymentConfig.Compliance);
                 await _koreNowApiService.TriggerRealTimePaymentSetupAsync(vaultKoreId, deploymentConfig.PaymentSystems.ToArray());
                 await _koreNowApiService.EnableSovereignIntegrationAsync(vaultKoreId, new[] { "Africa", "Europe", "Asia", "South America", "North America", "Australia" });
+
+                if (deploymentConfig.Layers.KoreID.Active)
+                {
+                    await _koreIdComplianceService.EnableKycKybAmlComplianceAsync(vaultKoreId, request.OwnerKoreId);
+                    
+                    if (deploymentConfig.Layers.KoreID.BiometricAuth)
+                    {
+                        await _koreIdComplianceService.EnableBiometricVerificationAsync(vaultKoreId);
+                    }
+                    
+                    if (deploymentConfig.Layers.KoreID.SovereignId)
+                    {
+                        await _koreIdComplianceService.IntegrateWithCentralBankIdSystemsAsync(vaultKoreId, new[] { "Africa", "Europe", "Asia", "South America", "North America", "Australia" });
+                    }
+                    
+                    await _koreIdComplianceService.EnableGlobalAmlKycApisAsync(vaultKoreId);
+                }
+
+                if (deploymentConfig.Layers.KoreVault.Active)
+                {
+                    await _koreVaultSecurityService.EnableMultiSigSecurityAsync(vaultKoreId, request.CoSigners, request.SignatureThreshold);
+                    await _koreVaultSecurityService.EnableSmartContractLockUnlockAsync(vaultKoreId);
+                    
+                    if (deploymentConfig.Layers.KoreVault.TokenizedAssets)
+                    {
+                        await _koreVaultSecurityService.EnableCrossChainAssetBindingAsync(vaultKoreId, new[] { "Ethereum", "Polygon", "BSC", "Avalanche", "Solana", "Bitcoin" });
+                    }
+                    
+                    if (deploymentConfig.Layers.KoreVault.LedgerCreditDebit)
+                    {
+                        await _koreVaultSecurityService.ConfigureLedgerIntegrationAsync(vaultKoreId, true, deploymentConfig.Layers.KoreVault.AutoReconciliation);
+                    }
+                }
 
                 if (request.EnableBankSideGrpc)
                 {
