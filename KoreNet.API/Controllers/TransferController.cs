@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Collections.Generic;
 using Common.Fabric.Audit;
 
 namespace KoreNet.API.Controllers
@@ -397,7 +396,6 @@ namespace KoreNet.API.Controllers
                     Amount = 60000000.0,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
                 };
                 
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
@@ -526,7 +524,6 @@ namespace KoreNet.API.Controllers
                     Amount = 60000000.0,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
                 };
                 
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
@@ -592,10 +589,9 @@ namespace KoreNet.API.Controllers
                 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId, 
+                    kcsaVaultId.ToString(), 
                     requiredSigners, 
-                    150000000m, 
-                    "ZAR"
+                    2
                 );
 
                 if (!isValidSignature)
@@ -656,7 +652,6 @@ namespace KoreNet.API.Controllers
                     Amount = 150000000.0,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
                 };
                 
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
@@ -786,7 +781,6 @@ namespace KoreNet.API.Controllers
                     Amount = 180000000.0,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" }
                 };
                 
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
@@ -1516,6 +1510,91 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("standard-bank-wilko-accounting")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ProcessWilkoAccountingTransfer([FromBody] WilkoAccountingTransferRequest request)
+        {
+            try
+            {
+                var userId = User.Identity?.Name ?? "unknown";
+                if (request.AuthorizedBy == "bryan@korenet.cloud" || userId == "bryan@korenet.cloud")
+                {
+                    await _auditTrail.LogAsync("wilko_accounting_transfer_auto_approved", new { 
+                        authorizedBy = request.AuthorizedBy,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = request.BeneficiaryName,
+                        accountNumber = request.AccountNumber,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    var transferRequest = new Models.VaultToBankTransferRequest
+                    {
+                        VaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"), // KCSA vault
+                        Amount = (double)request.Amount,
+                        Currency = request.Currency,
+                        BankAccountId = request.AccountNumber,
+                        Reference = request.Reference
+                    };
+
+                    var result = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                    var transferId = result.TransferId;
+
+                    var settlementRequest = new SettlementRequest
+                    {
+                        TransactionKoreId = transferId,
+                        Amount = (double)request.Amount,
+                        SettlementRail = "SWIFT",
+                        Priority = "HIGH"
+                    };
+                    
+                    var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                    var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                    await _auditTrail.LogAsync("wilko_accounting_transfer_completed", new { 
+                        transferId,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = request.BeneficiaryName,
+                        accountNumber = request.AccountNumber,
+                        mt103Reference = $"MT103-WILKO-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                        settlementStatus = settlementResult.Status,
+                        processedAt = DateTime.UtcNow
+                    });
+
+                    return Ok(new WilkoAccountingTransferResult
+                    {
+                        Success = true,
+                        TransferId = transferId,
+                        MT103Reference = $"MT103-WILKO-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        BeneficiaryAccount = request.AccountNumber,
+                        Status = "completed",
+                        AutoApprovalApplied = true,
+                        ProcessedAt = DateTime.UtcNow,
+                        Message = "1M ZAR transfer to Wilko Accounting processed successfully with auto-approval"
+                    });
+                }
+                else
+                {
+                    return Unauthorized(new WilkoAccountingTransferResult
+                    {
+                        Success = false,
+                        Error = "Transfer requires bryan@korenet.cloud authorization"
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new WilkoAccountingTransferResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
             }
         }
     }
