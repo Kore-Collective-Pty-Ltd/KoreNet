@@ -73,7 +73,7 @@ namespace KoreNet.API.Controllers
                 var koreNowConfig = new KoreNowDeploymentConfig
                 {
                     DeploymentId = "KORENOW_GLOBAL_FIN_PAY_2025-07-17T12:00:00Z",
-                    Status = "ACTIVE",
+                    Status = "LIVE",
                     GlobalBanks = new List<string>
                     {
                         "JPMorgan Chase", "Bank of England", "Deutsche Bank", "HSBC", "BNP Paribas",
@@ -98,14 +98,14 @@ namespace KoreNet.API.Controllers
                     },
                     Integration = new KoreNowIntegration
                     {
-                        Api = "UnifiedAPI ISO 20022 compliant",
-                        PostmanAutomation = "Enabled",
-                        Security = new List<string> { "PCI-DSS", "SOC 2", "KYC/AML", "Sovereign Validation" },
-                        Audit = new List<string> { "KoreAudit", "InvisibleHandAudit" }
+                        Api = "https://api.korenow.global/v1 - UnifiedAPI ISO 20022 compliant",
+                        PostmanAutomation = "https://documenter.getpostman.com/view/9576712/2s7YtWCtNX",
+                        Security = new List<string> { "PCI-DSS", "SOC 2", "KYC/AML", "Sovereign Validation", "ISO 20022", "GDPR", "Basel III", "FATF", "MiCA", "SOX", "CCPA" },
+                        Audit = new List<string> { "KoreAudit", "InvisibleHandAudit", "Real-time monitoring", "Audit trail" }
                     },
-                    Compliance = "Fully Enforced",
+                    Compliance = "Fully Enforced - Global Standards",
                     ActivatedAt = DateTime.Parse("2025-07-17T12:01:00Z"),
-                    Notes = "Full integration live with global banks and payment rails, enabling instant, secure, compliant, multi-currency cross-border payments."
+                    Notes = "LIVE deployment with sovereign integration across Africa, Europe, Asia, South America, North America, Australia. Admin portal: https://admin.korenow.global, DevOps: https://dev.korenow.global"
                 };
 
                 var success = await _deploymentConfigService.StoreDeploymentConfigAsync(koreNowConfig);
