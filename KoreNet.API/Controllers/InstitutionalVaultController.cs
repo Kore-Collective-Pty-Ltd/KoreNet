@@ -411,6 +411,63 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("citibank/create-institutional-vault")]
+        public async Task<IActionResult> CreateCitibankInstitutionalVault([FromBody] CitibankInstitutionalVaultRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("CitibankInstitutionalVaultCreationInitiated", new 
+                { 
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit
+                });
+
+                var vaultResult = await _vaultHandler.CreateCitibankInstitutionalVaultAsync(
+                    request.CustodianId,
+                    request.VaultAmount,
+                    request.VaultType,
+                    request.WeeklyLimit,
+                    request.AuthorizedSigners,
+                    request.MultiSignatureThreshold
+                );
+
+                await _auditTrail.LogAsync("CitibankInstitutionalVaultCreated", new 
+                { 
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit
+                });
+
+                return Ok(new 
+                { 
+                    success = true,
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    currency = "USD",
+                    bankName = "Citibank NA",
+                    swiftCode = "CITIUS33XXX",
+                    country = "United States",
+                    vaultType = request.VaultType,
+                    authorizedSigners = request.AuthorizedSigners,
+                    multiSignatureThreshold = request.MultiSignatureThreshold,
+                    weeklyTransferLimit = request.WeeklyLimit,
+                    status = "active",
+                    message = "Citibank institutional vault created successfully with 10B USD capacity",
+                    vaulted = "koreid"
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("CitibankInstitutionalVaultCreationError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class DubaiPaymentRequest
@@ -523,5 +580,18 @@ public class NedbankInstitutionalVaultRequest
     public string SwiftCode { get; set; } = "NEDSZAJJ";
     public string BankName { get; set; } = "Nedbank Limited";
     public string Currency { get; set; } = "ZAR";
+}
+
+public class CitibankInstitutionalVaultRequest
+{
+    public string CustodianId { get; set; } = "citibank-institutional-custodian@korenet.vip";
+    public double VaultAmount { get; set; } = 10000000000; // 10B USD
+    public string VaultType { get; set; } = "institutional";
+    public double WeeklyLimit { get; set; } = 2000000000; // 2B USD weekly
+    public string[] AuthorizedSigners { get; set; } = new[] { "Bryan Maiden", "General Benjii" };
+    public int MultiSignatureThreshold { get; set; } = 2;
+    public string SwiftCode { get; set; } = "CITIUS33XXX";
+    public string BankName { get; set; } = "Citibank NA";
+    public string Currency { get; set; } = "USD";
 }
 }
