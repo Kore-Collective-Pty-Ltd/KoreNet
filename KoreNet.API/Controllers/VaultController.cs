@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
+using KoreNet.API.Services;
+using Common.Fabric.Services;
 using System;
 using System.Threading.Tasks;
 
@@ -12,10 +14,17 @@ namespace KoreNet.API.Controllers
     public class VaultController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
+        private readonly IVaultSetupIntegrationService _vaultSetupIntegrationService;
+        private readonly IDeploymentConfigurationService _deploymentConfigService;
 
-        public VaultController(IVaultHandler vaultHandler)
+        public VaultController(
+            IVaultHandler vaultHandler,
+            IVaultSetupIntegrationService vaultSetupIntegrationService,
+            IDeploymentConfigurationService deploymentConfigService)
         {
             _vaultHandler = vaultHandler;
+            _vaultSetupIntegrationService = vaultSetupIntegrationService;
+            _deploymentConfigService = deploymentConfigService;
         }
 
         [HttpGet("{vaultId}/balance")]
@@ -184,6 +193,48 @@ namespace KoreNet.API.Controllers
             {
                 var result = await _vaultHandler.CreateSasfinBankVaultAsync(request.AccountNumber, request.InitialBalance, request.VaultType);
                 return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("setup-with-deployment-config")]
+        public async Task<IActionResult> SetupVaultWithDeploymentConfig([FromBody] VaultSetupRequest request)
+        {
+            try
+            {
+                var result = await _vaultSetupIntegrationService.InitializeVaultWithDeploymentConfigAsync(request);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("trigger-bank-action")]
+        public async Task<IActionResult> TriggerBankSideAction([FromBody] BankActionRequest request)
+        {
+            try
+            {
+                var success = await _vaultSetupIntegrationService.TriggerBankSideActionAsync(request.BankName, request.Action, request.Payload);
+                return Ok(new { success, bankName = request.BankName, action = request.Action });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("store-deployment-config")]
+        public async Task<IActionResult> StoreDeploymentConfig([FromBody] KoreNowDeploymentConfig config)
+        {
+            try
+            {
+                var success = await _deploymentConfigService.StoreDeploymentConfigAsync(config);
+                return Ok(new { success, deploymentId = config.DeploymentId });
             }
             catch (Exception ex)
             {
