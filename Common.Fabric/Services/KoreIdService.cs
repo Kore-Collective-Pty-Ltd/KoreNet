@@ -38,10 +38,9 @@ namespace Common.Fabric.Services
         SovereignRegistry,
         QuantumSatellite,
         AssetRegistry,
-        ClearingChannel
+        ClearingChannel,
         OracleData,
         CrossChainBridge
-
     }
 
     public class KoreIdService : IKoreIdService
@@ -150,7 +149,7 @@ namespace Common.Fabric.Services
 
 
             return PdfKoreIdPattern.IsMatch(koreId) ||
-            return StandardKoreIdPattern.IsMatch(koreId) ||
+                   StandardKoreIdPattern.IsMatch(koreId) ||
                    VaultKoreIdPattern.IsMatch(koreId) ||
                    TransactionKoreIdPattern.IsMatch(koreId) ||
                    MessageKoreIdPattern.IsMatch(koreId) ||
@@ -170,7 +169,7 @@ namespace Common.Fabric.Services
             if (string.IsNullOrWhiteSpace(koreId))
                 throw new ArgumentException("KoreId cannot be null or empty", nameof(koreId));
 
-            if (PdfKoreIdPattern.IsMatch(koreId) return KoreIdType.Pdf;
+            if (PdfKoreIdPattern.IsMatch(koreId)) return KoreIdType.Standard;
             if (VaultKoreIdPattern.IsMatch(koreId)) return KoreIdType.Vault;
             if (TransactionKoreIdPattern.IsMatch(koreId)) return KoreIdType.Transaction;
             if (MessageKoreIdPattern.IsMatch(koreId)) return KoreIdType.Message;
@@ -253,6 +252,14 @@ namespace Common.Fabric.Services
             return int.Parse(currencyHex[0].ToString(), System.Globalization.NumberStyles.HexNumber) ^
                    int.Parse(currencyHex[1].ToString(), System.Globalization.NumberStyles.HexNumber) ^
                    int.Parse(currencyHex[2].ToString(), System.Globalization.NumberStyles.HexNumber);
+        }
+
+        private string GenerateTypedKoreId(string typePrefix)
+        {
+            var random = new Random();
+            var part1 = random.Next(10000000, 99999999).ToString("X8");
+            var part2 = random.Next(1000, 9999).ToString("X4");
+            return $"KORE-{typePrefix}-{part1}-{part2}";
         }
     }
 
