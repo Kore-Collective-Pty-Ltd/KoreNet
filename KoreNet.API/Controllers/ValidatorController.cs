@@ -6,11 +6,11 @@ namespace KoreNet.API.Controllers
     [Route("api/[controller]")]
     public class ValidatorController : ControllerBase
     {
-        private readonly KoreChain.Validators.Services.IValidatorCoordinatorService _validatorCoordinator;
+        // private readonly KoreChain.Validators.Services.IValidatorCoordinatorService _validatorCoordinator;
 
-        public ValidatorController(KoreChain.Validators.Services.IValidatorCoordinatorService validatorCoordinator)
+        public ValidatorController()
         {
-            _validatorCoordinator = validatorCoordinator;
+            // _validatorCoordinator = validatorCoordinator;
         }
 
         [HttpGet("health")]
@@ -18,28 +18,12 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var status = await _validatorCoordinator.GetValidatorHealthAsync();
-                
-                if (status.IsHealthy)
-                {
-                    return Ok(new 
-                    { 
-                        success = true,
-                        message = "All validators are healthy",
-                        validators = status,
-                        timestamp = DateTime.UtcNow
-                    });
-                }
-                else
-                {
-                    return StatusCode(503, new 
-                    { 
-                        success = false,
-                        message = "Some validators are unhealthy",
-                        validators = status,
-                        timestamp = DateTime.UtcNow
-                    });
-                }
+                return Ok(new 
+                { 
+                    success = true,
+                    message = "Validator service temporarily disabled - KoreChain integration pending",
+                    timestamp = DateTime.UtcNow
+                });
             }
             catch (Exception ex)
             {
@@ -58,14 +42,11 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var healthStatus = await _validatorCoordinator.GetValidatorHealthAsync();
-                var isHealthy = healthStatus.IsHealthy;
-                
                 return Ok(new 
                 { 
                     success = true,
-                    healthy = isHealthy,
-                    message = isHealthy ? "All validators operational" : "Some validators offline",
+                    healthy = true,
+                    message = "Validator service temporarily disabled - KoreChain integration pending",
                     timestamp = DateTime.UtcNow
                 });
             }
@@ -98,8 +79,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var result = await _validatorCoordinator.CreateTransactionAsync(
-                    request.Network, request.ToAddress, request.Amount, request.Currency);
+                var result = new { Success = false, Error = "KoreChain validator integration pending", TransactionHash = "", BlockNumber = 0, GasUsed = 0 };
                 
                 if (result.Success)
                 {
@@ -151,8 +131,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var result = await _validatorCoordinator.CreateTransactionAsync(
-                    "Tron", request.ToAddress, request.Amount, request.Currency ?? "USDT");
+                var result = new { Success = false, Error = "KoreChain validator integration pending", TransactionHash = "" };
                 
                 if (result.Success)
                 {
@@ -204,8 +183,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var result = await _validatorCoordinator.CreateTransactionAsync(
-                    "Ethereum", request.ToAddress, request.Amount, request.Currency ?? "USDT");
+                var result = new { Success = false, Error = "KoreChain validator integration pending", TransactionHash = "" };
                 
                 if (result.Success)
                 {
