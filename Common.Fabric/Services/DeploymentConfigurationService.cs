@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using System.Net.Http;
 using Common.Fabric.Configuration;
 using Common.Fabric.Audit;
 
@@ -67,12 +68,54 @@ namespace Common.Fabric.Services
                     paymentSystemsCount = config.PaymentSystems?.Count ?? 0
                 });
 
+                await NotifyKoreNowAdminPortalAsync(config);
+
                 return true;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to store deployment config {DeploymentId}", config.DeploymentId);
                 return false;
+            }
+        }
+
+        private async Task NotifyKoreNowAdminPortalAsync(KoreNowDeploymentConfig config)
+        {
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.BaseAddress = new Uri("https://admin.korenow.global/");
+                httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-DeploymentConfig/1.0");
+                
+                var notificationPayload = new
+                {
+                    eventType = "DEPLOYMENT_CONFIG_STORED",
+                    deploymentId = config.DeploymentId,
+                    status = config.Status,
+                    timestamp = DateTime.UtcNow,
+                    source = "KoreNet-VaultSetup"
+                };
+                
+                var jsonContent = new StringContent(
+                    JsonSerializer.Serialize(notificationPayload),
+                    System.Text.Encoding.UTF8,
+                    "application/json"
+                );
+                
+                var response = await httpClient.PostAsync("api/deployment-notifications", jsonContent);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("Successfully notified KoreNow admin portal about deployment config {DeploymentId}", config.DeploymentId);
+                }
+                else
+                {
+                    _logger.LogWarning("Failed to notify KoreNow admin portal, status: {StatusCode}", response.StatusCode);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to notify KoreNow admin portal about deployment config {DeploymentId}", config.DeploymentId);
             }
         }
 

@@ -4,6 +4,8 @@ using KoreNet.API.Models;
 using System;
 using System.Threading.Tasks;
 using System.Linq;
+using System.Net.Http;
+using System.Text;
 
 namespace KoreNet.API.Services
 {
@@ -20,17 +22,20 @@ namespace KoreNet.API.Services
         private readonly IDeploymentConfigurationService _deploymentConfigService;
         private readonly IVaultBroadcastService _vaultBroadcastService;
         private readonly IKoreIdService _koreIdService;
+        private readonly IKoreNowApiIntegrationService _koreNowApiService;
 
         public VaultSetupIntegrationService(
             ILogger<VaultSetupIntegrationService> logger,
             IDeploymentConfigurationService deploymentConfigService,
             IVaultBroadcastService vaultBroadcastService,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            IKoreNowApiIntegrationService koreNowApiService)
         {
             _logger = logger;
             _deploymentConfigService = deploymentConfigService;
             _vaultBroadcastService = vaultBroadcastService;
             _koreIdService = koreIdService;
+            _koreNowApiService = koreNowApiService;
         }
 
         public async Task<VaultSetupResult> InitializeVaultWithDeploymentConfigAsync(VaultSetupRequest request)
@@ -68,6 +73,11 @@ namespace KoreNet.API.Services
 
                 var krptResult = await GenerateKrptForVaultSetupAsync(vaultKoreId, deploymentConfig);
 
+                await _koreNowApiService.RegisterVaultWithKoreNowAsync(vaultKoreId, initData);
+                await _koreNowApiService.NotifyComplianceSystemAsync(vaultKoreId, deploymentConfig.Compliance);
+                await _koreNowApiService.TriggerRealTimePaymentSetupAsync(vaultKoreId, deploymentConfig.PaymentSystems.ToArray());
+                await _koreNowApiService.EnableSovereignIntegrationAsync(vaultKoreId, new[] { "Africa", "Europe", "Asia", "South America", "North America", "Australia" });
+
                 if (request.EnableBankSideGrpc)
                 {
                     foreach (var bank in deploymentConfig.GlobalBanks.Take(5))
@@ -100,9 +110,37 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Triggering bank-side action {Action} for {BankName}", action, bankName);
                 
-                await Task.Delay(100);
+                using var httpClient = new HttpClient();
+                httpClient.BaseAddress = new Uri("https://api.korenow.global/v1/");
+                httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-VaultSetup/1.0");
                 
-                return true;
+                var requestPayload = new
+                {
+                    bankName = bankName,
+                    action = action,
+                    payload = payload,
+                    timestamp = DateTime.UtcNow,
+                    source = "KoreNet-VaultSetup"
+                };
+                
+                var jsonContent = new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(requestPayload),
+                    System.Text.Encoding.UTF8,
+                    "application/json"
+                );
+                
+                var response = await httpClient.PostAsync("bank-actions/trigger", jsonContent);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    _logger.LogInformation("Successfully triggered bank-side action {Action} for {BankName}", action, bankName);
+                    return true;
+                }
+                else
+                {
+                    _logger.LogWarning("Bank-side action trigger returned {StatusCode} for {BankName}", response.StatusCode, bankName);
+                    return false;
+                }
             }
             catch (Exception ex)
             {
