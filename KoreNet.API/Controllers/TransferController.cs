@@ -488,20 +488,21 @@ namespace KoreNet.API.Controllers
                     Status = "active"
                 };
 
-                var absaSettlementRequest = new ABSASettlementRequest
+                var absaTransferRequest = new AbsaFromVaultTransferRequest
                 {
                     VaultId = kcsaVaultId,
+                    AccountId = "331436965",
                     Amount = 60000000.0,
                     Currency = "ZAR",
-                    SettlementType = "standard_bank_settlement",
-                    AuthorizedSigners = new[] { "General Benjii", "BW Maiden" }
+                    Reference = $"Sovereign Surety Bond {bondId} - Awan Property Infrastructure Development - KCSA Vault 500B EUR",
+                    Signers = new[] { "General Benjii", "BW Maiden" }
                 };
 
-                var transferResult = await _transferHandler.ProcessABSASettlementAsync(absaSettlementRequest);
+                var transferResult = await _transferHandler.ProcessAbsaFromVaultTransferAsync(absaTransferRequest);
 
                 if (!transferResult.Success)
                 {
-                    return BadRequest(new { success = false, error = $"Standard Bank ABSA settlement failed: {transferResult.Error}" });
+                    return BadRequest(new { success = false, error = $"ABSA vault drawdown failed: {transferResult.Error}" });
                 }
 
                 var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
