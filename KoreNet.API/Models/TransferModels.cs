@@ -406,4 +406,33 @@ namespace KoreNet.API.Models
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+
+    public class WilkoAccountingTransferRequest
+    {
+        public decimal Amount { get; set; } = 1000000.0m;
+        public string Currency { get; set; } = "ZAR";
+        public string BeneficiaryName { get; set; } = "WILKO ACCOUNTING (PTY) LTD";
+        public string AccountNumber { get; set; } = "012748994";
+        public string BankName { get; set; } = "Standard Bank";
+        public string BranchCode { get; set; } = "012345";
+        public string SwiftCode { get; set; } = "SBZAZAJJ";
+        public string Reference { get; set; } = "Approved transfer to Wilko Accounting";
+        public string AuthorizedBy { get; set; } = "bryan@korenet.cloud";
+        public bool AutoApproval { get; set; } = true;
+    }
+
+    public class WilkoAccountingTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string MT103Reference { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string Status { get; set; } = "approved";
+        public bool AutoApprovalApplied { get; set; }
+        public DateTime ProcessedAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
 }
