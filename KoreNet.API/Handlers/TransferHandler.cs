@@ -1302,8 +1302,6 @@ namespace KoreNet.API.Handlers
                         withdrawalId = result.WithdrawalId,
                         timestamp = DateTime.UtcNow,
                         error = result.Error,
-
-                        timestamp = DateTime.UtcNow,
                         note = "OVEX transaction failed - no fallback hash generated"
                     });
                     
