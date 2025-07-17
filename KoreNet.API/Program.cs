@@ -243,6 +243,10 @@ builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationServic
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreVaultSecurityService>();
 builder.Services.AddScoped<KoreNet.API.Services.INedbankApiService, KoreNet.API.Services.NedbankApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.NedbankApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITymebankApiService, KoreNet.API.Services.TymebankApiService>();
