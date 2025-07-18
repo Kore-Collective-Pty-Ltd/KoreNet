@@ -108,7 +108,7 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        public async Task<TransferResult> ProcessCryptoTransferAsync(CryptoTransferRequest request)
+        public async Task<TransferResult> ProcessCryptoTransferAsync(HandlerCryptoTransferRequest request)
         {
             try
             {
