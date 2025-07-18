@@ -1,0 +1,409 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace KoreNet.API.Models
+{
+    public class TransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string BlockchainTxId { get; set; } = string.Empty;
+        public string ExternalAddress { get; set; } = string.Empty;
+        public double ConvertedAmount { get; set; }
+        public string ExtractionResult { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class TransferStatus
+    {
+        public string TransferId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class VaultToBankTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string BankAccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public string SwiftCode { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+    }
+
+    public class HighValueTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public string ComplianceReference { get; set; } = string.Empty;
+    }
+
+    public class ABSASettlementRequest
+    {
+        public Guid VaultId { get; set; }
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string SettlementType { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+    }
+
+    public class BankAccountPairing
+    {
+        public string PairingId { get; set; } = string.Empty;
+        public Guid VaultId { get; set; }
+        public string BankAccountId { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string AccountType { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string RoutingNumber { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
+        public DateTime PairedAt { get; set; }
+        public string VaultType { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public int MultiSignatureThreshold { get; set; }
+        public string KCSAReference { get; set; } = string.Empty;
+    }
+
+    public class CapitecTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public double Amount { get; set; } = 15000000;
+        public string Currency { get; set; } = "ZAR";
+        public string Purpose { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public string ComplianceReference { get; set; } = string.Empty;
+    }
+
+    public class BitcoinTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string ToAddress { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "BTC";
+        public string Purpose { get; set; } = string.Empty;
+        public string Priority { get; set; } = "Normal";
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+
+    public class StraightBankTransferRequest
+    {
+        [Required]
+        public Guid VaultId { get; set; }
+        
+        [Required]
+        public string BankAccountId { get; set; } = string.Empty;
+        
+        [Required]
+        public double Amount { get; set; }
+        
+        [Required]
+        public string Currency { get; set; } = string.Empty;
+        
+        [Required]
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        
+        [Required]
+        public string SwiftCode { get; set; } = string.Empty;
+        
+        [Required]
+        public string BeneficiaryName { get; set; } = string.Empty;
+}
+
+        public class AbsaFromVaultTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class AbsaVaultToAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class AbsaTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class NedbankFromVaultTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class NedbankVaultToAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class NedbankTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class TymebankFromVaultTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class TymebankVaultToAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class TymebankTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class AfricanBankFromVaultTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class AfricanBankVaultToAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class AfricanBankTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class IthalaFromVaultTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class IthalaVaultToAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class IthalaTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class FnbFromVaultTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class FnbVaultToAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class FnbTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class CapitecFromVaultTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class CapitecVaultToAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class CapitecTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class StanlibFromVaultTransferRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class StanlibVaultToAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class StanlibTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class CallableBondAbsaDrawdownRequest
+    {
+        public Guid SourceVaultId { get; set; }
+        public string BeneficiaryAccountId { get; set; } = "63042640359";
+        public decimal BondAmount { get; set; } = 1000000000;
+        public string Currency { get; set; } = "USD";
+        public string BeneficiaryName { get; set; } = "LW Dixon Att Trust";
+        public string BeneficiaryBank { get; set; } = "FNB";
+        public string BeneficiaryBranchCode { get; set; } = "250655";
+        public string KoreCollectiveReference { get; set; } = "Kore Collective";
+        public string[] Signers { get; set; } = new[] { "General Benjii", "BW Maiden" };
+    }
+
+    public class SovereignSuretyBondRequest
+    {
+        public Guid SourceVaultId { get; set; }
+        public string BeneficiaryAccountId { get; set; } = string.Empty;
+        public decimal BondAmount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BeneficiaryBank { get; set; } = string.Empty;
+        public string BeneficiaryBranchCode { get; set; } = string.Empty;
+        public string Purpose { get; set; } = "infrastructure_development";
+        public string KCSAVaultReference { get; set; } = "KCSA Vault (500B EUR Kore Collective SA)";
+        public string[] Signers { get; set; } = new[] { "General Benjii", "BW Maiden" };
+        public string Username { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+
+    public class SovereignSuretyBondResult
+    {
+        public bool Success { get; set; }
+        public string BondId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string InsurancePolicyId { get; set; } = string.Empty;
+        public string TransferId { get; set; } = string.Empty;
+        public string MT103Reference { get; set; } = string.Empty;
+        public string CertificateId { get; set; } = string.Empty;
+        public decimal BondAmount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string BeneficiaryBank { get; set; } = string.Empty;
+        public string Status { get; set; } = "active";
+        public bool ImmediateDrawdownExecuted { get; set; }
+        public bool InsuranceWrapped { get; set; }
+        public bool CallableStatus { get; set; }
+        public DateTime IssuedAt { get; set; }
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class AbsaVaultReinitializationRequest
+    {
+        public string Purpose { get; set; } = "sovereign_surety_bonds";
+        public bool EnableDrawdownManagement { get; set; } = true;
+        public bool EnableImmediatePayAndClear { get; set; } = true;
+        public string[] AuthorizedSigners { get; set; } = new[] { "General Benjii", "BW Maiden" };
+    }
+
+    public class AbsaVaultReinitializationResult
+    {
+        public bool Success { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string KrptId { get; set; } = string.Empty;
+        public string AbsaIntegrationStatus { get; set; } = string.Empty;
+        public string StandardBankPairingStatus { get; set; } = string.Empty;
+        public bool DrawdownManagementEnabled { get; set; }
+        public bool ImmediatePayAndClearEnabled { get; set; }
+        public string Capacity { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
+}

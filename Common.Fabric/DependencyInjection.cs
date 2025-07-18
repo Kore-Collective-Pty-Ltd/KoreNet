@@ -1,10 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
-using Common.Fabric.Configuration;
 using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
+using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
 {
@@ -15,11 +16,15 @@ namespace Common.Fabric
             services.AddScoped<IEncryptionService, EncryptionService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<ILICKKeyService, LICKKeyService>();
+
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
+            services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();
             services.AddScoped<IAuditTrail, AuditTrail>();
-            services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
+            services.AddScoped<IKoreIdService, KoreIdService>();
+            services.AddScoped<IKoreIdDisplayService, KoreIdDisplayService>();
+            services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
 
             return services;
         }

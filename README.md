@@ -96,6 +96,13 @@ dotnet run
 - `POST /api/vault/paylockx` - Create PayLockX vault
 - `POST /api/vault/{vaultId}/validate-multisig` - Validate multi-signature
 
+### Transfer Operations
+- `POST /api/transfer/vault-to-vault` - Transfer between vaults
+- `POST /api/transfer/crypto-transfer` - Transfer crypto to external address
+- `POST /api/transfer/fiat-conversion` - Convert between fiat currencies
+- `POST /api/transfer/lick-extraction` - Extract liquidity using LICK
+- `GET /api/transfer/status/{transferId}` - Get transfer status
+
 ### Identity Operations
 - `POST /api/identity/create` - Create user
 - `GET /api/identity/{userId}` - Get user details

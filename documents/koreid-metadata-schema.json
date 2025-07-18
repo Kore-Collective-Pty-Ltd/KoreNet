@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreID Metadata Schema",
+  "description": "Comprehensive metadata schema for KoreID identity management and vault operations",
+  "type": "object",
+  "properties": {
+    "identity": {
+      "type": "object",
+      "properties": {
+        "kore_id": {
+          "type": "string",
+          "pattern": "^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "description": "Unique KoreID identifier in PDF specification format"
+        },
+        "entity_type": {
+          "type": "string",
+          "enum": ["individual", "corporate", "institutional", "sovereign"],
+          "description": "Type of entity"
+        },
+        "verification_level": {
+          "type": "string",
+          "enum": ["basic", "enhanced", "premium", "institutional"],
+          "description": "KYC verification level"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Identity creation timestamp"
+        },
+        "last_updated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last metadata update timestamp"
+        }
+      },
+      "required": ["kore_id", "entity_type", "verification_level", "created_at"]
+    },
+    "entity_details": {
+      "type": "object",
+      "properties": {
+        "legal_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Legal entity name"
+        },
+        "registration_number": {
+          "type": "string",
+          "description": "Official registration number"
+        },
+        "jurisdiction": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "ISO 3166-1 alpha-2 country code"
+        },
+        "incorporation_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date of incorporation/establishment"
+        },
+        "business_type": {
+          "type": "string",
+          "description": "Type of business or entity"
+        }
+      },
+      "required": ["legal_name", "jurisdiction"]
+    },
+    "authorized_signatories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "position": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "authority_level": {
+            "type": "string",
+            "enum": ["primary", "secondary", "limited", "emergency"]
+          },
+          "signature_threshold": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "public_key": {
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{128}$",
+            "description": "RSA-4096 public key"
+          },
+          "key_algorithm": {
+            "type": "string",
+            "enum": ["RSA-4096", "ECDSA-P256", "Falcon-512"],
+            "default": "RSA-4096"
+          }
+        },
+        "required": ["name", "position", "authority_level", "public_key"]
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "vault_permissions": {
+      "type": "object",
+      "properties": {
+        "vault_creation": {
+          "type": "boolean",
+          "default": false
+        },
+        "vault_dissolution": {
+          "type": "boolean",
+          "default": false
+        },
+        "high_value_operations": {
+          "type": "boolean",
+          "default": false,
+          "description": "Operations ≥€500B EUR"
+        },
+        "multi_signature_required": {
+          "type": "boolean",
+          "default": true
+        },
+        "maximum_transaction_limit": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Maximum single transaction amount in EUR"
+        }
+      }
+    },
+    "compliance": {
+      "type": "object",
+      "properties": {
+        "aml_status": {
+          "type": "string",
+          "enum": ["pending", "verified", "flagged", "cleared"]
+        },
+        "kyc_completion_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "sanctions_screening": {
+          "type": "string",
+          "enum": ["pending", "clear", "flagged", "blocked"]
+        },
+        "pep_status": {
+          "type": "boolean",
+          "description": "Politically Exposed Person status"
+        },
+        "risk_rating": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "prohibited"]
+        },
+        "last_review_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "next_review_date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": ["aml_status", "sanctions_screening", "risk_rating"]
+    },
+    "audit_trail": {
+      "type": "object",
+      "properties": {
+        "creation_event": {
+          "type": "object",
+          "properties": {
+            "timestamp": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "created_by": {
+              "type": "string"
+            },
+            "ip_address": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "user_agent": {
+              "type": "string"
+            }
+          }
+        },
+        "modification_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "modified_by": {
+                "type": "string"
+              },
+              "field_changed": {
+                "type": "string"
+              },
+              "old_value": {
+                "type": "string"
+              },
+              "new_value": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": ["timestamp", "modified_by", "field_changed"]
+          }
+        }
+      }
+    }
+  },
+  "required": ["identity", "entity_details", "authorized_signatories", "compliance"],
+  "additionalProperties": false
+}

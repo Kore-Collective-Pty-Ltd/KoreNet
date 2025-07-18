@@ -1,37 +1,59 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
+using Fabric.Data.Repositories;
+
 namespace Fabric.Data.Repositories.Impl
 {
     public class VaultRepository : IVaultRepository
     {
-        private readonly FabricDbContext _db;
-        public VaultRepository(FabricDbContext db) => _db = db;
-        
-        public async Task<VaultRecord> GetAsync(Guid vaultId) => await _db.Vaults.FindAsync(vaultId);
-        
-        public async Task UpdateAsync(VaultRecord vault)
+        private readonly FabricDbContext _context;
+
+        public VaultRepository(FabricDbContext context)
         {
-            _db.Vaults.Update(vault);
-            await _db.SaveChangesAsync();
+            _context = context;
+        }
+
+        public async Task<VaultRecord?> GetByIdAsync(Guid id)
+        {
+            return await _context.Vaults.FirstOrDefaultAsync(v => v.Id == id);
         }
 
         public async Task<VaultRecord> CreateAsync(VaultRecord vault)
         {
-            _db.Vaults.Add(vault);
-            await _db.SaveChangesAsync();
+            _context.Vaults.Add(vault);
+            await _context.SaveChangesAsync();
             return vault;
         }
 
-        public async Task<bool> DeleteAsync(Guid vaultId)
+        public async Task UpdateAsync(VaultRecord vault)
         {
-            var vault = await _db.Vaults.FindAsync(vaultId);
-            if (vault == null) return false;
-            
-            _db.Vaults.Remove(vault);
-            await _db.SaveChangesAsync();
-            return true;
+            _context.Vaults.Update(vault);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<VaultRecord>> GetAllAsync()
+        {
+            return await _context.Vaults.ToListAsync();
+        }
+
+        public async Task<bool> ExistsAsync(Guid id)
+        {
+            return await _context.Vaults.AnyAsync(v => v.Id == id);
+        }
+
+        public async Task DeleteAsync(Guid id)
+        {
+            var vault = await GetByIdAsync(id);
+            if (vault != null)
+            {
+                _context.Vaults.Remove(vault);
+                await _context.SaveChangesAsync();
+            }
         }
     }
 }

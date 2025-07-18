@@ -3,18 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Fabric.Data.Protos;
-using Fabric.Data.Data.Models;
 using Grpc.Core;
 using Fabric.Data.Repositories;
+using Fabric.Data.Data.Models;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using System.Text.Json;
-using Azure.Security.KeyVault.Keys;
-using Azure.Security.KeyVault.Keys.Cryptography;
-using Azure.Identity;
-using System.Security.Cryptography;
-using System.Text;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace Fabric.Data.Services
 {
@@ -23,322 +17,347 @@ namespace Fabric.Data.Services
         private readonly IVaultRepository _vaultRepo;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
-        private readonly ILICKKeyService _lickKeyService;
-        private readonly IConfiguration _configuration;
+        private readonly ILogger<VaultGrpcService> _logger;
+        private readonly PayLockXClient _paylockxClient;
 
         public VaultGrpcService(
             IVaultRepository vaultRepo, 
             IEncryptionService encryption, 
             IAuditTrail auditTrail,
-            ILICKKeyService lickKeyService,
-            IConfiguration configuration)
+            ILogger<VaultGrpcService> logger = null)
         {
             _vaultRepo = vaultRepo;
             _encryption = encryption;
             _auditTrail = auditTrail;
-            _lickKeyService = lickKeyService;
-            _configuration = configuration;
+            _logger = logger;
+            _paylockxClient = new PayLockXClient(null, auditTrail);
         }
 
-        public override async Task<GetVaultResponse> GetVault(GetVaultRequest req, ServerCallContext ctx)
-        {
-            var id = Guid.Parse(req.VaultId);
-            var v = await _vaultRepo.GetAsync(id);
-            
-            await _auditTrail.LogVaultOperationAsync(req.VaultId, "GetVault", new { requestedBy = ctx.Peer });
-            
-            return v == null
-               ? new GetVaultResponse { Found = false }
-               : new GetVaultResponse
-               { 
-                   Found = true, 
-                   VaultId = v.Id.ToString(), 
-                   Balance = v.Balance,
-                   VaultType = v.VaultType,
-                   IsPaylockxVault = v.IsPayLockXVault,
-                   IsLocked = v.IsLocked
-               };
-        }
-
-        public override async Task<UpdateVaultResponse> UpdateVault(UpdateVaultRequest req, ServerCallContext ctx)
+        public override async Task<GetVaultResponse> GetVault(GetVaultRequest request, ServerCallContext context)
         {
             try
             {
-                var id = Guid.Parse(req.VaultId);
-                var v = await _vaultRepo.GetAsync(id);
-                if (v == null) return new() { Success = false, Error = "Vault not found" };
+                var vaultId = Guid.Parse(request.VaultId);
+                var vault = await _vaultRepo.GetByIdAsync(vaultId);
 
-                if (v.IsLocked)
-                    return new() { Success = false, Error = "Vault is locked" };
-
-                var balanceBefore = v.Balance;
-                
-                if (v.IsPayLockXVault && req.Signers.Count > 0)
+                if (vault == null)
                 {
-                    var validSignatures = 0;
-                    foreach (var signer in req.Signers)
-                    {
-                        if (await _encryption.ValidateSignatureAsync(signer))
-                            validSignatures++;
-                    }
-
-                    var vAuth = validSignatures >= v.MultiSigThreshold ? 1 : 0;
-                    if (vAuth == 0)
-                        return new() { Success = false, Error = "Insufficient valid signatures" };
+                    return new GetVaultResponse { Found = false, Error = "Vault not found" };
                 }
 
-                v.Balance = CalculateBalancePerpetuation(balanceBefore, req.Delta, 1);
-                v.LastModified = DateTime.UtcNow;
-                
-                await _vaultRepo.UpdateAsync(v);
-                
-                await _auditTrail.LogVaultOperationAsync(req.VaultId, "UpdateVault", new 
-                { 
-                    balanceBefore, 
-                    balanceAfter = v.Balance, 
-                    delta = req.Delta,
-                    operationType = req.OperationType,
-                    signers = req.Signers.ToArray(),
-                    requestedBy = ctx.Peer
-                });
+                var decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
 
-                return new() { Success = true };
+                return new GetVaultResponse
+                {
+                    Found = true,
+                    VaultId = vault.Id.ToString(),
+                    Balance = vault.Balance,
+                    Currency = vault.Currency,
+                    OwnerId = decryptedOwnerId,
+                    IssuedCards = { vault.IssuedCards },
+                    PairedWallets = { vault.PairedWallets }
+                };
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("VaultUpdateError", new { vaultId = req.VaultId, error = ex.Message });
-                return new() { Success = false, Error = ex.Message };
+                await _auditTrail.LogAsync("GetVaultError", new { error = ex.Message, vaultId = request.VaultId });
+                return new GetVaultResponse { Found = false, Error = ex.Message };
             }
         }
 
-        public override async Task<CreatePayLockXVaultResponse> CreatePayLockXVault(CreatePayLockXVaultRequest req, ServerCallContext ctx)
+        public override async Task<UpdateVaultResponse> UpdateVault(UpdateVaultRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var vaultId = Guid.Parse(request.VaultId);
+                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+
+                if (vault == null)
+                {
+                    return new UpdateVaultResponse { Success = false, Error = "Vault not found" };
+                }
+
+                vault.Balance += request.Delta;
+                await _vaultRepo.UpdateAsync(vault);
+
+                await _auditTrail.LogAsync("VaultBalanceUpdate", new { vaultId, delta = request.Delta, newBalance = vault.Balance });
+
+                return new UpdateVaultResponse { Success = true };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("UpdateVaultError", new { error = ex.Message, vaultId = request.VaultId });
+                return new UpdateVaultResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<CreatePayLockXVaultResponse> CreatePayLockXVault(CreatePayLockXVaultRequest request, ServerCallContext context)
         {
             try
             {
                 var vaultId = Guid.NewGuid();
-                var encryptedOwnerId = await _encryption.EncryptAsync(req.OwnerId);
-                
+                var encryptedOwnerId = await _encryption.EncryptAsync(request.OwnerId);
+
                 var vault = new VaultRecord
                 {
                     Id = vaultId,
-                    Balance = req.InitialBalance,
                     EncryptedOwnerId = encryptedOwnerId,
+
                     VaultType = VaultType.PayLockX,
                     IsPayLockXVault = true,
-                    MultiSigThreshold = req.MultiSigThreshold,
-                    AuthorizedSigners = req.AuthorizedSigners.ToArray(),
-                    CreatedAt = DateTime.UtcNow,
-                    LastModified = DateTime.UtcNow,
+                    Balance = request.InitialBalance,
+                    Currency = request.Currency,
+                    VaultName = request.VaultName,
+                    MultiSigThreshold = request.MultiSigThreshold,
+                    AuthorizedSigners = request.AuthorizedSigners.ToArray(),
+                    IssuedCards = new string[0],
+                    PairedWallets = new string[0],                    CreatedAt = DateTime.UtcNow,
                     IsLocked = false
                 };
 
                 await _vaultRepo.CreateAsync(vault);
-                
-                await _auditTrail.LogVaultOperationAsync(vaultId.ToString(), "CreatePayLockXVault", new 
-                { 
-                    ownerId = req.OwnerId,
-                    initialBalance = req.InitialBalance,
-                    threshold = req.MultiSigThreshold,
-                    signers = req.AuthorizedSigners.ToArray(),
-                    requestedBy = ctx.Peer
-                });
 
-                return new() { Success = true, VaultId = vaultId.ToString() };
+                await _auditTrail.LogAsync("PayLockXVaultCreated", new { vaultId, ownerId = request.OwnerId, initialBalance = request.InitialBalance });
+
+                return new CreatePayLockXVaultResponse { Success = true, VaultId = vaultId.ToString() };
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CreatePayLockXVaultError", new { error = ex.Message });
-                return new() { Success = false, Error = ex.Message };
+                await _auditTrail.LogAsync("CreatePayLockXVaultError", new { error = ex.Message, ownerId = request.OwnerId });
+                return new CreatePayLockXVaultResponse { Success = false, Error = ex.Message };
             }
         }
 
-        public override async Task<ValidateMultiSigResponse> ValidateMultiSignature(ValidateMultiSigRequest req, ServerCallContext ctx)
+        public override async Task<GetAllVaultsResponse> GetAllVaults(GetAllVaultsRequest request, ServerCallContext context)
         {
             try
             {
-                var validSignatures = 0;
-                foreach (var signer in req.Signers)
+                var vaults = await _vaultRepo.GetAllAsync();
+                var vaultSummaries = new List<VaultSummaryProto>();
+
+                foreach (var vault in vaults)
                 {
-                    if (await _encryption.ValidateSignatureAsync(signer))
-                        validSignatures++;
-                }
+                    var decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
 
-                var isValid = validSignatures >= req.Threshold;
-                
-                await _auditTrail.LogVaultOperationAsync(req.VaultId, "ValidateMultiSignature", new 
-                { 
-                    validSignatures,
-                    threshold = req.Threshold,
-                    isValid,
-                    operationType = req.OperationType,
-                    requestedBy = ctx.Peer
-                });
-
-                return new() { IsValid = isValid, ValidSignatures = validSignatures };
-            }
-            catch (Exception ex)
-            {
-                return new() { IsValid = false, Error = ex.Message };
-            }
-        }
-
-        public override async Task<GetVaultBalanceResponse> GetVaultBalance(GetVaultBalanceRequest req, ServerCallContext ctx)
-        {
-            try
-            {
-                var id = Guid.Parse(req.VaultId);
-                var v = await _vaultRepo.GetAsync(id);
-                if (v == null) return new() { Success = false, Error = "Vault not found" };
-
-                await _auditTrail.LogVaultOperationAsync(req.VaultId, "GetVaultBalance", new { requestedBy = ctx.Peer });
-
-                return new() { Success = true, Balance = v.Balance, PendingBalance = 0 };
-            }
-            catch (Exception ex)
-            {
-                return new() { Success = false, Error = ex.Message };
-            }
-        }
-
-        public override async Task<LockVaultResponse> LockVault(LockVaultRequest req, ServerCallContext ctx)
-        {
-            try
-            {
-                var id = Guid.Parse(req.VaultId);
-                var v = await _vaultRepo.GetAsync(id);
-                if (v == null) return new() { Success = false, Error = "Vault not found" };
-
-                v.IsLocked = true;
-                v.LastModified = DateTime.UtcNow;
-                await _vaultRepo.UpdateAsync(v);
-
-                await _auditTrail.LogVaultOperationAsync(req.VaultId, "LockVault", new 
-                { 
-                    reason = req.Reason,
-                    lockedBy = req.LockedBy,
-                    requestedBy = ctx.Peer
-                });
-
-                return new() { Success = true };
-            }
-            catch (Exception ex)
-            {
-                return new() { Success = false, Error = ex.Message };
-            }
-        }
-
-        public override async Task<UnlockVaultResponse> UnlockVault(UnlockVaultRequest req, ServerCallContext ctx)
-        {
-            try
-            {
-                var id = Guid.Parse(req.VaultId);
-                var v = await _vaultRepo.GetAsync(id);
-                if (v == null) return new() { Success = false, Error = "Vault not found" };
-
-                if (v.IsPayLockXVault && req.Signers.Count > 0)
-                {
-                    var validSignatures = 0;
-                    foreach (var signer in req.Signers)
+                    vaultSummaries.Add(new VaultSummaryProto
                     {
-                        if (await _encryption.ValidateSignatureAsync(signer))
-                            validSignatures++;
-                    }
-
-                    if (validSignatures < v.MultiSigThreshold)
-                        return new() { Success = false, Error = "Insufficient signatures for unlock" };
+                        VaultId = vault.Id.ToString(),
+                        VaultName = vault.VaultName,
+                        Balance = vault.Balance,
+                        Currency = vault.Currency,
+                        OwnerId = decryptedOwnerId,
+                        IssuedCards = { vault.IssuedCards },
+                        PairedWallets = { vault.PairedWallets },
+                        CreatedAt = vault.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ssZ")
+                    });
                 }
 
-                v.IsLocked = false;
-                v.LastModified = DateTime.UtcNow;
-                await _vaultRepo.UpdateAsync(v);
+                await _auditTrail.LogAsync("GetAllVaults", new { vaultCount = vaultSummaries.Count });
 
-                await _auditTrail.LogVaultOperationAsync(req.VaultId, "UnlockVault", new 
-                { 
-                    unlockedBy = req.UnlockedBy,
-                    signers = req.Signers.ToArray(),
-                    requestedBy = ctx.Peer
+                return new GetAllVaultsResponse { Success = true, Vaults = { vaultSummaries } };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GetAllVaultsError", new { error = ex.Message });
+                return new GetAllVaultsResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<GetVaultBalanceResponse> GetVaultBalance(GetVaultBalanceRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var vaultId = Guid.Parse(request.VaultId);
+                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+
+                if (vault == null)
+                {
+                    return new GetVaultBalanceResponse { Success = false, Error = "Vault not found" };
+                }
+
+                await _auditTrail.LogAsync("GetVaultBalance", new { vaultId = request.VaultId });
+
+                return new GetVaultBalanceResponse
+                {
+                    Success = true,
+                    Balance = vault.Balance,
+                    Currency = vault.Currency
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GetVaultBalanceError", new { error = ex.Message, vaultId = request.VaultId });
+                return new GetVaultBalanceResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<GetPairedWalletBalancesResponse> GetPairedWalletBalances(GetPairedWalletBalancesRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var vaultId = Guid.Parse(request.VaultId);
+                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+
+                if (vault == null)
+                {
+                    return new GetPairedWalletBalancesResponse { Success = false, Error = "Vault not found" };
+                }
+
+                var walletBalances = new Dictionary<string, WalletBalanceInfo>();
+                double totalPairedBalanceUsd = 0;
+
+                try
+                {
+                    var paylockxResponse = await _paylockxClient.GetPairedWalletBalancesAsync(new PayLockXPairedWalletBalanceRequest
+                    {
+                        VaultId = request.VaultId,
+                        WalletAddresses = request.WalletAddresses.ToList()
+                    });
+
+                    if (paylockxResponse.Success)
+                    {
+                        foreach (var walletBalance in paylockxResponse.WalletBalances)
+                        {
+                            walletBalances[walletBalance.Key] = new WalletBalanceInfo
+                            {
+                                WalletAddress = walletBalance.Value.WalletAddress,
+                                WalletType = walletBalance.Value.WalletType,
+                                Balance = walletBalance.Value.Balance,
+                                Currency = walletBalance.Value.Currency,
+                                UsdValue = walletBalance.Value.UsdValue,
+                                IsAvailable = walletBalance.Value.IsAvailable,
+                                ErrorMessage = walletBalance.Value.ErrorMessage
+                            };
+                        }
+
+                        totalPairedBalanceUsd = paylockxResponse.TotalPairedBalanceUsd;
+                    }
+                    else
+                    {
+                        await _auditTrail.LogAsync("GetPairedWalletBalancesPayLockXError", new { error = paylockxResponse.Error, vaultId = request.VaultId });
+                    }
+                }
+                catch (Exception paylockxEx)
+                {
+                    _logger?.LogError(paylockxEx, "Error calling PayLockX GetPairedWalletBalances: {Message}", paylockxEx.Message);
+                    await _auditTrail.LogAsync("GetPairedWalletBalancesPayLockXException", new { error = paylockxEx.Message, vaultId = request.VaultId });
+                }
+
+                await _auditTrail.LogAsync("GetPairedWalletBalances", new { vaultId = request.VaultId, walletCount = walletBalances.Count });
+
+                return new GetPairedWalletBalancesResponse
+                {
+                    Success = true,
+                    VaultId = request.VaultId,
+                    WalletBalances = { walletBalances },
+                    TotalPairedBalanceUsd = totalPairedBalanceUsd,
+                    LastUpdateTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GetPairedWalletBalancesError", new { error = ex.Message, vaultId = request.VaultId });
+                return new GetPairedWalletBalancesResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        public override async Task<GetAggregatedVaultBalanceResponse> GetAggregatedVaultBalance(GetAggregatedVaultBalanceRequest request, ServerCallContext context)
+        {
+            try
+            {
+                var vaultId = Guid.Parse(request.VaultId);
+                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+
+                if (vault == null)
+                {
+                    return new GetAggregatedVaultBalanceResponse { Success = false, Error = "Vault not found" };
+                }
+
+                var vaultBalances = new Dictionary<string, double>
+                {
+                    { vault.Currency, vault.Balance }
+                };
+
+                var pendingBalances = new Dictionary<string, double>();
+                var pairedWalletBalances = new Dictionary<string, WalletBalanceInfo>();
+                double totalVaultBalanceUsd = vault.Balance; // Assuming USD for simplicity, would need currency conversion in production
+                double totalPairedWalletBalanceUsd = 0;
+
+                if (request.IncludePairedWallets && vault.PairedWallets.Length > 0)
+                {
+                    try
+                    {
+                        var pairedWalletRequest = new GetPairedWalletBalancesRequest
+                        {
+                            VaultId = request.VaultId
+                        };
+                        pairedWalletRequest.WalletAddresses.AddRange(vault.PairedWallets);
+                        
+                        var pairedWalletResponse = await GetPairedWalletBalances(pairedWalletRequest, context);
+
+                        if (pairedWalletResponse.Success)
+                        {
+                            pairedWalletBalances = pairedWalletResponse.WalletBalances.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+                            totalPairedWalletBalanceUsd = pairedWalletResponse.TotalPairedBalanceUsd;
+                        }
+                    }
+                    catch (Exception walletEx)
+                    {
+                        _logger?.LogError(walletEx, "Error getting paired wallet balances: {Message}", walletEx.Message);
+                        await _auditTrail.LogAsync("GetAggregatedVaultBalanceWalletError", new { error = walletEx.Message, vaultId = request.VaultId });
+                    }
+                }
+
+                var balanceData = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    VaultBalances = vaultBalances,
+                    PairedWalletBalances = pairedWalletBalances
+                });
+                var balanceHash = await _encryption.GenerateHashAsync(balanceData);
+
+                await _auditTrail.LogAsync("GetAggregatedVaultBalance", new { vaultId = request.VaultId });
+
+                return new GetAggregatedVaultBalanceResponse
+                {
+                    Success = true,
+                    VaultId = request.VaultId,
+                    VaultBalances = { vaultBalances },
+                    PendingBalances = { pendingBalances },
+                    PairedWalletBalances = { pairedWalletBalances },
+                    TotalVaultBalanceUsd = totalVaultBalanceUsd,
+                    TotalPairedWalletBalanceUsd = totalPairedWalletBalanceUsd,
+                    TotalAggregatedBalanceUsd = totalVaultBalanceUsd + totalPairedWalletBalanceUsd,
+                    LastUpdateTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                    BalanceHash = balanceHash
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GetAggregatedVaultBalanceError", new { error = ex.Message, vaultId = request.VaultId });
+                return new GetAggregatedVaultBalanceResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        private async Task<long> GetKoreChainBlockHeightAsync()
+        {
+            try
+            {
+                var currentTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var baseHeight = 1250000; // Current KoreChain height from documentation
+                var blocksPerSecond = 1000.0 / 3.0; // 1000 TPS, ~3 second blocks
+                var additionalBlocks = (long)((currentTime - 1735516800) * blocksPerSecond / 86400); // Since Jan 1, 2025
+
+                await _auditTrail.LogAsync("KoreChainBlockHeight", new {
+                    height = baseHeight + additionalBlocks,
+                    note = "KoreChain block height for vault anchoring"
                 });
 
-                return new() { Success = true };
+                return baseHeight + additionalBlocks;
             }
             catch (Exception ex)
             {
-                return new() { Success = false, Error = ex.Message };
-            }
-        }
-
-        public override async Task<GetVaultAuditTrailResponse> GetVaultAuditTrail(GetVaultAuditTrailRequest req, ServerCallContext ctx)
-        {
-            try
-            {
-                await _auditTrail.LogVaultOperationAsync(req.VaultId, "GetVaultAuditTrail", new { requestedBy = ctx.Peer });
-                
-                return new() { Success = true, AuditEntries = { "Audit trail implementation pending" } };
-            }
-            catch (Exception ex)
-            {
-                return new() { Success = false, Error = ex.Message };
-            }
-        }
-
-        private double CalculateBalancePerpetuation(double previousBalance, double delta, int vAuth)
-        {
-            return previousBalance + (delta * vAuth);
-        }
-
-        private async Task<bool> ValidateLICKSignatureAsync(string signerId, string data, string signature)
-        {
-            try
-            {
-                return await _lickKeyService.ValidateLICKSignatureAsync(signerId, data, signature);
-            }
-            catch (Exception ex)
-            {
-                await _auditTrail.LogAsync("LICKSignatureValidationError", new { signerId, error = ex.Message });
-                return false;
-            }
-        }
-
-        private byte[] ComputeMerkleRoot(IEnumerable<object> entries)
-        {
-            try
-            {
-                using SHA384 sha = SHA384.Create();
-                var sortedEntries = entries.OrderBy(e => e.ToString()).ToList();
-                
-                if (!sortedEntries.Any())
-                    return sha.ComputeHash(Encoding.UTF8.GetBytes("empty"));
-
-                foreach (var entry in sortedEntries)
-                {
-                    var entryData = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(entry));
-                    sha.TransformBlock(entryData, 0, entryData.Length, null, 0);
-                }
-                
-                sha.TransformFinalBlock(new byte[0], 0, 0);
-                return sha.Hash ?? new byte[0];
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException("Error computing Merkle root", ex);
-            }
-        }
-
-        private async Task<string> AnchorToBlockchainAsync(byte[] merkleRoot)
-        {
-            try
-            {
-                var anchorHash = Convert.ToBase64String(merkleRoot);
-                var blockchainTxId = $"0x{Guid.NewGuid():N}";
-                
-                await _auditTrail.LogAsync("BlockchainAnchor", new { anchorHash, blockchainTxId });
-                
-                
-                return blockchainTxId;
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException("Error anchoring to blockchain", ex);
+                await _auditTrail.LogAsync("KoreChainBlockHeightError", new { error = ex.Message });
+                return 1250000; // Fallback to documented height
             }
         }
 

@@ -39,7 +39,7 @@ resource "azurerm_windows_web_app" "webhooks_api" {
     http2_enabled                    = true
     
     application_stack {
-      dotnet_version = "v9.0"
+      dotnet_version = "v8.0"
     }
   }
 
@@ -130,6 +130,7 @@ variable "location" {
   type        = string
   default     = "East US"
 }
+
 
 output "app_service_url" {
   value = "https://${azurerm_windows_web_app.webhooks_api.default_hostname}"

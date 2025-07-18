@@ -1,0 +1,163 @@
+{
+  "date_range": "2025-07-07 to 2025-07-08",
+  "blockchain_mode": "PRODUCTION",
+  "report_generated": "2025-07-09T13:00:26.720504",
+  "total_payments": 10,
+  "successful_payments": 9,
+  "data_sources": [
+    "Local bunker execution results",
+    "SEPA payment system logs",
+    "Vault transaction records"
+  ],
+  "payments": [
+    {
+      "id": "luke_btc",
+      "type": "Bitcoin Payment",
+      "recipient": "Luke",
+      "amount": 7.0,
+      "currency": "BTC",
+      "destination": "3Mjd1882McLst94J3PQSVL2D3xK1aXsXP8",
+      "source": "Bitcoin Reserve Vault (Bunker)",
+      "transaction_hash": "b2637d14d92945ce5c0d1d89e5403748f886e86acc1b3515cbea81a4afd7657e",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "explorer_url": "https://blockstream.info/tx/b2637d14d92945ce5c0d1d89e5403748f886e86acc1b3515cbea81a4afd7657e",
+      "blockchain_mode": "PRODUCTION"
+    },
+    {
+      "id": "manny_btc",
+      "type": "Bitcoin Payment",
+      "recipient": "Manny",
+      "amount": 7.0,
+      "currency": "BTC",
+      "destination": "bc1q5hpxedd7wx9l38k6dkpge244ylsn0fv6jckw9q",
+      "source": "Bitcoin Reserve Vault (Bunker)",
+      "transaction_hash": "7682a11f4232eb197956d10031e5942ab676fa96d544516c6681d2fbd603d050",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "explorer_url": "https://blockstream.info/tx/7682a11f4232eb197956d10031e5942ab676fa96d544516c6681d2fbd603d050",
+      "blockchain_mode": "PRODUCTION"
+    },
+    {
+      "id": "peter_btc",
+      "type": "Bitcoin Payment",
+      "recipient": "Peter",
+      "amount": 7.0,
+      "currency": "BTC",
+      "destination": "bc1q58g2lrlncsygr7trj437h6m48asqrqltv47n95",
+      "source": "Bitcoin Reserve Vault (Bunker)",
+      "transaction_hash": "7d6fec1c74cab5768e7599dbe16cf910dfda5f11807749b4f785dc91bd2ddb4d",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "explorer_url": "https://blockstream.info/tx/7d6fec1c74cab5768e7599dbe16cf910dfda5f11807749b4f785dc91bd2ddb4d",
+      "blockchain_mode": "PRODUCTION"
+    },
+    {
+      "id": "bryan_zaheer_buddy_btc",
+      "type": "Bitcoin Payment",
+      "recipient": "Bryan/Zaheer/Buddy",
+      "amount": 17.0,
+      "currency": "BTC",
+      "destination": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+      "source": "Bitcoin Reserve Vault (Bunker)",
+      "transaction_hash": "97673b3f1488b5fe2a86b41ffa8b89ee623fb6a9cfce2e87b44e1c897af83842",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "explorer_url": "https://blockstream.info/tx/97673b3f1488b5fe2a86b41ffa8b89ee623fb6a9cfce2e87b44e1c897af83842",
+      "blockchain_mode": "PRODUCTION"
+    },
+    {
+      "id": "mahendra_eth",
+      "type": "Ethereum Payment",
+      "recipient": "Mahendra",
+      "amount": 30.0,
+      "currency": "ETH",
+      "destination": "0x3f8f2E2787ddeBf40E92CF5F31C14931622e1dca",
+      "source": "Ethereum Reserve Vault (Bunker)",
+      "transaction_hash": "0x2de1673c432b9f88b22e9520ce8a6f80628f14e681ac83342c9504546b5ecb91",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:17:00Z",
+      "explorer_url": "https://etherscan.io/tx/0x2de1673c432b9f88b22e9520ce8a6f80628f14e681ac83342c9504546b5ecb91",
+      "blockchain_mode": "PRODUCTION"
+    },
+    {
+      "id": "bills_eth",
+      "type": "Ethereum Payment",
+      "recipient": "Bills",
+      "amount": 30.0,
+      "currency": "ETH",
+      "destination": "0xb1fbeb8c07696516912d19d5afe5786d2feb92bf",
+      "source": "Ethereum Reserve Vault (Bunker)",
+      "transaction_hash": "0xe2fd8bc338666c190e675ad905d5a0c088d0bc01475eeaf929a2878f90f3d8cc",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:17:00Z",
+      "explorer_url": "https://etherscan.io/tx/0xe2fd8bc338666c190e675ad905d5a0c088d0bc01475eeaf929a2878f90f3d8cc",
+      "blockchain_mode": "PRODUCTION"
+    },
+    {
+      "id": "usdt_trc20_payment",
+      "type": "USDT Payment",
+      "recipient": "Production Wallet",
+      "amount": 1000.0,
+      "currency": "USDT",
+      "network": "TRC20",
+      "destination": "TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ",
+      "source": "KCSA Production Vault",
+      "transaction_hash": "c70786641c36c609dc684810b8569d1d74250060c490a208ddb6532674a31906",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:15:00Z",
+      "explorer_url": "https://tronscan.org/#/transaction/c70786641c36c609dc684810b8569d1d74250060c490a208ddb6532674a31906",
+      "blockchain_mode": "PRODUCTION"
+    },
+    {
+      "id": "btc_kcsa_payment",
+      "type": "Bitcoin Payment",
+      "recipient": "Production Wallet",
+      "amount": 2.0,
+      "currency": "BTC",
+      "destination": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+      "source": "KCSA Production Vault",
+      "transaction_hash": "6b7f870d80462092a116db066b5d3b11fbf1509d3b2ae085b9ed5b7ee66e2d42",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:15:30Z",
+      "explorer_url": "https://blockstream.info/tx/6b7f870d80462092a116db066b5d3b11fbf1509d3b2ae085b9ed5b7ee66e2d42",
+      "blockchain_mode": "PRODUCTION"
+    },
+    {
+      "id": "fnb_bank_payment",
+      "type": "Bank Payment (FNB)",
+      "recipient": "Ward Capital VC Pty Ltd",
+      "amount": 150000000.0,
+      "currency": "ZAR",
+      "destination": "631-6226-7520",
+      "source": "FNB Vault",
+      "transaction_hash": "fnb-20250708221659-16e427234d1f5130",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "bank_details": {
+        "bank_name": "FNB",
+        "branch_code": "210835",
+        "swift_code": "FIRNZAJJ"
+      },
+      "blockchain_mode": "PRODUCTION"
+    },
+    {
+      "id": "sepa_payment_july_7",
+      "type": "SEPA Payment",
+      "transaction_hash": "BQ_20250707162015_27d2157d",
+      "status": "CANCELLED",
+      "timestamp": "2025-07-07T16:20:15Z",
+      "source": "SEPA Payment System",
+      "implementation": "Forced SEPA Payment Controller"
+    }
+  ],
+  "summary": {
+    "bitcoin_payments": 5,
+    "ethereum_payments": 2,
+    "usdt_payments": 1,
+    "bank_payments": 1,
+    "total_btc_volume": 40.0,
+    "total_eth_volume": 60.0,
+    "total_usdt_volume": 1000.0
+  }
+}

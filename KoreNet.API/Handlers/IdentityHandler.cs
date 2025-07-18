@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
 {
@@ -13,6 +14,7 @@ namespace KoreNet.API.Handlers
         Task<string> CreateUserAsync(string username, string email);
         Task<UserRecord> GetUserAsync(string userId);
         Task<bool> AuthenticateUserAsync(string userId, string token);
+        Task<bool> UsernameExistsAsync(string username);
     }
 
     public class IdentityHandler : IIdentityHandler
@@ -46,13 +48,27 @@ namespace KoreNet.API.Handlers
             var rsp = await _client.GetUserAsync(new GetUserRequest { UserId = userId });
             if (!rsp.Found) throw new KeyNotFoundException($"User {userId} not found");
             
-            return new UserRecord(rsp.UserId, rsp.Username, rsp.Email, rsp.DisplayNumber);
+            return new UserRecord(rsp.UserId, rsp.Username, rsp.Email, 0);
         }
 
         public async Task<bool> AuthenticateUserAsync(string userId, string token)
         {
             await _auditTrail.LogAsync("AuthenticateUser", new { userId });
             return await _authService.ValidateTokenAsync(userId, token);
+        }
+
+        public async Task<bool> UsernameExistsAsync(string username)
+        {
+            try
+            {
+                var request = new GetUserByUsernameRequest { Username = username };
+                var response = await _client.GetUserByUsernameAsync(request);
+                return response.Found;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,7 +15,74 @@ namespace Common.Fabric.Security
         public EncryptionService(IConfiguration config)
         {
             _config = config;
-            _key = Convert.FromBase64String(_config["Encryption:Key"] ?? GenerateKey());
+            var keyString = _config["Encryption:Key"];
+            
+            if (string.IsNullOrEmpty(keyString))
+            {
+                Console.WriteLine("EncryptionService: No key found in config, generating new key");
+                keyString = GenerateKey();
+            }
+            else
+            {
+                Console.WriteLine($"EncryptionService: Found key in config, length: {keyString.Length}");
+            }
+            
+            byte[] rawKey;
+            
+            try
+            {
+                if (IsBase64String(keyString))
+                {
+                    rawKey = Convert.FromBase64String(keyString);
+                    Console.WriteLine($"EncryptionService: Successfully decoded Base64 key, byte length: {rawKey.Length}");
+                }
+                else
+                {
+                    Console.WriteLine("EncryptionService: Key is not valid Base64, generating new key");
+                    rawKey = Convert.FromBase64String(GenerateKey());
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"EncryptionService: Error decoding key: {ex.Message}, generating new key");
+                rawKey = Convert.FromBase64String(GenerateKey());
+            }
+            
+            _key = EnsureValidKeySize(rawKey);
+            Console.WriteLine($"EncryptionService: Final key size: {_key.Length} bytes");
+        }
+        
+        private bool IsBase64String(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s.Length % 4 != 0)
+                return false;
+                
+            try
+            {
+                Convert.FromBase64String(s);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        
+        private byte[] EnsureValidKeySize(byte[] key)
+        {
+            if (key.Length == 16 || key.Length == 24 || key.Length == 32)
+                return key;
+            
+            if (key.Length > 32)
+            {
+                Console.WriteLine($"EncryptionService: Truncating key from {key.Length} to 32 bytes");
+                return key.Take(32).ToArray();
+            }
+            
+            Console.WriteLine($"EncryptionService: Padding key from {key.Length} to 32 bytes using SHA256");
+            using var sha256 = SHA256.Create();
+            var hashedKey = sha256.ComputeHash(key);
+            return hashedKey; // SHA256 always produces 32 bytes
         }
 
         public async Task<string> EncryptAsync(string plaintext)
@@ -57,7 +125,23 @@ namespace Common.Fabric.Security
 
         public async Task<bool> ValidateSignatureAsync(string signature)
         {
-            return !string.IsNullOrEmpty(signature) && signature.Length >= 64;
+            if (string.IsNullOrEmpty(signature) || signature.Length < 64)
+                return false;
+                
+            try
+            {
+                if (signature.StartsWith("0x"))
+                    signature = signature[2..];
+                    
+                if (signature.Length < 64 || signature.Length > 130)
+                    return false;
+                    
+                return signature.All(c => "0123456789abcdefABCDEF".Contains(c));
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public async Task<string> GenerateHashAsync(string input)
