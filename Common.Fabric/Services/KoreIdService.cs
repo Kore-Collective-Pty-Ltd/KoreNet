@@ -147,7 +147,6 @@ namespace Common.Fabric.Services
             if (string.IsNullOrWhiteSpace(koreId))
                 return false;
 
-
             return PdfKoreIdPattern.IsMatch(koreId) ||
                    StandardKoreIdPattern.IsMatch(koreId) ||
                    VaultKoreIdPattern.IsMatch(koreId) ||
@@ -183,7 +182,6 @@ namespace Common.Fabric.Services
             if (AssetRegistryKoreIdPattern.IsMatch(koreId)) return KoreIdType.AssetRegistry;
             if (ClearingChannelKoreIdPattern.IsMatch(koreId)) return KoreIdType.ClearingChannel;
             if (StandardKoreIdPattern.IsMatch(koreId)) return KoreIdType.Standard;
-
 
             var typeCode = koreId.Substring(6, 2);
             return typeCode switch
