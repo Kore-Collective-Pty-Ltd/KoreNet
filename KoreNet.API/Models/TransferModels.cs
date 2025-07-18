@@ -435,4 +435,75 @@ namespace KoreNet.API.Models
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+
+    public class CallableBondCertificate
+    {
+        public string CertificateNumber { get; set; } = string.Empty;
+        public string BondKoreID { get; set; } = string.Empty;
+        public DateTime IssueDate { get; set; }
+        public string IssuingAuthority { get; set; } = "KoreNet-Sovereign-Authority";
+        public string BondType { get; set; } = "Immediately Callable Surety Bond";
+        public decimal BondAmount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BankingInstitution { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string BranchCode { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public List<ExchangeIntegration> ExchangeListings { get; set; } = new();
+        public SmartContractDetails ContractDetails { get; set; } = new();
+        public string DigitalSignature { get; set; } = string.Empty;
+        public bool CallableStatus { get; set; } = true;
+        public bool InsuranceWrapped { get; set; } = true;
+    }
+
+    public class ExchangeIntegration
+    {
+        public string Exchange { get; set; } = string.Empty;
+        public string TradingPair { get; set; } = string.Empty;
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public string ApiEndpoint { get; set; } = string.Empty;
+    }
+
+    public class SmartContractDetails
+    {
+        public string EthereumAddress { get; set; } = string.Empty;
+        public string KoreChainAddress { get; set; } = string.Empty;
+        public string BinanceSmartChainAddress { get; set; } = string.Empty;
+        public string TokenStandard { get; set; } = "ERC-3643";
+        public decimal TotalSupply { get; set; }
+        public List<LiquidityPool> LiquidityPools { get; set; } = new();
+    }
+
+    public class LiquidityPool
+    {
+        public string Platform { get; set; } = string.Empty;
+        public string Pair { get; set; } = string.Empty;
+        public decimal Liquidity { get; set; }
+    }
+
+    public class BondCallRequest
+    {
+        public string BondKoreID { get; set; } = string.Empty;
+        public string CallerKoreID { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string BranchCode { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string VaultAccountNumber { get; set; } = string.Empty;
+        public decimal CallAmount { get; set; }
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+    }
+
+    public class BondCallResult
+    {
+        public bool Success { get; set; }
+        public string CallKoreID { get; set; } = string.Empty;
+        public string TransferID { get; set; } = string.Empty;
+        public string MT103Reference { get; set; } = string.Empty;
+        public DateTime ProcessedAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
 }
