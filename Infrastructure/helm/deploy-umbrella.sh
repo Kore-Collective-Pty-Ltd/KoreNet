@@ -93,8 +93,6 @@ kubectl create secret generic korenet-secrets \
 echo -e "${YELLOW}📋 Note: Docker images should be built separately using ./build-images.sh${NC}"
 echo -e "${YELLOW}📋 Skipping Docker builds in deployment phase for faster startup${NC}"
 
-
-
 echo -e "${YELLOW}📋 Updating Helm dependencies${NC}"
 cd ${CHART_PATH}
 helm dependency update
@@ -103,7 +101,8 @@ cd -
 echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
-    --values=${VALUES_FILE} 
+
+    --values=${VALUES_FILE} \
     --timeout=7m \
     --wait
 
