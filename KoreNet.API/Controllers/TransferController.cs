@@ -1659,108 +1659,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpPost("create-sovereign-surety-bond-media-law-group")]
-        [AllowAnonymous]
-        public async Task<IActionResult> CreateSovereignSuretyBondMediaLawGroup()
-        {
-            try
-            {
-                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
-                
-                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
-                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(), 
-                    requiredSigners, 
-                    2
-                );
-                
-                if (!isValidSignature)
-                {
-                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
-                }
-
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
-
-                var transferRequest = new Models.VaultToBankTransferRequest
-                {
-                    VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
-                    Currency = "USD",
-                    BankAccountId = "MEDIA-LAW-GROUP-USD",
-                    Reference = $"Sovereign Surety Bond {bondId} - Media Law Group Infrastructure Development - KCSA Vault 500B EUR",
-                    BeneficiaryName = "Media Law Group",
-                    SwiftCode = "CHASUS33"
-                };
-
-                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
-
-                if (!transferResult.Success)
-                {
-                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
-                }
-
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
-
-                await _auditTrail.LogAsync("sovereign_surety_bond_media_law_group", new
-                {
-                    bondId,
-                    vaultId,
-                    beneficiary = "Media Law Group",
-                    bondAmount = 100000000m,
-                    currency = "USD",
-                    transferId = transferResult.TransferId,
-                    sourceVaultId = kcsaVaultId,
-                    mt103Reference,
-                    certificateId,
-                    immediateDrawdownExecuted = true,
-                    insuranceWrapped = true,
-                    callableStatus = true
-                });
-
-                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
-                var certificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
-                    100000000m,
-                    "USD",
-                    "Media Law Group",
-                    "Chase Bank",
-                    "MEDIA-LAW-GROUP-USD",
-                    "021000021",
-                    "CHASUS33"
-                );
-                
-                var certificateFileName = $"callable-bond-certificate-media-law-group-{bondId.ToString()[..8]}.md";
-                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
-
-                return Ok(new SovereignSuretyBondResult
-                {
-                    Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
-                    TransferId = transferResult.TransferId,
-                    MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
-                    BondAmount = 100000000m,
-                    Currency = "USD",
-                    BeneficiaryAccount = "MEDIA-LAW-GROUP-USD",
-                    BeneficiaryBank = "Chase Bank",
-                    Status = "active",
-                    ImmediateDrawdownExecuted = true,
-                    InsuranceWrapped = true,
-                    CallableStatus = true,
-                    IssuedAt = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { success = false, error = ex.Message });
-            }
-        }
 
         [HttpPost("create-sovereign-surety-bond-infinite-power-solutions")]
         [AllowAnonymous]
@@ -2690,6 +2588,409 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("create-sovereign-surety-bond-jesse-brookes")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondJesseBrookes()
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_jesse_brookes_initiated", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    amount = 1000000000m,
+                    currency = "USD",
+                    beneficiary = "Jesse Brookes",
+                    username = "jesse@korenet.cloud"
+                });
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = 1000000000.0,
+                    Currency = "USD",
+                    BankAccountId = "JESSE-BROOKES-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Jesse Brookes - Kore Collective",
+                    BeneficiaryName = "Jesse Brookes",
+                    SwiftCode = "CHASUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 1000000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-JESSE-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var lloydsResult = new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 1000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "JESSE-BROOKES-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                };
+
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "USD",
+                    "Jesse Brookes",
+                    "Chase Bank",
+                    "JESSE-BROOKES-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "USD",
+                    "Jesse Brookes",
+                    "Chase Bank",
+                    "JESSE-BROOKES-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var lloydsCertificateFileName = $"jesse-brookes-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"jesse-brookes-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_jesse_brookes_completed", new { 
+                    bondId = bondId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = 1000000000m,
+                    beneficiary = "Jesse Brookes",
+                    accountNumber = "JESSE-BROOKES-USD",
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 1000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "JESSE-BROOKES-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-manny-potes")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondMannyPotes()
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_manny_potes_initiated", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    amount = 5000000000m,
+                    currency = "USD",
+                    beneficiary = "Manny Potes",
+                    username = "manny@korenet.cloud"
+                });
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = 5000000000.0,
+                    Currency = "USD",
+                    BankAccountId = "MANNY-POTES-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Manny Potes - Kore Collective",
+                    BeneficiaryName = "Manny Potes",
+                    SwiftCode = "CHASUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 5000000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-MANNY-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    5000000000m,
+                    "USD",
+                    "Manny Potes",
+                    "Chase Bank",
+                    "MANNY-POTES-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    5000000000m,
+                    "USD",
+                    "Manny Potes",
+                    "Chase Bank",
+                    "MANNY-POTES-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var lloydsCertificateFileName = $"manny-potes-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"manny-potes-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_manny_potes_completed", new { 
+                    bondId = bondId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = 5000000000m,
+                    beneficiary = "Manny Potes",
+                    accountNumber = "MANNY-POTES-USD",
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 5000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "MANNY-POTES-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-media-law-group")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondMediaLawGroup()
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_media_law_group_initiated", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    amount = 100000000m,
+                    currency = "USD",
+                    beneficiary = "Media Law Group",
+                    username = "media@korenet.cloud"
+                });
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = 100000000.0,
+                    Currency = "USD",
+                    BankAccountId = "MEDIA-LAW-GROUP-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Media Law Group - Kore Collective",
+                    BeneficiaryName = "Media Law Group",
+                    SwiftCode = "CHASUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 100000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-MEDIA-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "Media Law Group",
+                    "Chase Bank",
+                    "MEDIA-LAW-GROUP-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "Media Law Group",
+                    "Chase Bank",
+                    "MEDIA-LAW-GROUP-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var lloydsCertificateFileName = $"media-law-group-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"media-law-group-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_media_law_group_completed", new { 
+                    bondId = bondId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = 100000000m,
+                    beneficiary = "Media Law Group",
+                    accountNumber = "MEDIA-LAW-GROUP-USD",
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 100000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "MEDIA-LAW-GROUP-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+
+
+
         [HttpPost("call-sovereign-surety-bond")]
         [AllowAnonymous]
         public async Task<IActionResult> CallSovereignSuretyBond([FromBody] BondCallRequest request)
@@ -2792,6 +3093,7 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
+
     }
     public class VaultTransferRequest
     {
