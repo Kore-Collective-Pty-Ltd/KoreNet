@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
+using KoreNet.API.Services;
 using KoreSettlement.Module.Services;
 using KoreSettlement.Module.Protos;
 using System;
@@ -48,7 +49,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("crypto-transfer")]
-        public async Task<IActionResult> ProcessCryptoTransfer([FromBody] KoreNet.API.Handlers.CryptoTransferRequest request)
+        public async Task<IActionResult> ProcessCryptoTransfer([FromBody] KoreNet.API.Handlers.HandlerCryptoTransferRequest request)
         {
             try
             {
@@ -425,6 +426,39 @@ namespace KoreNet.API.Controllers
                     callableStatus = true
                 });
 
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var certificate = await certificateService.GenerateCertificateAsync(
+                    new SovereignSuretyBondResult
+                    {
+                        Success = true,
+                        BondId = bondId.ToString(),
+                        VaultId = vaultId.ToString(),
+                        InsurancePolicyId = insurancePolicyId.ToString(),
+                        TransferId = transferResult.TransferId,
+                        MT103Reference = mt103Reference,
+                        CertificateId = certificateId.ToString(),
+                        BondAmount = 60000000m,
+                        Currency = "ZAR",
+                        BeneficiaryAccount = "63021459705",
+                        BeneficiaryBank = "FNB",
+                        Status = "active",
+                        ImmediateDrawdownExecuted = true,
+                        InsuranceWrapped = true,
+                        CallableStatus = true,
+                        IssuedAt = DateTime.UtcNow
+                    },
+                    "Star Fresh Exports",
+                    "FNB",
+                    "63021459705",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+
+                var certificateMarkdown = await certificateService.GenerateCertificateMarkdownAsync(certificate);
+                
+                var certificateFileName = $"callable-bond-certificate-star-fresh-exports-{bondId.ToString()[..8]}.md";
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
+
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
@@ -552,6 +586,39 @@ namespace KoreNet.API.Controllers
                     insuranceWrapped = true,
                     callableStatus = true
                 });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var certificate = await certificateService.GenerateCertificateAsync(
+                    new SovereignSuretyBondResult
+                    {
+                        Success = true,
+                        BondId = bondId.ToString(),
+                        VaultId = vaultId.ToString(),
+                        InsurancePolicyId = insurancePolicyId.ToString(),
+                        TransferId = transferResult.TransferId,
+                        MT103Reference = mt103Reference,
+                        CertificateId = certificateId.ToString(),
+                        BondAmount = 60000000m,
+                        Currency = "ZAR",
+                        BeneficiaryAccount = "331436965",
+                        BeneficiaryBank = "Standard Bank",
+                        Status = "active",
+                        ImmediateDrawdownExecuted = true,
+                        InsuranceWrapped = true,
+                        CallableStatus = true,
+                        IssuedAt = DateTime.UtcNow
+                    },
+                    "Awan Property",
+                    "Standard Bank",
+                    "331436965",
+                    "051001",
+                    "SBZAZAJJ"
+                );
+
+                var certificateMarkdown = await certificateService.GenerateCertificateMarkdownAsync(certificate);
+                
+                var certificateFileName = $"callable-bond-certificate-awan-property-{bondId.ToString()[..8]}.md";
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -682,6 +749,39 @@ namespace KoreNet.API.Controllers
                     callableStatus = true
                 });
 
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var certificate = await certificateService.GenerateCertificateAsync(
+                    new SovereignSuretyBondResult
+                    {
+                        Success = true,
+                        BondId = bondId.ToString(),
+                        VaultId = vaultId.ToString(),
+                        InsurancePolicyId = insurancePolicyId.ToString(),
+                        TransferId = transferResult.TransferId,
+                        MT103Reference = mt103Reference,
+                        CertificateId = certificateId.ToString(),
+                        BondAmount = 150000000m,
+                        Currency = "ZAR",
+                        BeneficiaryAccount = "62653962889",
+                        BeneficiaryBank = "FNB",
+                        Status = "active",
+                        ImmediateDrawdownExecuted = true,
+                        InsuranceWrapped = true,
+                        CallableStatus = true,
+                        IssuedAt = DateTime.UtcNow
+                    },
+                    "Muzisat Pty Ltd",
+                    "FNB",
+                    "62653962889",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+
+                var certificateMarkdown = await certificateService.GenerateCertificateMarkdownAsync(certificate);
+                
+                var certificateFileName = $"callable-bond-certificate-muzisat-{bondId.ToString()[..8]}.md";
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
+
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
@@ -809,6 +909,39 @@ namespace KoreNet.API.Controllers
                     insuranceWrapped = true,
                     callableStatus = true
                 });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var certificate = await certificateService.GenerateCertificateAsync(
+                    new SovereignSuretyBondResult
+                    {
+                        Success = true,
+                        BondId = bondId.ToString(),
+                        VaultId = vaultId.ToString(),
+                        InsurancePolicyId = insurancePolicyId.ToString(),
+                        TransferId = transferResult.TransferId,
+                        MT103Reference = mt103Reference,
+                        CertificateId = certificateId.ToString(),
+                        BondAmount = 180000000m,
+                        Currency = "ZAR",
+                        BeneficiaryAccount = "4001262282",
+                        BeneficiaryBank = "Capitec Business",
+                        Status = "active",
+                        ImmediateDrawdownExecuted = true,
+                        InsuranceWrapped = true,
+                        CallableStatus = true,
+                        IssuedAt = DateTime.UtcNow
+                    },
+                    "Lance Brogden",
+                    "Capitec Business",
+                    "4001262282",
+                    "470010",
+                    "CABLZAJJ"
+                );
+
+                var certificateMarkdown = await certificateService.GenerateCertificateMarkdownAsync(certificate);
+                
+                var certificateFileName = $"callable-bond-certificate-lance-brogden-{bondId.ToString()[..8]}.md";
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -1597,6 +1730,109 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
+
+        [HttpPost("call-sovereign-surety-bond")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CallSovereignSuretyBond([FromBody] BondCallRequest request)
+        {
+            try
+            {
+                var callKoreID = Guid.NewGuid().ToString();
+                
+                await _auditTrail.LogAsync("bond_call_initiated", new { 
+                    bondKoreID = request.BondKoreID,
+                    callKoreID,
+                    callerKoreID = request.CallerKoreID,
+                    beneficiaryName = request.BeneficiaryName,
+                    accountNumber = request.AccountNumber
+                });
+
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    request.BondKoreID, 
+                    request.AuthorizedSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new BondCallResult
+                    {
+                        Success = false,
+                        Error = "Bond call requires dual signature authorization"
+                    });
+                }
+
+                if (!string.IsNullOrEmpty(request.VaultAccountNumber))
+                {
+                    var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+                    await _transferHandler.PairBankAccountAsync(vaultId, request.VaultAccountNumber, request.BankName, request.SwiftCode);
+                }
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"),
+                    Amount = (double)request.CallAmount,
+                    Currency = "ZAR",
+                    BankAccountId = request.AccountNumber,
+                    Reference = $"Bond Call {callKoreID} - {request.BeneficiaryName}",
+                    BeneficiaryName = request.BeneficiaryName,
+                    SwiftCode = request.SwiftCode
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new BondCallResult
+                    {
+                        Success = false,
+                        Error = $"Bond call transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = (double)request.CallAmount,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-CALL-{DateTime.UtcNow:yyyyMMddHHmmss}-{callKoreID[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("bond_call_completed", new { 
+                    bondKoreID = request.BondKoreID,
+                    callKoreID,
+                    transferId = transferResult.TransferId,
+                    amount = request.CallAmount,
+                    beneficiary = request.BeneficiaryName,
+                    accountNumber = request.AccountNumber,
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status
+                });
+
+                return Ok(new BondCallResult
+                {
+                    Success = true,
+                    CallKoreID = callKoreID,
+                    TransferID = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    ProcessedAt = DateTime.UtcNow,
+                    Message = $"Bond call processed successfully - {request.CallAmount:C} ZAR transferred to {request.BeneficiaryName}"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new BondCallResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
     }
     public class VaultTransferRequest
     {
@@ -1672,5 +1908,34 @@ namespace KoreNet.API.Controllers
         public bool? ApprovedExecution { get; set; }
         public bool? OverrideApproval { get; set; }
         public string Description { get; set; } = string.Empty;
+    }
+
+    public class WilkoAccountingTransferRequest
+    {
+        public decimal Amount { get; set; } = 1000000.0m;
+        public string Currency { get; set; } = "ZAR";
+        public string BeneficiaryName { get; set; } = "WILKO ACCOUNTING (PTY) LTD";
+        public string AccountNumber { get; set; } = "012748994";
+        public string BankName { get; set; } = "Standard Bank";
+        public string BranchCode { get; set; } = "012345";
+        public string SwiftCode { get; set; } = "SBZAZAJJ";
+        public string Reference { get; set; } = "Approved transfer to Wilko Accounting";
+        public string AuthorizedBy { get; set; } = "bryan@korenet.cloud";
+        public bool AutoApproval { get; set; } = true;
+    }
+
+    public class WilkoAccountingTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string MT103Reference { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string Status { get; set; } = "approved";
+        public bool AutoApprovalApplied { get; set; }
+        public DateTime ProcessedAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
     }
 }
