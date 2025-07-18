@@ -1,4 +1,5 @@
 using KoreNet.API.Handlers;
+using KoreNet.API.Services;
 using Common.Fabric;
 using Fabric.Data;
 using Fabric.Data.Protos;
@@ -101,6 +102,7 @@ builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
+builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
@@ -335,9 +337,9 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-var app = builder.Build();
+builder.WebHost.UseUrls("http://0.0.0.0:80");
 
-app.Urls.Add("http://0.0.0.0:80");
+var app = builder.Build();
 
 app.UseSwagger(c =>
 {
