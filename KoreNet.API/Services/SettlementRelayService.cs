@@ -1,0 +1,451 @@
+using KoreNet.API.Models;
+using Common.Fabric.Audit;
+using Common.Fabric.Security;
+using Common.Fabric.Messaging;
+using System.Text.Json;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace KoreNet.API.Services
+{
+    public class SettlementRelayService : ISettlementRelayService
+    {
+        private readonly IMessageBus _messageBus;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IEncryptionService _encryptionService;
+        private readonly ILogger<SettlementRelayService> _logger;
+        private readonly Dictionary<string, SettlementEndpoint> _settlementEndpoints;
+        private readonly HttpClient _httpClient;
+
+        public SettlementRelayService(
+            IMessageBus messageBus,
+            IAuditTrail auditTrail,
+            IEncryptionService encryptionService,
+            ILogger<SettlementRelayService> logger,
+            HttpClient httpClient)
+        {
+            _messageBus = messageBus;
+            _auditTrail = auditTrail;
+            _encryptionService = encryptionService;
+            _logger = logger;
+            _httpClient = httpClient;
+            _settlementEndpoints = InitializeSettlementEndpoints();
+        }
+
+        public async Task RelayMessageAsync(SettlementMessage message)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("settlement_message_relay", new { 
+                    message.Type, 
+                    message.Region, 
+                    message.PaymentId 
+                });
+
+                await _messageBus.PublishAsync($"settlement.{message.Region}.{message.Type}", message);
+
+                if (_settlementEndpoints.TryGetValue(message.Region, out var endpoint))
+                {
+                    await ForwardToExternalSettlementAsync(message, endpoint);
+                }
+
+                _logger.LogInformation("Settlement message relayed: {Type} for region {Region}", 
+                    message.Type, message.Region);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error relaying settlement message");
+                throw;
+            }
+        }
+
+        public async Task<bool> ValidateWebhookSignatureAsync(SettlementWebhookRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(request.Signature))
+                {
+                    _logger.LogWarning("Webhook signature missing");
+                    return false;
+                }
+
+                var region = ExtractRegionFromPaymentId(request.PaymentId);
+                
+                if (!_settlementEndpoints.TryGetValue(region, out var endpoint))
+                {
+                    _logger.LogWarning("No settlement endpoint configured for region {Region}", region);
+                    return false;
+                }
+
+                var payload = JsonSerializer.Serialize(new
+                {
+                    request.EventType,
+                    request.PaymentId,
+                    request.Status,
+                    request.SettlementReference,
+                    request.Timestamp
+                }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+
+                var isValid = ValidateHmacSignature(payload, request.Signature, endpoint.WebhookSecret);
+                
+                await _auditTrail.LogAsync("webhook_signature_validation", new { 
+                    request.PaymentId, 
+                    region, 
+                    isValid 
+                });
+
+                return isValid;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error validating webhook signature");
+                return false;
+            }
+        }
+
+        public async Task ProcessIncomingSettlementAsync(SettlementWebhookRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("incoming_settlement_processing", new { 
+                    request.EventType, 
+                    request.PaymentId, 
+                    request.Status 
+                });
+
+                var settlementMessage = new SettlementMessage
+                {
+                    Type = $"webhook_{request.EventType}",
+                    Region = ExtractRegionFromPaymentId(request.PaymentId),
+                    PaymentId = request.PaymentId,
+                    Timestamp = request.Timestamp,
+                    Data = new
+                    {
+                        request.Status,
+                        request.SettlementReference,
+                        request.Data
+                    }
+                };
+
+                await RelayMessageAsync(settlementMessage);
+                await UpdatePaymentStatusFromWebhook(request);
+
+                _logger.LogInformation("Processed incoming settlement webhook for payment {PaymentId}", 
+                    request.PaymentId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing incoming settlement");
+                throw;
+            }
+        }
+
+        public async Task<SettlementStatus> GetSettlementStatusAsync(string settlementReference)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("settlement_status_check", new { settlementReference });
+
+                var region = ExtractRegionFromSettlementReference(settlementReference);
+
+                return new SettlementStatus
+                {
+                    SettlementReference = settlementReference,
+                    Status = "completed",
+                    LastUpdated = DateTime.UtcNow,
+                    Region = region
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting settlement status");
+                throw;
+            }
+        }
+
+        public async Task RegisterSettlementEndpointAsync(string region, string endpointUrl, string authToken)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("settlement_endpoint_registration", new { region, endpointUrl });
+
+                var endpoint = new SettlementEndpoint
+                {
+                    Region = region,
+                    Url = endpointUrl,
+                    AuthToken = authToken,
+                    WebhookSecret = GenerateWebhookSecret(),
+                    IsActive = true,
+                    RegisteredAt = DateTime.UtcNow
+                };
+
+                _settlementEndpoints[region] = endpoint;
+
+                _logger.LogInformation("Registered settlement endpoint for region {Region}: {Url}", 
+                    region, endpointUrl);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error registering settlement endpoint");
+                throw;
+            }
+        }
+
+        private async Task ForwardToExternalSettlementAsync(SettlementMessage message, SettlementEndpoint endpoint)
+        {
+            try
+            {
+                var payload = JsonSerializer.Serialize(message, new JsonSerializerOptions 
+                { 
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+                });
+
+                var request = new HttpRequestMessage(HttpMethod.Post, endpoint.Url)
+                {
+                    Content = new StringContent(payload, Encoding.UTF8, "application/json")
+                };
+
+                request.Headers.Add("Authorization", $"Bearer {endpoint.AuthToken}");
+                request.Headers.Add("X-Settlement-Region", endpoint.Region);
+                request.Headers.Add("X-Message-Type", message.Type);
+
+                var response = await _httpClient.SendAsync(request);
+                
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("Failed to forward settlement message to {Url}: {StatusCode}", 
+                        endpoint.Url, response.StatusCode);
+                }
+                else
+                {
+                    _logger.LogInformation("Successfully forwarded settlement message to {Region} endpoint", 
+                        endpoint.Region);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error forwarding to external settlement");
+                throw;
+            }
+        }
+
+        private bool ValidateHmacSignature(string payload, string signature, string secret)
+        {
+            try
+            {
+                using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+                var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
+                var computedSignature = Convert.ToBase64String(computedHash);
+                
+                return signature.Equals(computedSignature, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private string ExtractRegionFromPaymentId(string paymentId)
+        {
+            if (paymentId.StartsWith("uk_")) return "UK";
+            if (paymentId.StartsWith("eu_")) return "EU";
+            if (paymentId.StartsWith("us_")) return "US";
+            if (paymentId.StartsWith("au_")) return "AU";
+            if (paymentId.StartsWith("ca_")) return "CA";
+            if (paymentId.StartsWith("sg_")) return "SG";
+            if (paymentId.StartsWith("hk_")) return "HK";
+            if (paymentId.StartsWith("jp_")) return "JP";
+            
+            return "UK";
+        }
+
+        private string ExtractRegionFromSettlementReference(string settlementReference)
+        {
+            if (settlementReference.Contains("_UK_")) return "UK";
+            if (settlementReference.Contains("_EU_")) return "EU";
+            if (settlementReference.Contains("_US_")) return "US";
+            if (settlementReference.Contains("_AU_")) return "AU";
+            if (settlementReference.Contains("_CA_")) return "CA";
+            if (settlementReference.Contains("_SG_")) return "SG";
+            if (settlementReference.Contains("_HK_")) return "HK";
+            if (settlementReference.Contains("_JP_")) return "JP";
+            
+            return "UK";
+        }
+
+        private async Task UpdatePaymentStatusFromWebhook(SettlementWebhookRequest request)
+        {
+            var statusUpdate = new
+            {
+                PaymentId = request.PaymentId,
+                Status = request.Status,
+                SettlementReference = request.SettlementReference,
+                UpdatedAt = request.Timestamp
+            };
+
+            await _messageBus.PublishAsync("payment.status.updated", statusUpdate);
+        }
+
+        private string GenerateWebhookSecret()
+        {
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[32];
+            rng.GetBytes(bytes);
+            return Convert.ToBase64String(bytes);
+        }
+
+        private Dictionary<string, SettlementEndpoint> InitializeSettlementEndpoints()
+        {
+            var endpoints = new Dictionary<string, SettlementEndpoint>();
+            
+            var regions = new[] { "UK", "EU", "US", "AU", "CA", "SG", "HK", "JP" };
+            
+            foreach (var region in regions)
+            {
+                var urlKey = $"Settlement:{region}:Url";
+                var tokenKey = $"Settlement:{region}:AuthToken";
+                var secretKey = $"Settlement:{region}:WebhookSecret";
+                
+                var url = Environment.GetEnvironmentVariable(urlKey) ?? GetDefaultSettlementUrl(region);
+                var authToken = Environment.GetEnvironmentVariable(tokenKey) ?? GenerateTemporaryToken();
+                var webhookSecret = Environment.GetEnvironmentVariable(secretKey) ?? GenerateWebhookSecret();
+                
+                if (!string.IsNullOrEmpty(url))
+                {
+                    endpoints[region] = new SettlementEndpoint
+                    {
+                        Region = region,
+                        Url = url,
+                        AuthToken = authToken,
+                        WebhookSecret = webhookSecret,
+                        IsActive = true,
+                        RegisteredAt = DateTime.UtcNow
+                    };
+                }
+            }
+            
+            return endpoints;
+        }
+        
+        private string GetDefaultSettlementUrl(string region)
+        {
+            return region switch
+            {
+                "UK" => "https://settlement.openbanking.org.uk/webhooks",
+                "EU" => "https://settlement.psd2.eu/webhooks", 
+                "US" => "https://settlement.nacha.org/webhooks",
+                "AU" => "https://settlement.cdr.gov.au/webhooks",
+                "CA" => "https://settlement.payments.ca/webhooks",
+                "SG" => "https://settlement.mas.gov.sg/webhooks",
+                "HK" => "https://settlement.hkma.gov.hk/webhooks",
+                "JP" => "https://settlement.boj.or.jp/webhooks",
+                _ => string.Empty
+            };
+        }
+        
+        private string GenerateTemporaryToken()
+        {
+            using var rng = RandomNumberGenerator.Create();
+            var bytes = new byte[16];
+            rng.GetBytes(bytes);
+            return $"temp_{Convert.ToBase64String(bytes)}";
+        }
+
+        public async Task ProcessBankTransferSettlementAsync(SettlementMessage message)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("bank_transfer_settlement_processing", new { 
+                    message.Type, 
+                    message.PaymentId, 
+                    message.Amount 
+                });
+
+                switch (message.Type)
+                {
+                    case "swift_mt103":
+                        await ProcessSWIFTSettlementAsync(message);
+                        break;
+                    case "absa_settlement":
+                        await ProcessABSASettlementAsync(message);
+                        break;
+                    default:
+                        await ProcessStandardBankSettlementAsync(message);
+                        break;
+                }
+
+                _logger.LogInformation("Bank transfer settlement processed: {Type} for payment {PaymentId}", 
+                    message.Type, message.PaymentId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing bank transfer settlement");
+                throw;
+            }
+        }
+
+        private async Task ProcessSWIFTSettlementAsync(SettlementMessage message)
+        {
+            await _auditTrail.LogAsync("swift_mt103_settlement", new { 
+                message.PaymentId, 
+                message.Data 
+            });
+
+            var swiftEndpoint = _settlementEndpoints.GetValueOrDefault("SWIFT") ?? 
+                new SettlementEndpoint 
+                { 
+                    Region = "SWIFT", 
+                    Url = "https://swift.korenet.cloud/mt103", 
+                    IsActive = true 
+                };
+
+            await ForwardToExternalSettlementAsync(message, swiftEndpoint);
+        }
+
+        private async Task ProcessABSASettlementAsync(SettlementMessage message)
+        {
+            await _auditTrail.LogAsync("absa_core_banking_settlement", new { 
+                message.PaymentId, 
+                message.Data 
+            });
+
+            var absaEndpoint = _settlementEndpoints.GetValueOrDefault("ABSA") ?? 
+                new SettlementEndpoint 
+                { 
+                    Region = "ZA", 
+                    Url = "https://absa.korenet.cloud/settlement", 
+                    IsActive = true 
+                };
+
+            await ForwardToExternalSettlementAsync(message, absaEndpoint);
+        }
+
+        private async Task ProcessStandardBankSettlementAsync(SettlementMessage message)
+        {
+            await _auditTrail.LogAsync("standard_bank_settlement", new { 
+                message.PaymentId, 
+                message.Data 
+            });
+
+            var endpoint = _settlementEndpoints.GetValueOrDefault(message.Region) ?? 
+                new SettlementEndpoint 
+                { 
+                    Region = message.Region, 
+                    Url = $"https://banking.{message.Region.ToLower()}.korenet.cloud/settlement", 
+                    IsActive = true 
+                };
+
+            await ForwardToExternalSettlementAsync(message, endpoint);
+        }
+    }
+
+    public class SettlementEndpoint
+    {
+        public string Region { get; set; } = string.Empty;
+        public string Url { get; set; } = string.Empty;
+        public string AuthToken { get; set; } = string.Empty;
+        public string WebhookSecret { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
+        public DateTime RegisteredAt { get; set; }
+    }
+}

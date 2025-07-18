@@ -6,6 +6,19 @@ global:
   domains:
     api: "api.korenet.cloud"
     hooks: "hooks.korenet.cloud"
+    openbanking: "openbanking.korenet.cloud"
+    settlement: "settlement.korenet.cloud"
+    onboarding: "onboarding.korenet.cloud"
+    vip: "*.korenet.vip"
+    lick: "lick.korenet.cloud"
+    pulse: "pulse.korenet.cloud"
+    ids: "ids.korenet.cloud"
+    id: "id.korenet.cloud"
+    values: "values.korenet.cloud"
+    rrr: "rrr.korenet.cloud"
+    sahara: "sahara.korenet.cloud"
+    control: "control.korenet.cloud"
+    korecollective: "api.korecollective.co.za"
     
   database:
     host: "postgresql"
@@ -23,8 +36,8 @@ global:
     port: 6379
     
   security:
-    jwtSecret: ""
-    encryptionKey: ""
+    jwtSecret: ""  # Set via environment variable JWT_SECRET
+    encryptionKey: ""  # Set via environment variable ENCRYPTION_KEY
     
   azure:
     vaultUri: "https://korenet-vault.vault.azure.net"
@@ -32,7 +45,7 @@ global:
     managedIdentityClientId: ""
   
   paylockx:
-    baseUrl: "https://api.paylockx.com"
+    baseUrl: "https://app-lpbqwbwd.fly.dev"
     apiKey: ""
     threadingEnabled: true
     maxConcurrentThreads: 20
@@ -53,7 +66,7 @@ korenet-api:
   replicaCount: 3
   image:
     repository: korenet/api
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -75,11 +88,61 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
+      - host: lick.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: pulse.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: ids.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: id.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: values.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: rrr.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: sahara.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: control.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: onboarding.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: api.korecollective.co.za
+        paths:
+          - path: /
+            pathType: Prefix
     tls:
       - secretName: korenet-api-tls
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
+          - lick.korenet.cloud
+          - pulse.korenet.cloud
+          - ids.korenet.cloud
+          - id.korenet.cloud
+          - values.korenet.cloud
+          - rrr.korenet.cloud
+          - sahara.korenet.cloud
+          - control.korenet.cloud
+          - onboarding.korenet.cloud
+          - api.korecollective.co.za
   resources:
     limits:
       cpu: 1000m
@@ -98,7 +161,7 @@ fabric-data:
   replicaCount: 2
   image:
     repository: korenet/fabric-data
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -117,7 +180,7 @@ koreid-module:
   replicaCount: 2
   image:
     repository: korenet/koreid-module
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -136,7 +199,7 @@ korevalues-module:
   replicaCount: 2
   image:
     repository: korenet/korevalues-module
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -155,7 +218,7 @@ lick-module:
   replicaCount: 2
   image:
     repository: korenet/lick-module
-    tag: "1.0.0"
+    tag: "1.0.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -174,7 +237,7 @@ korepulse-module:
   replicaCount: 2
   image:
     repository: korenet/korepulse-module
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -193,7 +256,7 @@ stablecoin-module:
   replicaCount: 2
   image:
     repository: korenet/stablecoin-module
-    tag: "1.0.0"
+    tag: "1.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -229,9 +292,9 @@ common-fabric:
 postgresql:
   enabled: true
   auth:
-    postgresPassword: "korenet-postgres-password"
+    postgresPassword: ""  # Set via environment variable POSTGRES_PASSWORD
     username: "korenet"
-    password: "korenet-password"
+    password: ""  # Set via environment variable POSTGRES_USER_PASSWORD
     database: "korenet_fabric"
   primary:
     persistence:
@@ -249,7 +312,7 @@ redis:
   enabled: true
   auth:
     enabled: true
-    password: "korenet-redis-password"
+    password: ""  # Set via environment variable REDIS_PASSWORD
   master:
     persistence:
       enabled: true
@@ -266,7 +329,7 @@ rabbitmq:
   enabled: true
   auth:
     username: "korenet"
-    password: "korenet-rabbitmq-password"
+    password: ""  # Set via environment variable RABBITMQ_PASSWORD
   persistence:
     enabled: true
     size: 8Gi
@@ -286,6 +349,35 @@ monitoring:
     enabled: true
   jaeger:
     enabled: true
+
+bitcoin-node:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: bitcoin/bitcoin
+    tag: "latest"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    rpcPort: 8332
+    p2pPort: 8333
+  persistence:
+    enabled: true
+    size: 8192Gi
+  bitcoin:
+    network: mainnet
+    rpcUser: bitcoin
+    rpcPassword: bitcoin123
+    walletName: kcsa-vault
+    txIndex: true
+    server: true
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
 
 security:
   networkPolicies:

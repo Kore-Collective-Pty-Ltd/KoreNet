@@ -1,0 +1,132 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Handlers;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class MorrisonController : ControllerBase
+    {
+        private readonly IMorrisonHandler _morrisonHandler;
+
+        public MorrisonController(IMorrisonHandler morrisonHandler)
+        {
+            _morrisonHandler = morrisonHandler;
+        }
+
+        [HttpPost("{vaultId}/issue-kore-black")]
+        public async Task<IActionResult> IssueKoreBlackCard(Guid vaultId, [FromBody] MorrisonCardRequest request)
+        {
+            try
+            {
+                var cardId = await _morrisonHandler.IssueKoreBlackCardAsync(vaultId, request.CardholderName);
+                return Ok(new 
+                { 
+                    cardId, 
+                    cardType = "kore_black", 
+                    cardholderName = request.CardholderName,
+                    status = "issued",
+                    provider = "Ultra Virtual Cards (Test)",
+                    module = "Morrison"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
+        [HttpPost("{vaultId}/issue-ambient-black")]
+        public async Task<IActionResult> IssueAmbientBlackCard(Guid vaultId, [FromBody] MorrisonCardRequest request)
+        {
+            try
+            {
+                var cardId = await _morrisonHandler.IssueAmbientBlackCardAsync(vaultId, request.CardholderName);
+                return Ok(new 
+                { 
+                    cardId, 
+                    cardType = "ambient_black", 
+                    cardholderName = request.CardholderName,
+                    status = "issued",
+                    provider = "Ultra Virtual Cards (Test)",
+                    module = "Morrison"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
+        [HttpGet("{vaultId}/cards")]
+        public async Task<IActionResult> GetIssuedCards(Guid vaultId)
+        {
+            try
+            {
+                var cards = await _morrisonHandler.GetIssuedCardsAsync(vaultId);
+                return Ok(new { vaultId, cards, module = "Morrison" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
+        [HttpGet("cards/{cardId}")]
+        public async Task<IActionResult> GetCardDetails(string cardId)
+        {
+            try
+            {
+                var cardDetails = await _morrisonHandler.GetCardDetailsAsync(cardId);
+                return Ok(cardDetails);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
+        [HttpPost("{vaultId}/validate-issuance")]
+        public async Task<IActionResult> ValidateCardIssuance(Guid vaultId, [FromBody] ValidateIssuanceRequest request)
+        {
+            try
+            {
+                var isValid = await _morrisonHandler.ValidateCardIssuanceAsync(vaultId, request.CardType);
+                return Ok(new { vaultId, cardType = request.CardType, isValid, module = "Morrison" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
+        [HttpGet("test")]
+        [AllowAnonymous]
+        public IActionResult TestMorrisonModule()
+        {
+            return Ok(new 
+            { 
+                module = "Morrison",
+                status = "Active",
+                provider = "Ultra Virtual Cards (Test)",
+                supportedCardTypes = new[] { "kore_black", "ambient_black" },
+                testMode = true,
+                timestamp = DateTime.UtcNow
+            });
+        }
+    }
+
+    public class MorrisonCardRequest
+    {
+        public string CardholderName { get; set; } = string.Empty;
+    }
+
+    public class ValidateIssuanceRequest
+    {
+        public string CardType { get; set; } = string.Empty;
+    }
+}
