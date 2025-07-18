@@ -9,10 +9,10 @@ namespace Fabric.Data.Services
         private readonly ISequenceRepository _repo;
         public SequenceGrpcService(ISequenceRepository repo) => _repo = repo;
 
-        public override async Task<NextSeqResponse> NextSequence(NextSeqRequest req, ServerCallContext ctx)
+        public override async Task<NextSeqResponse> NextSeq(NextSeqRequest req, ServerCallContext ctx)
         {
-            var next = await _repo.NextAsync(req.Type, req.MonthYear);
-            return new NextSeqResponse { NextId = next };
+            var next = await _repo.NextAsync(req.SequenceName, "");
+            return new NextSeqResponse { NextValue = next };
         }
     }
 }

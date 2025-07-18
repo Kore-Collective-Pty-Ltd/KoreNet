@@ -21,9 +21,6 @@ DATA_PID=$!
 docker build -t korenet/koreid-module:1.0.0 -f ../../KoreID.Module/Dockerfile ../../ &
 KOREID_PID=$!
 
-docker build -t korenet/korevalues-module:1.0.0 -f ../../KoreValues.Module/Dockerfile ../../ &
-VALUES_PID=$!
-
 docker build -t korenet/lick-module:1.0.0 -f ../../LICK.Module/Dockerfile ../../ &
 LICK_PID=$!
 
@@ -31,6 +28,7 @@ docker build -t korenet/korepulse-module:1.0.0 -f ../../KorePulse.Module/Dockerf
 PULSE_PID=$!
 
 docker build -t korenet/stablecoin-module:1.0.0 -f ../../Stablecoin.Module/Dockerfile ../../ &
+
 STABLE_PID=$!
 
 echo -e "${YELLOW}⏳ Waiting for builds to complete${NC}"

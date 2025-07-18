@@ -3,8 +3,8 @@ version: '3.8'
 services:
   korenet-api:
     build:
-      context: ../KoreNet.API
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KoreNet.API/Dockerfile
     ports:
       - "5000:80"
       - "5001:443"
@@ -132,11 +132,56 @@ services:
     networks:
       - korenet-network
 
+  ethereum-node:
+    image: ethereum/client-go:latest
+    container_name: korenet-ethereum-node
+    ports:
+      - "8545:8545"
+      - "8546:8546"
+    command: --http --http.addr 0.0.0.0 --http.port 8545 --http.api eth,net,web3 --ws --ws.addr 0.0.0.0 --ws.port 8546
+    networks:
+      - korenet-network
+
+  tron-node:
+    image: tronprotocol/java-tron:latest
+    container_name: korenet-tron-node
+    ports:
+      - "8090:8090"
+      - "50051:50051"
+    networks:
+      - korenet-network
+
+  bitcoin-node:
+    image: bitcoin/bitcoin:latest
+    container_name: korenet-bitcoin-node
+    ports:
+      - "8332:8332"
+      - "8333:8333"
+    environment:
+      - BITCOIN_RPC_USER=${BITCOIN_RPC_USER}
+      - BITCOIN_RPC_PASSWORD=${BITCOIN_RPC_PASSWORD}
+    command: >
+      bitcoind
+      -server=1
+      -rpcallowip=0.0.0.0/0
+      -rpcbind=0.0.0.0:8332
+      -rpcuser=${BITCOIN_RPC_USER}
+      -rpcpassword=${BITCOIN_RPC_PASSWORD}
+      -wallet=kcsa-vault
+      -deprecatedrpc=create_bdb
+      -txindex=1
+      -daemon=0
+      -printtoconsole=1
+    volumes:
+      - bitcoin_data:/home/bitcoin/.bitcoin
+    networks:
+      - korenet-network
+
 volumes:
   sqlserver_data:
   rabbitmq_data:
   redis_data:
-
+  bitcoin_data:
 networks:
   korenet-network:
     driver: bridge
