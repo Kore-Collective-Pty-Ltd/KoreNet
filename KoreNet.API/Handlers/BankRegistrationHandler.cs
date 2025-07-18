@@ -1,0 +1,151 @@
+using System;
+using System.Threading.Tasks;
+using Common.Fabric.Audit;
+using Common.Fabric.Compliance;
+using Fabric.Data.Data.Models;
+using Fabric.Data.Repositories;
+
+namespace KoreNet.API.Handlers
+{
+    public class BankRegistrationHandler : IBankRegistrationHandler
+    {
+        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
+        private readonly IBankAccountPairingRepository _bankAccountRepository;
+        private readonly IRegulatoryComplianceService _complianceService;
+        private readonly IAuditTrail _auditTrail;
+
+        public BankRegistrationHandler(
+            Fabric.Data.Protos.FabricData.FabricDataClient client,
+            IBankAccountPairingRepository bankAccountRepository,
+            IRegulatoryComplianceService complianceService,
+            IAuditTrail auditTrail)
+        {
+            _client = client;
+            _bankAccountRepository = bankAccountRepository;
+            _complianceService = complianceService;
+            _auditTrail = auditTrail;
+        }
+
+        public async Task<string> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, string regulatoryComplianceLevel)
+        {
+            await _auditTrail.LogAsync("CreateInstitutionalVault", new { ownerId, vaultType, jurisdiction, initialBalance, multiSigThreshold, weeklyLimit });
+
+            var request = new Fabric.Data.Protos.CreateInstitutionalVaultRequest
+            {
+                OwnerId = ownerId,
+                InitialBalance = initialBalance,
+                VaultType = vaultType,
+                Jurisdiction = jurisdiction,
+                MultiSigThreshold = multiSigThreshold,
+                WeeklyLimit = weeklyLimit,
+                RegulatoryComplianceLevel = regulatoryComplianceLevel
+            };
+            request.AuthorizedSigners.AddRange(authorizedSigners);
+
+            var response = await _client.CreateInstitutionalVaultAsync(request);
+            if (!response.Success)
+                throw new Exception(response.Error);
+
+            return response.VaultId;
+        }
+
+        public async Task<object> CreateSovereignVaultAsync(string ownerId, double initialBalance, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, bool generateCallableBond)
+        {
+            await _auditTrail.LogAsync("CreateSovereignVault", new { ownerId, jurisdiction, initialBalance, multiSigThreshold, weeklyLimit, generateCallableBond });
+
+            var request = new Fabric.Data.Protos.CreateSovereignVaultRequest
+            {
+                OwnerId = ownerId,
+                InitialBalance = initialBalance,
+                Jurisdiction = jurisdiction,
+                MultiSigThreshold = multiSigThreshold,
+                WeeklyLimit = weeklyLimit,
+                GenerateCallableBond = generateCallableBond
+            };
+            request.AuthorizedSigners.AddRange(authorizedSigners);
+
+            var response = await _client.CreateSovereignVaultAsync(request);
+            if (!response.Success)
+                throw new Exception(response.Error);
+
+            return new
+            {
+                success = true,
+                vaultId = response.VaultId,
+                callableInsuranceBondId = response.CallableInsuranceBondId
+            };
+        }
+
+        public async Task<string> RegisterBankAccountAsync(Guid vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
+        {
+            await _auditTrail.LogAsync("RegisterBankAccount", new { vaultId, bankName, swiftCode, jurisdiction });
+
+            if (!await _bankAccountRepository.ValidateSwiftCodeAsync(swiftCode))
+                throw new Exception("Invalid SWIFT code format");
+
+            if (!string.IsNullOrEmpty(routingNumber) && !await _bankAccountRepository.ValidateRoutingNumberAsync(routingNumber))
+                throw new Exception("Invalid routing number format");
+
+            var jurisdictionEnum = Enum.Parse<JurisdictionType>(jurisdiction, true);
+
+            var pairing = new BankAccountPairing
+            {
+                Id = Guid.NewGuid(),
+                VaultId = vaultId,
+                BankName = bankName,
+                SwiftCode = swiftCode,
+                RoutingNumber = routingNumber,
+                IBAN = iban,
+                AccountNumber = accountNumber,
+                AuthorizedSigners = authorizedSigners,
+                Jurisdiction = jurisdictionEnum,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow,
+                LastModified = DateTime.UtcNow
+            };
+
+            var createdPairing = await _bankAccountRepository.CreateAsync(pairing);
+            return createdPairing.Id.ToString();
+        }
+
+        public async Task<object> ValidateJurisdictionComplianceAsync(Guid vaultId, string jurisdiction, string operationType, double amount)
+        {
+            await _auditTrail.LogAsync("ValidateJurisdictionCompliance", new { vaultId, jurisdiction, operationType, amount });
+
+            var jurisdictionEnum = Enum.Parse<JurisdictionType>(jurisdiction, true);
+            var isCompliant = await _complianceService.ValidateJurisdictionComplianceAsync(jurisdictionEnum, operationType, amount, vaultId);
+            var issues = await _complianceService.GetComplianceIssuesAsync(jurisdictionEnum, operationType, amount, vaultId);
+
+            return new
+            {
+                isCompliant,
+                complianceIssues = issues
+            };
+        }
+
+        public async Task<object> GenerateCallableInsuranceBondAsync(Guid vaultId, string jurisdiction, double vaultBalance)
+        {
+            await _auditTrail.LogAsync("GenerateCallableInsuranceBond", new { vaultId, jurisdiction, vaultBalance });
+
+            var bondId = $"CIB-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
+            var bondCertificate = $"CALLABLE_INSURANCE_BOND_{bondId}_JURISDICTION_{jurisdiction}_AMOUNT_{vaultBalance:F4}_ISSUED_{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}";
+
+            await _auditTrail.LogComplianceEventAsync($"{jurisdiction}_CALLABLE_BOND", new
+            {
+                bondId,
+                vaultId,
+                jurisdiction,
+                vaultBalance,
+                bondCertificate,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new
+            {
+                success = true,
+                bondId,
+                bondCertificate
+            };
+        }
+    }
+}

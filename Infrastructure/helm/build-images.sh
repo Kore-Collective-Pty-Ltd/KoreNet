@@ -12,35 +12,40 @@ echo "=================================================="
 
 echo -e "${YELLOW}🚀 Starting parallel Docker builds${NC}"
 
-docker build -t korenet/api:1.0.0 ../KoreNet.API/ &
+docker build -t korenet/api:1.0.0 -f ../../KoreNet.API/Dockerfile ../../ &
 API_PID=$!
 
-docker build -t korenet/fabric-data:1.0.0 ../Fabric.Data/ &
+docker build -t korenet/fabric-data:1.0.0 -f ../../Fabric.Data/Dockerfile ../../ &
 DATA_PID=$!
 
-docker build -t korenet/koreid-module:1.0.0 ../KoreID.Module/ &
+docker build -t korenet/koreid-module:1.0.0 -f ../../KoreID.Module/Dockerfile ../../ &
 KOREID_PID=$!
 
-docker build -t korenet/korevalues-module:1.0.0 ../KoreValues.Module/ &
-VALUES_PID=$!
-
-docker build -t korenet/lick-module:1.0.0 ../LICK.Module/ &
+docker build -t korenet/lick-module:1.0.0 -f ../../LICK.Module/Dockerfile ../../ &
 LICK_PID=$!
 
-docker build -t korenet/korepulse-module:1.0.0 ../KorePulse.Module/ &
+docker build -t korenet/korepulse-module:1.0.0 -f ../../KorePulse.Module/Dockerfile ../../ &
 PULSE_PID=$!
 
-docker build -t korenet/stablecoin-module:1.0.0 ../Stablecoin.Module/ &
+docker build -t korenet/stablecoin-module:1.0.0 -f ../../Stablecoin.Module/Dockerfile ../../ &
+
 STABLE_PID=$!
 
 echo -e "${YELLOW}⏳ Waiting for builds to complete${NC}"
 
-wait $API_PID && echo -e "${GREEN}✅ API build completed${NC}" || echo -e "${RED}❌ API build failed${NC}"
-wait $DATA_PID && echo -e "${GREEN}✅ Data build completed${NC}" || echo -e "${RED}❌ Data build failed${NC}"
-wait $KOREID_PID && echo -e "${GREEN}✅ KoreID build completed${NC}" || echo -e "${RED}❌ KoreID build failed${NC}"
-wait $VALUES_PID && echo -e "${GREEN}✅ Values build completed${NC}" || echo -e "${RED}❌ Values build failed${NC}"
-wait $LICK_PID && echo -e "${GREEN}✅ LICK build completed${NC}" || echo -e "${RED}❌ LICK build failed${NC}"
-wait $PULSE_PID && echo -e "${GREEN}✅ Pulse build completed${NC}" || echo -e "${RED}❌ Pulse build failed${NC}"
-wait $STABLE_PID && echo -e "${GREEN}✅ Stablecoin build completed${NC}" || echo -e "${RED}❌ Stablecoin build failed${NC}"
+BUILD_FAILED=0
 
-echo -e "${GREEN}🎉 All Docker images built successfully!${NC}"
+wait $API_PID && echo -e "${GREEN}✅ API build completed${NC}" || { echo -e "${RED}❌ API build failed${NC}"; BUILD_FAILED=1; }
+wait $DATA_PID && echo -e "${GREEN}✅ Data build completed${NC}" || { echo -e "${RED}❌ Data build failed${NC}"; BUILD_FAILED=1; }
+wait $KOREID_PID && echo -e "${GREEN}✅ KoreID build completed${NC}" || { echo -e "${RED}❌ KoreID build failed${NC}"; BUILD_FAILED=1; }
+wait $VALUES_PID && echo -e "${GREEN}✅ Values build completed${NC}" || { echo -e "${RED}❌ Values build failed${NC}"; BUILD_FAILED=1; }
+wait $LICK_PID && echo -e "${GREEN}✅ LICK build completed${NC}" || { echo -e "${RED}❌ LICK build failed${NC}"; BUILD_FAILED=1; }
+wait $PULSE_PID && echo -e "${GREEN}✅ Pulse build completed${NC}" || { echo -e "${RED}❌ Pulse build failed${NC}"; BUILD_FAILED=1; }
+wait $STABLE_PID && echo -e "${GREEN}✅ Stablecoin build completed${NC}" || { echo -e "${RED}❌ Stablecoin build failed${NC}"; BUILD_FAILED=1; }
+
+if [ $BUILD_FAILED -eq 0 ]; then
+    echo -e "${GREEN}🎉 All Docker images built successfully!${NC}"
+else
+    echo -e "${RED}💥 Some Docker builds failed. Check compilation errors above.${NC}"
+    exit 1
+fi
