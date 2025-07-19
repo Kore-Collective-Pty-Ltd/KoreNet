@@ -281,7 +281,8 @@ builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped(provider =>
 {
-    var channel = GrpcChannel.ForAddress("https://localhost:5001");
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://localhost:5001";
+    var channel = GrpcChannel.ForAddress(grpcEndpoint);
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
 
