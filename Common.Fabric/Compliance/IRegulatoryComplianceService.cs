@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Fabric.Data.Data.Models;
+using Common.Fabric.Models;
 
 namespace Common.Fabric.Compliance
 {
