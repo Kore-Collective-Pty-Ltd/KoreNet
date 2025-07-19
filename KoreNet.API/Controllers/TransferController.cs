@@ -3593,6 +3593,130 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
+        [HttpPost("create-10m-callable-bond")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Create10MCallableBond([FromBody] Models.CallableBondRequest request)
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    bondId.ToString(), 
+                    new[] { "General Benjii", "BW Maiden" }, 
+                    2
+                );
+
+                if (!isValidSignature)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = "Multi-signature validation failed - requires General Benjii and BW Maiden approval"
+                    });
+                }
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = (double)(request.Amount),
+                    Currency = request.Currency,
+                    BankAccountId = request.AccountNumber,
+                    Reference = $"10M Callable Bond {bondId} - {request.BeneficiaryName}",
+                    BeneficiaryName = request.BeneficiaryName,
+                    SwiftCode = request.SwiftCode
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var mt103Reference = $"MT103-10M-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    request.Amount,
+                    request.Currency,
+                    request.BeneficiaryName,
+                    request.BankName,
+                    request.AccountNumber,
+                    request.BranchCode,
+                    request.SwiftCode
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    request.Amount,
+                    request.Currency,
+                    request.BeneficiaryName,
+                    request.BankName,
+                    request.AccountNumber,
+                    request.BranchCode,
+                    request.SwiftCode
+                );
+                
+                var lloydsCertificateFileName = $"callable-bond-certificate-10m-lloyds-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"callable-bond-certificate-10m-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("10m_callable_bond_created", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    beneficiary = request.BeneficiaryName,
+                    accountNumber = request.AccountNumber,
+                    mt103Reference,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = request.Amount,
+                    Currency = request.Currency,
+                    BeneficiaryAccount = request.AccountNumber,
+                    BeneficiaryBank = request.BankName,
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+
 
         [HttpPost("create-sovereign-surety-bond-mfundo-nela")]
         [AllowAnonymous]

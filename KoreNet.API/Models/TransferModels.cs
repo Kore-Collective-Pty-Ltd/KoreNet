@@ -506,4 +506,15 @@ namespace KoreNet.API.Models
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+
+    public class CallableBondRequest
+    {
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string BranchCode { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Currency { get; set; } = "ZAR";
+        public decimal Amount { get; set; } = 10000000m;
+    }
 }
