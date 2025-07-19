@@ -365,6 +365,18 @@ app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
 
+app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
+{
+    context.Items["SkipAuth"] = true;
+    await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
+}).AllowAnonymous();
+
+app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
+{
+    context.Items["SkipAuth"] = true;
+    await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
+}).AllowAnonymous();
+
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     timestamp = DateTime.UtcNow,
