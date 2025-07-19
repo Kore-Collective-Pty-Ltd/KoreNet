@@ -20,7 +20,4 @@
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
-  </ItemGroup>
 </Project>
