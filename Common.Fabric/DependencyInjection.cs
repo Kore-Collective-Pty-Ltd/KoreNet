@@ -5,6 +5,7 @@ using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Common.Fabric.Compliance;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
