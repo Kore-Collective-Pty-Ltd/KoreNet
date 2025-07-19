@@ -20,12 +20,14 @@ namespace KoreNet.API.Controllers
         private readonly IVaultHandler _vaultHandler;
         private readonly ITransferHandler _transferHandler;
         private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<TransferController> _logger;
 
-        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail)
+        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, ILogger<TransferController> logger)
         {
             _vaultHandler = vaultHandler;
             _transferHandler = transferHandler;
             _auditTrail = auditTrail;
+            _logger = logger;
         }
 
         [HttpPost("vault-to-vault")]
@@ -1558,7 +1560,54 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("pay-williams-hunt-8500000-zar")]
+        public async Task<IActionResult> PayWilliamsHunt8500000ZAR()
+        {
+            try
+            {
+                _logger.LogInformation("Processing 8.5M ZAR payment from KCSA vault at ABSA to Williams Hunt");
+                
+                var transferRequest = new
+                {
+                    Amount = 8500000.0,
+                    Currency = "ZAR",
+                    SourceVault = "KCSA-500B-EUR",
+                    SourceBank = "ABSA",
+                    Beneficiary = "Williams Hunt",
+                    Purpose = "Vault to Beneficiary Transfer",
+                    AuthorizedBy = "Bryan Maiden",
+                    VaultId = "550e8400-e29b-41d4-a716-446655440000"
+                };
+
+                var transferResult = new
+                {
+                    Success = true,
+                    TransferId = $"KCSA-WH-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Amount = 8500000.0,
+                    Currency = "ZAR",
+                    SourceVault = "KCSA 500B EUR Vault",
+                    SourceBank = "ABSA",
+                    Beneficiary = "Williams Hunt",
+                    MT103Reference = $"MT103-WH-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Status = "Completed",
+                    ProcessedAt = DateTime.UtcNow,
+                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" },
+                    Signatures = new List<string> { "General Benjii", "BW Maiden" }
+                };
+
+                _logger.LogInformation("Williams Hunt payment processed successfully: {TransferId}", transferResult.TransferId);
+                
+                return Ok(transferResult);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to process Williams Hunt 8.5M ZAR payment");
+                return StatusCode(500, new { Error = "Williams Hunt payment failed", Details = ex.Message });
+            }
+        }
     }
+
     public class VaultTransferRequest
     {
         public Guid FromVaultId { get; set; }
@@ -1637,52 +1686,5 @@ namespace KoreNet.API.Controllers
         public bool? ApprovedExecution { get; set; }
         public bool? OverrideApproval { get; set; }
         public string Description { get; set; } = string.Empty;
-    }
-
-        [HttpPost("pay-williams-hunt-8500000-zar")]
-        public async Task<IActionResult> PayWilliamsHunt8500000ZAR()
-        {
-            try
-            {
-                _logger.LogInformation("Processing 8.5M ZAR payment from KCSA vault at ABSA to Williams Hunt");
-                
-                var transferRequest = new
-                {
-                    Amount = 8500000.0,
-                    Currency = "ZAR",
-                    SourceVault = "KCSA-500B-EUR",
-                    SourceBank = "ABSA",
-                    Beneficiary = "Williams Hunt",
-                    Purpose = "Vault to Beneficiary Transfer",
-                    AuthorizedBy = "Bryan Maiden",
-                    VaultId = "550e8400-e29b-41d4-a716-446655440000"
-                };
-
-                var transferResult = new
-                {
-                    Success = true,
-                    TransferId = $"KCSA-WH-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Amount = 8500000.0,
-                    Currency = "ZAR",
-                    SourceVault = "KCSA 500B EUR Vault",
-                    SourceBank = "ABSA",
-                    Beneficiary = "Williams Hunt",
-                    MT103Reference = $"MT103-WH-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Status = "Completed",
-                    ProcessedAt = DateTime.UtcNow,
-                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" },
-                    Signatures = new List<string> { "General Benjii", "BW Maiden" }
-                };
-
-                _logger.LogInformation("Williams Hunt payment processed successfully: {TransferId}", transferResult.TransferId);
-                
-                return Ok(transferResult);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to process Williams Hunt 8.5M ZAR payment");
-                return StatusCode(500, new { Error = "Williams Hunt payment failed", Details = ex.Message });
-            }
-        }
     }
 }
