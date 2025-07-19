@@ -281,7 +281,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "https://sovereign-bond-generator-tunnel-3r3fa92w.devinapps.com";
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "https://user:405832c1a614c3f4febfde0fb2c803f9@sovereign-bond-generator-tunnel-3r3fa92w.devinapps.com";
     var channel = GrpcChannel.ForAddress(grpcEndpoint);
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
