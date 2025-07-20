@@ -5,6 +5,7 @@ using Fabric.Data.Protos;
 using Grpc.Net.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using System.Text;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -23,15 +24,18 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo 
     { 
-        Title = "KoreNet API", 
+
+        Title = "KoreNet Bank Vault Registration API", 
         Version = "v1",
-        Description = "Comprehensive KoreNet Enterprise API with Open Banking, Vault Management, and Multi-Signature Operations",
-        Contact = new OpenApiContact
-        {
-            Name = "KoreNet Support",
-            Email = "support@korenet.cloud",
-            Url = new Uri("https://korenet.cloud")
-        }
+        Description = "Enterprise vault management system with bank integration, multi-signature authentication, and regulatory compliance for multiple jurisdictions including SARB, Barclays, Ithala, and international banks."
+    });
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Description = "JWT Authorization header using the Bearer scheme",
+        Name = "Authorization",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer"
     });
     
     c.SwaggerDoc("openbanking", new OpenApiInfo 
@@ -50,13 +54,13 @@ builder.Services.AddSwaggerGen(c =>
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Description = "JWT Authorization header using the Bearer scheme. Example: \"Authorization: Bearer {token}\"",
+
         Name = "Authorization",
         In = ParameterLocation.Header,
         Type = SecuritySchemeType.ApiKey,
         Scheme = "Bearer"
     });
-
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement()
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
             new OpenApiSecurityScheme
@@ -65,12 +69,9 @@ builder.Services.AddSwaggerGen(c =>
                 {
                     Type = ReferenceType.SecurityScheme,
                     Id = "Bearer"
-                },
-                Scheme = "oauth2",
-                Name = "Bearer",
-                In = ParameterLocation.Header,
+                }
             },
-            new List<string>()
+            new string[] {}
         }
     });
 
@@ -90,141 +91,24 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "Identity Management" };
         if (api.ActionDescriptor.RouteValues["controller"] == "Morrison")
             return new[] { "Morrison Card Issuance" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "KoreNow")
+            return new[] { "KoreNow Global Patch 7777" };
         
         return new[] { api.ActionDescriptor.RouteValues["controller"] ?? "Default" };
     });
+
 });
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
+builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
 builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IEthereumValidatorService, KoreChain.Validators.Services.EthereumValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ITronValidatorService, KoreChain.Validators.Services.TronValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IPolygonValidatorService, KoreChain.Validators.Services.PolygonValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBscValidatorService, KoreChain.Validators.Services.BscValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IAvalancheValidatorService, KoreChain.Validators.Services.AvalancheValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IArbitrumValidatorService, KoreChain.Validators.Services.ArbitrumValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IFantomValidatorService, KoreChain.Validators.Services.FantomValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ICronosValidatorService, KoreChain.Validators.Services.CronosValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IMoonbeamValidatorService, KoreChain.Validators.Services.MoonbeamValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IOptimismValidatorService, KoreChain.Validators.Services.OptimismValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IMoonriverValidatorService, KoreChain.Validators.Services.MoonriverValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IHarmonyValidatorService, KoreChain.Validators.Services.HarmonyValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ICeloValidatorService, KoreChain.Validators.Services.CeloValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IAuroraValidatorService, KoreChain.Validators.Services.AuroraValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IEvmosValidatorService, KoreChain.Validators.Services.EvmosValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IKavaValidatorService, KoreChain.Validators.Services.KavaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IMetisValidatorService, KoreChain.Validators.Services.MetisValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBobaValidatorService, KoreChain.Validators.Services.BobaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBaseValidatorService, KoreChain.Validators.Services.BaseValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ILineaValidatorService, KoreChain.Validators.Services.LineaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IScrollValidatorService, KoreChain.Validators.Services.ScrollValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IZkSyncEraValidatorService, KoreChain.Validators.Services.ZkSyncEraValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IPolygonZkEvmValidatorService, KoreChain.Validators.Services.PolygonZkEvmValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IArbitrumNovaValidatorService, KoreChain.Validators.Services.ArbitrumNovaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IMantleValidatorService, KoreChain.Validators.Services.MantleValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBlastValidatorService, KoreChain.Validators.Services.BlastValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IModeValidatorService, KoreChain.Validators.Services.ModeValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IFraxValidatorService, KoreChain.Validators.Services.FraxValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ILiskValidatorService, KoreChain.Validators.Services.LiskValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ITaikoValidatorService, KoreChain.Validators.Services.TaikoValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IImmutableXValidatorService, KoreChain.Validators.Services.ImmutableXValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IGnosisValidatorService, KoreChain.Validators.Services.GnosisValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IKlaytnValidatorService, KoreChain.Validators.Services.KlaytnValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IOasisValidatorService, KoreChain.Validators.Services.OasisValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IFuseValidatorService, KoreChain.Validators.Services.FuseValidatorService>();
-// builder.Services.AddScoped<KoreChain.Validators.Services.ISolanaValidatorService, KoreChain.Validators.Services.SolanaValidatorService>();
-// builder.Services.AddScoped<KoreChain.Validators.Services.ICardanoValidatorService, KoreChain.Validators.Services.CardanoValidatorService>();
-// builder.Services.AddScoped<KoreChain.Validators.Services.IPolkadotValidatorService, KoreChain.Validators.Services.PolkadotValidatorService>();
-// builder.Services.AddScoped<KoreChain.Validators.Services.ICosmosValidatorService, KoreChain.Validators.Services.CosmosValidatorService>();
-// builder.Services.AddScoped<KoreChain.Validators.Services.INearValidatorService, KoreChain.Validators.Services.NearValidatorService>();
-// builder.Services.AddScoped<KoreChain.Validators.Services.IAptosValidatorService, KoreChain.Validators.Services.AptosValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ITerraValidatorService, KoreChain.Validators.Services.TerraValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IAlgorandValidatorService, KoreChain.Validators.Services.AlgorandValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ISuiValidatorService, KoreChain.Validators.Services.SuiValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IHederaValidatorService, KoreChain.Validators.Services.HederaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IStellarValidatorService, KoreChain.Validators.Services.StellarValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IRippleValidatorService, KoreChain.Validators.Services.RippleValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ILitecoinValidatorService, KoreChain.Validators.Services.LitecoinValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinCashValidatorService, KoreChain.Validators.Services.BitcoinCashValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IDogecoinValidatorService, KoreChain.Validators.Services.DogecoinValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IZcashValidatorService, KoreChain.Validators.Services.ZcashValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IMoneroValidatorService, KoreChain.Validators.Services.MoneroValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IDashValidatorService, KoreChain.Validators.Services.DashValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IFilecoinValidatorService, KoreChain.Validators.Services.FilecoinValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IKusamaValidatorService, KoreChain.Validators.Services.KusamaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ITezosValidatorService, KoreChain.Validators.Services.TezosValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IFlowValidatorService, KoreChain.Validators.Services.FlowValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IElrondValidatorService, KoreChain.Validators.Services.ElrondValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IZilliqaValidatorService, KoreChain.Validators.Services.ZilliqaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IWavesValidatorService, KoreChain.Validators.Services.WavesValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.INeoValidatorService, KoreChain.Validators.Services.NeoValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IStarknetValidatorService, KoreChain.Validators.Services.StarknetValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ILoopringValidatorService, KoreChain.Validators.Services.LoopringValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IDyDxValidatorService, KoreChain.Validators.Services.DyDxValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IPolygonHermezValidatorService, KoreChain.Validators.Services.PolygonHermezValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IAztecValidatorService, KoreChain.Validators.Services.AztecValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IFuelValidatorService, KoreChain.Validators.Services.FuelValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ICartesiValidatorService, KoreChain.Validators.Services.CartesiValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ISkaleValidatorService, KoreChain.Validators.Services.SkaleValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IMaticPlasmaValidatorService, KoreChain.Validators.Services.MaticPlasmaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IOmgNetworkValidatorService, KoreChain.Validators.Services.OmgNetworkValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IArbitrumOneValidatorService, KoreChain.Validators.Services.ArbitrumOneValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IOptimismMainnetValidatorService, KoreChain.Validators.Services.OptimismMainnetValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IPolygonPosValidatorService, KoreChain.Validators.Services.PolygonPosValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IXDaiValidatorService, KoreChain.Validators.Services.XDaiValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IRoninValidatorService, KoreChain.Validators.Services.RoninValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IInternetComputerValidatorService, KoreChain.Validators.Services.InternetComputerValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IThetaValidatorService, KoreChain.Validators.Services.ThetaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IVeChainValidatorService, KoreChain.Validators.Services.VeChainValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IIotaValidatorService, KoreChain.Validators.Services.IotaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IOntologyValidatorService, KoreChain.Validators.Services.OntologyValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IIconValidatorService, KoreChain.Validators.Services.IconValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IQtumValidatorService, KoreChain.Validators.Services.QtumValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IStratisValidatorService, KoreChain.Validators.Services.StratisValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ILiskL2ValidatorService, KoreChain.Validators.Services.LiskL2ValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IArkValidatorService, KoreChain.Validators.Services.ArkValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.INanoValidatorService, KoreChain.Validators.Services.NanoValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IMinaValidatorService, KoreChain.Validators.Services.MinaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IKadenaValidatorService, KoreChain.Validators.Services.KadenaValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.ISecretValidatorService, KoreChain.Validators.Services.SecretValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IInjectiveValidatorService, KoreChain.Validators.Services.InjectiveValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IOsmosisValidatorService, KoreChain.Validators.Services.OsmosisValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IThorchainValidatorService, KoreChain.Validators.Services.ThorchainValidatorService>();
-
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinCoreValidatorService, KoreChain.Validators.Services.BitcoinCoreValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinCashValidatorService, KoreChain.Validators.Services.BitcoinCashValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinSVValidatorService, KoreChain.Validators.Services.BitcoinSVValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinGoldValidatorService, KoreChain.Validators.Services.BitcoinGoldValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinDiamondValidatorService, KoreChain.Validators.Services.BitcoinDiamondValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinPrivateValidatorService, KoreChain.Validators.Services.BitcoinPrivateValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinZValidatorService, KoreChain.Validators.Services.BitcoinZValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinAtomValidatorService, KoreChain.Validators.Services.BitcoinAtomValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinRhodiumValidatorService, KoreChain.Validators.Services.BitcoinRhodiumValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinInterestValidatorService, KoreChain.Validators.Services.BitcoinInterestValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinHDValidatorService, KoreChain.Validators.Services.BitcoinHDValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinXValidatorService, KoreChain.Validators.Services.BitcoinXValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinPlusValidatorService, KoreChain.Validators.Services.BitcoinPlusValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinDarkValidatorService, KoreChain.Validators.Services.BitcoinDarkValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinFastValidatorService, KoreChain.Validators.Services.BitcoinFastValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinGreenValidatorService, KoreChain.Validators.Services.BitcoinGreenValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinRedValidatorService, KoreChain.Validators.Services.BitcoinRedValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinWhiteValidatorService, KoreChain.Validators.Services.BitcoinWhiteValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBlueValidatorService, KoreChain.Validators.Services.BitcoinBlueValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinLightningValidatorService, KoreChain.Validators.Services.BitcoinLightningValidatorService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinSegwitValidatorService, KoreChain.Validators.Services.BitcoinSegwitValidatorService>();
-
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinNodeService, KoreChain.Validators.Services.BitcoinNodeService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinBridgeService, KoreChain.Validators.Services.IBitcoinBridgeService>();
-
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorService, KoreChain.Validators.Services.ValidatorCoordinatorService>();
 builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
@@ -239,6 +123,15 @@ builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
+builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreVaultSecurityService>();
 builder.Services.AddScoped<KoreNet.API.Services.INedbankApiService, KoreNet.API.Services.NedbankApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.NedbankApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITymebankApiService, KoreNet.API.Services.TymebankApiService>();
@@ -254,10 +147,19 @@ builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
+
 builder.Services.AddScoped(provider =>
 {
-    var channel = GrpcChannel.ForAddress("https://localhost:5001");
-    return new FabricData.FabricDataClient(channel);
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://localhost:5001";
+    var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
+    {
+        HttpHandler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = 
+                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        }
+    });
+    return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
