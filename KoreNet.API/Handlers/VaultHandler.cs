@@ -37,6 +37,7 @@ namespace KoreNet.API.Handlers
         Task<LedgerVerificationResult> VerifySasfinLedgerAsync(string vaultId, string transactionId, double amount);
         Task<LedgerVerificationResult> VerifyStandardBankLedgerAsync(string vaultId, string transactionId, double amount);
         Task<VaultCreationResult> CreateNedbankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
+        Task<VaultCreationResult> CreateCitibankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
     }
 
     public class VaultHandler : IVaultHandler
@@ -723,6 +724,80 @@ namespace KoreNet.API.Handlers
             using var sha256 = System.Security.Cryptography.SHA256.Create();
             var hashBytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(hashBytes).ToLower();
+        }
+
+        public async Task<VaultCreationResult> CreateCitibankInstitutionalVaultAsync(
+            string custodianId, 
+            double vaultAmount, 
+            string vaultType, 
+            double weeklyLimit, 
+            string[] authorizedSigners, 
+            int multiSignatureThreshold)
+        {
+            var vaultId = $"citibank-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            
+            await _auditTrail.LogAsync("CitibankInstitutionalVaultCreation", new 
+            { 
+                vaultId,
+                custodianId,
+                vaultAmount,
+                vaultType,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold,
+                bankName = "Citibank NA",
+                swiftCode = "CITIUS33XXX",
+                currency = "USD",
+                country = "United States",
+                vaulted = "koreid",
+                timestamp = DateTime.UtcNow
+            });
+
+            var suretyBondId = Guid.NewGuid();
+            var suretyBond = new Models.SovereignSuretyBond
+            {
+                BondId = suretyBondId,
+                VaultId = Guid.Parse(vaultId.Split('-').Last()),
+                CustodianId = custodianId,
+                BondAmount = (decimal)vaultAmount,
+                BondType = "institutional_surety",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(5),
+                NotarisedBy = "Citibank Institutional Authority",
+                Status = "active"
+            };
+
+            var insurancePolicyId = Guid.NewGuid();
+            var insurancePolicy = new Models.VaultInsurancePolicy
+            {
+                PolicyId = insurancePolicyId,
+                VaultId = Guid.Parse(vaultId.Split('-').Last()),
+                CoverageAmount = (decimal)vaultAmount,
+                PolicyType = "institutional_coverage",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(3),
+                Underwriter = "Citibank Institutional Insurance",
+                Status = "active"
+            };
+
+            await _auditTrail.LogAsync("CitibankInstitutionalVaultCreated", new 
+            { 
+                vaultId,
+                suretyBondId,
+                insurancePolicyId,
+                custodianId,
+                vaultAmount,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold
+            });
+
+            return new VaultCreationResult
+            {
+                VaultId = vaultId,
+                SuretyBondId = suretyBondId.ToString(),
+                InsurancePolicyId = insurancePolicyId.ToString()
+            };
         }
 
     }
