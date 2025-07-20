@@ -346,4 +346,64 @@ namespace KoreNet.API.Models
         public string KoreCollectiveReference { get; set; } = "Kore Collective";
         public string[] Signers { get; set; } = new[] { "General Benjii", "BW Maiden" };
     }
+
+    public class SovereignSuretyBondRequest
+    {
+        public Guid SourceVaultId { get; set; }
+        public string BeneficiaryAccountId { get; set; } = string.Empty;
+        public decimal BondAmount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BeneficiaryBank { get; set; } = string.Empty;
+        public string BeneficiaryBranchCode { get; set; } = string.Empty;
+        public string Purpose { get; set; } = "infrastructure_development";
+        public string KCSAVaultReference { get; set; } = "KCSA Vault (500B EUR Kore Collective SA)";
+        public string[] Signers { get; set; } = new[] { "General Benjii", "BW Maiden" };
+        public string Username { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+
+    public class SovereignSuretyBondResult
+    {
+        public bool Success { get; set; }
+        public string BondId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
+        public string InsurancePolicyId { get; set; } = string.Empty;
+        public string TransferId { get; set; } = string.Empty;
+        public string MT103Reference { get; set; } = string.Empty;
+        public string CertificateId { get; set; } = string.Empty;
+        public decimal BondAmount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string BeneficiaryBank { get; set; } = string.Empty;
+        public string Status { get; set; } = "active";
+        public bool ImmediateDrawdownExecuted { get; set; }
+        public bool InsuranceWrapped { get; set; }
+        public bool CallableStatus { get; set; }
+        public DateTime IssuedAt { get; set; }
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class AbsaVaultReinitializationRequest
+    {
+        public string Purpose { get; set; } = "sovereign_surety_bonds";
+        public bool EnableDrawdownManagement { get; set; } = true;
+        public bool EnableImmediatePayAndClear { get; set; } = true;
+        public string[] AuthorizedSigners { get; set; } = new[] { "General Benjii", "BW Maiden" };
+    }
+
+    public class AbsaVaultReinitializationResult
+    {
+        public bool Success { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string KrptId { get; set; } = string.Empty;
+        public string AbsaIntegrationStatus { get; set; } = string.Empty;
+        public string StandardBankPairingStatus { get; set; } = string.Empty;
+        public bool DrawdownManagementEnabled { get; set; }
+        public bool ImmediatePayAndClearEnabled { get; set; }
+        public string Capacity { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
 }
