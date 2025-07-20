@@ -41,7 +41,6 @@ namespace Common.Fabric.Services
         ClearingChannel,
         OracleData,
         CrossChainBridge
-
     }
 
     public class KoreIdService : IKoreIdService
@@ -260,7 +259,6 @@ namespace Common.Fabric.Services
             var random = new Random();
             var part1 = random.Next(10000000, 99999999).ToString("X8");
             var part2 = random.Next(1000, 9999).ToString("X4");
-            
             return $"KORE-{typePrefix}-{part1}-{part2}";
         }
     }
