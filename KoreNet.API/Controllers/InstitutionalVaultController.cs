@@ -354,6 +354,63 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("nedbank/create-institutional-vault")]
+        public async Task<IActionResult> CreateNedbankInstitutionalVault([FromBody] NedbankInstitutionalVaultRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("NedbankInstitutionalVaultCreationInitiated", new 
+                { 
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit
+                });
+
+                var vaultResult = await _vaultHandler.CreateNedbankInstitutionalVaultAsync(
+                    request.CustodianId,
+                    request.VaultAmount,
+                    request.VaultType,
+                    request.WeeklyLimit,
+                    request.AuthorizedSigners,
+                    request.MultiSignatureThreshold
+                );
+
+                await _auditTrail.LogAsync("NedbankInstitutionalVaultCreated", new 
+                { 
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit
+                });
+
+                return Ok(new 
+                { 
+                    success = true,
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    currency = "ZAR",
+                    bankName = "Nedbank Limited",
+                    swiftCode = "NEDSZAJJ",
+                    country = "South Africa",
+                    vaultType = request.VaultType,
+                    authorizedSigners = request.AuthorizedSigners,
+                    multiSignatureThreshold = request.MultiSignatureThreshold,
+                    weeklyTransferLimit = request.WeeklyLimit,
+                    status = "active",
+                    message = "Nedbank institutional vault created successfully with 500M ZAR capacity",
+                    vaulted = "koreid"
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("NedbankInstitutionalVaultCreationError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class DubaiPaymentRequest
@@ -453,5 +510,18 @@ public class FNBBankTransferRequest
     public string BankName { get; set; } = "FNB";
     public string BranchCode { get; set; } = "210835";
     public string SwiftCode { get; set; } = "FIRNZAJJ";
+}
+
+public class NedbankInstitutionalVaultRequest
+{
+    public string CustodianId { get; set; } = "nedbank-institutional-custodian@korenet.vip";
+    public double VaultAmount { get; set; } = 500000000;
+    public string VaultType { get; set; } = "institutional";
+    public double WeeklyLimit { get; set; } = 500000000;
+    public string[] AuthorizedSigners { get; set; } = new[] { "Bryan Maiden", "General Benjii" };
+    public int MultiSignatureThreshold { get; set; } = 2;
+    public string SwiftCode { get; set; } = "NEDSZAJJ";
+    public string BankName { get; set; } = "Nedbank Limited";
+    public string Currency { get; set; } = "ZAR";
 }
 }

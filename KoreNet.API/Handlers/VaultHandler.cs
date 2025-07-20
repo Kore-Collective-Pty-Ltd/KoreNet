@@ -15,6 +15,9 @@ namespace KoreNet.API.Handlers
         Task UpdateBalanceAsync(Guid vaultId, double delta);
         Task<string> CreatePayLockXVaultAsync(string ownerId, double initialBalance);
         Task<bool> ValidateMultiSignatureAsync(Guid vaultId, string[] signers, int threshold);
+
+        Task<object> GetAllVaultsByTypeAsync(string ownerId);
+
         Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName);
         Task<string> PairTRC20WalletAsync(Guid vaultId, string walletAddress, string walletType);
         Task<string> TransferUSDTAsync(Guid vaultId, string toAddress, double amount, string[] signers);
@@ -33,6 +36,7 @@ namespace KoreNet.API.Handlers
         Task<VaultCreationResult> CreateSasfinBankVaultAsync(string accountNumber, double initialBalance, string vaultType);
         Task<LedgerVerificationResult> VerifySasfinLedgerAsync(string vaultId, string transactionId, double amount);
         Task<LedgerVerificationResult> VerifyStandardBankLedgerAsync(string vaultId, string transactionId, double amount);
+        Task<VaultCreationResult> CreateNedbankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
     }
 
     public class VaultHandler : IVaultHandler
@@ -425,6 +429,40 @@ namespace KoreNet.API.Handlers
             };
         }
 
+        public async Task<object> GetAllVaultsByTypeAsync(string ownerId)
+        {
+            await _auditTrail.LogAsync("GetAllVaultsByType", new { ownerId });
+
+            var request = new Fabric.Data.Protos.GetAllVaultsByTypeRequest
+            {
+                OwnerId = ownerId
+            };
+
+            var response = await _client.GetAllVaultsByTypeAsync(request);
+            if (!response.Success)
+                throw new Exception(response.Error);
+
+            var vaultGroups = response.VaultGroups.Select(g => new
+            {
+                vaultType = g.VaultType,
+                count = g.Count,
+                vaults = g.Vaults.Select(v => new
+                {
+                    vaultId = v.VaultId,
+                    balance = v.Balance,
+                    vaultType = v.VaultType,
+                    multiSigThreshold = v.MultiSigThreshold,
+                    authorizedSigners = v.AuthorizedSigners.ToArray(),
+                    jurisdiction = v.Jurisdiction,
+                    weeklyLimit = v.WeeklyLimit,
+                    isLocked = v.IsLocked,
+                    createdAt = v.CreatedAt
+                }).ToArray()
+            }).ToArray();
+
+            return vaultGroups;
+        }
+
         public async Task<VaultCreationResult> CreateEcobankGhanaVaultAsync(string accountNumber, double initialBalance, double reserveAmount)
         {
             try
@@ -595,6 +633,80 @@ namespace KoreNet.API.Handlers
                     VerificationTimestamp = DateTime.UtcNow
                 };
             }
+        }
+
+        public async Task<VaultCreationResult> CreateNedbankInstitutionalVaultAsync(
+            string custodianId, 
+            double vaultAmount, 
+            string vaultType, 
+            double weeklyLimit, 
+            string[] authorizedSigners, 
+            int multiSignatureThreshold)
+        {
+            var vaultId = $"nedbank-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            
+            await _auditTrail.LogAsync("NedbankInstitutionalVaultCreation", new 
+            { 
+                vaultId,
+                custodianId,
+                vaultAmount,
+                vaultType,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold,
+                bankName = "Nedbank Limited",
+                swiftCode = "NEDSZAJJ",
+                currency = "ZAR",
+                country = "South Africa",
+                vaulted = "koreid",
+                timestamp = DateTime.UtcNow
+            });
+
+            var suretyBondId = Guid.NewGuid();
+            var suretyBond = new Models.SovereignSuretyBond
+            {
+                BondId = suretyBondId,
+                VaultId = Guid.Parse(vaultId.Split('-').Last()),
+                CustodianId = custodianId,
+                BondAmount = (decimal)vaultAmount,
+                BondType = "institutional_surety",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(5),
+                NotarisedBy = "Nedbank Institutional Authority",
+                Status = "active"
+            };
+
+            var insurancePolicyId = Guid.NewGuid();
+            var insurancePolicy = new Models.VaultInsurancePolicy
+            {
+                PolicyId = insurancePolicyId,
+                VaultId = Guid.Parse(vaultId.Split('-').Last()),
+                CoverageAmount = (decimal)vaultAmount,
+                PolicyType = "institutional_coverage",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(3),
+                Underwriter = "Nedbank Institutional Insurance",
+                Status = "active"
+            };
+
+            await _auditTrail.LogAsync("NedbankInstitutionalVaultCreated", new 
+            { 
+                vaultId,
+                suretyBondId,
+                insurancePolicyId,
+                custodianId,
+                vaultAmount,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold
+            });
+
+            return new VaultCreationResult
+            {
+                VaultId = vaultId,
+                SuretyBondId = suretyBondId.ToString(),
+                InsurancePolicyId = insurancePolicyId.ToString()
+            };
         }
 
         private string GenerateSasfinLedgerHash(string vaultId, string transactionId, double amount)

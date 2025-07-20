@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using KoreChain.Validators.Services;
+using KoreChain.Validators;
 using Microsoft.Extensions.Logging;
 
 namespace KorePulse.Module.Services

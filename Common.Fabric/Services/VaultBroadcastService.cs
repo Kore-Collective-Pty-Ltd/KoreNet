@@ -23,6 +23,10 @@ namespace Common.Fabric.Services
         public int SignatureThreshold { get; set; }
         public string BlockchainAddress { get; set; } = string.Empty;
         public string ComplianceLevel { get; set; } = string.Empty;
+        public string DeploymentConfigId { get; set; } = string.Empty;
+        public KoreNowDeploymentConfig DeploymentConfig { get; set; }
+        public bool EnableBankSideGrpc { get; set; }
+        public string[] IntegratedBanks { get; set; } = Array.Empty<string>();
     }
 
     public class VaultTransactionData
@@ -74,6 +78,10 @@ namespace Common.Fabric.Services
                     SignatureThreshold = data.SignatureThreshold,
                     BlockchainAddress = data.BlockchainAddress,
                     ComplianceLevel = data.ComplianceLevel,
+                    DeploymentConfigId = data.DeploymentConfigId,
+                    DeploymentConfig = data.DeploymentConfig,
+                    EnableBankSideGrpc = data.EnableBankSideGrpc,
+                    IntegratedBanks = data.IntegratedBanks,
                     BroadcastTimestamp = DateTime.UtcNow
                 };
 

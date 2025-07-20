@@ -19,7 +19,8 @@ namespace KoreChain.Validators.Services
         private readonly string _usdtContractAddress = "0x493257fD37EDB34451f62EDf8D2a0C418852bA4C";
 
         public ZkSyncEraValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
-            : base(auditTrail, configuration, encryption, configuration["KoreChain:Validators:ZkSyncEra:NodeUrl"] ?? "https://mainnet.era.zksync.io",
+            : base(auditTrail, configuration, encryption, "ZkSyncEra",
+                   configuration["KoreChain:Validators:ZkSyncEra:NodeUrl"] ?? "https://mainnet.era.zksync.io",
                    configuration["KoreChain:Validators:ZkSyncEra:PrivateKey"])
         {
         }
