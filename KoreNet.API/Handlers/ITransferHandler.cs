@@ -9,7 +9,7 @@ namespace KoreNet.API.Handlers
     {
         Task<TransferResult> ProcessVaultTransferAsync(Guid fromVaultId, Guid toVaultId, double amount, string[] signers);
         Task<TransferResult> ProcessCryptoTransferAsync(Guid fromVaultId, string toAddress, double amount, string currency, string[] signers);
-        Task<TransferResult> ProcessCryptoTransferAsync(CryptoTransferRequest request);
+        Task<TransferResult> ProcessCryptoTransferAsync(HandlerCryptoTransferRequest request);
         Task<TransferResult> ProcessFiatConversionAsync(Guid vaultId, double amount, string fromCurrency, string toCurrency, string[] signers);
         Task<TransferResult> ProcessLickExtractionAsync(Guid vaultId, double amount, string extractionType, string[] signers);
         Task<TransferStatus> GetTransferStatusAsync(string transferId);
@@ -30,7 +30,7 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ExecuteEthereumTransferAsync(double amount, string destination, string sourceVault);
     }
 
-    public class CryptoTransferRequest
+    public class HandlerCryptoTransferRequest
     {
         public string FromVaultId { get; set; } = string.Empty;
         public string ToAddress { get; set; } = string.Empty;
@@ -52,10 +52,6 @@ namespace KoreNet.API.Handlers
         public string Timestamp { get; set; } = string.Empty;
     }
 
-    public class CryptoTransferRequestWrapper
-    {
-        public CryptoTransferRequest Request { get; set; } = new();
-    }
 
     public class TransferResult
     {

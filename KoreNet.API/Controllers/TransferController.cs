@@ -2,6 +2,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
+using KoreNet.API.Services;
+using KoreSettlement.Module.Services;
+using KoreSettlement.Module.Protos;
+
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -49,11 +53,11 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("crypto-transfer")]
-        public async Task<IActionResult> ProcessCryptoTransfer([FromBody] CryptoTransferRequestWrapper requestWrapper)
+        public async Task<IActionResult> ProcessCryptoTransfer([FromBody] KoreNet.API.Handlers.HandlerCryptoTransferRequest request)
         {
             try
             {
-                var result = await _transferHandler.ProcessCryptoTransferAsync(requestWrapper.Request);
+                var result = await _transferHandler.ProcessCryptoTransferAsync(request);
                 
                 if (result.Success)
                 {
@@ -77,7 +81,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("crypto-transfer-legacy")]
         [AllowAnonymous]
-        public async Task<IActionResult> CryptoTransfer([FromBody] CryptoTransferRequest request)
+        public async Task<IActionResult> LegacyCryptoTransfer([FromBody] LegacyCryptoTransferRequest request)
         {
             try
             {
@@ -397,6 +401,7 @@ namespace KoreNet.API.Controllers
                     Amount = 60000000.0,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
+
                     ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
                 };
                 
@@ -425,6 +430,36 @@ namespace KoreNet.API.Controllers
                     insuranceWrapped = true,
                     callableStatus = true
                 });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    60000000m,
+                    "ZAR",
+                    "Star Fresh Exports",
+                    "FNB",
+                    "63021459705",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    60000000m,
+                    "ZAR",
+                    "Star Fresh Exports",
+                    "FNB",
+                    "63021459705",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+                
+                var lloydsCertificateFileName = $"star-fresh-exports-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"star-fresh-exports-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -526,6 +561,7 @@ namespace KoreNet.API.Controllers
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
                     ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
+
                 };
                 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
@@ -554,6 +590,21 @@ namespace KoreNet.API.Controllers
                     callableStatus = true
                 });
 
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var certificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    60000000m,
+                    "ZAR",
+                    "Awan Property",
+                    "Standard Bank",
+                    "331436965",
+                    "051001",
+                    "SBZAZAJJ"
+                );
+                
+                var certificateFileName = $"callable-bond-certificate-awan-property-{bondId.ToString()[..8]}.md";
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
+
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
@@ -567,6 +618,150 @@ namespace KoreNet.API.Controllers
                     Currency = "ZAR",
                     BeneficiaryAccount = "331436965",
                     BeneficiaryBank = "Standard Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-muzisat")]
+        public async Task<IActionResult> CreateSovereignSuretyBondMuzisat()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var suretyBond = new Models.SovereignSuretyBond
+                {
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    CustodianId = "kore-collective-custodian@korenet.vip",
+                    BondAmount = 150000000m,
+                    BondType = "sovereign_surety_infrastructure",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    NotarisedBy = "KoreNet-Sovereign-Authority",
+                    Status = "active"
+                };
+
+                var insurancePolicy = new Models.VaultInsurancePolicy
+                {
+                    PolicyId = insurancePolicyId,
+                    VaultId = vaultId,
+                    CoverageAmount = 300000000m,
+                    PolicyType = "callable_surety_comprehensive",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    Underwriter = "KoreNet-Insurance-Authority",
+                    Status = "active"
+                };
+
+                var fnbTransferRequest = new FnbFromVaultTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    AccountId = "62653962889",
+                    Amount = 150000000.0,
+                    Currency = "ZAR",
+                    Reference = $"Sovereign Surety Bond {bondId} - Muzisat Pty Ltd Infrastructure Development - KCSA Vault 500B EUR",
+                    Signers = new[] { "General Benjii", "BW Maiden" }
+                };
+
+                var transferResult = await _transferHandler.ProcessFnbFromVaultTransferAsync(fnbTransferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"FNB vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 150000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH",
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_muzisat", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Muzisat Pty Ltd",
+                    beneficiaryBank = "FNB",
+                    beneficiaryAccountNumber = "62653962889",
+                    accountType = "cheque_account",
+                    swiftCode = "FIRNZAJJ",
+                    bondAmount = 150000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
+                    purpose = "infrastructure_development",
+                    username = "muzisat@korenet.cloud",
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var certificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    150000000m,
+                    "ZAR",
+                    "Muzisat Pty Ltd",
+                    "FNB",
+                    "62653962889",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+                
+                var certificateFileName = $"callable-bond-certificate-muzisat-{bondId.ToString()[..8]}.md";
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 150000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "62653962889",
+                    BeneficiaryBank = "FNB",
                     Status = "active",
                     ImmediateDrawdownExecuted = true,
                     InsuranceWrapped = true,
@@ -681,6 +876,21 @@ namespace KoreNet.API.Controllers
                     insuranceWrapped = true,
                     callableStatus = true
                 });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var certificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    180000000m,
+                    "ZAR",
+                    "Lance Brogden",
+                    "Capitec Business",
+                    "4001262282",
+                    "470010",
+                    "CABLZAJJ"
+                );
+                
+                var certificateFileName = $"callable-bond-certificate-lance-brogden-{bondId.ToString()[..8]}.md";
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -1560,7 +1770,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = ex.Message });
             }
         }
-
         [HttpPost("pay-williams-hunt-8500000-zar")]
         public async Task<IActionResult> PayWilliamsHunt8500000ZAR()
         {
@@ -1616,10 +1825,2377 @@ namespace KoreNet.API.Controllers
         public string[] Signers { get; set; } = Array.Empty<string>();
     }
 
-    public class CryptoTransferRequestWrapper
-    {
-        public KoreNet.API.Handlers.CryptoTransferRequest Request { get; set; } = new();
+        [HttpPost("standard-bank-wilko-accounting")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ProcessWilkoAccountingTransfer([FromBody] WilkoAccountingTransferRequest request)
+        {
+            try
+            {
+                var userId = User.Identity?.Name ?? "unknown";
+                if (request.AuthorizedBy == "bryan@korenet.cloud" || userId == "bryan@korenet.cloud")
+                {
+                    await _auditTrail.LogAsync("wilko_accounting_transfer_auto_approved", new { 
+                        authorizedBy = request.AuthorizedBy,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = request.BeneficiaryName,
+                        accountNumber = request.AccountNumber,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    var transferRequest = new Models.VaultToBankTransferRequest
+                    {
+                        VaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"), // KCSA vault
+                        Amount = (double)request.Amount,
+                        Currency = request.Currency,
+                        BankAccountId = request.AccountNumber,
+                        Reference = request.Reference
+                    };
+
+                    var result = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                    var transferId = result.TransferId;
+
+                    var settlementRequest = new SettlementRequest
+                    {
+                        TransactionKoreId = transferId,
+                        Amount = (double)request.Amount,
+                        SettlementRail = "SWIFT",
+                        Priority = "HIGH"
+                    };
+                    
+                    var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                    var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                    await _auditTrail.LogAsync("wilko_accounting_transfer_completed", new { 
+                        transferId,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = request.BeneficiaryName,
+                        accountNumber = request.AccountNumber,
+                        mt103Reference = $"MT103-WILKO-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                        settlementStatus = settlementResult.Status,
+                        processedAt = DateTime.UtcNow
+                    });
+
+                    return Ok(new WilkoAccountingTransferResult
+                    {
+                        Success = true,
+                        TransferId = transferId,
+                        MT103Reference = $"MT103-WILKO-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        BeneficiaryAccount = request.AccountNumber,
+                        Status = "completed",
+                        AutoApprovalApplied = true,
+                        ProcessedAt = DateTime.UtcNow,
+                        Message = "1M ZAR transfer to Wilko Accounting processed successfully with auto-approval"
+                    });
+                }
+                else
+                {
+                    return Unauthorized(new WilkoAccountingTransferResult
+                    {
+                        Success = false,
+                        Error = "Transfer requires bryan@korenet.cloud authorization"
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new WilkoAccountingTransferResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+
+        [HttpPost("create-sovereign-surety-bond-infinite-power-solutions")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondInfinitePowerSolutions()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 100000000.0,
+                    Currency = "USD",
+                    BankAccountId = "INFINITE-POWER-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Infinite Power Solutions Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "Infinite Power Solutions",
+                    SwiftCode = "BOFAUS3N"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_infinite_power_solutions", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Infinite Power Solutions",
+                    bondAmount = 100000000m,
+                    currency = "USD",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "Infinite Power Solutions",
+                    "Bank of America",
+                    "INFINITE-POWER-USD",
+                    "026009593",
+                    "BOFAUS3N"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "Infinite Power Solutions",
+                    "Bank of America",
+                    "INFINITE-POWER-USD",
+                    "026009593",
+                    "BOFAUS3N"
+                );
+                
+                var lloydsCertificateFileName = $"infinite-power-solutions-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"infinite-power-solutions-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 100000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "INFINITE-POWER-USD",
+                    BeneficiaryBank = "Bank of America",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-bet-el-billionaires")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondBetElBillionaires()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 5000000000.0,
+                    Currency = "ZAR",
+                    BankAccountId = "BET-EL-BILLIONAIRES-ZAR",
+                    Reference = $"Sovereign Surety Bond {bondId} - Bet El Billionaires Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "Bet El Billionaires",
+                    SwiftCode = "SBZAZAJJ"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_bet_el_billionaires", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Bet El Billionaires",
+                    bondAmount = 5000000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    5000000000m,
+                    "ZAR",
+                    "Bet El Billionaires",
+                    "Standard Bank",
+                    "BET-EL-BILLIONAIRES-ZAR",
+                    "051001",
+                    "SBZAZAJJ"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    5000000000m,
+                    "ZAR",
+                    "Bet El Billionaires",
+                    "Standard Bank",
+                    "BET-EL-BILLIONAIRES-ZAR",
+                    "051001",
+                    "SBZAZAJJ"
+                );
+                
+                var lloydsCertificateFileName = $"bet-el-billionaires-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"bet-el-billionaires-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 5000000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "BET-EL-BILLIONAIRES-ZAR",
+                    BeneficiaryBank = "Standard Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-advocate-basson")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondAdvocateBasson()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 1000000000.0,
+                    Currency = "ZAR",
+                    BankAccountId = "ADVOCATE-BASSON-ZAR",
+                    Reference = $"Sovereign Surety Bond {bondId} - Advocate Basson Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "Advocate Basson",
+                    SwiftCode = "ABZAZAJJ"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_advocate_basson", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Advocate Basson",
+                    bondAmount = 1000000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "ZAR",
+                    "Advocate Basson",
+                    "ABSA Bank",
+                    "ADVOCATE-BASSON-ZAR",
+                    "632005",
+                    "ABZAZAJJ"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "ZAR",
+                    "Advocate Basson",
+                    "ABSA Bank",
+                    "ADVOCATE-BASSON-ZAR",
+                    "632005",
+                    "ABZAZAJJ"
+                );
+                
+                var lloydsCertificateFileName = $"advocate-basson-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"advocate-basson-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 1000000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "ADVOCATE-BASSON-ZAR",
+                    BeneficiaryBank = "ABSA Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-b-riley")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondBRiley()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 100000000.0,
+                    Currency = "ZAR",
+                    BankAccountId = "B-RILEY-ZAR",
+                    Reference = $"Sovereign Surety Bond {bondId} - B. Riley Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "B. Riley",
+                    SwiftCode = "FIRNZAJJ"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_b_riley", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "B. Riley",
+                    bondAmount = 100000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "ZAR",
+                    "B. Riley",
+                    "FNB",
+                    "B-RILEY-ZAR",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "ZAR",
+                    "B. Riley",
+                    "FNB",
+                    "B-RILEY-ZAR",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+                
+                var lloydsCertificateFileName = $"b-riley-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"b-riley-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 100000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "B-RILEY-ZAR",
+                    BeneficiaryBank = "FNB",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-b-maiden")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondBMaiden()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 100000000.0,
+                    Currency = "ZAR",
+                    BankAccountId = "B-MAIDEN-ZAR",
+                    Reference = $"Sovereign Surety Bond {bondId} - B. Maiden Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "B. Maiden",
+                    SwiftCode = "FIRNZAJJ"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_b_maiden", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "B. Maiden",
+                    bondAmount = 100000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "ZAR",
+                    "B. Maiden",
+                    "FNB",
+                    "B-MAIDEN-ZAR",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "ZAR",
+                    "B. Maiden",
+                    "FNB",
+                    "B-MAIDEN-ZAR",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+                
+                var lloydsCertificateFileName = $"b-maiden-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"b-maiden-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 100000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "B-MAIDEN-ZAR",
+                    BeneficiaryBank = "FNB",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-luke-lee")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondLukeLee()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 100000000.0,
+                    Currency = "USD",
+                    BankAccountId = "LUKE-LEE-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Luke Lee Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "Luke Lee",
+                    SwiftCode = "WFBIUS6S"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_luke_lee", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Luke Lee",
+                    bondAmount = 100000000m,
+                    currency = "USD",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "Luke Lee",
+                    "Wells Fargo",
+                    "LUKE-LEE-USD",
+                    "121000248",
+                    "WFBIUS6S"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "Luke Lee",
+                    "Wells Fargo",
+                    "LUKE-LEE-USD",
+                    "121000248",
+                    "WFBIUS6S"
+                );
+                
+                var lloydsCertificateFileName = $"luke-lee-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"luke-lee-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 100000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "LUKE-LEE-USD",
+                    BeneficiaryBank = "Wells Fargo",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-general-benjii")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondGeneralBenjii()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 100000000.0,
+                    Currency = "USD",
+                    BankAccountId = "GENERAL-BENJII-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - General Benjii Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "General Benjii",
+                    SwiftCode = "CITIUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_general_benjii", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "General Benjii",
+                    bondAmount = 100000000m,
+                    currency = "USD",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "General Benjii",
+                    "Citibank",
+                    "GENERAL-BENJII-USD",
+                    "021000089",
+                    "CITIUS33"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "General Benjii",
+                    "Citibank",
+                    "GENERAL-BENJII-USD",
+                    "021000089",
+                    "CITIUS33"
+                );
+                
+                var lloydsCertificateFileName = $"general-benjii-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"general-benjii-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 100000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "GENERAL-BENJII-USD",
+                    BeneficiaryBank = "Citibank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-denzil-thomas")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondDenzilThomas()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 10000000000.0,
+                    Currency = "EUR",
+                    BankAccountId = "DENZIL-THOMAS-EUR",
+                    Reference = $"Sovereign Surety Bond {bondId} - Denzil Thomas Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "Denzil Thomas",
+                    SwiftCode = "DEUTDEFF"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_denzil_thomas", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Denzil Thomas",
+                    bondAmount = 10000000000m,
+                    currency = "EUR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true,
+                    lloydsReference = $"{bondId}-{certificateId}"
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    10000000000m,
+                    "EUR",
+                    "Denzil Thomas",
+                    "Deutsche Bank",
+                    "DENZIL-THOMAS-EUR",
+                    "70070010",
+                    "DEUTDEFF"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    10000000000m,
+                    "EUR",
+                    "Denzil Thomas",
+                    "Deutsche Bank",
+                    "DENZIL-THOMAS-EUR",
+                    "70070010",
+                    "DEUTDEFF"
+                );
+                
+                var lloydsCertificateFileName = $"denzil-thomas-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"denzil-thomas-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 10000000000m,
+                    Currency = "EUR",
+                    BeneficiaryAccount = "DENZIL-THOMAS-EUR",
+                    BeneficiaryBank = "Deutsche Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-latham-dixon")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondLathamDixon()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 1000000000.0,
+                    Currency = "USD",
+                    BankAccountId = "LATHAM-DIXON-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Latham Dixon Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "Latham Dixon",
+                    SwiftCode = "JPMCUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_latham_dixon", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Latham Dixon",
+                    bondAmount = 1000000000m,
+                    currency = "USD",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "USD",
+                    "Latham Dixon",
+                    "JPMorgan Chase",
+                    "LATHAM-DIXON-USD",
+                    "021000021",
+                    "JPMCUS33"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "USD",
+                    "Latham Dixon",
+                    "JPMorgan Chase",
+                    "LATHAM-DIXON-USD",
+                    "021000021",
+                    "JPMCUS33"
+                );
+                
+                var lloydsCertificateFileName = $"latham-dixon-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"latham-dixon-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 1000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "LATHAM-DIXON-USD",
+                    BeneficiaryBank = "JPMorgan Chase",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-brian-esposito")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondBrianEsposito()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 500000000.0,
+                    Currency = "USD",
+                    BankAccountId = "BRIAN-ESPOSITO-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Brian Esposito Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "Brian Esposito",
+                    SwiftCode = "BOFAUS3N"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_brian_esposito", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Brian Esposito",
+                    bondAmount = 500000000m,
+                    currency = "USD",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true,
+                    lloydsWrapped = true,
+                    lloydsReference = $"LLOYD-BE-{bondId}-{certificateId}"
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    500000000m,
+                    "USD",
+                    "Brian Esposito",
+                    "Bank of America",
+                    "BRIAN-ESPOSITO-USD",
+                    "026009593",
+                    "BOFAUS3N"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    500000000m,
+                    "USD",
+                    "Brian Esposito",
+                    "Bank of America",
+                    "BRIAN-ESPOSITO-USD",
+                    "026009593",
+                    "BOFAUS3N"
+                );
+                
+                var lloydsCertificateFileName = $"brian-esposito-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"brian-esposito-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 500000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "BRIAN-ESPOSITO-USD",
+                    BeneficiaryBank = "Bank of America",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-s-moyo")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondSMoyo()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId.ToString(), 
+                    requiredSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.NewGuid();
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    Amount = 150000000.0,
+                    Currency = "ZAR",
+                    BankAccountId = "S-MOYO-ZAR",
+                    Reference = $"Sovereign Surety Bond {bondId} - S. Moyo Infrastructure Development - KCSA Vault 500B EUR",
+                    BeneficiaryName = "S. Moyo",
+                    SwiftCode = "SBZAZAJJ"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_s_moyo", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "S. Moyo",
+                    bondAmount = 150000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true,
+                    nonLloydsOnly = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    150000000m,
+                    "ZAR",
+                    "S. Moyo",
+                    "Standard Bank",
+                    "S-MOYO-ZAR",
+                    "051001",
+                    "SBZAZAJJ"
+                );
+                
+                var nonLloydsCertificateFileName = $"s-moyo-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 150000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "S-MOYO-ZAR",
+                    BeneficiaryBank = "Standard Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-jesse-brookes")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondJesseBrookes()
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_jesse_brookes_initiated", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    amount = 1000000000m,
+                    currency = "USD",
+                    beneficiary = "Jesse Brookes",
+                    username = "jesse@korenet.cloud"
+                });
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = 1000000000.0,
+                    Currency = "USD",
+                    BankAccountId = "JESSE-BROOKES-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Jesse Brookes - Kore Collective",
+                    BeneficiaryName = "Jesse Brookes",
+                    SwiftCode = "CHASUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 1000000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-JESSE-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var lloydsResult = new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 1000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "JESSE-BROOKES-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                };
+
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "USD",
+                    "Jesse Brookes",
+                    "Chase Bank",
+                    "JESSE-BROOKES-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "USD",
+                    "Jesse Brookes",
+                    "Chase Bank",
+                    "JESSE-BROOKES-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var lloydsCertificateFileName = $"jesse-brookes-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"jesse-brookes-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_jesse_brookes_completed", new { 
+                    bondId = bondId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = 1000000000m,
+                    beneficiary = "Jesse Brookes",
+                    accountNumber = "JESSE-BROOKES-USD",
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 1000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "JESSE-BROOKES-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-manny-potes")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondMannyPotes()
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_manny_potes_initiated", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    amount = 5000000000m,
+                    currency = "USD",
+                    beneficiary = "Manny Potes",
+                    username = "manny@korenet.cloud"
+                });
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = 5000000000.0,
+                    Currency = "USD",
+                    BankAccountId = "MANNY-POTES-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Manny Potes - Kore Collective",
+                    BeneficiaryName = "Manny Potes",
+                    SwiftCode = "CHASUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 5000000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-MANNY-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    5000000000m,
+                    "USD",
+                    "Manny Potes",
+                    "Chase Bank",
+                    "MANNY-POTES-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    5000000000m,
+                    "USD",
+                    "Manny Potes",
+                    "Chase Bank",
+                    "MANNY-POTES-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var lloydsCertificateFileName = $"manny-potes-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"manny-potes-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_manny_potes_completed", new { 
+                    bondId = bondId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = 5000000000m,
+                    beneficiary = "Manny Potes",
+                    accountNumber = "MANNY-POTES-USD",
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 5000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "MANNY-POTES-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-mensah")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondMensah()
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_mensah_initiated", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    amount = 1000000000m,
+                    currency = "USD",
+                    beneficiary = "Mensah",
+                    username = "mensah@korenet.cloud",
+                    bankDetails = "Togo Ecobank"
+                });
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = 1000000000.0,
+                    Currency = "USD",
+                    BankAccountId = "MENSAH-TOGO-ECOBANK-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Mensah - Togo Ecobank - Kore Collective",
+                    BeneficiaryName = "Mensah",
+                    SwiftCode = "ECOCTGTG"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 1000000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-MENSAH-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "USD",
+                    "Mensah",
+                    "Ecobank Togo",
+                    "MENSAH-TOGO-ECOBANK-USD",
+                    "ECOTG001",
+                    "ECOCTGTG"
+                );
+                
+                var nonLloydsCertificateFileName = $"mensah-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_mensah_completed", new { 
+                    bondId = bondId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = 1000000000m,
+                    beneficiary = "Mensah",
+                    accountNumber = "MENSAH-TOGO-ECOBANK-USD",
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName,
+                    bankDetails = "Ecobank Togo"
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 1000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "MENSAH-TOGO-ECOBANK-USD",
+                    BeneficiaryBank = "Ecobank Togo",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-media-law-group")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondMediaLawGroup()
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_media_law_group_initiated", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    amount = 100000000m,
+                    currency = "USD",
+                    beneficiary = "Media Law Group",
+                    username = "media@korenet.cloud"
+                });
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = 100000000.0,
+                    Currency = "USD",
+                    BankAccountId = "MEDIA-LAW-GROUP-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Media Law Group - Kore Collective",
+                    BeneficiaryName = "Media Law Group",
+                    SwiftCode = "CHASUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 100000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-MEDIA-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "Media Law Group",
+                    "Chase Bank",
+                    "MEDIA-LAW-GROUP-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    100000000m,
+                    "USD",
+                    "Media Law Group",
+                    "Chase Bank",
+                    "MEDIA-LAW-GROUP-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var lloydsCertificateFileName = $"media-law-group-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"media-law-group-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_media_law_group_completed", new { 
+                    bondId = bondId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = 100000000m,
+                    beneficiary = "Media Law Group",
+                    accountNumber = "MEDIA-LAW-GROUP-USD",
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 100000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "MEDIA-LAW-GROUP-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("create-sovereign-surety-bond-ambient-morrison-connect")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondAmbientMorrisonConnect()
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_ambient_morrison_connect_initiated", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    amount = 50000000000m,
+                    currency = "USD",
+                    beneficiary = "Ambient Morrison Connect",
+                    username = "ambient@korenet.cloud",
+                    bondType = "Lloyd's Wrapped"
+                });
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = 50000000000.0,
+                    Currency = "USD",
+                    BankAccountId = "AMBIENT-MORRISON-CONNECT-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Ambient Morrison Connect - Lloyd's Wrapped - Kore Collective",
+                    BeneficiaryName = "Ambient Morrison Connect",
+                    SwiftCode = "CHASUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 50000000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-AMBIENT-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    50000000000m,
+                    "USD",
+                    "Ambient Morrison Connect",
+                    "Chase Bank",
+                    "AMBIENT-MORRISON-CONNECT-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var lloydsCertificateFileName = $"ambient-morrison-connect-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_ambient_morrison_connect_completed", new { 
+                    bondId = bondId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = 50000000000m,
+                    beneficiary = "Ambient Morrison Connect",
+                    accountNumber = "AMBIENT-MORRISON-CONNECT-USD",
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    bondType = "Lloyd's Wrapped Only"
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 50000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "AMBIENT-MORRISON-CONNECT-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+        [HttpPost("create-10m-callable-bond")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Create10MCallableBond([FromBody] Models.CallableBondRequest request)
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    bondId.ToString(), 
+                    new[] { "General Benjii", "BW Maiden" }, 
+                    2
+                );
+
+                if (!isValidSignature)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = "Multi-signature validation failed - requires General Benjii and BW Maiden approval"
+                    });
+                }
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = (double)(request.Amount),
+                    Currency = request.Currency,
+                    BankAccountId = request.AccountNumber,
+                    Reference = $"10M Callable Bond {bondId} - {request.BeneficiaryName}",
+                    BeneficiaryName = request.BeneficiaryName,
+                    SwiftCode = request.SwiftCode
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var mt103Reference = $"MT103-10M-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    request.Amount,
+                    request.Currency,
+                    request.BeneficiaryName,
+                    request.BankName,
+                    request.AccountNumber,
+                    request.BranchCode,
+                    request.SwiftCode
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    request.Amount,
+                    request.Currency,
+                    request.BeneficiaryName,
+                    request.BankName,
+                    request.AccountNumber,
+                    request.BranchCode,
+                    request.SwiftCode
+                );
+                
+                var lloydsCertificateFileName = $"callable-bond-certificate-10m-lloyds-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"callable-bond-certificate-10m-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("10m_callable_bond_created", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    beneficiary = request.BeneficiaryName,
+                    accountNumber = request.AccountNumber,
+                    mt103Reference,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = request.Amount,
+                    Currency = request.Currency,
+                    BeneficiaryAccount = request.AccountNumber,
+                    BeneficiaryBank = request.BankName,
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+
+
+        [HttpPost("create-sovereign-surety-bond-mfundo-nela")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondMfundoNela()
+        {
+            try
+            {
+                var bondId = Guid.NewGuid();
+                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
+                var insurancePolicyId = Guid.NewGuid();
+                var certificateId = Guid.NewGuid();
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_mfundo_nela_initiated", new { 
+                    bondId = bondId.ToString(),
+                    vaultId = vaultId.ToString(),
+                    amount = 1000000000m,
+                    currency = "USD",
+                    beneficiary = "Mfundo Nela",
+                    username = "mfundo@korenet.cloud"
+                });
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = vaultId,
+                    Amount = 1000000000.0,
+                    Currency = "USD",
+                    BankAccountId = "MFUNDO-NELA-USD",
+                    Reference = $"Sovereign Surety Bond {bondId} - Mfundo Nela - Kore Collective",
+                    BeneficiaryName = "Mfundo Nela",
+                    SwiftCode = "CHASUS33"
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new SovereignSuretyBondResult
+                    {
+                        Success = false,
+                        Error = $"Vault transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 1000000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-MFUNDO-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString()[..8].ToUpper()}";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "USD",
+                    "Mfundo Nela",
+                    "Chase Bank",
+                    "MFUNDO-NELA-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId.ToString(),
+                    1000000000m,
+                    "USD",
+                    "Mfundo Nela",
+                    "Chase Bank",
+                    "MFUNDO-NELA-USD",
+                    "021000021",
+                    "CHASUS33"
+                );
+                
+                var lloydsCertificateFileName = $"mfundo-nela-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var nonLloydsCertificateFileName = $"mfundo-nela-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+
+                await _auditTrail.LogAsync("sovereign_surety_bond_mfundo_nela_completed", new { 
+                    bondId = bondId.ToString(),
+                    transferId = transferResult.TransferId,
+                    amount = 1000000000m,
+                    beneficiary = "Mfundo Nela",
+                    accountNumber = "MFUNDO-NELA-USD",
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status,
+                    lloydsCertificateFile = lloydsCertificateFileName,
+                    nonLloydsCertificateFile = nonLloydsCertificateFileName
+                });
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId.ToString(),
+                    VaultId = vaultId.ToString(),
+                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId.ToString(),
+                    BondAmount = 1000000000m,
+                    Currency = "USD",
+                    BeneficiaryAccount = "MFUNDO-NELA-USD",
+                    BeneficiaryBank = "Chase Bank",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new SovereignSuretyBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
+
+
+
+        [HttpPost("call-sovereign-surety-bond")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CallSovereignSuretyBond([FromBody] BondCallRequest request)
+        {
+            try
+            {
+                var callKoreID = Guid.NewGuid().ToString();
+                
+                await _auditTrail.LogAsync("bond_call_initiated", new { 
+                    bondKoreID = request.BondKoreID,
+                    callKoreID,
+                    callerKoreID = request.CallerKoreID,
+                    beneficiaryName = request.BeneficiaryName,
+                    accountNumber = request.AccountNumber
+                });
+
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    request.BondKoreID, 
+                    request.AuthorizedSigners, 
+                    2
+                );
+                
+                if (!isValidSignature)
+                {
+                    return BadRequest(new BondCallResult
+                    {
+                        Success = false,
+                        Error = "Bond call requires dual signature authorization"
+                    });
+                }
+
+                if (!string.IsNullOrEmpty(request.VaultAccountNumber))
+                {
+                    var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+                    await _transferHandler.PairBankAccountAsync(vaultId, request.VaultAccountNumber, request.BankName, request.SwiftCode);
+                }
+
+                var transferRequest = new Models.VaultToBankTransferRequest
+                {
+                    VaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"),
+                    Amount = (double)request.CallAmount,
+                    Currency = "ZAR",
+                    BankAccountId = request.AccountNumber,
+                    Reference = $"Bond Call {callKoreID} - {request.BeneficiaryName}",
+                    BeneficiaryName = request.BeneficiaryName,
+                    SwiftCode = request.SwiftCode
+                };
+
+                var transferResult = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+                
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new BondCallResult
+                    {
+                        Success = false,
+                        Error = $"Bond call transfer failed: {transferResult.Error}"
+                    });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = (double)request.CallAmount,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH"
+                };
+                
+                var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
+                var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
+
+                var mt103Reference = $"MT103-CALL-{DateTime.UtcNow:yyyyMMddHHmmss}-{callKoreID[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("bond_call_completed", new { 
+                    bondKoreID = request.BondKoreID,
+                    callKoreID,
+                    transferId = transferResult.TransferId,
+                    amount = request.CallAmount,
+                    beneficiary = request.BeneficiaryName,
+                    accountNumber = request.AccountNumber,
+                    mt103Reference,
+                    settlementStatus = settlementResult.Status
+                });
+
+                return Ok(new BondCallResult
+                {
+                    Success = true,
+                    CallKoreID = callKoreID,
+                    TransferID = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    ProcessedAt = DateTime.UtcNow,
+                    Message = $"Bond call processed successfully - {request.CallAmount:C} ZAR transferred to {request.BeneficiaryName}"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new BondCallResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
+            }
+        }
+
     }
+    public class VaultTransferRequest
+    {
+        public Guid FromVaultId { get; set; }
+        public Guid ToVaultId { get; set; }
+        public double Amount { get; set; }
+        public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
 
     public class FiatConversionRequest
     {
@@ -1676,7 +4252,7 @@ namespace KoreNet.API.Controllers
         public string SwiftCode { get; set; } = string.Empty;
     }
 
-    public class CryptoTransferRequest
+    public class LegacyCryptoTransferRequest
     {
         public string FromVaultId { get; set; } = string.Empty;
         public string ToAddress { get; set; } = string.Empty;
@@ -1686,6 +4262,35 @@ namespace KoreNet.API.Controllers
         public bool? ApprovedExecution { get; set; }
         public bool? OverrideApproval { get; set; }
         public string Description { get; set; } = string.Empty;
+    }
+
+    public class WilkoAccountingTransferRequest
+    {
+        public decimal Amount { get; set; } = 1000000.0m;
+        public string Currency { get; set; } = "ZAR";
+        public string BeneficiaryName { get; set; } = "WILKO ACCOUNTING (PTY) LTD";
+        public string AccountNumber { get; set; } = "012748994";
+        public string BankName { get; set; } = "Standard Bank";
+        public string BranchCode { get; set; } = "012345";
+        public string SwiftCode { get; set; } = "SBZAZAJJ";
+        public string Reference { get; set; } = "Approved transfer to Wilko Accounting";
+        public string AuthorizedBy { get; set; } = "bryan@korenet.cloud";
+        public bool AutoApproval { get; set; } = true;
+    }
+
+    public class WilkoAccountingTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string MT103Reference { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string Status { get; set; } = "approved";
+        public bool AutoApprovalApplied { get; set; }
+        public DateTime ProcessedAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
     }
 
     [HttpPost("sync-capitec-vault-with-bank")]
