@@ -227,6 +227,38 @@ resource "azurerm_dns_a_record" "command" {
   records             = [var.kubernetes_external_ip]
 }
 
+resource "azurerm_dns_a_record" "pay" {
+  name                = "pay"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = ["170.10.161.28"]
+}
+
+resource "azurerm_dns_a_record" "connect" {
+  name                = "connect"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = ["170.10.161.28"]
+}
+
+resource "azurerm_dns_a_record" "rails" {
+  name                = "rails"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = ["170.10.161.28"]
+}
+
+resource "azurerm_dns_a_record" "wealth" {
+  name                = "wealth"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = ["170.10.161.28"]
+}
+
 
 resource "azurerm_dns_cname_record" "autodiscover" {
   name                = "autodiscover"
