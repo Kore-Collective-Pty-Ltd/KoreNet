@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <PublishSingleFile>false</PublishSingleFile>
@@ -16,9 +16,6 @@
   <ItemGroup>
     <Protobuf Include="Protos/korefabric.proto" GrpcServices="Server" />
     <Protobuf Include="Protos/paylockx_vault_service.proto" GrpcServices="Client" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
