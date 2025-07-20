@@ -21,6 +21,7 @@ namespace Fabric.Data
             services.AddScoped<IIdentityRepository, IdentityRepository>();
             services.AddScoped<IValueRepository, ValueRepository>();
             services.AddScoped<ISequenceRepository, SequenceRepository>();
+            services.AddScoped<IBankAccountPairingRepository, BankAccountPairingRepository>();
 
             services.AddGrpc();
             services.AddScoped<VaultGrpcService>();

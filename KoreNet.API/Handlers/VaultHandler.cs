@@ -15,6 +15,9 @@ namespace KoreNet.API.Handlers
         Task UpdateBalanceAsync(Guid vaultId, double delta);
         Task<string> CreatePayLockXVaultAsync(string ownerId, double initialBalance);
         Task<bool> ValidateMultiSignatureAsync(Guid vaultId, string[] signers, int threshold);
+
+        Task<object> GetAllVaultsByTypeAsync(string ownerId);
+
         Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName);
         Task<string> PairTRC20WalletAsync(Guid vaultId, string walletAddress, string walletType);
         Task<string> TransferUSDTAsync(Guid vaultId, string toAddress, double amount, string[] signers);
@@ -424,6 +427,40 @@ namespace KoreNet.API.Handlers
                 SuretyBondId = suretyBondId.ToString(),
                 InsurancePolicyId = insurancePolicyId.ToString()
             };
+        }
+
+        public async Task<object> GetAllVaultsByTypeAsync(string ownerId)
+        {
+            await _auditTrail.LogAsync("GetAllVaultsByType", new { ownerId });
+
+            var request = new Fabric.Data.Protos.GetAllVaultsByTypeRequest
+            {
+                OwnerId = ownerId
+            };
+
+            var response = await _client.GetAllVaultsByTypeAsync(request);
+            if (!response.Success)
+                throw new Exception(response.Error);
+
+            var vaultGroups = response.VaultGroups.Select(g => new
+            {
+                vaultType = g.VaultType,
+                count = g.Count,
+                vaults = g.Vaults.Select(v => new
+                {
+                    vaultId = v.VaultId,
+                    balance = v.Balance,
+                    vaultType = v.VaultType,
+                    multiSigThreshold = v.MultiSigThreshold,
+                    authorizedSigners = v.AuthorizedSigners.ToArray(),
+                    jurisdiction = v.Jurisdiction,
+                    weeklyLimit = v.WeeklyLimit,
+                    isLocked = v.IsLocked,
+                    createdAt = v.CreatedAt
+                }).ToArray()
+            }).ToArray();
+
+            return vaultGroups;
         }
 
         public async Task<VaultCreationResult> CreateEcobankGhanaVaultAsync(string accountNumber, double initialBalance, double reserveAmount)
