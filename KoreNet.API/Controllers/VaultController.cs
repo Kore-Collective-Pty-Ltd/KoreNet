@@ -85,7 +85,19 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpPost("{vaultId}/issue-card")]
+        [HttpGet("all-by-type")]
+        public async Task<IActionResult> GetAllVaultsByType([FromQuery] string ownerId)
+        {
+            try
+            {
+                var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(ownerId);
+                return Ok(new { success = true, vaultGroups });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+
+[HttpPost("{vaultId}/issue-card")]
         public async Task<IActionResult> IssueCard(Guid vaultId, [FromBody] IssueCardRequest request)
         {
             try
