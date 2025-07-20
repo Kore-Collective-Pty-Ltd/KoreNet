@@ -1,4 +1,5 @@
 using KoreNet.API.Handlers;
+using KoreNet.API.Services;
 using Common.Fabric;
 using Fabric.Data;
 using Fabric.Data.Protos;
@@ -104,6 +105,7 @@ builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
+builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
 builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
@@ -229,9 +231,9 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-var app = builder.Build();
+builder.WebHost.UseUrls("http://0.0.0.0:80");
 
-app.Urls.Add("http://0.0.0.0:80");
+var app = builder.Build();
 
 app.UseSwagger(c =>
 {
@@ -256,6 +258,18 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
+
+app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
+{
+    context.Items["SkipAuth"] = true;
+    await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
+}).AllowAnonymous();
+
+app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
+{
+    context.Items["SkipAuth"] = true;
+    await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
+}).AllowAnonymous();
 
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
