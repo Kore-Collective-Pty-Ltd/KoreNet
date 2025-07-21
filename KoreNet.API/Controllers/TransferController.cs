@@ -1815,19 +1815,18 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = "Williams Hunt payment failed", Details = ex.Message });
             }
         }
-    }
 
-    public class VaultTransferRequest
+        public class VaultTransferRequest
     {
         public Guid FromVaultId { get; set; }
         public Guid ToVaultId { get; set; }
         public double Amount { get; set; }
         public string[] Signers { get; set; } = Array.Empty<string>();
-    }
+        }
 
-    [HttpPost("standard-bank-wilko-accounting")]
-    [AllowAnonymous]
-    public async Task<IActionResult> ProcessWilkoAccountingTransfer([FromBody] WilkoAccountingTransferRequest request)
+        [HttpPost("standard-bank-wilko-accounting")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ProcessWilkoAccountingTransfer([FromBody] WilkoAccountingTransferRequest request)
         {
             try
             {
@@ -4187,33 +4186,32 @@ namespace KoreNet.API.Controllers
             }
         }
 
-    public class VaultTransferRequest
+        public class VaultTransferRequest
     {
         public Guid FromVaultId { get; set; }
         public Guid ToVaultId { get; set; }
         public double Amount { get; set; }
         public string[] Signers { get; set; } = Array.Empty<string>();
-    }
+        }
 
-
-    public class FiatConversionRequest
+        public class FiatConversionRequest
     {
         public Guid VaultId { get; set; }
         public double Amount { get; set; }
         public string FromCurrency { get; set; } = string.Empty;
         public string ToCurrency { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
-    }
+        }
 
-    public class LickExtractionRequest
+        public class LickExtractionRequest
     {
         public Guid VaultId { get; set; }
         public double Amount { get; set; }
         public string ExtractionType { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
-    }
+        }
 
-    public class HSBCVaultDissolutionRequest
+        public class HSBCVaultDissolutionRequest
     {
         [Required]
         public string SourceVaultId { get; set; } = string.Empty;
@@ -4234,9 +4232,9 @@ namespace KoreNet.API.Controllers
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
         
         public string? Reference { get; set; }
-    }
+        }
 
-    public class BankAccountPairingRequest
+        public class BankAccountPairingRequest
     {
         [Required]
         public Guid VaultId { get; set; }
@@ -4249,9 +4247,9 @@ namespace KoreNet.API.Controllers
         
         [Required]
         public string SwiftCode { get; set; } = string.Empty;
-    }
+        }
 
-    public class LegacyCryptoTransferRequest
+        public class LegacyCryptoTransferRequest
     {
         public string FromVaultId { get; set; } = string.Empty;
         public string ToAddress { get; set; } = string.Empty;
@@ -4261,9 +4259,9 @@ namespace KoreNet.API.Controllers
         public bool? ApprovedExecution { get; set; }
         public bool? OverrideApproval { get; set; }
         public string Description { get; set; } = string.Empty;
-    }
+        }
 
-    public class WilkoAccountingTransferRequest
+        public class WilkoAccountingTransferRequest
     {
         public decimal Amount { get; set; } = 1000000.0m;
         public string Currency { get; set; } = "ZAR";
@@ -4275,9 +4273,9 @@ namespace KoreNet.API.Controllers
         public string Reference { get; set; } = "Approved transfer to Wilko Accounting";
         public string AuthorizedBy { get; set; } = "bryan@korenet.cloud";
         public bool AutoApproval { get; set; } = true;
-    }
+        }
 
-    public class WilkoAccountingTransferResult
+        public class WilkoAccountingTransferResult
     {
         public bool Success { get; set; }
         public string TransferId { get; set; } = string.Empty;
