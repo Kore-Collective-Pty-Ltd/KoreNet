@@ -4172,9 +4172,9 @@ namespace KoreNet.API.Controllers
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var authorizationResult = await _transferHandler.ValidateMultiSignatureAsync("CAPITEC-VAULT-SYNC", requiredSigners, 2);
                 
-                if (!authorizationResult.IsValid)
+                if (!authorizationResult)
                 {
-                    return BadRequest(new { error = "Multi-signature validation failed", details = authorizationResult.ErrorMessage });
+                    return BadRequest(new { error = "Multi-signature validation failed", details = "Insufficient signatures for Capitec vault synchronization" });
                 }
                 
                 var syncResult = new
