@@ -1824,12 +1824,6 @@ namespace KoreNet.API.Controllers
         public double Amount { get; set; }
         public string[] Signers { get; set; } = Array.Empty<string>();
     }
-}
-
-namespace KoreNet.API.Controllers
-{
-    public partial class TransferController
-    {
         [HttpPost("standard-bank-wilko-accounting")]
         [AllowAnonymous]
         public async Task<IActionResult> ProcessWilkoAccountingTransfer([FromBody] WilkoAccountingTransferRequest request)
