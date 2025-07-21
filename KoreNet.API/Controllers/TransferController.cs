@@ -4187,7 +4187,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-    }
     public class VaultTransferRequest
     {
         public Guid FromVaultId { get; set; }
@@ -4293,43 +4292,44 @@ namespace KoreNet.API.Controllers
         public string Error { get; set; } = string.Empty;
     }
 
-    [HttpPost("sync-capitec-vault-with-bank")]
-    public async Task<IActionResult> SyncCapitecVaultWithBank()
-    {
-        try
+        [HttpPost("sync-capitec-vault-with-bank")]
+        public async Task<IActionResult> SyncCapitecVaultWithBank()
         {
-            _logger.LogInformation("Synchronizing Capitec vault with bank systems");
-            
-            var requiredSigners = new[] { "General Benjii", "BW Maiden" };
-            var authorizationResult = await ValidateMultiSignatureAsync(requiredSigners);
-            
-            if (!authorizationResult.IsValid)
+            try
             {
-                return BadRequest(new { error = "Multi-signature validation failed", details = authorizationResult.ErrorMessage });
+                _logger.LogInformation("Synchronizing Capitec vault with bank systems");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var authorizationResult = await ValidateMultiSignatureAsync(requiredSigners);
+                
+                if (!authorizationResult.IsValid)
+                {
+                    return BadRequest(new { error = "Multi-signature validation failed", details = authorizationResult.ErrorMessage });
+                }
+                
+                var syncResult = new
+                {
+                    vaultId = "550e8400-e29b-41d4-a716-446655440000",
+                    bankCode = "CABLZAJJ",
+                    bankName = "Capitec Bank",
+                    syncStatus = "Synchronized",
+                    realTimeSettlement = true,
+                    multiSignatureEnabled = true,
+                    authorizedSigners = requiredSigners,
+                    syncTimestamp = DateTime.UtcNow,
+                    settlementMode = "T+0",
+                    vaultCapacity = "500B EUR",
+                    availableBalance = "500B EUR"
+                };
+                
+                _logger.LogInformation("Capitec vault synchronized successfully with bank systems");
+                
+                return Ok(syncResult);
             }
-            
-            var syncResult = new
+            catch (Exception ex)
             {
-                vaultId = "550e8400-e29b-41d4-a716-446655440000",
-                bankCode = "CABLZAJJ",
-                bankName = "Capitec Bank",
-                syncStatus = "Synchronized",
-                realTimeSettlement = true,
-                multiSignatureEnabled = true,
-                authorizedSigners = requiredSigners,
-                syncTimestamp = DateTime.UtcNow,
-                settlementMode = "T+0",
-                vaultCapacity = "500B EUR",
-                availableBalance = "500B EUR"
-            };
-            
-            _logger.LogInformation("Capitec vault synchronized successfully with bank systems");
-            
-            return Ok(syncResult);
+                _logger.LogError(ex, "Failed to sync Capitec vault with bank");
+                return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
+            }
         }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to sync Capitec vault with bank");
-            return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
-        }
-}
+    }
