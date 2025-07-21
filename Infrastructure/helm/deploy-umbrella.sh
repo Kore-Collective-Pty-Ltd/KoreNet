@@ -4,8 +4,8 @@ set -e
 
 NAMESPACE="korenet"
 RELEASE_NAME="korenet-enterprise"
-CHART_PATH="./helm/korenet-umbrella"
-VALUES_FILE="./helm/korenet-umbrella/values.yaml"
+CHART_PATH="./korenet-umbrella"
+VALUES_FILE="./korenet-umbrella/values.yaml"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
