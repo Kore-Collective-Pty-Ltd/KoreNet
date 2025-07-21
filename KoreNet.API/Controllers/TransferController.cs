@@ -4170,7 +4170,7 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("Synchronizing Capitec vault with bank systems");
                 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
-                var authorizationResult = await ValidateMultiSignatureAsync(requiredSigners);
+                var authorizationResult = await _transferHandler.ValidateMultiSignatureAsync("CAPITEC-VAULT-SYNC", requiredSigners, 2);
                 
                 if (!authorizationResult.IsValid)
                 {
