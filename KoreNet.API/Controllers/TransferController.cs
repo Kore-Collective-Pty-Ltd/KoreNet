@@ -1824,9 +1824,10 @@ namespace KoreNet.API.Controllers
         public double Amount { get; set; }
         public string[] Signers { get; set; } = Array.Empty<string>();
     }
-        [HttpPost("standard-bank-wilko-accounting")]
-        [AllowAnonymous]
-        public async Task<IActionResult> ProcessWilkoAccountingTransfer([FromBody] WilkoAccountingTransferRequest request)
+
+    [HttpPost("standard-bank-wilko-accounting")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ProcessWilkoAccountingTransfer([FromBody] WilkoAccountingTransferRequest request)
         {
             try
             {
@@ -4331,5 +4332,4 @@ namespace KoreNet.API.Controllers
             _logger.LogError(ex, "Failed to sync Capitec vault with bank");
             return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
         }
-    }
 }
