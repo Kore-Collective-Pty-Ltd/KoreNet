@@ -96,8 +96,10 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
 
-[HttpPost("{vaultId}/issue-card")]
+        [HttpPost("{vaultId}/issue-card")]
         public async Task<IActionResult> IssueCard(Guid vaultId, [FromBody] IssueCardRequest request)
         {
             try
