@@ -86,14 +86,7 @@ if [ -z "$RABBITMQ_PASSWORD" ]; then
     RABBITMQ_PASSWORD="korenet-rabbitmq-password"
 fi
 
-kubectl create secret generic korenet-secrets \
-    --namespace=${NAMESPACE} \
-    --from-literal=database-connection-string="${DATABASE_CONNECTION_STRING}" \
-    --from-literal=jwt-secret-key="${JWT_SECRET_KEY}" \
-    --from-literal=encryption-key="${ENCRYPTION_KEY}" \
-    --from-literal=paylockx-api-key="${PAYLOCKX_API_KEY}" \
-    --from-literal=rabbitmq-password="${RABBITMQ_PASSWORD}" \
-    --dry-run=client -o yaml | kubectl apply -f -
+echo -e "${YELLOW}📋 Note: Secrets will be managed by Helm during deployment${NC}"
 
 echo -e "${YELLOW}📋 Note: Docker images should be built separately using ./build-images.sh${NC}"
 echo -e "${YELLOW}📋 Skipping Docker builds in deployment phase for faster startup${NC}"
