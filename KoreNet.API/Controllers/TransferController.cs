@@ -4338,5 +4338,4 @@ namespace KoreNet.API.Controllers
             return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
         }
     }
-    }
 }
