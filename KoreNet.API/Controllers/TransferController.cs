@@ -942,22 +942,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpPost("create-sovereign-surety-bond-muzisat")]
-        public async Task<IActionResult> CreateSovereignSuretyBondMuzisat()
-        {
-            try
-            {
-                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
-                
-                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
-                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(), 
-                    requiredSigners, 
-                    2
-                );
-                
-                if (!isValidSignature)
                 {
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
@@ -1814,14 +1798,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "Failed to process Williams Hunt 8.5M ZAR payment");
                 return StatusCode(500, new { Error = "Williams Hunt payment failed", Details = ex.Message });
             }
-        }
-
-        public class VaultTransferRequest
-    {
-        public Guid FromVaultId { get; set; }
-        public Guid ToVaultId { get; set; }
-        public double Amount { get; set; }
-        public string[] Signers { get; set; } = Array.Empty<string>();
         }
 
         [HttpPost("standard-bank-wilko-accounting")]
