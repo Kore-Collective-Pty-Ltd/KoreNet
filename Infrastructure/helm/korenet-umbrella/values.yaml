@@ -72,6 +72,12 @@ korenet-api:
     type: ClusterIP
     port: 80
     targetPort: 8080
+  sentinel:
+    enabled: true
+    apkPath: "/app/wwwroot/mobile"
+    apkFiles:
+      - "SentinelMobileApp-20250706-191254.apk"
+      - "SentinelMobileApp-latest.apk"
   ingress:
     enabled: true
     className: "nginx"
