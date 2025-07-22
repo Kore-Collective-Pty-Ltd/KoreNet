@@ -9,7 +9,8 @@ services:
       - "5000:80"
       - "5001:443"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -24,7 +25,8 @@ services:
     ports:
       - "5002:80"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -38,7 +40,8 @@ services:
     ports:
       - "5003:80"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -52,7 +55,8 @@ services:
     ports:
       - "5004:80"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -66,7 +70,8 @@ services:
     ports:
       - "5005:80"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
     depends_on:
       - sqlserver
     networks:
@@ -79,7 +84,8 @@ services:
     ports:
       - "5006:80"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
     depends_on:
       - sqlserver
     networks:
@@ -92,7 +98,8 @@ services:
     ports:
       - "5007:80"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
     depends_on:
       - sqlserver
     networks:
