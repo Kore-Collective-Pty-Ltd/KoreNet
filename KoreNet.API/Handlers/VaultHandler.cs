@@ -95,7 +95,7 @@ namespace KoreNet.API.Handlers
                     Currency = "EUR",
                     Owner = "ambient-morrison-connect",
                     IssuedCards = new[] { "Kore Black (Bryan Maiden)", "Ambient Black (Thabiso Mokoena)" },
-                    PairedWallets = new[] { "TRC20: TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg" },
+                    PairedWallets = new[] { "TRC20: TMtdcfJ1irrRdQLtzPuhBR1raxkWrSTsVQ" },
                     CreatedAt = DateTime.UtcNow.AddDays(-1)
                 }
             };
