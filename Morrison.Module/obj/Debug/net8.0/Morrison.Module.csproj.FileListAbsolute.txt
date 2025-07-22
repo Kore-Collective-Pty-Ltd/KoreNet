@@ -38,3 +38,4 @@
 /home/ubuntu/repos/KoreNet/Morrison.Module/obj/Debug/net8.0/refint/Morrison.Module.dll
 /home/ubuntu/repos/KoreNet/Morrison.Module/obj/Debug/net8.0/Morrison.Module.pdb
 /home/ubuntu/repos/KoreNet/Morrison.Module/obj/Debug/net8.0/ref/Morrison.Module.dll
+/home/ubuntu/repos/KoreNet/Morrison.Module/bin/Debug/net8.0/Fabric.Data.staticwebassets.endpoints.json
