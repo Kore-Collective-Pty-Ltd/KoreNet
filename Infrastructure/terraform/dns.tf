@@ -135,7 +135,7 @@ resource "azurerm_dns_a_record" "vip_wildcard" {
 variable "kubernetes_external_ip" {
   description = "External IP address of the Kubernetes ingress controller"
   type        = string
-  default     = "10.99.167.98"
+  default     = "4.156.247.187"
 }
 
 output "dns_zone_name_servers" {
@@ -232,7 +232,7 @@ resource "azurerm_dns_a_record" "pay" {
   zone_name           = azurerm_dns_zone.korenet_cloud.name
   resource_group_name = azurerm_resource_group.korenet.name
   ttl                 = 300
-  records             = ["170.10.161.28"]
+  records             = [var.kubernetes_external_ip]
 }
 
 resource "azurerm_dns_a_record" "connect" {
@@ -240,7 +240,7 @@ resource "azurerm_dns_a_record" "connect" {
   zone_name           = azurerm_dns_zone.korenet_cloud.name
   resource_group_name = azurerm_resource_group.korenet.name
   ttl                 = 300
-  records             = ["170.10.161.28"]
+  records             = [var.kubernetes_external_ip]
 }
 
 resource "azurerm_dns_a_record" "rails" {
@@ -248,7 +248,7 @@ resource "azurerm_dns_a_record" "rails" {
   zone_name           = azurerm_dns_zone.korenet_cloud.name
   resource_group_name = azurerm_resource_group.korenet.name
   ttl                 = 300
-  records             = ["170.10.161.28"]
+  records             = [var.kubernetes_external_ip]
 }
 
 resource "azurerm_dns_a_record" "wealth" {
@@ -256,9 +256,16 @@ resource "azurerm_dns_a_record" "wealth" {
   zone_name           = azurerm_dns_zone.korenet_cloud.name
   resource_group_name = azurerm_resource_group.korenet.name
   ttl                 = 300
-  records             = ["170.10.161.28"]
+  records             = [var.kubernetes_external_ip]
 }
 
+resource "azurerm_dns_a_record" "bank" {
+  name                = "bank"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
 
 resource "azurerm_dns_cname_record" "autodiscover" {
   name                = "autodiscover"
