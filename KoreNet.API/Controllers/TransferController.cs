@@ -942,126 +942,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpPost("create-sovereign-surety-bond-muzisat")]
-        public async Task<IActionResult> CreateSovereignSuretyBondMuzisat()
-        {
-            try
-            {
-                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
-                
-                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
-                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(), 
-                    requiredSigners, 
-                    2
-                );
-                
-                if (!isValidSignature)
-                {
-                    return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
-                }
-
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
-
-                var suretyBond = new Models.SovereignSuretyBond
-                {
-                    BondId = bondId,
-                    VaultId = vaultId,
-                    CustodianId = "kore-collective-custodian@korenet.vip",
-                    BondAmount = 150000000m,
-                    BondType = "sovereign_surety_infrastructure",
-                    IssuedAt = DateTime.UtcNow,
-                    ExpiresAt = DateTime.UtcNow.AddYears(10),
-                    NotarisedBy = "KoreNet-Sovereign-Authority",
-                    Status = "active"
-                };
-
-                var insurancePolicy = new Models.VaultInsurancePolicy
-                {
-                    PolicyId = insurancePolicyId,
-                    VaultId = vaultId,
-                    CoverageAmount = 300000000m,
-                    PolicyType = "callable_surety_comprehensive",
-                    IssuedAt = DateTime.UtcNow,
-                    ExpiresAt = DateTime.UtcNow.AddYears(10),
-                    Underwriter = "KoreNet-Insurance-Authority",
-                    Status = "active"
-                };
-
-                var fnbTransferRequest = new FnbFromVaultTransferRequest
-                {
-                    VaultId = kcsaVaultId,
-                    AccountId = "62653962889",
-                    Amount = 150000000.0,
-                    Currency = "ZAR",
-                    Reference = $"Sovereign Surety Bond {bondId} - Muzisat Pty Ltd Infrastructure Development - KCSA Vault 500B EUR",
-                    Signers = new[] { "General Benjii", "BW Maiden" }
-                };
-
-                var transferResult = await _transferHandler.ProcessFnbFromVaultTransferAsync(fnbTransferRequest);
-
-                if (!transferResult.Success)
-                {
-                    return BadRequest(new { success = false, error = $"FNB vault drawdown failed: {transferResult.Error}" });
-                }
-
-                var settlementRequest = new SettlementRequest
-                {
-                    TransactionKoreId = transferResult.TransferId,
-                    Amount = 150000000.0,
-                    SettlementRail = "SWIFT",
-                    Priority = "HIGH",
-                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
-                };
-                
-                var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
-
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
-
-                await _auditTrail.LogAsync("sovereign_surety_bond_muzisat", new
-                {
-                    bondId,
-                    vaultId,
-                    amount = 150000000.0,
-                    currency = "ZAR",
-                    beneficiary = "Muzisat Pty Ltd",
-                    accountNumber = "62653962889",
-                    bank = "FNB",
-                    username = "muzisat@korenet.cloud",
-                    mt103Reference,
-                    settlementId = settlementResult.SettlementId,
-                    insurancePolicyId,
-                    certificateId,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return Ok(new
-                {
-                    success = true,
-                    bondId = bondId.ToString(),
-                    vaultId = vaultId.ToString(),
-                    amount = 150000000.0,
-                    currency = "ZAR",
-                    beneficiary = "Muzisat Pty Ltd",
-                    accountNumber = "62653962889",
-                    bank = "FNB",
-                    mt103Reference,
-                    settlementId = settlementResult.SettlementId,
-                    insurancePolicyId = insurancePolicyId.ToString(),
-                    certificateId = certificateId.ToString(),
-                    issuedAt = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { success = false, error = ex.Message });
-            }
-        }
-
         [HttpPost("reinitialize-absa-vault")]
         public async Task<IActionResult> ReinitializeAbsaVault([FromBody] Models.AbsaVaultReinitializationRequest request = null)
         {
@@ -1815,15 +1695,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = "Williams Hunt payment failed", Details = ex.Message });
             }
         }
-    }
-
-    public class VaultTransferRequest
-    {
-        public Guid FromVaultId { get; set; }
-        public Guid ToVaultId { get; set; }
-        public double Amount { get; set; }
-        public string[] Signers { get; set; } = Array.Empty<string>();
-    }
 
         [HttpPost("standard-bank-wilko-accounting")]
         [AllowAnonymous]
@@ -4187,34 +4058,32 @@ namespace KoreNet.API.Controllers
             }
         }
 
-    }
-    public class VaultTransferRequest
+        public class VaultTransferRequest
     {
         public Guid FromVaultId { get; set; }
         public Guid ToVaultId { get; set; }
         public double Amount { get; set; }
         public string[] Signers { get; set; } = Array.Empty<string>();
-    }
+        }
 
-
-    public class FiatConversionRequest
+        public class FiatConversionRequest
     {
         public Guid VaultId { get; set; }
         public double Amount { get; set; }
         public string FromCurrency { get; set; } = string.Empty;
         public string ToCurrency { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
-    }
+        }
 
-    public class LickExtractionRequest
+        public class LickExtractionRequest
     {
         public Guid VaultId { get; set; }
         public double Amount { get; set; }
         public string ExtractionType { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
-    }
+        }
 
-    public class HSBCVaultDissolutionRequest
+        public class HSBCVaultDissolutionRequest
     {
         [Required]
         public string SourceVaultId { get; set; } = string.Empty;
@@ -4235,9 +4104,9 @@ namespace KoreNet.API.Controllers
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
         
         public string? Reference { get; set; }
-    }
+        }
 
-    public class BankAccountPairingRequest
+        public class BankAccountPairingRequest
     {
         [Required]
         public Guid VaultId { get; set; }
@@ -4250,9 +4119,9 @@ namespace KoreNet.API.Controllers
         
         [Required]
         public string SwiftCode { get; set; } = string.Empty;
-    }
+        }
 
-    public class LegacyCryptoTransferRequest
+        public class LegacyCryptoTransferRequest
     {
         public string FromVaultId { get; set; } = string.Empty;
         public string ToAddress { get; set; } = string.Empty;
@@ -4262,9 +4131,9 @@ namespace KoreNet.API.Controllers
         public bool? ApprovedExecution { get; set; }
         public bool? OverrideApproval { get; set; }
         public string Description { get; set; } = string.Empty;
-    }
+        }
 
-    public class WilkoAccountingTransferRequest
+        public class WilkoAccountingTransferRequest
     {
         public decimal Amount { get; set; } = 1000000.0m;
         public string Currency { get; set; } = "ZAR";
@@ -4276,9 +4145,9 @@ namespace KoreNet.API.Controllers
         public string Reference { get; set; } = "Approved transfer to Wilko Accounting";
         public string AuthorizedBy { get; set; } = "bryan@korenet.cloud";
         public bool AutoApproval { get; set; } = true;
-    }
+        }
 
-    public class WilkoAccountingTransferResult
+        public class WilkoAccountingTransferResult
     {
         public bool Success { get; set; }
         public string TransferId { get; set; } = string.Empty;
@@ -4293,44 +4162,45 @@ namespace KoreNet.API.Controllers
         public string Error { get; set; } = string.Empty;
     }
 
-    [HttpPost("sync-capitec-vault-with-bank")]
-    public async Task<IActionResult> SyncCapitecVaultWithBank()
-    {
-        try
+        [HttpPost("sync-capitec-vault-with-bank")]
+        public async Task<IActionResult> SyncCapitecVaultWithBank()
         {
-            _logger.LogInformation("Synchronizing Capitec vault with bank systems");
-            
-            var requiredSigners = new[] { "General Benjii", "BW Maiden" };
-            var authorizationResult = await ValidateMultiSignatureAsync(requiredSigners);
-            
-            if (!authorizationResult.IsValid)
+            try
             {
-                return BadRequest(new { error = "Multi-signature validation failed", details = authorizationResult.ErrorMessage });
+                _logger.LogInformation("Synchronizing Capitec vault with bank systems");
+                
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var authorizationResult = await _transferHandler.ValidateMultiSignatureAsync("CAPITEC-VAULT-SYNC", requiredSigners, 2);
+                
+                if (!authorizationResult)
+                {
+                    return BadRequest(new { error = "Multi-signature validation failed", details = "Insufficient signatures for Capitec vault synchronization" });
+                }
+                
+                var syncResult = new
+                {
+                    vaultId = "550e8400-e29b-41d4-a716-446655440000",
+                    bankCode = "CABLZAJJ",
+                    bankName = "Capitec Bank",
+                    syncStatus = "Synchronized",
+                    realTimeSettlement = true,
+                    multiSignatureEnabled = true,
+                    authorizedSigners = requiredSigners,
+                    syncTimestamp = DateTime.UtcNow,
+                    settlementMode = "T+0",
+                    vaultCapacity = "500B EUR",
+                    availableBalance = "500B EUR"
+                };
+                
+                _logger.LogInformation("Capitec vault synchronized successfully with bank systems");
+                
+                return Ok(syncResult);
             }
-            
-            var syncResult = new
+            catch (Exception ex)
             {
-                vaultId = "550e8400-e29b-41d4-a716-446655440000",
-                bankCode = "CABLZAJJ",
-                bankName = "Capitec Bank",
-                syncStatus = "Synchronized",
-                realTimeSettlement = true,
-                multiSignatureEnabled = true,
-                authorizedSigners = requiredSigners,
-                syncTimestamp = DateTime.UtcNow,
-                settlementMode = "T+0",
-                vaultCapacity = "500B EUR",
-                availableBalance = "500B EUR"
-            };
-            
-            _logger.LogInformation("Capitec vault synchronized successfully with bank systems");
-            
-            return Ok(syncResult);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to sync Capitec vault with bank");
-            return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
+                _logger.LogError(ex, "Failed to sync Capitec vault with bank");
+                return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
+            }
         }
     }
 }
