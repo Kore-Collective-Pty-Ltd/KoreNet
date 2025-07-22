@@ -112,9 +112,10 @@ namespace KoreNet.API.Handlers
         {
             await _auditTrail.LogAsync("ValidateJurisdictionCompliance", new { vaultId, jurisdiction, operationType, amount });
 
-            var jurisdictionEnum = Enum.Parse<JurisdictionType>(jurisdiction, true);
-            var isCompliant = await _complianceService.ValidateJurisdictionComplianceAsync(jurisdictionEnum, operationType, amount, vaultId);
-            var issues = await _complianceService.GetComplianceIssuesAsync(jurisdictionEnum, operationType, amount, vaultId);
+            var jurisdictionEnum = Enum.Parse<Fabric.Data.Data.Models.JurisdictionType>(jurisdiction, true);
+            var commonJurisdictionEnum = (Common.Fabric.Models.JurisdictionType)(int)jurisdictionEnum;
+            var isCompliant = await _complianceService.ValidateJurisdictionComplianceAsync(commonJurisdictionEnum, operationType, amount, vaultId);
+            var issues = await _complianceService.GetComplianceIssuesAsync(commonJurisdictionEnum, operationType, amount, vaultId);
 
             return new
             {

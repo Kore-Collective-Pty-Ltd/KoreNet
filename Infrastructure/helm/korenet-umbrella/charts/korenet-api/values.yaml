@@ -1,9 +1,9 @@
-replicaCount: 3
+replicaCount: 1
 
 image:
-  repository: korenet/api
+  repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: "1.0.12"
+  tag: "1.0.2"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -73,16 +73,16 @@ ingress:
 
 resources:
   limits:
-    cpu: 1000m
-    memory: 1Gi
+    cpu: 100m
+    memory: 128Mi
   requests:
-    cpu: 500m
-    memory: 512Mi
+    cpu: 25m
+    memory: 32Mi
 
 autoscaling:
-  enabled: true
-  minReplicas: 3
-  maxReplicas: 10
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 2
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
 
