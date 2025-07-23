@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "/home/ubuntu/korenet-enhanced/Morrison.Module/Morrison.Module.csproj": {}
+    "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Morrison.Module\\Morrison.Module.csproj": {}
   },
   "projects": {
-    "/home/ubuntu/korenet-enhanced/Common.Fabric/Common.Fabric.csproj": {
+    "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Common.Fabric\\Common.Fabric.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/ubuntu/korenet-enhanced/Common.Fabric/Common.Fabric.csproj",
+        "projectUniqueName": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Common.Fabric\\Common.Fabric.csproj",
         "projectName": "Common.Fabric",
-        "projectPath": "/home/ubuntu/korenet-enhanced/Common.Fabric/Common.Fabric.csproj",
-        "packagesPath": "/home/ubuntu/.nuget/packages/",
-        "outputPath": "/home/ubuntu/korenet-enhanced/Common.Fabric/obj/",
+        "projectPath": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Common.Fabric\\Common.Fabric.csproj",
+        "packagesPath": "C:\\Users\\bryan\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Common.Fabric\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/ubuntu/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\bryan\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -37,7 +37,8 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        }
+        },
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
         "net8.0": {
@@ -115,26 +116,40 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.18, 8.0.18]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.18, 8.0.18]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.18, 8.0.18]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.411/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "/home/ubuntu/korenet-enhanced/Fabric.Data/Fabric.Data.csproj": {
+    "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Fabric.Data\\Fabric.Data.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/ubuntu/korenet-enhanced/Fabric.Data/Fabric.Data.csproj",
+        "projectUniqueName": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Fabric.Data\\Fabric.Data.csproj",
         "projectName": "Fabric.Data",
-        "projectPath": "/home/ubuntu/korenet-enhanced/Fabric.Data/Fabric.Data.csproj",
-        "packagesPath": "/home/ubuntu/.nuget/packages/",
-        "outputPath": "/home/ubuntu/korenet-enhanced/Fabric.Data/obj/",
+        "projectPath": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Fabric.Data\\Fabric.Data.csproj",
+        "packagesPath": "C:\\Users\\bryan\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Fabric.Data\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/ubuntu/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\bryan\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -146,8 +161,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "/home/ubuntu/korenet-enhanced/Common.Fabric/Common.Fabric.csproj": {
-                "projectPath": "/home/ubuntu/korenet-enhanced/Common.Fabric/Common.Fabric.csproj"
+              "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Common.Fabric\\Common.Fabric.csproj": {
+                "projectPath": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Common.Fabric\\Common.Fabric.csproj"
               }
             }
           }
@@ -161,7 +176,8 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        }
+        },
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
         "net8.0": {
@@ -208,6 +224,24 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.18, 8.0.18]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.win-x64",
+              "version": "[8.0.18, 8.0.18]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.18, 8.0.18]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.18, 8.0.18]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.AspNetCore.App": {
               "privateAssets": "none"
@@ -216,21 +250,21 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.411/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "/home/ubuntu/korenet-enhanced/Morrison.Module/Morrison.Module.csproj": {
+    "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Morrison.Module\\Morrison.Module.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/ubuntu/korenet-enhanced/Morrison.Module/Morrison.Module.csproj",
+        "projectUniqueName": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Morrison.Module\\Morrison.Module.csproj",
         "projectName": "Morrison.Module",
-        "projectPath": "/home/ubuntu/korenet-enhanced/Morrison.Module/Morrison.Module.csproj",
-        "packagesPath": "/home/ubuntu/.nuget/packages/",
-        "outputPath": "/home/ubuntu/korenet-enhanced/Morrison.Module/obj/",
+        "projectPath": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Morrison.Module\\Morrison.Module.csproj",
+        "packagesPath": "C:\\Users\\bryan\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Morrison.Module\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/ubuntu/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\bryan\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net8.0"
@@ -242,11 +276,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "/home/ubuntu/korenet-enhanced/Common.Fabric/Common.Fabric.csproj": {
-                "projectPath": "/home/ubuntu/korenet-enhanced/Common.Fabric/Common.Fabric.csproj"
+              "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Common.Fabric\\Common.Fabric.csproj": {
+                "projectPath": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Common.Fabric\\Common.Fabric.csproj"
               },
-              "/home/ubuntu/korenet-enhanced/Fabric.Data/Fabric.Data.csproj": {
-                "projectPath": "/home/ubuntu/korenet-enhanced/Fabric.Data/Fabric.Data.csproj"
+              "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Fabric.Data\\Fabric.Data.csproj": {
+                "projectPath": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\Fabric.Data\\Fabric.Data.csproj"
               }
             }
           }
@@ -260,7 +294,8 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        }
+        },
+        "SdkAnalysisLevel": "9.0.300"
       },
       "frameworks": {
         "net8.0": {
@@ -307,12 +342,26 @@
           ],
           "assetTargetFallback": true,
           "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.18, 8.0.18]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.18, 8.0.18]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[8.0.18, 8.0.18]"
+            }
+          ],
           "frameworkReferences": {
             "Microsoft.NETCore.App": {
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/8.0.411/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
