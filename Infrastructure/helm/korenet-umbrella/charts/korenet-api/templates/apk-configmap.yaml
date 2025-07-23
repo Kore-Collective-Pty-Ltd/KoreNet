@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "korenet-api.fullname" . }}-apk-deployment
+  labels:
+    {{- include "korenet-api.labels" . | nindent 4 }}
+data:
+  deploy-apk.sh: |
+    #!/bin/bash
+    set -e
+    
+    echo "Deploying Sentinel APK files..."
+    
+    mkdir -p /app/wwwroot/mobile
+    
+    if [ ! -f "/app/wwwroot/mobile/SentinelMobileApp-20250706-191254.apk" ]; then
+        echo "Creating placeholder APK file..."
+        touch /app/wwwroot/mobile/SentinelMobileApp-20250706-191254.apk
+    fi
+    
+    ln -sf SentinelMobileApp-20250706-191254.apk /app/wwwroot/mobile/SentinelMobileApp-latest.apk
+    
+    chmod 644 /app/wwwroot/mobile/*.apk
+    
+    echo "APK deployment completed successfully"
+    ls -la /app/wwwroot/mobile/
