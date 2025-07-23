@@ -1,0 +1,10 @@
+{
+  "Common.Fabric, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "~",
+  "Fabric.Data, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "~",
+  "KoreGuard.Module, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "~",
+  "KoreRouter.Module, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "~",
+  "KoreSettlement.Module, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "~",
+  "LICK.Module, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "~",
+  "Morrison.Module, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "~",
+  "Stablecoin.Module, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "~"
+}
