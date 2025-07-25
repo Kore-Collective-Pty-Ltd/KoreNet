@@ -142,6 +142,7 @@ echo "  admin.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
 echo "  vault.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
 echo "  payments.korenet.cloud A/CNAME  ${EXTERNAL_IP}"
 echo "  control.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
+echo "  command.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
 echo "  doctor.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
 
 echo -e "${GREEN}✅ KoreNet Enterprise deployment completed successfully!${NC}"
