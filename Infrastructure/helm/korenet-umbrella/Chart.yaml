@@ -46,6 +46,10 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/stablecoin-module"
     condition: stablecoin-module.enabled
+  - name: controlcenter
+    version: "1.0.0"
+    repository: "file://./charts/controlcenter"
+    condition: controlcenter.enabled
   - name: common-fabric
     version: "1.0.0"
     repository: "file://./charts/common-fabric"
