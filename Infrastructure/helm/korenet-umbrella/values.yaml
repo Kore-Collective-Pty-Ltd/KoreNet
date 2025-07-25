@@ -18,6 +18,9 @@ global:
     rrr: "rrr.korenet.cloud"
     sahara: "sahara.korenet.cloud"
     control: "control.korenet.cloud"
+    admin: "admin.korenet.cloud"
+    vault: "vault.korenet.cloud"
+    payments: "payments.korenet.cloud"
     korecollective: "api.korecollective.co.za"
     
   database:
@@ -268,6 +271,25 @@ stablecoin-module:
     type: ClusterIP
     port: 5006
     targetPort: 5006
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+controlcenter:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenet/controlcenter
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8001
   resources:
     limits:
       cpu: 500m
