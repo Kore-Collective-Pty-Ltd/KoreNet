@@ -21,6 +21,7 @@ global:
     admin: "admin.korenet.cloud"
     vault: "vault.korenet.cloud"
     payments: "payments.korenet.cloud"
+    command: "command.korenet.cloud"
     korecollective: "api.korecollective.co.za"
     
   database:
