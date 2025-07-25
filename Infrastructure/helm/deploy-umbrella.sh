@@ -86,6 +86,14 @@ if [ -z "$RABBITMQ_PASSWORD" ]; then
     RABBITMQ_PASSWORD="korenet-rabbitmq-password"
 fi
 
+if [ -z "$CONTROLCENTER_ENABLED" ]; then
+    CONTROLCENTER_ENABLED="true"
+fi
+
+if [ -z "$CONTROLCENTER_AUTH_TOKEN" ]; then
+    CONTROLCENTER_AUTH_TOKEN="test_superadmin_token_bryan_korenet_cloud"
+fi
+
 echo -e "${YELLOW}📋 Note: Secrets will be managed by Helm during deployment${NC}"
 
 echo -e "${YELLOW}📋 Note: Docker images should be built separately using ./build-images.sh${NC}"
@@ -99,8 +107,8 @@ cd -
 echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
-
     --values=${VALUES_FILE} \
+    --set controlcenter.enabled=$CONTROLCENTER_ENABLED \
     --timeout=7m \
     --wait
 
@@ -130,6 +138,10 @@ echo -e "${YELLOW}⚠️  DNS Configuration Required:${NC}"
 echo "Point the following DNS records to ${EXTERNAL_IP}:"
 echo "  api.korenet.cloud    A/CNAME    ${EXTERNAL_IP}"
 echo "  hooks.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  admin.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  vault.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  payments.korenet.cloud A/CNAME  ${EXTERNAL_IP}"
+echo "  control.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
 echo "  doctor.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
 
 echo -e "${GREEN}✅ KoreNet Enterprise deployment completed successfully!${NC}"
