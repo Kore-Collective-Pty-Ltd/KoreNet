@@ -80,6 +80,10 @@ korenet-api:
     enabled: true
     apkPath: "/app/wwwroot/mobile"
     apkFiles:
+      - "SentinelMobile-Release-latest.apk"
+      - "SentinelMobile-FullBuild-latest.apk"
+      - "SentinelMobile-RestrictedBuild-latest.apk"
+      - "SentinelMobile-SuperAdmin-latest.apk"
       - "SentinelMobileApp-20250706-191254.apk"
       - "SentinelMobileApp-latest.apk"
   ingress:
