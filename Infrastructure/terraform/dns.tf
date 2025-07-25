@@ -113,6 +113,14 @@ resource "azurerm_dns_a_record" "control" {
   records             = [var.kubernetes_external_ip]
 }
 
+resource "azurerm_dns_a_record" "monitor" {
+  name                = "monitor"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
 resource "azurerm_dns_zone" "korenet_vip" {
   name                = "korenet.vip"
   resource_group_name = azurerm_resource_group.korenet.name
