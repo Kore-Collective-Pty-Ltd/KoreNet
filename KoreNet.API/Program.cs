@@ -118,6 +118,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Ser
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
+builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
@@ -222,7 +224,7 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-builder.WebHost.UseUrls("http://0.0.0.0:8080");
+builder.WebHost.UseUrls("http://0.0.0.0:8081");
 
 var app = builder.Build();
 
