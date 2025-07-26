@@ -304,8 +304,19 @@ namespace KoreNet.API.Services
                         {
                             var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
-                            var withdrawalId = result.GetProperty("id").GetString();
-                            var txId = result.TryGetProperty("txid", out var txIdElement) ? txIdElement.GetString() : withdrawalId;
+                            await _auditTrail.LogAsync("OvexApiResponse", new { responseContent });
+
+                            var withdrawalId = result.TryGetProperty("id", out var idElement) ? idElement.GetString() : 
+                                              result.TryGetProperty("withdrawal_id", out var withdrawalIdElement) ? withdrawalIdElement.GetString() :
+                                              result.TryGetProperty("transaction_id", out var txIdElement) ? txIdElement.GetString() : null;
+
+                            if (string.IsNullOrEmpty(withdrawalId))
+                            {
+                                await _auditTrail.LogAsync("OvexMissingIdField", new { responseContent });
+                                return new BlockchainTransactionResult { Success = false, Error = "OVEX API response missing ID field" };
+                            }
+
+                            var txId = result.TryGetProperty("txid", out var txIdElement2) ? txIdElement2.GetString() : withdrawalId;
 
                             await _auditTrail.LogAsync("OvexProductionBitcoinWithdrawal", new
                             {
