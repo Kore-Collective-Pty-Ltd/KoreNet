@@ -904,7 +904,39 @@ namespace KoreNet.API.Services
 
         private async Task<string> ExecuteRealEthereumTransfer(double amount, string toAddress, string apiKey, string privateKey)
         {
-            throw new NotImplementedException("Real Ethereum transfer must use EthereumValidatorService - no mock hashes allowed");
+            try
+            {
+                var ethereumValidator = new KoreChain.Validators.Services.EthereumValidatorService();
+                
+                var amountInWei = Web3.Web3.Convert.ToWei(amount);
+                var transactionHash = await ethereumValidator.SendTransactionAsync(
+                    privateKey, 
+                    toAddress, 
+                    amountInWei, 
+                    21000, 
+                    Web3.Web3.Convert.ToWei(20, Web3.UnitConversion.EthUnit.Gwei)
+                );
+                
+                await _auditTrail.LogAsync("EthereumTransferSuccess", new
+                {
+                    transactionHash = transactionHash,
+                    amount = amount,
+                    toAddress = toAddress,
+                    amountInWei = amountInWei.ToString()
+                });
+                
+                return transactionHash;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("EthereumTransferError", new
+                {
+                    error = ex.Message,
+                    amount = amount,
+                    toAddress = toAddress
+                });
+                throw new Exception($"Ethereum transfer failed: {ex.Message}");
+            }
         }
 
     }
