@@ -300,6 +300,25 @@ namespace KoreNet.API.Services
 
                         var responseContent = await response.Content.ReadAsStringAsync();
 
+                        await _auditTrail.LogAsync("OvexApiFullResponse", new { 
+                            statusCode = (int)response.StatusCode,
+                            statusDescription = response.StatusCode.ToString(),
+                            responseContent,
+                            isSuccess = response.IsSuccessStatusCode
+                        });
+
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            await _auditTrail.LogAsync("OvexApiError", new { 
+                                statusCode = (int)response.StatusCode,
+                                error = $"OVEX API returned {response.StatusCode}: {responseContent}"
+                            });
+                            return new BlockchainTransactionResult { 
+                                Success = false, 
+                                Error = $"OVEX API error {response.StatusCode}: {responseContent}" 
+                            };
+                        }
+
                         if (response.IsSuccessStatusCode)
                         {
                             var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
