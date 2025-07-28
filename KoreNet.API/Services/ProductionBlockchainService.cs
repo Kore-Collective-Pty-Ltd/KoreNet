@@ -590,8 +590,17 @@ namespace KoreNet.API.Services
                 {
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
-                    var withdrawalId = result.GetProperty("id").GetString();
-                    var txId = result.TryGetProperty("txid", out var txIdElement) ? txIdElement.GetString() : withdrawalId;
+                    var withdrawalId = result.TryGetProperty("id", out var idElement) ? idElement.GetString() : 
+                                      result.TryGetProperty("withdrawal_id", out var withdrawalIdElement) ? withdrawalIdElement.GetString() :
+                                      result.TryGetProperty("transaction_id", out var txIdElement) ? txIdElement.GetString() : null;
+
+                    if (string.IsNullOrEmpty(withdrawalId))
+                    {
+                        await _auditTrail.LogAsync("OvexMissingIdField", new { responseContent });
+                        return new BlockchainTransactionResult { Success = false, Error = "OVEX API response missing ID field" };
+                    }
+
+                    var txId = result.TryGetProperty("txid", out var txIdElement2) ? txIdElement2.GetString() : withdrawalId;
 
                     await _auditTrail.LogAsync("OvexProductionWithdrawal", new
                     {
@@ -660,9 +669,25 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var txId = transaction.GetProperty("txID").GetString();
-                var rawData = transaction.GetProperty("raw_data");
-                var rawDataHex = transaction.GetProperty("raw_data_hex").GetString();
+                var txId = transaction.TryGetProperty("txID", out var txIdElement) ? txIdElement.GetString() : 
+                          transaction.TryGetProperty("txId", out var txIdElement2) ? txIdElement2.GetString() : null;
+                
+                if (string.IsNullOrEmpty(txId))
+                {
+                    throw new InvalidOperationException("Transaction missing txID field");
+                }
+
+                if (!transaction.TryGetProperty("raw_data", out var rawData))
+                {
+                    throw new InvalidOperationException("Transaction missing raw_data field");
+                }
+
+                var rawDataHex = transaction.TryGetProperty("raw_data_hex", out var rawDataHexElement) ? rawDataHexElement.GetString() : null;
+                
+                if (string.IsNullOrEmpty(rawDataHex))
+                {
+                    throw new InvalidOperationException("Transaction missing raw_data_hex field");
+                }
 
                 var privateKeyBytes = Convert.FromHexString(privateKey);
                 if (privateKeyBytes.Length != 32)
