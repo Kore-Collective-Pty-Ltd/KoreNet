@@ -377,6 +377,12 @@ namespace KoreNet.API.Handlers
         public async Task<TransferStatus> GetTransferStatusAsync(string transferId)
         {
             await Task.CompletedTask;
+            
+            if (string.IsNullOrEmpty(transferId))
+            {
+                return new TransferStatus { TransferId = transferId ?? "", Status = "Invalid" };
+            }
+            
             return _transferStatuses.TryGetValue(transferId, out var status) 
                 ? status 
                 : new TransferStatus { TransferId = transferId, Status = "NotFound" };
