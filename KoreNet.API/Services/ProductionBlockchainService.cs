@@ -1240,22 +1240,60 @@ namespace KoreNet.API.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    var withdrawalId = result.TryGetProperty("data", out var dataElement) && 
-                                     dataElement.ValueKind == JsonValueKind.Array && 
-                                     dataElement.GetArrayLength() > 0 &&
-                                     dataElement[0].TryGetProperty("wdId", out var wdIdElement) ? 
-                                     wdIdElement.GetString() : null;
+                    Console.WriteLine($"[DEBUG] OKX API Response Status: {response.StatusCode}");
+                    Console.WriteLine($"[DEBUG] OKX API Response Content: {responseContent}");
+                    
+                    await _auditTrail.LogAsync("OKXRawApiResponse", new
+                    {
+                        statusCode = response.StatusCode,
+                        responseContent = responseContent,
+                        currency = "BTC",
+                        amount,
+                        toAddress
+                    });
 
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    
+                    string withdrawalId = null;
+                    
+                    if (result.TryGetProperty("data", out var dataElement) && 
+                        dataElement.ValueKind == JsonValueKind.Array && 
+                        dataElement.GetArrayLength() > 0 &&
+                        dataElement[0].TryGetProperty("wdId", out var wdIdElement))
+                    {
+                        withdrawalId = wdIdElement.GetString();
+                    }
+                    else if (result.TryGetProperty("wdId", out var directWdIdElement))
+                    {
+                        withdrawalId = directWdIdElement.GetString();
+                    }
+                    else if (result.TryGetProperty("id", out var idElement))
+                    {
+                        withdrawalId = idElement.GetString();
+                    }
+                    else if (result.TryGetProperty("txId", out var txIdElement))
+                    {
+                        withdrawalId = txIdElement.GetString();
+                    }
+                    else if (result.TryGetProperty("withdrawalId", out var withdrawalIdElement))
+                    {
+                        withdrawalId = withdrawalIdElement.GetString();
+                    }
+
+                    Console.WriteLine($"[DEBUG] OKX Withdrawal ID Extracted: {withdrawalId ?? "NULL"}");
+                    Console.WriteLine($"[DEBUG] OKX Extraction Success: {withdrawalId != null}");
+                    
                     await _auditTrail.LogAsync("OKXProductionBitcoinWithdrawal", new
                     {
                         currency = "BTC",
                         amount,
                         toAddress,
                         withdrawalId,
+                        extractedFromResponse = withdrawalId != null,
                         network = "bitcoin",
                         timestamp = DateTime.UtcNow,
-                        provider = "OKX"
+                        provider = "OKX",
+                        rawResponse = responseContent
                     });
 
                     return new BlockchainTransactionResult
