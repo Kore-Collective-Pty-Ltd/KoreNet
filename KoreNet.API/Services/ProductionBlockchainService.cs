@@ -18,6 +18,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateOvexBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateBinanceBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateOKXBitcoinTransferAsync(string currency, double amount, string toAddress);
+        Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
     }
@@ -1284,6 +1285,120 @@ namespace KoreNet.API.Services
                     TransactionId = string.Empty
                 };
             }
+        }
+
+        public async Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(toAddress) || (!toAddress.StartsWith("1") && !toAddress.StartsWith("3") && !toAddress.StartsWith("bc1")))
+                {
+                    await _auditTrail.LogAsync("VALRInvalidBitcoinAddress", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid Bitcoin address format",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                if (amount <= 0 || amount > 100)
+                {
+                    await _auditTrail.LogAsync("VALRInvalidBitcoinAmount", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid Bitcoin transfer amount - must be between 0 and 100 BTC",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var valrApiKey = Environment.GetEnvironmentVariable("VALR_API_KEY") ?? _configuration["Blockchain:VALR:ApiKey"];
+                var valrApiSecret = Environment.GetEnvironmentVariable("VALR_API_SECRET") ?? _configuration["Blockchain:VALR:ApiSecret"];
+                
+                if (string.IsNullOrEmpty(valrApiKey) || string.IsNullOrEmpty(valrApiSecret))
+                {
+                    await _auditTrail.LogAsync("VALRCredentialsMissing", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "VALR API credentials not configured",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var withdrawalData = new
+                {
+                    currency = "BTC",
+                    amount = amount.ToString("F8"),
+                    address = toAddress,
+                    timestamp = timestamp
+                };
+
+                var requestBody = JsonSerializer.Serialize(withdrawalData);
+                var signature = CreateVALRSignature("POST", "/v1/wallet/crypto/withdraw", timestamp, requestBody, valrApiSecret);
+
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Add("X-API-KEY", valrApiKey);
+                _httpClient.DefaultRequestHeaders.Add("X-API-SIGNATURE", signature);
+                _httpClient.DefaultRequestHeaders.Add("X-API-TIMESTAMP", timestamp.ToString());
+
+                var content = new StringContent(requestBody, Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync("https://api.valr.com/v1/wallet/crypto/withdraw", content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    var withdrawalId = result.TryGetProperty("id", out var idElement) ? idElement.GetString() : null;
+
+                    await _auditTrail.LogAsync("VALRProductionBitcoinWithdrawal", new
+                    {
+                        currency = "BTC",
+                        amount,
+                        toAddress,
+                        withdrawalId,
+                        network = "bitcoin",
+                        timestamp = DateTime.UtcNow,
+                        provider = "VALR"
+                    });
+
+                    return new BlockchainTransactionResult
+                    {
+                        Success = true,
+                        TransactionId = withdrawalId,
+                        Network = "bitcoin",
+                        WithdrawalId = withdrawalId
+                    };
+                }
+
+                await _auditTrail.LogAsync("VALRBitcoinApiError", new { statusCode = response.StatusCode, error = responseContent, currency, amount, toAddress });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = $"VALR Bitcoin API error {response.StatusCode}: {responseContent}",
+                    TransactionId = string.Empty
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("VALRBitcoinTransactionError", new { error = ex.Message, currency, amount, toAddress });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionId = string.Empty
+                };
+            }
+        }
+
+        private string CreateVALRSignature(string method, string path, long timestamp, string body, string apiSecret)
+        {
+            var message = $"{timestamp}{method.ToUpper()}{path}{body}";
+            using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(apiSecret));
+            var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(message));
+            return Convert.ToHexString(hash).ToLower();
         }
 
     }
