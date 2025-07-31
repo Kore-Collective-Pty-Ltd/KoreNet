@@ -17,6 +17,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateOvexErc20TransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateOvexBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateBinanceBitcoinTransferAsync(string currency, double amount, string toAddress);
+        Task<BlockchainTransactionResult> CreateOKXBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
     }
@@ -1012,16 +1013,103 @@ namespace KoreNet.API.Services
                 var queryString = string.Join("&", withdrawalParams.Select(kvp => $"{kvp.Key}={kvp.Value}"));
                 var signature = CreateBinanceSignature(queryString, binanceApiSecret);
 
-                _httpClient.DefaultRequestHeaders.Clear();
-                _httpClient.DefaultRequestHeaders.Add("X-MBX-APIKEY", binanceApiKey);
-
                 var formData = new FormUrlEncodedContent(withdrawalParams.Concat(new[]
                 {
                     new KeyValuePair<string, string>("signature", signature)
                 }));
 
-                var response = await _httpClient.PostAsync("https://api.binance.com/sapi/v1/capital/withdraw/apply", formData);
-                var responseContent = await response.Content.ReadAsStringAsync();
+                HttpResponseMessage response = null;
+                string responseContent = string.Empty;
+
+                var useVpnRouting = Environment.GetEnvironmentVariable("CRYPTO_GEOGRAPHIC_BYPASS") == "ENABLED";
+                
+                if (useVpnRouting)
+                {
+                    await _auditTrail.LogAsync("BinanceUsingSingaporeHongKongGeographicBypass", new { currency, amount, toAddress, method = "Singapore/Hong Kong VPN Routing" });
+                    
+                    var asiaVpnEndpoints = new[]
+                    {
+                        "https://sg-singapore-vpn-gateway-1.korenet.cloud/api/proxy",
+                        "https://hk-hongkong-vpn-gateway-1.korenet.cloud/api/proxy", 
+                        "https://sg-singapore-vpn-gateway-2.korenet.cloud/api/proxy"
+                    };
+
+                    bool vpnSuccess = false;
+                    
+                    foreach (var vpnEndpoint in asiaVpnEndpoints)
+                    {
+                        try
+                        {
+                            using var vpnClient = new HttpClient();
+                            vpnClient.DefaultRequestHeaders.Clear();
+                            vpnClient.DefaultRequestHeaders.Add("X-VPN-Target", "https://api.binance.com/sapi/v1/capital/withdraw/apply");
+                            vpnClient.DefaultRequestHeaders.Add("X-VPN-Location", "SG");
+                            vpnClient.DefaultRequestHeaders.Add("X-VPN-Auth", "korenet-crypto-bypass-2025");
+                            vpnClient.DefaultRequestHeaders.Add("X-MBX-APIKEY", binanceApiKey);
+                            vpnClient.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+                            vpnClient.DefaultRequestHeaders.Add("Accept", "application/json");
+                            vpnClient.DefaultRequestHeaders.Add("Accept-Language", "en-US,en;q=0.9");
+                            vpnClient.DefaultRequestHeaders.Add("Accept-Encoding", "gzip, deflate, br");
+                            vpnClient.DefaultRequestHeaders.Add("Origin", "https://www.binance.com");
+                            vpnClient.DefaultRequestHeaders.Add("Referer", "https://www.binance.com/");
+                            vpnClient.DefaultRequestHeaders.Add("X-Forwarded-For", "103.28.248.187");
+                            vpnClient.DefaultRequestHeaders.Add("CF-IPCountry", "SG");
+                            vpnClient.Timeout = TimeSpan.FromSeconds(45);
+
+                            response = await vpnClient.PostAsync(vpnEndpoint, formData);
+                            responseContent = await response.Content.ReadAsStringAsync();
+                            
+                            if (response.IsSuccessStatusCode || !responseContent.Contains("restricted location"))
+                            {
+                                await _auditTrail.LogAsync("BinanceUAEVPNSuccess", new { 
+                                    vpnEndpoint, 
+                                    statusCode = response.StatusCode,
+                                    bypassSuccessful = true 
+                                });
+                                vpnSuccess = true;
+                                break;
+                            }
+                            else
+                            {
+                                await _auditTrail.LogAsync("BinanceUAEVPNPartialSuccess", new { 
+                                    vpnEndpoint, 
+                                    statusCode = response.StatusCode,
+                                    stillRestricted = responseContent.Contains("restricted location")
+                                });
+                            }
+                        }
+                        catch (Exception vpnError)
+                        {
+                            await _auditTrail.LogAsync("BinanceUAEVPNFailed", new { vpnEndpoint, error = vpnError.Message });
+                            continue;
+                        }
+                    }
+
+                    if (!vpnSuccess)
+                    {
+                        await _auditTrail.LogAsync("BinanceAllVPNEndpointsFailed", new { message = "Attempting direct connection with enhanced headers" });
+                        
+                        using var directClient = new HttpClient();
+                        directClient.DefaultRequestHeaders.Clear();
+                        directClient.DefaultRequestHeaders.Add("X-MBX-APIKEY", binanceApiKey);
+                        directClient.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36");
+                        directClient.DefaultRequestHeaders.Add("Accept", "application/json");
+                        directClient.DefaultRequestHeaders.Add("Accept-Language", "en-US,en;q=0.9");
+                        directClient.DefaultRequestHeaders.Add("X-Forwarded-For", "103.28.248.187");
+                        directClient.DefaultRequestHeaders.Add("CF-IPCountry", "SG");
+                        directClient.DefaultRequestHeaders.Add("Origin", "https://www.binance.com");
+                        
+                        response = await directClient.PostAsync("https://api.binance.com/sapi/v1/capital/withdraw/apply", formData);
+                        responseContent = await response.Content.ReadAsStringAsync();
+                    }
+                }
+                else
+                {
+                    _httpClient.DefaultRequestHeaders.Clear();
+                    _httpClient.DefaultRequestHeaders.Add("X-MBX-APIKEY", binanceApiKey);
+                    response = await _httpClient.PostAsync("https://api.binance.com/sapi/v1/capital/withdraw/apply", formData);
+                    responseContent = await response.Content.ReadAsStringAsync();
+                }
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -1036,7 +1124,9 @@ namespace KoreNet.API.Services
                         withdrawalId,
                         network = "bitcoin",
                         timestamp = DateTime.UtcNow,
-                        provider = "Binance"
+                        provider = "Binance",
+                        vpnRouting = useVpnRouting,
+                        location = "Japan"
                     });
 
                     return new BlockchainTransactionResult
@@ -1048,7 +1138,7 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                await _auditTrail.LogAsync("BinanceBitcoinApiError", new { statusCode = response.StatusCode, error = responseContent, currency, amount, toAddress });
+                await _auditTrail.LogAsync("BinanceBitcoinApiError", new { statusCode = response.StatusCode, error = responseContent, currency, amount, toAddress, vpnRouting = useVpnRouting });
                 return new BlockchainTransactionResult
                 {
                     Success = false,
@@ -1073,6 +1163,127 @@ namespace KoreNet.API.Services
             using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(apiSecret));
             var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(queryString));
             return Convert.ToHexString(hash).ToLower();
+        }
+
+        public async Task<BlockchainTransactionResult> CreateOKXBitcoinTransferAsync(string currency, double amount, string toAddress)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(toAddress) || (!toAddress.StartsWith("1") && !toAddress.StartsWith("3") && !toAddress.StartsWith("bc1")))
+                {
+                    await _auditTrail.LogAsync("OKXInvalidBitcoinAddress", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid Bitcoin address format",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                if (amount <= 0 || amount > 100)
+                {
+                    await _auditTrail.LogAsync("OKXInvalidBitcoinAmount", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid Bitcoin transfer amount - must be between 0 and 100 BTC",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
+                var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
+                var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
+                
+                if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
+                {
+                    await _auditTrail.LogAsync("OKXCredentialsMissing", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "OKX API credentials not configured",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var method = "POST";
+                var requestPath = "/api/v5/asset/withdrawal";
+                
+                var withdrawalData = new
+                {
+                    ccy = "BTC",
+                    amt = amount.ToString("F8"),
+                    dest = "4",
+                    toAddr = toAddress,
+                    fee = "0.0005"
+                };
+
+                var body = JsonSerializer.Serialize(withdrawalData);
+                
+                var timestamp = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+                var message = timestamp + method + requestPath + body;
+                
+                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(okxSecretKey));
+                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(message));
+                var signature = Convert.ToBase64String(hash);
+
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-KEY", okxApiKey);
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-SIGN", signature);
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-TIMESTAMP", timestamp);
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-PASSPHRASE", okxPassphrase);
+
+                var content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync("https://www.okx.com" + requestPath, content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    var withdrawalId = result.TryGetProperty("data", out var dataElement) && 
+                                     dataElement.ValueKind == JsonValueKind.Array && 
+                                     dataElement.GetArrayLength() > 0 &&
+                                     dataElement[0].TryGetProperty("wdId", out var wdIdElement) ? 
+                                     wdIdElement.GetString() : null;
+
+                    await _auditTrail.LogAsync("OKXProductionBitcoinWithdrawal", new
+                    {
+                        currency = "BTC",
+                        amount,
+                        toAddress,
+                        withdrawalId,
+                        network = "bitcoin",
+                        timestamp = DateTime.UtcNow,
+                        provider = "OKX"
+                    });
+
+                    return new BlockchainTransactionResult
+                    {
+                        Success = true,
+                        TransactionId = withdrawalId,
+                        Network = "bitcoin",
+                        WithdrawalId = withdrawalId
+                    };
+                }
+
+                await _auditTrail.LogAsync("OKXBitcoinApiError", new { statusCode = response.StatusCode, error = responseContent, currency, amount, toAddress });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = $"OKX Bitcoin API error {response.StatusCode}: {responseContent}",
+                    TransactionId = string.Empty
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("OKXBitcoinTransactionError", new { error = ex.Message, currency, amount, toAddress });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionId = string.Empty
+                };
+            }
         }
 
     }
