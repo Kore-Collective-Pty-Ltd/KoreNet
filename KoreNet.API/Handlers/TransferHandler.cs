@@ -1415,42 +1415,106 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
-                var blockchainResult = await _blockchainService.CreateOvexBitcoinTransferAsync("BTC", request.Amount, request.ToAddress);
+                var ovexResult = await _blockchainService.CreateOvexBitcoinTransferAsync("BTC", request.Amount, request.ToAddress);
                 
-                if (!blockchainResult.Success)
+                if (ovexResult.Success)
                 {
-                    _transferStatuses[transferId].Status = "Failed";
-                    _transferStatuses[transferId].Error = blockchainResult.Error;
+                    await _auditTrail.LogAsync("BitcoinTransferSuccess", new
+                    {
+                        provider = "OVEX",
+                        transactionId = ovexResult.TransactionId,
+                        amount = request.Amount,
+                        toAddress = request.ToAddress,
+                        vaultId = request.VaultId
+                    });
+
+                    await _auditTrail.LogAsync("BitcoinTransfer", new 
+                    { 
+                        transferId,
+                        toAddress = request.ToAddress,
+                        amount = request.Amount,
+                        blockchainTxId = ovexResult.TransactionId,
+                        signers = request.Signers,
+                        purpose = request.Purpose,
+                        priority = request.Priority,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    _transferStatuses[transferId].Status = "Completed";
+                    _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+
                     return new TransferResult 
                     { 
-                        Success = false, 
-                        Error = blockchainResult.Error, 
-                        TransferId = transferId 
+                        Success = true, 
+                        TransferId = transferId,
+                        BlockchainTxId = ovexResult.TransactionId,
+                        Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via OVEX"
                     };
                 }
 
-                await _auditTrail.LogAsync("BitcoinTransfer", new 
-                { 
-                    transferId,
-                    toAddress = request.ToAddress,
+                await _auditTrail.LogAsync("BitcoinTransferOvexFailed", new
+                {
+                    ovexError = ovexResult.Error,
+                    attemptingBinanceFallback = true,
                     amount = request.Amount,
-                    blockchainTxId = blockchainResult.TransactionId,
-                    signers = request.Signers,
-                    purpose = request.Purpose,
-                    priority = request.Priority,
-                    timestamp = DateTime.UtcNow
+                    toAddress = request.ToAddress
                 });
 
-                _transferStatuses[transferId].Status = "Completed";
-                _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+                var binanceResult = await _blockchainService.CreateBinanceBitcoinTransferAsync("BTC", request.Amount, request.ToAddress);
+                
+                if (binanceResult.Success)
+                {
+                    await _auditTrail.LogAsync("BitcoinTransferSuccess", new
+                    {
+                        provider = "Binance",
+                        transactionId = binanceResult.TransactionId,
+                        amount = request.Amount,
+                        toAddress = request.ToAddress,
+                        vaultId = request.VaultId,
+                        fallbackUsed = true
+                    });
 
+                    await _auditTrail.LogAsync("BitcoinTransfer", new 
+                    { 
+                        transferId,
+                        toAddress = request.ToAddress,
+                        amount = request.Amount,
+                        blockchainTxId = binanceResult.TransactionId,
+                        signers = request.Signers,
+                        purpose = request.Purpose,
+                        priority = request.Priority,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    _transferStatuses[transferId].Status = "Completed";
+                    _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+
+                    return new TransferResult 
+                    { 
+                        Success = true, 
+                        TransferId = transferId,
+                        BlockchainTxId = binanceResult.TransactionId,
+                        Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via Binance (fallback provider)"
+                    };
+                }
+
+                await _auditTrail.LogAsync("BitcoinTransferAllProvidersFailed", new
+                {
+                    ovexError = ovexResult.Error,
+                    binanceError = binanceResult.Error,
+                    amount = request.Amount,
+                    toAddress = request.ToAddress
+                });
+
+                _transferStatuses[transferId].Status = "Failed";
+                _transferStatuses[transferId].Error = $"All Bitcoin providers failed. OVEX: {ovexResult.Error}, Binance: {binanceResult.Error}";
                 return new TransferResult 
                 { 
-                    Success = true, 
-                    TransferId = transferId,
-                    BlockchainTxId = blockchainResult.TransactionId,
-                    Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully"
+                    Success = false, 
+                    Error = $"All Bitcoin providers failed. OVEX: {ovexResult.Error}, Binance: {binanceResult.Error}", 
+                    TransferId = transferId 
                 };
+
             }
             catch (Exception ex)
             {
