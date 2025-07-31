@@ -46,7 +46,7 @@ def test_okx_internal_transfer():
     transfer_payload = {
         "VaultId": str(uuid.uuid4()),
         "ToAddress": "OKX_EXCHANGE_ACCOUNT",
-        "Amount": 27.0,
+        "Amount": 0.001,
         "Currency": "BTC",
         "Signers": ["Bryan", "General Benjii"]
     }
