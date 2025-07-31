@@ -416,13 +416,13 @@ paylockx-monitor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/paylockx-backend
+    repository: nginx
     pullPolicy: Always
-    tag: "latest"
+    tag: "alpine"
   service:
     type: ClusterIP
     port: 80
-    targetPort: 8000
+    targetPort: 80
   ingress:
     enabled: true
     className: "nginx"
@@ -446,11 +446,11 @@ paylockx-monitor:
           - monitor.korenet.cloud
   resources:
     limits:
-      cpu: 50m
-      memory: 128Mi
+      cpu: 100m
+      memory: 256Mi
     requests:
-      cpu: 5m
-      memory: 8Mi
+      cpu: 10m
+      memory: 32Mi
   env:
     - name: ENVIRONMENT
       value: "production"
@@ -460,16 +460,16 @@ paylockx-monitor:
       value: "https://api.korenet.cloud"
   livenessProbe:
     httpGet:
-      path: /health
-      port: 8000
-    initialDelaySeconds: 30
+      path: /
+      port: 80
+    initialDelaySeconds: 10
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   readinessProbe:
     httpGet:
-      path: /health
-      port: 8000
+      path: /
+      port: 80
     initialDelaySeconds: 5
     periodSeconds: 5
     timeoutSeconds: 3
