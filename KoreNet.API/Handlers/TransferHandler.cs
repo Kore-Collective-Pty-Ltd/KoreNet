@@ -1501,6 +1501,52 @@ namespace KoreNet.API.Handlers
                 await _auditTrail.LogAsync("BitcoinTransferBinanceFailed", new
                 {
                     binanceError = binanceResult.Error,
+                    attemptingVALRFallback = true,
+                    amount = request.Amount,
+                    toAddress = request.ToAddress
+                });
+
+                var valrResult = await _blockchainService.CreateVALRBitcoinTransferAsync("BTC", request.Amount, request.ToAddress);
+                
+                if (valrResult.Success)
+                {
+                    await _auditTrail.LogAsync("BitcoinTransferSuccess", new
+                    {
+                        provider = "VALR",
+                        transactionId = valrResult.TransactionId,
+                        amount = request.Amount,
+                        toAddress = request.ToAddress,
+                        vaultId = request.VaultId,
+                        fallbackUsed = true
+                    });
+
+                    await _auditTrail.LogAsync("BitcoinTransfer", new 
+                    { 
+                        transferId,
+                        toAddress = request.ToAddress,
+                        amount = request.Amount,
+                        blockchainTxId = valrResult.TransactionId,
+                        signers = request.Signers,
+                        purpose = request.Purpose,
+                        priority = request.Priority,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    _transferStatuses[transferId].Status = "Completed";
+                    _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+
+                    return new TransferResult 
+                    { 
+                        Success = true, 
+                        TransferId = transferId,
+                        BlockchainTxId = valrResult.TransactionId,
+                        Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via VALR (fallback provider)"
+                    };
+                }
+
+                await _auditTrail.LogAsync("BitcoinTransferVALRFailed", new
+                {
+                    valrError = valrResult.Error,
                     attemptingOvexFallback = true,
                     amount = request.Amount,
                     toAddress = request.ToAddress
@@ -1548,17 +1594,18 @@ namespace KoreNet.API.Handlers
                 {
                     okxError = okxResult.Error,
                     binanceError = binanceResult.Error,
+                    valrError = valrResult.Error,
                     ovexError = ovexResult.Error,
                     amount = request.Amount,
                     toAddress = request.ToAddress
                 });
 
                 _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = $"All Bitcoin providers failed. OKX: {okxResult.Error}, Binance: {binanceResult.Error}, OVEX: {ovexResult.Error}";
+                _transferStatuses[transferId].Error = $"All Bitcoin providers failed. OKX: {okxResult.Error}, Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OVEX: {ovexResult.Error}";
                 return new TransferResult 
                 { 
                     Success = false, 
-                    Error = $"All Bitcoin providers failed. OKX: {okxResult.Error}, Binance: {binanceResult.Error}, OVEX: {ovexResult.Error}", 
+                    Error = $"All Bitcoin providers failed. OKX: {okxResult.Error}, Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OVEX: {ovexResult.Error}", 
                     TransferId = transferId 
                 };
 
