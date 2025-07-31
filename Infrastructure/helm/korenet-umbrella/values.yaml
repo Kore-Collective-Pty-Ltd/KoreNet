@@ -416,7 +416,7 @@ paylockx-monitor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/paylockx/monitor
+    repository: korenetsacr.azurecr.io/paylockx-backend
     pullPolicy: Always
     tag: "latest"
   service:
@@ -446,11 +446,11 @@ paylockx-monitor:
           - monitor.korenet.cloud
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
-    requests:
       cpu: 50m
-      memory: 64Mi
+      memory: 128Mi
+    requests:
+      cpu: 5m
+      memory: 8Mi
   env:
     - name: ENVIRONMENT
       value: "production"
