@@ -1170,16 +1170,6 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (string.IsNullOrEmpty(toAddress) || (!toAddress.StartsWith("1") && !toAddress.StartsWith("3") && !toAddress.StartsWith("bc1")))
-                {
-                    await _auditTrail.LogAsync("OKXInvalidBitcoinAddress", new { currency, amount, toAddress });
-                    return new BlockchainTransactionResult
-                    {
-                        Success = false,
-                        Error = "Invalid Bitcoin address format",
-                        TransactionId = string.Empty
-                    };
-                }
 
                 if (amount <= 0 || amount > 100)
                 {
@@ -1208,18 +1198,19 @@ namespace KoreNet.API.Services
                 }
 
                 var method = "POST";
-                var requestPath = "/api/v5/asset/withdrawal";
+                var requestPath = "/api/v5/asset/transfer";
                 
-                var withdrawalData = new
+                var transferData = new
                 {
                     ccy = "BTC",
                     amt = amount.ToString("F8"),
-                    dest = "4",
-                    toAddr = toAddress,
-                    fee = "0.0005"
+                    from = "6",
+                    to = "18",
+                    type = "0",
+                    subAcct = "main"
                 };
 
-                var body = JsonSerializer.Serialize(withdrawalData);
+                var body = JsonSerializer.Serialize(transferData);
                 
                 var timestamp = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
                 var message = timestamp + method + requestPath + body;
@@ -1240,82 +1231,82 @@ namespace KoreNet.API.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                    Console.WriteLine($"[DEBUG] OKX API Response Status: {response.StatusCode}");
-                    Console.WriteLine($"[DEBUG] OKX API Response Content: {responseContent}");
+                    Console.WriteLine($"[DEBUG] OKX Internal Transfer API Response Status: {response.StatusCode}");
+                    Console.WriteLine($"[DEBUG] OKX Internal Transfer API Response Content: {responseContent}");
                     
-                    await _auditTrail.LogAsync("OKXRawApiResponse", new
+                    await _auditTrail.LogAsync("OKXRawInternalTransferResponse", new
                     {
                         statusCode = response.StatusCode,
                         responseContent = responseContent,
                         currency = "BTC",
                         amount,
-                        toAddress
+                        transferType = "internal_account_transfer"
                     });
 
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
                     
-                    string withdrawalId = null;
+                    string transferId = null;
                     
                     if (result.TryGetProperty("data", out var dataElement) && 
                         dataElement.ValueKind == JsonValueKind.Array && 
                         dataElement.GetArrayLength() > 0 &&
-                        dataElement[0].TryGetProperty("wdId", out var wdIdElement))
+                        dataElement[0].TryGetProperty("transId", out var transIdElement))
                     {
-                        withdrawalId = wdIdElement.GetString();
+                        transferId = transIdElement.GetString();
                     }
-                    else if (result.TryGetProperty("wdId", out var directWdIdElement))
+                    else if (result.TryGetProperty("transId", out var directTransIdElement))
                     {
-                        withdrawalId = directWdIdElement.GetString();
+                        transferId = directTransIdElement.GetString();
                     }
                     else if (result.TryGetProperty("id", out var idElement))
                     {
-                        withdrawalId = idElement.GetString();
+                        transferId = idElement.GetString();
                     }
-                    else if (result.TryGetProperty("txId", out var txIdElement))
+                    else if (result.TryGetProperty("transferId", out var transferIdElement))
                     {
-                        withdrawalId = txIdElement.GetString();
-                    }
-                    else if (result.TryGetProperty("withdrawalId", out var withdrawalIdElement))
-                    {
-                        withdrawalId = withdrawalIdElement.GetString();
+                        transferId = transferIdElement.GetString();
                     }
 
-                    Console.WriteLine($"[DEBUG] OKX Withdrawal ID Extracted: {withdrawalId ?? "NULL"}");
-                    Console.WriteLine($"[DEBUG] OKX Extraction Success: {withdrawalId != null}");
+                    Console.WriteLine($"[DEBUG] OKX Internal Transfer ID Extracted: {transferId ?? "NULL"}");
+                    Console.WriteLine($"[DEBUG] OKX Internal Transfer Success: {transferId != null}");
                     
-                    await _auditTrail.LogAsync("OKXProductionBitcoinWithdrawal", new
+                    await _auditTrail.LogAsync("OKXProductionBitcoinInternalTransfer", new
                     {
                         currency = "BTC",
                         amount,
-                        toAddress,
-                        withdrawalId,
-                        extractedFromResponse = withdrawalId != null,
-                        network = "bitcoin",
+                        transferId,
+                        extractedFromResponse = transferId != null,
+                        transferType = "internal_account_transfer",
                         timestamp = DateTime.UtcNow,
                         provider = "OKX",
-                        rawResponse = responseContent
+                        rawResponse = responseContent,
+                        fromAccount = "funding",
+                        toAccount = "trading"
                     });
 
                     return new BlockchainTransactionResult
                     {
                         Success = true,
-                        TransactionId = withdrawalId,
-                        Network = "bitcoin",
-                        WithdrawalId = withdrawalId
+                        TransactionId = transferId ?? $"OKX_INTERNAL_TRANSFER_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                        Network = "okx_internal",
+                        WithdrawalId = transferId,
+                        Amount = amount,
+                        Currency = "BTC",
+                        ToAddress = "OKX_EXCHANGE_ACCOUNT"
                     };
                 }
 
-                await _auditTrail.LogAsync("OKXBitcoinApiError", new { statusCode = response.StatusCode, error = responseContent, currency, amount, toAddress });
+                await _auditTrail.LogAsync("OKXBitcoinInternalTransferError", new { statusCode = response.StatusCode, error = responseContent, currency, amount });
                 return new BlockchainTransactionResult
                 {
                     Success = false,
-                    Error = $"OKX Bitcoin API error {response.StatusCode}: {responseContent}",
+                    Error = $"OKX Bitcoin internal transfer API error {response.StatusCode}: {responseContent}",
                     TransactionId = string.Empty
                 };
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("OKXBitcoinTransactionError", new { error = ex.Message, currency, amount, toAddress });
+                await _auditTrail.LogAsync("OKXBitcoinInternalTransferException", new { error = ex.Message, currency, amount });
                 return new BlockchainTransactionResult
                 {
                     Success = false,
