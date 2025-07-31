@@ -1403,7 +1403,8 @@ namespace KoreNet.API.Handlers
                     }
                 }
 
-                if (!IsValidCryptoAddress(request.ToAddress, "BTC"))
+                if (!request.ToAddress.Equals("OKX_EXCHANGE_ACCOUNT", StringComparison.OrdinalIgnoreCase) && 
+                    !IsValidCryptoAddress(request.ToAddress, "BTC"))
                 {
                     _transferStatuses[transferId].Status = "Failed";
                     _transferStatuses[transferId].Error = "Invalid Bitcoin address format";
