@@ -1,6 +1,6 @@
 @description('Azure DNS Zones deployment for korenet.cloud and korenet.vip domains')
 param location string = resourceGroup().location
-param kubernetesExternalIp string = '10.99.167.98'
+param kubernetesExternalIp string = '51.8.19.83'
 
 resource korenetCloudDnsZone 'Microsoft.Network/dnsZones@2023-07-01-preview' = {
   name: 'korenet.cloud'
