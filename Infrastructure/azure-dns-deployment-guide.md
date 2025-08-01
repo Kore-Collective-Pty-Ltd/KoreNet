@@ -6,7 +6,7 @@ This guide provides instructions for configuring Azure DNS zones for the korenet
 ## Prerequisites
 - Azure subscription with DNS zone management permissions
 - Domain ownership of korenet.cloud and korenet.vip
-- Kubernetes cluster running with external IP `10.99.167.98`
+- Kubernetes cluster running with external IP `51.8.19.83`
 - Azure CLI or PowerShell installed
 
 ## Deployment Options
@@ -20,10 +20,10 @@ cd Infrastructure/terraform
 terraform init
 
 # Plan the DNS zone deployment
-terraform plan -var="kubernetes_external_ip=10.99.167.98"
+terraform plan -var="kubernetes_external_ip=51.8.19.83"
 
 # Apply the DNS zone configuration
-terraform apply -var="kubernetes_external_ip=10.99.167.98"
+terraform apply -var="kubernetes_external_ip=51.8.19.83"
 ```
 
 ### Option 2: Bicep Template Deployment
@@ -32,49 +32,49 @@ terraform apply -var="kubernetes_external_ip=10.99.167.98"
 az deployment group create \
   --resource-group KoreNet-RG \
   --template-file Infrastructure/bicep/dns-zones.bicep \
-  --parameters kubernetesExternalIp="10.99.167.98"
+  --parameters kubernetesExternalIp="51.8.19.83"
 ```
 
 ### Option 3: Manual Azure Portal Configuration
 1. Navigate to Azure Portal > DNS zones
 2. Create new DNS zone: `korenet.cloud`
 3. Create new DNS zone: `korenet.vip`
-4. Add A records for each subdomain pointing to `10.99.167.98`
+4. Add A records for each subdomain pointing to `51.8.19.83`
 
 ## DNS Records Configuration
 
 ### korenet.cloud DNS Records
 
 #### A Records
-All subdomains point to Kubernetes ingress IP `10.99.167.98`:
+All subdomains point to Kubernetes ingress IP `51.8.19.83`:
 
 **Application Subdomains:**
 | Subdomain | Type | Value | TTL |
 |-----------|------|-------|-----|
-| api | A | 10.99.167.98 | 300 |
-| hooks | A | 10.99.167.98 | 300 |
-| openbanking | A | 10.99.167.98 | 300 |
-| settlement | A | 10.99.167.98 | 300 |
-| onboarding | A | 10.99.167.98 | 300 |
-| lick | A | 10.99.167.98 | 300 |
-| pulse | A | 10.99.167.98 | 300 |
-| ids | A | 10.99.167.98 | 300 |
-| id | A | 10.99.167.98 | 300 |
-| values | A | 10.99.167.98 | 300 |
-| rrr | A | 10.99.167.98 | 300 |
-| sahara | A | 10.99.167.98 | 300 |
-| control | A | 10.99.167.98 | 300 |
+| api | A | 51.8.19.83 | 300 |
+| hooks | A | 51.8.19.83 | 300 |
+| openbanking | A | 51.8.19.83 | 300 |
+| settlement | A | 51.8.19.83 | 300 |
+| onboarding | A | 51.8.19.83 | 300 |
+| lick | A | 51.8.19.83 | 300 |
+| pulse | A | 51.8.19.83 | 300 |
+| ids | A | 51.8.19.83 | 300 |
+| id | A | 51.8.19.83 | 300 |
+| values | A | 51.8.19.83 | 300 |
+| rrr | A | 51.8.19.83 | 300 |
+| sahara | A | 51.8.19.83 | 300 |
+| control | A | 51.8.19.83 | 300 |
 
 **Customer Production Subdomains:**
 | Subdomain | Type | Value | TTL |
 |-----------|------|-------|-----|
-| admin | A | 10.99.167.98 | 300 |
-| vault | A | 10.99.167.98 | 300 |
-| auth | A | 10.99.167.98 | 300 |
-| chain | A | 10.99.167.98 | 300 |
-| payments | A | 10.99.167.98 | 300 |
-| benjii | A | 10.99.167.98 | 300 |
-| command | A | 10.99.167.98 | 300 |
+| admin | A | 51.8.19.83 | 300 |
+| vault | A | 51.8.19.83 | 300 |
+| auth | A | 51.8.19.83 | 300 |
+| chain | A | 51.8.19.83 | 300 |
+| payments | A | 51.8.19.83 | 300 |
+| benjii | A | 51.8.19.83 | 300 |
+| command | A | 51.8.19.83 | 300 |
 
 #### MX Records for Microsoft 365 Email
 | Name | Type | Priority | Value | TTL |
