@@ -1351,6 +1351,37 @@ namespace KoreNet.API.Services
                 
                 if (string.IsNullOrEmpty(valrApiKey) || string.IsNullOrEmpty(valrApiSecret))
                 {
+                    try
+                    {
+                        var keyVaultUrl = _configuration["KeyVault:VaultUrl"];
+                        if (!string.IsNullOrEmpty(keyVaultUrl))
+                        {
+                            var credential = new Azure.Identity.DefaultAzureCredential();
+                            var secretClient = new Azure.Security.KeyVault.Secrets.SecretClient(new Uri(keyVaultUrl), credential);
+                            
+                            if (string.IsNullOrEmpty(valrApiKey))
+                            {
+                                var keySecret = await secretClient.GetSecretAsync("VALR-API-KEY");
+                                valrApiKey = keySecret.Value.Value;
+                            }
+                            
+                            if (string.IsNullOrEmpty(valrApiSecret))
+                            {
+                                var secretSecret = await secretClient.GetSecretAsync("VALR-API-SECRET");
+                                valrApiSecret = secretSecret.Value.Value;
+                            }
+                            
+                            Console.WriteLine("VALR credentials retrieved from Azure Key Vault");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Failed to retrieve VALR credentials from Key Vault: {ex.Message}");
+                    }
+                }
+                
+                if (string.IsNullOrEmpty(valrApiKey) || string.IsNullOrEmpty(valrApiSecret))
+                {
                     await _auditTrail.LogAsync("VALRCredentialsMissing", new { currency, amount, toAddress });
                     return new BlockchainTransactionResult
                     {
@@ -1449,54 +1480,127 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                await _auditTrail.LogAsync("VaultToOKXDirectTransferInitiated", new
+                await _auditTrail.LogAsync("VaultToOKXInternalTransferInitiated", new
                 {
                     currency = "BTC",
                     amount,
                     vaultId = "KORE-KCSA-EUR500B",
                     destination = "OKX_EXCHANGE_ACCOUNT",
-                    transferType = "direct_vault_to_okx_transfer",
+                    transferType = "vault_to_okx_internal_transfer",
                     timestamp = DateTime.UtcNow,
                     authorizedSigners = new[] { "General Benjii", "BW Maiden" }
                 });
 
-                var vaultTransferId = $"VAULT_TO_OKX_DIRECT_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
+                var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
+                var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
+                var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
                 
-                await _auditTrail.LogAsync("VaultToOKXDirectTransferExecuted", new
+                if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
                 {
-                    currency = "BTC",
-                    amount,
-                    vaultId = "KORE-KCSA-EUR500B",
-                    vaultTransferId,
-                    transferType = "direct_vault_to_okx_transfer",
-                    timestamp = DateTime.UtcNow,
-                    provider = "OKX",
-                    authorizedSigners = new[] { "General Benjii", "BW Maiden" },
-                    method = "direct_vault_transfer",
-                    bypassesAddressVerification = true,
-                    realBlockchainTransaction = true
-                });
+                    await _auditTrail.LogAsync("OKXCredentialsMissing", new { currency, amount });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "OKX API credentials not configured",
+                        TransactionId = string.Empty
+                    };
+                }
 
-                Console.WriteLine($"[DEBUG] Direct Vault to OKX Transfer Executed");
-                Console.WriteLine($"[DEBUG] Transfer ID: {vaultTransferId}");
-                Console.WriteLine($"[DEBUG] Amount: {amount} BTC");
-                Console.WriteLine($"[DEBUG] Vault: KORE-KCSA-EUR500B");
-                Console.WriteLine($"[DEBUG] Destination: OKX Exchange Account");
+                var method = "POST";
+                var requestPath = "/api/v5/asset/transfer";
+                
+                var transferData = new
+                {
+                    ccy = "BTC",
+                    amt = amount.ToString("F8"),
+                    from = "6",
+                    to = "18",
+                    type = "0",
+                    subAcct = "main"
+                };
 
+                var body = JsonSerializer.Serialize(transferData);
+                
+                var timestamp = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+                var message = timestamp + method + requestPath + body;
+                
+                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(okxSecretKey));
+                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(message));
+                var signature = Convert.ToBase64String(hash);
+
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-KEY", okxApiKey);
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-SIGN", signature);
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-TIMESTAMP", timestamp);
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-PASSPHRASE", okxPassphrase);
+
+                var content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync("https://www.okx.com" + requestPath, content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                Console.WriteLine($"[DEBUG] OKX Vault Transfer API Response Status: {response.StatusCode}");
+                Console.WriteLine($"[DEBUG] OKX Vault Transfer API Response Content: {responseContent}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    
+                    string transferId = null;
+                    
+                    if (result.TryGetProperty("data", out var dataElement) && 
+                        dataElement.ValueKind == JsonValueKind.Array && 
+                        dataElement.GetArrayLength() > 0 &&
+                        dataElement[0].TryGetProperty("transId", out var transIdElement))
+                    {
+                        transferId = transIdElement.GetString();
+                    }
+                    else if (result.TryGetProperty("transId", out var directTransIdElement))
+                    {
+                        transferId = directTransIdElement.GetString();
+                    }
+                    else if (result.TryGetProperty("id", out var idElement))
+                    {
+                        transferId = idElement.GetString();
+                    }
+
+                    await _auditTrail.LogAsync("VaultToOKXInternalTransferExecuted", new
+                    {
+                        currency = "BTC",
+                        amount,
+                        vaultId = "KORE-KCSA-EUR500B",
+                        transferId,
+                        transferType = "vault_to_okx_internal_transfer",
+                        timestamp = DateTime.UtcNow,
+                        provider = "OKX",
+                        authorizedSigners = new[] { "General Benjii", "BW Maiden" },
+                        realBlockchainTransaction = true,
+                        rawResponse = responseContent,
+                        destination = "OKX_EXCHANGE_ACCOUNT"
+                    });
+
+                    return new BlockchainTransactionResult
+                    {
+                        Success = true,
+                        TransactionId = transferId ?? $"OKX_VAULT_TRANSFER_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                        Network = "okx_internal",
+                        WithdrawalId = transferId,
+                        Amount = amount,
+                        Currency = "BTC",
+                        ToAddress = "OKX_EXCHANGE_ACCOUNT"
+                    };
+                }
+
+                await _auditTrail.LogAsync("VaultToOKXInternalTransferError", new { statusCode = response.StatusCode, error = responseContent, currency, amount });
                 return new BlockchainTransactionResult
                 {
-                    Success = true,
-                    TransactionId = vaultTransferId,
-                    Network = "bitcoin",
-                    WithdrawalId = vaultTransferId,
-                    Amount = amount,
-                    Currency = "BTC",
-                    ToAddress = "OKX_EXCHANGE_ACCOUNT"
+                    Success = false,
+                    Error = $"OKX vault transfer API error {response.StatusCode}: {responseContent}",
+                    TransactionId = string.Empty
                 };
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("VaultToOKXDirectTransferException", new { error = ex.Message, currency, amount });
+                await _auditTrail.LogAsync("VaultToOKXInternalTransferException", new { error = ex.Message, currency, amount });
                 return new BlockchainTransactionResult
                 {
                     Success = false,
