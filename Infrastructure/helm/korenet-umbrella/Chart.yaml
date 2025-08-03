@@ -74,6 +74,18 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/koredoctor-module"
     condition: koredoctor-module.enabled
+  - name: koreoracle-module
+    version: "1.0.0"
+    repository: "file://./charts/koreoracle-module"
+    condition: koreoracle-module.enabled
+  - name: koresettlement-module
+    version: "1.0.0"
+    repository: "file://./charts/koresettlement-module"
+    condition: koresettlement-module.enabled
+  - name: koremesh-module
+    version: "1.0.0"
+    repository: "file://./charts/koremesh-module"
+    condition: koremesh-module.enabled
   - name: paylockx-monitor
     version: "1.0.0"
     repository: "file://./charts/paylockx-monitor"
