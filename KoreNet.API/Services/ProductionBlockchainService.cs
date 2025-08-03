@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using Nethereum.Web3;
 
 namespace KoreNet.API.Services
 {
@@ -950,23 +951,17 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var ethereumValidator = new KoreChain.Validators.Services.EthereumValidatorService();
+                var ethereumValidator = new KoreChain.Validators.Services.EthereumValidatorService(_auditTrail, _configuration, null);
                 
-                var amountInWei = Web3.Web3.Convert.ToWei(amount);
-                var transactionHash = await ethereumValidator.SendTransactionAsync(
-                    privateKey, 
-                    toAddress, 
-                    amountInWei, 
-                    21000, 
-                    Web3.Web3.Convert.ToWei(20, Web3.UnitConversion.EthUnit.Gwei)
-                );
+                var result = await ethereumValidator.CreateEthereumTransactionAsync(toAddress, amount, "ETH");
+                var transactionHash = result.TransactionHash;
                 
                 await _auditTrail.LogAsync("EthereumTransferSuccess", new
                 {
                     transactionHash = transactionHash,
                     amount = amount,
                     toAddress = toAddress,
-                    amountInWei = amountInWei.ToString()
+                    success = result.Success
                 });
                 
                 return transactionHash;

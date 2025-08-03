@@ -25,7 +25,13 @@ namespace KoreChain.Validators.Services
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinSVTransactionAsync(string toAddress, double amount)
         {
-            return await CreateStandardBitcoinTransaction(toAddress, amount);
+            var result = await CreateStandardBitcoinTransaction(toAddress, amount);
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = result.Success,
+                TransactionHash = result.TransactionHash,
+                Error = result.Error
+            };
         }
 
         public override async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
@@ -78,10 +84,6 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        public override async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency)
-        {
-            return await CreateStandardBitcoinTransaction(toAddress, amount);
-        }
 
         protected override async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)
         {
