@@ -70,6 +70,10 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/bitcoin-node"
     condition: bitcoin-node.enabled
+  - name: koredoctor-module
+    version: "1.0.0"
+    repository: "file://./charts/koredoctor-module"
+    condition: koredoctor-module.enabled
   - name: paylockx-monitor
     version: "1.0.0"
     repository: "file://./charts/paylockx-monitor"
