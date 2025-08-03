@@ -158,6 +158,50 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
+      - host: docs.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: charts.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: watchdog.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: koretreasury.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: pay.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: connect.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: rails.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: wealth.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: bank.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: explorer.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: backend.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
       - host: api.korecollective.co.za
         paths:
           - path: /
@@ -181,6 +225,17 @@ korenet-api:
           - auth.korenet.cloud
           - chain.korenet.cloud
           - benjii.korenet.cloud
+          - docs.korenet.cloud
+          - charts.korenet.cloud
+          - watchdog.korenet.cloud
+          - koretreasury.korenet.cloud
+          - pay.korenet.cloud
+          - connect.korenet.cloud
+          - rails.korenet.cloud
+          - wealth.korenet.cloud
+          - bank.korenet.cloud
+          - explorer.korenet.cloud
+          - backend.korenet.cloud
           - api.korecollective.co.za
   resources:
     limits:
