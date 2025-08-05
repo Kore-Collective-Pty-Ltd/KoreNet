@@ -441,7 +441,7 @@ paylockx-monitor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/paylockx/monitor
+    repository: paylockx/monitor
     pullPolicy: Always
     tag: "latest"
   service:
@@ -536,7 +536,7 @@ korenet-v13-api:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/v13-api
+    repository: korenet/v13-api
     tag: "13.0.0"
     pullPolicy: IfNotPresent
   service:
