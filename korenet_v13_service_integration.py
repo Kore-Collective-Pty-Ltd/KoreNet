@@ -120,4 +120,4 @@ if __name__ == '__main__':
     print("🔐 Quantum Security: CRYSTALS-Kyber-2048 encryption")
     print("⚡ Settlement Speed: 0ms finality")
     print("🌐 API Server: http://localhost:3004")
-    app.run(host='0.0.0.0', port=3004, debug=True)
+    app.run(host='0.0.0.0', port=3005, debug=True)
