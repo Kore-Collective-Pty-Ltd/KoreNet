@@ -23,7 +23,7 @@ namespace KoreNet.API.Services
             try
             {
                 var accessToken = await GetAccessTokenAsync();
-                
+
                 var transferPayload = new
                 {
                     source = new
@@ -57,7 +57,7 @@ namespace KoreNet.API.Services
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    
+
                     return new AfricanBankTransferResult
                     {
                         Success = true,

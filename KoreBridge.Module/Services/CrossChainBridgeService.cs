@@ -46,12 +46,12 @@ namespace KoreBridge.Module.Services
             _transferStatuses = new Dictionary<string, BridgeTransferStatus>();
             _encryptionService = encryptionService;
             _bridgeStatuses = new Dictionary<string, BridgeStatusResponse>();
-}
+        }
 
         public async Task<CrossChainTransferResponse> InitiateCrossChainTransferAsync(CrossChainTransferRequest request)
         {
             var bridgeKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            
+
             await _auditTrail.LogAsync("CrossChainTransferInitiated", new
             {
                 transferKoreId = request.TransferKoreId,
@@ -62,7 +62,7 @@ namespace KoreBridge.Module.Services
                 userKoreId = request.UserKoreId
             });
 
-            _logger.LogInformation("Initiating cross-chain transfer {TransferKoreId} from {SourceChain} to {TargetChain}", 
+            _logger.LogInformation("Initiating cross-chain transfer {TransferKoreId} from {SourceChain} to {TargetChain}",
                 request.TransferKoreId, request.SourceChain, request.TargetChain);
 
             var validation = await ValidateBridgePathInternalAsync(request.SourceChain, request.TargetChain, request.AssetKoreId, request.Amount);
@@ -101,11 +101,11 @@ namespace KoreBridge.Module.Services
                 ActualFee = bridgeResult.ActualFee,
                 BridgeContractAddress = bridgeResult.BridgeContractAddress
             };
-            _logger.LogInformation("Initiating cross-chain transfer from {SourceChain} to {TargetChain} for amount {Amount}", 
+            _logger.LogInformation("Initiating cross-chain transfer from {SourceChain} to {TargetChain} for amount {Amount}",
                 request.SourceChain, request.TargetChain, request.Amount);
 
-            await _auditTrail.LogAsync("CrossChainTransferInitiated", new 
-            { 
+            await _auditTrail.LogAsync("CrossChainTransferInitiated", new
+            {
                 TransferKoreId = request.TransferKoreId,
                 SourceChain = request.SourceChain,
                 TargetChain = request.TargetChain,
@@ -142,34 +142,34 @@ namespace KoreBridge.Module.Services
 
             _bridgeStatuses[request.TransferKoreId].Steps.AddRange(new[]
             {
-                new BridgeStep 
-                { 
-                    StepKoreId = $"KORE-STP-{Guid.NewGuid().ToString("N")[..8]}", 
-                    Description = "Source chain transaction initiated", 
-                    Status = "COMPLETED", 
+                new BridgeStep
+                {
+                    StepKoreId = $"KORE-STP-{Guid.NewGuid().ToString("N")[..8]}",
+                    Description = "Source chain transaction initiated",
+                    Status = "COMPLETED",
                     Timestamp = DateTime.UtcNow.ToString("O"),
                     TransactionHash = sourceTxHash
                 },
-                new BridgeStep 
-                { 
-                    StepKoreId = $"KORE-STP-{Guid.NewGuid().ToString("N")[..8]}", 
-                    Description = "Awaiting confirmations", 
-                    Status = "PENDING", 
+                new BridgeStep
+                {
+                    StepKoreId = $"KORE-STP-{Guid.NewGuid().ToString("N")[..8]}",
+                    Description = "Awaiting confirmations",
+                    Status = "PENDING",
                     Timestamp = DateTime.UtcNow.ToString("O"),
                     TransactionHash = ""
                 },
-                new BridgeStep 
-                { 
-                    StepKoreId = $"KORE-STP-{Guid.NewGuid().ToString("N")[..8]}", 
-                    Description = "Target chain transaction", 
-                    Status = "PENDING", 
+                new BridgeStep
+                {
+                    StepKoreId = $"KORE-STP-{Guid.NewGuid().ToString("N")[..8]}",
+                    Description = "Target chain transaction",
+                    Status = "PENDING",
                     Timestamp = "",
                     TransactionHash = ""
                 }
             });
 
-            await _auditTrail.LogAsync("CrossChainTransferResponse", new 
-            { 
+            await _auditTrail.LogAsync("CrossChainTransferResponse", new
+            {
                 TransferKoreId = response.TransferKoreId,
                 BridgeTransactionHash = response.BridgeTransactionHash,
                 Status = response.Status,
@@ -241,11 +241,11 @@ namespace KoreBridge.Module.Services
 
         public async Task<BridgeValidationResponse> ValidateBridgeTransactionAsync(BridgeValidationRequest request)
         {
-            _logger.LogInformation("Validating bridge transaction from {SourceChain} to {TargetChain}", 
+            _logger.LogInformation("Validating bridge transaction from {SourceChain} to {TargetChain}",
                 request.SourceChain, request.TargetChain);
 
-            await _auditTrail.LogAsync("BridgeValidationRequest", new 
-            { 
+            await _auditTrail.LogAsync("BridgeValidationRequest", new
+            {
                 ValidationKoreId = request.ValidationKoreId,
                 SourceChain = request.SourceChain,
                 TargetChain = request.TargetChain,
@@ -375,7 +375,7 @@ namespace KoreBridge.Module.Services
         private async Task<CrossChainTransferResult> ExecuteCrossChainTransferAsync(CrossChainTransferRequest request, string bridgeKoreId)
         {
             var steps = new List<BridgeStep>();
-            
+
             var step1 = new BridgeStep
             {
                 StepKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
@@ -428,7 +428,7 @@ namespace KoreBridge.Module.Services
         {
             await Task.Delay(100);
             var txHash = $"0x{Guid.NewGuid():N}";
-            
+
             await _auditTrail.LogAsync("SourceChainLock", new
             {
                 transferKoreId = request.TransferKoreId,
@@ -444,7 +444,7 @@ namespace KoreBridge.Module.Services
         {
             await Task.Delay(150);
             var txHash = $"0x{Guid.NewGuid():N}";
-            
+
             await _auditTrail.LogAsync("TargetChainMint", new
             {
                 transferKoreId = request.TransferKoreId,
@@ -461,7 +461,7 @@ namespace KoreBridge.Module.Services
             await Task.Delay(10);
 
             var supportedChains = new[] { "ETHEREUM", "SOLANA", "ALGORAND", "KORECHAIN" };
-            var isSupported = Array.Exists(supportedChains, c => c == sourceChain) && 
+            var isSupported = Array.Exists(supportedChains, c => c == sourceChain) &&
                              Array.Exists(supportedChains, c => c == targetChain) &&
                              sourceChain != targetChain;
 

@@ -140,7 +140,7 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-        
+
         [HttpGet("{vaultId}/paired-wallet-balances")]
         public async Task<IActionResult> GetPairedWalletBalances(Guid vaultId, [FromQuery] string[] walletAddresses = null)
         {
@@ -169,11 +169,11 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        
+
         [HttpGet("{vaultId}/aggregated-balance")]
         public async Task<IActionResult> GetAggregatedVaultBalance(
-            Guid vaultId, 
-            [FromQuery] bool includePairedWallets = true, 
+            Guid vaultId,
+            [FromQuery] bool includePairedWallets = true,
             [FromQuery] bool includePending = false)
         {
             try
@@ -263,7 +263,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
-                
+
                 var vaultSetupRequest = new VaultSetupRequest
                 {
                     OwnerKoreId = "KCSA-500B-EUR-VAULT",
@@ -278,7 +278,7 @@ namespace KoreNet.API.Controllers
 
                 var initResult = await _vaultSetupIntegrationService.InitializeVaultWithDeploymentConfigAsync(vaultSetupRequest);
 
-                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("ABSA", "VAULT_REINITIALIZATION", new 
+                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("ABSA", "VAULT_REINITIALIZATION", new
                 {
                     vaultId = kcsaVaultId,
                     capacity = "500B EUR",
@@ -290,7 +290,7 @@ namespace KoreNet.API.Controllers
                     settlementMode = "T+0"
                 });
 
-                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("Standard Bank", "VAULT_INTEGRATION_SETUP", new 
+                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("Standard Bank", "VAULT_INTEGRATION_SETUP", new
                 {
                     vaultId = kcsaVaultId,
                     swiftCode = "SBZAZAJJ",
