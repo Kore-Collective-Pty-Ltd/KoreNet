@@ -51,7 +51,7 @@ namespace Common.Fabric.Services
                 var monthYear = utcNow.ToString("MMyy");
                 var treasury = "0"; // Default treasury
                 var network = "14000"; // Default network
-                
+
                 var parentSequence = 1;
                 var currentSequence = new Random().Next(1, 0xFFFF);
                 var s6 = $"{parentSequence:x4}{treasury}{currentSequence:x4}{GenerateNonce():x3}";
@@ -106,7 +106,7 @@ namespace Common.Fabric.Services
         {
             if (string.IsNullOrEmpty(displayId))
                 return null;
-                
+
             var bytes = System.Text.Encoding.UTF8.GetBytes(displayId);
             var hash = System.Security.Cryptography.MD5.HashData(bytes);
             return new Guid(hash);
@@ -122,7 +122,7 @@ namespace Common.Fabric.Services
                 { "ZAR", "710" },
                 { "AED", "784" }
             };
-            
+
             if (currencyMappings.TryGetValue(currency, out var hex))
                 return hex;
 
@@ -133,11 +133,11 @@ namespace Common.Fabric.Services
         private int CalculateXorChecksum(string currencyHex)
         {
             if (currencyHex.Length != 3) return 0;
-            
+
             var c1 = Convert.ToInt32(currencyHex.Substring(0, 1), 16);
             var c2 = Convert.ToInt32(currencyHex.Substring(1, 1), 16);
             var c3 = Convert.ToInt32(currencyHex.Substring(2, 1), 16);
-            
+
             return c1 ^ c2 ^ c3;
         }
 

@@ -113,7 +113,7 @@ namespace KoreChain.Validators.Services
         private readonly IInjectiveValidatorService _injectiveValidator;
         private readonly IOsmosisValidatorService _osmosisValidator;
         private readonly IThorchainValidatorService _thorchainValidator;
-        
+
         private readonly IBitcoinCoreValidatorService _bitcoinCoreValidator;
         private readonly IBitcoinSVValidatorService _bitcoinSVValidator;
         private readonly IBitcoinGoldValidatorService _bitcoinGoldValidator;
@@ -389,9 +389,9 @@ namespace KoreChain.Validators.Services
                         result = await _bitcoinValidator.CreateBitcoinTransactionAsync(toAddress, amount, currency);
                         break;
                     default:
-                        result = new KoreChain.Validators.Types.ValidatorTransactionResult 
-                        { 
-                            Success = false, 
+                        result = new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = false,
                             Error = $"Unsupported blockchain: {blockchain}",
                             TransactionHash = string.Empty
                         };
@@ -403,9 +403,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("ValidatorCoordinatorCreateTransactionError", new { error = ex.Message, blockchain, toAddress, amount, currency });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -832,17 +832,17 @@ namespace KoreChain.Validators.Services
                         break;
                     default:
                         await _auditTrail.LogAsync("ValidatorCoordinatorUnsupportedNetwork", new { network, toAddress, amount, currency });
-                        return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                        { 
-                            Success = false, 
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = false,
                             Error = $"Unsupported blockchain: {network}",
                             TransactionHash = string.Empty
                         };
                 }
 
-                return result ?? new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return result ?? new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = "Transaction creation failed",
                     TransactionHash = string.Empty
                 };
@@ -850,9 +850,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("ValidatorCoordinatorError", new { error = ex.Message, network, toAddress, amount, currency });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -886,9 +886,9 @@ namespace KoreChain.Validators.Services
                     case "btc":
                         return await _bitcoinValidator.ValidateTransactionAsync(txHash);
                     default:
-                        return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                        { 
-                            Success = false, 
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = false,
                             Error = $"Unsupported blockchain: {blockchain}",
                             TransactionHash = txHash
                         };
@@ -896,9 +896,9 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = txHash
                 };
