@@ -40,7 +40,7 @@ namespace Common.Fabric.Services
         public async Task<BiometricIdentityResponse> CreateBiometricIdentityAsync(BiometricIdentityRequest request)
         {
             var biometricKoreId = _koreIdService.GenerateKoreId(KoreIdType.BiometricIdentity);
-            
+
             await _auditTrail.LogAsync("BiometricIdentityCreation", new
             {
                 biometricKoreId = biometricKoreId,
@@ -49,7 +49,7 @@ namespace Common.Fabric.Services
                 sovereignId = request.SovereignId
             });
 
-            _logger.LogInformation("Creating biometric identity {BiometricKoreId} for user {UserKoreId}", 
+            _logger.LogInformation("Creating biometric identity {BiometricKoreId} for user {UserKoreId}",
                 biometricKoreId, request.UserKoreId);
 
             var biometricHash = await GenerateBiometricHashAsync(request.BiometricData);
@@ -71,7 +71,7 @@ namespace Common.Fabric.Services
         public async Task<InheritanceChainResponse> CreateInheritanceChainAsync(InheritanceChainRequest request)
         {
             var inheritanceKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             await _auditTrail.LogAsync("InheritanceChainCreation", new
             {
                 inheritanceKoreId = inheritanceKoreId,
@@ -81,7 +81,7 @@ namespace Common.Fabric.Services
                 inheritanceType = request.InheritanceType
             });
 
-            _logger.LogInformation("Creating inheritance chain {InheritanceKoreId} from {OriginatorKoreId} to {BeneficiaryKoreId}", 
+            _logger.LogInformation("Creating inheritance chain {InheritanceKoreId} from {OriginatorKoreId} to {BeneficiaryKoreId}",
                 inheritanceKoreId, request.OriginatorKoreId, request.BeneficiaryKoreId);
 
             var chainHash = await GenerateInheritanceChainHashAsync(request);
@@ -102,7 +102,7 @@ namespace Common.Fabric.Services
         public async Task<SovereignAssetProofResponse> CreateSovereignAssetProofAsync(SovereignAssetProofRequest request)
         {
             var proofKoreId = _koreIdService.GenerateKoreId(KoreIdType.SovereignRegistry);
-            
+
             await _auditTrail.LogAsync("SovereignAssetProofCreation", new
             {
                 proofKoreId = proofKoreId,
@@ -112,7 +112,7 @@ namespace Common.Fabric.Services
                 assetClass = request.AssetClass
             });
 
-            _logger.LogInformation("Creating sovereign asset proof {ProofKoreId} for asset {AssetKoreId} in {Jurisdiction}", 
+            _logger.LogInformation("Creating sovereign asset proof {ProofKoreId} for asset {AssetKoreId} in {Jurisdiction}",
                 proofKoreId, request.AssetKoreId, request.Jurisdiction);
 
             var sovereignHash = await GenerateSovereignAssetHashAsync(request);
@@ -133,7 +133,7 @@ namespace Common.Fabric.Services
         public async Task<bool> ValidateBiometricHashAsync(string biometricHash, string koreId)
         {
             await Task.Delay(1);
-            
+
             if (string.IsNullOrWhiteSpace(biometricHash) || string.IsNullOrWhiteSpace(koreId))
                 return false;
 
@@ -143,7 +143,7 @@ namespace Common.Fabric.Services
         public async Task<string> GenerateKoreDnaHashAsync(string biometricData, string sovereignData)
         {
             await Task.Delay(1);
-            
+
             var combinedData = $"{biometricData}:{sovereignData}:{DateTime.UtcNow:yyyy-MM-dd}";
             using var sha3 = SHA512.Create();
             var hashBytes = sha3.ComputeHash(Encoding.UTF8.GetBytes(combinedData));
@@ -153,7 +153,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateBiometricHashAsync(string biometricData)
         {
             await Task.Delay(1);
-            
+
             using var sha3 = SHA512.Create();
             var hashBytes = sha3.ComputeHash(Encoding.UTF8.GetBytes(biometricData));
             return Convert.ToHexString(hashBytes).ToLower();
@@ -162,7 +162,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateQuantumSignatureAsync(string biometricHash, string koreDnaHash)
         {
             await Task.Delay(1);
-            
+
             var signatureData = $"QS:{biometricHash}:{koreDnaHash}:{DateTime.UtcNow.Ticks}";
             using var sha256 = SHA256.Create();
             var signatureBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(signatureData));
@@ -172,7 +172,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateInheritanceChainHashAsync(InheritanceChainRequest request)
         {
             await Task.Delay(1);
-            
+
             var chainData = JsonSerializer.Serialize(new
             {
                 originator = request.OriginatorKoreId,
@@ -181,7 +181,7 @@ namespace Common.Fabric.Services
                 type = request.InheritanceType,
                 timestamp = DateTime.UtcNow
             });
-            
+
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(chainData));
             return Convert.ToHexString(hashBytes).ToLower();
@@ -190,7 +190,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateProofOfOriginAsync(string originatorKoreId, string assetKoreId)
         {
             await Task.Delay(1);
-            
+
             var proofData = $"ORIGIN:{originatorKoreId}:{assetKoreId}:{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}";
             using var sha256 = SHA256.Create();
             var proofBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(proofData));
@@ -200,7 +200,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateRegulatoryTraceAsync(InheritanceChainRequest request)
         {
             await Task.Delay(1);
-            
+
             var traceData = JsonSerializer.Serialize(new
             {
                 inheritanceType = request.InheritanceType,
@@ -209,14 +209,14 @@ namespace Common.Fabric.Services
                 timestamp = DateTime.UtcNow,
                 traceId = Guid.NewGuid()
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(traceData));
         }
 
         private async Task<string> GenerateSovereignAssetHashAsync(SovereignAssetProofRequest request)
         {
             await Task.Delay(1);
-            
+
             var assetData = JsonSerializer.Serialize(new
             {
                 asset = request.AssetKoreId,
@@ -225,7 +225,7 @@ namespace Common.Fabric.Services
                 assetClass = request.AssetClass,
                 timestamp = DateTime.UtcNow
             });
-            
+
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(assetData));
             return Convert.ToHexString(hashBytes).ToLower();
@@ -234,7 +234,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateTimestampedHistoryAsync(string assetKoreId)
         {
             await Task.Delay(1);
-            
+
             var historyData = JsonSerializer.Serialize(new
             {
                 assetKoreId = assetKoreId,
@@ -243,14 +243,14 @@ namespace Common.Fabric.Services
                 blockHeight = new Random().Next(800000, 900000),
                 globalHistory = true
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(historyData));
         }
 
         private async Task<string> GenerateWalletAuthorizationAsync(SovereignAssetProofRequest request)
         {
             await Task.Delay(1);
-            
+
             var authData = JsonSerializer.Serialize(new
             {
                 assetKoreId = request.AssetKoreId,
@@ -260,7 +260,7 @@ namespace Common.Fabric.Services
                 sovereignApproval = true,
                 timestamp = DateTime.UtcNow
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(authData));
         }
     }

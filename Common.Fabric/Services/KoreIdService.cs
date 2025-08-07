@@ -65,7 +65,7 @@ namespace Common.Fabric.Services
             var typeCode = type switch
             {
                 KoreIdType.Vault => "01",
-                KoreIdType.Transaction => "02", 
+                KoreIdType.Transaction => "02",
                 KoreIdType.Message => "03",
                 KoreIdType.Voucher => "04",
                 KoreIdType.Krpt => "05",
@@ -78,7 +78,7 @@ namespace Common.Fabric.Services
                 KoreIdType.CrossChainBridge => "0c",
                 _ => "00"
             };
-            
+
             return GenerateKoreIdDisplay(typeCode, null, "USD");
         }
 
@@ -209,7 +209,7 @@ namespace Common.Fabric.Services
             var s1 = $"{datePrefix}{currentIdType}";
 
             var s2 = "01140001";
-            
+
             var currencyHex = GetCurrencyHex(currency);
             var checksum = CalculateXorChecksum(currencyHex);
             var s3 = $"{currencyHex}{checksum:x}";
@@ -237,7 +237,7 @@ namespace Common.Fabric.Services
                 { "ZAR", "710" },
                 { "AED", "784" }
             };
-            
+
             if (currencyMappings.TryGetValue(currency, out var hex))
                 return hex;
 
