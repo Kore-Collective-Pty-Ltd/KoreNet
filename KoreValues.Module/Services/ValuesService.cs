@@ -23,9 +23,9 @@ namespace KoreValues.Module.Services
             try
             {
                 var encryptedValue = await _encryption.EncryptAsync(request.Value);
-                
-                await _auditTrail.LogAsync("ValueSet", new 
-                { 
+
+                await _auditTrail.LogAsync("ValueSet", new
+                {
                     key = request.Key,
                     owner = request.Owner,
                     requestedBy = context.Peer
@@ -44,8 +44,8 @@ namespace KoreValues.Module.Services
         {
             try
             {
-                await _auditTrail.LogAsync("ValueAccessed", new 
-                { 
+                await _auditTrail.LogAsync("ValueAccessed", new
+                {
                     key = request.Key,
                     owner = request.Owner,
                     requestedBy = context.Peer

@@ -33,11 +33,11 @@ namespace KoreChain.Validators.Services
             _auditTrail = auditTrail;
             _configuration = configuration;
             _httpClient = new HttpClient();
-            
+
             _nodeUrl = _configuration["KoreChain:Validators:BitcoinNode:Url"] ?? "http://localhost:8332";
             _rpcUser = _configuration["KoreChain:Validators:BitcoinNode:RpcUser"] ?? "bitcoin";
             _rpcPassword = _configuration["KoreChain:Validators:BitcoinNode:RpcPassword"] ?? "password";
-            
+
             var credentials = Convert.ToBase64String(Encoding.ASCII.GetBytes($"{_rpcUser}:{_rpcPassword}"));
             _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", credentials);
         }
@@ -47,10 +47,11 @@ namespace KoreChain.Validators.Services
             try
             {
                 var response = await CallRpcMethodAsync("getblockchaininfo", new object[] { });
-                await _auditTrail.LogAsync("BitcoinNodeHealthCheck", new { 
-                    nodeUrl = _nodeUrl, 
+                await _auditTrail.LogAsync("BitcoinNodeHealthCheck", new
+                {
+                    nodeUrl = _nodeUrl,
                     healthy = response != null,
-                    timestamp = DateTime.UtcNow 
+                    timestamp = DateTime.UtcNow
                 });
                 return response != null;
             }
@@ -100,13 +101,14 @@ namespace KoreChain.Validators.Services
 
                 var response = await CallRpcMethodAsync("sendrawtransaction", new object[] { rawTransaction });
                 var txHash = response?.GetProperty("result").GetString();
-                
-                await _auditTrail.LogAsync("BitcoinNodeSendRawTransaction", new { 
-                    txHash, 
+
+                await _auditTrail.LogAsync("BitcoinNodeSendRawTransaction", new
+                {
+                    txHash,
                     rawTransactionLength = rawTransaction.Length,
-                    timestamp = DateTime.UtcNow 
+                    timestamp = DateTime.UtcNow
                 });
-                
+
                 return txHash ?? throw new InvalidOperationException("Failed to send raw transaction");
             }
             catch (Exception ex)
@@ -128,18 +130,19 @@ namespace KoreChain.Validators.Services
                 var inputs = new object[] { };
 
                 var outputs = new Dictionary<string, double> { { toAddress, amount } };
-                
+
                 var response = await CallRpcMethodAsync("createrawtransaction", new object[] { inputs, outputs });
                 var rawTx = response?.GetProperty("result").GetString();
-                
-                await _auditTrail.LogAsync("BitcoinNodeCreateRawTransaction", new { 
-                    fromAddress, 
-                    toAddress, 
+
+                await _auditTrail.LogAsync("BitcoinNodeCreateRawTransaction", new
+                {
+                    fromAddress,
+                    toAddress,
                     amount,
                     rawTransactionCreated = !string.IsNullOrEmpty(rawTx),
-                    timestamp = DateTime.UtcNow 
+                    timestamp = DateTime.UtcNow
                 });
-                
+
                 return rawTx ?? throw new InvalidOperationException("Failed to create raw transaction");
             }
             catch (Exception ex)
@@ -163,9 +166,9 @@ namespace KoreChain.Validators.Services
 
                 var jsonContent = JsonSerializer.Serialize(rpcRequest);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-                
+
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
-                
+
                 if (!response.IsSuccessStatusCode)
                 {
                     throw new HttpRequestException($"RPC call failed with status: {response.StatusCode}");
@@ -173,7 +176,7 @@ namespace KoreChain.Validators.Services
 
                 var responseContent = await response.Content.ReadAsStringAsync();
                 var jsonResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                
+
                 if (jsonResponse.TryGetProperty("error", out var error) && error.ValueKind != JsonValueKind.Null)
                 {
                     throw new InvalidOperationException($"RPC error: {error}");

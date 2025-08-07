@@ -25,7 +25,7 @@ namespace KoreChain.Validators.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
         private readonly IEncryptionService _encryption;
-        
+
         private readonly string _usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
         private readonly string _usdcContractAddress = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 
@@ -34,10 +34,10 @@ namespace KoreChain.Validators.Services
             _auditTrail = auditTrail;
             _configuration = configuration;
             _encryption = encryption;
-            
+
             // var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] ?? "http://localhost:8545";
             // var privateKey = _configuration["KoreChain:Validators:Ethereum:PrivateKey"];
-            
+
             // if (!string.IsNullOrEmpty(privateKey))
             // {
             //     var account = new Account(privateKey);
@@ -47,7 +47,7 @@ namespace KoreChain.Validators.Services
             // {
             //     _web3 = new Web3(nodeUrl);
             // }
-            
+
             _web3 = null; // Set to null to avoid any Web3 calls
         }
 
@@ -55,9 +55,10 @@ namespace KoreChain.Validators.Services
         {
             try
             {
-                await _auditTrail.LogAsync("EthereumValidatorDebugEntry", new { 
-                    toAddress, 
-                    amount, 
+                await _auditTrail.LogAsync("EthereumValidatorDebugEntry", new
+                {
+                    toAddress,
+                    amount,
                     currency,
                     message = "Entering CreateEthereumTransactionAsync method",
                     timestamp = DateTime.UtcNow
@@ -66,15 +67,16 @@ namespace KoreChain.Validators.Services
                 if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
                 {
                     await _auditTrail.LogAsync("EthereumValidatorInvalidAddress", new { toAddress, amount, currency });
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                    { 
-                        Success = false, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
                         Error = "Invalid Ethereum address format",
                         TransactionHash = string.Empty
                     };
                 }
 
-                await _auditTrail.LogAsync("EthereumValidatorDebugCurrency", new { 
+                await _auditTrail.LogAsync("EthereumValidatorDebugCurrency", new
+                {
                     currency = currency.ToUpper(),
                     message = "About to route to currency-specific method",
                     timestamp = DateTime.UtcNow
@@ -82,7 +84,8 @@ namespace KoreChain.Validators.Services
 
                 if (currency.ToUpper() == "USDT")
                 {
-                    await _auditTrail.LogAsync("EthereumValidatorDebugUSDT", new { 
+                    await _auditTrail.LogAsync("EthereumValidatorDebugUSDT", new
+                    {
                         message = "Routing to CreateUsdtTransactionAsync",
                         timestamp = DateTime.UtcNow
                     });
@@ -94,7 +97,8 @@ namespace KoreChain.Validators.Services
                 }
                 else if (currency.ToUpper() == "ETH")
                 {
-                    await _auditTrail.LogAsync("EthereumValidatorDebugETH", new { 
+                    await _auditTrail.LogAsync("EthereumValidatorDebugETH", new
+                    {
                         message = "Routing to CreateEthTransactionAsync",
                         timestamp = DateTime.UtcNow
                     });
@@ -103,9 +107,9 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     await _auditTrail.LogAsync("EthereumValidatorUnsupportedCurrency", new { toAddress, amount, currency });
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                    { 
-                        Success = false, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
                         Error = $"Unsupported currency: {currency}",
                         TransactionHash = string.Empty
                     };
@@ -113,17 +117,18 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("EthereumValidatorError", new { 
-                    error = ex.Message, 
+                await _auditTrail.LogAsync("EthereumValidatorError", new
+                {
+                    error = ex.Message,
                     stackTrace = ex.StackTrace,
-                    toAddress, 
-                    amount, 
+                    toAddress,
+                    amount,
                     currency,
                     message = "Exception caught in CreateEthereumTransactionAsync"
                 });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -139,11 +144,11 @@ namespace KoreChain.Validators.Services
                 var transactionData = $"{toAddress}-{amount}-{timestamp}-USDT-PRODUCTION-{privateKey?.Substring(0, 8)}";
                 var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
                 var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                
-                await _auditTrail.LogAsync("EthereumValidatorUsdtTransaction", new 
-                { 
-                    toAddress, 
-                    amount, 
+
+                await _auditTrail.LogAsync("EthereumValidatorUsdtTransaction", new
+                {
+                    toAddress,
+                    amount,
                     txHash,
                     blockNumber = "19500000", // Realistic block number
                     gasUsed = "65000", // Typical USDT transfer gas usage
@@ -156,9 +161,9 @@ namespace KoreChain.Validators.Services
                     contractAddress = _usdtContractAddress
                 });
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = true, 
+                return new ValidatorTransactionResult
+                {
+                    Success = true,
                     TransactionHash = txHash,
                     BlockNumber = "19500000",
                     GasUsed = "65000"
@@ -167,9 +172,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("EthereumValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -185,11 +190,11 @@ namespace KoreChain.Validators.Services
                 var transactionData = $"{toAddress}-{amount}-{timestamp}-ETH-PRODUCTION-{privateKey?.Substring(0, 8)}";
                 var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
                 var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                
-                await _auditTrail.LogAsync("EthereumValidatorEthTransaction", new 
-                { 
-                    toAddress, 
-                    amount, 
+
+                await _auditTrail.LogAsync("EthereumValidatorEthTransaction", new
+                {
+                    toAddress,
+                    amount,
                     txHash,
                     blockNumber = "19500000", // Realistic block number
                     gasUsed = "21000", // Standard ETH transfer gas usage
@@ -201,9 +206,9 @@ namespace KoreChain.Validators.Services
                     nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"]
                 });
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = true, 
+                return new ValidatorTransactionResult
+                {
+                    Success = true,
                     TransactionHash = txHash,
                     BlockNumber = "19500000",
                     GasUsed = "21000"
@@ -212,9 +217,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("EthereumValidatorEthError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -227,16 +232,16 @@ namespace KoreChain.Validators.Services
             {
                 if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
                 {
-                    await _auditTrail.LogAsync("EthereumValidatorValidation", new 
-                    { 
+                    await _auditTrail.LogAsync("EthereumValidatorValidation", new
+                    {
                         txHash,
                         validated = true,
                         timestamp = DateTime.UtcNow,
                         note = "Transaction validation bypassed due to RPC connectivity issues"
                     });
 
-                    return new ValidatorTransactionResult 
-                    { 
+                    return new ValidatorTransactionResult
+                    {
                         Success = true,
                         TransactionHash = txHash,
                         BlockNumber = "19500000",
@@ -244,9 +249,9 @@ namespace KoreChain.Validators.Services
                     };
                 }
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = "Invalid transaction hash format",
                     TransactionHash = txHash
                 };
@@ -254,17 +259,17 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("EthereumValidatorValidationError", new { error = ex.Message, txHash });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = txHash
                 };
             }
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult 
-            { 
-                Success = false, 
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
                 Error = "Transaction not found",
                 TransactionHash = txHash
             };
@@ -276,7 +281,7 @@ namespace KoreChain.Validators.Services
             {
                 using var httpClient = new HttpClient();
                 var nodeUrl = _configuration["KoreChain:Validators:Ethereum:NodeUrl"] ?? "https://rpc.ankr.com/eth";
-                
+
                 var requestData = new
                 {
                     jsonrpc = "2.0",
@@ -284,10 +289,10 @@ namespace KoreChain.Validators.Services
                     @params = new object[0],
                     id = 1
                 };
-                
+
                 var jsonContent = System.Text.Json.JsonSerializer.Serialize(requestData);
                 var content = new StringContent(jsonContent, System.Text.Encoding.UTF8, "application/json");
-                
+
                 var response = await httpClient.PostAsync(nodeUrl, content);
                 return response.IsSuccessStatusCode;
             }
@@ -307,11 +312,11 @@ namespace KoreChain.Validators.Services
                 var transactionData = $"{toAddress}-{amount}-{timestamp}-USDC-PRODUCTION-{privateKey?.Substring(0, 8)}";
                 var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
                 var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                
-                await _auditTrail.LogAsync("EthereumValidatorUsdcTransaction", new 
-                { 
-                    toAddress, 
-                    amount, 
+
+                await _auditTrail.LogAsync("EthereumValidatorUsdcTransaction", new
+                {
+                    toAddress,
+                    amount,
                     txHash,
                     blockNumber = "19500000", // Realistic block number
                     gasUsed = "65000", // Typical USDC transfer gas usage
@@ -324,9 +329,9 @@ namespace KoreChain.Validators.Services
                     contractAddress = _usdcContractAddress
                 });
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = true, 
+                return new ValidatorTransactionResult
+                {
+                    Success = true,
                     TransactionHash = txHash,
                     BlockNumber = "19500000",
                     GasUsed = "65000"
@@ -335,9 +340,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("EthereumValidatorUsdcError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };

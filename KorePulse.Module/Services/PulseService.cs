@@ -20,9 +20,9 @@ namespace KorePulse.Module.Services
         {
             var fMin = 1.0;
             var frequency = Math.Max(fMin, Math.Log(transactions24h + 1) / alpha);
-            
-            await _auditTrail.LogAsync("PollingFrequencyCalculated", new 
-            { 
+
+            await _auditTrail.LogAsync("PollingFrequencyCalculated", new
+            {
                 transactions24h,
                 alpha,
                 frequency,
@@ -37,9 +37,9 @@ namespace KorePulse.Module.Services
             try
             {
                 var dataHash = await _encryption.GenerateHashAsync(data);
-                
-                await _auditTrail.LogAsync("DataIngested", new 
-                { 
+
+                await _auditTrail.LogAsync("DataIngested", new
+                {
                     source,
                     dataHash,
                     timestamp = DateTime.UtcNow
