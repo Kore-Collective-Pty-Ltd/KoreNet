@@ -275,6 +275,30 @@ resource "azurerm_dns_a_record" "bank" {
   records             = [var.kubernetes_external_ip]
 }
 
+resource "azurerm_dns_a_record" "koretreasury" {
+  name                = "koreTreasury"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "watchdog" {
+  name                = "watchdog"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "doctor" {
+  name                = "doctor"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
 resource "azurerm_dns_cname_record" "autodiscover" {
   name                = "autodiscover"
   zone_name           = azurerm_dns_zone.korenet_cloud.name
