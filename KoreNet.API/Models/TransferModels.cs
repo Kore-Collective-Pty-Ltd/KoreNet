@@ -98,27 +98,27 @@ namespace KoreNet.API.Models
     {
         [Required]
         public Guid VaultId { get; set; }
-        
+
         [Required]
         public string BankAccountId { get; set; } = string.Empty;
-        
+
         [Required]
         public double Amount { get; set; }
-        
+
         [Required]
         public string Currency { get; set; } = string.Empty;
-        
+
         [Required]
         public string[] Signers { get; set; } = Array.Empty<string>();
-        
+
         [Required]
         public string SwiftCode { get; set; } = string.Empty;
-        
+
         [Required]
         public string BeneficiaryName { get; set; } = string.Empty;
-}
+    }
 
-        public class AbsaFromVaultTransferRequest
+    public class AbsaFromVaultTransferRequest
     {
         public Guid VaultId { get; set; }
         public string AccountId { get; set; } = string.Empty;
@@ -596,5 +596,13 @@ namespace KoreNet.API.Models
         public string SmartContractHash { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
+
+    public class WiseBusinessTransferRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
     }
 }
