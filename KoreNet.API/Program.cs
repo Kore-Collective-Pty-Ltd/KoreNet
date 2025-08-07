@@ -24,16 +24,16 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo 
-    { 
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
 
-        Title = "KoreNet Bank Vault Registration API", 
+        Title = "KoreNet Bank Vault Registration API",
         Version = "v1",
         Description = "Enterprise vault management system with bank integration, multi-signature authentication, and regulatory compliance for multiple jurisdictions including SARB, Barclays, Ithala, and international banks."
     });
-    c.SwaggerDoc("openbanking", new OpenApiInfo 
-    { 
-        Title = "KoreNet Open Banking API", 
+    c.SwaggerDoc("openbanking", new OpenApiInfo
+    {
+        Title = "KoreNet Open Banking API",
         Version = "v1",
         Description = "Open Banking API with regional compliance (PSD2, CMA9, CDR) and settlement message relay",
         Contact = new OpenApiContact
@@ -85,7 +85,7 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "Morrison Card Issuance" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreNow")
             return new[] { "KoreNow Global Patch 7777" };
-        
+
         return new[] { api.ActionDescriptor.RouteValues["controller"] ?? "Default" };
     });
 
@@ -112,8 +112,10 @@ builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, Kore
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
@@ -150,7 +152,7 @@ builder.Services.AddScoped(provider =>
     {
         HttpHandler = new HttpClientHandler
         {
-            ServerCertificateCustomValidationCallback = 
+            ServerCertificateCustomValidationCallback =
                 HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
         }
     });
@@ -162,15 +164,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
         byte[] keyBytes;
-        
+
         Console.WriteLine($"JWT: Raw secret from config: {jwtSecret}");
-        
+
         try
         {
             var decodedSecret = Convert.FromBase64String(jwtSecret);
             var secretString = Encoding.UTF8.GetString(decodedSecret);
             Console.WriteLine($"JWT: Decoded K8s secret: {secretString}");
-            
+
             keyBytes = Convert.FromBase64String(secretString);
             Console.WriteLine($"JWT: Successfully decoded double base64 secret, final length: {keyBytes.Length} bytes");
         }
@@ -189,7 +191,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 Console.WriteLine($"JWT: Using UTF8 secret, length: {keyBytes.Length} bytes");
             }
         }
-        
+
         if (keyBytes.Length != 16 && keyBytes.Length != 24 && keyBytes.Length != 32)
         {
             Console.WriteLine($"JWT: Invalid key size {keyBytes.Length}, using SHA256 hash");
@@ -197,7 +199,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             keyBytes = sha256.ComputeHash(keyBytes);
             Console.WriteLine($"JWT: Final key size after SHA256: {keyBytes.Length} bytes");
         }
-        
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
@@ -209,7 +211,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(5)
         };
-        
+
         Console.WriteLine($"JWT: Configuration complete - Issuer: {options.TokenValidationParameters.ValidIssuer}, Audience: {options.TokenValidationParameters.ValidAudience}");
     });
 
@@ -273,34 +275,40 @@ app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
     await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "healthy",
     timestamp = DateTime.UtcNow,
     version = "1.0.0",
     environment = app.Environment.EnvironmentName
 }));
 
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    timestamp = DateTime.UtcNow 
+app.MapGet("/health/ready", () => Results.Ok(new
+{
+    status = "ready",
+    timestamp = DateTime.UtcNow
 }));
 
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    timestamp = DateTime.UtcNow 
+app.MapGet("/health/live", () => Results.Ok(new
+{
+    status = "live",
+    timestamp = DateTime.UtcNow
 }));
 
-app.MapGet("/api/info", () => Results.Ok(new {
+app.MapGet("/api/info", () => Results.Ok(new
+{
     service = "KoreNet.API",
     version = "1.0.0",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));
 
-app.MapGet("/api/test-auth", () => Results.Ok(new {
+app.MapGet("/api/test-auth", () => Results.Ok(new
+{
     message = "Test endpoint - no auth required",
     timestamp = DateTime.UtcNow,
-    jwtConfig = new {
+    jwtConfig = new
+    {
         issuer = "korenet.cloud",
         audience = "api.korenet.cloud",
         secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
