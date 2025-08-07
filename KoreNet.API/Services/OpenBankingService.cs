@@ -95,18 +95,19 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await _auditTrail.LogAsync("open_banking_payment_initiation", new { 
-                    request.ConsentId, 
-                    request.Amount, 
-                    request.Currency, 
-                    region 
+                await _auditTrail.LogAsync("open_banking_payment_initiation", new
+                {
+                    request.ConsentId,
+                    request.Amount,
+                    request.Currency,
+                    region
                 });
 
                 var paymentId = Guid.NewGuid().ToString();
                 var settlementReference = $"OB_{region}_{DateTime.UtcNow:yyyyMMdd}_{paymentId[..8]}";
 
                 var paymentFormat = GetPaymentFormatForRegion(region);
-                
+
                 var quantumRequest = new BarclaysWiseRoutingRequest
                 {
                     Amount = request.Amount,
@@ -114,7 +115,7 @@ namespace KoreNet.API.Services
                 };
 
                 var quantumResult = await _barclaysQuantumService.RouteToWiseAsync(quantumRequest);
-                
+
                 var result = new PaymentInitiationResult
                 {
                     PaymentId = paymentId,
@@ -124,7 +125,7 @@ namespace KoreNet.API.Services
                     AuthorizationUrl = $"https://auth.korenet.cloud/open-banking/authorize?payment_id={paymentId}"
                 };
 
-                _logger.LogInformation("Payment initiated via Quantum: {PaymentId} for {Amount} {Currency} in region {Region}, Quantum Status: {QuantumStatus}", 
+                _logger.LogInformation("Payment initiated via Quantum: {PaymentId} for {Amount} {Currency} in region {Region}, Quantum Status: {QuantumStatus}",
                     paymentId, request.Amount, request.Currency, region, quantumResult.Success ? "Success" : "Failed");
 
                 return result;
@@ -161,10 +162,11 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await _auditTrail.LogAsync("open_banking_consent_authorization", new { 
-                    request.ConsentId, 
-                    request.UserId, 
-                    region 
+                await _auditTrail.LogAsync("open_banking_consent_authorization", new
+                {
+                    request.ConsentId,
+                    request.UserId,
+                    region
                 });
 
                 var authUrl = $"https://auth.korenet.cloud/open-banking/sca?consent_id={request.ConsentId}&region={region}";
@@ -187,11 +189,12 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await _auditTrail.LogAsync("open_banking_transaction_history", new { 
-                    accountId, 
-                    consentId, 
-                    fromDate, 
-                    toDate 
+                await _auditTrail.LogAsync("open_banking_transaction_history", new
+                {
+                    accountId,
+                    consentId,
+                    fromDate,
+                    toDate
                 });
 
                 var transactions = new List<Transaction>
