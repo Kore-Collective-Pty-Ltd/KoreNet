@@ -16,7 +16,7 @@ namespace Common.Fabric.Security
         {
             _config = config;
             var keyString = _config["Encryption:Key"];
-            
+
             if (string.IsNullOrEmpty(keyString))
             {
                 Console.WriteLine("EncryptionService: No key found in config, generating new key");
@@ -26,9 +26,9 @@ namespace Common.Fabric.Security
             {
                 Console.WriteLine($"EncryptionService: Found key in config, length: {keyString.Length}");
             }
-            
+
             byte[] rawKey;
-            
+
             try
             {
                 if (IsBase64String(keyString))
@@ -47,16 +47,16 @@ namespace Common.Fabric.Security
                 Console.WriteLine($"EncryptionService: Error decoding key: {ex.Message}, generating new key");
                 rawKey = Convert.FromBase64String(GenerateKey());
             }
-            
+
             _key = EnsureValidKeySize(rawKey);
             Console.WriteLine($"EncryptionService: Final key size: {_key.Length} bytes");
         }
-        
+
         private bool IsBase64String(string s)
         {
             if (string.IsNullOrEmpty(s) || s.Length % 4 != 0)
                 return false;
-                
+
             try
             {
                 Convert.FromBase64String(s);
@@ -67,18 +67,18 @@ namespace Common.Fabric.Security
                 return false;
             }
         }
-        
+
         private byte[] EnsureValidKeySize(byte[] key)
         {
             if (key.Length == 16 || key.Length == 24 || key.Length == 32)
                 return key;
-            
+
             if (key.Length > 32)
             {
                 Console.WriteLine($"EncryptionService: Truncating key from {key.Length} to 32 bytes");
                 return key.Take(32).ToArray();
             }
-            
+
             Console.WriteLine($"EncryptionService: Padding key from {key.Length} to 32 bytes using SHA256");
             using var sha256 = SHA256.Create();
             var hashedKey = sha256.ComputeHash(key);
@@ -105,21 +105,21 @@ namespace Common.Fabric.Security
         public async Task<string> DecryptAsync(string ciphertext)
         {
             var ciphertextBytes = Convert.FromBase64String(ciphertext);
-            
+
             using var aes = Aes.Create();
             aes.Key = _key;
-            
+
             var iv = new byte[aes.IV.Length];
             var encrypted = new byte[ciphertextBytes.Length - iv.Length];
-            
+
             Array.Copy(ciphertextBytes, 0, iv, 0, iv.Length);
             Array.Copy(ciphertextBytes, iv.Length, encrypted, 0, encrypted.Length);
-            
+
             aes.IV = iv;
-            
+
             using var decryptor = aes.CreateDecryptor();
             var decryptedBytes = decryptor.TransformFinalBlock(encrypted, 0, encrypted.Length);
-            
+
             return Encoding.UTF8.GetString(decryptedBytes);
         }
 
@@ -127,15 +127,15 @@ namespace Common.Fabric.Security
         {
             if (string.IsNullOrEmpty(signature) || signature.Length < 64)
                 return false;
-                
+
             try
             {
                 if (signature.StartsWith("0x"))
                     signature = signature[2..];
-                    
+
                 if (signature.Length < 64 || signature.Length > 130)
                     return false;
-                    
+
                 return signature.All(c => "0123456789abcdefABCDEF".Contains(c));
             }
             catch

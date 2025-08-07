@@ -37,7 +37,7 @@ namespace Common.Fabric.Security
         public async Task<ThreatAssessment> DetectAnomaliesAsync()
         {
             var startTime = DateTime.UtcNow;
-            
+
             try
             {
                 _logger.LogInformation("Starting anomaly detection with Kore Immune System");
@@ -59,9 +59,9 @@ namespace Common.Fabric.Security
                 };
 
                 await LogThreatAssessmentAsync(assessment);
-                
+
                 _logger.LogInformation($"Anomaly detection completed in {assessment.AssessmentTimeMs}ms with threat level {assessment.OverallThreatLevel}");
-                
+
                 return assessment;
             }
             catch (Exception ex)
@@ -74,7 +74,7 @@ namespace Common.Fabric.Security
         public async Task<List<SecurityThreat>> ScanForThreatsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             try
             {
                 _logger.LogInformation("Scanning for security threats using homomorphic encryption analysis");
@@ -91,7 +91,7 @@ namespace Common.Fabric.Security
                 }
 
                 _lastThreatScans["full_scan"] = DateTime.UtcNow;
-                
+
                 return threats;
             }
             catch (Exception ex)
@@ -122,7 +122,7 @@ namespace Common.Fabric.Security
                 };
 
                 await LogComplianceDriftAsync(report);
-                
+
                 return report;
             }
             catch (Exception ex)
@@ -204,9 +204,9 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectZeroDayExploitsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var suspiciousPatterns = await AnalyzeBehavioralPatternsAsync();
-            
+
             foreach (var pattern in suspiciousPatterns.Where(p => ((dynamic)p).AnomalyScore > 0.8))
             {
                 threats.Add(new SecurityThreat
@@ -227,9 +227,9 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectQuantumBreachAttemptsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var quantumSignatures = await AnalyzeQuantumSignaturesAsync();
-            
+
             foreach (var signature in quantumSignatures.Where(s => ((dynamic)s).QuantumProbability > 0.7))
             {
                 threats.Add(new SecurityThreat
@@ -250,9 +250,9 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectAnomalousTransactionPatternsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var transactionAnalysis = await AnalyzeTransactionAnomaliesAsync();
-            
+
             foreach (var anomaly in transactionAnalysis.Where(a => ((dynamic)a).RiskScore > 0.75))
             {
                 threats.Add(new SecurityThreat
@@ -273,9 +273,9 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectUnauthorizedAccessAttemptsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var accessAnalysis = await AnalyzeAccessPatternsAsync();
-            
+
             foreach (var attempt in accessAnalysis.Where(a => ((dynamic)a).SuspicionLevel > 0.6))
             {
                 threats.Add(new SecurityThreat
@@ -296,9 +296,9 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectComplianceViolationPatternsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var complianceAnalysis = await AnalyzeComplianceViolationPatternsAsync();
-            
+
             foreach (var violation in complianceAnalysis.Where(v => ((dynamic)v).ViolationScore > 0.5))
             {
                 threats.Add(new SecurityThreat

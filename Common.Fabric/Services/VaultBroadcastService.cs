@@ -64,7 +64,7 @@ namespace Common.Fabric.Services
                 }
 
                 _logger.LogInformation("Broadcasting vault initialization for KoreID: {VaultKoreId}", vaultKoreId);
-                
+
                 var broadcastMessage = new
                 {
                     EventType = "VAULT_INITIALIZED",
@@ -110,7 +110,7 @@ namespace Common.Fabric.Services
                     throw new ArgumentException($"Invalid vault KoreID format: {vaultKoreId}");
                 }
 
-                _logger.LogInformation("Broadcasting vault status change for KoreID: {VaultKoreId} from {OldStatus} to {NewStatus}", 
+                _logger.LogInformation("Broadcasting vault status change for KoreID: {VaultKoreId} from {OldStatus} to {NewStatus}",
                     vaultKoreId, oldStatus, newStatus);
 
                 var broadcastMessage = new
@@ -150,7 +150,7 @@ namespace Common.Fabric.Services
                     throw new ArgumentException($"Invalid transaction KoreID format: {transactionKoreId}");
                 }
 
-                _logger.LogInformation("Broadcasting vault transaction for VaultKoreID: {VaultKoreId}, TransactionKoreID: {TransactionKoreId}", 
+                _logger.LogInformation("Broadcasting vault transaction for VaultKoreID: {VaultKoreId}, TransactionKoreID: {TransactionKoreId}",
                     vaultKoreId, transactionKoreId);
 
                 var broadcastMessage = new
