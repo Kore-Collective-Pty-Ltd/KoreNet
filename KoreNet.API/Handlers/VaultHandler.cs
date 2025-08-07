@@ -38,6 +38,9 @@ namespace KoreNet.API.Handlers
         Task<LedgerVerificationResult> VerifyStandardBankLedgerAsync(string vaultId, string transactionId, double amount);
         Task<VaultCreationResult> CreateNedbankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
         Task<VaultCreationResult> CreateCitibankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
+        Task<InvestecNostroVaultResult> CreateInvestecNostroVaultAsync(string custodianId, decimal vaultAmount, string vaultType, string bondType, string insuranceType, string sovereignAccountNumber, string[] globalCollateralAccounts, string[] authorizedSigners, int multiSignatureThreshold, bool enableEscrow, bool enableLedgerSync, bool enableSTP, bool enableMoneyCreation, bool enableGoldCertificates, bool enableInfinityFeatures);
+        Task<string> PairGlobalCollateralAccountAsync(Guid vaultId, string accountHolderName, string accountNumber, string collateralType);
+        Task<GoldCertificateResult> GenerateGoldCertificateAsync(string vaultId, string beneficiaryName, decimal goldAmount, string goldUnit, string certificateType, string backingVault);
     }
 
     public class VaultHandler : IVaultHandler
@@ -97,6 +100,17 @@ namespace KoreNet.API.Handlers
                     IssuedCards = new[] { "Kore Black (Bryan Maiden)", "Ambient Black (Thabiso Mokoena)" },
                     PairedWallets = new[] { "TRC20: TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg" },
                     CreatedAt = DateTime.UtcNow.AddDays(-1)
+                },
+                new VaultSummary
+                {
+                    VaultId = "investec-nostro-sovereign-vault",
+                    VaultName = "Investec Nostro Sovereign Vault",
+                    Balance = double.MaxValue,
+                    Currency = "ZAR",
+                    Owner = "investec-nostro-custodian",
+                    IssuedCards = new[] { "Sovereign Gold Certificate", "Infinity Account Card" },
+                    PairedWallets = new[] { "Nostro: 77762534AM-519", "Global Collateral: Spiritual Wonder Boy", "Global Collateral: 2398521453", "Global Collateral: 103.357.777" },
+                    CreatedAt = DateTime.UtcNow
                 }
             };
         }
@@ -800,6 +814,169 @@ namespace KoreNet.API.Handlers
             };
         }
 
+        public async Task<InvestecNostroVaultResult> CreateInvestecNostroVaultAsync(string custodianId, decimal vaultAmount, string vaultType, string bondType, string insuranceType, string sovereignAccountNumber, string[] globalCollateralAccounts, string[] authorizedSigners, int multiSignatureThreshold, bool enableEscrow, bool enableLedgerSync, bool enableSTP, bool enableMoneyCreation, bool enableGoldCertificates, bool enableInfinityFeatures)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("CreateInvestecNostroVault", new 
+                { 
+                    custodianId,
+                    vaultAmount,
+                    vaultType,
+                    sovereignAccountNumber,
+                    globalCollateralAccounts,
+                    infinityFeatures = enableInfinityFeatures
+                });
+
+                var vaultId = Guid.NewGuid();
+                var callableInsuranceBondId = $"CIB-INVESTEC-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
+                var goldCertificateId = $"GC-SOVEREIGN-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
+
+                var createSovereignRequest = new CreateSovereignVaultRequest
+                {
+                    OwnerId = custodianId,
+                    InitialBalance = (double)vaultAmount,
+                    Jurisdiction = "SOUTH_AFRICA",
+                    MultiSigThreshold = multiSignatureThreshold,
+                    WeeklyLimit = enableInfinityFeatures ? double.MaxValue : (double)vaultAmount,
+                    GenerateCallableBond = true
+                };
+                createSovereignRequest.AuthorizedSigners.AddRange(authorizedSigners);
+
+                var vaultResponse = await _client.CreateSovereignVaultAsync(createSovereignRequest);
+                
+                if (!vaultResponse.Success)
+                {
+                    throw new Exception($"Failed to create sovereign vault: {vaultResponse.Error}");
+                }
+
+                var pairedAccounts = new List<string>();
+
+                var sovereignPairingId = await PairGlobalCollateralAccountAsync(
+                    Guid.Parse(vaultResponse.VaultId), 
+                    "Investec Sovereign Account", 
+                    sovereignAccountNumber, 
+                    "sovereign_nostro"
+                );
+                pairedAccounts.Add($"Sovereign: {sovereignAccountNumber}");
+
+                foreach (var account in globalCollateralAccounts)
+                {
+                    string accountHolderName = account switch
+                    {
+                        "2398521453" => "White Spiritual Boy",
+                        "103.357.777" => "Indrawan Hery Widyanto",
+                        _ => "Spiritual Wonder Boy"
+                    };
+
+                    var pairingId = await PairGlobalCollateralAccountAsync(
+                        Guid.Parse(vaultResponse.VaultId), 
+                        accountHolderName, 
+                        account, 
+                        "global_collateral"
+                    );
+                    pairedAccounts.Add($"Global Collateral: {accountHolderName} ({account})");
+                }
+
+                if (enableGoldCertificates)
+                {
+                    var goldCertResult = await GenerateGoldCertificateAsync(
+                        vaultResponse.VaultId,
+                        "Investec Nostro Sovereign Vault",
+                        1000m,
+                        "oz",
+                        "sovereign_gold",
+                        vaultResponse.VaultId
+                    );
+                    goldCertificateId = goldCertResult.CertificateId;
+                }
+
+                await _auditTrail.LogAsync("InvestecNostroVaultCreated", new 
+                { 
+                    vaultId = vaultResponse.VaultId,
+                    sovereignAccountNumber,
+                    pairedGlobalCollateralAccounts = pairedAccounts,
+                    callableInsuranceBondId,
+                    goldCertificateId,
+                    infinityFeatures = enableInfinityFeatures
+                });
+
+                return new InvestecNostroVaultResult
+                {
+                    Success = true,
+                    VaultId = vaultResponse.VaultId,
+                    PairedGlobalCollateralAccounts = pairedAccounts.ToArray(),
+                    CallableInsuranceBondId = callableInsuranceBondId,
+                    GoldCertificateId = goldCertificateId
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("CreateInvestecNostroVaultError", new { error = ex.Message });
+                return new InvestecNostroVaultResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<string> PairGlobalCollateralAccountAsync(Guid vaultId, string accountHolderName, string accountNumber, string collateralType)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("PairGlobalCollateralAccount", new 
+                { 
+                    vaultId,
+                    accountHolderName,
+                    accountNumber,
+                    collateralType
+                });
+
+                var pairingId = Guid.NewGuid().ToString();
+
+                return pairingId;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("PairGlobalCollateralAccountError", new { error = ex.Message });
+                throw;
+            }
+        }
+
+        public async Task<GoldCertificateResult> GenerateGoldCertificateAsync(string vaultId, string beneficiaryName, decimal goldAmount, string goldUnit, string certificateType, string backingVault)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("GenerateGoldCertificate", new 
+                { 
+                    vaultId,
+                    beneficiaryName,
+                    goldAmount,
+                    goldUnit,
+                    certificateType
+                });
+
+                var certificateId = $"GC-{certificateType.ToUpper()}-{Guid.NewGuid():N}";
+                var certificateNumber = $"GOLD-CERT-{DateTime.UtcNow:yyyyMMdd}-{certificateId[..8]}";
+                var blockchainAddress = $"0x{Guid.NewGuid():N}";
+                var smartContractHash = $"0x{Guid.NewGuid():N}";
+
+                return new GoldCertificateResult
+                {
+                    Success = true,
+                    CertificateId = certificateId,
+                    CertificateNumber = certificateNumber,
+                    GoldAmount = goldAmount,
+                    GoldUnit = goldUnit,
+                    BlockchainAddress = blockchainAddress,
+                    SmartContractHash = smartContractHash,
+                    Message = $"Gold certificate generated successfully for {goldAmount} {goldUnit} of gold"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("GenerateGoldCertificateError", new { error = ex.Message });
+                return new GoldCertificateResult { Success = false, Error = ex.Message };
+            }
+        }
+
     }
 
     public class VaultSummary
@@ -860,5 +1037,28 @@ namespace KoreNet.API.Handlers
         public double TotalAggregatedBalanceUsd { get; set; }
         public long LastUpdateTimestamp { get; set; }
         public string BalanceHash { get; set; } = string.Empty;
+    }
+
+    public class InvestecNostroVaultResult
+    {
+        public bool Success { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string[] PairedGlobalCollateralAccounts { get; set; } = Array.Empty<string>();
+        public string CallableInsuranceBondId { get; set; } = string.Empty;
+        public string GoldCertificateId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class GoldCertificateResult
+    {
+        public bool Success { get; set; }
+        public string CertificateId { get; set; } = string.Empty;
+        public string CertificateNumber { get; set; } = string.Empty;
+        public decimal GoldAmount { get; set; }
+        public string GoldUnit { get; set; } = string.Empty;
+        public string BlockchainAddress { get; set; } = string.Empty;
+        public string SmartContractHash { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
     }
 }

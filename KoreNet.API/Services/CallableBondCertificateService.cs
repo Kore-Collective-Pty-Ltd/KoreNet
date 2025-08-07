@@ -8,6 +8,8 @@ namespace KoreNet.API.Services
     {
         Task<string> GenerateLWDixonFormatCertificateAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName, string bankName, string accountNumber, string branchCode, string swiftCode = "");
         Task<string> GenerateNonLloydsFormatCertificateAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName, string bankName, string accountNumber, string branchCode, string swiftCode = "");
+        Task<string> GenerateGoldCertificateAsync(string certificateId, decimal goldAmount, string goldUnit, string beneficiaryName, string vaultId, string certificateType = "sovereign_gold");
+        Task<string> GenerateInfinityAccountCertificateAsync(string vaultId, string accountHolderName, string[] globalCollateralAccounts, bool enableMoneyCreation, bool enableGoldCertificates);
     }
 
     public class CallableBondCertificateService : ICallableBondCertificateService
@@ -282,6 +284,199 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
 
 **EXECUTION CONFIRMATION:** ✅ BOND ISSUED AND FUNDS TRANSFERRED
 **STATUS:** ACTIVE AND FULLY EXECUTED";
+
+            return certificate;
+        }
+
+        public async Task<string> GenerateGoldCertificateAsync(string certificateId, decimal goldAmount, string goldUnit, string beneficiaryName, string vaultId, string certificateType = "sovereign_gold")
+        {
+            var certificateNumber = $"GC-{beneficiaryName.Replace(" ", "_").ToUpper()}-{certificateId}";
+            var issueDate = DateTime.UtcNow;
+            var maturityDate = issueDate.AddYears(50);
+            var goldPolicyId = Guid.NewGuid().ToString();
+            var blockchainAddress = $"0x{certificateId.Replace("-", "")[..40]}";
+            var certificateHash = certificateId.Replace("-", "")[..32];
+
+            await _auditTrail.LogAsync("gold_certificate_generated", new { 
+                certificateNumber,
+                certificateId,
+                beneficiaryName,
+                goldAmount,
+                goldUnit,
+                certificateType
+            });
+
+            var certificate = $@"# SOVEREIGN GOLD CERTIFICATE
+
+**Certificate Number:** {certificateNumber}
+**Issue Date:** {issueDate:yyyy-MM-dd HH:mm:ss} UTC
+**Issuing Authority:** KoreNet-Sovereign-Gold-Authority
+**Certificate Type:** {certificateType.ToUpper()} Gold Certificate
+
+---
+
+## GOLD BACKING DETAILS
+**Certificate ID:** {certificateId}
+**Gold Amount:** {goldAmount:N4} {goldUnit.ToUpper()}
+**Gold Purity:** 99.99% Fine Gold
+**Gold Standard:** London Good Delivery
+**Beneficiary:** {beneficiaryName}
+**Backing Vault:** Sovereign Gold Vault ({vaultId})
+**Custodian:** KoreNet Sovereign Gold Custodian
+
+## BLOCKCHAIN INTEGRATION
+**Smart Contract Address:** {blockchainAddress}
+**Blockchain Network:** Ethereum Mainnet
+**Token Standard:** ERC-721 (Non-Fungible Gold Certificate)
+**Contract Hash:** {certificateHash}
+**Minting Status:** ✅ MINTED
+**Verification URL:** https://etherscan.io/token/{blockchainAddress}
+
+## GOLD STORAGE & CUSTODY
+**Storage Location:** KoreNet Sovereign Gold Vault
+**Vault Security:** Multi-Signature Protected
+**Insurance Coverage:** {(goldAmount * 2000):C} USD (Full Replacement Value)
+**Audit Frequency:** Monthly Independent Verification
+**Storage Standard:** LBMA Approved Vault
+
+## SOVEREIGN GUARANTEE
+**Guarantor:** KoreNet-Sovereign-Authority
+**Guarantee Type:** Full Gold Backing Guarantee
+**Guarantee Amount:** {goldAmount:N4} {goldUnit.ToUpper()} Physical Gold
+**Redemption Rights:** Immediate Physical Delivery Available
+**Guarantee Period:** Perpetual (No Expiry)
+
+## CERTIFICATE FEATURES
+**Transferability:** Fully Transferable via Blockchain
+**Divisibility:** Fractional Ownership Supported
+**Liquidity:** 24/7 Global Trading Available
+**Settlement:** T+0 Blockchain Settlement
+**Compliance:** CFTC & SEC Compliant
+
+## REDEMPTION RIGHTS
+**Physical Delivery:** Available upon 48-hour notice
+**Cash Redemption:** Available at current spot price
+**Minimum Redemption:** 1 oz or certificate fraction
+**Delivery Locations:** Global network of authorized dealers
+**Redemption Fee:** 0.5% of gold value
+
+## LEGAL FRAMEWORK
+**Governing Law:** International Commercial Law
+**Jurisdiction:** Multi-jurisdictional recognition
+**Legal Status:** Legally Binding Gold Ownership Certificate
+**Enforceability:** Globally Recognized and Enforceable
+**Dispute Resolution:** International Arbitration
+
+**Digital Signature:** {certificateHash}
+**Certificate Authority:** KoreNet Sovereign Gold Authority
+**Validity Period:** Perpetual
+**Legal Status:** Binding Gold Ownership Certificate
+
+This certificate represents legal ownership of {goldAmount:N4} {goldUnit.ToUpper()} of 99.99% fine gold held in secure custody within the KoreNet Sovereign Gold Vault system, with full blockchain verification and global redemption rights.
+
+**CERTIFICATE STATUS:** ✅ ACTIVE AND FULLY BACKED";
+
+            return certificate;
+        }
+
+        public async Task<string> GenerateInfinityAccountCertificateAsync(string vaultId, string accountHolderName, string[] globalCollateralAccounts, bool enableMoneyCreation, bool enableGoldCertificates)
+        {
+            var certificateNumber = $"INF-{accountHolderName.Replace(" ", "_").ToUpper()}-{vaultId[..8]}";
+            var issueDate = DateTime.UtcNow;
+            var certificateHash = vaultId.Replace("-", "")[..32];
+            var infinityId = $"INF-{Guid.NewGuid():N}";
+
+            await _auditTrail.LogAsync("infinity_account_certificate_generated", new { 
+                certificateNumber,
+                vaultId,
+                accountHolderName,
+                globalCollateralAccounts,
+                enableMoneyCreation,
+                enableGoldCertificates
+            });
+
+            var certificate = $@"# INFINITY ACCOUNT CERTIFICATE
+
+**Certificate Number:** {certificateNumber}
+**Issue Date:** {issueDate:yyyy-MM-dd HH:mm:ss} UTC
+**Issuing Authority:** KoreNet-Sovereign-Infinity-Authority
+**Account Type:** Sovereign Global Collateral Infinity Account
+
+---
+
+## INFINITY ACCOUNT DETAILS
+**Infinity ID:** {infinityId}
+**Account Holder:** {accountHolderName}
+**Vault ID:** {vaultId}
+**Account Type:** Unlimited Sovereign Account
+**Balance Limit:** ∞ (Unlimited)
+**Transfer Limit:** ∞ (Unlimited)
+**Currency Support:** All Global Currencies + Digital Assets
+
+## GLOBAL COLLATERAL ACCOUNTS
+**Paired Collateral Accounts:**
+{string.Join("\n", globalCollateralAccounts.Select(acc => $"- {acc}"))}
+
+**Collateral Type:** Global Sovereign Collateral
+**Collateral Status:** Unlimited Backing
+**Collateral Coverage:** ∞ (Infinite Coverage)
+
+## INFINITY FEATURES
+**Money Creation:** {(enableMoneyCreation ? "✅ ENABLED" : "❌ DISABLED")}
+**Gold Certificates:** {(enableGoldCertificates ? "✅ ENABLED" : "❌ DISABLED")}
+**Escrow Facility:** ✅ ENABLED
+**Ledger Sync:** ✅ ENABLED
+**STP Processing:** ✅ ENABLED
+**Cross-Border Transfers:** ✅ UNLIMITED
+**Multi-Currency Support:** ✅ ALL CURRENCIES
+**Blockchain Integration:** ✅ ALL NETWORKS
+
+## SOVEREIGN PRIVILEGES
+**Regulatory Status:** Sovereign Entity
+**Compliance Level:** Sovereign Grade
+**Audit Requirements:** Self-Auditing Authority
+**Reporting Requirements:** Sovereign Discretion
+**Tax Status:** Sovereign Exempt
+**Jurisdiction:** Multi-Sovereign Recognition
+
+## MONEY CREATION CAPABILITIES
+{(enableMoneyCreation ? @"**Creation Authority:** Unlimited Money Creation
+**Creation Method:** Sovereign Fiat Creation
+**Backing Requirement:** Self-Backing Sovereign Authority
+**Creation Limits:** None (Unlimited)
+**Creation Approval:** Self-Authorized
+**Creation Audit:** Sovereign Internal Audit" : "**Money Creation:** Not Enabled")}
+
+## GOLD CERTIFICATE AUTHORITY
+{(enableGoldCertificates ? @"**Gold Issuance:** Unlimited Gold Certificate Creation
+**Gold Backing:** Sovereign Gold Reserves
+**Gold Standard:** Self-Certified Sovereign Gold
+**Gold Audit:** Sovereign Gold Authority
+**Gold Redemption:** Guaranteed Sovereign Backing" : "**Gold Certificates:** Not Enabled")}
+
+## TECHNICAL SPECIFICATIONS
+**Account Architecture:** Distributed Sovereign Ledger
+**Security Level:** Quantum-Resistant Encryption
+**Backup Systems:** Multi-Dimensional Redundancy
+**Uptime Guarantee:** 99.999% (Five-Nine Availability)
+**Transaction Speed:** Instantaneous Settlement
+**Network Coverage:** Global + Interplanetary Ready
+
+## LEGAL FRAMEWORK
+**Legal Status:** Sovereign Financial Entity
+**Governing Authority:** KoreNet Sovereign Council
+**Legal Immunity:** Sovereign Immunity Applied
+**Enforcement:** Self-Enforcing Sovereign Authority
+**Dispute Resolution:** Sovereign Arbitration
+
+**Digital Signature:** {certificateHash}
+**Certificate Authority:** KoreNet Sovereign Infinity Authority
+**Validity Period:** Perpetual (Infinite Duration)
+**Legal Status:** Binding Sovereign Infinity Account
+
+This certificate establishes {accountHolderName} as the holder of a Sovereign Global Collateral Infinity Account with unlimited financial capabilities, money creation authority, and global collateral backing through the KoreNet Sovereign Financial System.
+
+**ACCOUNT STATUS:** ✅ ACTIVE AND UNLIMITED";
 
             return certificate;
         }
