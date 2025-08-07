@@ -23,6 +23,9 @@ global:
     payments: "payments.korenet.cloud"
     command: "command.korenet.cloud"
     korecollective: "api.korecollective.co.za"
+    koretreasury: "koreTreasury.korenet.cloud"
+    watchdog: "watchdog.korenet.cloud"
+    doctor: "doctor.korenet.cloud"
     
   database:
     host: "postgresql"
@@ -162,6 +165,18 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
+      - host: koreTreasury.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: watchdog.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: doctor.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
     tls:
       - secretName: korenet-api-tls
         hosts:
@@ -182,6 +197,9 @@ korenet-api:
           - chain.korenet.cloud
           - benjii.korenet.cloud
           - api.korecollective.co.za
+          - koreTreasury.korenet.cloud
+          - watchdog.korenet.cloud
+          - doctor.korenet.cloud
   resources:
     limits:
       cpu: 1000m
