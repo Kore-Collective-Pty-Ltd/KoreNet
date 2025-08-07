@@ -272,6 +272,82 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("investec/create-nostro-vault")]
+        public async Task<IActionResult> CreateInvestecNostroVault([FromBody] InvestecNostroVaultRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("InvestecNostroVaultCreationInitiated", new 
+                { 
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    sovereignAccountNumber = request.SovereignAccountNumber,
+                    globalCollateralAccounts = request.GlobalCollateralAccounts,
+                    infinityFeatures = request.EnableInfinityFeatures
+                });
+
+                var vaultResult = await _vaultHandler.CreateInvestecNostroVaultAsync(
+                    request.CustodianId,
+                    request.VaultAmount,
+                    request.VaultType,
+                    request.BondType,
+                    request.InsuranceType,
+                    request.SovereignAccountNumber,
+                    request.GlobalCollateralAccounts,
+                    request.AuthorizedSigners,
+                    request.MultiSignatureThreshold,
+                    request.EnableEscrow,
+                    request.EnableLedgerSync,
+                    request.EnableSTP,
+                    request.EnableMoneyCreation,
+                    request.EnableGoldCertificates,
+                    request.EnableInfinityFeatures
+                );
+
+                await _auditTrail.LogAsync("InvestecNostroVaultCreated", new 
+                { 
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    sovereignAccountNumber = request.SovereignAccountNumber,
+                    pairedGlobalCollateralAccounts = vaultResult.PairedGlobalCollateralAccounts
+                });
+
+                return Ok(new InvestecNostroVaultResult
+                { 
+                    Success = true,
+                    VaultId = vaultResult.VaultId,
+                    SovereignAccountNumber = request.SovereignAccountNumber,
+                    PairedGlobalCollateralAccounts = vaultResult.PairedGlobalCollateralAccounts,
+                    BankName = "Investec Bank Limited",
+                    SwiftCode = "IVESZAJJ",
+                    VaultType = request.VaultType,
+                    BondType = request.BondType,
+                    InsuranceType = request.InsuranceType,
+                    AuthorizedSigners = request.AuthorizedSigners,
+                    MultiSignatureThreshold = request.MultiSignatureThreshold,
+                    WeeklyTransferLimit = decimal.MaxValue,
+                    Status = "active",
+                    Message = "Investec nostro vault created successfully with sovereign and global collateral account integration",
+                    CallableInsuranceBondId = vaultResult.CallableInsuranceBondId,
+                    GoldCertificateId = vaultResult.GoldCertificateId,
+                    EscrowEnabled = request.EnableEscrow,
+                    LedgerSyncEnabled = request.EnableLedgerSync,
+                    STPEnabled = request.EnableSTP,
+                    MoneyCreationEnabled = request.EnableMoneyCreation,
+                    GoldCertificatesEnabled = request.EnableGoldCertificates,
+                    InfinityFeaturesEnabled = request.EnableInfinityFeatures
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("InvestecNostroVaultCreationError", new { error = ex.Message, request });
+                return BadRequest(new InvestecNostroVaultResult { Success = false, Error = ex.Message });
+            }
+        }
+
         [HttpPost("ecobank-ghana/create-vault")]
         public async Task<IActionResult> CreateEcobankGhanaVault([FromBody] EcobankGhanaVaultRequest request)
         {
