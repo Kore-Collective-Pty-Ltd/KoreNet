@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-api
+  namespace: korenet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korenet-api
+  template:
+    metadata:
+      labels:
+        app: korenet-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+      - name: api
+        image: korenetsacr.azurecr.io/korenet/api:1.0.8
+        ports:
+        - containerPort: 5000
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ENABLE_VALIDATOR_SERVICE
+          value: "true"
+        - name: KORECHAIN_INTEGRATION_ENABLED
+          value: "true"
