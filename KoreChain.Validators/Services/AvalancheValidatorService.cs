@@ -123,7 +123,7 @@ namespace KoreChain.Validators.Services
                     contractAddress = _usdtContractAddress
                 });
 
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = true,
                     TransactionHash = txHash,
@@ -134,7 +134,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("AvalancheValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = false,
                     Error = ex.Message,
@@ -168,7 +168,7 @@ namespace KoreChain.Validators.Services
                     nodeUrl = _configuration["KoreChain:Validators:Avalanche:NodeUrl"]
                 });
 
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = true,
                     TransactionHash = txHash,
@@ -179,7 +179,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("AvalancheValidatorAvaxError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = false,
                     Error = ex.Message,
@@ -202,7 +202,7 @@ namespace KoreChain.Validators.Services
                         note = "Transaction validation bypassed due to RPC connectivity issues"
                     });
 
-                    return new ValidatorTransactionResult
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
                     {
                         Success = true,
                         TransactionHash = txHash,
@@ -211,7 +211,7 @@ namespace KoreChain.Validators.Services
                     };
                 }
 
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = false,
                     Error = "Invalid transaction hash format",
@@ -221,7 +221,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("AvalancheValidatorValidationError", new { error = ex.Message, txHash });
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = false,
                     Error = ex.Message,
