@@ -462,6 +462,15 @@ postgresql:
       requests:
         cpu: 500m
         memory: 512Mi
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      runAsNonRoot: true
+      runAsUser: 1001
+      seccompProfile:
+        type: RuntimeDefault
 
 redis:
   enabled: true
@@ -479,6 +488,15 @@ redis:
       requests:
         cpu: 250m
         memory: 256Mi
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+        - ALL
+      runAsNonRoot: true
+      runAsUser: 1001
+      seccompProfile:
+        type: RuntimeDefault
 
 rabbitmq:
   enabled: true
@@ -495,6 +513,13 @@ rabbitmq:
     requests:
       cpu: 250m
       memory: 256Mi
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+      - ALL
+    seccompProfile:
+      type: RuntimeDefault
 
 monitoring:
   enabled: true
