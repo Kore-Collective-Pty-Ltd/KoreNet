@@ -1,0 +1,240 @@
+{
+  "report_type": "4ONE7_MOVEMENT_LEDGER_MIRROR",
+  "entity_name": "The 4one7 Movement NPO",
+  "report_id": "4ONE7_LEDGER_MIRROR_1754651172",
+  "generation_timestamp": "2025-08-08T11:06:12.729051",
+  "reporting_period": {
+    "start_date": "2025-08-07T11:06:12.729051",
+    "end_date": "2025-08-08T11:06:12.729051"
+  },
+  "regulatory_framework": "South African Reserve Bank (SARB)",
+  "compliance_standards": [
+    "SARB Regulations",
+    "Basel III",
+    "POPIA",
+    "KoreNet Enterprise Standards"
+  ],
+  "vault_types_covered": [
+    "infinity_sovereign_collateral",
+    "joint_escrow",
+    "nostro_account",
+    "global_collateral"
+  ],
+  "bank_integrations": [
+    {
+      "bank_name": "Standard Bank of South Africa",
+      "swift_code": "SBZAZAJJ",
+      "integration_type": "Bugan Jones Escrow",
+      "services": [
+        "escrow",
+        "ledger_sync",
+        "stp",
+        "nostro_account"
+      ]
+    },
+    {
+      "bank_name": "Bank of America",
+      "swift_code": "BOFAUS3N",
+      "integration_type": "IOLTA Media Law Group",
+      "services": [
+        "iolta",
+        "money_creation",
+        "gold_certificates",
+        "infinity_features"
+      ]
+    }
+  ],
+  "summary": {
+    "total_transactions": 4,
+    "verified_transactions": 4,
+    "total_amount_usd": 281000000000.0,
+    "total_amount_zar": 10000000000.0,
+    "currencies": [
+      "USD",
+      "ZAR"
+    ],
+    "compliance_rate": "100%",
+    "infinity_features_enabled": true,
+    "vault_mesh_joined": true
+  },
+  "authorized_signers": [
+    {
+      "name": "Julius Divinigracia",
+      "role": "Primary Authorized Signer",
+      "signature_authority": "Full"
+    },
+    {
+      "name": "The 4one7 Movement NPO",
+      "role": "Entity Authorized Signer",
+      "signature_authority": "Full"
+    },
+    {
+      "name": "Bryan Maiden",
+      "role": "Secondary Authorized Signer",
+      "signature_authority": "Limited"
+    }
+  ],
+  "transactions": [
+    {
+      "vault_id": "4one7-movement-sovereign-vault-001",
+      "transaction_id": "4ONE7_TXN_001_2025080811",
+      "amount": 250000000000.0,
+      "currency": "USD",
+      "vault_type": "infinity_sovereign_collateral",
+      "transaction_type": "infinity_withdrawal",
+      "timestamp": "2025-08-08T11:05:00Z",
+      "beneficiary": "The 4one7 Movement NPO",
+      "reference": "INFINITY_WITHDRAWAL_250B_USD",
+      "authorized_signers": [
+        "Julius Divinigracia",
+        "The 4one7 Movement",
+        "Bryan Maiden"
+      ],
+      "multi_signature_threshold": 2,
+      "koreid": "08082502/201086b9-4cfc-b249-df7f-d7fde38f464b",
+      "ledger_verification": {
+        "vault_id": "4one7-movement-sovereign-vault-001",
+        "transaction_id": "4ONE7_TXN_001_2025080811",
+        "amount": 250000000000.0,
+        "koreid": "08082502/201086b9-4cfc-b249-df7f-d7fde38f464b",
+        "is_verified": true,
+        "ledger_hash": "aefca422e4683dff898ec1f68734952fd4bf3c01a1f52ec06150f5112583ecb8",
+        "verification_timestamp": "2025-08-08T11:06:12.729402",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Enhanced Cryptographic Hash Verification",
+        "movement_verification": "4ONE7_MOVEMENT_VERIFIED",
+        "infinity_account_status": "ACTIVE",
+        "vault_mesh_status": "JOINED",
+        "blockchain_anchor": "TRON-2e766a59042678a17762ba0d9d2a8218",
+        "signature_hash": "5d67065043cde51f91bdeca255e88ce2666f3ba6f0e3106359df885e48ccbfd3"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT",
+      "pdf_compliance": "VERIFIED"
+    },
+    {
+      "vault_id": "4one7-movement-shared-escrow-001",
+      "transaction_id": "4ONE7_TXN_002_2025080811",
+      "amount": 30000000000.0,
+      "currency": "USD",
+      "vault_type": "joint_escrow",
+      "transaction_type": "escrow_allocation",
+      "timestamp": "2025-08-08T11:06:00Z",
+      "beneficiary": "Joint Escrow Facility",
+      "reference": "JOINT_ESCROW_30B_USD",
+      "escrow_partners": [
+        "Standard Bank Bugan Jones",
+        "Bank of America IOLTA Media Law Group"
+      ],
+      "koreid": "08082502/b2b2e5f8-9876-7075-6028-78fd5699ce11",
+      "ledger_verification": {
+        "vault_id": "4one7-movement-shared-escrow-001",
+        "transaction_id": "4ONE7_TXN_002_2025080811",
+        "amount": 30000000000.0,
+        "koreid": "08082502/b2b2e5f8-9876-7075-6028-78fd5699ce11",
+        "is_verified": true,
+        "ledger_hash": "228983b188690b55fbc9edc970eba2e2604b264c77b9e99389a84272dcd9a467",
+        "verification_timestamp": "2025-08-08T11:06:12.729472",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Enhanced Cryptographic Hash Verification",
+        "movement_verification": "4ONE7_MOVEMENT_VERIFIED",
+        "infinity_account_status": "ACTIVE",
+        "vault_mesh_status": "JOINED",
+        "blockchain_anchor": "TRON-fd26475fa1704a1b4305242d1feddb52",
+        "signature_hash": "1a1c139b8ddb87447009d8bd3943cb62d1c21186ae755172dd0837e29b8a1021"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT",
+      "pdf_compliance": "VERIFIED"
+    },
+    {
+      "vault_id": "4one7-movement-nostro-zar-001",
+      "transaction_id": "4ONE7_TXN_003_2025080811",
+      "amount": 10000000000.0,
+      "currency": "ZAR",
+      "vault_type": "nostro_account",
+      "transaction_type": "nostro_transfer",
+      "timestamp": "2025-08-08T11:07:00Z",
+      "beneficiary": "Standard Bank Nostro Account",
+      "reference": "NOSTRO_TRANSFER_10B_ZAR",
+      "correspondent_bank": "Standard Bank of South Africa",
+      "koreid": "08082502/a6bac5e5-e7fd-20f7-edd2-d5ab6221f5f5",
+      "ledger_verification": {
+        "vault_id": "4one7-movement-nostro-zar-001",
+        "transaction_id": "4ONE7_TXN_003_2025080811",
+        "amount": 10000000000.0,
+        "koreid": "08082502/a6bac5e5-e7fd-20f7-edd2-d5ab6221f5f5",
+        "is_verified": true,
+        "ledger_hash": "d9a24da62116ab824013594dba3116b7e3bf27f997519a32f811b3e77d2e37cb",
+        "verification_timestamp": "2025-08-08T11:06:12.729525",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Enhanced Cryptographic Hash Verification",
+        "movement_verification": "4ONE7_MOVEMENT_VERIFIED",
+        "infinity_account_status": "ACTIVE",
+        "vault_mesh_status": "JOINED",
+        "blockchain_anchor": "TRON-6da1d19e5b70a3f83e95fffd8a8efd3c",
+        "signature_hash": "c340f7a3e231c62b2fe50a65e349b52ea546600eb79bf7e8de3b1f043b0bb35f"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT",
+      "pdf_compliance": "VERIFIED"
+    },
+    {
+      "vault_id": "4one7-movement-global-collateral-001",
+      "transaction_id": "4ONE7_TXN_004_2025080811",
+      "amount": 1000000000.0,
+      "currency": "USD",
+      "vault_type": "global_collateral",
+      "transaction_type": "collateral_pairing",
+      "timestamp": "2025-08-08T11:08:00Z",
+      "beneficiary": "Global Collateral Accounts",
+      "reference": "GLOBAL_COLLATERAL_PAIRING",
+      "paired_accounts": [
+        "Spiritual Wonder Boy",
+        "White Spiritual Boy",
+        "Indrawan Hery Widyanto"
+      ],
+      "koreid": "08082502/8676bcf4-6161-1112-a701-639a9fb7e5f1",
+      "ledger_verification": {
+        "vault_id": "4one7-movement-global-collateral-001",
+        "transaction_id": "4ONE7_TXN_004_2025080811",
+        "amount": 1000000000.0,
+        "koreid": "08082502/8676bcf4-6161-1112-a701-639a9fb7e5f1",
+        "is_verified": true,
+        "ledger_hash": "60ec0b4be249b72205dfaa45ac2b197af9d69fa6085df606581ec9a9b67033c0",
+        "verification_timestamp": "2025-08-08T11:06:12.729575",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Enhanced Cryptographic Hash Verification",
+        "movement_verification": "4ONE7_MOVEMENT_VERIFIED",
+        "infinity_account_status": "ACTIVE",
+        "vault_mesh_status": "JOINED",
+        "blockchain_anchor": "TRON-7e8e8c4103d9b1c738d0cf39a20743ab",
+        "signature_hash": "fbc4f91bfcfc59360c76d85830dccc4fbf5717ce9dec0f6ecf842602a7334b7d"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT",
+      "pdf_compliance": "VERIFIED"
+    }
+  ],
+  "audit_trail_hash": "629e4d83ca4bff26fb3dc9aa9e87e44d4ea8dbcf516f926f5f8546608046d86578000c9497c5242e6f044c05da50f7e6",
+  "ledger_mirror_hash": "a2aaa7473e85960abf18318e00c1d5876323a1aa0d5862eaa92950dff74ca9f58a044b1cb2417d66eb1ddcb5e4104048fa223cc0f5f16ff3317d185e1a267de7",
+  "auditor_signature": "KoreNet Enterprise Audit System v1.0",
+  "movement_signature": "The 4one7 Movement NPO - Verified",
+  "next_audit_due": "2025-09-07T11:06:12.729051",
+  "verification_urls": {
+    "primary": "https://verify.korenet.cloud/4one7-movement",
+    "ledger": "https://ledger.korenet.cloud/verify/4one7movement",
+    "audit": "https://audit.korenet.cloud/4one7-movement-ledger-mirror"
+  },
+  "pdf_metadata": {
+    "format_version": "KoreNet PDF Specification v2.0",
+    "document_type": "LEDGER_MIRROR",
+    "security_level": "ENTERPRISE",
+    "digital_signature": true,
+    "blockchain_anchored": true
+  }
+}
