@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using KoreChain.Validators;
+using KoreChain.Validators.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KorePulse.Module.Services
@@ -41,7 +41,7 @@ namespace KorePulse.Module.Services
             {
                 _logger.LogInformation("Starting comprehensive system health diagnosis");
 
-                var validatorHealth = await _validatorCoordinator.GetValidatorHealthStatusAsync();
+                var validatorHealth = await _validatorCoordinator.GetValidatorHealthAsync();
                 var auditEvents = await GetRecentAuditEventsAsync();
                 var systemAnomalies = await DetectAnomaliesAsync();
                 var complianceStatus = await AssessComplianceStatusAsync();
@@ -125,10 +125,10 @@ namespace KorePulse.Module.Services
             {
                 _logger.LogInformation($"Diagnosing validator health for network: {network ?? "ALL"}");
 
-                var validatorHealth = await _validatorCoordinator.GetValidatorHealthStatusAsync();
+                var validatorHealth = await _validatorCoordinator.GetValidatorHealthAsync();
                 var unhealthyValidators = new List<ValidatorIssue>();
 
-                if (!validatorHealth.OverallHealthy)
+                if (!validatorHealth.IsHealthy)
                 {
                     unhealthyValidators = IdentifyUnhealthyValidators(validatorHealth, network);
                 }
@@ -139,7 +139,7 @@ namespace KorePulse.Module.Services
                     Timestamp = DateTime.UtcNow,
                     DiagnosisType = "VALIDATOR_HEALTH_CHECK",
                     TargetEntity = network ?? "ALL_NETWORKS",
-                    OverallHealthScore = validatorHealth.OverallHealthy ? 100.0 : CalculateValidatorHealthScore(validatorHealth),
+                    OverallHealthScore = validatorHealth.IsHealthy ? 100.0 : CalculateValidatorHealthScore(validatorHealth),
                     ValidatorStatus = validatorHealth,
                     ValidatorIssues = unhealthyValidators,
                     RecommendedTreatments = GenerateValidatorTreatments(unhealthyValidators),
@@ -299,7 +299,7 @@ namespace KorePulse.Module.Services
 
         private async Task LogDiagnosisAsync(DiagnosisResult diagnosis)
         {
-            await LogAsync("KoreDoctorDiagnosis", new
+            await _auditTrail.LogAsync("KoreDoctorDiagnosis", new
             {
                 diagnosis.DiagnosisId,
                 diagnosis.DiagnosisType,
@@ -314,7 +314,7 @@ namespace KorePulse.Module.Services
 
         private async Task LogAnomalyAsync(SystemAnomaly anomaly)
         {
-            await LogAsync("SystemAnomaly", anomaly);
+            await _auditTrail.LogAsync("SystemAnomaly", anomaly);
         }
 
         private async Task<object> AssessComplianceStatusAsync()
