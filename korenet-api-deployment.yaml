@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  creationTimestamp: null
+  labels:
+    app: korenet-api
+  name: korenet-api
+  namespace: korenet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korenet-api
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: korenet-api
+    spec:
+      containers:
+      - image: korenetsacr.azurecr.io/korenet/api:1.0.8
+        name: api
+        resources: {}
+status: {}

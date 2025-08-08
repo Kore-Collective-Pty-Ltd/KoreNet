@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korebridge-module
+  namespace: korenet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korebridge-module
+  template:
+    metadata:
+      labels:
+        app: korebridge-module
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+      - name: bridge
+        image: korenetsacr.azurecr.io/korenet/korebridge-module:1.0.8
+        ports:
+        - containerPort: 5010
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
