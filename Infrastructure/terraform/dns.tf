@@ -143,7 +143,7 @@ resource "azurerm_dns_a_record" "vip_wildcard" {
 variable "kubernetes_external_ip" {
   description = "External IP address of the Kubernetes ingress controller"
   type        = string
-  default     = "4.156.247.187"
+  default     = "51.8.19.83"
 }
 
 output "dns_zone_name_servers" {
