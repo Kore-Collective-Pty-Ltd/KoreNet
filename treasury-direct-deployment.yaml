@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  creationTimestamp: null
+  labels:
+    app: treasury-module
+  name: treasury-module
+  namespace: korenet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: treasury-module
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: treasury-module
+    spec:
+      containers:
+      - image: korenetsacr.azurecr.io/korenet/api:1.0.8
+        name: api
+        resources: {}
+status: {}
