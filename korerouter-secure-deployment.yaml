@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korerouter-module
+  namespace: korenet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korerouter-module
+  template:
+    metadata:
+      labels:
+        app: korerouter-module
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+      - name: router
+        image: korenetsacr.azurecr.io/korenet/korerouter-module:1.0.8
+        ports:
+        - containerPort: 5011
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
