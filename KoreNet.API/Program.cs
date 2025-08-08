@@ -85,6 +85,14 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "Morrison Card Issuance" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreNow")
             return new[] { "KoreNow Global Patch 7777" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "KoreTradexQFS")
+            return new[] { "Quantum Financial System" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "QuantumPostman")
+            return new[] { "Quantum Postman Layer 3" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "EntryToEntry")
+            return new[] { "Entry-to-Entry Infrastructure" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "QuantumDNS")
+            return new[] { "Quantum DNS System" };
 
         return new[] { api.ActionDescriptor.RouteValues["controller"] ?? "Default" };
     });
@@ -154,6 +162,10 @@ builder.Services.AddScoped<KoreNet.API.Services.IRbzFicComplianceService, KoreNe
 
 builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.API.Services.InvestecNostroService>();
 
+builder.Services.AddScoped<KoreNet.API.Services.IKoreTradexQFSService, KoreNet.API.Services.KoreTradexQFSService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>();
+builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 
 builder.Services.AddScoped(provider =>
 {
