@@ -292,6 +292,25 @@ fabric-data:
       cpu: 250m
       memory: 256Mi
 
+treasury-module:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/treasury-module
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 3000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
 koreid-module:
   enabled: true
   replicaCount: 2
@@ -372,9 +391,9 @@ stablecoin-module:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenet/stablecoin-module
-    tag: "1.0.1"
-    pullPolicy: IfNotPresent
+    repository: korenetsacr.azurecr.io/korenet/stablecoin-module
+    tag: "1.0.8"
+    pullPolicy: Always
   service:
     type: ClusterIP
     port: 5006
@@ -590,9 +609,9 @@ koredoctor-module:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenet/koredoctor-module
-    tag: "1.0.0"
-    pullPolicy: IfNotPresent
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: Always
   service:
     type: ClusterIP
     port: 80
@@ -609,3 +628,60 @@ koredoctor-module:
       value: "Production"
     - name: ASPNETCORE_URLS
       value: "http://+:5008"
+
+koreoracle-module:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/koreoracle-module
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5009
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+korebridge-module:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/korebridge-module
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5010
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+korerouter-module:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/korerouter-module
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5011
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
