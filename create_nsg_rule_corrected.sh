@@ -16,9 +16,15 @@ echo "✅ Detected public IP: $CURRENT_IP"
 RULE_NAME="allow-ubuntu-client-$(date +%s)"
 echo "Adding NSG rule: $RULE_NAME for IP: $CURRENT_IP"
 
+RESOURCE_GROUP="MC_KoreNet-RG_korenet-cluster_eastus"
+NSG_NAME="aks-agentpool-30761937-nsg"
+
+echo "Resource Group: $RESOURCE_GROUP"
+echo "NSG Name: $NSG_NAME"
+
 az network nsg rule create \
-  --resource-group korenet-prod \
-  --nsg-name korenet-nsg \
+  --resource-group "$RESOURCE_GROUP" \
+  --nsg-name "$NSG_NAME" \
   --name "$RULE_NAME" \
   --priority 310 \
   --source-address-prefixes "$CURRENT_IP/32" \
