@@ -376,7 +376,11 @@ function Invoke-Diagnostics {
     $kvHost = "$KeyVaultName.vault.azure.net"
     if (-not $TerraformMode) {
         $report.DNSResolution += Resolve-DnsLocal -Hostname $kvHost
-        $report.DNSResolution += Resolve-DnsInCluster -Hostname $kvHost
+        if (-not $SkipInClusterDNS) {
+            $report.DNSResolution += Resolve-DnsInCluster -Hostname $kvHost
+        } else {
+            $report.DNSResolution += [PSCustomObject]@{ Scope="AKS"; Hostname=$kvHost; Success=$false; Reason="skipped-by-flag" }
+        }
 
         $report.NetworkPath.PrivateEndpoints = Get-PrivateEndpointReport -VaultId $vault.id
         $report.NetworkPath.PrivateDns = Get-PrivateDnsReport
