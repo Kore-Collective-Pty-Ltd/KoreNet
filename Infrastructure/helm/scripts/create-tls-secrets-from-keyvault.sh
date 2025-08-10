@@ -20,14 +20,14 @@ trap 'rm -rf "$WORKDIR"' EXIT
 mkdir -p "$WORKDIR"
 pushd "$WORKDIR" >/dev/null
 
-az keyvault certificate download --vault-name "$VAULT_NAME" -n "$CLOUD_CERT_NAME" -f cloud.pfx -e PKCS12
+az keyvault secret download --vault-name "$VAULT_NAME" -n "$CLOUD_CERT_NAME" -f cloud.pfx
 openssl pkcs12 -in cloud.pfx -clcerts -nokeys -out cloud.crt -passin pass:"$PFX_PASSWORD"
 openssl pkcs12 -in cloud.pfx -nocerts -nodes -out cloud.key -passin pass:"$PFX_PASSWORD"
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 kubectl -n "$NAMESPACE" delete secret "$API_TLS_SECRET" >/dev/null 2>&1 || true
 kubectl -n "$NAMESPACE" create secret tls "$API_TLS_SECRET" --cert=cloud.crt --key=cloud.key
 
-az keyvault certificate download --vault-name "$VAULT_NAME" -n "$VIP_CERT_NAME" -f vip.pfx -e PKCS12
+az keyvault secret download --vault-name "$VAULT_NAME" -n "$VIP_CERT_NAME" -f vip.pfx
 openssl pkcs12 -in vip.pfx -clcerts -nokeys -out vip.crt -passin pass:"$PFX_PASSWORD"
 openssl pkcs12 -in vip.pfx -nocerts -nodes -out vip.key -passin pass:"$PFX_PASSWORD"
 kubectl -n "$NAMESPACE" delete secret "$MONITOR_TLS_SECRET" >/dev/null 2>&1 || true
