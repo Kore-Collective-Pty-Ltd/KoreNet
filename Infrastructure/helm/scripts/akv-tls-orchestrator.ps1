@@ -13,7 +13,8 @@ param (
     [switch]$AutoRemediate,
     [switch]$TerraformMode,
     [switch]$DryRun,
-    [switch]$NonProd
+    [switch]$NonProd,
+    [switch]$SkipInClusterDNS
 )
 $SecurePfx = $null
 if (-not $PFXPassword -and $env:PFX_PASSWORD) {
@@ -53,6 +54,9 @@ function Has-KubeContext {
 
 function Resolve-DnsInCluster {
     param([string]$Hostname)
+    if ($SkipInClusterDNS) {
+        return [PSCustomObject]@{ Hostname = $Hostname; IPs = @(); Success = $false; Error = "Skipped by -SkipInClusterDNS"; Scope = "AKS"; Skipped = $true }
+    }
     $pod = $null
     try {
         $ctx = (kubectl config current-context 2>$null)
@@ -234,13 +238,19 @@ function Ensure-Namespace {
 
 function Download-Pfx {
     param([string]$Vault,[string]$SecretName,[string]$OutFile)
-    $rc = 0
-    try {
-        az keyvault secret download --vault-name $Vault -n $SecretName -f $OutFile | Out-Null
-    } catch {
-        $rc = 1
+    $attempts = 0
+    while ($attempts -lt 5) {
+        $attempts++
+        $rc = 0
+        try {
+            az keyvault secret download --vault-name $Vault -n $SecretName -f $OutFile | Out-Null
+        } catch {
+            $rc = 1
+        }
+        if ($rc -eq 0) { return $true }
+        Start-Sleep -Seconds 10
     }
-    return ($rc -eq 0)
+    return $false
 }
 
 function Create-TlsSecretFromPfx {
