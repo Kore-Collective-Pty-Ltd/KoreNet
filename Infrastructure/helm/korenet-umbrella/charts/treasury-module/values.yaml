@@ -37,7 +37,7 @@ ingress:
   enabled: true
   className: "nginx"
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    cert-manager.io/cluster-issuer: "azure-sp-issuer"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
   hosts:
     - host: koreTreasury.korenet.cloud
@@ -45,7 +45,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: koretreasury-tls
+    - secretName: korenet-api-tls
       hosts:
         - koreTreasury.korenet.cloud
 
