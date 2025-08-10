@@ -29,12 +29,21 @@ function Resolve-DnsLocal {
         [PSCustomObject]@{ Hostname = $Hostname; IPs = @(); Success = $false; Error = $_.Exception.Message; Scope = "Local" }
     }
 }
+function Has-KubeContext {
+    try {
+        $ctx = (kubectl config current-context 2>$null)
+        if (-not $ctx) { return $false }
+        return $true
+    } catch { return $false }
+}
+
 
 function Resolve-DnsInCluster {
     param([string]$Hostname)
+    $pod = $null
     try {
-        $ctxOk = (kubectl cluster-info 2>$null) -ne $null
-        if (-not $ctxOk) {
+        $ctx = (kubectl config current-context 2>$null)
+        if (-not $ctx) {
             return [PSCustomObject]@{ Hostname = $Hostname; IPs = @(); Success = $false; Error = "No kubectl context"; Scope = "AKS" }
         }
         $pod = "dnscheck-$(Get-Random)"
@@ -49,15 +58,20 @@ function Resolve-DnsInCluster {
     } catch {
         [PSCustomObject]@{ Hostname = $Hostname; IPs = @(); Success = $false; Error = $_.Exception.Message; Scope = "AKS" }
     } finally {
-        kubectl delete pod $pod --force --grace-period=0 2>$null | Out-Null
+        if ($pod) {
+            kubectl delete pod $pod --force --grace-period=0 2>$null | Out-Null
+        }
     }
 }
 
 function Get-Vault {
     param([string]$Name,[string]$Sub)
-    $cmd = @("az","keyvault","show","--name",$Name)
-    if ($Sub) { $cmd += @("--subscription",$Sub) }
-    $json = & $cmd 2>$null
+    $json = $null
+    if ($Sub) {
+        $json = az keyvault show --name $Name --subscription $Sub -o json 2>$null
+    } else {
+        $json = az keyvault show --name $Name -o json 2>$null
+    }
     if (-not $json) { return $null }
     $json | ConvertFrom-Json
 }
@@ -139,15 +153,21 @@ function Get-FirewallRulesReport {
 
 function Get-CertInventory {
     param([string]$Vault)
-    $list = az keyvault certificate list --vault-name $Vault -o json 2>$null | ConvertFrom-Json
-    if (-not $list) { $list = @() }
-    $list | ForEach-Object {
-        [PSCustomObject]@{
-            Name = $_.name
-            Expires = $_.attributes.expires
-            Enabled = $_.attributes.enabled
-            Id = $_.id
+    try {
+        $json = az keyvault certificate list --vault-name $Vault -o json 2>$null
+        if (-not $json) { return @() }
+        $list = $json | ConvertFrom-Json
+        if (-not $list) { $list = @() }
+        $list | ForEach-Object {
+            [PSCustomObject]@{
+                Name = $_.name
+                Expires = $_.attributes.expires
+                Enabled = $_.attributes.enabled
+                Id = $_.id
+            }
         }
+    } catch {
+        @()
     }
 }
 
@@ -178,6 +198,7 @@ function Compare-TerraformState {
 
 function Get-K8sSecretInfo {
     param([string]$Ns,[string]$Name)
+    if (-not (Has-KubeContext)) { return $null }
     try {
         $json = kubectl -n $Ns get secret $Name -o json 2>$null
         if (-not $json) { return $null }
@@ -258,6 +279,7 @@ function Ensure-K8sTlsSecrets {
 
 function Get-IngressUsageReport {
     param([string]$Ns,[string]$ApiSecret,[string]$MonitorSecret)
+    if (-not (Has-KubeContext)) { return @() }
     try {
         $ing = kubectl -n $Ns get ingress -o json 2>$null | ConvertFrom-Json
         if (-not $ing) { return @() }
@@ -328,9 +350,9 @@ function Invoke-Diagnostics {
     }
     $report.VaultDetails = $vault
 
-    $host = "$KeyVaultName.vault.azure.net"
-    $report.DNSResolution += Resolve-DnsLocal -Hostname $host
-    $report.DNSResolution += Resolve-DnsInCluster -Hostname $host
+    $kvHost = "$KeyVaultName.vault.azure.net"
+    $report.DNSResolution += Resolve-DnsLocal -Hostname $kvHost
+    $report.DNSResolution += Resolve-DnsInCluster -Hostname $kvHost
 
     $report.NetworkPath.PrivateEndpoints = Get-PrivateEndpointReport -VaultId $vault.id
     $report.NetworkPath.PrivateDns = Get-PrivateDnsReport
