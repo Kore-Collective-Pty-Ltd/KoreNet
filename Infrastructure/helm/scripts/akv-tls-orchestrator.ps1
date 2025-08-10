@@ -13,8 +13,22 @@ param (
     [switch]$AutoRemediate,
     [switch]$TerraformMode,
     [switch]$DryRun,
-    [switch]$NonProd
+    [switch]$NonProd,
+    [switch]$SkipInClusterDNS
 )
+$SecurePfx = $null
+if (-not $PFXPassword -and $env:PFX_PASSWORD) {
+    $PFXPassword = $env:PFX_PASSWORD
+}
+if (-not $PFXPassword -and $AutoRemediate) {
+    try {
+        $sec = Read-Host "Enter PFX password" -AsSecureString
+        $SecurePfx = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+    } catch {}
+}
+if (-not $SecurePfx) {
+    $SecurePfx = $PFXPassword
+}
 
 $ErrorActionPreference = "Stop"
 Start-Transcript -Path $LogPath -Append
@@ -29,12 +43,24 @@ function Resolve-DnsLocal {
         [PSCustomObject]@{ Hostname = $Hostname; IPs = @(); Success = $false; Error = $_.Exception.Message; Scope = "Local" }
     }
 }
+function Has-KubeContext {
+    try {
+        $ctx = (kubectl config current-context 2>$null)
+        if (-not $ctx) { return $false }
+        return $true
+    } catch { return $false }
+}
+
 
 function Resolve-DnsInCluster {
     param([string]$Hostname)
+    if ($SkipInClusterDNS) {
+        return [PSCustomObject]@{ Hostname = $Hostname; IPs = @(); Success = $false; Error = "Skipped by -SkipInClusterDNS"; Scope = "AKS"; Skipped = $true }
+    }
+    $pod = $null
     try {
-        $ctxOk = (kubectl cluster-info 2>$null) -ne $null
-        if (-not $ctxOk) {
+        $ctx = (kubectl config current-context 2>$null)
+        if (-not $ctx) {
             return [PSCustomObject]@{ Hostname = $Hostname; IPs = @(); Success = $false; Error = "No kubectl context"; Scope = "AKS" }
         }
         $pod = "dnscheck-$(Get-Random)"
@@ -49,15 +75,20 @@ function Resolve-DnsInCluster {
     } catch {
         [PSCustomObject]@{ Hostname = $Hostname; IPs = @(); Success = $false; Error = $_.Exception.Message; Scope = "AKS" }
     } finally {
-        kubectl delete pod $pod --force --grace-period=0 2>$null | Out-Null
+        if ($pod) {
+            kubectl delete pod $pod --force --grace-period=0 2>$null | Out-Null
+        }
     }
 }
 
 function Get-Vault {
     param([string]$Name,[string]$Sub)
-    $cmd = @("az","keyvault","show","--name",$Name)
-    if ($Sub) { $cmd += @("--subscription",$Sub) }
-    $json = & $cmd 2>$null
+    $json = $null
+    if ($Sub) {
+        $json = az keyvault show --name $Name --subscription $Sub -o json 2>$null
+    } else {
+        $json = az keyvault show --name $Name -o json 2>$null
+    }
     if (-not $json) { return $null }
     $json | ConvertFrom-Json
 }
@@ -139,15 +170,21 @@ function Get-FirewallRulesReport {
 
 function Get-CertInventory {
     param([string]$Vault)
-    $list = az keyvault certificate list --vault-name $Vault -o json 2>$null | ConvertFrom-Json
-    if (-not $list) { $list = @() }
-    $list | ForEach-Object {
-        [PSCustomObject]@{
-            Name = $_.name
-            Expires = $_.attributes.expires
-            Enabled = $_.attributes.enabled
-            Id = $_.id
+    try {
+        $json = az keyvault certificate list --vault-name $Vault -o json 2>$null
+        if (-not $json) { return @() }
+        $list = $json | ConvertFrom-Json
+        if (-not $list) { $list = @() }
+        $list | ForEach-Object {
+            [PSCustomObject]@{
+                Name = $_.name
+                Expires = $_.attributes.expires
+                Enabled = $_.attributes.enabled
+                Id = $_.id
+            }
         }
+    } catch {
+        @()
     }
 }
 
@@ -178,6 +215,7 @@ function Compare-TerraformState {
 
 function Get-K8sSecretInfo {
     param([string]$Ns,[string]$Name)
+    if (-not (Has-KubeContext)) { return $null }
     try {
         $json = kubectl -n $Ns get secret $Name -o json 2>$null
         if (-not $json) { return $null }
@@ -200,13 +238,19 @@ function Ensure-Namespace {
 
 function Download-Pfx {
     param([string]$Vault,[string]$SecretName,[string]$OutFile)
-    $rc = 0
-    try {
-        az keyvault secret download --vault-name $Vault -n $SecretName -f $OutFile | Out-Null
-    } catch {
-        $rc = 1
+    $attempts = 0
+    while ($attempts -lt 5) {
+        $attempts++
+        $rc = 0
+        try {
+            az keyvault secret download --vault-name $Vault -n $SecretName -f $OutFile | Out-Null
+        } catch {
+            $rc = 1
+        }
+        if ($rc -eq 0) { return $true }
+        Start-Sleep -Seconds 10
     }
-    return ($rc -eq 0)
+    return $false
 }
 
 function Create-TlsSecretFromPfx {
@@ -258,6 +302,7 @@ function Ensure-K8sTlsSecrets {
 
 function Get-IngressUsageReport {
     param([string]$Ns,[string]$ApiSecret,[string]$MonitorSecret)
+    if (-not (Has-KubeContext)) { return @() }
     try {
         $ing = kubectl -n $Ns get ingress -o json 2>$null | ConvertFrom-Json
         if (-not $ing) { return @() }
@@ -328,22 +373,28 @@ function Invoke-Diagnostics {
     }
     $report.VaultDetails = $vault
 
-    $host = "$KeyVaultName.vault.azure.net"
-    $report.DNSResolution += Resolve-DnsLocal -Hostname $host
-    $report.DNSResolution += Resolve-DnsInCluster -Hostname $host
+    $kvHost = "$KeyVaultName.vault.azure.net"
+    if (-not $TerraformMode) {
+        $report.DNSResolution += Resolve-DnsLocal -Hostname $kvHost
+        if (-not $SkipInClusterDNS) {
+            $report.DNSResolution += Resolve-DnsInCluster -Hostname $kvHost
+        } else {
+            $report.DNSResolution += [PSCustomObject]@{ Scope="AKS"; Hostname=$kvHost; Success=$false; Reason="skipped-by-flag" }
+        }
 
-    $report.NetworkPath.PrivateEndpoints = Get-PrivateEndpointReport -VaultId $vault.id
-    $report.NetworkPath.PrivateDns = Get-PrivateDnsReport
-    $report.NetworkPath.NSGRules = Get-NsgRulesReport
-    $report.NetworkPath.FirewallRules = Get-FirewallRulesReport
+        $report.NetworkPath.PrivateEndpoints = Get-PrivateEndpointReport -VaultId $vault.id
+        $report.NetworkPath.PrivateDns = Get-PrivateDnsReport
+        $report.NetworkPath.NSGRules = Get-NsgRulesReport
+        $report.NetworkPath.FirewallRules = Get-FirewallRulesReport
 
-    $report.Certificates = Get-CertInventory -Vault $KeyVaultName
+        $report.Certificates = Get-CertInventory -Vault $KeyVaultName
 
-    try {
-        $report.Kubernetes.ApiTlsSecret = Get-K8sSecretInfo -Ns $Namespace -Name $ApiTlsSecret
-        $report.Kubernetes.MonitorTlsSecret = Get-K8sSecretInfo -Ns $Namespace -Name $MonitorTlsSecret
-        $report.Kubernetes.IngressUsage = Get-IngressUsageReport -Ns $Namespace -ApiSecret $ApiTlsSecret -MonitorSecret $MonitorTlsSecret
-    } catch {}
+        try {
+            $report.Kubernetes.ApiTlsSecret = Get-K8sSecretInfo -Ns $Namespace -Name $ApiTlsSecret
+            $report.Kubernetes.MonitorTlsSecret = Get-K8sSecretInfo -Ns $Namespace -Name $MonitorTlsSecret
+            $report.Kubernetes.IngressUsage = Get-IngressUsageReport -Ns $Namespace -ApiSecret $ApiTlsSecret -MonitorSecret $MonitorTlsSecret
+        } catch {}
+    }
 
     $report.PolicyViolations = Get-PolicyViolations -ResourceId $vault.id
 
@@ -361,7 +412,7 @@ function Invoke-Remediation {
 
     try {
         Ensure-Namespace -Ns $Namespace
-        $tlsRes = Ensure-K8sTlsSecrets -Vault $KeyVaultName -CloudName $CloudCertName -VipName $VipCertName -Ns $Namespace -ApiSecret $ApiTlsSecret -MonSecret $MonitorTlsSecret -Pwd $PFXPassword
+        $tlsRes = Ensure-K8sTlsSecrets -Vault $KeyVaultName -CloudName $CloudCertName -VipName $VipCertName -Ns $Namespace -ApiSecret $ApiTlsSecret -MonSecret $MonitorTlsSecret -Pwd $SecurePfx
         $actions += [PSCustomObject]@{ Name="TLSSecrets"; Result=$tlsRes }
     } catch {
         $actions += [PSCustomObject]@{ Name="TLSSecrets"; Error=$_.Exception.Message }
