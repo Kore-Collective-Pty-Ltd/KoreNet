@@ -103,7 +103,7 @@ korenet-api:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     hosts:
@@ -518,7 +518,8 @@ bitcoin-node:
     p2pPort: 8333
   persistence:
     enabled: true
-    size: 8192Gi
+    storageClass: managed-csi-premium
+    size: 4096Gi
   bitcoin:
     network: mainnet
     rpcUser: bitcoin
@@ -549,7 +550,7 @@ paylockx-monitor:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/rate-limit: "1000"
