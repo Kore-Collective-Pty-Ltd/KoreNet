@@ -351,21 +351,23 @@ function Invoke-Diagnostics {
     $report.VaultDetails = $vault
 
     $kvHost = "$KeyVaultName.vault.azure.net"
-    $report.DNSResolution += Resolve-DnsLocal -Hostname $kvHost
-    $report.DNSResolution += Resolve-DnsInCluster -Hostname $kvHost
+    if (-not $TerraformMode) {
+        $report.DNSResolution += Resolve-DnsLocal -Hostname $kvHost
+        $report.DNSResolution += Resolve-DnsInCluster -Hostname $kvHost
 
-    $report.NetworkPath.PrivateEndpoints = Get-PrivateEndpointReport -VaultId $vault.id
-    $report.NetworkPath.PrivateDns = Get-PrivateDnsReport
-    $report.NetworkPath.NSGRules = Get-NsgRulesReport
-    $report.NetworkPath.FirewallRules = Get-FirewallRulesReport
+        $report.NetworkPath.PrivateEndpoints = Get-PrivateEndpointReport -VaultId $vault.id
+        $report.NetworkPath.PrivateDns = Get-PrivateDnsReport
+        $report.NetworkPath.NSGRules = Get-NsgRulesReport
+        $report.NetworkPath.FirewallRules = Get-FirewallRulesReport
 
-    $report.Certificates = Get-CertInventory -Vault $KeyVaultName
+        $report.Certificates = Get-CertInventory -Vault $KeyVaultName
 
-    try {
-        $report.Kubernetes.ApiTlsSecret = Get-K8sSecretInfo -Ns $Namespace -Name $ApiTlsSecret
-        $report.Kubernetes.MonitorTlsSecret = Get-K8sSecretInfo -Ns $Namespace -Name $MonitorTlsSecret
-        $report.Kubernetes.IngressUsage = Get-IngressUsageReport -Ns $Namespace -ApiSecret $ApiTlsSecret -MonitorSecret $MonitorTlsSecret
-    } catch {}
+        try {
+            $report.Kubernetes.ApiTlsSecret = Get-K8sSecretInfo -Ns $Namespace -Name $ApiTlsSecret
+            $report.Kubernetes.MonitorTlsSecret = Get-K8sSecretInfo -Ns $Namespace -Name $MonitorTlsSecret
+            $report.Kubernetes.IngressUsage = Get-IngressUsageReport -Ns $Namespace -ApiSecret $ApiTlsSecret -MonitorSecret $MonitorTlsSecret
+        } catch {}
+    }
 
     $report.PolicyViolations = Get-PolicyViolations -ResourceId $vault.id
 
