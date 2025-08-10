@@ -15,6 +15,19 @@ param (
     [switch]$DryRun,
     [switch]$NonProd
 )
+$SecurePfx = $null
+if (-not $PFXPassword -and $env:PFX_PASSWORD) {
+    $PFXPassword = $env:PFX_PASSWORD
+}
+if (-not $PFXPassword -and $AutoRemediate) {
+    try {
+        $sec = Read-Host "Enter PFX password" -AsSecureString
+        $SecurePfx = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+    } catch {}
+}
+if (-not $SecurePfx) {
+    $SecurePfx = $PFXPassword
+}
 
 $ErrorActionPreference = "Stop"
 Start-Transcript -Path $LogPath -Append
@@ -385,7 +398,7 @@ function Invoke-Remediation {
 
     try {
         Ensure-Namespace -Ns $Namespace
-        $tlsRes = Ensure-K8sTlsSecrets -Vault $KeyVaultName -CloudName $CloudCertName -VipName $VipCertName -Ns $Namespace -ApiSecret $ApiTlsSecret -MonSecret $MonitorTlsSecret -Pwd $PFXPassword
+        $tlsRes = Ensure-K8sTlsSecrets -Vault $KeyVaultName -CloudName $CloudCertName -VipName $VipCertName -Ns $Namespace -ApiSecret $ApiTlsSecret -MonSecret $MonitorTlsSecret -Pwd $SecurePfx
         $actions += [PSCustomObject]@{ Name="TLSSecrets"; Result=$tlsRes }
     } catch {
         $actions += [PSCustomObject]@{ Name="TLSSecrets"; Error=$_.Exception.Message }
