@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/paylockx-monitor
+  repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
   tag: "1.0.8"
 
