@@ -63,4 +63,4 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://0.0.0.0:5008"
+    value: "http://0.0.0.0:80"
