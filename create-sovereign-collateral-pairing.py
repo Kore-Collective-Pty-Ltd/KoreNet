@@ -133,7 +133,7 @@ def main():
     print(f"\n📊 Sovereign Collateral Account Pairing Summary:")
     print(f"   Creation: {'SUCCESS' if vault_id else 'FAILED'}")
     print(f"   Vault ID: {vault_id or 'N/A'}")
-    print(f"   Shared Ownership: Julius Divinigracia & The 4one7 Movement NPO")
+    print(f"   Shared Ownership: Julius Divinigracia & #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]")
     print(f"   Bank: Investec Bank Limited")
     print(f"   SWIFT Code: IVESZAJJ")
     print(f"   Vault Type: Sovereign Nostro with Infinity Features")
