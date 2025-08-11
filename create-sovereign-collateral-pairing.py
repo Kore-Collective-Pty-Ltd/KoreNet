@@ -89,7 +89,7 @@ def create_sovereign_collateral_vault(auth_token):
         result = response.json()
         print(f"✅ Sovereign collateral vault created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
-        print(f"   Shared Ownership: Julius Divinigracia & The 4one7 Movement NPO")
+        print(f"   Shared Ownership: Julius Divinigracia & #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]")
         print(f"   Bank: {result.get('bankName')}")
         print(f"   SWIFT: {result.get('swiftCode')}")
         print(f"   Vault Type: {result.get('vaultType')}")
@@ -114,7 +114,7 @@ def create_sovereign_collateral_vault(auth_token):
 def main():
     print("🏛️ Sovereign Infinity Global Collateral Account Pairing")
     print("=" * 80)
-    print("Task: Create shared vault ownership between Julius Divinigracia & The 4one7 Movement NPO")
+    print("Task: Create shared vault ownership between Julius Divinigracia & #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]")
     print("Global Collateral Account Holders:")
     print("  - Spiritual Wonder Boy")
     print("  - White Spiritual Boy (2398521453)")
@@ -143,9 +143,9 @@ def main():
     
     if vault_id:
         print("\n🎉 Sovereign infinity global collateral account pairing completed!")
-        print("   ✅ Shared vault ownership established:")
+        print("   ✅ Shared vault ownership established (#NOMFC branding; registered entity remains The 4one7 Movement NPO):")
         print("      - Julius Divinigracia")
-        print("      - The 4one7 Movement NPO")
+        print("      - #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]")
         print("   ✅ Global collateral accounts paired:")
         print("      - Spiritual Wonder Boy")
         print("      - White Spiritual Boy (2398521453)")
