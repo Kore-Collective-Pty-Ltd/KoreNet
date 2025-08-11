@@ -440,7 +440,7 @@ if __name__ == "__main__":
     print(f"🆔 Pairing ID: {pairing_id}")
     print(f"🏦 Bank: NCBA Bank Uganda Limited (CBAFUGKA)")
     print(f"👤 Beneficiary: Moses Ediomu (206408200023)")
-    print(f"🏛️ 4one7 Movement Vault: {KCSA_VAULT_ID}")
+    print(f"🏛️ NOMFC Vault [registered: The 4one7 Movement NPO]: {KCSA_VAULT_ID}")
     print(f"📄 Confirmation Document: {confirmation_file}")
     
     print(f"\n📊 Services Status:")
@@ -451,7 +451,7 @@ if __name__ == "__main__":
     print(f"   {'✅' if services_status['escrow'] else '⚠️ '} Escrow Services: {'INITIALIZED' if services_status['escrow'] else 'LIMITED (endpoint may not exist)'}")
     
     print(f"\n🎯 Ready for 500K USD RTGS Transfer:")
-    print(f"   • 4one7 Movement Vault paired with Uganda bank account")
+    print(f"   • NOMFC Vault [registered: The 4one7 Movement NPO] paired with Uganda bank account")
     print(f"   • RTGS, STP, Ledger Sync, and Escrow services configured")
     print(f"   • Joint escrow enabled for multi-party protection")
     print(f"   • Real-time settlement and SWIFT MT103 generation ready")

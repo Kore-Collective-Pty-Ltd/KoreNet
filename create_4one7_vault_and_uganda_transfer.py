@@ -157,7 +157,7 @@ def execute_uganda_rtgs_from_4one7_vault(vault_id):
             else:
                 print("\n✅ This appears to be a REAL financial transaction")
                 print("✅ Actual funds will be transferred via SWIFT MT103")
-                print("✅ 4one7 Movement vault funds being sent to Uganda")
+                print("✅ NOMFC vault funds being sent to Uganda [registered: The 4one7 Movement NPO]")
             
             generate_transfer_confirmation(result, legacy_transfer_request, vault_id)
             
@@ -249,7 +249,7 @@ if __name__ == "__main__":
     vault_id = create_4one7_movement_vault()
     
     if not vault_id:
-        print("\n❌ 4ONE7 MOVEMENT VAULT CREATION FAILED - Cannot proceed with transfer")
+        print("\n❌ NOMFC VAULT CREATION FAILED - Cannot proceed with transfer [registered: The 4one7 Movement NPO]")
         sys.exit(1)
     
     success = execute_uganda_rtgs_from_4one7_vault(vault_id)
