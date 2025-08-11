@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Create 4one7 Movement vault locally and execute 500K USD RTGS transfer to Uganda
+Create NOMFC vault locally and execute 500K USD RTGS transfer to Uganda [registered: The 4one7 Movement NPO]
 Beneficiary: Moses Ediomu
 Account: 206408200023
 SWIFT: CBAFUGKA
@@ -20,7 +20,7 @@ LOCAL_API_URL = "http://localhost:8081"
 def create_4one7_movement_vault():
     """Create 4one7 Movement vault locally using PayLockX endpoint"""
     
-    print("🏦 CREATING 4ONE7 MOVEMENT VAULT FOR UGANDA RTGS TRANSFER")
+    print("🏦 CREATING NOMFC VAULT FOR UGANDA RTGS TRANSFER (#NotOnMyF!@kingContinent)")
     print("=" * 70)
     
     vault_request = {
@@ -40,7 +40,7 @@ def create_4one7_movement_vault():
         ]
     }
     
-    print(f"📋 4one7 Movement Vault Creation Details:")
+    print(f"📋 NOMFC Vault Creation Details (registered entity: The 4one7 Movement NPO):")
     print(f"   Owner ID: {vault_request['ownerId']}")
     print(f"   Initial Balance: ${vault_request['initialBalance']:,.2f} {vault_request['currency']}")
     print(f"   Vault Name: {vault_request['vaultName']}")
@@ -57,18 +57,18 @@ def create_4one7_movement_vault():
             timeout=30
         )
         
-        print(f"\n📡 4one7 Vault Creation Response Status: {response.status_code}")
+        print(f"\n📡 NOMFC Vault Creation Response Status: {response.status_code}")
         
         if response.status_code == 200:
             result = response.json()
             vault_id = result.get('vaultId')
-            print(f"✅ 4ONE7 MOVEMENT VAULT CREATED SUCCESSFULLY!")
+            print(f"✅ NOMFC VAULT CREATED SUCCESSFULLY! [registered: The 4one7 Movement NPO]")
             print(f"🆔 Vault ID: {vault_id}")
             print(f"💰 Initial Balance: ${vault_request['initialBalance']:,.2f} USD")
             print(f"👥 Authorized Signers: {len(vault_request['authorizedSigners'])} signers")
             return vault_id
         else:
-            print(f"❌ 4one7 vault creation failed with status {response.status_code}")
+            print(f"❌ NOMFC vault creation failed with status {response.status_code}")
             try:
                 error_data = response.json()
                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -77,15 +77,15 @@ def create_4one7_movement_vault():
             return None
             
     except Exception as e:
-        print(f"❌ 4one7 vault creation error: {e}")
+        print(f"❌ NOMFC vault creation error: {e}")
         return None
 
 def execute_uganda_rtgs_from_4one7_vault(vault_id):
-    """Execute 500K USD RTGS transfer from 4one7 Movement vault to Uganda"""
+    """Execute 500K USD RTGS transfer from NOMFC vault [registered: The 4one7 Movement NPO] to Uganda"""
     
-    print(f"\n🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM 4ONE7 MOVEMENT VAULT")
+    print(f"\n🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
     print("=" * 80)
-    print(f"Source Vault: 4one7 Movement ({vault_id})")
+    print(f"Source Vault: #NotOnMyF!@kingContinent (#NOMFC) ({vault_id}) [registered: The 4one7 Movement NPO]")
     print(f"Amount: 500,000.00 USD")
     print(f"Destination: NCBA Bank Uganda Limited")
     print(f"SWIFT Code: CBAFUGKA")
@@ -112,13 +112,13 @@ def execute_uganda_rtgs_from_4one7_vault(vault_id):
             "branch": "Village Mall Bugolobi",
             "country": "Uganda"
         },
-        "transferType": "BANK_RTGS_4ONE7_MOVEMENT",
-        "reference": "4one7 Movement - RTGS Transfer to Uganda - Moses Ediomu"
+        "transferType": "BANK_RTGS_NOMFC",
+        "reference": "#NOMFC - RTGS Transfer to Uganda - Moses Ediomu"
     }
     
-    print(f"\n1️⃣ Executing 4one7 Movement vault to Uganda RTGS transfer...")
+    print(f"\n1️⃣ Executing NOMFC vault to Uganda RTGS transfer...")
     print(f"📋 Transfer Details:")
-    print(f"   4one7 Vault ID: {legacy_transfer_request['fromVaultId']}")
+    print(f"   NOMFC Vault ID: {legacy_transfer_request['fromVaultId']}")
     print(f"   Amount: ${legacy_transfer_request['amount']:,.2f} {legacy_transfer_request['currency']}")
     print(f"   To Address: {legacy_transfer_request['toAddress']}")
     print(f"   SWIFT Code: {legacy_transfer_request['bankDetails']['swiftCode']}")
@@ -141,7 +141,7 @@ def execute_uganda_rtgs_from_4one7_vault(vault_id):
         
         if response.status_code == 200:
             result = response.json()
-            print("✅ 4ONE7 MOVEMENT UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
+            print("✅ NOMFC UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
             print(f"🆔 Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"📊 Status: {result.get('status', 'N/A')}")
             print(f"💰 Amount: ${result.get('amount', 0):,.2f} {result.get('currency', 'USD')}")
@@ -184,7 +184,7 @@ def generate_transfer_confirmation(result, request, vault_id):
             "transfer_id": result.get('transferId'),
             "timestamp": datetime.utcnow().isoformat() + "Z",
             "status": result.get('status'),
-            "transfer_type": "4ONE7_MOVEMENT_VAULT_TO_UGANDA_RTGS",
+            "transfer_type": "NOMFC_VAULT_TO_UGANDA_RTGS",
             "api_endpoint": "LOCAL_KORENET_4ONE7_VAULT",
             "amount": {
                 "value": request['amount'],
@@ -193,7 +193,7 @@ def generate_transfer_confirmation(result, request, vault_id):
             },
             "source": {
                 "vault_id": vault_id,
-                "vault_name": "The 4one7 Movement NPO Vault",
+                "vault_name": "NOMFC Vault [registered: The 4one7 Movement NPO]",
                 "vault_type": "PayLockX",
                 "owner": "julius-divinigracia-4one7-movement@korenet.vip",
                 "institution": "KoreNet Financial Platform"
@@ -207,7 +207,7 @@ def generate_transfer_confirmation(result, request, vault_id):
                 "country": request['bankDetails']['country']
             },
             "payment_details": {
-                "method": "4ONE7_MOVEMENT_VAULT_TO_BANK_RTGS",
+                "method": "NOMFC_VAULT_TO_BANK_RTGS",
                 "swift_message_type": "MT103",
                 "reference": request['reference'],
                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
@@ -226,25 +226,25 @@ def generate_transfer_confirmation(result, request, vault_id):
         }
     }
     
-    filename = f"4one7_movement_uganda_rtgs_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"nomfc_uganda_rtgs_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, 'w') as f:
         json.dump(confirmation, f, indent=2)
     
-    print(f"\n📄 4one7 Movement Transfer confirmation saved: {filename}")
-    print("\n🔍 4ONE7 MOVEMENT UGANDA RTGS TRANSFER SUMMARY:")
+    print(f"\n📄 NOMFC Transfer confirmation saved: {filename}")
+    print("\n🔍 NOMFC UGANDA RTGS TRANSFER SUMMARY: [registered: The 4one7 Movement NPO]")
     print(f"   Transfer ID: {result.get('transferId')}")
     print(f"   Amount: ${request['amount']:,.2f} {request['currency']}")
-    print(f"   From: The 4one7 Movement NPO Vault ({vault_id})")
+    print(f"   From: NOMFC Vault [registered: The 4one7 Movement NPO] ({vault_id})")
     print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
     print(f"   SWIFT: {request['bankDetails']['swiftCode']}")
-    print(f"   Method: 4one7 Movement Vault to Bank RTGS")
+    print(f"   Method: NOMFC Vault to Bank RTGS")
     print(f"   Status: {result.get('status')}")
     print(f"   Blockchain TX: {result.get('blockchainTxId', 'N/A')}")
     print(f"   Organization: The 4one7 Movement NPO")
     print(f"   Custodian: Julius Divinigracia")
 
 if __name__ == "__main__":
-    print("🚀 Starting 4one7 Movement Uganda RTGS Transfer Process...")
+    print("🚀 Starting NOMFC Uganda RTGS Transfer Process [registered: The 4one7 Movement NPO]...")
     
     vault_id = create_4one7_movement_vault()
     
@@ -255,7 +255,7 @@ if __name__ == "__main__":
     success = execute_uganda_rtgs_from_4one7_vault(vault_id)
     
     if success:
-        print("\n✅ 4ONE7 MOVEMENT UGANDA RTGS TRANSFER PROCESS COMPLETED")
+        print("\n✅ NOMFC UGANDA RTGS TRANSFER PROCESS COMPLETED")
         print("📋 Next Steps:")
         print("   1. Monitor transfer status via KoreNet dashboard")
         print("   2. SWIFT MT103 message will be sent to CBAFUGKA")
@@ -264,6 +264,6 @@ if __name__ == "__main__":
         print("   5. The 4one7 Movement NPO will receive transfer confirmation")
         sys.exit(0)
     else:
-        print("\n❌ 4ONE7 MOVEMENT UGANDA RTGS TRANSFER FAILED")
-        print("Please check 4one7 Movement vault balance and bank details")
+        print("\n❌ NOMFC UGANDA RTGS TRANSFER FAILED")
+        print("Please check NOMFC vault balance [registered: The 4one7 Movement NPO] and bank details")
         sys.exit(1)
