@@ -540,9 +540,9 @@ paylockx-monitor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/paylockx/monitor
-    pullPolicy: Always
-    tag: "latest"
+    repository: korenetsacr.azurecr.io/korenet/api
+    pullPolicy: IfNotPresent
+    tag: "1.0.8"
   service:
     type: ClusterIP
     port: 80
@@ -629,7 +629,7 @@ koredoctor-module:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5008"
+      value: "http://0.0.0.0:80"
 
 koreoracle-module:
   enabled: false
