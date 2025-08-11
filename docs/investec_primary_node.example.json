@@ -96,8 +96,7 @@
   },
   "flashline": {
     "partners": [
-      { "type": "Exchange", "name": "OVEX", "endpoint": "https://api.ovex.io/v2", "authMode": "Bearer", "enabled": true },
-      { "type": "Exchange", "name": "TBD", "endpoint": "https://api.binance.com", "authMode": "APIKey", "enabled": false }
+      { "type": "Exchange", "name": "OVEX", "endpoint": "https://api.ovex.io/v2", "authMode": "Bearer", "enabled": true }
     ]
   },
   "mirror": {
