@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pair Uganda NCBA Bank account with 4one7 Movement vault and initialize all services:
+Pair Uganda NCBA Bank account with NOMFC vault [registered: The 4one7 Movement NPO] and initialize all services:
 - RTGS integration
 - STP (Straight-Through Processing)
 - Ledger synchronization
@@ -24,12 +24,12 @@ import sys
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 LOCAL_API_URL = "http://localhost:8081"
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Using KCSA vault as 4one7 Movement vault
+KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Using KCSA vault as NOMFC vault [registered: The 4one7 Movement NPO]
 
 def pair_uganda_bank_account_with_4one7_vault():
-    """Pair Uganda NCBA Bank account with 4one7 Movement vault"""
+    """Pair Uganda NCBA Bank account with NOMFC vault [registered: The 4one7 Movement NPO]"""
     
-    print("🏦 PAIRING UGANDA NCBA BANK ACCOUNT WITH 4ONE7 MOVEMENT VAULT")
+    print("🏦 PAIRING UGANDA NCBA BANK ACCOUNT WITH NOMFC VAULT [registered: The 4one7 Movement NPO]")
     print("=" * 80)
     
     bank_pairing_request = {
@@ -55,7 +55,7 @@ def pair_uganda_bank_account_with_4one7_vault():
     }
     
     print(f"📋 Bank Account Pairing Details:")
-    print(f"   4one7 Movement Vault ID: {bank_pairing_request['vaultId']}")
+    print(f"   NOMFC Vault ID: {bank_pairing_request['vaultId']}")
     print(f"   Bank Name: {bank_pairing_request['bankName']}")
     print(f"   SWIFT Code: {bank_pairing_request['swiftCode']}")
     print(f"   Account Number: {bank_pairing_request['accountNumber']}")
@@ -82,7 +82,7 @@ def pair_uganda_bank_account_with_4one7_vault():
         if response.status_code == 200:
             result = response.json()
             pairing_id = result.get('pairingId', result.get('bankId', 'N/A'))
-            print(f"✅ UGANDA BANK ACCOUNT PAIRED WITH 4ONE7 MOVEMENT VAULT!")
+            print(f"✅ UGANDA BANK ACCOUNT PAIRED WITH NOMFC VAULT!")
             print(f"🆔 Pairing ID: {pairing_id}")
             print(f"🏦 Bank: {bank_pairing_request['bankName']}")
             print(f"📊 Status: {result.get('status', 'PAIRED')}")
@@ -275,7 +275,7 @@ def initialize_ledger_sync(pairing_id):
         return False
 
 def initialize_escrow_services(pairing_id):
-    """Initialize escrow services including joint escrow for 4one7 Movement"""
+    """Initialize escrow services including joint escrow for NOMFC [registered: The 4one7 Movement NPO]"""
     
     print(f"\n🔒 INITIALIZING ESCROW SERVICES (INCLUDING JOINT ESCROW)")
     print("=" * 60)
@@ -355,7 +355,7 @@ def generate_pairing_confirmation(pairing_id, services_status):
             "timestamp": datetime.now().isoformat() + "Z",
             "vault_details": {
                 "vault_id": KCSA_VAULT_ID,
-                "vault_name": "4one7 Movement Vault (KCSA)",
+                "vault_name": "NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]",
                 "owner": "julius-divinigracia-4one7-movement@korenet.vip",
                 "custodian": "Julius Divinigracia",
                 "organization": "The 4one7 Movement NPO"
@@ -397,7 +397,7 @@ def generate_pairing_confirmation(pairing_id, services_status):
         }
     }
     
-    filename = f"uganda_bank_4one7_vault_pairing_confirmation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"uganda_bank_nomfc_vault_pairing_confirmation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, 'w') as f:
         json.dump(confirmation, f, indent=2)
     
@@ -405,7 +405,7 @@ def generate_pairing_confirmation(pairing_id, services_status):
     return filename
 
 if __name__ == "__main__":
-    print("🚀 Starting Uganda Bank Account Pairing with 4one7 Movement Vault...")
+    print("🚀 Starting Uganda Bank Account Pairing with NOMFC Vault [registered: The 4one7 Movement NPO]...")
     print("🔧 Initializing all integrated services: RTGS, STP, Ledger Sync, Escrow")
     
     pairing_id = pair_uganda_bank_account_with_4one7_vault()
