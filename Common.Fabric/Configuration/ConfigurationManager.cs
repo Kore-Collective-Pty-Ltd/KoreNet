@@ -22,7 +22,7 @@ namespace Common.Fabric.Configuration
         public async Task<T> GetAsync<T>(string key)
         {
             await _auditTrail.LogAsync("ConfigurationAccess", new { key, type = typeof(T).Name });
-            
+
             var value = _config[key];
             if (string.IsNullOrEmpty(value))
                 return default(T);
@@ -38,9 +38,9 @@ namespace Common.Fabric.Configuration
         public async Task SetAsync<T>(string key, T value)
         {
             await _auditTrail.LogAsync("ConfigurationUpdate", new { key, type = typeof(T).Name });
-            
+
             var stringValue = value?.ToString();
-            
+
             if (key.Contains("Secret") || key.Contains("Password") || key.Contains("Key"))
             {
                 stringValue = await _encryption.EncryptAsync(stringValue);
@@ -52,7 +52,7 @@ namespace Common.Fabric.Configuration
         public async Task<string> GetConnectionStringAsync(string name)
         {
             await _auditTrail.LogAsync("ConnectionStringAccess", new { name });
-            
+
             var connectionString = _config.GetConnectionString(name);
             if (string.IsNullOrEmpty(connectionString))
                 throw new InvalidOperationException($"Connection string '{name}' not found");
@@ -63,9 +63,9 @@ namespace Common.Fabric.Configuration
         public async Task<bool> ValidateConfigurationAsync()
         {
             await _auditTrail.LogAsync("ConfigurationValidation", new { timestamp = DateTime.UtcNow });
-            
+
             var requiredKeys = new[] { "JWT:SecretKey", "Encryption:Key", "ConnectionStrings:FabricDb" };
-            
+
             foreach (var key in requiredKeys)
             {
                 if (string.IsNullOrEmpty(_config[key]))
