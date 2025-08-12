@@ -34,7 +34,8 @@ namespace KoreNet.API.Services
             var certificateHash = bondId.Replace("-", "")[..32];
             var absaVaultId = "12345678-1234-5678-9abc-123456789012";
 
-            await _auditTrail.LogAsync("lw_dixon_format_certificate_generated", new { 
+            await _auditTrail.LogAsync("lw_dixon_format_certificate_generated", new
+            {
                 certificateNumber,
                 bondId,
                 beneficiaryName,
@@ -174,7 +175,8 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
             var walletAddress = $"0x{bondId.Replace("-", "")[8..48]}";
             var koreId = $"KID-{beneficiaryName.Replace(" ", "").ToUpper()}-{issueDate:yyyyMMdd}";
 
-            await _auditTrail.LogAsync("non_lloyds_format_certificate_generated", new { 
+            await _auditTrail.LogAsync("non_lloyds_format_certificate_generated", new
+            {
                 certificateNumber,
                 bondId,
                 beneficiaryName,
