@@ -8,7 +8,6 @@ WORKDIR /src
 COPY ["KoreNet.API/KoreNet.API.csproj", "KoreNet.API/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
-COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
 RUN dotnet restore "KoreNet.API/KoreNet.API.csproj"
 COPY . .
 WORKDIR "/src/KoreNet.API"

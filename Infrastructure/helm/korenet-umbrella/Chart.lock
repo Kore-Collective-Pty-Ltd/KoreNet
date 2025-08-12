@@ -20,6 +20,9 @@ dependencies:
 - name: stablecoin-module
   repository: file://./charts/stablecoin-module
   version: 1.0.0
+- name: controlcenter
+  repository: file://./charts/controlcenter
+  version: 1.0.0
 - name: common-fabric
   repository: file://./charts/common-fabric
   version: 1.0.0
@@ -32,5 +35,14 @@ dependencies:
 - name: rabbitmq
   repository: https://charts.bitnami.com/bitnami
   version: 11.1.3
-digest: sha256:d97aefdd2d1f19d3f778e58e09a3027b5308bc4dead909b75879a6d0a48d8e6d
-generated: "2025-06-30T07:10:41.27100403Z"
+- name: bitcoin-node
+  repository: file://./charts/bitcoin-node
+  version: 1.0.0
+- name: koredoctor-module
+  repository: file://./charts/koredoctor-module
+  version: 1.0.0
+- name: paylockx-monitor
+  repository: file://./charts/paylockx-monitor
+  version: 1.0.0
+digest: sha256:e1edf7f2f21a3583ab148d83d282d99c0dea9d682320d5c2ce40118268f6ab11
+generated: "2025-08-07T17:46:15.984476535Z"

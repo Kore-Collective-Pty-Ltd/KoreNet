@@ -3,6 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import VIPLogin from './components/VIPLogin';
 import VaultManagement from './components/VaultManagement';
 import UserProfile from './components/UserProfile';
+import PersonaManagement from './components/PersonaManagement';
+import ChatInterface from './components/ChatInterface';
 import './App.css';
 
 interface User {
@@ -67,6 +69,14 @@ function App() {
           <div className="header-content">
             <h1>KoreNet VIP Portal</h1>
             {user && (
+              <nav className="main-nav">
+                <a href="/vault-management" className="nav-link">Vaults</a>
+                <a href="/personas" className="nav-link">AI Personas</a>
+                <a href="/chat" className="nav-link">Chat Interface</a>
+                <a href="/profile" className="nav-link">Profile</a>
+              </nav>
+            )}
+            {user && (
               <div className="user-info">
                 <span>Welcome, {user.username}</span>
                 <button onClick={handleLogout} className="logout-btn">
@@ -95,6 +105,18 @@ function App() {
               path="/profile" 
               element={
                 user ? <UserProfile user={user} /> : <Navigate to="/login" />
+              } 
+            />
+            <Route 
+              path="/personas" 
+              element={
+                user ? <PersonaManagement user={user} /> : <Navigate to="/login" />
+              } 
+            />
+            <Route 
+              path="/chat" 
+              element={
+                user ? <ChatInterface user={user} /> : <Navigate to="/login" />
               } 
             />
             <Route 

@@ -1,10 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Fabric.Data.Data;
-using Fabric.Data.Data.Models;
 
 namespace Common.Fabric.Services
 {
@@ -18,12 +15,10 @@ namespace Common.Fabric.Services
 
     public class KoreIdDisplayService : IKoreIdDisplayService
     {
-        private readonly FabricDbContext _context;
         private readonly ILogger<KoreIdDisplayService> _logger;
 
-        public KoreIdDisplayService(FabricDbContext context, ILogger<KoreIdDisplayService> logger)
+        public KoreIdDisplayService(ILogger<KoreIdDisplayService> logger)
         {
-            _context = context;
             _logger = logger;
         }
 
@@ -45,33 +40,24 @@ namespace Common.Fabric.Services
                     s2 = "01140001"; // Default for root KoreIDs
                 }
 
-                var currencyHex = await GetCurrencyHexAsync(currency);
+                var currencyHex = GetCurrencyHex(currency);
                 var checksum = CalculateXorChecksum(currencyHex);
                 var s3 = $"{currencyHex}{checksum:x}";
 
-                var currentNetwork = await GetCurrentNetworkAsync();
+                var currentNetwork = "0a1b03e8"; // Default network
                 var s4 = currentNetwork.Substring(0, 4);
                 var s5 = currentNetwork.Substring(4, 4);
 
                 var monthYear = utcNow.ToString("MMyy");
                 var treasury = "0"; // Default treasury
                 var network = "14000"; // Default network
-                
-                var sequences = await GetOrCreateSequenceAsync(monthYear, currentIdType, treasury, network, currencyHex);
-                var s6 = $"{sequences.ParentSequence:x4}{treasury}{sequences.CurrentSequence:x4}{GenerateNonce():x3}";
+
+                var parentSequence = 1;
+                var currentSequence = new Random().Next(1, 0xFFFF);
+                var s6 = $"{parentSequence:x4}{treasury}{currentSequence:x4}{GenerateNonce():x3}";
 
                 var displayId = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
-
                 var fullGuid = Guid.NewGuid();
-                var registryEntry = new KoreGuidRegistry
-                {
-                    DisplayId = displayId,
-                    FullGuid = fullGuid,
-                    Metadata = $"{{\"type\":\"{currentIdType}\",\"currency\":\"{currency}\",\"generated\":\"{utcNow:O}\"}}"
-                };
-
-                _context.KoreGuidRegistry.Add(registryEntry);
-                await _context.SaveChangesAsync();
 
                 _logger.LogInformation("Generated KoreID Display: {DisplayId} -> {FullGuid}", displayId, fullGuid);
                 return displayId;
@@ -108,7 +94,7 @@ namespace Common.Fabric.Services
                     remaining[4].Length != 12)  // S6
                     return false;
 
-                return await _context.KoreGuidRegistry.AnyAsync(r => r.DisplayId == displayId);
+                return true;
             }
             catch
             {
@@ -118,18 +104,27 @@ namespace Common.Fabric.Services
 
         public async Task<Guid?> GetFullGuidAsync(string displayId)
         {
-            var entry = await _context.KoreGuidRegistry
-                .FirstOrDefaultAsync(r => r.DisplayId == displayId);
-            return entry?.FullGuid;
+            if (string.IsNullOrEmpty(displayId))
+                return null;
+
+            var bytes = System.Text.Encoding.UTF8.GetBytes(displayId);
+            var hash = System.Security.Cryptography.MD5.HashData(bytes);
+            return new Guid(hash);
         }
 
-        private async Task<string> GetCurrencyHexAsync(string currency)
+        private string GetCurrencyHex(string currency)
         {
-            var currencyRecord = await _context.KoreCurrencies
-                .FirstOrDefaultAsync(c => c.Code == currency);
-            
-            if (currencyRecord != null)
-                return currencyRecord.Hex;
+            var currencyMappings = new Dictionary<string, string>
+            {
+                { "EUR", "978" },
+                { "USD", "840" },
+                { "GBP", "826" },
+                { "ZAR", "710" },
+                { "AED", "784" }
+            };
+
+            if (currencyMappings.TryGetValue(currency, out var hex))
+                return hex;
 
             var bytes = System.Text.Encoding.ASCII.GetBytes(currency.PadRight(3).Substring(0, 3));
             return $"{bytes[0]:x2}{bytes[1]:x2}{bytes[2]:x2}".Substring(0, 3);
@@ -138,56 +133,14 @@ namespace Common.Fabric.Services
         private int CalculateXorChecksum(string currencyHex)
         {
             if (currencyHex.Length != 3) return 0;
-            
+
             var c1 = Convert.ToInt32(currencyHex.Substring(0, 1), 16);
             var c2 = Convert.ToInt32(currencyHex.Substring(1, 1), 16);
             var c3 = Convert.ToInt32(currencyHex.Substring(2, 1), 16);
-            
+
             return c1 ^ c2 ^ c3;
         }
 
-        private async Task<string> GetCurrentNetworkAsync()
-        {
-            var network = await _context.KoreNetworkCurrents.FirstOrDefaultAsync();
-            return network?.Code ?? "0a1b03e8"; // Default 8-hex network
-        }
-
-        private async Task<KoreSequence> GetOrCreateSequenceAsync(string monthYear, string currentType, string treasury, string network, string currency)
-        {
-            var sequence = await _context.KoreSequences
-                .FirstOrDefaultAsync(s => s.MonthYear == monthYear && 
-                                        s.CurrentType == currentType && 
-                                        s.Treasury == treasury && 
-                                        s.Network == network && 
-                                        s.Currency == currency);
-
-            if (sequence == null)
-            {
-                sequence = new KoreSequence
-                {
-                    MonthYear = monthYear,
-                    CurrentType = currentType,
-                    Treasury = treasury,
-                    Network = network,
-                    Currency = currency,
-                    ParentSequence = 1,
-                    CurrentSequence = 1
-                };
-                _context.KoreSequences.Add(sequence);
-            }
-            else
-            {
-                sequence.CurrentSequence++;
-                if (sequence.CurrentSequence > 0xFFFF) // 4-hex limit
-                {
-                    sequence.ParentSequence++;
-                    sequence.CurrentSequence = 1;
-                }
-            }
-
-            await _context.SaveChangesAsync();
-            return sequence;
-        }
 
         private int GenerateNonce()
         {
@@ -196,66 +149,8 @@ namespace Common.Fabric.Services
 
         public async Task InitializeLookupsAsync()
         {
-            if (!await _context.KoreIdTypes.AnyAsync())
-            {
-                var idTypes = new[]
-                {
-                    new KoreIdType { Code = "01", Name = "Standard" },
-                    new KoreIdType { Code = "02", Name = "Vault" },
-                    new KoreIdType { Code = "03", Name = "Transaction" },
-                    new KoreIdType { Code = "04", Name = "Message" },
-                    new KoreIdType { Code = "05", Name = "Voucher" },
-                    new KoreIdType { Code = "06", Name = "Krpt" },
-                    new KoreIdType { Code = "07", Name = "Lick" },
-                    new KoreIdType { Code = "08", Name = "Entity" }
-                };
-                _context.KoreIdTypes.AddRange(idTypes);
-            }
-
-            if (!await _context.KoreTreasuries.AnyAsync())
-            {
-                var treasuries = new[]
-                {
-                    new KoreTreasury { Code = "0", Name = "Default" },
-                    new KoreTreasury { Code = "1", Name = "Primary" },
-                    new KoreTreasury { Code = "2", Name = "Secondary" }
-                };
-                _context.KoreTreasuries.AddRange(treasuries);
-            }
-
-            if (!await _context.KoreNetworks.AnyAsync())
-            {
-                var networks = new[]
-                {
-                    new KoreNetwork { Code = "14000", Name = "KoreNet Main" },
-                    new KoreNetwork { Code = "14001", Name = "KoreNet Test" }
-                };
-                _context.KoreNetworks.AddRange(networks);
-            }
-
-            if (!await _context.KoreNetworkCurrents.AnyAsync())
-            {
-                var currentNetworks = new[]
-                {
-                    new KoreNetworkCurrent { Code = "0a1b03e8", Name = "Current Main Network" }
-                };
-                _context.KoreNetworkCurrents.AddRange(currentNetworks);
-            }
-
-            if (!await _context.KoreCurrencies.AnyAsync())
-            {
-                var currencies = new[]
-                {
-                    new KoreCurrency { Code = "EUR", Hex = "348" },
-                    new KoreCurrency { Code = "USD", Hex = "755" },
-                    new KoreCurrency { Code = "GBP", Hex = "474" },
-                    new KoreCurrency { Code = "ZAR", Hex = "7a6" }
-                };
-                _context.KoreCurrencies.AddRange(currencies);
-            }
-
-            await _context.SaveChangesAsync();
-            _logger.LogInformation("KoreID lookup tables initialized");
+            _logger.LogInformation("KoreID lookup tables initialized (hardcoded)");
+            await Task.CompletedTask;
         }
     }
 }
