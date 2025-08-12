@@ -92,7 +92,19 @@ paylockx-monitor:
     tag: "latest"
     pullPolicy: Always
 
+controlcenter:
+  enabled: true
+  ingress:
+    enabled: true
+    className: "webapprouting.kubernetes.azure.com"
+    annotations: {}
+
 bitcoin-node:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 4096Gi
+
 watchdog:
   enabled: true
 
@@ -110,8 +122,3 @@ korerouter-module:
 
 koreoracle-module:
   enabled: true
-
-  enabled: true
-  persistence:
-    enabled: true
-    size: 16384Gi
