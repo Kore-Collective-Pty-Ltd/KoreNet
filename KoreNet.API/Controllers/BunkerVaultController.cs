@@ -27,7 +27,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-                
+
                 if (userId != "general.benjii@korenet.cloud" && userId != "bryan@korenet.cloud")
                 {
                     return Unauthorized(new { error = "Bunker commands require General Benjii or Bryan authorization" });
@@ -39,9 +39,9 @@ namespace KoreNet.API.Controllers
                 }
 
                 var result = await ExecuteBunkerWithdrawal(request);
-                
-                await _auditTrail.LogAsync("BunkerCommandExecuted", new 
-                { 
+
+                await _auditTrail.LogAsync("BunkerCommandExecuted", new
+                {
                     command = request.Command,
                     targetVault = request.TargetVault,
                     amount = request.Amount,
@@ -101,18 +101,18 @@ namespace KoreNet.API.Controllers
             {
                 case "Bitcoin Reserve Vault":
                     return await _transferHandler.ExecuteBitcoinTransferAsync(
-                        request.Amount, 
-                        request.Destination, 
+                        request.Amount,
+                        request.Destination,
                         "BUNKER_BITCOIN_RESERVE"
                     );
-                    
+
                 case "Ethereum Reserve Vault":
                     return await _transferHandler.ExecuteEthereumTransferAsync(
-                        request.Amount, 
-                        request.Destination, 
+                        request.Amount,
+                        request.Destination,
                         "BUNKER_ETHEREUM_RESERVE"
                     );
-                    
+
                 default:
                     throw new ArgumentException($"Unknown target vault: {request.TargetVault}");
             }

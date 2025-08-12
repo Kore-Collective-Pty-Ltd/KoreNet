@@ -23,6 +23,10 @@ namespace Common.Fabric.Services
         public int SignatureThreshold { get; set; }
         public string BlockchainAddress { get; set; } = string.Empty;
         public string ComplianceLevel { get; set; } = string.Empty;
+        public string DeploymentConfigId { get; set; } = string.Empty;
+        public KoreNowDeploymentConfig DeploymentConfig { get; set; }
+        public bool EnableBankSideGrpc { get; set; }
+        public string[] IntegratedBanks { get; set; } = Array.Empty<string>();
     }
 
     public class VaultTransactionData
@@ -60,7 +64,7 @@ namespace Common.Fabric.Services
                 }
 
                 _logger.LogInformation("Broadcasting vault initialization for KoreID: {VaultKoreId}", vaultKoreId);
-                
+
                 var broadcastMessage = new
                 {
                     EventType = "VAULT_INITIALIZED",
@@ -74,6 +78,10 @@ namespace Common.Fabric.Services
                     SignatureThreshold = data.SignatureThreshold,
                     BlockchainAddress = data.BlockchainAddress,
                     ComplianceLevel = data.ComplianceLevel,
+                    DeploymentConfigId = data.DeploymentConfigId,
+                    DeploymentConfig = data.DeploymentConfig,
+                    EnableBankSideGrpc = data.EnableBankSideGrpc,
+                    IntegratedBanks = data.IntegratedBanks,
                     BroadcastTimestamp = DateTime.UtcNow
                 };
 
@@ -102,7 +110,7 @@ namespace Common.Fabric.Services
                     throw new ArgumentException($"Invalid vault KoreID format: {vaultKoreId}");
                 }
 
-                _logger.LogInformation("Broadcasting vault status change for KoreID: {VaultKoreId} from {OldStatus} to {NewStatus}", 
+                _logger.LogInformation("Broadcasting vault status change for KoreID: {VaultKoreId} from {OldStatus} to {NewStatus}",
                     vaultKoreId, oldStatus, newStatus);
 
                 var broadcastMessage = new
@@ -142,7 +150,7 @@ namespace Common.Fabric.Services
                     throw new ArgumentException($"Invalid transaction KoreID format: {transactionKoreId}");
                 }
 
-                _logger.LogInformation("Broadcasting vault transaction for VaultKoreID: {VaultKoreId}, TransactionKoreID: {TransactionKoreId}", 
+                _logger.LogInformation("Broadcasting vault transaction for VaultKoreID: {VaultKoreId}, TransactionKoreID: {TransactionKoreId}",
                     vaultKoreId, transactionKoreId);
 
                 var broadcastMessage = new

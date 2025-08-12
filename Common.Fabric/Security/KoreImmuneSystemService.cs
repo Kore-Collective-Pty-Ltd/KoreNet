@@ -37,7 +37,7 @@ namespace Common.Fabric.Security
         public async Task<ThreatAssessment> DetectAnomaliesAsync()
         {
             var startTime = DateTime.UtcNow;
-            
+
             try
             {
                 _logger.LogInformation("Starting anomaly detection with Kore Immune System");
@@ -59,9 +59,9 @@ namespace Common.Fabric.Security
                 };
 
                 await LogThreatAssessmentAsync(assessment);
-                
+
                 _logger.LogInformation($"Anomaly detection completed in {assessment.AssessmentTimeMs}ms with threat level {assessment.OverallThreatLevel}");
-                
+
                 return assessment;
             }
             catch (Exception ex)
@@ -74,7 +74,7 @@ namespace Common.Fabric.Security
         public async Task<List<SecurityThreat>> ScanForThreatsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             try
             {
                 _logger.LogInformation("Scanning for security threats using homomorphic encryption analysis");
@@ -91,7 +91,7 @@ namespace Common.Fabric.Security
                 }
 
                 _lastThreatScans["full_scan"] = DateTime.UtcNow;
-                
+
                 return threats;
             }
             catch (Exception ex)
@@ -114,15 +114,15 @@ namespace Common.Fabric.Security
                 {
                     ReportId = Guid.NewGuid().ToString(),
                     Timestamp = DateTime.UtcNow,
-                    OverallDriftScore = driftAnalysis.OverallDriftScore,
-                    DriftAreas = driftAnalysis.DriftAreas,
+                    OverallDriftScore = ((dynamic)driftAnalysis).OverallDriftScore,
+                    DriftAreas = ((dynamic)driftAnalysis).DriftAreas,
                     PredictiveInsights = predictiveInsights,
                     RecommendedCorrections = GenerateComplianceCorrections(driftAnalysis),
                     NextAssessmentDue = DateTime.UtcNow.AddHours(24)
                 };
 
                 await LogComplianceDriftAsync(report);
-                
+
                 return report;
             }
             catch (Exception ex)
@@ -204,19 +204,19 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectZeroDayExploitsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var suspiciousPatterns = await AnalyzeBehavioralPatternsAsync();
-            
-            foreach (var pattern in suspiciousPatterns.Where(p => p.AnomalyScore > 0.8))
+
+            foreach (var pattern in suspiciousPatterns.Where(p => ((dynamic)p).AnomalyScore > 0.8))
             {
                 threats.Add(new SecurityThreat
                 {
                     ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "ZERO_DAY_EXPLOIT",
                     Severity = "HIGH",
-                    Description = $"Potential zero-day exploit detected: {pattern.Description}",
+                    Description = $"Potential zero-day exploit detected: {((dynamic)pattern).Description ?? "Unknown"}",
                     DetectedAt = DateTime.UtcNow,
-                    AffectedSystems = pattern.AffectedSystems,
+                    AffectedSystems = ((dynamic)pattern).AffectedSystems ?? new List<string>(),
                     RecommendedAction = "IMMEDIATE_ISOLATION_AND_ANALYSIS"
                 });
             }
@@ -227,19 +227,19 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectQuantumBreachAttemptsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var quantumSignatures = await AnalyzeQuantumSignaturesAsync();
-            
-            foreach (var signature in quantumSignatures.Where(s => s.QuantumProbability > 0.7))
+
+            foreach (var signature in quantumSignatures.Where(s => ((dynamic)s).QuantumProbability > 0.7))
             {
                 threats.Add(new SecurityThreat
                 {
                     ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "QUANTUM_BREACH_ATTEMPT",
                     Severity = "CRITICAL",
-                    Description = $"Quantum computing attack detected: {signature.AttackVector}",
+                    Description = $"Quantum computing attack detected: {((dynamic)signature).AttackVector ?? "Unknown"}",
                     DetectedAt = DateTime.UtcNow,
-                    AffectedSystems = signature.TargetSystems,
+                    AffectedSystems = ((dynamic)signature).TargetSystems ?? new List<string>(),
                     RecommendedAction = "ACTIVATE_QUANTUM_COUNTERMEASURES"
                 });
             }
@@ -250,17 +250,17 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectAnomalousTransactionPatternsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var transactionAnalysis = await AnalyzeTransactionAnomaliesAsync();
-            
-            foreach (var anomaly in transactionAnalysis.Where(a => a.RiskScore > 0.75))
+
+            foreach (var anomaly in transactionAnalysis.Where(a => ((dynamic)a).RiskScore > 0.75))
             {
                 threats.Add(new SecurityThreat
                 {
                     ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "ANOMALOUS_TRANSACTION_PATTERN",
-                    Severity = anomaly.RiskScore > 0.9 ? "HIGH" : "MEDIUM",
-                    Description = $"Suspicious transaction pattern: {anomaly.PatternType}",
+                    Severity = ((dynamic)anomaly).RiskScore > 0.9 ? "HIGH" : "MEDIUM",
+                    Description = $"Suspicious transaction pattern: {((dynamic)anomaly).PatternType ?? "Unknown"}",
                     DetectedAt = DateTime.UtcNow,
                     AffectedSystems = new List<string> { "TRANSACTION_PROCESSOR", "VAULT_SYSTEM" },
                     RecommendedAction = "ENHANCED_MONITORING_AND_VALIDATION"
@@ -273,19 +273,19 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectUnauthorizedAccessAttemptsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var accessAnalysis = await AnalyzeAccessPatternsAsync();
-            
-            foreach (var attempt in accessAnalysis.Where(a => a.SuspicionLevel > 0.6))
+
+            foreach (var attempt in accessAnalysis.Where(a => ((dynamic)a).SuspicionLevel > 0.6))
             {
                 threats.Add(new SecurityThreat
                 {
                     ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "UNAUTHORIZED_ACCESS_ATTEMPT",
-                    Severity = attempt.SuspicionLevel > 0.8 ? "HIGH" : "MEDIUM",
-                    Description = $"Unauthorized access attempt from {attempt.SourceIP}",
+                    Severity = ((dynamic)attempt).SuspicionLevel > 0.8 ? "HIGH" : "MEDIUM",
+                    Description = $"Unauthorized access attempt from {((dynamic)attempt).SourceIP ?? "Unknown"}",
                     DetectedAt = DateTime.UtcNow,
-                    AffectedSystems = attempt.TargetSystems,
+                    AffectedSystems = ((dynamic)attempt).TargetSystems ?? new List<string>(),
                     RecommendedAction = "BLOCK_SOURCE_AND_INVESTIGATE"
                 });
             }
@@ -296,19 +296,19 @@ namespace Common.Fabric.Security
         private async Task<List<SecurityThreat>> DetectComplianceViolationPatternsAsync()
         {
             var threats = new List<SecurityThreat>();
-            
+
             var complianceAnalysis = await AnalyzeComplianceViolationPatternsAsync();
-            
-            foreach (var violation in complianceAnalysis.Where(v => v.ViolationScore > 0.5))
+
+            foreach (var violation in complianceAnalysis.Where(v => ((dynamic)v).ViolationScore > 0.5))
             {
                 threats.Add(new SecurityThreat
                 {
                     ThreatId = Guid.NewGuid().ToString(),
                     ThreatType = "COMPLIANCE_VIOLATION_PATTERN",
                     Severity = "MEDIUM",
-                    Description = $"Compliance violation pattern detected: {violation.ViolationType}",
+                    Description = $"Compliance violation pattern detected: {((dynamic)violation).ViolationType ?? "Unknown"}",
                     DetectedAt = DateTime.UtcNow,
-                    AffectedSystems = violation.AffectedSystems,
+                    AffectedSystems = ((dynamic)violation).AffectedSystems ?? new List<string>(),
                     RecommendedAction = "COMPLIANCE_REMEDIATION_REQUIRED"
                 });
             }

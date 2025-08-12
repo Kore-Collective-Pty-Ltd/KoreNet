@@ -19,7 +19,7 @@ namespace KoreChain.Validators.Services
         private readonly string _usdtContractAddress = "0xFFFFFFfFea09FB06d082fd1275CD48b191cbCD1d";
 
         public MoonbeamValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
-            : base(auditTrail, configuration, encryption, 
+            : base(auditTrail, configuration, encryption,
                    configuration["KoreChain:Validators:Moonbeam:NodeUrl"] ?? "https://rpc.api.moonbeam.network",
                    "1284")
         {

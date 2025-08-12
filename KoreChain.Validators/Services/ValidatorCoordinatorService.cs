@@ -9,12 +9,10 @@ namespace KoreChain.Validators.Services
 {
     public interface IValidatorCoordinatorService
     {
-
-        Task<ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount, string currency);
-        Task<ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string blockchain, string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string blockchain, string txHash);
         Task<ValidatorHealthStatus> GetValidatorHealthAsync();
-
         Task<KoreChain.Validators.Types.ValidatorTransactionResult> ExecuteBlockchainTransactionAsync(string network, string toAddress, double amount, string currency);
         Task<bool> AreValidatorsHealthyAsync();
     }
@@ -24,6 +22,10 @@ namespace KoreChain.Validators.Services
         private readonly IEthereumValidatorService _ethereumValidator;
         private readonly ITronValidatorService _tronValidator;
         private readonly IBitcoinValidatorService _bitcoinValidator;
+        private readonly IPolygonValidatorService _polygonValidator;
+        private readonly IBscValidatorService _bscValidator;
+        private readonly IAvalancheValidatorService _avalancheValidator;
+        private readonly IArbitrumValidatorService _arbitrumValidator;
         private readonly IFantomValidatorService _fantomValidator;
         private readonly ICronosValidatorService _cronosValidator;
         private readonly IMoonbeamValidatorService _moonbeamValidator;
@@ -111,7 +113,7 @@ namespace KoreChain.Validators.Services
         private readonly IInjectiveValidatorService _injectiveValidator;
         private readonly IOsmosisValidatorService _osmosisValidator;
         private readonly IThorchainValidatorService _thorchainValidator;
-        
+
         private readonly IBitcoinCoreValidatorService _bitcoinCoreValidator;
         private readonly IBitcoinSVValidatorService _bitcoinSVValidator;
         private readonly IBitcoinGoldValidatorService _bitcoinGoldValidator;
@@ -138,7 +140,7 @@ namespace KoreChain.Validators.Services
         public ValidatorCoordinatorService(
             IEthereumValidatorService ethereumValidator,
             ITronValidatorService tronValidator,
-            IBitcoinValidatorService bitcoinValidator)
+            IBitcoinValidatorService bitcoinValidator,
             IPolygonValidatorService polygonValidator,
             IBscValidatorService bscValidator,
             IAvalancheValidatorService avalancheValidator,
@@ -256,13 +258,10 @@ namespace KoreChain.Validators.Services
             _ethereumValidator = ethereumValidator;
             _tronValidator = tronValidator;
             _bitcoinValidator = bitcoinValidator;
-        }
-
-        public async Task<ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount, string currency)
-        {
-            try
-            {
-                ValidatorTransactionResult result = null;
+            _polygonValidator = polygonValidator;
+            _bscValidator = bscValidator;
+            _avalancheValidator = avalancheValidator;
+            _arbitrumValidator = arbitrumValidator;
             _fantomValidator = fantomValidator;
             _cronosValidator = cronosValidator;
             _moonbeamValidator = moonbeamValidator;
@@ -367,18 +366,13 @@ namespace KoreChain.Validators.Services
             _bitcoinGreenValidator = bitcoinGreenValidator;
             _bitcoinRedValidator = bitcoinRedValidator;
             _bitcoinWhiteValidator = bitcoinWhiteValidator;
-            _bitcoinBlueValidator = bitcoinBlueValidator;
-            _bitcoinLightningValidator = bitcoinLightningValidator;
-            _bitcoinSegwitValidator = bitcoinSegwitValidator;
-            _auditTrail = auditTrail;
-            _configuration = configuration;
         }
 
-        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ExecuteBlockchainTransactionAsync(string network, string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount, string currency)
         {
             try
             {
-                KoreChain.Validators.Types.ValidatorTransactionResult result;
+                KoreChain.Validators.Types.ValidatorTransactionResult result = null;
 
                 switch (blockchain.ToLower())
                 {
@@ -395,7 +389,49 @@ namespace KoreChain.Validators.Services
                         result = await _bitcoinValidator.CreateBitcoinTransactionAsync(toAddress, amount, currency);
                         break;
                     default:
-                        return new ValidatorTransactionResult 
+                        result = new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = false,
+                            Error = $"Unsupported blockchain: {blockchain}",
+                            TransactionHash = string.Empty
+                        };
+                        break;
+                }
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("ValidatorCoordinatorCreateTransactionError", new { error = ex.Message, blockchain, toAddress, amount, currency });
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionHash = string.Empty
+                };
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ExecuteBlockchainTransactionAsync(string network, string toAddress, double amount, string currency)
+        {
+            try
+            {
+                KoreChain.Validators.Types.ValidatorTransactionResult result;
+
+                switch (network.ToLower())
+                {
+                    case "ethereum":
+                    case "eth":
+                        result = await _ethereumValidator.CreateEthereumTransactionAsync(toAddress, amount, currency);
+                        break;
+                    case "tron":
+                    case "trx":
+                        result = await _tronValidator.CreateTronTransactionAsync(toAddress, amount, currency);
+                        break;
+                    case "bitcoin":
+                    case "btc":
+                        result = await _bitcoinValidator.CreateBitcoinTransactionAsync(toAddress, amount, currency);
+                        break;
                     case "fantom":
                     case "ftm":
                         result = await _fantomValidator.CreateFantomTransactionAsync(toAddress, amount, currency);
@@ -716,7 +752,6 @@ namespace KoreChain.Validators.Services
                         result = await _thorchainValidator.CreateThorchainTransactionAsync(toAddress, amount, currency);
                         break;
                     case "bitcoincore":
-                    case "btc":
                         result = await _bitcoinCoreValidator.CreateBitcoinCoreTransactionAsync(toAddress, amount);
                         break;
                     case "bitcoinsv":
@@ -797,40 +832,45 @@ namespace KoreChain.Validators.Services
                         break;
                     default:
                         await _auditTrail.LogAsync("ValidatorCoordinatorUnsupportedNetwork", new { network, toAddress, amount, currency });
-                        return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                        { 
-                            Success = false, 
-                            Error = $"Unsupported blockchain: {blockchain}",
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = false,
+                            Error = $"Unsupported blockchain: {network}",
                             TransactionHash = string.Empty
                         };
                 }
 
-                return result ?? new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return result ?? new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = "Transaction creation failed",
                     TransactionHash = string.Empty
                 };
             }
             catch (Exception ex)
             {
-                return new ValidatorTransactionResult 
                 await _auditTrail.LogAsync("ValidatorCoordinatorError", new { error = ex.Message, network, toAddress, amount, currency });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
             }
         }
 
-        public async Task<ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTransactionAsync(string blockchain, string toAddress, double amount)
         {
-            return await CreateTransactionAsync(blockchain, toAddress, amount, blockchain.ToUpper());
+            var result = await CreateTransactionAsync(blockchain, toAddress, amount, blockchain.ToUpper());
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = result.Success,
+                TransactionHash = result.TransactionHash,
+                Error = result.Error
+            };
         }
 
-        public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string blockchain, string txHash)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string blockchain, string txHash)
         {
             try
             {
@@ -846,9 +886,9 @@ namespace KoreChain.Validators.Services
                     case "btc":
                         return await _bitcoinValidator.ValidateTransactionAsync(txHash);
                     default:
-                        return new ValidatorTransactionResult 
-                        { 
-                            Success = false, 
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = false,
                             Error = $"Unsupported blockchain: {blockchain}",
                             TransactionHash = txHash
                         };
@@ -856,9 +896,9 @@ namespace KoreChain.Validators.Services
             }
             catch (Exception ex)
             {
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = txHash
                 };
@@ -894,6 +934,12 @@ namespace KoreChain.Validators.Services
                     Error = ex.Message
                 };
             }
+        }
+
+        public async Task<bool> AreValidatorsHealthyAsync()
+        {
+            var health = await GetValidatorHealthAsync();
+            return health.IsHealthy;
         }
     }
 
