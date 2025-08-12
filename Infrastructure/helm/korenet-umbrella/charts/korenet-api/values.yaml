@@ -33,13 +33,13 @@ securityContext:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 8080
+  targetPort: 8081
 
 ingress:
   enabled: true
-  className: "nginx"
+  className: "webapprouting.kubernetes.azure.com"
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    cert-manager.io/cluster-issuer: "azure-sp-issuer"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/rate-limit: "1000"
@@ -99,16 +99,11 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://+:8080"
+    value: "http://0.0.0.0:8081"
   - name: JWT__Issuer
     value: "korenet.cloud"
   - name: JWT__Audience
     value: "api.korenet.cloud"
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret-key
 
 configMapRefs: []
 secretRefs:
@@ -117,7 +112,7 @@ secretRefs:
 livenessProbe:
   httpGet:
     path: /health/live
-    port: 8080
+    port: 8081
   initialDelaySeconds: 15
   periodSeconds: 10
   timeoutSeconds: 5
@@ -126,7 +121,7 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /health/ready
-    port: 8080
+    port: 8081
   initialDelaySeconds: 3
   periodSeconds: 5
   timeoutSeconds: 3
@@ -147,7 +142,7 @@ networkPolicy:
               name: ingress-nginx
       ports:
         - protocol: TCP
-          port: 8080
+          port: 8081
   egress:
     - to:
         - namespaceSelector:
