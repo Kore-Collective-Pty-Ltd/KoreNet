@@ -4,11 +4,20 @@ using System.Collections.Generic;
 using System.Linq;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using KoreChain.Validators;
 using Microsoft.Extensions.Logging;
 
 namespace KorePulse.Module.Services
 {
+    public interface IValidatorCoordinatorService
+    {
+        Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync();
+    }
+
+    public class ValidatorHealthStatus
+    {
+        public bool OverallHealthy { get; set; } = true;
+    }
+
     public interface IKoreDoctorDiagnosticService
     {
         Task<DiagnosisResult> DiagnoseSystemHealthAsync();
@@ -23,10 +32,10 @@ namespace KorePulse.Module.Services
         private readonly ILogger<KoreDoctorDiagnosticService> _logger;
 
         public KoreDoctorDiagnosticService(
-            IEncryptionService encryption, 
+            IEncryptionService encryption,
             IAuditTrail auditTrail,
             IValidatorCoordinatorService validatorCoordinator,
-            ILogger<KoreDoctorDiagnosticService> logger) 
+            ILogger<KoreDoctorDiagnosticService> logger)
             : base(encryption, auditTrail)
         {
             _validatorCoordinator = validatorCoordinator;
@@ -36,7 +45,7 @@ namespace KorePulse.Module.Services
         public async Task<DiagnosisResult> DiagnoseSystemHealthAsync()
         {
             var startTime = DateTime.UtcNow;
-            
+
             try
             {
                 _logger.LogInformation("Starting comprehensive system health diagnosis");
@@ -61,9 +70,9 @@ namespace KorePulse.Module.Services
                 };
 
                 await LogDiagnosisAsync(diagnosis);
-                
+
                 _logger.LogInformation($"System health diagnosis completed in {diagnosis.DiagnosisTimeMs}ms with score {diagnosis.OverallHealthScore}");
-                
+
                 return diagnosis;
             }
             catch (Exception ex)
@@ -76,7 +85,7 @@ namespace KorePulse.Module.Services
         public async Task<DiagnosisResult> DiagnoseFATFComplianceAsync(string koreId)
         {
             var startTime = DateTime.UtcNow;
-            
+
             try
             {
                 _logger.LogInformation($"Diagnosing FATF compliance for KoreID: {koreId}");
@@ -102,12 +111,12 @@ namespace KorePulse.Module.Services
                     }).ToList(),
                     RecommendedTreatments = GenerateFATFTreatments(complianceViolations),
                     DiagnosisTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
-                    Severity = complianceViolations.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" : 
+                    Severity = complianceViolations.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" :
                               complianceViolations.Any(v => v.Severity == "HIGH") ? "HIGH" : "LOW"
                 };
 
                 await LogDiagnosisAsync(diagnosis);
-                
+
                 return diagnosis;
             }
             catch (Exception ex)
@@ -120,7 +129,7 @@ namespace KorePulse.Module.Services
         public async Task<DiagnosisResult> DiagnoseValidatorHealthAsync(string network = null)
         {
             var startTime = DateTime.UtcNow;
-            
+
             try
             {
                 _logger.LogInformation($"Diagnosing validator health for network: {network ?? "ALL"}");
@@ -144,12 +153,12 @@ namespace KorePulse.Module.Services
                     ValidatorIssues = unhealthyValidators,
                     RecommendedTreatments = GenerateValidatorTreatments(unhealthyValidators),
                     DiagnosisTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
-                    Severity = unhealthyValidators.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" : 
+                    Severity = unhealthyValidators.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" :
                               unhealthyValidators.Any(v => v.Severity == "HIGH") ? "HIGH" : "LOW"
                 };
 
                 await LogDiagnosisAsync(diagnosis);
-                
+
                 return diagnosis;
             }
             catch (Exception ex)
@@ -162,7 +171,7 @@ namespace KorePulse.Module.Services
         public async Task<List<SystemAnomaly>> DetectAnomaliesAsync()
         {
             var anomalies = new List<SystemAnomaly>();
-            
+
             try
             {
                 var auditEvents = await GetRecentAuditEventsAsync();
@@ -205,7 +214,7 @@ namespace KorePulse.Module.Services
         private async Task<List<FATFViolation>> DetectFATFViolationsAsync(string koreId, List<object> transactionHistory)
         {
             var violations = new List<FATFViolation>();
-            
+
             foreach (var transaction in transactionHistory)
             {
                 if (IsMissingVASPIdentifier(transaction))
@@ -227,11 +236,11 @@ namespace KorePulse.Module.Services
             return true;
         }
 
-        private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents, 
+        private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents,
             List<SystemAnomaly> anomalies, object complianceStatus)
         {
             var baseScore = 100.0;
-            
+
             if (anomalies.Any(a => a.Severity == "CRITICAL"))
                 baseScore -= 50.0;
             if (anomalies.Any(a => a.Severity == "HIGH"))
@@ -247,7 +256,7 @@ namespace KorePulse.Module.Services
             return new List<ComplianceIssue>();
         }
 
-        private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth, 
+        private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth,
             List<SystemAnomaly> anomalies, object complianceStatus)
         {
             var treatments = new List<TreatmentRecommendation>();
@@ -299,22 +308,23 @@ namespace KorePulse.Module.Services
 
         private async Task LogDiagnosisAsync(DiagnosisResult diagnosis)
         {
-            await LogAsync("KoreDoctorDiagnosis", new
-            {
+            _logger.LogInformation("KoreDoctorDiagnosis: {DiagnosisId} {DiagnosisType} Score:{OverallHealthScore} Severity:{Severity} Time:{DiagnosisTimeMs}ms Anomalies:{AnomalyCount} Compliance:{ComplianceIssueCount} Treatments:{TreatmentCount}",
                 diagnosis.DiagnosisId,
                 diagnosis.DiagnosisType,
                 diagnosis.OverallHealthScore,
                 diagnosis.Severity,
                 diagnosis.DiagnosisTimeMs,
-                AnomalyCount = diagnosis.DetectedAnomalies?.Count ?? 0,
-                ComplianceIssueCount = diagnosis.ComplianceIssues?.Count ?? 0,
-                TreatmentCount = diagnosis.RecommendedTreatments?.Count ?? 0
-            });
+                diagnosis.DetectedAnomalies?.Count ?? 0,
+                diagnosis.ComplianceIssues?.Count ?? 0,
+                diagnosis.RecommendedTreatments?.Count ?? 0);
+            await Task.CompletedTask;
         }
 
         private async Task LogAnomalyAsync(SystemAnomaly anomaly)
         {
-            await LogAsync("SystemAnomaly", anomaly);
+            _logger.LogWarning("SystemAnomaly: {AnomalyId} {Type} {Description} {Severity}", 
+                anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
+            await Task.CompletedTask;
         }
 
         private async Task<object> AssessComplianceStatusAsync()

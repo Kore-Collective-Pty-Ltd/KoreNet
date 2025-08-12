@@ -11,7 +11,7 @@ namespace Fabric.Data.Data
         public DbSet<IdentityRecord> Identities { get; set; }
         public DbSet<ValueRecord> Values { get; set; }
         public DbSet<SequenceRecord> Sequences { get; set; }
-        public DbSet<BankAccountPairing> BankAccountPairings { get; set; }        
+        public DbSet<BankAccountPairing> BankAccountPairings { get; set; }
         public DbSet<KoreIdType> KoreIdTypes { get; set; }
         public DbSet<KoreTreasury> KoreTreasuries { get; set; }
         public DbSet<KoreNetwork> KoreNetworks { get; set; }
@@ -43,7 +43,7 @@ namespace Fabric.Data.Data
                 .WithMany()
                 .HasForeignKey(b => b.VaultId);
 
-                 
+
             model.Entity<KoreSequence>()
                  .HasKey(s => new { s.MonthYear, s.CurrentType, s.Treasury, s.Network, s.Currency });
         }

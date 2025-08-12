@@ -19,7 +19,7 @@ namespace KoreChain.Validators.Services
         private readonly string _usdtContractAddress = "0x66e428c3f67a68878562e79A0234c1F83c208770";
 
         public CronosValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
-            : base(auditTrail, configuration, encryption, 
+            : base(auditTrail, configuration, encryption,
                    configuration["KoreChain:Validators:Cronos:NodeUrl"] ?? "https://evm.cronos.org",
                    "25")
         {
