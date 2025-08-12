@@ -1,0 +1,54 @@
+{
+  "transfer_confirmation": {
+    "transfer_id": "bb78eec1-fb23-4b34-b58c-324b12befd23",
+    "timestamp": "2025-08-08T14:52:51.050732Z",
+    "success": false,
+    "error": "Invalid signatures",
+    "transfer_type": "4ONE7_MOVEMENT_VAULT_TO_UGANDA_RTGS_TEST",
+    "api_endpoint": "LOCAL_KORENET_TEST_VAULT_TRANSFER",
+    "amount": {
+      "value": 500000.0,
+      "currency": "USD",
+      "formatted": "$500,000.00 USD"
+    },
+    "source": {
+      "vault_id": "550e8400-e29b-41d4-a716-446655440000",
+      "vault_name": "4one7 Movement Vault (KCSA)",
+      "vault_type": "Test Vault Transfer",
+      "owner": "julius-divinigracia-4one7-movement@korenet.vip",
+      "institution": "KoreNet Financial Platform"
+    },
+    "destination": {
+      "bank_name": "NCBA Bank Uganda Limited",
+      "branch": "Village Mall Bugolobi",
+      "swift_code": "CBAFUGKA",
+      "account_number": "206408200023",
+      "beneficiary_name": "Moses Ediomu",
+      "country": "Uganda",
+      "destination_vault_id": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023"
+    },
+    "payment_details": {
+      "method": "4ONE7_MOVEMENT_TEST_VAULT_TO_UGANDA_RTGS",
+      "swift_message_type": "MT103",
+      "reference": "4one7 Movement - 500K USD RTGS transfer to Uganda - Moses Ediomu NCBA Bank",
+      "settlement_date": "2025-08-08",
+      "processing_mode": "TEST_REAL_TIME_GROSS_SETTLEMENT",
+      "blockchain_tx_id": ""
+    },
+    "compliance": {
+      "signers": [
+        "Julius Divinigracia",
+        "The 4one7 Movement NPO",
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "transfer_type": "uganda_rtgs_4one7_movement",
+      "regulatory_jurisdiction": "International",
+      "aml_status": "COMPLIANT",
+      "organization": "The 4one7 Movement NPO",
+      "custodian": "Julius Divinigracia",
+      "test_mode": true,
+      "fabric_data_service_status": "UNAVAILABLE_NET_VERSION_MISMATCH"
+    }
+  }
+}
