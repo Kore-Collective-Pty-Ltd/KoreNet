@@ -56,8 +56,8 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<BondTokenizationResponse> TokenizeBondAsync(BondTokenizationRequest request)
         {
-            var tokenizationKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            var bondTokenKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            var tokenizationKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
+            var bondTokenKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity);
 
             await _auditTrail.LogAsync("BondTokenization", new
             {
@@ -107,7 +107,7 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<VoucherCreationResponse> CreateVoucherAsync(VoucherCreationRequest request)
         {
-            var creationKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var creationKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
 
             await _auditTrail.LogAsync("VoucherCreation", new
             {
@@ -158,7 +158,7 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<VoucherRedemptionResponse> RedeemVoucherAsync(VoucherRedemptionRequest request)
         {
-            var redemptionKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var redemptionKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
 
             await _auditTrail.LogAsync("VoucherRedemption", new
             {
@@ -235,7 +235,7 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<GovernanceProposalResponse> InitiateGovernanceProposalAsync(GovernanceProposalRequest request)
         {
-            var governanceKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var governanceKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
 
             await _auditTrail.LogAsync("GovernanceProposalInitiation", new
             {
@@ -286,7 +286,7 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<GovernanceVoteResponse> VoteOnProposalAsync(GovernanceVoteRequest request)
         {
-            var voteKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var voteKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
 
             await _auditTrail.LogAsync("GovernanceVote", new
             {
@@ -357,32 +357,32 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<AssetTokenizationResponse> GetAssetTokenizationAsync(AssetTokenizationRequest request)
         {
-            var tokenizationKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            var assetTokenKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            var tokenizationKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
+            var assetTokenKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity);
 
             await _auditTrail.LogAsync("AssetTokenization", new
             {
                 assetKoreId = request.AssetKoreId,
                 tokenizationKoreId = tokenizationKoreId,
                 assetTokenKoreId = assetTokenKoreId,
-                assetClass = request.AssetClass,
+                assetType = request.AssetType,
                 assetValue = request.AssetValue,
                 tokenizationStandard = request.TokenizationStandard
             });
 
-            _logger.LogInformation("Tokenizing asset {AssetKoreId} of class {AssetClass} with value {AssetValue} {Currency}",
-                request.AssetKoreId, request.AssetClass, request.AssetValue, request.Currency);
+            _logger.LogInformation("Tokenizing asset {AssetKoreId} of type {AssetType} with value {AssetValue} {Currency}",
+                request.AssetKoreId, request.AssetType, request.AssetValue, request.AssetCurrency);
 
             var tokenContractAddress = await DeployAssetTokenContractAsync(request, assetTokenKoreId);
-            var tokensMinted = CalculateAssetTokens(request.AssetValue, request.AssetClass);
-            var tokenSymbol = GenerateAssetTokenSymbol(request.AssetClass, request.Currency);
+            var tokensMinted = CalculateAssetTokens(request.AssetValue, request.AssetType);
+            var tokenSymbol = GenerateAssetTokenSymbol(request.AssetType, request.AssetCurrency);
             var blockchainNetwork = DetermineBlockchainNetwork(request.TokenizationStandard);
 
             var tokenizedAsset = new TokenizedAsset
             {
                 AssetKoreId = request.AssetKoreId,
                 TokenKoreId = assetTokenKoreId,
-                AssetType = request.AssetClass,
+                AssetType = request.AssetType,
                 TokenContractAddress = tokenContractAddress,
                 BlockchainNetwork = blockchainNetwork,
                 TotalTokens = tokensMinted,
@@ -408,8 +408,8 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<DigitalGoldResponse> ManageDigitalGoldAsync(DigitalGoldRequest request)
         {
-            var operationKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            var goldTokenKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            var operationKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
+            var goldTokenKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity);
 
             await _auditTrail.LogAsync("DigitalGoldOperation", new
             {
@@ -506,26 +506,30 @@ namespace KoreVaultDAO.Module.Services
             return $"0x{Guid.NewGuid():N}";
         }
 
-        private double CalculateAssetTokens(double assetValue, string assetClass)
+        private double CalculateAssetTokens(double assetValue, string assetType)
         {
-            return assetClass switch
+            return assetType switch
             {
-                "SOVEREIGN_CREDIT" => assetValue / 1000,
-                "DIGITAL_GOLD" => assetValue * 1000,
-                "REAL_ESTATE" => assetValue / 10000,
+                "RWA" => assetValue / 10000,
+                "BOND" => assetValue / 1000,
                 "COMMODITY" => assetValue / 100,
+                "DIGITAL_GOLD" => assetValue * 1000,
+                "CBDC" => assetValue,
+                "VOUCHER" => assetValue,
                 _ => assetValue
             };
         }
 
-        private string GenerateAssetTokenSymbol(string assetClass, string currency)
+        private string GenerateAssetTokenSymbol(string assetType, string currency)
         {
-            var prefix = assetClass switch
+            var prefix = assetType switch
             {
-                "SOVEREIGN_CREDIT" => "KSOV",
-                "DIGITAL_GOLD" => "KGLD",
-                "REAL_ESTATE" => "KRET",
+                "RWA" => "KRWA",
+                "BOND" => "KBND",
                 "COMMODITY" => "KCOM",
+                "DIGITAL_GOLD" => "KGLD",
+                "CBDC" => "KCBD",
+                "VOUCHER" => "KVCH",
                 _ => "KAST"
             };
             return $"{prefix}-{currency}";
@@ -582,13 +586,17 @@ namespace KoreVaultDAO.Module.Services
         {
             public string AssetKoreId { get; set; } = string.Empty;
             public string TokenKoreId { get; set; } = string.Empty;
+            public string TokenizationKoreId { get; set; } = string.Empty;
             public string AssetType { get; set; } = string.Empty;
             public string TokenContractAddress { get; set; } = string.Empty;
             public string BlockchainNetwork { get; set; } = string.Empty;
             public double TotalTokens { get; set; }
+            public double TotalSupply { get; set; }
             public string TokenSymbol { get; set; } = string.Empty;
             public DateTime CreatedTimestamp { get; set; }
+            public DateTime CreatedAt { get; set; }
             public string Status { get; set; } = string.Empty;
+            public string TokenizationStatus { get; set; } = string.Empty;
         }
 
         private class VoucherInfo
@@ -624,19 +632,40 @@ namespace KoreVaultDAO.Module.Services
             public double NoVotes { get; set; }
             public double AbstainVotes { get; set; }
         }
-    }
+
+        private class BondToken
+        {
+            public string BondKoreId { get; set; } = string.Empty;
+            public string TokenKoreId { get; set; } = string.Empty;
+            public string ContractAddress { get; set; } = string.Empty;
+            public double FaceValue { get; set; }
+            public string Currency { get; set; } = string.Empty;
+            public DateTime MaturityDate { get; set; }
+            public string TokenSymbol { get; set; } = string.Empty;
+        }
+
+        private readonly IEncryptionService _encryptionService;
+        private readonly MLContext _mlContext;
+        private readonly Dictionary<string, List<ProvenanceRecord>> _assetProvenance;
+        private readonly Dictionary<string, BondToken> _bondTokens;
 
         public AssetTokenizationService(
             ILogger<AssetTokenizationService> logger,
             IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
             IEncryptionService encryptionService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
             _encryptionService = encryptionService;
+            _encryption = encryptionService;
             _mlContext = new MLContext(seed: 0);
-            _tokenizedAssets = new Dictionary<string, AssetTokenizationResponse>();
+            _tokenizedAssets = new Dictionary<string, TokenizedAsset>();
             _assetProvenance = new Dictionary<string, List<ProvenanceRecord>>();
+            _bondTokens = new Dictionary<string, BondToken>();
+            _vouchers = new Dictionary<string, VoucherInfo>();
+            _proposals = new Dictionary<string, GovernanceProposalInfo>();
         }
 
         public async Task<AssetTokenizationResponse> TokenizeAssetAsync(AssetTokenizationRequest request)
@@ -663,16 +692,28 @@ namespace KoreVaultDAO.Module.Services
             var response = new AssetTokenizationResponse
             {
                 TokenizationKoreId = request.TokenizationKoreId,
+                AssetTokenKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity),
                 TokenContractAddress = contractAddress,
-                TokenId = tokenId,
-                TokenizationStatus = "TOKENIZED",
-                TotalSupply = CalculateTotalSupply(request.AssetValue, request.AssetType),
+                TokensMinted = CalculateTotalSupply(request.AssetValue, request.AssetType),
+                TokenSymbol = GenerateAssetTokenSymbol(request.AssetType, request.AssetCurrency),
                 BlockchainNetwork = blockchainNetwork,
-                CustodyProof = custodyProof,
-                TokenizationTimestamp = DateTime.UtcNow.ToString("O")
+                Success = true,
+                StatusMessage = "Asset tokenization completed successfully"
             };
 
-            _tokenizedAssets[request.TokenizationKoreId] = response;
+            var tokenizedAsset = new TokenizedAsset
+            {
+                TokenizationKoreId = request.TokenizationKoreId,
+                AssetKoreId = request.AssetKoreId,
+                TokenContractAddress = contractAddress,
+                TokenSymbol = response.TokenSymbol,
+                TotalSupply = response.TokensMinted,
+                BlockchainNetwork = blockchainNetwork,
+                TokenizationStatus = "TOKENIZED",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _tokenizedAssets[request.TokenizationKoreId] = tokenizedAsset;
 
             await CreateProvenanceRecord(request.AssetKoreId, "TOKENIZATION", "", request.TokenizationKoreId, contractAddress);
 
@@ -680,8 +721,8 @@ namespace KoreVaultDAO.Module.Services
             {
                 TokenizationKoreId = response.TokenizationKoreId,
                 TokenContractAddress = response.TokenContractAddress,
-                TokenId = response.TokenId,
-                TotalSupply = response.TotalSupply,
+                TotalTokens = response.TokensMinted,
+                TotalSupply = response.TokensMinted,
                 BlockchainNetwork = response.BlockchainNetwork
             });
 
@@ -881,15 +922,6 @@ namespace KoreVaultDAO.Module.Services
             return await _encryptionService.GenerateHashAsync(JsonConvert.SerializeObject(proofData));
         }
 
-        private string DetermineBlockchainNetwork(string tokenizationStandard)
-        {
-            return tokenizationStandard switch
-            {
-                "ERC20" or "ERC721" or "ERC1155" => "ETHEREUM",
-                "KORE_NATIVE" => "KORECHAIN",
-                _ => "POLYGON"
-            };
-        }
 
         private double CalculateTotalSupply(double assetValue, string assetType)
         {
@@ -1096,7 +1128,7 @@ namespace KoreVaultDAO.Module.Services
         {
             try
             {
-                var koreId = await GenerateKoreIdAsync(KoreIdType.Vault);
+                var koreId = await GenerateKoreIdAsync(Common.Fabric.Services.KoreIdType.Entity);
 
                 var tokenizationResult = new AssetTokenizationResult
                 {
@@ -1134,7 +1166,7 @@ namespace KoreVaultDAO.Module.Services
         {
             try
             {
-                var lockKoreId = await GenerateKoreIdAsync(KoreIdType.SovereignRegistry);
+                var lockKoreId = await GenerateKoreIdAsync(Common.Fabric.Services.KoreIdType.Entity);
 
                 var lockResult = new MultiSovereignLockResult
                 {
@@ -1169,7 +1201,7 @@ namespace KoreVaultDAO.Module.Services
         {
             try
             {
-                var fusionKoreId = await GenerateKoreIdAsync(KoreIdType.CrossChainBridge);
+                var fusionKoreId = await GenerateKoreIdAsync(Common.Fabric.Services.KoreIdType.Entity);
 
                 var fusionResult = new CrossLiquidityFusionResult
                 {
@@ -1200,14 +1232,14 @@ namespace KoreVaultDAO.Module.Services
             }
         }
 
-        private async Task<string> GenerateKoreIdAsync(KoreIdType type)
+        private async Task<string> GenerateKoreIdAsync(Common.Fabric.Services.KoreIdType type)
         {
             await Task.Delay(10);
             return type switch
             {
-                KoreIdType.Vault => $"KORE-VLT-{Guid.NewGuid():N}"[..16],
-                KoreIdType.SovereignRegistry => $"KORE-SOV-{Guid.NewGuid():N}"[..16],
-                KoreIdType.CrossChainBridge => $"KORE-CCB-{Guid.NewGuid():N}"[..16],
+                Common.Fabric.Services.KoreIdType.Vault => $"KORE-VLT-{Guid.NewGuid():N}"[..16],
+                Common.Fabric.Services.KoreIdType.Entity => $"KORE-ENT-{Guid.NewGuid():N}"[..16],
+                Common.Fabric.Services.KoreIdType.Transaction => $"KORE-TXN-{Guid.NewGuid():N}"[..16],
                 _ => $"KORE-{Guid.NewGuid():N}"[..16]
             };
         }
@@ -1271,23 +1303,6 @@ public class CrossLiquidityFusionResult
     public DateTime FusionTimestamp { get; set; }
     public List<string> BridgeNetworks { get; set; } = new();
     public string Status { get; set; } = string.Empty;
-}
-
-public enum KoreIdType
-{
-    Standard,
-    Vault,
-    Transaction,
-    Message,
-    Voucher,
-    Krpt,
-    Lick,
-    Entity,
-    BiometricIdentity,
-    SovereignRegistry,
-    QuantumSatellite,
-    OracleData,
-    CrossChainBridge
 }
 
 }
