@@ -33,10 +33,10 @@ namespace KoreNet.API.Handlers
         public async Task<string> CreateUserAsync(string username, string email)
         {
             await _auditTrail.LogAsync("CreateUser", new { username, email });
-            
+
             var rsp = await _client.CreateUserAsync(new CreateUserRequest { Username = username, Email = email });
             if (!rsp.Success) throw new Exception("User creation failed");
-            
+
             await _auditTrail.LogAsync("UserCreated", new { userId = rsp.UserId, username });
             return rsp.UserId;
         }
@@ -44,10 +44,10 @@ namespace KoreNet.API.Handlers
         public async Task<UserRecord> GetUserAsync(string userId)
         {
             await _auditTrail.LogAsync("GetUser", new { userId });
-            
+
             var rsp = await _client.GetUserAsync(new GetUserRequest { UserId = userId });
             if (!rsp.Found) throw new KeyNotFoundException($"User {userId} not found");
-            
+
             return new UserRecord(rsp.UserId, rsp.Username, rsp.Email, 0);
         }
 

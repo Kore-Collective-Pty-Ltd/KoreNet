@@ -1,0 +1,124 @@
+korenet-api:
+  ingress:
+    enabled: true
+    className: "webapprouting.kubernetes.azure.com"
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - api.korenet.cloud
+          - hooks.korenet.cloud
+          - openbanking.korenet.cloud
+          - settlement.korenet.cloud
+          - lick.korenet.cloud
+          - pulse.korenet.cloud
+          - ids.korenet.cloud
+          - id.korenet.cloud
+          - values.korenet.cloud
+          - rrr.korenet.cloud
+          - sahara.korenet.cloud
+          - control.korenet.cloud
+          - onboarding.korenet.cloud
+          - auth.korenet.cloud
+          - chain.korenet.cloud
+          - benjii.korenet.cloud
+          - api.korecollective.co.za
+          - koretreasury.korenet.cloud
+          - watchdog.korenet.cloud
+          - doctor.korenet.cloud
+          - ledger.korenet.cloud
+          - verify.korenet.cloud
+          - sentinel.korenet.cloud
+          - sentinelapi.korenet.cloud
+          - sentinelmobile.korenet.cloud
+          - explorer.korenet.cloud
+          - audit.korenet.cloud
+          - bond.korenet.cloud
+          - crypto.korenet.cloud
+          - one.korenet.cloud
+
+fabric-data:
+  enabled: true
+
+treasury-module:
+  enabled: true
+  ingress:
+    enabled: true
+    className: "webapprouting.kubernetes.azure.com"
+    hosts:
+      - host: koretreasury.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - koretreasury.korenet.cloud
+
+koreid-module:
+  enabled: true
+
+korevalues-module:
+  enabled: true
+
+lick-module:
+  enabled: true
+
+korepulse-module:
+  enabled: true
+
+stablecoin-module:
+  enabled: true
+
+koredoctor-module:
+  enabled: true
+
+paylockx-monitor:
+  enabled: true
+  ingress:
+    enabled: true
+    className: "webapprouting.kubernetes.azure.com"
+    annotations: {}
+    hosts:
+      - host: monitor.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: paylockx-monitor-tls
+        hosts:
+          - monitor.korenet.cloud
+  image:
+    repository: korenetsacr.azurecr.io/paylockx-frontend
+    tag: "latest"
+    pullPolicy: Always
+
+controlcenter:
+  enabled: true
+  ingress:
+    enabled: true
+    className: "webapprouting.kubernetes.azure.com"
+    annotations: {}
+
+bitcoin-node:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 4096Gi
+
+watchdog:
+  enabled: true
+
+doctor:
+  enabled: true
+
+explorer:
+  enabled: true
+
+korebridge-module:
+  enabled: true
+
+korerouter-module:
+  enabled: true
+
+koreoracle-module:
+  enabled: true
