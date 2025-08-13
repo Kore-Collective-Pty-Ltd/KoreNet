@@ -1,0 +1,16 @@
+apiVersion: v2
+name: atomicswap-module
+description: KoreNet Atomic Swap Module Helm Chart
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - korenet
+  - atomic-swap
+  - cross-chain
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud
