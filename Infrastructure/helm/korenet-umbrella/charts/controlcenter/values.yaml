@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/controlcenter-backend
+  repository: korenetsacr.azurecr.io/korevault-services
   pullPolicy: IfNotPresent
   tag: "latest"
 
