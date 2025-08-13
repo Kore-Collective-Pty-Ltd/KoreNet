@@ -25,6 +25,7 @@ namespace Common.Fabric
             services.AddScoped<IAuditTrail, AuditTrail>();
             services.AddScoped<IKoreIdService, KoreIdService>();
             services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
+            services.AddScoped<IVaultBroadcastService, VaultBroadcastService>();
 
             return services;
         }
