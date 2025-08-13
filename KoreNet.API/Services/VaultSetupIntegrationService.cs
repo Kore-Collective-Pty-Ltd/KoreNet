@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
+using Common.Fabric.Audit;
 using KoreNet.API.Models;
 using System;
 using System.Threading.Tasks;
@@ -14,6 +15,9 @@ namespace KoreNet.API.Services
         Task<VaultSetupResult> InitializeVaultWithDeploymentConfigAsync(VaultSetupRequest request);
         Task<bool> TriggerBankSideActionAsync(string bankName, string action, object payload);
         Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config);
+        Task<bool> ConfigureNostroLedgerSyncAsync(string vaultId, bool enableRealTimeSync);
+        Task<bool> ConfigureSTPProcessingAsync(string vaultId, bool enableSTP);
+        Task<bool> ConfigureInfinityAccountFeaturesAsync(string vaultId, bool enableMoneyCreation, bool enableGoldCertificates, bool enableUnlimitedBalance);
     }
 
     public class VaultSetupIntegrationService : IVaultSetupIntegrationService
@@ -25,6 +29,7 @@ namespace KoreNet.API.Services
         private readonly IKoreNowApiIntegrationService _koreNowApiService;
         private readonly IKoreIdComplianceService _koreIdComplianceService;
         private readonly IKoreVaultSecurityService _koreVaultSecurityService;
+        private readonly IAuditTrail _auditTrail;
 
         public VaultSetupIntegrationService(
             ILogger<VaultSetupIntegrationService> logger,
@@ -33,7 +38,8 @@ namespace KoreNet.API.Services
             IKoreIdService koreIdService,
             IKoreNowApiIntegrationService koreNowApiService,
             IKoreIdComplianceService koreIdComplianceService,
-            IKoreVaultSecurityService koreVaultSecurityService)
+            IKoreVaultSecurityService koreVaultSecurityService,
+            IAuditTrail auditTrail)
         {
             _logger = logger;
             _deploymentConfigService = deploymentConfigService;
@@ -42,6 +48,7 @@ namespace KoreNet.API.Services
             _koreNowApiService = koreNowApiService;
             _koreIdComplianceService = koreIdComplianceService;
             _koreVaultSecurityService = koreVaultSecurityService;
+            _auditTrail = auditTrail;
         }
 
         public async Task<VaultSetupResult> InitializeVaultWithDeploymentConfigAsync(VaultSetupRequest request)
@@ -57,7 +64,7 @@ namespace KoreNet.API.Services
                 }
 
                 var vaultKoreId = _koreIdService.GenerateVaultKoreId();
-                
+
                 var initData = new VaultInitializationData
                 {
                     VaultKoreId = vaultKoreId,
@@ -87,17 +94,17 @@ namespace KoreNet.API.Services
                 if (deploymentConfig.Layers.KoreID.Active)
                 {
                     await _koreIdComplianceService.EnableKycKybAmlComplianceAsync(vaultKoreId, request.OwnerKoreId);
-                    
+
                     if (deploymentConfig.Layers.KoreID.BiometricAuth)
                     {
                         await _koreIdComplianceService.EnableBiometricVerificationAsync(vaultKoreId);
                     }
-                    
+
                     if (deploymentConfig.Layers.KoreID.SovereignId)
                     {
                         await _koreIdComplianceService.IntegrateWithCentralBankIdSystemsAsync(vaultKoreId, new[] { "Africa", "Europe", "Asia", "South America", "North America", "Australia" });
                     }
-                    
+
                     await _koreIdComplianceService.EnableGlobalAmlKycApisAsync(vaultKoreId);
                 }
 
@@ -105,15 +112,17 @@ namespace KoreNet.API.Services
                 {
                     await _koreVaultSecurityService.EnableMultiSigSecurityAsync(vaultKoreId, request.CoSigners, request.SignatureThreshold);
                     await _koreVaultSecurityService.EnableSmartContractLockUnlockAsync(vaultKoreId);
-                    
+
                     if (deploymentConfig.Layers.KoreVault.TokenizedAssets)
                     {
                         await _koreVaultSecurityService.EnableCrossChainAssetBindingAsync(vaultKoreId, new[] { "Ethereum", "Polygon", "BSC", "Avalanche", "Solana", "Bitcoin" });
                     }
-                    
+
                     if (deploymentConfig.Layers.KoreVault.LedgerCreditDebit)
                     {
                         await _koreVaultSecurityService.ConfigureLedgerIntegrationAsync(vaultKoreId, true, deploymentConfig.Layers.KoreVault.AutoReconciliation);
+                        await ConfigureNostroLedgerSyncAsync(vaultKoreId, true);
+                        await ConfigureSTPProcessingAsync(vaultKoreId, true);
                     }
                 }
 
@@ -148,11 +157,11 @@ namespace KoreNet.API.Services
             try
             {
                 _logger.LogInformation("Triggering bank-side action {Action} for {BankName}", action, bankName);
-                
+
                 using var httpClient = new HttpClient();
                 httpClient.BaseAddress = new Uri("https://api.korenow.global/v1/");
                 httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-VaultSetup/1.0");
-                
+
                 var requestPayload = new
                 {
                     bankName = bankName,
@@ -161,15 +170,15 @@ namespace KoreNet.API.Services
                     timestamp = DateTime.UtcNow,
                     source = "KoreNet-VaultSetup"
                 };
-                
+
                 var jsonContent = new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(requestPayload),
                     System.Text.Encoding.UTF8,
                     "application/json"
                 );
-                
+
                 var response = await httpClient.PostAsync("bank-actions/trigger", jsonContent);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Successfully triggered bank-side action {Action} for {BankName}", action, bankName);
@@ -191,7 +200,7 @@ namespace KoreNet.API.Services
         public async Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config)
         {
             var krptId = $"KRPT-{Guid.NewGuid():N}".ToUpper();
-            
+
             var krptPayload = new
             {
                 krpt_header = new
@@ -232,6 +241,76 @@ namespace KoreNet.API.Services
                 Payload = krptPayload,
                 Status = "GENERATED"
             };
+        }
+
+        public async Task<bool> ConfigureNostroLedgerSyncAsync(string vaultId, bool enableRealTimeSync)
+        {
+            try
+            {
+                _logger.LogInformation("Configuring nostro ledger sync for vault {VaultId}", vaultId);
+
+                await _auditTrail.LogAsync("ConfigureNostroLedgerSync", new 
+                { 
+                    vaultId,
+                    enableRealTimeSync,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to configure nostro ledger sync for vault {VaultId}", vaultId);
+                return false;
+            }
+        }
+
+        public async Task<bool> ConfigureSTPProcessingAsync(string vaultId, bool enableSTP)
+        {
+            try
+            {
+                _logger.LogInformation("Configuring STP processing for vault {VaultId}", vaultId);
+
+                await _auditTrail.LogAsync("ConfigureSTPProcessing", new 
+                { 
+                    vaultId,
+                    enableSTP,
+                    processingType = "straight_through",
+                    timestamp = DateTime.UtcNow
+                });
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to configure STP processing for vault {VaultId}", vaultId);
+                return false;
+            }
+        }
+
+        public async Task<bool> ConfigureInfinityAccountFeaturesAsync(string vaultId, bool enableMoneyCreation, bool enableGoldCertificates, bool enableUnlimitedBalance)
+        {
+            try
+            {
+                _logger.LogInformation("Configuring infinity account features for vault {VaultId}", vaultId);
+
+                await _auditTrail.LogAsync("ConfigureInfinityAccountFeatures", new 
+                { 
+                    vaultId,
+                    enableMoneyCreation,
+                    enableGoldCertificates,
+                    enableUnlimitedBalance,
+                    accountType = "infinity_sovereign",
+                    timestamp = DateTime.UtcNow
+                });
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to configure infinity account features for vault {VaultId}", vaultId);
+                return false;
+            }
         }
     }
 
