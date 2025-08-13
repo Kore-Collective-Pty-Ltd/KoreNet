@@ -1,0 +1,126 @@
+{
+  "trace_id": "CITI_200M_PACS008_TRACE_20250813_212540",
+  "koreid": "13082502/01140001-840g-0a21-03ee-00010fcd43ea",
+  "timestamp": "2025-08-13T21:25:40.538934+00:00",
+  "transfer": {
+    "amount": 200000000.0,
+    "currency": "USD",
+    "purpose_code": "6110",
+    "purpose_description": "Proceeds of equity investments",
+    "classification": "HIGH-VALUE US DOMESTIC TRANSFER",
+    "beneficiary_account": "GENERAL-BENJII-USD"
+  },
+  "routing_hops": [
+    {
+      "hop_number": 1,
+      "bank_name": "KORENET ENTERPRISE VAULT",
+      "swift_code": "KORENETZA",
+      "location": "Johannesburg, South Africa",
+      "timestamp": "21:25:40",
+      "action": "High-value USD 200M transfer initiated with enhanced KoreID validation and US banking compliance",
+      "status": "PROCESSED \u2713",
+      "processing_time": "30 seconds"
+    },
+    {
+      "hop_number": 2,
+      "bank_name": "FIRSTRAND BANK LTD",
+      "swift_code": "FIRNZAJJ",
+      "location": "Sandton, South Africa",
+      "timestamp": "21:26:40",
+      "action": "USD 200M SWIFT routing verification and US correspondent bank selection for Citibank",
+      "status": "FORWARDED \u2713",
+      "processing_time": "90 seconds"
+    },
+    {
+      "hop_number": 3,
+      "bank_name": "JPMORGAN CHASE BANK",
+      "swift_code": "CHASUS33",
+      "location": "New York, United States",
+      "timestamp": "21:28:40",
+      "action": "US domestic high-value routing, Federal Reserve notification, and liquidity management",
+      "status": "ROUTED TO FED \u2713",
+      "processing_time": "2 minutes"
+    },
+    {
+      "hop_number": 4,
+      "bank_name": "FEDERAL RESERVE BANK",
+      "swift_code": "FRNYUS33",
+      "location": "New York, United States",
+      "timestamp": "21:31:40",
+      "action": "Federal Reserve high-value clearing, regulatory validation, and Fedwire processing",
+      "status": "CLEARED FOR SETTLEMENT \u2713",
+      "processing_time": "3 minutes"
+    },
+    {
+      "hop_number": 5,
+      "bank_name": "CITIBANK NA",
+      "swift_code": "CITIUS33XXX",
+      "location": "New York, United States",
+      "timestamp": "21:37:40",
+      "action": "Final beneficiary account credit to General Benjii account and settlement confirmation",
+      "status": "CREDITED \u2713",
+      "processing_time": "90 seconds"
+    }
+  ],
+  "compliance": {
+    "aml_kyc_screening": "PASSED (Enhanced due diligence for USD 200M)",
+    "ofac_sanctions_check": "CLEARED (US Treasury screening)",
+    "fincen_reporting": "FILED (High-value domestic transfer)",
+    "fed_monitoring": "ACTIVE (Federal Reserve oversight)",
+    "purpose_code_6110": "VERIFIED (Proceeds of equity investments)",
+    "sarb_compliance": "APPROVED (South African Reserve Bank)",
+    "us_banking_regulations": "COMPLIANT (Federal banking laws)",
+    "bsa_compliance": "VALIDATED (Bank Secrecy Act)",
+    "high_value_monitoring": "ACTIVE (USD 200M threshold triggered)",
+    "correspondent_banking": "VALIDATED (All US intermediary banks cleared)"
+  },
+  "settlement": {
+    "settlement_method": "Fedwire Real-Time Gross Settlement",
+    "settlement_currency": "USD",
+    "settlement_time": "T+0 (Same Day Value)",
+    "total_processing_time": "12 minutes",
+    "network_path": "KoreNet \u2192 SWIFT \u2192 Fedwire \u2192 Citibank",
+    "settlement_finality": "IRREVOCABLE",
+    "liquidity_management": "Federal Reserve liquidity facilities",
+    "high_value_processing": "Enhanced Federal Reserve monitoring"
+  },
+  "fees": {
+    "firstrand_routing_fee": 225.0,
+    "jpmorgan_correspondent_fee": 350.0,
+    "federal_reserve_fee": 75.0,
+    "citibank_receiving_fee": 95.0,
+    "total_charges": 745.0
+  },
+  "risk_assessment": {
+    "overall_risk_score": "MEDIUM",
+    "risk_factors": {
+      "transaction_risk": "MEDIUM (High-value USD 200M transfer)",
+      "country_risk_sa": "MEDIUM (Emerging market, stable banking)",
+      "country_risk_us": "LOW (Developed market, Federal Reserve regulated)",
+      "currency_risk": "LOW (USD domestic transfer)",
+      "operational_risk": "LOW (Automated Fedwire processing)",
+      "compliance_risk": "LOW (Enhanced US banking screening)",
+      "liquidity_risk": "LOW (Federal Reserve backstop)"
+    },
+    "mitigation_measures": [
+      "Enhanced due diligence completed",
+      "Federal Reserve oversight active",
+      "Real-time Fedwire monitoring",
+      "US correspondent bank pre-validation",
+      "FinCEN high-value notification filed"
+    ]
+  },
+  "audit_trail": {
+    "audit_id": "AUDIT_13082502/01140001-840g-0a21-03ee-00010fcd43ea",
+    "blockchain_anchor": "0x649760563b834d3281fcdb32bc779c44",
+    "compliance_officer": "BRYAN MAIDEN",
+    "audit_timestamp": "2025-08-13T21:25:40.538986+00:00",
+    "immutable_record": "VERIFIED",
+    "regulatory_notifications": [
+      "SARB: High-value transfer notification sent (USD 200M)",
+      "FinCEN: Domestic high-value transfer reported",
+      "Federal Reserve: Fedwire high-value processing completed",
+      "Citibank: Beneficiary notification sent to General Benjii account"
+    ]
+  }
+}
