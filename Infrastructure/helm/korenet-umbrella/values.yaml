@@ -36,7 +36,9 @@ global:
     bond: "bond.korenet.cloud"
     crypto: "crypto.korenet.cloud"
     one: "one.korenet.cloud"
+    globalmesh: "globalmesh.korenet.cloud"
     
+
   database:
     host: "postgresql"
     port: 5432
@@ -237,6 +239,30 @@ korenet-api:
           - lick.korenet.cloud
           - pulse.korenet.cloud
           - ids.korenet.cloud
+globalmeshDashboard:
+  enabled: false
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: false
+    className: nginx
+    annotations: {}
+    hosts:
+      - host: "globalmesh.korenet.cloud"
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: ""
+        hosts:
+          - "globalmesh.korenet.cloud"
+
           - id.korenet.cloud
           - values.korenet.cloud
           - rrr.korenet.cloud
