@@ -85,6 +85,57 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpGet("get-vaults")]
+        public async Task<IActionResult> GetVaults()
+        {
+            try
+            {
+                var userEmail = User.FindFirst("email")?.Value;
+                if (string.IsNullOrEmpty(userEmail))
+                {
+                    return Unauthorized(new { error = "User email not found in token" });
+                }
+
+                var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(userEmail);
+                
+                var vaults = new List<object>();
+                foreach (var group in vaultGroups)
+                {
+                    foreach (var vault in group.Value)
+                    {
+                        vaults.Add(new
+                        {
+                            vaultId = vault.VaultId,
+                            ownerId = vault.OwnerId,
+                            vaultType = vault.VaultType,
+                            balance = vault.Balance,
+                            currency = vault.Currency ?? "EUR",
+                            isCallable = true,
+                            insurancePolicy = new
+                            {
+                                policyId = $"ins-{vault.VaultId}",
+                                coverageAmount = vault.Balance * 2,
+                                policyType = "production_coverage"
+                            },
+                            suretyBond = new
+                            {
+                                bondId = $"bond-{vault.VaultId}",
+                                bondAmount = vault.Balance * 1.1,
+                                bondType = "production_surety"
+                            },
+                            createdAt = DateTime.UtcNow.ToString("O")
+                        });
+                    }
+                }
+
+                return Ok(new { success = true, vaults, totalCount = vaults.Count });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpGet("all-by-type")]
         public async Task<IActionResult> GetAllVaultsByType([FromQuery] string ownerId)
         {
@@ -96,8 +147,10 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
 
-[HttpPost("{vaultId}/issue-card")]
+        [HttpPost("{vaultId}/issue-card")]
         public async Task<IActionResult> IssueCard(Guid vaultId, [FromBody] IssueCardRequest request)
         {
             try
@@ -138,7 +191,7 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-        
+
         [HttpGet("{vaultId}/paired-wallet-balances")]
         public async Task<IActionResult> GetPairedWalletBalances(Guid vaultId, [FromQuery] string[] walletAddresses = null)
         {
@@ -167,11 +220,11 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        
+
         [HttpGet("{vaultId}/aggregated-balance")]
         public async Task<IActionResult> GetAggregatedVaultBalance(
-            Guid vaultId, 
-            [FromQuery] bool includePairedWallets = true, 
+            Guid vaultId,
+            [FromQuery] bool includePairedWallets = true,
             [FromQuery] bool includePending = false)
         {
             try
@@ -261,7 +314,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
-                
+
                 var vaultSetupRequest = new VaultSetupRequest
                 {
                     OwnerKoreId = "KCSA-500B-EUR-VAULT",
@@ -276,7 +329,7 @@ namespace KoreNet.API.Controllers
 
                 var initResult = await _vaultSetupIntegrationService.InitializeVaultWithDeploymentConfigAsync(vaultSetupRequest);
 
-                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("ABSA", "VAULT_REINITIALIZATION", new 
+                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("ABSA", "VAULT_REINITIALIZATION", new
                 {
                     vaultId = kcsaVaultId,
                     capacity = "500B EUR",
@@ -288,7 +341,7 @@ namespace KoreNet.API.Controllers
                     settlementMode = "T+0"
                 });
 
-                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("Standard Bank", "VAULT_INTEGRATION_SETUP", new 
+                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("Standard Bank", "VAULT_INTEGRATION_SETUP", new
                 {
                     vaultId = kcsaVaultId,
                     swiftCode = "SBZAZAJJ",

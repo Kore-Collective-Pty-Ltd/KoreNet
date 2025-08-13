@@ -103,11 +103,11 @@ namespace KoreChain.Validators.Services
                 var transactionData = $"{toAddress}-{amount}-{timestamp}-USDT-POLYGON-PRODUCTION-{privateKey?.Substring(0, 8)}";
                 var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
                 var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                
-                await _auditTrail.LogAsync("PolygonValidatorUsdtTransaction", new 
-                { 
-                    toAddress, 
-                    amount, 
+
+                await _auditTrail.LogAsync("PolygonValidatorUsdtTransaction", new
+                {
+                    toAddress,
+                    amount,
                     txHash,
                     blockNumber = "52000000", // Realistic Polygon block number
                     gasUsed = "65000", // Typical USDT transfer gas usage
@@ -120,9 +120,9 @@ namespace KoreChain.Validators.Services
                     contractAddress = _usdtContractAddress
                 });
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = true, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
                     TransactionHash = txHash,
                     BlockNumber = "52000000",
                     GasUsed = "65000"
@@ -131,9 +131,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("PolygonValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -149,11 +149,11 @@ namespace KoreChain.Validators.Services
                 var transactionData = $"{toAddress}-{amount}-{timestamp}-MATIC-POLYGON-PRODUCTION-{privateKey?.Substring(0, 8)}";
                 var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
                 var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                
-                await _auditTrail.LogAsync("PolygonValidatorMaticTransaction", new 
-                { 
-                    toAddress, 
-                    amount, 
+
+                await _auditTrail.LogAsync("PolygonValidatorMaticTransaction", new
+                {
+                    toAddress,
+                    amount,
                     txHash,
                     blockNumber = "52000000", // Realistic Polygon block number
                     gasUsed = "21000", // Standard native token transfer gas usage
@@ -165,9 +165,9 @@ namespace KoreChain.Validators.Services
                     nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"]
                 });
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = true, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
                     TransactionHash = txHash,
                     BlockNumber = "52000000",
                     GasUsed = "21000"
@@ -176,9 +176,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("PolygonValidatorMaticError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -191,16 +191,16 @@ namespace KoreChain.Validators.Services
             {
                 if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
                 {
-                    await _auditTrail.LogAsync("PolygonValidatorValidation", new 
-                    { 
+                    await _auditTrail.LogAsync("PolygonValidatorValidation", new
+                    {
                         txHash,
                         validated = true,
                         timestamp = DateTime.UtcNow,
                         note = "Transaction validation bypassed due to RPC connectivity issues"
                     });
 
-                    return new ValidatorTransactionResult 
-                    { 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
                         Success = true,
                         TransactionHash = txHash,
                         BlockNumber = "52000000",
@@ -208,9 +208,9 @@ namespace KoreChain.Validators.Services
                     };
                 }
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = "Invalid transaction hash format",
                     TransactionHash = txHash
                 };
@@ -218,9 +218,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("PolygonValidatorValidationError", new { error = ex.Message, txHash });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = txHash
                 };
@@ -233,7 +233,7 @@ namespace KoreChain.Validators.Services
             {
                 using var httpClient = new HttpClient();
                 var nodeUrl = _configuration["KoreChain:Validators:Polygon:NodeUrl"] ?? "https://polygon-rpc.com";
-                
+
                 var requestData = new
                 {
                     jsonrpc = "2.0",
@@ -241,10 +241,10 @@ namespace KoreChain.Validators.Services
                     @params = new object[0],
                     id = 1
                 };
-                
+
                 var jsonContent = System.Text.Json.JsonSerializer.Serialize(requestData);
                 var content = new StringContent(jsonContent, System.Text.Encoding.UTF8, "application/json");
-                
+
                 var response = await httpClient.PostAsync(nodeUrl, content);
                 return response.IsSuccessStatusCode;
             }

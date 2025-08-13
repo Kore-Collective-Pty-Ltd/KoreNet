@@ -24,10 +24,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 var cardId = await _morrisonHandler.IssueKoreBlackCardAsync(vaultId, request.CardholderName);
-                return Ok(new 
-                { 
-                    cardId, 
-                    cardType = "kore_black", 
+                return Ok(new
+                {
+                    cardId,
+                    cardType = "kore_black",
                     cardholderName = request.CardholderName,
                     status = "issued",
                     provider = "Ultra Virtual Cards (Test)",
@@ -46,10 +46,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 var cardId = await _morrisonHandler.IssueAmbientBlackCardAsync(vaultId, request.CardholderName);
-                return Ok(new 
-                { 
-                    cardId, 
-                    cardType = "ambient_black", 
+                return Ok(new
+                {
+                    cardId,
+                    cardType = "ambient_black",
                     cardholderName = request.CardholderName,
                     status = "issued",
                     provider = "Ultra Virtual Cards (Test)",
@@ -108,8 +108,8 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult TestMorrisonModule()
         {
-            return Ok(new 
-            { 
+            return Ok(new
+            {
                 module = "Morrison",
                 status = "Active",
                 provider = "Ultra Virtual Cards (Test)",

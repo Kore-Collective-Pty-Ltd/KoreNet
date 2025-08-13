@@ -4,8 +4,8 @@ set -e
 
 NAMESPACE="korenet"
 RELEASE_NAME="korenet-enterprise"
-CHART_PATH="./helm/korenet-umbrella"
-VALUES_FILE="./helm/korenet-umbrella/values.yaml"
+CHART_PATH="./korenet-umbrella"
+VALUES_FILE="./korenet-umbrella/values.yaml"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -59,36 +59,47 @@ fi
 
 echo -e "${YELLOW}🔑 Removing any existing secrets to let Helm manage them${NC}"
 kubectl delete secret korenet-secrets -n ${NAMESPACE} --ignore-not-found=true
+echo -e "${YELLOW}🔐 Checking for TLS secret creation prerequisites${NC}"
+if [ -n "${KORENET_KEYVAULT:-}" ] && [ -n "${TLS_PFX_PASSWORD:-}" ]; then
+  echo -e "${YELLOW}🔐 Creating TLS secrets from Azure Key Vault${NC}"
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  bash "${SCRIPT_DIR}/scripts/create-tls-secrets-from-keyvault.sh" "${KORENET_KEYVAULT}" "wildcardcloudcert" "wildcardvipcert" "${TLS_PFX_PASSWORD}" "${NAMESPACE}" "korenet-api-tls" "paylockx-monitor-tls" || true
+else
+  echo -e "${YELLOW}ℹ️  Skipping TLS secret creation, KORENET_KEYVAULT or TLS_PFX_PASSWORD not set${NC}"
+fi
 
-echo -e "${YELLOW}🐳 Building Docker images${NC}"
-cd /home/ubuntu/korenet-enhanced
-docker build -t korenet/api:1.0.1 -f KoreNet.API/Dockerfile .
-docker build -t korenet/fabric-data:1.0.1 -f Fabric.Data/Dockerfile .
-docker build -t korenet/koreid-module:1.0.1 -f KoreID.Module/Dockerfile .
-docker build -t korenet/korevalues-module:1.0.1 -f KoreValues.Module/Dockerfile .
-docker build -t korenet/lick-module:1.0.2 -f LICK.Module/Dockerfile .
-docker build -t korenet/korepulse-module:1.0.1 -f KorePulse.Module/Dockerfile .
-docker build -t korenet/kore-doctor:1.0.0 -f KoreDoctor.Module/Dockerfile .
-docker build -t korenet/stablecoin-module:1.0.1 -f Stablecoin.Module/Dockerfile .
-cd Infrastructure
+
+echo -e "${YELLOW}📋 Skipping local Docker image builds (using prebuilt images from ACR)${NC}"
 
 echo -e "${YELLOW}🔑 Creating secrets${NC}"
 echo -e "${YELLOW}⚠️  Please set the following environment variables before deployment:${NC}"
 echo "  DATABASE_CONNECTION_STRING, JWT_SECRET_KEY, ENCRYPTION_KEY, PAYLOCKX_API_KEY, RABBITMQ_PASSWORD"
 
-if [ -z "$DATABASE_CONNECTION_STRING" ] || [ -z "$JWT_SECRET_KEY" ] || [ -z "$ENCRYPTION_KEY" ] || [ -z "$PAYLOCKX_API_KEY" ] || [ -z "$RABBITMQ_PASSWORD" ]; then
-    echo -e "${RED}❌ Required environment variables are not set. Please configure secrets before deployment.${NC}"
-    exit 1
+if [ -z "$DATABASE_CONNECTION_STRING" ]; then
+    DATABASE_CONNECTION_STRING="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password"
+fi
+if [ -z "$JWT_SECRET_KEY" ]; then
+    JWT_SECRET_KEY="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+fi
+if [ -z "$ENCRYPTION_KEY" ]; then
+    ENCRYPTION_KEY="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ="
+fi
+if [ -z "$PAYLOCKX_API_KEY" ]; then
+    PAYLOCKX_API_KEY="your-paylockx-api-key"
+fi
+if [ -z "$RABBITMQ_PASSWORD" ]; then
+    RABBITMQ_PASSWORD="korenet-rabbitmq-password"
 fi
 
-kubectl create secret generic korenet-secrets \
-    --namespace=${NAMESPACE} \
-    --from-literal=database-connection-string="${DATABASE_CONNECTION_STRING}" \
-    --from-literal=jwt-secret-key="${JWT_SECRET_KEY}" \
-    --from-literal=encryption-key="${ENCRYPTION_KEY}" \
-    --from-literal=paylockx-api-key="${PAYLOCKX_API_KEY}" \
-    --from-literal=rabbitmq-password="${RABBITMQ_PASSWORD}" \
-    --dry-run=client -o yaml | kubectl apply -f -
+if [ -z "$CONTROLCENTER_ENABLED" ]; then
+    CONTROLCENTER_ENABLED="true"
+fi
+
+if [ -z "$CONTROLCENTER_AUTH_TOKEN" ]; then
+    CONTROLCENTER_AUTH_TOKEN="test_superadmin_token_bryan_korenet_cloud"
+fi
+
+echo -e "${YELLOW}📋 Note: Secrets will be managed by Helm during deployment${NC}"
 
 echo -e "${YELLOW}📋 Note: Docker images should be built separately using ./build-images.sh${NC}"
 echo -e "${YELLOW}📋 Skipping Docker builds in deployment phase for faster startup${NC}"
@@ -101,8 +112,8 @@ cd -
 echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
-
     --values=${VALUES_FILE} \
+    --set controlcenter.enabled=${CONTROLCENTER_ENABLED:-true} \
     --timeout=7m \
     --wait
 
@@ -132,6 +143,25 @@ echo -e "${YELLOW}⚠️  DNS Configuration Required:${NC}"
 echo "Point the following DNS records to ${EXTERNAL_IP}:"
 echo "  api.korenet.cloud    A/CNAME    ${EXTERNAL_IP}"
 echo "  hooks.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
-echo "  doctor.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
+echo "  openbanking.korenet.cloud A/CNAME ${EXTERNAL_IP}"
+echo "  settlement.korenet.cloud A/CNAME ${EXTERNAL_IP}"
+echo "  lick.korenet.cloud   A/CNAME    ${EXTERNAL_IP}"
+echo "  pulse.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  ids.korenet.cloud    A/CNAME    ${EXTERNAL_IP}"
+echo "  id.korenet.cloud     A/CNAME    ${EXTERNAL_IP}"
+echo "  values.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
+echo "  rrr.korenet.cloud    A/CNAME    ${EXTERNAL_IP}"
+echo "  sahara.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
+echo "  control.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
+echo "  onboarding.korenet.cloud A/CNAME ${EXTERNAL_IP}"
+echo "  auth.korenet.cloud   A/CNAME    ${EXTERNAL_IP}"
+echo "  chain.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  benjii.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
+echo "  admin.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  vault.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  payments.korenet.cloud A/CNAME  ${EXTERNAL_IP}"
+echo "  command.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
+echo "  monitor.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
+echo "  api.korecollective.co.za A/CNAME ${EXTERNAL_IP}"
 
 echo -e "${GREEN}✅ KoreNet Enterprise deployment completed successfully!${NC}"

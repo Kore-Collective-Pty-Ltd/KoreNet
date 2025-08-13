@@ -14,19 +14,19 @@ namespace Fabric.Data.Services
 {
     public class VaultGrpcService : FabricData.FabricDataBase
     {
-        private readonly IVaultRepository _vaultRepo;
+        private readonly IVaultRepository _vaultRepository;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<VaultGrpcService> _logger;
         private readonly PayLockXClient _paylockxClient;
 
         public VaultGrpcService(
-            IVaultRepository vaultRepo, 
-            IEncryptionService encryption, 
+            IVaultRepository vaultRepository,
+            IEncryptionService encryption,
             IAuditTrail auditTrail,
             ILogger<VaultGrpcService> logger = null)
         {
-            _vaultRepo = vaultRepo;
+            _vaultRepository = vaultRepository;
             _encryption = encryption;
             _auditTrail = auditTrail;
             _logger = logger;
@@ -38,7 +38,7 @@ namespace Fabric.Data.Services
             try
             {
                 var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(vaultId);
 
                 if (vault == null)
                 {
@@ -70,7 +70,7 @@ namespace Fabric.Data.Services
             try
             {
                 var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(vaultId);
 
                 if (vault == null)
                 {
@@ -78,7 +78,7 @@ namespace Fabric.Data.Services
                 }
 
                 vault.Balance += request.Delta;
-                await _vaultRepo.UpdateAsync(vault);
+                await _vaultRepository.UpdateAsync(vault);
 
                 await _auditTrail.LogAsync("VaultBalanceUpdate", new { vaultId, delta = request.Delta, newBalance = vault.Balance });
 
@@ -111,11 +111,12 @@ namespace Fabric.Data.Services
                     MultiSigThreshold = request.MultiSigThreshold,
                     AuthorizedSigners = request.AuthorizedSigners.ToArray(),
                     IssuedCards = new string[0],
-                    PairedWallets = new string[0],                    CreatedAt = DateTime.UtcNow,
+                    PairedWallets = new string[0],
+                    CreatedAt = DateTime.UtcNow,
                     IsLocked = false
                 };
 
-                await _vaultRepo.CreateAsync(vault);
+                await _vaultRepository.CreateAsync(vault);
 
                 await _auditTrail.LogAsync("PayLockXVaultCreated", new { vaultId, ownerId = request.OwnerId, initialBalance = request.InitialBalance });
 
@@ -132,7 +133,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var vaults = await _vaultRepo.GetAllAsync();
+                var vaults = await _vaultRepository.GetAllAsync();
                 var vaultSummaries = new List<VaultSummaryProto>();
 
                 foreach (var vault in vaults)
@@ -168,7 +169,7 @@ namespace Fabric.Data.Services
             try
             {
                 var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(vaultId);
 
                 if (vault == null)
                 {
@@ -196,7 +197,7 @@ namespace Fabric.Data.Services
             try
             {
                 var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(vaultId);
 
                 if (vault == null)
                 {
@@ -266,7 +267,7 @@ namespace Fabric.Data.Services
             try
             {
                 var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepo.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(vaultId);
 
                 if (vault == null)
                 {
@@ -292,7 +293,7 @@ namespace Fabric.Data.Services
                             VaultId = request.VaultId
                         };
                         pairedWalletRequest.WalletAddresses.AddRange(vault.PairedWallets);
-                        
+
                         var pairedWalletResponse = await GetPairedWalletBalances(pairedWalletRequest, context);
 
                         if (pairedWalletResponse.Success)
@@ -347,7 +348,8 @@ namespace Fabric.Data.Services
                 var blocksPerSecond = 1000.0 / 3.0; // 1000 TPS, ~3 second blocks
                 var additionalBlocks = (long)((currentTime - 1735516800) * blocksPerSecond / 86400); // Since Jan 1, 2025
 
-                await _auditTrail.LogAsync("KoreChainBlockHeight", new {
+                await _auditTrail.LogAsync("KoreChainBlockHeight", new
+                {
                     height = baseHeight + additionalBlocks,
                     note = "KoreChain block height for vault anchoring"
                 });
@@ -506,8 +508,8 @@ namespace Fabric.Data.Services
                 await _auditTrail.LogVaultOperationAsync("ALL", "GetAllVaultsByType", new
                 {
                     ownerId = req.OwnerId,
-                    vaultCount = vaults.Count,
-                    requestedBy = ctx.Peer
+                    vaultCount = vaults.Count(),
+                    requestedBy = ctx.Peer?.ToString()
                 });
 
                 return new GetAllVaultsByTypeResponse

@@ -98,27 +98,27 @@ namespace KoreNet.API.Models
     {
         [Required]
         public Guid VaultId { get; set; }
-        
+
         [Required]
         public string BankAccountId { get; set; } = string.Empty;
-        
+
         [Required]
         public double Amount { get; set; }
-        
+
         [Required]
         public string Currency { get; set; } = string.Empty;
-        
+
         [Required]
         public string[] Signers { get; set; } = Array.Empty<string>();
-        
+
         [Required]
         public string SwiftCode { get; set; } = string.Empty;
-        
+
         [Required]
         public string BeneficiaryName { get; set; } = string.Empty;
-}
+    }
 
-        public class AbsaFromVaultTransferRequest
+    public class AbsaFromVaultTransferRequest
     {
         public Guid VaultId { get; set; }
         public string AccountId { get; set; } = string.Empty;
@@ -405,5 +405,205 @@ namespace KoreNet.API.Models
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
+    }
+
+    public class WilkoAccountingTransferRequest
+    {
+        public decimal Amount { get; set; } = 1000000.0m;
+        public string Currency { get; set; } = "ZAR";
+        public string BeneficiaryName { get; set; } = "WILKO ACCOUNTING (PTY) LTD";
+        public string AccountNumber { get; set; } = "012748994";
+        public string BankName { get; set; } = "Standard Bank";
+        public string BranchCode { get; set; } = "012345";
+        public string SwiftCode { get; set; } = "SBZAZAJJ";
+        public string Reference { get; set; } = "Approved transfer to Wilko Accounting";
+        public string AuthorizedBy { get; set; } = "bryan@korenet.cloud";
+        public bool AutoApproval { get; set; } = true;
+    }
+
+    public class WilkoAccountingTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string MT103Reference { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string Status { get; set; } = "approved";
+        public bool AutoApprovalApplied { get; set; }
+        public DateTime ProcessedAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class CallableBondCertificate
+    {
+        public string CertificateNumber { get; set; } = string.Empty;
+        public string BondKoreID { get; set; } = string.Empty;
+        public DateTime IssueDate { get; set; }
+        public string IssuingAuthority { get; set; } = "KoreNet-Sovereign-Authority";
+        public string BondType { get; set; } = "Immediately Callable Surety Bond";
+        public decimal BondAmount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BankingInstitution { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string BranchCode { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public List<ExchangeIntegration> ExchangeListings { get; set; } = new();
+        public SmartContractDetails ContractDetails { get; set; } = new();
+        public string DigitalSignature { get; set; } = string.Empty;
+        public bool CallableStatus { get; set; } = true;
+        public bool InsuranceWrapped { get; set; } = true;
+    }
+
+    public class ExchangeIntegration
+    {
+        public string Exchange { get; set; } = string.Empty;
+        public string TradingPair { get; set; } = string.Empty;
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public string ApiEndpoint { get; set; } = string.Empty;
+    }
+
+    public class SmartContractDetails
+    {
+        public string EthereumAddress { get; set; } = string.Empty;
+        public string KoreChainAddress { get; set; } = string.Empty;
+        public string BinanceSmartChainAddress { get; set; } = string.Empty;
+        public string TokenStandard { get; set; } = "ERC-3643";
+        public decimal TotalSupply { get; set; }
+        public List<LiquidityPool> LiquidityPools { get; set; } = new();
+    }
+
+    public class LiquidityPool
+    {
+        public string Platform { get; set; } = string.Empty;
+        public string Pair { get; set; } = string.Empty;
+        public decimal Liquidity { get; set; }
+    }
+
+    public class BondCallRequest
+    {
+        public string BondKoreID { get; set; } = string.Empty;
+        public string CallerKoreID { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string BranchCode { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string VaultAccountNumber { get; set; } = string.Empty;
+        public decimal CallAmount { get; set; }
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+    }
+
+    public class BondCallResult
+    {
+        public bool Success { get; set; }
+        public string CallKoreID { get; set; } = string.Empty;
+        public string TransferID { get; set; } = string.Empty;
+        public string MT103Reference { get; set; } = string.Empty;
+        public DateTime ProcessedAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class CallableBondRequest
+    {
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string BranchCode { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Currency { get; set; } = "ZAR";
+        public decimal Amount { get; set; } = 10000000m;
+    }
+
+    public class InvestecNostroVaultRequest
+    {
+        public string CustodianId { get; set; } = string.Empty;
+        public decimal VaultAmount { get; set; }
+        public string VaultType { get; set; } = "sovereign_nostro";
+        public string BondType { get; set; } = "sovereign_infinity";
+        public string InsuranceType { get; set; } = "global_collateral";
+        public string SovereignAccountNumber { get; set; } = string.Empty;
+        public string[] GlobalCollateralAccounts { get; set; } = Array.Empty<string>();
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public int MultiSignatureThreshold { get; set; } = 2;
+        public bool EnableEscrow { get; set; } = true;
+        public bool EnableLedgerSync { get; set; } = true;
+        public bool EnableSTP { get; set; } = true;
+        public bool EnableMoneyCreation { get; set; } = true;
+        public bool EnableGoldCertificates { get; set; } = true;
+        public bool EnableInfinityFeatures { get; set; } = true;
+    }
+
+    public class InvestecNostroVaultResult
+    {
+        public bool Success { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string SovereignAccountNumber { get; set; } = string.Empty;
+        public string[] PairedGlobalCollateralAccounts { get; set; } = Array.Empty<string>();
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string VaultType { get; set; } = string.Empty;
+        public string BondType { get; set; } = string.Empty;
+        public string InsuranceType { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public int MultiSignatureThreshold { get; set; }
+        public decimal WeeklyTransferLimit { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string CallableInsuranceBondId { get; set; } = string.Empty;
+        public string GoldCertificateId { get; set; } = string.Empty;
+        public bool EscrowEnabled { get; set; }
+        public bool LedgerSyncEnabled { get; set; }
+        public bool STPEnabled { get; set; }
+        public bool MoneyCreationEnabled { get; set; }
+        public bool GoldCertificatesEnabled { get; set; }
+        public bool InfinityFeaturesEnabled { get; set; }
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class GlobalCollateralAccountPairingRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountHolderName { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string CollateralType { get; set; } = "global_sovereign";
+        public bool EnableInfinityFeatures { get; set; } = true;
+        public bool EnableMoneyCreation { get; set; } = true;
+        public bool EnableGoldCertificates { get; set; } = true;
+    }
+
+    public class GoldCertificateRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public decimal GoldAmount { get; set; }
+        public string GoldUnit { get; set; } = "oz";
+        public string CertificateType { get; set; } = "sovereign_gold";
+        public string BackingVault { get; set; } = string.Empty;
+    }
+
+    public class GoldCertificateResult
+    {
+        public bool Success { get; set; }
+        public string CertificateId { get; set; } = string.Empty;
+        public string CertificateNumber { get; set; } = string.Empty;
+        public decimal GoldAmount { get; set; }
+        public string GoldUnit { get; set; } = string.Empty;
+        public string BlockchainAddress { get; set; } = string.Empty;
+        public string SmartContractHash { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class WiseBusinessTransferRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
     }
 }
