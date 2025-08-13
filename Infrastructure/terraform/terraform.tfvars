@@ -1,1 +1,1 @@
-kubernetes_external_ip = "10.99.167.98"
+kubernetes_external_ip = "51.8.19.83"
