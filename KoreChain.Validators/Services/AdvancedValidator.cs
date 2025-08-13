@@ -18,7 +18,7 @@ namespace KoreChain.Validators.Services
         private readonly IAuditTrail _auditTrail;
 
         public AdvancedValidator(
-            ValidatorConfiguration config, 
+            ValidatorConfiguration config,
             IConsensusMechanism consensusMechanism,
             ILogger<AdvancedValidator> logger,
             IAuditTrail auditTrail)
@@ -27,7 +27,7 @@ namespace KoreChain.Validators.Services
             _consensusMechanism = consensusMechanism ?? throw new ValidatorConfigurationException("Consensus mechanism cannot be null");
             _logger = logger;
             _auditTrail = auditTrail;
-            
+
             _validationLayers = new List<IValidationLayer>
             {
                 new SyntaxValidationLayer(_logger),
@@ -41,13 +41,13 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
             _logger.LogInformation("Starting block validation for block {BlockHash}", block?.BlockHash);
-            
+
             var overallResult = new ValidationResult { Success = true };
-            
+
             try
             {
-                await _auditTrail.LogAsync("BlockValidationStarted", new 
-                { 
+                await _auditTrail.LogAsync("BlockValidationStarted", new
+                {
                     BlockHash = block?.BlockHash,
                     TransactionCount = block?.Transactions?.Count ?? 0,
                     ValidatorKoreId = block?.Header?.ValidatorKoreId
@@ -56,7 +56,7 @@ namespace KoreChain.Validators.Services
                 foreach (var layer in _validationLayers.OrderBy(l => l.Priority))
                 {
                     _logger.LogDebug("Executing validation layer: {LayerName}", layer.LayerName);
-                    
+
                     var layerResult = await layer.ValidateBlockAsync(block);
                     if (!layerResult.Success)
                     {
@@ -64,16 +64,16 @@ namespace KoreChain.Validators.Services
                         overallResult.Errors.AddRange(layerResult.Errors);
                         overallResult.Warnings.AddRange(layerResult.Warnings);
                         overallResult.ConfidenceScore = Math.Min(overallResult.ConfidenceScore, layerResult.ConfidenceScore);
-                        
-                        _logger.LogWarning("Validation layer {LayerName} failed with {ErrorCount} errors", 
+
+                        _logger.LogWarning("Validation layer {LayerName} failed with {ErrorCount} errors",
                             layer.LayerName, layerResult.Errors.Count);
-                        
+
                         if (_config.FailFast) break;
                     }
                 }
 
-                await _auditTrail.LogAsync("BlockValidationCompleted", new 
-                { 
+                await _auditTrail.LogAsync("BlockValidationCompleted", new
+                {
                     BlockHash = block?.BlockHash,
                     IsValid = overallResult.Success,
                     ErrorCount = overallResult.Errors.Count,
@@ -92,13 +92,13 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateTransactionAsync(Transaction transaction)
         {
             _logger.LogInformation("Starting transaction validation for {TransactionKoreId}", transaction?.TransactionKoreId);
-            
+
             var overallResult = new ValidationResult { Success = true };
-            
+
             try
             {
-                await _auditTrail.LogAsync("TransactionValidationStarted", new 
-                { 
+                await _auditTrail.LogAsync("TransactionValidationStarted", new
+                {
                     TransactionKoreId = transaction?.TransactionKoreId,
                     Amount = transaction?.Amount,
                     Sender = transaction?.Sender,
@@ -114,13 +114,13 @@ namespace KoreChain.Validators.Services
                         overallResult.Errors.AddRange(layerResult.Errors);
                         overallResult.Warnings.AddRange(layerResult.Warnings);
                         overallResult.ConfidenceScore = Math.Min(overallResult.ConfidenceScore, layerResult.ConfidenceScore);
-                        
+
                         if (_config.FailFast) break;
                     }
                 }
 
-                await _auditTrail.LogAsync("TransactionValidationCompleted", new 
-                { 
+                await _auditTrail.LogAsync("TransactionValidationCompleted", new
+                {
                     TransactionKoreId = transaction?.TransactionKoreId,
                     IsValid = overallResult.Success,
                     ErrorCount = overallResult.Errors.Count,
@@ -140,7 +140,7 @@ namespace KoreChain.Validators.Services
         {
             if (customLayer == null)
                 throw new ValidatorConfigurationException("Custom layer cannot be null");
-                
+
             _validationLayers.Add(customLayer);
             _logger.LogInformation("Added custom validation layer: {LayerName}", customLayer.LayerName);
         }
@@ -149,7 +149,7 @@ namespace KoreChain.Validators.Services
         {
             if (index < 0 || index > _validationLayers.Count)
                 throw new ValidatorConfigurationException("Invalid layer index");
-                
+
             _validationLayers.Insert(index, layer);
             _logger.LogInformation("Inserted validation layer {LayerName} at index {Index}", layer.LayerName, index);
         }

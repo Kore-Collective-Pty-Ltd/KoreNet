@@ -26,11 +26,11 @@ namespace LICK.Module.Services
             try
             {
                 await ValidateKrptSchemaAsync(krptPayload);
-                
+
                 var krptData = JsonConvert.DeserializeObject(krptPayload);
-                
-                await _auditTrail.LogAsync("KrptProcessed", new 
-                { 
+
+                await _auditTrail.LogAsync("KrptProcessed", new
+                {
                     payloadHash = await _encryption.GenerateHashAsync(krptPayload),
                     timestamp = DateTime.UtcNow
                 });
@@ -48,8 +48,8 @@ namespace LICK.Module.Services
         {
             try
             {
-                await _auditTrail.LogVaultOperationAsync(vaultId, "LiquidityExtraction", new 
-                { 
+                await _auditTrail.LogVaultOperationAsync(vaultId, "LiquidityExtraction", new
+                {
                     amount,
                     extractionType = "LICK",
                     timestamp = DateTime.UtcNow
@@ -81,7 +81,7 @@ namespace LICK.Module.Services
 
             var jsonDocument = JsonDocument.Parse(krptPayload);
             var result = schema.Evaluate(jsonDocument);
-            
+
             if (!result.IsValid)
             {
                 throw new ArgumentException("Invalid KRPT payload schema");
@@ -95,8 +95,8 @@ namespace LICK.Module.Services
                 var krptPayload = CreateKrptPayload(vaultId, "transfer", amount, new[] { "system" });
                 await ValidateKrptSchemaAsync(krptPayload);
 
-                await _auditTrail.LogVaultOperationAsync(vaultId, "CryptoMovement", new 
-                { 
+                await _auditTrail.LogVaultOperationAsync(vaultId, "CryptoMovement", new
+                {
                     amount,
                     currency,
                     destinationAddress,
@@ -120,8 +120,8 @@ namespace LICK.Module.Services
                 var krptPayload = CreateKrptPayload(vaultId, "mint", amount, new[] { "system" });
                 await ValidateKrptSchemaAsync(krptPayload);
 
-                await _auditTrail.LogVaultOperationAsync(vaultId, "FiatMovement", new 
-                { 
+                await _auditTrail.LogVaultOperationAsync(vaultId, "FiatMovement", new
+                {
                     amount,
                     fromCurrency,
                     toCurrency,
@@ -165,9 +165,9 @@ namespace LICK.Module.Services
                 }
 
                 var krptPayload = CreateKrptPayload(sourceVaultId, "burn", amount, authorizedSigners);
-                
-                await _auditTrail.LogAsync("KrptPayloadGenerated", new 
-                { 
+
+                await _auditTrail.LogAsync("KrptPayloadGenerated", new
+                {
                     sourceVaultId,
                     krptPayload,
                     operation = "vault_dissolution",
@@ -178,8 +178,8 @@ namespace LICK.Module.Services
 
                 await ProcessVaultDissolutionAsync(sourceVaultId, newVaultId, amount);
 
-                await _auditTrail.LogVaultOperationAsync(sourceVaultId, "VaultDissolution", new 
-                { 
+                await _auditTrail.LogVaultOperationAsync(sourceVaultId, "VaultDissolution", new
+                {
                     amount,
                     newVaultId,
                     dissolutionType = "LICK_DISSOLUTION",
@@ -199,9 +199,9 @@ namespace LICK.Module.Services
         private async Task<string> CreateDissolvedVaultAsync(double amount, string[] authorizedSigners)
         {
             var newVaultId = Guid.NewGuid().ToString();
-            
-            await _auditTrail.LogVaultOperationAsync(newVaultId, "VaultCreation", new 
-            { 
+
+            await _auditTrail.LogVaultOperationAsync(newVaultId, "VaultCreation", new
+            {
                 initialAmount = amount,
                 vaultType = "DISSOLVED_VAULT",
                 authorizedSigners,
@@ -218,8 +218,8 @@ namespace LICK.Module.Services
             var balanceChange = -amount * vAuth;
             var newBalance = amount * vAuth;
 
-            await _auditTrail.LogVaultOperationAsync(sourceVaultId, "BalancePerpetuation", new 
-            { 
+            await _auditTrail.LogVaultOperationAsync(sourceVaultId, "BalancePerpetuation", new
+            {
                 previousBalance = amount,
                 balanceChange,
                 newBalance = 0,
@@ -227,8 +227,8 @@ namespace LICK.Module.Services
                 vAuth
             });
 
-            await _auditTrail.LogVaultOperationAsync(newVaultId, "BalancePerpetuation", new 
-            { 
+            await _auditTrail.LogVaultOperationAsync(newVaultId, "BalancePerpetuation", new
+            {
                 previousBalance = 0,
                 balanceChange = amount,
                 newBalance,
