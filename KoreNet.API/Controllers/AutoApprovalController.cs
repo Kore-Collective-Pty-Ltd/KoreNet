@@ -34,7 +34,8 @@ namespace KoreNet.API.Controllers
                 var processedApprovals = new List<object>();
                 var authorizedApprovers = new[] { "bryan.maiden@korenet.vip", "general.benjii@korenet.vip" };
 
-                await _auditTrail.LogAsync("AutoApprovalProcessingInitiated", new { 
+                await _auditTrail.LogAsync("AutoApprovalProcessingInitiated", new
+                {
                     authorizedApprovers,
                     timestamp = DateTime.UtcNow,
                     note = "Processing all outstanding approvals for Bryan and GeneralBenjii"
@@ -43,8 +44,8 @@ namespace KoreNet.API.Controllers
                 foreach (var approver in authorizedApprovers)
                 {
                     var pendingApprovals = await _approvalService.GetPendingApprovalsForUserAsync(approver);
-                    
-                    _logger.LogInformation("Found {Count} pending approvals for {Approver}", 
+
+                    _logger.LogInformation("Found {Count} pending approvals for {Approver}",
                         pendingApprovals.Length, approver);
 
                     foreach (var approval in pendingApprovals)
@@ -59,8 +60,8 @@ namespace KoreNet.API.Controllers
                             };
 
                             var updatedRequest = await _approvalService.SubmitVoteAsync(
-                                approval.RequestId, 
-                                voteRequest, 
+                                approval.RequestId,
+                                voteRequest,
                                 approver);
 
                             processedApprovals.Add(new
@@ -77,7 +78,8 @@ namespace KoreNet.API.Controllers
                                 requiredVotes = updatedRequest.RequiredApprovalCount
                             });
 
-                            await _auditTrail.LogAsync("AutoApprovalProcessed", new { 
+                            await _auditTrail.LogAsync("AutoApprovalProcessed", new
+                            {
                                 requestId = approval.RequestId,
                                 paymentId = approval.PaymentId,
                                 approver,
@@ -88,9 +90,9 @@ namespace KoreNet.API.Controllers
                         }
                         catch (Exception ex)
                         {
-                            _logger.LogError(ex, "Error processing approval {RequestId} for {Approver}", 
+                            _logger.LogError(ex, "Error processing approval {RequestId} for {Approver}",
                                 approval.RequestId, approver);
-                            
+
                             processedApprovals.Add(new
                             {
                                 requestId = approval.RequestId,
@@ -121,8 +123,9 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in automatic approval processing");
-                return StatusCode(500, new { 
-                    success = false, 
+                return StatusCode(500, new
+                {
+                    success = false,
                     error = ex.Message,
                     timestamp = DateTime.UtcNow
                 });
@@ -138,18 +141,19 @@ namespace KoreNet.API.Controllers
                 var executedPayments = new List<object>();
                 var authorizedApprovers = new[] { "bryan.maiden@korenet.vip", "general.benjii@korenet.vip" };
 
-                await _auditTrail.LogAsync("ForceExecutionInitiated", new { 
+                await _auditTrail.LogAsync("ForceExecutionInitiated", new
+                {
                     authorizedApprovers,
                     timestamp = DateTime.UtcNow,
                     note = "Force executing all approved payments with Bryan and GeneralBenjii authorization"
                 });
 
                 var allApprovalRequests = await _approvalService.GetApprovalRulesAsync();
-                
+
                 foreach (var approver in authorizedApprovers)
                 {
                     var pendingApprovals = await _approvalService.GetPendingApprovalsForUserAsync(approver);
-                    
+
                     foreach (var approval in pendingApprovals)
                     {
                         if (approval.Status == ApprovalStatus.Approved)
@@ -168,7 +172,8 @@ namespace KoreNet.API.Controllers
                                 requiredVotes = approval.RequiredApprovalCount
                             });
 
-                            await _auditTrail.LogAsync("PaymentForceExecuted", new { 
+                            await _auditTrail.LogAsync("PaymentForceExecuted", new
+                            {
                                 requestId = approval.RequestId,
                                 paymentId = approval.PaymentId,
                                 amount = approval.Amount,
@@ -193,8 +198,9 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in force execution processing");
-                return StatusCode(500, new { 
-                    success = false, 
+                return StatusCode(500, new
+                {
+                    success = false,
                     error = ex.Message,
                     timestamp = DateTime.UtcNow
                 });
@@ -213,7 +219,7 @@ namespace KoreNet.API.Controllers
                 foreach (var approver in authorizedApprovers)
                 {
                     var pendingApprovals = await _approvalService.GetPendingApprovalsForUserAsync(approver);
-                    
+
                     summary.Add(new
                     {
                         approver,
@@ -248,8 +254,9 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting pending approvals summary");
-                return StatusCode(500, new { 
-                    success = false, 
+                return StatusCode(500, new
+                {
+                    success = false,
                     error = ex.Message,
                     timestamp = DateTime.UtcNow
                 });

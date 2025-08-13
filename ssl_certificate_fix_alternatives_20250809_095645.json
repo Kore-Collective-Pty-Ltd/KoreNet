@@ -1,0 +1,81 @@
+{
+  "timestamp": "2025-08-09T09:56:45.550319+00:00",
+  "current_cluster_issuer": {
+    "apiVersion": "cert-manager.io/v1",
+    "kind": "ClusterIssuer",
+    "metadata": {
+      "annotations": {
+        "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"cert-manager.io/v1\",\"kind\":\"ClusterIssuer\",\"metadata\":{\"annotations\":{},\"labels\":{\"app.kubernetes.io/managed-by\":\"Helm\"},\"name\":\"letsencrypt-prod\"},\"spec\":{\"acme\":{\"email\":\"bryan.fury@korenet.cloud\",\"privateKeySecretRef\":{\"name\":\"letsencrypt-prod\"},\"server\":\"https://acme-v02.api.letsencrypt.org/directory\",\"solvers\":[{\"http01\":{\"ingress\":{\"class\":\"nginx\",\"ingressTemplate\":{\"metadata\":{\"annotations\":{\"nginx.ingress.kubernetes.io/rewrite-target\":\"/\"}}}}}}]}}}\n"
+      },
+      "creationTimestamp": "2025-08-08T04:21:27Z",
+      "generation": 1,
+      "labels": {
+        "app.kubernetes.io/managed-by": "Helm"
+      },
+      "name": "letsencrypt-prod",
+      "resourceVersion": "7567377",
+      "uid": "813307ef-5823-4bdc-9f8a-3e5e405a3358"
+    },
+    "spec": {
+      "acme": {
+        "email": "bryan.fury@korenet.cloud",
+        "privateKeySecretRef": {
+          "name": "letsencrypt-prod"
+        },
+        "server": "https://acme-v02.api.letsencrypt.org/directory",
+        "solvers": [
+          {
+            "http01": {
+              "ingress": {
+                "class": "nginx",
+                "ingressTemplate": {
+                  "metadata": {
+                    "annotations": {
+                      "nginx.ingress.kubernetes.io/rewrite-target": "/"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "status": {
+      "acme": {
+        "lastPrivateKeyHash": "L6ij7W/uXTi0dp3psfm3mEjqlkq0YXok7ff8FlZUUOU=",
+        "lastRegisteredEmail": "bryan.fury@korenet.cloud"
+      },
+      "conditions": [
+        {
+          "lastTransitionTime": "2025-08-08T04:21:28Z",
+          "message": "The ACME account was registered with the ACME server",
+          "observedGeneration": 1,
+          "reason": "ACMEAccountRegistered",
+          "status": "True",
+          "type": "Ready"
+        }
+      ]
+    }
+  },
+  "alternative_approaches": [
+    {
+      "type": "simplified_http01",
+      "file": "letsencrypt-prod-simple-cluster-issuer.yaml",
+      "description": "Remove ingressTemplate to use default nginx pathType behavior"
+    },
+    {
+      "type": "dns01",
+      "file": "letsencrypt-prod-dns01-cluster-issuer.yaml",
+      "description": "Use DNS-01 challenges with Azure DNS (requires Azure credentials)"
+    }
+  ],
+  "recommendations": [
+    "Remove ingressTemplate to use default nginx behavior",
+    "1. Try simplified HTTP-01 approach first (easier to implement)",
+    "2. If HTTP-01 still fails, investigate nginx ingress controller configuration",
+    "3. Consider DNS-01 approach if HTTP connectivity cannot be resolved",
+    "4. Check if nginx ingress controller needs pathType configuration updates",
+    "5. Verify Azure DNS zone delegation is working correctly"
+  ]
+}

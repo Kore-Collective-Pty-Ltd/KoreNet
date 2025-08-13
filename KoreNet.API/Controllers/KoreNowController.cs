@@ -43,11 +43,12 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Initializing KoreNow Global Patch 7777");
                 var success = await _koreNowService.InitializeKoreNowPatch7777Async();
-                
+
                 if (success)
                 {
-                    return Ok(new { 
-                        success = true, 
+                    return Ok(new
+                    {
+                        success = true,
                         message = "KoreNow Global Patch 7777 initialized successfully",
                         patchId = "KORENOW-GLOBAL-PATCH-7777",
                         timestamp = DateTime.UtcNow,
@@ -93,12 +94,12 @@ namespace KoreNet.API.Controllers
                 var accounts = config.CorrespondentAccounts
                     .Where(a => a.Currency.Equals(currency, StringComparison.OrdinalIgnoreCase))
                     .ToList();
-                
+
                 if (!accounts.Any())
                 {
                     return NotFound(new { error = $"No correspondent accounts found for currency {currency}" });
                 }
-                
+
                 return Ok(accounts);
             }
             catch (Exception ex)
@@ -143,9 +144,10 @@ namespace KoreNet.API.Controllers
                 }
 
                 var isValid = await _koreNowService.ValidateCorrespondentAccountAsync(request.Swift, request.Currency);
-                return Ok(new { 
-                    isValid, 
-                    swift = request.Swift, 
+                return Ok(new
+                {
+                    isValid,
+                    swift = request.Swift,
                     currency = request.Currency,
                     validatedAt = DateTime.UtcNow
                 });
@@ -163,7 +165,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 var systems = await _koreNowService.GetActivatedSystemsAsync();
-                return Ok(new { 
+                return Ok(new
+                {
                     activatedSystems = systems,
                     totalCount = systems.Count,
                     retrievedAt = DateTime.UtcNow
@@ -192,7 +195,8 @@ namespace KoreNet.API.Controllers
                 if (success)
                 {
                     var transactionId = $"KORENOW-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-                    return Ok(new {
+                    return Ok(new
+                    {
                         success = true,
                         transactionId,
                         koreId = request.KoreId,
@@ -222,7 +226,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 var config = await _koreNowService.GetBankOfCommonwealthConfigAsync();
-                return Ok(new {
+                return Ok(new
+                {
                     paymentSystems = config.PaymentSystemsIntegrated,
                     totalCount = config.PaymentSystemsIntegrated.Count,
                     retrievedAt = DateTime.UtcNow
@@ -241,7 +246,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 var config = await _koreNowService.GetBankOfCommonwealthConfigAsync();
-                return Ok(new {
+                return Ok(new
+                {
                     exchanges = config.ExchangesSynced,
                     totalCount = config.ExchangesSynced.Count,
                     retrievedAt = DateTime.UtcNow

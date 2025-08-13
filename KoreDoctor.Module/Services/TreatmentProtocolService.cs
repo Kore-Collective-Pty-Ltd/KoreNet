@@ -38,7 +38,7 @@ namespace KoreDoctor.Module.Services
         public async Task<TreatmentPlan> PrescribeTreatmentAsync(DiagnosisResult diagnosis)
         {
             var startTime = DateTime.UtcNow;
-            
+
             try
             {
                 _logger.LogInformation($"Prescribing treatment for diagnosis: {diagnosis.DiagnosisId}");
@@ -71,9 +71,9 @@ namespace KoreDoctor.Module.Services
                 }
 
                 await LogTreatmentPrescriptionAsync(treatmentPlan, diagnosis);
-                
+
                 _logger.LogInformation($"Treatment prescribed: {treatmentPlan.TreatmentId} for diagnosis {diagnosis.DiagnosisId}");
-                
+
                 return treatmentPlan;
             }
             catch (Exception ex)
@@ -86,7 +86,7 @@ namespace KoreDoctor.Module.Services
         public async Task<TreatmentResult> ExecuteTreatmentAsync(TreatmentPlan treatmentPlan)
         {
             var startTime = DateTime.UtcNow;
-            
+
             try
             {
                 _logger.LogInformation($"Executing treatment: {treatmentPlan.TreatmentId}");
@@ -114,11 +114,11 @@ namespace KoreDoctor.Module.Services
                     if (!stepResult.Success)
                     {
                         _logger.LogWarning($"Treatment step failed: {step.StepId} in treatment {treatmentPlan.TreatmentId}");
-                        
+
                         executionResult.Status = "FAILED";
                         executionResult.FailureReason = stepResult.ErrorMessage;
                         executionResult.StepResults = stepResults;
-                        
+
                         await InitiateRollbackAsync(treatmentPlan, stepResults);
                         break;
                     }
@@ -135,15 +135,15 @@ namespace KoreDoctor.Module.Services
                 executionResult.StepResults = stepResults;
 
                 await LogTreatmentExecutionAsync(executionResult);
-                
+
                 _logger.LogInformation($"Treatment execution completed: {treatmentPlan.TreatmentId} with status {executionResult.Status}");
-                
+
                 return executionResult;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error executing treatment {treatmentPlan.TreatmentId}");
-                
+
                 return new TreatmentResult
                 {
                     TreatmentId = treatmentPlan.TreatmentId,
@@ -160,7 +160,7 @@ namespace KoreDoctor.Module.Services
         public async Task<List<TreatmentOption>> GenerateTreatmentOptionsAsync(DiagnosisResult diagnosis)
         {
             var treatmentOptions = new List<TreatmentOption>();
-            
+
             try
             {
                 _logger.LogInformation($"Generating treatment options for diagnosis: {diagnosis.DiagnosisType}");
@@ -180,7 +180,7 @@ namespace KoreDoctor.Module.Services
                     .ToList();
 
                 _logger.LogInformation($"Generated {treatmentOptions.Count} treatment options for diagnosis {diagnosis.DiagnosisId}");
-                
+
                 return treatmentOptions;
             }
             catch (Exception ex)
@@ -213,7 +213,7 @@ namespace KoreDoctor.Module.Services
                 };
 
                 await LogEmergencyTreatmentAsync(emergencyTreatment, issueType, severity);
-                
+
                 return emergencyTreatment;
             }
             catch (Exception ex)
@@ -373,9 +373,9 @@ namespace KoreDoctor.Module.Services
             }
 
             var selectedTreatment = options.First();
-            
+
             _logger.LogInformation($"Selected treatment: {selectedTreatment.TreatmentType} for diagnosis {diagnosis.DiagnosisId}");
-            
+
             return selectedTreatment;
         }
 
@@ -389,7 +389,7 @@ namespace KoreDoctor.Module.Services
             if (!treatment.AutoApprovalEligible)
             {
                 workflow.RequiredApprovals.Add("SYSTEM_ADMINISTRATOR");
-                
+
                 if (treatment.RiskLevel == "HIGH")
                 {
                     workflow.RequiredApprovals.Add("COMPLIANCE_OFFICER");
@@ -418,7 +418,7 @@ namespace KoreDoctor.Module.Services
         private async Task<TreatmentStepResult> ExecuteTreatmentStepAsync(TreatmentStep step, TreatmentPlan treatmentPlan)
         {
             var startTime = DateTime.UtcNow;
-            
+
             try
             {
                 _logger.LogInformation($"Executing treatment step: {step.StepId}");
@@ -460,7 +460,7 @@ namespace KoreDoctor.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error executing treatment step {step.StepId}");
-                
+
                 return new TreatmentStepResult
                 {
                     StepId = step.StepId,
@@ -492,7 +492,7 @@ namespace KoreDoctor.Module.Services
         {
             var network = step.Parameters.GetValueOrDefault("network")?.ToString();
             var operation = step.Parameters.GetValueOrDefault("operation")?.ToString();
-            
+
             if (network != null && operation == "RESTART")
             {
                 await Task.Delay(2000);
@@ -502,7 +502,7 @@ namespace KoreDoctor.Module.Services
         private async Task ExecuteHealthCheckAsync(TreatmentStep step)
         {
             var network = step.Parameters.GetValueOrDefault("network")?.ToString();
-            
+
             if (network != null)
             {
                 var healthStatus = await _validatorCoordinator.AreValidatorsHealthyAsync();
@@ -512,7 +512,7 @@ namespace KoreDoctor.Module.Services
         private async Task InitiateRollbackAsync(TreatmentPlan treatmentPlan, List<TreatmentStepResult> completedSteps)
         {
             _logger.LogInformation($"Initiating rollback for treatment: {treatmentPlan.TreatmentId}");
-            
+
             foreach (var step in treatmentPlan.RollbackPlan.RollbackSteps.Reverse())
             {
                 await ExecuteTreatmentStepAsync(step, treatmentPlan);
