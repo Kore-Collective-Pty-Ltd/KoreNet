@@ -274,7 +274,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("investec/create-nostro-vault")]
-        public async Task<IActionResult> CreateInvestecNostroVault([FromBody] InvestecNostroVaultRequest request)
+        public async Task<IActionResult> CreateInvestecNostroVault([FromBody] Models.InvestecNostroVaultRequest request)
         {
             try
             {
