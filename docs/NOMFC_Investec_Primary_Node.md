@@ -1,6 +1,6 @@
 # NOMFC Investec Primary Node Accounts
 
-Branding: #NotOnMyF!@kingContinent (#NOMFC)
+Branding: #NotOnMyContinent (#NOMFC)
 Registered entity name retained where legally required: The 4one7 Movement NPO
 
 Supported Currencies
@@ -73,3 +73,15 @@ Notes
 - Only the registered name remains as “4one7”; public-facing branding updated to NOMFC across clusters and scripts.
 - Sovereign account is the Infinity account across all clusters.
 - Pending confirmations: currencies, balances, custodians/emails, multi-sig thresholds, signers per account; Compliance/Escrow/Flashline/Mirror specifics; PSP/exchange partner list; enablement of ESG, tokenized assets, AI dashboards, kill switches, quarantine vaults.
+
+## Global Mesh Integration
+
+- This Investec node serves as the Sovereign Infinity hub for all clusters.
+- Vale liquidity bridge: participants Citibank, Capitec, JP Morgan, Bank of China; payouts via Bank of China; endpoint vale.korenet.cloud.
+- Partners enabled for go-live: OVEX, Bybit, VALR, Upstream. Recommended partners present but disabled by default.
+- See Global Infinity Mesh schema and example for regional nodes, pairings, and governance.
+- References:
+  - docs/global_mesh.schema.json
+  - docs/global_mesh.example.json
+  - docs/GlobalInfinityMesh.md
+  - docs/GlobalMesh_Pairings.md
