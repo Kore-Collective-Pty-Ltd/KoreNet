@@ -112,9 +112,10 @@ namespace KoreNet.API.Handlers
         {
             await _auditTrail.LogAsync("ValidateJurisdictionCompliance", new { vaultId, jurisdiction, operationType, amount });
 
-            var jurisdictionEnum = Enum.Parse<JurisdictionType>(jurisdiction, true);
-            var isCompliant = await _complianceService.ValidateJurisdictionComplianceAsync(jurisdictionEnum, operationType, amount, vaultId);
-            var issues = await _complianceService.GetComplianceIssuesAsync(jurisdictionEnum, operationType, amount, vaultId);
+            var jurisdictionEnum = Enum.Parse<Fabric.Data.Data.Models.JurisdictionType>(jurisdiction, true);
+            var commonJurisdictionEnum = (Common.Fabric.Models.JurisdictionType)(int)jurisdictionEnum;
+            var isCompliant = await _complianceService.ValidateJurisdictionComplianceAsync(commonJurisdictionEnum, operationType, amount, vaultId);
+            var issues = await _complianceService.GetComplianceIssuesAsync(commonJurisdictionEnum, operationType, amount, vaultId);
 
             return new
             {
@@ -146,6 +147,116 @@ namespace KoreNet.API.Handlers
                 bondId,
                 bondCertificate
             };
+        }
+
+        public async Task<string> RegisterGlobalCollateralAccountAsync(Guid vaultId, string accountHolderName, string accountNumber, string collateralType, bool enableInfinityFeatures, bool enableMoneyCreation, bool enableGoldCertificates)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("RegisterGlobalCollateralAccount", new 
+                { 
+                    vaultId,
+                    accountHolderName,
+                    accountNumber,
+                    collateralType,
+                    infinityFeatures = enableInfinityFeatures
+                });
+
+                var pairing = new BankAccountPairing
+                {
+                    Id = Guid.NewGuid(),
+                    VaultId = vaultId,
+                    BankName = "Global Collateral Bank",
+                    AccountNumber = accountNumber,
+                    SwiftCode = "GLBLZAJJ",
+                    Jurisdiction = JurisdictionType.SARB,
+                    IsActive = true,
+                    IsGlobalCollateralAccount = true,
+                    IsInfinityAccount = enableInfinityFeatures,
+                    CollateralAccountType = collateralType,
+                    EscrowEnabled = true,
+                    LedgerSyncEnabled = true,
+                    STPEnabled = true,
+                    MoneyCreationEnabled = enableMoneyCreation,
+                    GoldCertificatesEnabled = enableGoldCertificates,
+                    AuthorizedSigners = new[] { accountHolderName, "Sovereign Authority", "Global Collateral Manager" },
+                    CreatedAt = DateTime.UtcNow,
+                    LastModified = DateTime.UtcNow
+                };
+
+                var result = await _bankAccountRepository.CreateAsync(pairing);
+
+                await _auditTrail.LogAsync("GlobalCollateralAccountRegistered", new 
+                { 
+                    pairingId = result.Id,
+                    vaultId,
+                    accountHolderName,
+                    accountNumber,
+                    collateralType
+                });
+
+                return result.Id.ToString();
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("RegisterGlobalCollateralAccountError", new { error = ex.Message });
+                throw;
+            }
+        }
+
+        public async Task<string> RegisterNostroAccountAsync(Guid vaultId, string bankName, string nostroAccountNumber, string swiftCode, string correspondentBank, bool enableSTP, bool enableLedgerSync)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("RegisterNostroAccount", new 
+                { 
+                    vaultId,
+                    bankName,
+                    nostroAccountNumber,
+                    correspondentBank,
+                    enableSTP,
+                    enableLedgerSync
+                });
+
+                var pairing = new BankAccountPairing
+                {
+                    Id = Guid.NewGuid(),
+                    VaultId = vaultId,
+                    BankName = bankName,
+                    AccountNumber = nostroAccountNumber,
+                    SwiftCode = swiftCode,
+                    Jurisdiction = JurisdictionType.SARB,
+                    IsActive = true,
+                    IsNostroAccount = true,
+                    NostroAccountReference = $"{bankName}-{correspondentBank}-NOSTRO",
+                    EscrowEnabled = true,
+                    LedgerSyncEnabled = enableLedgerSync,
+                    STPEnabled = enableSTP,
+                    MoneyCreationEnabled = true,
+                    GoldCertificatesEnabled = true,
+                    AuthorizedSigners = new[] { "Nostro Manager", "Correspondent Bank Authority", "Sovereign Authority" },
+                    CreatedAt = DateTime.UtcNow,
+                    LastModified = DateTime.UtcNow
+                };
+
+                var result = await _bankAccountRepository.CreateAsync(pairing);
+
+                await _auditTrail.LogAsync("NostroAccountRegistered", new 
+                { 
+                    pairingId = result.Id,
+                    vaultId,
+                    nostroAccountNumber,
+                    bankName,
+                    correspondentBank
+                });
+
+                return result.Id.ToString();
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("RegisterNostroAccountError", new { error = ex.Message });
+                throw;
+            }
         }
     }
 }
