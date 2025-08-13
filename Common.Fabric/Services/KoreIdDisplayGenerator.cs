@@ -16,12 +16,12 @@ namespace Common.Fabric.Services
 
     public class KoreIdDisplayGenerator : IKoreIdDisplayGenerator
     {
-        private readonly IKoreIdDisplayService _displayService;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<KoreIdDisplayGenerator> _logger;
 
-        public KoreIdDisplayGenerator(IKoreIdDisplayService displayService, ILogger<KoreIdDisplayGenerator> logger)
+        public KoreIdDisplayGenerator(IKoreIdService koreIdService, ILogger<KoreIdDisplayGenerator> logger)
         {
-            _displayService = displayService;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -29,7 +29,7 @@ namespace Common.Fabric.Services
         {
             try
             {
-                var displayId = await _displayService.GenerateKoreIdDisplayAsync(idType, null, currency);
+                var displayId = await _koreIdService.GenerateKoreIdDisplayAsync(idType, null, currency);
                 _logger.LogInformation("Generated KoreID Display: {DisplayId}", displayId);
                 return displayId;
             }
@@ -42,7 +42,7 @@ namespace Common.Fabric.Services
 
         public async Task<bool> ValidateDisplayIdAsync(string displayId)
         {
-            return await _displayService.ValidateKoreIdDisplayAsync(displayId);
+            return await _koreIdService.ValidateKoreIdDisplayAsync(displayId);
         }
 
         public async Task<string> GenerateVaultDisplayIdAsync()
