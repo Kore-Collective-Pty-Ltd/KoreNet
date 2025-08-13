@@ -12,8 +12,8 @@ namespace KoreChain.Validators.Services
 {
     public interface IBitcoinValidatorService
     {
-        Task<ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
     }
 
@@ -41,14 +41,14 @@ namespace KoreChain.Validators.Services
             _feeRate = int.Parse(_configuration["KoreChain:Validators:Bitcoin:FeeRate"] ?? "20");
         }
 
-        public async Task<ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency)
         {
             try
             {
                 if (string.IsNullOrEmpty(toAddress) || (!toAddress.StartsWith("1") && !toAddress.StartsWith("3") && !toAddress.StartsWith("bc1")))
                 {
                     await _auditTrail.LogAsync("BitcoinValidatorInvalidAddress", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
                     {
                         Success = false,
                         Error = "Invalid Bitcoin address format",
@@ -63,7 +63,7 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     await _auditTrail.LogAsync("BitcoinValidatorUnsupportedCurrency", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
                     {
                         Success = false,
                         Error = $"Unsupported currency: {currency}",
@@ -74,7 +74,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("BitcoinValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = false,
                     Error = ex.Message,
@@ -83,7 +83,7 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateBtcTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBtcTransactionAsync(string toAddress, double amount)
         {
             try
             {
@@ -229,7 +229,7 @@ namespace KoreChain.Validators.Services
                         network = _network
                     });
 
-                    return new ValidatorTransactionResult
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
                     {
                         Success = true,
                         TransactionHash = txHash,
@@ -261,7 +261,7 @@ namespace KoreChain.Validators.Services
                         network = _network
                     });
 
-                    return new ValidatorTransactionResult
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
                     {
                         Success = true,
                         TransactionHash = txHash,
@@ -291,7 +291,7 @@ namespace KoreChain.Validators.Services
                     network = _network
                 });
 
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = true,
                     TransactionHash = txHash,
@@ -301,7 +301,7 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
             try
             {
@@ -315,7 +315,7 @@ namespace KoreChain.Validators.Services
                         note = "Bitcoin transaction validation"
                     });
 
-                    return new ValidatorTransactionResult
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
                     {
                         Success = true,
                         TransactionHash = txHash,
@@ -324,7 +324,7 @@ namespace KoreChain.Validators.Services
                     };
                 }
 
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = false,
                     Error = "Invalid Bitcoin transaction hash format",
@@ -334,7 +334,7 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("BitcoinValidatorValidationError", new { error = ex.Message, txHash });
-                return new ValidatorTransactionResult
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
                 {
                     Success = false,
                     Error = ex.Message,

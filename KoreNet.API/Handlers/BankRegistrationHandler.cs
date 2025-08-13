@@ -7,17 +7,6 @@ using Fabric.Data.Repositories;
 
 namespace KoreNet.API.Handlers
 {
-    public interface IBankRegistrationHandler
-    {
-        Task<string> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, string regulatoryComplianceLevel);
-        Task<object> CreateSovereignVaultAsync(string ownerId, double initialBalance, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, bool generateCallableBond);
-        Task<string> RegisterBankAccountAsync(Guid vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction);
-        Task<object> ValidateJurisdictionComplianceAsync(Guid vaultId, string jurisdiction, string operationType, double amount);
-        Task<object> GenerateCallableInsuranceBondAsync(Guid vaultId, string jurisdiction, double vaultBalance);
-        Task<string> RegisterGlobalCollateralAccountAsync(Guid vaultId, string accountHolderName, string accountNumber, string collateralType, bool enableInfinityFeatures, bool enableMoneyCreation, bool enableGoldCertificates);
-        Task<string> RegisterNostroAccountAsync(Guid vaultId, string bankName, string nostroAccountNumber, string swiftCode, string correspondentBank, bool enableSTP, bool enableLedgerSync);
-    }
-
     public class BankRegistrationHandler : IBankRegistrationHandler
     {
         private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
@@ -180,7 +169,7 @@ namespace KoreNet.API.Handlers
                     BankName = "Global Collateral Bank",
                     AccountNumber = accountNumber,
                     SwiftCode = "GLBLZAJJ",
-                    Jurisdiction = JurisdictionType.International,
+                    Jurisdiction = JurisdictionType.SARB,
                     IsActive = true,
                     IsGlobalCollateralAccount = true,
                     IsInfinityAccount = enableInfinityFeatures,
