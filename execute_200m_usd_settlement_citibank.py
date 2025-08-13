@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute $200M USD FIToFI Customer Credit Transfer to HARVER PORTES at Citibank
-Real settlement from KORENET-INF01-USD200M-20250813 to HARVER PORTES account 33071032958
+Real settlement from KORENET-INF01-USD200M-20250813 to HARVER PORTES account 4001234567890
 Using PACS webhook endpoint that bypassed authentication successfully in previous settlements
 """
 
@@ -42,7 +42,7 @@ CREDITOR_INFO = {
     "state": "NY",
     "postalCode": "10474",
     "country": "US",
-    "accountId": "33071032958"
+    "accountId": "4001234567890"
 }
 
 REQUIRED_SIGNERS = [
