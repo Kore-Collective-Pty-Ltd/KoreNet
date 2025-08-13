@@ -713,3 +713,6 @@ korerouter-module:
     requests:
       cpu: 250m
       memory: 256Mi
+
+certManager:
+  clusterIssuer: "letsencrypt-prod"
