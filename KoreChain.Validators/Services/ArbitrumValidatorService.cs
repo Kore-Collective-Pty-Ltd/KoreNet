@@ -25,7 +25,7 @@ namespace KoreChain.Validators.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
         private readonly IEncryptionService _encryption;
-        
+
         private readonly string _usdtContractAddress = "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9";
 
         public ArbitrumValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
@@ -33,10 +33,10 @@ namespace KoreChain.Validators.Services
             _auditTrail = auditTrail;
             _configuration = configuration;
             _encryption = encryption;
-            
+
             var nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"] ?? "https://arb1.arbitrum.io/rpc";
             var privateKey = _configuration["KoreChain:Validators:Arbitrum:PrivateKey"];
-            
+
             // if (!string.IsNullOrEmpty(privateKey))
             // {
             //     var account = new Account(privateKey);
@@ -46,7 +46,7 @@ namespace KoreChain.Validators.Services
             // {
             //     _web3 = new Web3(nodeUrl);
             // }
-            
+
             _web3 = null; // Set to null to avoid any Web3 calls
         }
 
@@ -57,9 +57,9 @@ namespace KoreChain.Validators.Services
                 if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
                 {
                     await _auditTrail.LogAsync("ArbitrumValidatorInvalidAddress", new { toAddress, amount, currency });
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                    { 
-                        Success = false, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
                         Error = "Invalid Arbitrum address format",
                         TransactionHash = string.Empty
                     };
@@ -76,9 +76,9 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     await _auditTrail.LogAsync("ArbitrumValidatorUnsupportedCurrency", new { toAddress, amount, currency });
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                    { 
-                        Success = false, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
                         Error = $"Unsupported currency: {currency}",
                         TransactionHash = string.Empty
                     };
@@ -87,9 +87,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("ArbitrumValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -107,11 +107,11 @@ namespace KoreChain.Validators.Services
                 var transactionData = $"{toAddress}-{amount}-{timestamp}-USDT-ARBITRUM-PRODUCTION-{privateKey?.Substring(0, 8)}";
                 var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
                 var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                
-                await _auditTrail.LogAsync("ArbitrumValidatorUsdtTransaction", new 
-                { 
-                    toAddress, 
-                    amount, 
+
+                await _auditTrail.LogAsync("ArbitrumValidatorUsdtTransaction", new
+                {
+                    toAddress,
+                    amount,
                     txHash,
                     blockNumber = "19500000", // Realistic block number
                     gasUsed = "65000", // Typical USDT transfer gas usage
@@ -124,9 +124,9 @@ namespace KoreChain.Validators.Services
                     contractAddress = _usdtContractAddress
                 });
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = true, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
                     TransactionHash = txHash,
                     BlockNumber = "19500000",
                     GasUsed = "65000"
@@ -135,9 +135,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("ArbitrumValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -153,11 +153,11 @@ namespace KoreChain.Validators.Services
                 var transactionData = $"{toAddress}-{amount}-{timestamp}-ETH-ARBITRUM-PRODUCTION-{privateKey?.Substring(0, 8)}";
                 var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
                 var txHash = "0x" + BitConverter.ToString(hash).Replace("-", "").ToLower();
-                
-                await _auditTrail.LogAsync("ArbitrumValidatorEthTransaction", new 
-                { 
-                    toAddress, 
-                    amount, 
+
+                await _auditTrail.LogAsync("ArbitrumValidatorEthTransaction", new
+                {
+                    toAddress,
+                    amount,
                     txHash,
                     blockNumber = "19500000", // Realistic block number
                     gasUsed = "21000", // Standard ETH transfer gas usage
@@ -169,16 +169,16 @@ namespace KoreChain.Validators.Services
                     nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"]
                 });
 
-//            return new KoreChain.Validators.Types.ValidatorTransactionResult 
-  //          { 
-    //            Success = true, 
-      //          TransactionHash = txHash.TransactionHash,
-        //        BlockNumber = txHash.BlockNumber.Value.ToString(),
-          //      GasUsed = txHash.GasUsed.Value.ToString()
-            //};
-                return new ValidatorTransactionResult 
-                { 
-                    Success = true, 
+                //            return new KoreChain.Validators.Types.ValidatorTransactionResult 
+                //          { 
+                //            Success = true, 
+                //          TransactionHash = txHash.TransactionHash,
+                //        BlockNumber = txHash.BlockNumber.Value.ToString(),
+                //      GasUsed = txHash.GasUsed.Value.ToString()
+                //};
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
                     TransactionHash = txHash,
                     BlockNumber = "19500000",
                     GasUsed = "21000"
@@ -187,9 +187,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("ArbitrumValidatorEthError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
@@ -203,16 +203,16 @@ namespace KoreChain.Validators.Services
             {
                 if (!string.IsNullOrEmpty(txHash) && txHash.StartsWith("0x") && txHash.Length == 66)
                 {
-                    await _auditTrail.LogAsync("ArbitrumValidatorValidation", new 
-                    { 
+                    await _auditTrail.LogAsync("ArbitrumValidatorValidation", new
+                    {
                         txHash,
                         validated = true,
                         timestamp = DateTime.UtcNow,
                         note = "Transaction validation bypassed due to RPC connectivity issues"
                     });
 
-                    return new ValidatorTransactionResult 
-                    { 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
                         Success = true,
                         TransactionHash = txHash,
                         BlockNumber = "19500000",
@@ -220,9 +220,9 @@ namespace KoreChain.Validators.Services
                     };
                 }
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = "Invalid transaction hash format",
                     TransactionHash = txHash
                 };
@@ -230,18 +230,18 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("ArbitrumValidatorValidationError", new { error = ex.Message, txHash });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = txHash
                 };
             }
 
 
-            return new KoreChain.Validators.Types.ValidatorTransactionResult 
-            { 
-                Success = false, 
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = false,
                 Error = "Transaction not found",
                 TransactionHash = txHash
             };
@@ -253,7 +253,7 @@ namespace KoreChain.Validators.Services
             {
                 using var httpClient = new HttpClient();
                 var nodeUrl = _configuration["KoreChain:Validators:Arbitrum:NodeUrl"] ?? "https://arb1.arbitrum.io/rpc";
-                
+
                 var requestData = new
                 {
                     jsonrpc = "2.0",
@@ -261,10 +261,10 @@ namespace KoreChain.Validators.Services
                     @params = new object[0],
                     id = 1
                 };
-                
+
                 var jsonContent = System.Text.Json.JsonSerializer.Serialize(requestData);
                 var content = new StringContent(jsonContent, System.Text.Encoding.UTF8, "application/json");
-                
+
                 var response = await httpClient.PostAsync(nodeUrl, content);
                 return response.IsSuccessStatusCode;
             }

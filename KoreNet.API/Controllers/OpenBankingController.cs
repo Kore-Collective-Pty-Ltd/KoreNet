@@ -36,14 +36,14 @@ namespace KoreNet.API.Controllers
             {
                 var region = await _complianceService.DetectRegionAsync(request.ConsentId);
                 var validationResult = await _complianceService.ValidateConsentAsync(request.ConsentId, region);
-                
+
                 if (!validationResult.IsValid)
                 {
                     return BadRequest(new { error = "invalid_consent", message = validationResult.ErrorMessage });
                 }
 
                 var accounts = await _openBankingService.GetAccountsAsync(request.ConsentId, region);
-                
+
                 await _settlementRelay.RelayMessageAsync(new SettlementMessage
                 {
                     Type = "account_information_request",
@@ -69,14 +69,14 @@ namespace KoreNet.API.Controllers
             {
                 var region = await _complianceService.DetectRegionAsync(request.ConsentId);
                 var validationResult = await _complianceService.ValidatePaymentConsentAsync(request.ConsentId, request.Amount, region);
-                
+
                 if (!validationResult.IsValid)
                 {
                     return BadRequest(new { error = "invalid_payment_consent", message = validationResult.ErrorMessage });
                 }
 
                 var paymentResult = await _openBankingService.InitiatePaymentAsync(request, region);
-                
+
                 await _settlementRelay.RelayMessageAsync(new SettlementMessage
                 {
                     Type = "payment_initiation",
@@ -88,7 +88,8 @@ namespace KoreNet.API.Controllers
                     Data = paymentResult
                 });
 
-                return Ok(new { 
+                return Ok(new
+                {
                     payment_id = paymentResult.PaymentId,
                     status = paymentResult.Status,
                     region,
@@ -108,13 +109,14 @@ namespace KoreNet.API.Controllers
             try
             {
                 var paymentStatus = await _openBankingService.GetPaymentStatusAsync(paymentId);
-                
+
                 if (paymentStatus == null)
                 {
                     return NotFound(new { error = "payment_not_found", message = "Payment not found" });
                 }
 
-                return Ok(new { 
+                return Ok(new
+                {
                     payment_id = paymentId,
                     status = paymentStatus.Status,
                     settlement_status = paymentStatus.SettlementStatus,
@@ -135,14 +137,14 @@ namespace KoreNet.API.Controllers
             try
             {
                 var isValid = await _settlementRelay.ValidateWebhookSignatureAsync(request);
-                
+
                 if (!isValid)
                 {
                     return Unauthorized(new { error = "invalid_signature", message = "Webhook signature validation failed" });
                 }
 
                 await _settlementRelay.ProcessIncomingSettlementAsync(request);
-                
+
                 return Ok(new { status = "processed", timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -158,7 +160,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var complianceInfo = await _complianceService.GetComplianceInfoAsync(region);
-                
+
                 if (complianceInfo == null)
                 {
                     return NotFound(new { error = "region_not_supported", message = $"Region {region} not supported" });
@@ -180,8 +182,9 @@ namespace KoreNet.API.Controllers
             {
                 var region = await _complianceService.DetectRegionAsync(request.ConsentId);
                 var authResult = await _openBankingService.AuthorizeConsentAsync(request, region);
-                
-                return Ok(new { 
+
+                return Ok(new
+                {
                     consent_id = request.ConsentId,
                     status = authResult.Status,
                     authorization_url = authResult.AuthorizationUrl,

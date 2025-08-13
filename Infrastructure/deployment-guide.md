@@ -137,3 +137,36 @@ Configure automated backups in Azure App Service for:
 
 ## Support
 For deployment issues, contact the KoreNet development team or refer to the main README.md for additional documentation.
+## Azure Key Vault & TLS Orchestrator
+
+This tool validates and, if requested, remediates Azure Key Vault access and TLS secret bindings for KoreNet.
+
+Location:
+- Infrastructure/helm/scripts/akv-tls-orchestrator.ps1
+
+Prerequisites:
+- Azure CLI 2.40+ authenticated (service principal preferred)
+- PowerShell 7.2+
+- kubectl configured (for AKS in-cluster checks)
+- OpenSSL installed on the operator host
+
+Defaults (production-aligned):
+- Key Vault: korenet-kv
+- Certificates: wildcardcloudcert (*.korenet.cloud), wildcardvipcert (*.korenet.vip)
+- Namespace: korenet
+- TLS secrets: korenet-api-tls, paylockx-monitor-tls
+
+Examples:
+- Diagnostics only (no changes), writes JSON report:
+  pwsh ./Infrastructure/helm/scripts/akv-tls-orchestrator.ps1 -DryRun
+
+- Create/update TLS secrets from Azure Key Vault PFX:
+  pwsh ./Infrastructure/helm/scripts/akv-tls-orchestrator.ps1 -PFXPassword 'REDACTED' -AutoRemediate
+
+- Include Terraform drift comparison:
+  pwsh ./Infrastructure/helm/scripts/akv-tls-orchestrator.ps1 -TerraformMode -TFStatePath ./Infrastructure/terraform/terraform.tfstate
+
+Notes:
+- ACME/Let’s Encrypt is not used in production. The orchestrator binds Azure Key Vault wildcard certificates via Kubernetes secrets.
+- Do not modify public nameservers. Network repairs focus on Private Endpoint and the privatelink.vaultcore.azure.net Private DNS zone.
+- NSG helper rules use safe public IP detection and timestamped names and validate creation automatically.

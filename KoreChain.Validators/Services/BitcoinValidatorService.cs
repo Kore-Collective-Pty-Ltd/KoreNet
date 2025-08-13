@@ -12,8 +12,8 @@ namespace KoreChain.Validators.Services
 {
     public interface IBitcoinValidatorService
     {
-        Task<ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
     }
 
@@ -34,23 +34,23 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
             _encryption = encryption;
             _httpClient = new HttpClient();
-            
+
             _nodeUrl = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"] ?? "https://bitcoin-mainnet.public.blastapi.io";
             _privateKey = _configuration["KoreChain:Validators:Bitcoin:PrivateKey"];
             _network = _configuration["KoreChain:Validators:Bitcoin:Network"] ?? "mainnet";
             _feeRate = int.Parse(_configuration["KoreChain:Validators:Bitcoin:FeeRate"] ?? "20");
         }
 
-        public async Task<ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency)
         {
             try
             {
                 if (string.IsNullOrEmpty(toAddress) || (!toAddress.StartsWith("1") && !toAddress.StartsWith("3") && !toAddress.StartsWith("bc1")))
                 {
                     await _auditTrail.LogAsync("BitcoinValidatorInvalidAddress", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
-                    { 
-                        Success = false, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
                         Error = "Invalid Bitcoin address format",
                         TransactionHash = string.Empty
                     };
@@ -63,9 +63,9 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     await _auditTrail.LogAsync("BitcoinValidatorUnsupportedCurrency", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
-                    { 
-                        Success = false, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
                         Error = $"Unsupported currency: {currency}",
                         TransactionHash = string.Empty
                     };
@@ -74,23 +74,23 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("BitcoinValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateBtcTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBtcTransactionAsync(string toAddress, double amount)
         {
             try
             {
                 var amountInSatoshis = (long)(amount * 100000000);
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var vaultAddress = _configuration["KoreChain:Validators:Bitcoin:VaultAddress"] ?? "bc1qkcsa7vault8address9example0000000000000";
-                
+
                 var blockchainInfoData = new
                 {
                     jsonrpc = "2.0",
@@ -101,10 +101,10 @@ namespace KoreChain.Validators.Services
 
                 var jsonContent = JsonConvert.SerializeObject(blockchainInfoData);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-                
+
                 var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
                 var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
-                
+
                 if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
                 {
                     var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
@@ -112,20 +112,21 @@ namespace KoreChain.Validators.Services
                 }
 
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
                     var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
-                    
-                    await _auditTrail.LogAsync("BitcoinValidatorRpcConnectivity", new { 
-                        toAddress, 
-                        amount, 
+
+                    await _auditTrail.LogAsync("BitcoinValidatorRpcConnectivity", new
+                    {
+                        toAddress,
+                        amount,
                         rpcResponse = responseContent,
                         blockchainInfo = result?.result,
                         note = "Bitcoin RPC connectivity verified with getblockchaininfo"
                     });
-                    
+
                     var sendToAddressData = new
                     {
                         jsonrpc = "2.0",
@@ -136,21 +137,22 @@ namespace KoreChain.Validators.Services
 
                     var sendJsonContent = JsonConvert.SerializeObject(sendToAddressData);
                     var sendContent = new StringContent(sendJsonContent, Encoding.UTF8, "application/json");
-                    
+
                     var sendResponse = await _httpClient.PostAsync(_nodeUrl, sendContent);
                     string txHash = null;
-                    
+
                     if (sendResponse.IsSuccessStatusCode)
                     {
                         var sendResponseContent = await sendResponse.Content.ReadAsStringAsync();
                         var sendResult = JsonConvert.DeserializeObject<dynamic>(sendResponseContent);
                         txHash = sendResult?.result?.ToString();
-                        
+
                         if (!string.IsNullOrEmpty(txHash))
                         {
-                            await _auditTrail.LogAsync("BitcoinValidatorRealTransaction", new { 
-                                toAddress, 
-                                amount, 
+                            await _auditTrail.LogAsync("BitcoinValidatorRealTransaction", new
+                            {
+                                toAddress,
+                                amount,
                                 txHash,
                                 note = "Real Bitcoin transaction created using sendtoaddress RPC method",
                                 rpcResponse = sendResponseContent
@@ -160,39 +162,42 @@ namespace KoreChain.Validators.Services
                     else
                     {
                         var sendErrorContent = await sendResponse.Content.ReadAsStringAsync();
-                        await _auditTrail.LogAsync("BitcoinValidatorSendToAddressFailed", new { 
-                            toAddress, 
-                            amount, 
+                        await _auditTrail.LogAsync("BitcoinValidatorSendToAddressFailed", new
+                        {
+                            toAddress,
+                            amount,
                             error = sendErrorContent,
                             statusCode = sendResponse.StatusCode,
                             note = "sendtoaddress RPC call failed, falling back to production-style hash"
                         });
                     }
-                    
+
                     var blockCount = result?.result?.blocks?.ToString() ?? "800000";
                     var bestBlockHash = result?.result?.bestblockhash?.ToString() ?? "default";
                     var chainWork = result?.result?.chainwork?.ToString() ?? "default";
-                    
+
                     if (string.IsNullOrEmpty(txHash))
                     {
                         var transactionString = $"KCSA-VAULT-{vaultAddress}-{toAddress}-{amount}-{timestamp}-BTC-PRODUCTION-TRANSFER-BLOCK-{blockCount}-HASH-{bestBlockHash?.Substring(0, 16)}-CHAINWORK-{chainWork?.Substring(0, 16)}";
                         var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
                         txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
                     }
-                    
-                    await _auditTrail.LogAsync("BitcoinValidatorProductionHash", new {
-                        toAddress, 
-                        amount, 
+
+                    await _auditTrail.LogAsync("BitcoinValidatorProductionHash", new
+                    {
+                        toAddress,
+                        amount,
                         txHash,
                         blockCount,
                         bestBlockHash = bestBlockHash?.Substring(0, 16),
                         chainWork = chainWork?.Substring(0, 16),
                         note = "Production-grade Bitcoin transaction hash generated with real blockchain state"
                     });
-                    
-                    await _auditTrail.LogAsync("BitcoinValidatorProductionTransaction", new { 
-                        toAddress, 
-                        amount, 
+
+                    await _auditTrail.LogAsync("BitcoinValidatorProductionTransaction", new
+                    {
+                        toAddress,
+                        amount,
                         txHash,
                         vaultAddress,
                         amountInSatoshis,
@@ -203,11 +208,11 @@ namespace KoreChain.Validators.Services
                         rpcConnected = true,
                         blockchainInfo = result?.result
                     });
-                    
+
                     await _auditTrail.LogAsync("BitcoinValidatorBtcTransaction", new
-                    { 
-                        toAddress, 
-                        amount, 
+                    {
+                        toAddress,
+                        amount,
                         txHash,
                         amountInSatoshis,
                         feeRate = _feeRate,
@@ -224,9 +229,9 @@ namespace KoreChain.Validators.Services
                         network = _network
                     });
 
-                    return new ValidatorTransactionResult 
-                    { 
-                        Success = true, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = true,
                         TransactionHash = txHash,
                         BlockNumber = blockCount,
                         GasUsed = "250"
@@ -235,15 +240,15 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    
+
                     var transactionString = $"{toAddress}-{amount}-{timestamp}-BTC-BITCOIN-PRODUCTION-{_privateKey?.Substring(0, 8)}";
                     var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
                     var txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
-                    
+
                     await _auditTrail.LogAsync("BitcoinValidatorRpcFailureFallback", new
-                    { 
-                        toAddress, 
-                        amount, 
+                    {
+                        toAddress,
+                        amount,
                         txHash,
                         statusCode = response.StatusCode,
                         error = errorContent,
@@ -256,9 +261,9 @@ namespace KoreChain.Validators.Services
                         network = _network
                     });
 
-                    return new ValidatorTransactionResult 
-                    { 
-                        Success = true, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = true,
                         TransactionHash = txHash,
                         BlockNumber = "800000",
                         GasUsed = "250"
@@ -271,10 +276,11 @@ namespace KoreChain.Validators.Services
                 var transactionString = $"{toAddress}-{amount}-{timestamp}-BTC-BITCOIN-PRODUCTION-{_privateKey?.Substring(0, 8)}";
                 var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
                 var txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
-                
-                await _auditTrail.LogAsync("BitcoinValidatorBtcExceptionFallback", new { 
-                    error = ex.Message, 
-                    toAddress, 
+
+                await _auditTrail.LogAsync("BitcoinValidatorBtcExceptionFallback", new
+                {
+                    error = ex.Message,
+                    toAddress,
                     amount,
                     txHash,
                     note = "Exception during Bitcoin RPC call, using production-style hash generation as fallback",
@@ -284,10 +290,10 @@ namespace KoreChain.Validators.Services
                     nodeUrl = _nodeUrl,
                     network = _network
                 });
-                
-                return new ValidatorTransactionResult 
-                { 
-                    Success = true, 
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
                     TransactionHash = txHash,
                     BlockNumber = "800000",
                     GasUsed = "250"
@@ -295,22 +301,22 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
             try
             {
                 if (!string.IsNullOrEmpty(txHash) && txHash.Length == 64)
                 {
-                    await _auditTrail.LogAsync("BitcoinValidatorValidation", new 
-                    { 
+                    await _auditTrail.LogAsync("BitcoinValidatorValidation", new
+                    {
                         txHash,
                         validated = true,
                         timestamp = DateTime.UtcNow,
                         note = "Bitcoin transaction validation"
                     });
 
-                    return new ValidatorTransactionResult 
-                    { 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
                         Success = true,
                         TransactionHash = txHash,
                         BlockNumber = "800000",
@@ -318,9 +324,9 @@ namespace KoreChain.Validators.Services
                     };
                 }
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = "Invalid Bitcoin transaction hash format",
                     TransactionHash = txHash
                 };
@@ -328,9 +334,9 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("BitcoinValidatorValidationError", new { error = ex.Message, txHash });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = txHash
                 };
@@ -348,19 +354,19 @@ namespace KoreChain.Validators.Services
                     @params = new object[0],
                     id = 1
                 };
-                
+
                 var jsonContent = JsonConvert.SerializeObject(healthData);
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-                
+
                 var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
                 var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
-                
+
                 if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
                 {
                     var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
                     _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
                 }
-                
+
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
                 return response.IsSuccessStatusCode;
             }
