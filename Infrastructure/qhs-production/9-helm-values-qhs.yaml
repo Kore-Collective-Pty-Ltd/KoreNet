@@ -1,0 +1,369 @@
+
+global:
+  domains:
+    qhs: "qhs.korenet.tech"
+    qhs_api: "api.qhs.korenet.tech"
+    qhs_freedom: "freedom.qhs.korenet.tech"
+
+  qhs:
+    enabled: true
+    version: "6.0.0"
+    quantum_features:
+      e2e_infrastructure: true
+      quantum_ending_settlement: true
+      postman_l3_orchestration: true
+    
+    sovereign_endpoints:
+      ecb:
+        url: "https://ecb-qseal.europa.eu/qhs"
+        auth_type: "QUANTUM_SEAL_VERIFIED"
+        settlement_rail: "TARGET2_QUANTUM"
+      fed:
+        url: "https://fedwire-quantum.federalreserve.gov"
+        auth_type: "FEDWIRE_QUANTUM_CERT"
+        settlement_rail: "FEDWIRE_QUANTUM"
+      boe:
+        url: "https://rtgs-quantum.bankofengland.co.uk"
+        auth_type: "CHAPS_QUANTUM_SEAL"
+        settlement_rail: "CHAPS_QUANTUM"
+    
+    compliance:
+      nist_pqc_level: 5
+      fatf_compliance: true
+      ofac_screening: "Real_Time_Quantum"
+      ucc_auto_filing: true
+      tax_treaty_validation: "AI_Legal_Engine"
+    
+    performance:
+      target_tps: "2100000000"  # 2.1B TPS
+      latency_target_microseconds: 50
+      availability_sla: "99.9999"
+
+qhs-api:
+  enabled: true
+  replicaCount: 3
+  
+  image:
+    repository: registry.korenet.tech/qhs/qhs-api
+    tag: "6.0.0"
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/rate-limit: "10000"
+      nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+      nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    hosts:
+      - host: api.qhs.korenet.tech
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: freedom.qhs.korenet.tech
+        paths:
+          - path: /e2e
+            pathType: Prefix
+          - path: /
+            pathType: Prefix
+      - host: qhs.korenet.tech
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: qhs-tls
+        hosts:
+          - api.qhs.korenet.tech
+          - freedom.qhs.korenet.tech
+          - qhs.korenet.tech
+  
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
+      cpu: 1000m
+      memory: 1Gi
+  
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 30
+    targetCPUUtilizationPercentage: 60
+    targetMemoryUtilizationPercentage: 70
+  
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:8080"
+    - name: CONFIG_PATH
+      value: "/etc/qhs/qhs-config.json"
+    - name: JWT_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: qhs-secrets
+          key: jwt-secret
+    - name: ENCRYPTION_KEY
+      valueFrom:
+        secretKeyRef:
+          name: qhs-secrets
+          key: encryption-key
+    - name: HSM_CONNECTION_STRING
+      valueFrom:
+        secretKeyRef:
+          name: qhs-secrets
+          key: hsm-connection
+  
+  configMapRefs:
+    - qhs-config
+  
+  secretRefs:
+    - qhs-secrets
+    - qhs-sovereign-certs
+  
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+  
+  securityContext:
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 1000
+    allowPrivilegeEscalation: false
+    seccompProfile:
+      type: RuntimeDefault
+  
+  nodeSelector:
+    kubernetes.io/arch: amd64
+  
+  tolerations:
+    - key: "high-performance"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+  
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values:
+                    - qhs-api
+            topologyKey: kubernetes.io/hostname
+
+qpm:
+  enabled: true
+  replicaCount: 4
+  
+  image:
+    repository: registry.korenet.tech/qhs/qpm
+    tag: "3.0.0"
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 8081
+    targetPort: 8081
+  
+  resources:
+    limits:
+      cpu: 3000m
+      memory: 4Gi
+    requests:
+      cpu: 1500m
+      memory: 2Gi
+  
+  autoscaling:
+    enabled: true
+    minReplicas: 4
+    maxReplicas: 50
+    targetCPUUtilizationPercentage: 50
+    targetMemoryUtilizationPercentage: 60
+  
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:8081"
+    - name: CONFIG_PATH
+      value: "/etc/qhs/qhs-config.json"
+    - name: MAX_CONCURRENT_THREADS
+      value: "50000"
+    - name: QUANTUM_THREADING_ENABLED
+      value: "true"
+    - name: LOAD_BALANCING_STRATEGY
+      value: "Quantum_Round_Robin"
+  
+  configMapRefs:
+    - qhs-config
+  
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: 8081
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: 8081
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+  
+  securityContext:
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 1000
+    allowPrivilegeEscalation: false
+    seccompProfile:
+      type: RuntimeDefault
+  
+  nodeSelector:
+    kubernetes.io/arch: amd64
+    node-type: high-performance
+  
+  tolerations:
+    - key: "high-performance"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+
+monitoring:
+  prometheus:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      interval: 30s
+      scrapeTimeout: 10s
+      labels:
+        app: qhs
+    rules:
+      enabled: true
+      additionalLabels:
+        app: qhs
+        team: platform
+  
+  grafana:
+    enabled: true
+    dashboards:
+      qhs:
+        enabled: true
+        folder: "QHS"
+        datasource: "Prometheus"
+
+security:
+  networkPolicies:
+    enabled: true
+    ingress:
+      - from:
+          - namespaceSelector:
+              matchLabels:
+                name: ingress-nginx
+        ports:
+          - protocol: TCP
+            port: 8080
+          - protocol: TCP
+            port: 8081
+    egress:
+      - to:
+          - namespaceSelector:
+              matchLabels:
+                name: korenet
+        ports:
+          - protocol: TCP
+            port: 5001  # Fabric.Data
+          - protocol: TCP
+            port: 5432  # PostgreSQL
+          - protocol: TCP
+            port: 6379  # Redis
+          - protocol: TCP
+            port: 5672  # RabbitMQ
+      - to: []  # Allow external sovereign endpoints
+        ports:
+          - protocol: TCP
+            port: 443
+  
+  podSecurityPolicies:
+    enabled: true
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+  
+  rbac:
+    enabled: true
+    serviceAccount:
+      create: true
+      automountServiceAccountToken: false
+
+persistence:
+  enabled: true
+  storageClass: "premium-ssd"
+  accessMode: ReadWriteOnce
+  size: 100Gi
+  mountPath: "/var/log/qhs"
+
+dependencies:
+  postgresql:
+    enabled: true
+    host: "postgresql"
+    port: 5432
+    database: "qhs_quantum"
+    username: "qhs_user"
+  
+  redis:
+    enabled: true
+    host: "redis-master"
+    port: 6379
+  
+  rabbitmq:
+    enabled: true
+    host: "rabbitmq"
+    port: 5672
+    username: "qhs_user"
+  
+  hsm:
+    enabled: true
+    provider: "YubiHSM2"
+    connection_string: "yhsm://hsm.korenet.tech:12345"
+    key_size: 4096
+    fips_compliance: "140-3"

@@ -80,7 +80,7 @@ namespace KoreNet.API.Controllers
                     return Unauthorized();
 
                 var pendingApprovals = await _approvalService.GetPendingApprovalsForUserAsync(userId);
-                
+
                 return Ok(new
                 {
                     success = true,
@@ -241,7 +241,7 @@ namespace KoreNet.API.Controllers
                     return Unauthorized();
 
                 var notifications = await _approvalService.GetNotificationsForUserAsync(userId);
-                
+
                 return Ok(new
                 {
                     success = true,

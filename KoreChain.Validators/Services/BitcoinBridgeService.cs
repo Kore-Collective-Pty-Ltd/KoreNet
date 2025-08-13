@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
@@ -36,12 +37,13 @@ namespace KoreChain.Validators.Services
                     throw new ArgumentException("Invalid bridge transaction parameters");
                 }
 
-                await _auditTrail.LogAsync("BitcoinBridgeTransactionInitiated", new { 
-                    fromNetwork, 
-                    toNetwork, 
-                    toAddress, 
+                await _auditTrail.LogAsync("BitcoinBridgeTransactionInitiated", new
+                {
+                    fromNetwork,
+                    toNetwork,
+                    toAddress,
                     amount,
-                    timestamp = DateTime.UtcNow 
+                    timestamp = DateTime.UtcNow
                 });
 
                 if (!IsSupportedBitcoinNetwork(fromNetwork) || !IsSupportedBitcoinNetwork(toNetwork))
@@ -50,26 +52,28 @@ namespace KoreChain.Validators.Services
                 }
 
                 var bridgeTxHash = await ExecuteBridgeTransaction(fromNetwork, toNetwork, toAddress, amount);
-                
-                await _auditTrail.LogAsync("BitcoinBridgeTransactionCompleted", new { 
-                    fromNetwork, 
-                    toNetwork, 
-                    toAddress, 
+
+                await _auditTrail.LogAsync("BitcoinBridgeTransactionCompleted", new
+                {
+                    fromNetwork,
+                    toNetwork,
+                    toAddress,
                     amount,
                     bridgeTxHash,
-                    timestamp = DateTime.UtcNow 
+                    timestamp = DateTime.UtcNow
                 });
 
                 return bridgeTxHash;
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("BitcoinBridgeTransactionError", new { 
-                    fromNetwork, 
-                    toNetwork, 
-                    toAddress, 
+                await _auditTrail.LogAsync("BitcoinBridgeTransactionError", new
+                {
+                    fromNetwork,
+                    toNetwork,
+                    toAddress,
                     amount,
-                    error = ex.Message 
+                    error = ex.Message
                 });
                 throw new InvalidOperationException($"Bridge transaction failed: {ex.Message}");
             }
@@ -89,10 +93,11 @@ namespace KoreChain.Validators.Services
                     return false;
                 }
 
-                await _auditTrail.LogAsync("BitcoinBridgeValidation", new { 
-                    txHash, 
+                await _auditTrail.LogAsync("BitcoinBridgeValidation", new
+                {
+                    txHash,
                     network,
-                    timestamp = DateTime.UtcNow 
+                    timestamp = DateTime.UtcNow
                 });
 
                 return txHash.Length == 64 && IsValidHexString(txHash);
@@ -111,10 +116,11 @@ namespace KoreChain.Validators.Services
                 var nodeHealthy = await _bitcoinNodeService.IsNodeHealthyAsync();
                 var blockCount = nodeHealthy ? await _bitcoinNodeService.GetBlockCountAsync() : 0;
 
-                await _auditTrail.LogAsync("BitcoinBridgeStatusCheck", new { 
-                    nodeHealthy, 
+                await _auditTrail.LogAsync("BitcoinBridgeStatusCheck", new
+                {
+                    nodeHealthy,
                     blockCount,
-                    timestamp = DateTime.UtcNow 
+                    timestamp = DateTime.UtcNow
                 });
 
                 return new BridgeStatus
@@ -143,8 +149,9 @@ namespace KoreChain.Validators.Services
         {
             try
             {
-                await _auditTrail.LogAsync("BitcoinBridgePendingTransactionsCheck", new { 
-                    timestamp = DateTime.UtcNow 
+                await _auditTrail.LogAsync("BitcoinBridgePendingTransactionsCheck", new
+                {
+                    timestamp = DateTime.UtcNow
                 });
 
                 return new List<BridgeTransaction>();
@@ -159,7 +166,7 @@ namespace KoreChain.Validators.Services
         private async Task<string> ExecuteBridgeTransaction(string fromNetwork, string toNetwork, string toAddress, double amount)
         {
             var bridgeData = $"{fromNetwork}:{toNetwork}:{toAddress}:{amount}:{DateTime.UtcNow.Ticks}";
-            
+
             if (!await _bitcoinNodeService.IsNodeHealthyAsync())
             {
                 throw new InvalidOperationException("Bitcoin node is not available for bridge operations");
