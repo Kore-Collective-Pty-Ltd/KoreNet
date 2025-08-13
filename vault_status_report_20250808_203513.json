@@ -1,0 +1,41 @@
+{
+  "vault_status_report": {
+    "timestamp": "2025-08-08T20:35:13.600624Z",
+    "api_endpoint": "http://localhost:8081",
+    "4one7_movement_vault": {
+      "vault_id": "550e8400-e29b-41d4-a716-446655440000",
+      "owner": "julius-divinigracia-4one7-movement@korenet.vip",
+      "custodian": "Julius Divinigracia",
+      "organization": "The 4one7 Movement NPO",
+      "balance": 0,
+      "currency": "USD",
+      "available_balance": 0,
+      "escrow_balance": 0,
+      "vault_type": "sovereign_nostro",
+      "multi_sig_threshold": 3,
+      "authorized_signers": [],
+      "services": {
+        "escrow_enabled": true,
+        "stp_enabled": true,
+        "ledger_sync_enabled": true
+      }
+    },
+    "all_vaults": {
+      "total_count": 0,
+      "vaults": []
+    },
+    "infrastructure_services": {
+      "KoreNet API": "OFFLINE",
+      "Fabric.Data gRPC": "UNKNOWN",
+      "QuantumPostman": "OFFLINE",
+      "Transfer Service": "OFFLINE",
+      "Vault Service": "OFFLINE"
+    },
+    "operational_status": {
+      "api_available": false,
+      "transfer_ready": false,
+      "escrow_ready": false,
+      "overall_status": "OFFLINE"
+    }
+  }
+}
