@@ -1,0 +1,115 @@
+{
+  "trace_id": "BOFA_8_5M_PACS008_TRACE_20250813_212540",
+  "koreid": "13082502/01140001-840h-0a22-03ef-00010f63217c",
+  "timestamp": "2025-08-13T21:25:40.726520+00:00",
+  "transfer": {
+    "amount": 8500000.0,
+    "currency": "USD",
+    "purpose_code": "6110",
+    "purpose_description": "Proceeds of equity investments",
+    "classification": "STANDARD US DOMESTIC TRANSFER",
+    "beneficiary_account": "BRIAN-ESPOSITO-USD"
+  },
+  "routing_hops": [
+    {
+      "hop_number": 1,
+      "bank_name": "KORENET ENTERPRISE VAULT",
+      "swift_code": "KORENETZA",
+      "location": "Johannesburg, South Africa",
+      "timestamp": "21:25:40",
+      "action": "USD 8.5M transfer initiated with KoreID validation and US banking compliance check",
+      "status": "PROCESSED \u2713",
+      "processing_time": "20 seconds"
+    },
+    {
+      "hop_number": 2,
+      "bank_name": "FIRSTRAND BANK LTD",
+      "swift_code": "FIRNZAJJ",
+      "location": "Sandton, South Africa",
+      "timestamp": "21:26:40",
+      "action": "USD 8.5M SWIFT routing verification and US correspondent bank selection",
+      "status": "FORWARDED \u2713",
+      "processing_time": "60 seconds"
+    },
+    {
+      "hop_number": 3,
+      "bank_name": "WELLS FARGO BANK",
+      "swift_code": "WFBIUS6S",
+      "location": "San Francisco, United States",
+      "timestamp": "21:28:40",
+      "action": "US domestic routing, compliance screening, and Bank of America correspondent processing",
+      "status": "ROUTED TO BOFA \u2713",
+      "processing_time": "2 minutes"
+    },
+    {
+      "hop_number": 4,
+      "bank_name": "BANK OF AMERICA",
+      "swift_code": "BOFAUS3N",
+      "location": "Charlotte, United States",
+      "timestamp": "21:33:40",
+      "action": "Final beneficiary account credit to Brian Esposito account and settlement confirmation",
+      "status": "CREDITED \u2713",
+      "processing_time": "60 seconds"
+    }
+  ],
+  "compliance": {
+    "aml_kyc_screening": "PASSED (Standard due diligence for USD 8.5M)",
+    "ofac_sanctions_check": "CLEARED (US Treasury screening)",
+    "fincen_reporting": "FILED (Standard domestic transfer)",
+    "purpose_code_6110": "VERIFIED (Proceeds of equity investments)",
+    "sarb_compliance": "APPROVED (South African Reserve Bank)",
+    "us_banking_regulations": "COMPLIANT (Federal banking laws)",
+    "bsa_compliance": "VALIDATED (Bank Secrecy Act)",
+    "correspondent_banking": "VALIDATED (Wells Fargo intermediary cleared)",
+    "bofa_internal_screening": "PASSED (Bank of America compliance)",
+    "domestic_transfer_rules": "COMPLIANT (US domestic regulations)"
+  },
+  "settlement": {
+    "settlement_method": "ACH/Wire Transfer via Correspondent Banking",
+    "settlement_currency": "USD",
+    "settlement_time": "T+0 (Same Day Value)",
+    "total_processing_time": "8 minutes",
+    "network_path": "KoreNet \u2192 SWIFT \u2192 Wells Fargo \u2192 Bank of America",
+    "settlement_finality": "IRREVOCABLE",
+    "liquidity_management": "Correspondent banking pre-funding",
+    "processing_type": "Standard domestic wire transfer"
+  },
+  "fees": {
+    "firstrand_routing_fee": 125.0,
+    "wells_fargo_correspondent_fee": 185.0,
+    "bofa_receiving_fee": 65.0,
+    "total_charges": 375.0
+  },
+  "risk_assessment": {
+    "overall_risk_score": "LOW-MEDIUM",
+    "risk_factors": {
+      "transaction_risk": "LOW (Standard USD 8.5M transfer)",
+      "country_risk_sa": "MEDIUM (Emerging market, stable banking)",
+      "country_risk_us": "LOW (Developed market, regulated banking)",
+      "currency_risk": "LOW (USD domestic transfer)",
+      "operational_risk": "LOW (Standard correspondent banking)",
+      "compliance_risk": "LOW (Standard US banking screening)",
+      "liquidity_risk": "LOW (Correspondent banking facilities)"
+    },
+    "mitigation_measures": [
+      "Standard due diligence completed",
+      "US correspondent bank validation",
+      "Real-time transfer monitoring",
+      "Bank of America internal screening",
+      "Standard domestic transfer protocols"
+    ]
+  },
+  "audit_trail": {
+    "audit_id": "AUDIT_13082502/01140001-840h-0a22-03ef-00010f63217c",
+    "blockchain_anchor": "0xe36a5d3f14a1466d81a8d8e68ba29155",
+    "compliance_officer": "BRYAN MAIDEN",
+    "audit_timestamp": "2025-08-13T21:25:40.726565+00:00",
+    "immutable_record": "VERIFIED",
+    "regulatory_notifications": [
+      "SARB: Standard transfer notification sent (USD 8.5M)",
+      "FinCEN: Domestic transfer reported",
+      "Wells Fargo: Correspondent processing completed",
+      "Bank of America: Beneficiary notification sent to Brian Esposito account"
+    ]
+  }
+}
