@@ -83,6 +83,10 @@ namespace KoreNet.API.Services
             if (systemsConfig.SuperSonik) systems.Add("SuperSonik");
             if (systemsConfig.LICK_AI) systems.Add("LICK_AI");
             if (systemsConfig.InvisibleHandSystem) systems.Add("InvisibleHandSystem");
+            systems.Add("SaharaSandsSystem");
+            systems.Add("UBWEngine");
+            systems.Add("LegalOracle");
+            systems.Add("GIRCGovernance");
 
             return await Task.FromResult(systems);
         }
