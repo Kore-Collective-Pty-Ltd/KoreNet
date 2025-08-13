@@ -24,9 +24,9 @@ namespace KoreNet.API.Controllers
             try
             {
                 var vaultId = await _bankRegistrationHandler.CreateInstitutionalVaultAsync(
-                    request.OwnerId, 
-                    request.InitialBalance, 
-                    request.VaultType, 
+                    request.OwnerId,
+                    request.InitialBalance,
+                    request.VaultType,
                     request.Jurisdiction,
                     request.MultiSigThreshold,
                     request.AuthorizedSigners,
