@@ -9,8 +9,8 @@
       "properties": {
         "kore_id": {
           "type": "string",
-          "pattern": "^KORE-[A-Z0-9]{8}-[A-Z0-9]{4}-[A-Z0-9]{4}$",
-          "description": "Unique KoreID identifier"
+          "pattern": "^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "description": "Unique KoreID identifier in PDF specification format"
         },
         "entity_type": {
           "type": "string",

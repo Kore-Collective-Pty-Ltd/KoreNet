@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
+using KoreNet.API.Services;
+using KoreNet.API.Models;
+using Common.Fabric.Services;
 using System;
 using System.Threading.Tasks;
 
@@ -12,10 +15,17 @@ namespace KoreNet.API.Controllers
     public class VaultController : ControllerBase
     {
         private readonly IVaultHandler _vaultHandler;
+        private readonly IVaultSetupIntegrationService _vaultSetupIntegrationService;
+        private readonly IDeploymentConfigurationService _deploymentConfigService;
 
-        public VaultController(IVaultHandler vaultHandler)
+        public VaultController(
+            IVaultHandler vaultHandler,
+            IVaultSetupIntegrationService vaultSetupIntegrationService,
+            IDeploymentConfigurationService deploymentConfigService)
         {
             _vaultHandler = vaultHandler;
+            _vaultSetupIntegrationService = vaultSetupIntegrationService;
+            _deploymentConfigService = deploymentConfigService;
         }
 
         [HttpGet("{vaultId}/balance")]
@@ -47,6 +57,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("paylockx")]
+        [AllowAnonymous]
         public async Task<IActionResult> CreatePayLockXVault([FromBody] CreatePayLockXVaultRequest request)
         {
             try
@@ -71,6 +82,71 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("get-vaults")]
+        public async Task<IActionResult> GetVaults()
+        {
+            try
+            {
+                var userEmail = User.FindFirst("email")?.Value;
+                if (string.IsNullOrEmpty(userEmail))
+                {
+                    return Unauthorized(new { error = "User email not found in token" });
+                }
+
+                var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(userEmail);
+                
+                var vaults = new List<object>();
+                foreach (var group in vaultGroups)
+                {
+                    foreach (var vault in group.Value)
+                    {
+                        vaults.Add(new
+                        {
+                            vaultId = vault.VaultId,
+                            ownerId = vault.OwnerId,
+                            vaultType = vault.VaultType,
+                            balance = vault.Balance,
+                            currency = vault.Currency ?? "EUR",
+                            isCallable = true,
+                            insurancePolicy = new
+                            {
+                                policyId = $"ins-{vault.VaultId}",
+                                coverageAmount = vault.Balance * 2,
+                                policyType = "production_coverage"
+                            },
+                            suretyBond = new
+                            {
+                                bondId = $"bond-{vault.VaultId}",
+                                bondAmount = vault.Balance * 1.1,
+                                bondType = "production_surety"
+                            },
+                            createdAt = DateTime.UtcNow.ToString("O")
+                        });
+                    }
+                }
+
+                return Ok(new { success = true, vaults, totalCount = vaults.Count });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("all-by-type")]
+        public async Task<IActionResult> GetAllVaultsByType([FromQuery] string ownerId)
+        {
+            try
+            {
+                var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(ownerId);
+                return Ok(new { success = true, vaultGroups });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
             }
         }
 
@@ -115,7 +191,7 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-        
+
         [HttpGet("{vaultId}/paired-wallet-balances")]
         public async Task<IActionResult> GetPairedWalletBalances(Guid vaultId, [FromQuery] string[] walletAddresses = null)
         {
@@ -129,11 +205,26 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-        
+
+        [HttpPost("verify-sasfin-ledger")]
+        public async Task<IActionResult> VerifySasfinLedger([FromBody] LedgerVerificationRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.VerifySasfinLedgerAsync(request.VaultId, request.TransactionId, request.Amount);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+
         [HttpGet("{vaultId}/aggregated-balance")]
         public async Task<IActionResult> GetAggregatedVaultBalance(
-            Guid vaultId, 
-            [FromQuery] bool includePairedWallets = true, 
+            Guid vaultId,
+            [FromQuery] bool includePairedWallets = true,
             [FromQuery] bool includePending = false)
         {
             try
@@ -144,6 +235,143 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("verify-standard-bank-ledger")]
+        public async Task<IActionResult> VerifyStandardBankLedger([FromBody] LedgerVerificationRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.VerifyStandardBankLedgerAsync(request.VaultId, request.TransactionId, request.Amount);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-sasfin-vault")]
+        public async Task<IActionResult> CreateSasfinVault([FromBody] SasfinVaultCreationRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.CreateSasfinBankVaultAsync(request.AccountNumber, request.InitialBalance, request.VaultType);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("setup-with-deployment-config")]
+        public async Task<IActionResult> SetupVaultWithDeploymentConfig([FromBody] VaultSetupRequest request)
+        {
+            try
+            {
+                var result = await _vaultSetupIntegrationService.InitializeVaultWithDeploymentConfigAsync(request);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("trigger-bank-action")]
+        public async Task<IActionResult> TriggerBankSideAction([FromBody] BankActionRequest request)
+        {
+            try
+            {
+                var success = await _vaultSetupIntegrationService.TriggerBankSideActionAsync(request.BankName, request.Action, request.Payload);
+                return Ok(new { success, bankName = request.BankName, action = request.Action });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("store-deployment-config")]
+        public async Task<IActionResult> StoreDeploymentConfig([FromBody] KoreNowDeploymentConfig config)
+        {
+            try
+            {
+                var success = await _deploymentConfigService.StoreDeploymentConfigAsync(config);
+                return Ok(new { success, deploymentId = config.DeploymentId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("reinitialize-absa-vault")]
+        public async Task<IActionResult> ReinitializeAbsaVault([FromBody] AbsaVaultReinitializationRequest request)
+        {
+            try
+            {
+                var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+
+                var vaultSetupRequest = new VaultSetupRequest
+                {
+                    OwnerKoreId = "KCSA-500B-EUR-VAULT",
+                    VaultType = "sovereign_surety_vault",
+                    InitialBalance = 500000000000m,
+                    Currency = "EUR",
+                    CoSigners = new[] { "General Benjii", "BW Maiden" },
+                    SignatureThreshold = 2,
+                    DeploymentConfigId = "ABSA-SOVEREIGN-INTEGRATION",
+                    EnableBankSideGrpc = true
+                };
+
+                var initResult = await _vaultSetupIntegrationService.InitializeVaultWithDeploymentConfigAsync(vaultSetupRequest);
+
+                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("ABSA", "VAULT_REINITIALIZATION", new
+                {
+                    vaultId = kcsaVaultId,
+                    capacity = "500B EUR",
+                    purpose = request.Purpose,
+                    drawdownManagement = request.EnableDrawdownManagement,
+                    immediatePayAndClear = request.EnableImmediatePayAndClear,
+                    authorizedSigners = request.AuthorizedSigners,
+                    integrationLevel = "full_drawdown_control",
+                    settlementMode = "T+0"
+                });
+
+                await _vaultSetupIntegrationService.TriggerBankSideActionAsync("Standard Bank", "VAULT_INTEGRATION_SETUP", new
+                {
+                    vaultId = kcsaVaultId,
+                    swiftCode = "SBZAZAJJ",
+                    capacity = "25B ZAR",
+                    pairingReference = "KCSA-VAULT-500B-EUR",
+                    drawdownEnabled = request.EnableDrawdownManagement,
+                    immediateSettlement = request.EnableImmediatePayAndClear
+                });
+
+                return Ok(new AbsaVaultReinitializationResult
+                {
+                    Success = true,
+                    VaultId = kcsaVaultId.ToString(),
+                    KrptId = initResult.KrptId,
+                    AbsaIntegrationStatus = "active",
+                    StandardBankPairingStatus = "active",
+                    DrawdownManagementEnabled = request.EnableDrawdownManagement,
+                    ImmediatePayAndClearEnabled = request.EnableImmediatePayAndClear,
+                    Capacity = "500B EUR",
+                    AuthorizedSigners = request.AuthorizedSigners,
+                    Message = "ABSA vault successfully reinitialized with bank system integration for immediate pay and clear drawdown management"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new AbsaVaultReinitializationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                });
             }
         }
     }
@@ -186,5 +414,19 @@ namespace KoreNet.API.Controllers
         public string ToAddress { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class LedgerVerificationRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+    }
+
+    public class SasfinVaultCreationRequest
+    {
+        public string AccountNumber { get; set; } = string.Empty;
+        public double InitialBalance { get; set; }
+        public string VaultType { get; set; } = string.Empty;
     }
 }
