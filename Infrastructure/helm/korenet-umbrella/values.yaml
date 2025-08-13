@@ -85,7 +85,7 @@ korenet-api:
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.2"
+    tag: "1.0.8"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -319,7 +319,7 @@ fabric-data:
       memory: 256Mi
 
 treasury-module:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -566,9 +566,9 @@ paylockx-monitor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/paylockx/monitor
-    pullPolicy: Always
-    tag: "latest"
+    repository: korenetsacr.azurecr.io/korenet/api
+    pullPolicy: IfNotPresent
+    tag: "1.0.8"
   service:
     type: ClusterIP
     port: 80
@@ -634,7 +634,7 @@ security:
     enabled: true
 
 koredoctor-module:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -655,7 +655,7 @@ koredoctor-module:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5008"
+      value: "http://0.0.0.0:80"
 
 koreoracle-module:
   enabled: false

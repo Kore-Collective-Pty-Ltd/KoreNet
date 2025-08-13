@@ -10,7 +10,7 @@
         "dependencies": {
           "Common.Fabric": "1.0.0",
           "Fabric.Data": "1.0.0",
-          "Google.Protobuf": "3.25.1",
+          "Google.Protobuf": "3.30.2",
           "Grpc.AspNetCore": "2.57.0",
           "Grpc.Tools": "2.59.0",
           "Microsoft.Extensions.Configuration": "9.0.0",
@@ -71,17 +71,17 @@
           }
         }
       },
-      "Google.Protobuf/3.25.1": {
+      "Google.Protobuf/3.30.2": {
         "runtime": {
           "lib/net5.0/Google.Protobuf.dll": {
-            "assemblyVersion": "3.25.1.0",
-            "fileVersion": "3.25.1.0"
+            "assemblyVersion": "3.30.2.0",
+            "fileVersion": "3.30.2.0"
           }
         }
       },
       "Grpc.AspNetCore/2.57.0": {
         "dependencies": {
-          "Google.Protobuf": "3.25.1",
+          "Google.Protobuf": "3.30.2",
           "Grpc.AspNetCore.Server.ClientFactory": "2.57.0",
           "Grpc.Tools": "2.59.0"
         }
@@ -221,14 +221,14 @@
           }
         }
       },
-      "Microsoft.AspNetCore.Authentication.JwtBearer/8.0.18": {
+      "Microsoft.AspNetCore.Authentication.JwtBearer/8.0.19": {
         "dependencies": {
           "Microsoft.IdentityModel.Protocols.OpenIdConnect": "7.1.2"
         },
         "runtime": {
           "lib/net8.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll": {
-            "assemblyVersion": "8.0.18.0",
-            "fileVersion": "8.0.1825.31706"
+            "assemblyVersion": "8.0.19.0",
+            "fileVersion": "8.0.1925.37204"
           }
         }
       },
@@ -301,51 +301,51 @@
           }
         }
       },
-      "Microsoft.EntityFrameworkCore/8.0.18": {
+      "Microsoft.EntityFrameworkCore/8.0.19": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Abstractions": "8.0.18",
-          "Microsoft.EntityFrameworkCore.Analyzers": "8.0.18",
+          "Microsoft.EntityFrameworkCore.Abstractions": "8.0.19",
+          "Microsoft.EntityFrameworkCore.Analyzers": "8.0.19",
           "Microsoft.Extensions.Caching.Memory": "8.0.1",
           "Microsoft.Extensions.Logging": "8.0.1"
         },
         "runtime": {
           "lib/net8.0/Microsoft.EntityFrameworkCore.dll": {
-            "assemblyVersion": "8.0.18.0",
-            "fileVersion": "8.0.1825.31203"
+            "assemblyVersion": "8.0.19.0",
+            "fileVersion": "8.0.1925.36903"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Abstractions/8.0.18": {
+      "Microsoft.EntityFrameworkCore.Abstractions/8.0.19": {
         "runtime": {
           "lib/net8.0/Microsoft.EntityFrameworkCore.Abstractions.dll": {
-            "assemblyVersion": "8.0.18.0",
-            "fileVersion": "8.0.1825.31203"
+            "assemblyVersion": "8.0.19.0",
+            "fileVersion": "8.0.1925.36903"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.Analyzers/8.0.18": {},
-      "Microsoft.EntityFrameworkCore.Relational/8.0.18": {
+      "Microsoft.EntityFrameworkCore.Analyzers/8.0.19": {},
+      "Microsoft.EntityFrameworkCore.Relational/8.0.19": {
         "dependencies": {
-          "Microsoft.EntityFrameworkCore": "8.0.18",
+          "Microsoft.EntityFrameworkCore": "8.0.19",
           "Microsoft.Extensions.Configuration.Abstractions": "9.0.0"
         },
         "runtime": {
           "lib/net8.0/Microsoft.EntityFrameworkCore.Relational.dll": {
-            "assemblyVersion": "8.0.18.0",
-            "fileVersion": "8.0.1825.31203"
+            "assemblyVersion": "8.0.19.0",
+            "fileVersion": "8.0.1925.36903"
           }
         }
       },
-      "Microsoft.EntityFrameworkCore.SqlServer/8.0.18": {
+      "Microsoft.EntityFrameworkCore.SqlServer/8.0.19": {
         "dependencies": {
           "Microsoft.Data.SqlClient": "5.1.6",
-          "Microsoft.EntityFrameworkCore.Relational": "8.0.18",
+          "Microsoft.EntityFrameworkCore.Relational": "8.0.19",
           "System.Formats.Asn1": "8.0.2"
         },
         "runtime": {
           "lib/net8.0/Microsoft.EntityFrameworkCore.SqlServer.dll": {
-            "assemblyVersion": "8.0.18.0",
-            "fileVersion": "8.0.1825.31203"
+            "assemblyVersion": "8.0.19.0",
+            "fileVersion": "8.0.1925.36903"
           }
         }
       },
@@ -1321,7 +1321,7 @@
           "Azure.Security.KeyVault.Secrets": "4.8.0",
           "HashiCorp.Vault": "0.3.0",
           "JsonSchema.Net": "5.5.1",
-          "Microsoft.AspNetCore.Authentication.JwtBearer": "8.0.18",
+          "Microsoft.AspNetCore.Authentication.JwtBearer": "8.0.19",
           "Microsoft.Extensions.Configuration": "9.0.0",
           "Microsoft.Extensions.DependencyInjection": "8.0.1",
           "Microsoft.Extensions.Logging": "8.0.1",
@@ -1345,9 +1345,9 @@
           "Azure.Identity": "1.14.2",
           "Azure.Security.KeyVault.Keys": "4.8.0",
           "Common.Fabric": "1.0.0",
-          "Google.Protobuf": "3.25.1",
+          "Google.Protobuf": "3.30.2",
           "Grpc.AspNetCore": "2.57.0",
-          "Microsoft.EntityFrameworkCore.SqlServer": "8.0.18",
+          "Microsoft.EntityFrameworkCore.SqlServer": "8.0.19",
           "Microsoft.Extensions.Configuration": "9.0.0"
         },
         "runtime": {
@@ -1393,12 +1393,12 @@
       "path": "azure.security.keyvault.secrets/4.8.0",
       "hashPath": "azure.security.keyvault.secrets.4.8.0.nupkg.sha512"
     },
-    "Google.Protobuf/3.25.1": {
+    "Google.Protobuf/3.30.2": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-Sw9bq4hOD+AaS3RrnmP5IT25cyZ/T1qpM0e8+G+23Nojhv7+ScJFPEAQo1m4EFQWhXoI4FRZDrK+wjHCPw9yxg==",
-      "path": "google.protobuf/3.25.1",
-      "hashPath": "google.protobuf.3.25.1.nupkg.sha512"
+      "sha512": "sha512-Y2aOVLIt75yeeEWigg9V9YnjsEm53sADtLGq0gLhwaXpk3iu8tYSoauolyhenagA2sWno2TQ2WujI0HQd6s1Vw==",
+      "path": "google.protobuf/3.30.2",
+      "hashPath": "google.protobuf.3.30.2.nupkg.sha512"
     },
     "Grpc.AspNetCore/2.57.0": {
       "type": "package",
@@ -1498,12 +1498,12 @@
       "path": "jsonsubtypes/2.0.1",
       "hashPath": "jsonsubtypes.2.0.1.nupkg.sha512"
     },
-    "Microsoft.AspNetCore.Authentication.JwtBearer/8.0.18": {
+    "Microsoft.AspNetCore.Authentication.JwtBearer/8.0.19": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-Ty49uva5oIFa7nOkeL+6TGRU7DQohBaEGs+QcGoGSXq4d7MZnNueLte0HFa9WHvjZUDfJSQ1PVmWkFeIYS1w4Q==",
-      "path": "microsoft.aspnetcore.authentication.jwtbearer/8.0.18",
-      "hashPath": "microsoft.aspnetcore.authentication.jwtbearer.8.0.18.nupkg.sha512"
+      "sha512": "sha512-vkGkpvEGGLFHeYhlBqdJiOL/7aYiUmLg2PTfuDDjBDUDb5QTpoeWLNOOoodTlu88J+GluGE+DFF1kd9hxJd5bA==",
+      "path": "microsoft.aspnetcore.authentication.jwtbearer/8.0.19",
+      "hashPath": "microsoft.aspnetcore.authentication.jwtbearer.8.0.19.nupkg.sha512"
     },
     "Microsoft.Bcl.AsyncInterfaces/8.0.0": {
       "type": "package",
@@ -1526,40 +1526,40 @@
       "path": "microsoft.data.sqlclient.sni.runtime/5.1.1",
       "hashPath": "microsoft.data.sqlclient.sni.runtime.5.1.1.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore/8.0.18": {
+    "Microsoft.EntityFrameworkCore/8.0.19": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-LBc07vlgPxEXmjF0Kgn1S0mip3KLDPVD1OQOFu+4Mfpg1Z8OPMJ82MVCkqek1Ex2WeCzVGbNI9nRXcepHB+48g==",
-      "path": "microsoft.entityframeworkcore/8.0.18",
-      "hashPath": "microsoft.entityframeworkcore.8.0.18.nupkg.sha512"
+      "sha512": "sha512-3SL+NNXRE/ucuVO1yKz5l3VY4x3k/ds9OK0rAE2W80V9Imvo3cXFGemYj5nAKnFOERxoRek/vwOPjSVTF4R52w==",
+      "path": "microsoft.entityframeworkcore/8.0.19",
+      "hashPath": "microsoft.entityframeworkcore.8.0.19.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Abstractions/8.0.18": {
+    "Microsoft.EntityFrameworkCore.Abstractions/8.0.19": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-aQGpxj0/RKXhSqDFbWENQgOg6WQH3z5Dezu3VBXaTCBHE6hAWQIZmmqdpO1k+lkANsoCSwPJZ4iFRqPPZXBXzg==",
-      "path": "microsoft.entityframeworkcore.abstractions/8.0.18",
-      "hashPath": "microsoft.entityframeworkcore.abstractions.8.0.18.nupkg.sha512"
+      "sha512": "sha512-3INN1Vti9EUVwb83o5uygUdjHgZCPLmQPpKptixh3hivggUCq1eZmU9QtyxwmK0HA6NXbZ5tyPIHSQNsMPS6aw==",
+      "path": "microsoft.entityframeworkcore.abstractions/8.0.19",
+      "hashPath": "microsoft.entityframeworkcore.abstractions.8.0.19.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Analyzers/8.0.18": {
+    "Microsoft.EntityFrameworkCore.Analyzers/8.0.19": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-aYkyWRkb+o9++mtIWn5XSYPVND5N9mFFfvdmBX1s6kCss6XTaZsFXf8QjvaiXAcGblp/HoYzS5lusx0ZqeFxzQ==",
-      "path": "microsoft.entityframeworkcore.analyzers/8.0.18",
-      "hashPath": "microsoft.entityframeworkcore.analyzers.8.0.18.nupkg.sha512"
+      "sha512": "sha512-OdLnhf4Mjm6OkhraTKK2Ye/Ok6VVcb5p1wtWfZBKKC3lHwQAisnv0BokE6NrLiySdcseVTI/ZAcQ+fGZVAx5Kg==",
+      "path": "microsoft.entityframeworkcore.analyzers/8.0.19",
+      "hashPath": "microsoft.entityframeworkcore.analyzers.8.0.19.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.Relational/8.0.18": {
+    "Microsoft.EntityFrameworkCore.Relational/8.0.19": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-SL067ITd6QfDF9wNsNtGm3fROpnv3SNrOY3Fjb+efEUnKn5NI0sUitrtpUim+t1DtCJIs7qgmyCPdD3zjSt4Xw==",
-      "path": "microsoft.entityframeworkcore.relational/8.0.18",
-      "hashPath": "microsoft.entityframeworkcore.relational.8.0.18.nupkg.sha512"
+      "sha512": "sha512-WAjIlb+t/kaCAmq+bwb07lJ0M+mo1QWRhqcqO9MmS4uoE9PihjhsSwe5WwUDa5dGAYpahOAw3msOiyF1MCoO/w==",
+      "path": "microsoft.entityframeworkcore.relational/8.0.19",
+      "hashPath": "microsoft.entityframeworkcore.relational.8.0.19.nupkg.sha512"
     },
-    "Microsoft.EntityFrameworkCore.SqlServer/8.0.18": {
+    "Microsoft.EntityFrameworkCore.SqlServer/8.0.19": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-9G/mJ3A42wtCRSjm9HyDtZQ6qHjHsDabEnkUCP3PMTyY9gd+YPRZr5AJzhsbrgy0kEEZ/P2p4bRKNalB9qO49Q==",
-      "path": "microsoft.entityframeworkcore.sqlserver/8.0.18",
-      "hashPath": "microsoft.entityframeworkcore.sqlserver.8.0.18.nupkg.sha512"
+      "sha512": "sha512-yJYSeLVOU82WGVXxTSJ0M/sobRXR2DponHT3fy0a26CmFFgGSkt8Nyn8hmHyTRu4QbgbmZhPiUBz884CgrkRuQ==",
+      "path": "microsoft.entityframeworkcore.sqlserver/8.0.19",
+      "hashPath": "microsoft.entityframeworkcore.sqlserver.8.0.19.nupkg.sha512"
     },
     "Microsoft.Extensions.Caching.Abstractions/8.0.0": {
       "type": "package",
