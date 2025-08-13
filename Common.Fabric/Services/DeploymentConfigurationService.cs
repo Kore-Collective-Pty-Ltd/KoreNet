@@ -60,8 +60,9 @@ namespace Common.Fabric.Services
                 var configJson = JsonSerializer.Serialize(config);
                 await _configManager.SetAsync($"deployment_config:{config.DeploymentId}", configJson);
                 _deploymentConfigs[config.DeploymentId] = config;
-                
-                await _auditTrail.LogAsync("deployment_config_stored", new { 
+
+                await _auditTrail.LogAsync("deployment_config_stored", new
+                {
                     deploymentId = config.DeploymentId,
                     status = config.Status,
                     banksCount = config.GlobalBanks?.Count ?? 0,
@@ -86,7 +87,7 @@ namespace Common.Fabric.Services
                 using var httpClient = new HttpClient();
                 httpClient.BaseAddress = new Uri("https://admin.korenow.global/");
                 httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-DeploymentConfig/1.0");
-                
+
                 var notificationPayload = new
                 {
                     eventType = "DEPLOYMENT_CONFIG_STORED",
@@ -95,15 +96,15 @@ namespace Common.Fabric.Services
                     timestamp = DateTime.UtcNow,
                     source = "KoreNet-VaultSetup"
                 };
-                
+
                 var jsonContent = new StringContent(
                     JsonSerializer.Serialize(notificationPayload),
                     System.Text.Encoding.UTF8,
                     "application/json"
                 );
-                
+
                 var response = await httpClient.PostAsync("api/deployment-notifications", jsonContent);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Successfully notified KoreNow admin portal about deployment config {DeploymentId}", config.DeploymentId);
