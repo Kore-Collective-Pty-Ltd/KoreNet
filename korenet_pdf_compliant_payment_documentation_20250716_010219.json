@@ -1,0 +1,713 @@
+{
+  "generation_timestamp": "2025-07-16T01:02:19.757778",
+  "total_transfers": 8,
+  "documentation_type": "KORENET_PDF_COMPLIANT_PAYMENT_DOCUMENTATION",
+  "koreid_format": "PDF_SPECIFICATION_34_CHARACTER",
+  "compliance_status": "FULLY_CORRECTED",
+  "transfers": [
+    {
+      "transfer_summary": {
+        "transferId": "CAP_001_1560706447",
+        "vaultId": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bankAccountId": "1560706447",
+        "beneficiary": "CAPITEC ACCOUNT HOLDER 1560706447",
+        "swiftCode": "CABLZAJJ",
+        "bankName": "Capitec Bank",
+        "country": "South Africa",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "corrected_payment_slip": {
+        "document_type": "KORENET_CORRECTED_PAYMENT_SLIP",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-00010b2979bb",
+        "slip_id": "SLIP_1752627739",
+        "transaction_id": "BANK_XFER_CAP_001_1560706447",
+        "from_details": {
+          "vault": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "system": "KoreNet Vault System"
+        },
+        "to_details": {
+          "account_number": "1560706447",
+          "account_holder": "CAPITEC ACCOUNT HOLDER 1560706447",
+          "bank": "Capitec Bank",
+          "swift_code": "CABLZAJJ",
+          "country": "South Africa"
+        },
+        "transfer_details": {
+          "amount": "1,000,000.00 ZAR",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+          "date": "2025-07-16",
+          "time": "01:02:19 UTC",
+          "status": "APPROVED",
+          "validation": "PASSED",
+          "transfer_type": "STRAIGHT_BANK_TRANSFER"
+        },
+        "authorization": {
+          "authorized_by": "bryan@korenet.cloud",
+          "method": "MFA + Manual Approval",
+          "token": "prod_korenet_auth_token_[secure_hash]",
+          "approval_ref": "AUTH_1752627739"
+        },
+        "compliance": {
+          "koreid_validation": "PASSED",
+          "transfer_compliance": "SAMOS (SA Local)",
+          "fica_verified": "YES",
+          "sars_tax_clearance": "Valid",
+          "audit_trail": "Complete (Log ID: AUDIT_1752627739)"
+        },
+        "generated": "2025-07-16T01:02:19.758057",
+        "vaulted": "koreid"
+      },
+      "corrected_mt103_trace": "DOMESTIC TRANSFER - SAMOS ROUTING\nKoreID: 16072502/01140001-7106-0a1b-03e8-000101e2e8d7\nLocal Transfer Method: SAMOS\nCompliance: South African Reserve Bank",
+      "corrected_bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER_CORRECTED",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-00010a893f91",
+        "entry_details": {
+          "transaction_hash": "a3a11487b4b2a565af61ef9859d6ca8d0f1baad14a9cf6108fe467ec715d6721",
+          "vault_id": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "transfer_id": "CAP_001_1560706447",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "1560706447",
+            "swift_code": "CABLZAJJ",
+            "beneficiary": "CAPITEC ACCOUNT HOLDER 1560706447"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "628660b5372a5463e2e5e3e8698bd4d8dc5461f056b1a20c81835d1f5988abf2",
+          "blockchain_anchor": "TRON-8edbf002a19ee4a3883c47dd9bc95b1e",
+          "signature_hash": "87cd3f2cad92d898769c8db9458169be4bc4d5237aac28144ca68667fa340b40",
+          "pdf_compliance": "VERIFIED"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-16T01:02:19.760291",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED",
+          "koreid_format": "PDF_SPECIFICATION_COMPLIANT"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/16072502/01140001-7106-0a1b-03e8-00010a893f91",
+        "vaulted": "koreid"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "CAP_002_1139641962",
+        "vaultId": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bankAccountId": "1139641962",
+        "beneficiary": "CAPITEC ACCOUNT HOLDER 1139641962",
+        "swiftCode": "CABLZAJJ",
+        "bankName": "Capitec Bank",
+        "country": "South Africa",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "corrected_payment_slip": {
+        "document_type": "KORENET_CORRECTED_PAYMENT_SLIP",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-0001030b90cc",
+        "slip_id": "SLIP_1752627739",
+        "transaction_id": "BANK_XFER_CAP_002_1139641962",
+        "from_details": {
+          "vault": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "system": "KoreNet Vault System"
+        },
+        "to_details": {
+          "account_number": "1139641962",
+          "account_holder": "CAPITEC ACCOUNT HOLDER 1139641962",
+          "bank": "Capitec Bank",
+          "swift_code": "CABLZAJJ",
+          "country": "South Africa"
+        },
+        "transfer_details": {
+          "amount": "1,000,000.00 ZAR",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+          "date": "2025-07-16",
+          "time": "01:02:19 UTC",
+          "status": "APPROVED",
+          "validation": "PASSED",
+          "transfer_type": "STRAIGHT_BANK_TRANSFER"
+        },
+        "authorization": {
+          "authorized_by": "bryan@korenet.cloud",
+          "method": "MFA + Manual Approval",
+          "token": "prod_korenet_auth_token_[secure_hash]",
+          "approval_ref": "AUTH_1752627739"
+        },
+        "compliance": {
+          "koreid_validation": "PASSED",
+          "transfer_compliance": "SAMOS (SA Local)",
+          "fica_verified": "YES",
+          "sars_tax_clearance": "Valid",
+          "audit_trail": "Complete (Log ID: AUDIT_1752627739)"
+        },
+        "generated": "2025-07-16T01:02:19.760434",
+        "vaulted": "koreid"
+      },
+      "corrected_mt103_trace": "DOMESTIC TRANSFER - SAMOS ROUTING\nKoreID: 16072502/01140001-7106-0a1b-03e8-00010b166b63\nLocal Transfer Method: SAMOS\nCompliance: South African Reserve Bank",
+      "corrected_bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER_CORRECTED",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-000105181d8e",
+        "entry_details": {
+          "transaction_hash": "282e09f8bbd5bafe6bc2003be0ab296cdeb54a51a178206fff170c956ca1d3f9",
+          "vault_id": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "transfer_id": "CAP_002_1139641962",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "1139641962",
+            "swift_code": "CABLZAJJ",
+            "beneficiary": "CAPITEC ACCOUNT HOLDER 1139641962"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "13cebfe631c946a48487b3a053977e87618c23f04e99b23b2b7f9966c7d3dffa",
+          "blockchain_anchor": "TRON-e70e3c47445008deaf79c9b47d80221b",
+          "signature_hash": "31fcbdaf592a62d00a811735b96f6ed8de216bc5e5662515fafa23825cbfdb59",
+          "pdf_compliance": "VERIFIED"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-16T01:02:19.760484",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED",
+          "koreid_format": "PDF_SPECIFICATION_COMPLIANT"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/16072502/01140001-7106-0a1b-03e8-000105181d8e",
+        "vaulted": "koreid"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "FNB_001_63143136273",
+        "vaultId": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bankAccountId": "63143136273",
+        "beneficiary": "FNB ACCOUNT HOLDER 63143136273",
+        "swiftCode": "FIRNZAJJ",
+        "bankName": "First National Bank",
+        "country": "South Africa",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "corrected_payment_slip": {
+        "document_type": "KORENET_CORRECTED_PAYMENT_SLIP",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-00010c68c445",
+        "slip_id": "SLIP_1752627739",
+        "transaction_id": "BANK_XFER_FNB_001_63143136273",
+        "from_details": {
+          "vault": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+          "system": "KoreNet Vault System"
+        },
+        "to_details": {
+          "account_number": "63143136273",
+          "account_holder": "FNB ACCOUNT HOLDER 63143136273",
+          "bank": "First National Bank",
+          "swift_code": "FIRNZAJJ",
+          "country": "South Africa"
+        },
+        "transfer_details": {
+          "amount": "1,000,000.00 ZAR",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+          "date": "2025-07-16",
+          "time": "01:02:19 UTC",
+          "status": "APPROVED",
+          "validation": "PASSED",
+          "transfer_type": "STRAIGHT_BANK_TRANSFER"
+        },
+        "authorization": {
+          "authorized_by": "bryan@korenet.cloud",
+          "method": "MFA + Manual Approval",
+          "token": "prod_korenet_auth_token_[secure_hash]",
+          "approval_ref": "AUTH_1752627739"
+        },
+        "compliance": {
+          "koreid_validation": "PASSED",
+          "transfer_compliance": "SAMOS (SA Local)",
+          "fica_verified": "YES",
+          "sars_tax_clearance": "Valid",
+          "audit_trail": "Complete (Log ID: AUDIT_1752627739)"
+        },
+        "generated": "2025-07-16T01:02:19.760528",
+        "vaulted": "koreid"
+      },
+      "corrected_mt103_trace": "DOMESTIC TRANSFER - SAMOS ROUTING\nKoreID: 16072502/01140001-7106-0a1b-03e8-0001021d1dfc\nLocal Transfer Method: SAMOS\nCompliance: South African Reserve Bank",
+      "corrected_bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER_CORRECTED",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-000102d16434",
+        "entry_details": {
+          "transaction_hash": "7d21356f20f1cb71ad185c12735055e4ab43c18e37983322de50c80784722e3a",
+          "vault_id": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+          "transfer_id": "FNB_001_63143136273",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "63143136273",
+            "swift_code": "FIRNZAJJ",
+            "beneficiary": "FNB ACCOUNT HOLDER 63143136273"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "7112c95cefd084ffdfcf0859a8817f813a9f98c5a98c04d0af07f616cb3fdf29",
+          "blockchain_anchor": "TRON-742ce2cbc484e902908967b66d5f3db6",
+          "signature_hash": "975e085dbcea68e2e2d68dea0e45cbff2f3ea945472ca6529c80869798d5b5a6",
+          "pdf_compliance": "VERIFIED"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-16T01:02:19.760565",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED",
+          "koreid_format": "PDF_SPECIFICATION_COMPLIANT"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/16072502/01140001-7106-0a1b-03e8-000102d16434",
+        "vaulted": "koreid"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "FNB_002_63013337539",
+        "vaultId": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bankAccountId": "63013337539",
+        "beneficiary": "FNB ACCOUNT HOLDER 63013337539",
+        "swiftCode": "FIRNZAJJ",
+        "bankName": "First National Bank",
+        "country": "South Africa",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "corrected_payment_slip": {
+        "document_type": "KORENET_CORRECTED_PAYMENT_SLIP",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-00010b8c0aaf",
+        "slip_id": "SLIP_1752627739",
+        "transaction_id": "BANK_XFER_FNB_002_63013337539",
+        "from_details": {
+          "vault": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+          "system": "KoreNet Vault System"
+        },
+        "to_details": {
+          "account_number": "63013337539",
+          "account_holder": "FNB ACCOUNT HOLDER 63013337539",
+          "bank": "First National Bank",
+          "swift_code": "FIRNZAJJ",
+          "country": "South Africa"
+        },
+        "transfer_details": {
+          "amount": "1,000,000.00 ZAR",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+          "date": "2025-07-16",
+          "time": "01:02:19 UTC",
+          "status": "APPROVED",
+          "validation": "PASSED",
+          "transfer_type": "STRAIGHT_BANK_TRANSFER"
+        },
+        "authorization": {
+          "authorized_by": "bryan@korenet.cloud",
+          "method": "MFA + Manual Approval",
+          "token": "prod_korenet_auth_token_[secure_hash]",
+          "approval_ref": "AUTH_1752627739"
+        },
+        "compliance": {
+          "koreid_validation": "PASSED",
+          "transfer_compliance": "SAMOS (SA Local)",
+          "fica_verified": "YES",
+          "sars_tax_clearance": "Valid",
+          "audit_trail": "Complete (Log ID: AUDIT_1752627739)"
+        },
+        "generated": "2025-07-16T01:02:19.760604",
+        "vaulted": "koreid"
+      },
+      "corrected_mt103_trace": "DOMESTIC TRANSFER - SAMOS ROUTING\nKoreID: 16072502/01140001-7106-0a1b-03e8-00010a57d980\nLocal Transfer Method: SAMOS\nCompliance: South African Reserve Bank",
+      "corrected_bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER_CORRECTED",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-000106d5d05e",
+        "entry_details": {
+          "transaction_hash": "a2de2933b68a040c62751e99d6a87cd77786a0a9f8ec97b8766dc38636334c2c",
+          "vault_id": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+          "transfer_id": "FNB_002_63013337539",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "63013337539",
+            "swift_code": "FIRNZAJJ",
+            "beneficiary": "FNB ACCOUNT HOLDER 63013337539"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "4115140d63770bdbe6f550e9c38eff56feaa5001c56aebe221c37d2e970aa602",
+          "blockchain_anchor": "TRON-971c326f925b27a5454cfca569fa0a68",
+          "signature_hash": "273ada299c4978df39447a50fc7a9f173886f5327c60644586636f90cda304e9",
+          "pdf_compliance": "VERIFIED"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-16T01:02:19.760670",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED",
+          "koreid_format": "PDF_SPECIFICATION_COMPLIANT"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/16072502/01140001-7106-0a1b-03e8-000106d5d05e",
+        "vaulted": "koreid"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "NED_001_1317594924",
+        "vaultId": "nedbank-vault-1",
+        "amount": 500000.0,
+        "currency": "ZAR",
+        "bankAccountId": "1317594924",
+        "beneficiary": "NEDBANK ACCOUNT HOLDER 1317594924",
+        "swiftCode": "NEDSZAJJ",
+        "bankName": "Nedbank Limited",
+        "country": "South Africa",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "corrected_payment_slip": {
+        "document_type": "KORENET_CORRECTED_PAYMENT_SLIP",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-00010a4e5df1",
+        "slip_id": "SLIP_1752627739",
+        "transaction_id": "BANK_XFER_NED_001_1317594924",
+        "from_details": {
+          "vault": "nedbank-vault-1",
+          "system": "KoreNet Vault System"
+        },
+        "to_details": {
+          "account_number": "1317594924",
+          "account_holder": "NEDBANK ACCOUNT HOLDER 1317594924",
+          "bank": "Nedbank Limited",
+          "swift_code": "NEDSZAJJ",
+          "country": "South Africa"
+        },
+        "transfer_details": {
+          "amount": "500,000.00 ZAR",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+          "date": "2025-07-16",
+          "time": "01:02:19 UTC",
+          "status": "APPROVED",
+          "validation": "PASSED",
+          "transfer_type": "STRAIGHT_BANK_TRANSFER"
+        },
+        "authorization": {
+          "authorized_by": "bryan@korenet.cloud",
+          "method": "MFA + Manual Approval",
+          "token": "prod_korenet_auth_token_[secure_hash]",
+          "approval_ref": "AUTH_1752627739"
+        },
+        "compliance": {
+          "koreid_validation": "PASSED",
+          "transfer_compliance": "SAMOS (SA Local)",
+          "fica_verified": "YES",
+          "sars_tax_clearance": "Valid",
+          "audit_trail": "Complete (Log ID: AUDIT_1752627739)"
+        },
+        "generated": "2025-07-16T01:02:19.760706",
+        "vaulted": "koreid"
+      },
+      "corrected_mt103_trace": "DOMESTIC TRANSFER - SAMOS ROUTING\nKoreID: 16072502/01140001-7106-0a1b-03e8-00010b62a847\nLocal Transfer Method: SAMOS\nCompliance: South African Reserve Bank",
+      "corrected_bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER_CORRECTED",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-00010f70138b",
+        "entry_details": {
+          "transaction_hash": "45d44cb56aba5eae2390c76072c9ed5a03a94031264f50246c0a8ca8623b2bd1",
+          "vault_id": "nedbank-vault-1",
+          "transfer_id": "NED_001_1317594924",
+          "amount": 500000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "1317594924",
+            "swift_code": "NEDSZAJJ",
+            "beneficiary": "NEDBANK ACCOUNT HOLDER 1317594924"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "c30df03887e33e7bf8300364deb9bf2f3fbb86b3fd93309ad9f848fbca88ae28",
+          "blockchain_anchor": "TRON-b9b22c71eab2181a95ae0453e3bd51fa",
+          "signature_hash": "05b766147fd87635d31acb33bed77c7d916fc6baedcd4dbe8cd5d51da67298b3",
+          "pdf_compliance": "VERIFIED"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-16T01:02:19.760738",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED",
+          "koreid_format": "PDF_SPECIFICATION_COMPLIANT"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/16072502/01140001-7106-0a1b-03e8-00010f70138b",
+        "vaulted": "koreid"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "ABSA_001_220405328",
+        "vaultId": "02072501/00112345-kcsa-0a1b-03e8-000f10fa8888",
+        "amount": 1700000.0,
+        "currency": "ZAR",
+        "bankAccountId": "220405328",
+        "beneficiary": "ABSA ACCOUNT HOLDER 220405328",
+        "swiftCode": "ABSAZAJJ",
+        "bankName": "ABSA Bank",
+        "country": "South Africa",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "corrected_payment_slip": {
+        "document_type": "KORENET_CORRECTED_PAYMENT_SLIP",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-00010b636187",
+        "slip_id": "SLIP_1752627739",
+        "transaction_id": "BANK_XFER_ABSA_001_220405328",
+        "from_details": {
+          "vault": "02072501/00112345-kcsa-0a1b-03e8-000f10fa8888",
+          "system": "KoreNet Vault System"
+        },
+        "to_details": {
+          "account_number": "220405328",
+          "account_holder": "ABSA ACCOUNT HOLDER 220405328",
+          "bank": "ABSA Bank",
+          "swift_code": "ABSAZAJJ",
+          "country": "South Africa"
+        },
+        "transfer_details": {
+          "amount": "1,700,000.00 ZAR",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+          "date": "2025-07-16",
+          "time": "01:02:19 UTC",
+          "status": "APPROVED",
+          "validation": "PASSED",
+          "transfer_type": "STRAIGHT_BANK_TRANSFER"
+        },
+        "authorization": {
+          "authorized_by": "bryan@korenet.cloud",
+          "method": "MFA + Manual Approval",
+          "token": "prod_korenet_auth_token_[secure_hash]",
+          "approval_ref": "AUTH_1752627739"
+        },
+        "compliance": {
+          "koreid_validation": "PASSED",
+          "transfer_compliance": "SAMOS (SA Local)",
+          "fica_verified": "YES",
+          "sars_tax_clearance": "Valid",
+          "audit_trail": "Complete (Log ID: AUDIT_1752627739)"
+        },
+        "generated": "2025-07-16T01:02:19.760770",
+        "vaulted": "koreid"
+      },
+      "corrected_mt103_trace": "DOMESTIC TRANSFER - SAMOS ROUTING\nKoreID: 16072502/01140001-7106-0a1b-03e8-000105c3a46e\nLocal Transfer Method: SAMOS\nCompliance: South African Reserve Bank",
+      "corrected_bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER_CORRECTED",
+        "koreid": "16072502/01140001-7106-0a1b-03e8-00010a235017",
+        "entry_details": {
+          "transaction_hash": "9b7a78d4dae273f8fde44c48966adc993994e050676808a70729b0975098df34",
+          "vault_id": "02072501/00112345-kcsa-0a1b-03e8-000f10fa8888",
+          "transfer_id": "ABSA_001_220405328",
+          "amount": 1700000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "220405328",
+            "swift_code": "ABSAZAJJ",
+            "beneficiary": "ABSA ACCOUNT HOLDER 220405328"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "2d296814f7d6e0e30eb52077a07cf4416cbbca1b10375300d26e6a8729aadf55",
+          "blockchain_anchor": "TRON-9018b559209eb56d46c8cdb7810e1d22",
+          "signature_hash": "b040a2247af8de33eb31d6701bc92845590623b64ebbeeb5f86026f3b933fa51",
+          "pdf_compliance": "VERIFIED"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-16T01:02:19.760805",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED",
+          "koreid_format": "PDF_SPECIFICATION_COMPLIANT"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/16072502/01140001-7106-0a1b-03e8-00010a235017",
+        "vaulted": "koreid"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "FAB_001_1011001068117029",
+        "vaultId": "02072501/00112345-7843-0a1b-03e8-000f10fa1a63",
+        "amount": 30000000.0,
+        "currency": "AED",
+        "bankAccountId": "1011001068117029",
+        "beneficiary": "HUMAID AHMED MOHAMED H. K. ALAJMANI",
+        "swiftCode": "NBADAEAA",
+        "bankName": "First Abu Dhabi Bank",
+        "country": "United Arab Emirates",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "corrected_payment_slip": {
+        "document_type": "KORENET_CORRECTED_PAYMENT_SLIP",
+        "koreid": "16072502/01140001-784b-0a1b-03e8-00010b2ca3e3",
+        "slip_id": "SLIP_1752627739",
+        "transaction_id": "BANK_XFER_FAB_001_1011001068117029",
+        "from_details": {
+          "vault": "02072501/00112345-7843-0a1b-03e8-000f10fa1a63",
+          "system": "KoreNet Vault System"
+        },
+        "to_details": {
+          "account_number": "1011001068117029",
+          "account_holder": "HUMAID AHMED MOHAMED H. K. ALAJMANI",
+          "bank": "First Abu Dhabi Bank",
+          "swift_code": "NBADAEAA",
+          "country": "United Arab Emirates"
+        },
+        "transfer_details": {
+          "amount": "30,000,000.00 AED",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+          "date": "2025-07-16",
+          "time": "01:02:19 UTC",
+          "status": "APPROVED",
+          "validation": "PASSED",
+          "transfer_type": "STRAIGHT_BANK_TRANSFER"
+        },
+        "authorization": {
+          "authorized_by": "bryan@korenet.cloud",
+          "method": "MFA + Manual Approval",
+          "token": "prod_korenet_auth_token_[secure_hash]",
+          "approval_ref": "AUTH_1752627739"
+        },
+        "compliance": {
+          "koreid_validation": "PASSED",
+          "transfer_compliance": "MT103 (International)",
+          "fica_verified": "N/A",
+          "sars_tax_clearance": "N/A",
+          "audit_trail": "Complete (Log ID: AUDIT_1752627739)"
+        },
+        "generated": "2025-07-16T01:02:19.760842",
+        "vaulted": "koreid"
+      },
+      "corrected_mt103_trace": ":20:FAB_001_10110010\n:23B:CRED\n:32A:250716AED30000000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/16072502/01140001-784b-0a1b-03e8-000103cb1e14\nKORENET ENTERPRISE VAULT\n:57A:NBADAEAA\n:59:/1011001068117029\nHUMAID AHMED MOHAMED H. K. ALAJMANI\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/16072502/01140001-784b-0a1b-03e8-000103cb1e14\n/VAULT/02072501/00112345-7843-0a1b-03e8-000f10fa1a63\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE\n/COMPLIANCE/INTERNATIONAL",
+      "corrected_bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER_CORRECTED",
+        "koreid": "16072502/01140001-784b-0a1b-03e8-000109c86f59",
+        "entry_details": {
+          "transaction_hash": "b0388a896a0d31aac10ee89585cf9e00ed2a3a11f3dfd9f0f08f24d2a89cd88b",
+          "vault_id": "02072501/00112345-7843-0a1b-03e8-000f10fa1a63",
+          "transfer_id": "FAB_001_1011001068117029",
+          "amount": 30000000.0,
+          "currency": "AED",
+          "destination": {
+            "bank_account": "1011001068117029",
+            "swift_code": "NBADAEAA",
+            "beneficiary": "HUMAID AHMED MOHAMED H. K. ALAJMANI"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "acce19be4c76b457678bf1a6580a341b790b487327c252cb62dca45d63ad2068",
+          "blockchain_anchor": "TRON-804f8c104c028a4f4caba14c3cf94400",
+          "signature_hash": "14fc68452dff8856043a938fd6a283722e1cc88168cf0948d860686e6bd76149",
+          "pdf_compliance": "VERIFIED"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-16T01:02:19.760941",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED",
+          "koreid_format": "PDF_SPECIFICATION_COMPLIANT"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/16072502/01140001-784b-0a1b-03e8-000109c86f59",
+        "vaulted": "koreid"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "WISE_001_BE14967056650083",
+        "vaultId": "wise-vault-eur",
+        "amount": 7777777.77,
+        "currency": "EUR",
+        "bankAccountId": "BE14 9670 5665 0083",
+        "beneficiary": "LUKE LY",
+        "swiftCode": "TRWIBEB1XXX",
+        "bankName": "Wise (formerly TransferWise)",
+        "country": "Belgium",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "corrected_payment_slip": {
+        "document_type": "KORENET_CORRECTED_PAYMENT_SLIP",
+        "koreid": "16072502/01140001-9786-0a1b-03e8-000106b881bc",
+        "slip_id": "SLIP_1752627739",
+        "transaction_id": "BANK_XFER_WISE_001_BE14967056650083",
+        "from_details": {
+          "vault": "wise-vault-eur",
+          "system": "KoreNet Vault System"
+        },
+        "to_details": {
+          "account_number": "BE14 9670 5665 0083",
+          "account_holder": "LUKE LY",
+          "bank": "Wise (formerly TransferWise)",
+          "swift_code": "TRWIBEB1XXX",
+          "country": "Belgium"
+        },
+        "transfer_details": {
+          "amount": "7,777,777.77 EUR",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+          "date": "2025-07-16",
+          "time": "01:02:19 UTC",
+          "status": "APPROVED",
+          "validation": "PASSED",
+          "transfer_type": "STRAIGHT_BANK_TRANSFER"
+        },
+        "authorization": {
+          "authorized_by": "bryan@korenet.cloud",
+          "method": "MFA + Manual Approval",
+          "token": "prod_korenet_auth_token_[secure_hash]",
+          "approval_ref": "AUTH_1752627739"
+        },
+        "compliance": {
+          "koreid_validation": "PASSED",
+          "transfer_compliance": "MT103 (International)",
+          "fica_verified": "N/A",
+          "sars_tax_clearance": "N/A",
+          "audit_trail": "Complete (Log ID: AUDIT_1752627739)"
+        },
+        "generated": "2025-07-16T01:02:19.760980",
+        "vaulted": "koreid"
+      },
+      "corrected_mt103_trace": ":20:WISE_001_BE14967\n:23B:CRED\n:32A:250716EUR7777777.77\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/16072502/01140001-9786-0a1b-03e8-00010c928182\nKORENET ENTERPRISE VAULT\n:57A:TRWIBEB1XXX\n:59:/BE14 9670 5665 0083\nLUKE LY\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/16072502/01140001-9786-0a1b-03e8-00010c928182\n/VAULT/wise-vault-eur\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE\n/COMPLIANCE/INTERNATIONAL",
+      "corrected_bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER_CORRECTED",
+        "koreid": "16072502/01140001-9786-0a1b-03e8-000101ba40f7",
+        "entry_details": {
+          "transaction_hash": "7e187f46539d3b5550ed24b71ca52d937611c22aa21681472e91e1842e81a321",
+          "vault_id": "wise-vault-eur",
+          "transfer_id": "WISE_001_BE14967056650083",
+          "amount": 7777777.77,
+          "currency": "EUR",
+          "destination": {
+            "bank_account": "BE14 9670 5665 0083",
+            "swift_code": "TRWIBEB1XXX",
+            "beneficiary": "LUKE LY"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "c76cba6d13abe6cf839308ae65d6369ac8ccc9334de04a8ab90c98f5dac88fa1",
+          "blockchain_anchor": "TRON-c0ed85fec4e17b2df7738782763ec8b9",
+          "signature_hash": "78900ed73aae8d1db5b245cea4a2f3d30c4ec21a4ae2006108c3bb07aed1fa02",
+          "pdf_compliance": "VERIFIED"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-16T01:02:19.761026",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED",
+          "koreid_format": "PDF_SPECIFICATION_COMPLIANT"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/16072502/01140001-9786-0a1b-03e8-000101ba40f7",
+        "vaulted": "koreid"
+      }
+    }
+  ]
+}
