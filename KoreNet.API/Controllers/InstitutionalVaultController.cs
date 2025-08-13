@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
+using KoreNet.API.Models;
 using Common.Fabric.Audit;
 using System;
 using System.Threading.Tasks;
@@ -26,8 +27,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("DubaiVaultPaymentInitiated", new 
-                { 
+                await _auditTrail.LogAsync("DubaiVaultPaymentInitiated", new
+                {
                     amount = request.Amount,
                     currency = request.Currency,
                     beneficiary = request.BeneficiaryAccount,
@@ -35,23 +36,23 @@ namespace KoreNet.API.Controllers
                 });
 
                 var paymentResult = await _vaultHandler.ProcessDubaiVaultPaymentAsync(
-                    request.Amount, 
-                    request.Currency, 
+                    request.Amount,
+                    request.Currency,
                     request.BeneficiaryAccount,
                     request.PaymentReference,
                     request.SwiftCode
                 );
 
-                await _auditTrail.LogAsync("DubaiVaultPaymentCompleted", new 
-                { 
+                await _auditTrail.LogAsync("DubaiVaultPaymentCompleted", new
+                {
                     paymentId = paymentResult.PaymentId,
                     transactionHash = paymentResult.TransactionHash,
                     amount = request.Amount,
                     currency = request.Currency
                 });
 
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     paymentId = paymentResult.PaymentId,
                     transactionHash = paymentResult.TransactionHash,
@@ -73,8 +74,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("IthalaVaultCreationInitiated", new 
-                { 
+                await _auditTrail.LogAsync("IthalaVaultCreationInitiated", new
+                {
                     custodianId = request.CustodianId,
                     initialBalance = request.InitialBalance,
                     weeklyLimit = request.WeeklyLimit
@@ -87,16 +88,16 @@ namespace KoreNet.API.Controllers
                     request.VaultType
                 );
 
-                await _auditTrail.LogAsync("IthalaVaultCreated", new 
-                { 
+                await _auditTrail.LogAsync("IthalaVaultCreated", new
+                {
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
                     initialBalance = request.InitialBalance,
                     weeklyLimit = request.WeeklyLimit
                 });
 
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
@@ -121,8 +122,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("PhilippinesCentralBankVaultCreationInitiated", new 
-                { 
+                await _auditTrail.LogAsync("PhilippinesCentralBankVaultCreationInitiated", new
+                {
                     custodianId = request.CustodianId,
                     reserveAmount = request.ReserveAmount,
                     vaultType = request.VaultType
@@ -135,16 +136,16 @@ namespace KoreNet.API.Controllers
                     request.SpecializedType
                 );
 
-                await _auditTrail.LogAsync("PhilippinesCentralBankVaultCreated", new 
-                { 
+                await _auditTrail.LogAsync("PhilippinesCentralBankVaultCreated", new
+                {
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
                     reserveAmount = request.ReserveAmount,
                     vaultType = request.VaultType
                 });
 
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
@@ -170,8 +171,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("SoharBankVaultCreationInitiated", new 
-                { 
+                await _auditTrail.LogAsync("SoharBankVaultCreationInitiated", new
+                {
                     custodianId = request.CustodianId,
                     reserveAmount = request.ReserveAmount,
                     perpetualAmount = request.PerpetualAmount,
@@ -185,16 +186,16 @@ namespace KoreNet.API.Controllers
                     request.VaultType
                 );
 
-                await _auditTrail.LogAsync("SoharBankVaultCreated", new 
-                { 
+                await _auditTrail.LogAsync("SoharBankVaultCreated", new
+                {
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
                     reserveAmount = request.ReserveAmount,
                     perpetualAmount = request.PerpetualAmount
                 });
 
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
@@ -220,8 +221,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("ABSASovereignVaultCreationInitiated", new 
-                { 
+                await _auditTrail.LogAsync("ABSASovereignVaultCreationInitiated", new
+                {
                     custodianId = request.CustodianId,
                     vaultAmount = request.VaultAmount,
                     vaultType = request.VaultType,
@@ -236,8 +237,8 @@ namespace KoreNet.API.Controllers
                     request.InsuranceType
                 );
 
-                await _auditTrail.LogAsync("ABSASovereignVaultCreated", new 
-                { 
+                await _auditTrail.LogAsync("ABSASovereignVaultCreated", new
+                {
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
                     vaultAmount = request.VaultAmount,
@@ -245,8 +246,8 @@ namespace KoreNet.API.Controllers
                     bondType = request.BondType
                 });
 
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
@@ -273,7 +274,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("investec/create-nostro-vault")]
-        public async Task<IActionResult> CreateInvestecNostroVault([FromBody] InvestecNostroVaultRequest request)
+        public async Task<IActionResult> CreateInvestecNostroVault([FromBody] Models.InvestecNostroVaultRequest request)
         {
             try
             {
@@ -315,7 +316,7 @@ namespace KoreNet.API.Controllers
                     pairedGlobalCollateralAccounts = vaultResult.PairedGlobalCollateralAccounts
                 });
 
-                return Ok(new InvestecNostroVaultResult
+                return Ok(new Models.InvestecNostroVaultResult
                 { 
                     Success = true,
                     VaultId = vaultResult.VaultId,
@@ -344,7 +345,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("InvestecNostroVaultCreationError", new { error = ex.Message, request });
-                return BadRequest(new InvestecNostroVaultResult { Success = false, Error = ex.Message });
+                return BadRequest(new Models.InvestecNostroVaultResult { Success = false, Error = ex.Message });
             }
         }
 
@@ -353,8 +354,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("EcobankGhanaVaultCreationInitiated", new 
-                { 
+                await _auditTrail.LogAsync("EcobankGhanaVaultCreationInitiated", new
+                {
                     accountNumber = request.AccountNumber,
                     initialBalance = request.InitialBalance,
                     reserveAmount = request.ReserveAmount
@@ -366,8 +367,8 @@ namespace KoreNet.API.Controllers
                     request.ReserveAmount
                 );
 
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     vaultId = vaultResult.VaultId,
                     accountNumber = request.AccountNumber,
@@ -392,8 +393,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("FNBBankTransferInitiated", new 
-                { 
+                await _auditTrail.LogAsync("FNBBankTransferInitiated", new
+                {
                     amount = request.Amount,
                     currency = request.Currency,
                     beneficiaryAccount = request.BeneficiaryAccount,
@@ -410,8 +411,8 @@ namespace KoreNet.API.Controllers
                     request.SwiftCode
                 );
 
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     transactionId = transferResult.TransactionId,
                     amount = request.Amount,
@@ -436,8 +437,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("NedbankInstitutionalVaultCreationInitiated", new 
-                { 
+                await _auditTrail.LogAsync("NedbankInstitutionalVaultCreationInitiated", new
+                {
                     custodianId = request.CustodianId,
                     vaultAmount = request.VaultAmount,
                     vaultType = request.VaultType,
@@ -453,8 +454,8 @@ namespace KoreNet.API.Controllers
                     request.MultiSignatureThreshold
                 );
 
-                await _auditTrail.LogAsync("NedbankInstitutionalVaultCreated", new 
-                { 
+                await _auditTrail.LogAsync("NedbankInstitutionalVaultCreated", new
+                {
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
                     vaultAmount = request.VaultAmount,
@@ -462,8 +463,8 @@ namespace KoreNet.API.Controllers
                     weeklyLimit = request.WeeklyLimit
                 });
 
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
@@ -493,8 +494,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("CitibankInstitutionalVaultCreationInitiated", new 
-                { 
+                await _auditTrail.LogAsync("CitibankInstitutionalVaultCreationInitiated", new
+                {
                     custodianId = request.CustodianId,
                     vaultAmount = request.VaultAmount,
                     vaultType = request.VaultType,
@@ -510,8 +511,8 @@ namespace KoreNet.API.Controllers
                     request.MultiSignatureThreshold
                 );
 
-                await _auditTrail.LogAsync("CitibankInstitutionalVaultCreated", new 
-                { 
+                await _auditTrail.LogAsync("CitibankInstitutionalVaultCreated", new
+                {
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
                     vaultAmount = request.VaultAmount,
@@ -519,8 +520,8 @@ namespace KoreNet.API.Controllers
                     weeklyLimit = request.WeeklyLimit
                 });
 
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
@@ -620,54 +621,54 @@ namespace KoreNet.API.Controllers
     }
 
 
-public class UBAGhanaVaultRequest
-{
-    public string AccountNumber { get; set; } = "01122198602261";
-    public double InitialBalance { get; set; } = 5000000000;
-    public string VaultType { get; set; } = "institutional";
-}
+    public class UBAGhanaVaultRequest
+    {
+        public string AccountNumber { get; set; } = "01122198602261";
+        public double InitialBalance { get; set; } = 5000000000;
+        public string VaultType { get; set; } = "institutional";
+    }
 
-public class EcobankGhanaVaultRequest
-{
-    public string AccountNumber { get; set; } = "2441000323545";
-    public double InitialBalance { get; set; } = 5000000000;
-    public double ReserveAmount { get; set; } = 5000000000;
-}
+    public class EcobankGhanaVaultRequest
+    {
+        public string AccountNumber { get; set; } = "2441000323545";
+        public double InitialBalance { get; set; } = 5000000000;
+        public double ReserveAmount { get; set; } = 5000000000;
+    }
 
-public class FNBBankTransferRequest
-{
-    public double Amount { get; set; } = 150000000;
-    public string Currency { get; set; } = "ZAR";
-    public string BeneficiaryAccount { get; set; } = "631-6226-7520";
-    public string BeneficiaryName { get; set; } = "Ward Capital VC Pty Ltd";
-    public string BankName { get; set; } = "FNB";
-    public string BranchCode { get; set; } = "210835";
-    public string SwiftCode { get; set; } = "FIRNZAJJ";
-}
+    public class FNBBankTransferRequest
+    {
+        public double Amount { get; set; } = 150000000;
+        public string Currency { get; set; } = "ZAR";
+        public string BeneficiaryAccount { get; set; } = "631-6226-7520";
+        public string BeneficiaryName { get; set; } = "Ward Capital VC Pty Ltd";
+        public string BankName { get; set; } = "FNB";
+        public string BranchCode { get; set; } = "210835";
+        public string SwiftCode { get; set; } = "FIRNZAJJ";
+    }
 
-public class NedbankInstitutionalVaultRequest
-{
-    public string CustodianId { get; set; } = "nedbank-institutional-custodian@korenet.vip";
-    public double VaultAmount { get; set; } = 500000000;
-    public string VaultType { get; set; } = "institutional";
-    public double WeeklyLimit { get; set; } = 500000000;
-    public string[] AuthorizedSigners { get; set; } = new[] { "Bryan Maiden", "General Benjii" };
-    public int MultiSignatureThreshold { get; set; } = 2;
-    public string SwiftCode { get; set; } = "NEDSZAJJ";
-    public string BankName { get; set; } = "Nedbank Limited";
-    public string Currency { get; set; } = "ZAR";
-}
+    public class NedbankInstitutionalVaultRequest
+    {
+        public string CustodianId { get; set; } = "nedbank-institutional-custodian@korenet.vip";
+        public double VaultAmount { get; set; } = 500000000;
+        public string VaultType { get; set; } = "institutional";
+        public double WeeklyLimit { get; set; } = 500000000;
+        public string[] AuthorizedSigners { get; set; } = new[] { "Bryan Maiden", "General Benjii" };
+        public int MultiSignatureThreshold { get; set; } = 2;
+        public string SwiftCode { get; set; } = "NEDSZAJJ";
+        public string BankName { get; set; } = "Nedbank Limited";
+        public string Currency { get; set; } = "ZAR";
+    }
 
-public class CitibankInstitutionalVaultRequest
-{
-    public string CustodianId { get; set; } = "citibank-institutional-custodian@korenet.vip";
-    public double VaultAmount { get; set; } = 10000000000; // 10B USD
-    public string VaultType { get; set; } = "institutional";
-    public double WeeklyLimit { get; set; } = 2000000000; // 2B USD weekly
-    public string[] AuthorizedSigners { get; set; } = new[] { "Bryan Maiden", "General Benjii" };
-    public int MultiSignatureThreshold { get; set; } = 2;
-    public string SwiftCode { get; set; } = "CITIUS33XXX";
-    public string BankName { get; set; } = "Citibank NA";
-    public string Currency { get; set; } = "USD";
-}
+    public class CitibankInstitutionalVaultRequest
+    {
+        public string CustodianId { get; set; } = "citibank-institutional-custodian@korenet.vip";
+        public double VaultAmount { get; set; } = 10000000000; // 10B USD
+        public string VaultType { get; set; } = "institutional";
+        public double WeeklyLimit { get; set; } = 2000000000; // 2B USD weekly
+        public string[] AuthorizedSigners { get; set; } = new[] { "Bryan Maiden", "General Benjii" };
+        public int MultiSignatureThreshold { get; set; } = 2;
+        public string SwiftCode { get; set; } = "CITIUS33XXX";
+        public string BankName { get; set; } = "Citibank NA";
+        public string Currency { get; set; } = "USD";
+    }
 }
