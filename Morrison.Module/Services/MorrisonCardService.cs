@@ -32,12 +32,12 @@ namespace Morrison.Module.Services
         public async Task<string> IssueKoreBlackCardAsync(Guid vaultId, string cardholderName)
         {
             _logger.LogInformation("Issuing Kore Black card for vault {VaultId}, cardholder {CardholderName}", vaultId, cardholderName);
-            
+
             await ValidateCardIssuanceAsync(vaultId, "kore_black");
-            
+
             var cardId = Guid.NewGuid().ToString();
             var cardNumber = GenerateTestCardNumber("kore_black");
-            
+
             var cardInfo = new MorrisonCardInfo
             {
                 CardId = cardId,
@@ -52,11 +52,11 @@ namespace Morrison.Module.Services
                 Provider = "Ultra Virtual Cards (Test)",
                 Module = "Morrison"
             };
-            
-            await _auditTrail.LogAsync("MorrisonIssueKoreBlackCard", new 
-            { 
-                vaultId, 
-                cardId, 
+
+            await _auditTrail.LogAsync("MorrisonIssueKoreBlackCard", new
+            {
+                vaultId,
+                cardId,
                 cardholderName,
                 cardType = "kore_black",
                 maskedCardNumber = cardNumber[..4] + "****",
@@ -64,19 +64,19 @@ namespace Morrison.Module.Services
                 provider = "Ultra Virtual Cards (Test)",
                 module = "Morrison"
             });
-            
+
             return cardId;
         }
 
         public async Task<string> IssueAmbientBlackCardAsync(Guid vaultId, string cardholderName)
         {
             _logger.LogInformation("Issuing Ambient Black card for vault {VaultId}, cardholder {CardholderName}", vaultId, cardholderName);
-            
+
             await ValidateCardIssuanceAsync(vaultId, "ambient_black");
-            
+
             var cardId = Guid.NewGuid().ToString();
             var cardNumber = GenerateTestCardNumber("ambient_black");
-            
+
             var cardInfo = new MorrisonCardInfo
             {
                 CardId = cardId,
@@ -91,11 +91,11 @@ namespace Morrison.Module.Services
                 Provider = "Ultra Virtual Cards (Test)",
                 Module = "Morrison"
             };
-            
-            await _auditTrail.LogAsync("MorrisonIssueAmbientBlackCard", new 
-            { 
-                vaultId, 
-                cardId, 
+
+            await _auditTrail.LogAsync("MorrisonIssueAmbientBlackCard", new
+            {
+                vaultId,
+                cardId,
                 cardholderName,
                 cardType = "ambient_black",
                 maskedCardNumber = cardNumber[..4] + "****",
@@ -103,25 +103,25 @@ namespace Morrison.Module.Services
                 provider = "Ultra Virtual Cards (Test)",
                 module = "Morrison"
             });
-            
+
             return cardId;
         }
 
         public async Task<List<MorrisonCardInfo>> GetVaultCardsAsync(Guid vaultId)
         {
             _logger.LogInformation("Retrieving cards for vault {VaultId}", vaultId);
-            
+
             await _auditTrail.LogAsync("GetMorrisonVaultCards", new { vaultId });
-            
+
             return new List<MorrisonCardInfo>();
         }
 
         public async Task<bool> ValidateCardIssuanceAsync(Guid vaultId, string cardType)
         {
             _logger.LogInformation("Validating card issuance for vault {VaultId}, card type {CardType}", vaultId, cardType);
-            
+
             var minimumBalance = cardType.Contains("black") ? 10000.0 : 1000.0;
-            
+
             await _auditTrail.LogAsync("MorrisonCardIssuanceValidated", new { vaultId, cardType, minimumBalance });
             return true;
         }
@@ -129,9 +129,9 @@ namespace Morrison.Module.Services
         public async Task<MorrisonCardInfo> GetCardInfoAsync(string cardId)
         {
             _logger.LogInformation("Retrieving card info for card {CardId}", cardId);
-            
+
             await _auditTrail.LogAsync("GetMorrisonCardInfo", new { cardId });
-            
+
             return new MorrisonCardInfo
             {
                 CardId = cardId,
@@ -152,11 +152,11 @@ namespace Morrison.Module.Services
                 "ambient_black" => "4111",
                 _ => "4000"
             };
-            
+
             var random = new Random();
             var middle = random.Next(10000000, 99999999).ToString();
             var last = random.Next(1000, 9999).ToString();
-            
+
             return $"{prefix}{middle}{last}";
         }
     }

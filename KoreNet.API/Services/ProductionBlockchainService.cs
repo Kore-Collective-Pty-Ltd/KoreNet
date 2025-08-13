@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using Nethereum.Web3;
 
 namespace KoreNet.API.Services
 {
@@ -235,11 +236,12 @@ namespace KoreNet.API.Services
                 }
 
                 var ovexJwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") ?? _configuration["Blockchain:Ovex:JwtToken"];
-                
-                await _auditTrail.LogAsync("OvexBitcoinTransferAttempt", new { 
-                    currency, 
-                    amount, 
-                    toAddress, 
+
+                await _auditTrail.LogAsync("OvexBitcoinTransferAttempt", new
+                {
+                    currency,
+                    amount,
+                    toAddress,
                     hasJwtToken = !string.IsNullOrEmpty(ovexJwtToken),
                     jwtTokenLength = ovexJwtToken?.Length ?? 0,
                     apiUrl = _ovexApiUrl,
@@ -281,11 +283,12 @@ namespace KoreNet.API.Services
                 {
                     try
                     {
-                        await _auditTrail.LogAsync("OvexBitcoinRetryAttempt", new { 
-                            attempt, 
-                            maxRetries, 
-                            currency, 
-                            amount, 
+                        await _auditTrail.LogAsync("OvexBitcoinRetryAttempt", new
+                        {
+                            attempt,
+                            maxRetries,
+                            currency,
+                            amount,
                             toAddress,
                             timestamp = DateTime.UtcNow
                         });
@@ -300,12 +303,45 @@ namespace KoreNet.API.Services
 
                         var responseContent = await response.Content.ReadAsStringAsync();
 
+                        await _auditTrail.LogAsync("OvexApiFullResponse", new
+                        {
+                            statusCode = (int)response.StatusCode,
+                            statusDescription = response.StatusCode.ToString(),
+                            responseContent,
+                            isSuccess = response.IsSuccessStatusCode
+                        });
+
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            await _auditTrail.LogAsync("OvexApiError", new
+                            {
+                                statusCode = (int)response.StatusCode,
+                                error = $"OVEX API returned {response.StatusCode}: {responseContent}"
+                            });
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = $"OVEX API error {response.StatusCode}: {responseContent}"
+                            };
+                        }
+
                         if (response.IsSuccessStatusCode)
                         {
                             var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
-                            var withdrawalId = result.GetProperty("id").GetString();
-                            var txId = result.TryGetProperty("txid", out var txIdElement) ? txIdElement.GetString() : withdrawalId;
+                            await _auditTrail.LogAsync("OvexApiResponse", new { responseContent });
+
+                            var withdrawalId = result.TryGetProperty("id", out var idElement) ? idElement.GetString() :
+                                              result.TryGetProperty("withdrawal_id", out var withdrawalIdElement) ? withdrawalIdElement.GetString() :
+                                              result.TryGetProperty("transaction_id", out var txIdElement) ? txIdElement.GetString() : null;
+
+                            if (string.IsNullOrEmpty(withdrawalId))
+                            {
+                                await _auditTrail.LogAsync("OvexMissingIdField", new { responseContent });
+                                return new BlockchainTransactionResult { Success = false, Error = "OVEX API response missing ID field" };
+                            }
+
+                            var txId = result.TryGetProperty("txid", out var txIdElement2) ? txIdElement2.GetString() : withdrawalId;
 
                             await _auditTrail.LogAsync("OvexProductionBitcoinWithdrawal", new
                             {
@@ -329,7 +365,7 @@ namespace KoreNet.API.Services
                             };
                         }
 
-                        var isRetryableError = ((int)response.StatusCode >= 500) || 
+                        var isRetryableError = ((int)response.StatusCode >= 500) ||
                                              response.StatusCode == System.Net.HttpStatusCode.RequestTimeout ||
                                              response.StatusCode == System.Net.HttpStatusCode.TooManyRequests;
 
@@ -374,13 +410,14 @@ namespace KoreNet.API.Services
 
                         if (attempt >= maxRetries || !isRetryableError)
                         {
-                            await _auditTrail.LogAsync("OvexBitcoinTransferFinalFailure", new { 
-                                finalError = errorMessage, 
-                                totalAttempts = attempt, 
-                                maxRetries, 
-                                currency, 
-                                amount, 
-                                toAddress 
+                            await _auditTrail.LogAsync("OvexBitcoinTransferFinalFailure", new
+                            {
+                                finalError = errorMessage,
+                                totalAttempts = attempt,
+                                maxRetries,
+                                currency,
+                                amount,
+                                toAddress
                             });
 
                             return new BlockchainTransactionResult
@@ -395,27 +432,29 @@ namespace KoreNet.API.Services
                         var maxDelaySeconds = 300; // Cap at 5 minutes
                         delaySeconds = Math.Min(delaySeconds, maxDelaySeconds);
 
-                        await _auditTrail.LogAsync("OvexBitcoinRetryDelay", new { 
-                            attempt, 
-                            delaySeconds, 
+                        await _auditTrail.LogAsync("OvexBitcoinRetryDelay", new
+                        {
+                            attempt,
+                            delaySeconds,
                             nextAttemptIn = $"{delaySeconds} seconds",
                             error = errorMessage,
-                            currency, 
-                            amount, 
-                            toAddress 
+                            currency,
+                            amount,
+                            toAddress
                         });
 
                         await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
                     }
                     catch (HttpRequestException httpEx)
                     {
-                        await _auditTrail.LogAsync("OvexBitcoinHttpError", new { 
-                            error = httpEx.Message, 
-                            attempt, 
-                            maxRetries, 
-                            currency, 
-                            amount, 
-                            toAddress 
+                        await _auditTrail.LogAsync("OvexBitcoinHttpError", new
+                        {
+                            error = httpEx.Message,
+                            attempt,
+                            maxRetries,
+                            currency,
+                            amount,
+                            toAddress
                         });
 
                         if (attempt >= maxRetries)
@@ -435,13 +474,14 @@ namespace KoreNet.API.Services
                     }
                     catch (TaskCanceledException timeoutEx)
                     {
-                        await _auditTrail.LogAsync("OvexBitcoinTimeout", new { 
-                            error = timeoutEx.Message, 
-                            attempt, 
-                            maxRetries, 
-                            currency, 
-                            amount, 
-                            toAddress 
+                        await _auditTrail.LogAsync("OvexBitcoinTimeout", new
+                        {
+                            error = timeoutEx.Message,
+                            attempt,
+                            maxRetries,
+                            currency,
+                            amount,
+                            toAddress
                         });
 
                         if (attempt >= maxRetries)
@@ -461,10 +501,11 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                await _auditTrail.LogAsync("OvexBitcoinAllRetriesFailed", new { 
-                    maxRetries, 
-                    currency, 
-                    amount, 
+                await _auditTrail.LogAsync("OvexBitcoinAllRetriesFailed", new
+                {
+                    maxRetries,
+                    currency,
+                    amount,
                     toAddress,
                     finalMessage = "All retry attempts exhausted"
                 });
@@ -560,8 +601,17 @@ namespace KoreNet.API.Services
                 {
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
-                    var withdrawalId = result.GetProperty("id").GetString();
-                    var txId = result.TryGetProperty("txid", out var txIdElement) ? txIdElement.GetString() : withdrawalId;
+                    var withdrawalId = result.TryGetProperty("id", out var idElement) ? idElement.GetString() :
+                                      result.TryGetProperty("withdrawal_id", out var withdrawalIdElement) ? withdrawalIdElement.GetString() :
+                                      result.TryGetProperty("transaction_id", out var txIdElement) ? txIdElement.GetString() : null;
+
+                    if (string.IsNullOrEmpty(withdrawalId))
+                    {
+                        await _auditTrail.LogAsync("OvexMissingIdField", new { responseContent });
+                        return new BlockchainTransactionResult { Success = false, Error = "OVEX API response missing ID field" };
+                    }
+
+                    var txId = result.TryGetProperty("txid", out var txIdElement2) ? txIdElement2.GetString() : withdrawalId;
 
                     await _auditTrail.LogAsync("OvexProductionWithdrawal", new
                     {
@@ -630,9 +680,25 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var txId = transaction.GetProperty("txID").GetString();
-                var rawData = transaction.GetProperty("raw_data");
-                var rawDataHex = transaction.GetProperty("raw_data_hex").GetString();
+                var txId = transaction.TryGetProperty("txID", out var txIdElement) ? txIdElement.GetString() :
+                          transaction.TryGetProperty("txId", out var txIdElement2) ? txIdElement2.GetString() : null;
+
+                if (string.IsNullOrEmpty(txId))
+                {
+                    throw new InvalidOperationException("Transaction missing txID field");
+                }
+
+                if (!transaction.TryGetProperty("raw_data", out var rawData))
+                {
+                    throw new InvalidOperationException("Transaction missing raw_data field");
+                }
+
+                var rawDataHex = transaction.TryGetProperty("raw_data_hex", out var rawDataHexElement) ? rawDataHexElement.GetString() : null;
+
+                if (string.IsNullOrEmpty(rawDataHex))
+                {
+                    throw new InvalidOperationException("Transaction missing raw_data_hex field");
+                }
 
                 var privateKeyBytes = Convert.FromHexString(privateKey);
                 if (privateKeyBytes.Length != 32)
@@ -661,7 +727,8 @@ namespace KoreNet.API.Services
 
                 var signedTransaction = JsonSerializer.Deserialize<JsonElement>(signedTxJson);
 
-                await _auditTrail.LogAsync("TronTransactionSigning", new {
+                await _auditTrail.LogAsync("TronTransactionSigning", new
+                {
                     txId,
                     signatureLength = signatureHex.Length,
                     note = "Transaction signed with ECDSA using production private key"
@@ -693,7 +760,8 @@ namespace KoreNet.API.Services
                     if (result.TryGetProperty("txid", out var txIdElement))
                     {
                         var txId = txIdElement.GetString();
-                        await _auditTrail.LogAsync("TronTransactionBroadcast", new {
+                        await _auditTrail.LogAsync("TronTransactionBroadcast", new
+                        {
                             txId,
                             note = "Real Tron transaction broadcast successful"
                         });
@@ -708,7 +776,8 @@ namespace KoreNet.API.Services
                 }
 
                 var errorContent = await response.Content.ReadAsStringAsync();
-                await _auditTrail.LogAsync("TronBroadcastError", new {
+                await _auditTrail.LogAsync("TronBroadcastError", new
+                {
                     statusCode = response.StatusCode,
                     error = errorContent
                 });
@@ -855,14 +924,14 @@ namespace KoreNet.API.Services
                 var web3Config = _configuration.GetSection("Web3");
                 var infuraApiKey = web3Config["InfuraApiKey"];
                 var privateKey = web3Config["EthereumPrivateKey"];
-                
+
                 if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
                 {
                     throw new Exception("Web3 configuration missing - InfuraApiKey and EthereumPrivateKey required for real transactions");
                 }
-                
+
                 var transactionHash = await ExecuteRealEthereumTransfer(amount, toAddress, infuraApiKey, privateKey);
-                
+
                 await _auditTrail.LogAsync("EthereumTransferExecuted", new
                 {
                     amount = amount,
@@ -870,7 +939,7 @@ namespace KoreNet.API.Services
                     transactionHash = transactionHash,
                     network = "mainnet"
                 });
-                
+
                 return new BlockchainTransactionResult
                 {
                     Success = true,
@@ -893,7 +962,33 @@ namespace KoreNet.API.Services
 
         private async Task<string> ExecuteRealEthereumTransfer(double amount, string toAddress, string apiKey, string privateKey)
         {
-            throw new NotImplementedException("Real Ethereum transfer must use EthereumValidatorService - no mock hashes allowed");
+            try
+            {
+                var ethereumValidator = new KoreChain.Validators.Services.EthereumValidatorService(_auditTrail, _configuration, null);
+
+                var result = await ethereumValidator.CreateEthereumTransactionAsync(toAddress, amount, "ETH");
+                var transactionHash = result.TransactionHash;
+
+                await _auditTrail.LogAsync("EthereumTransferSuccess", new
+                {
+                    transactionHash = transactionHash,
+                    amount = amount,
+                    toAddress = toAddress,
+                    success = result.Success
+                });
+
+                return transactionHash;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("EthereumTransferError", new
+                {
+                    error = ex.Message,
+                    amount = amount,
+                    toAddress = toAddress
+                });
+                throw new Exception($"Ethereum transfer failed: {ex.Message}");
+            }
         }
 
     }

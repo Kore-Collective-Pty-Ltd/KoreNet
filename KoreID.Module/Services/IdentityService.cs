@@ -27,8 +27,8 @@ namespace KoreID.Module.Services
                 var userId = Guid.NewGuid().ToString();
                 var displayNumber = new Random().Next(1000, 9999);
 
-                await _auditTrail.LogSecurityEventAsync("UserCreated", userId, new 
-                { 
+                await _auditTrail.LogSecurityEventAsync("UserCreated", userId, new
+                {
                     username = request.Username,
                     email = request.Email,
                     requestedBy = context.Peer
@@ -56,8 +56,8 @@ namespace KoreID.Module.Services
         {
             try
             {
-                await _auditTrail.LogSecurityEventAsync("UserAccessed", request.UserId, new 
-                { 
+                await _auditTrail.LogSecurityEventAsync("UserAccessed", request.UserId, new
+                {
                     requestedBy = context.Peer
                 });
 
