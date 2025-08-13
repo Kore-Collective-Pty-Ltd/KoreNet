@@ -85,6 +85,14 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "Morrison Card Issuance" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreNow")
             return new[] { "KoreNow Global Patch 7777" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "KoreTradexQFS")
+            return new[] { "Quantum Financial System" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "QuantumPostman")
+            return new[] { "Quantum Postman Layer 3" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "EntryToEntry")
+            return new[] { "Entry-to-Entry Infrastructure" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "QuantumDNS")
+            return new[] { "Quantum DNS System" };
 
         return new[] { api.ActionDescriptor.RouteValues["controller"] ?? "Default" };
     });
@@ -125,6 +133,9 @@ builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
@@ -144,6 +155,21 @@ builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
+builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
+builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IForcedCreditService, KoreNet.API.Services.ForcedCreditService>();
+builder.Services.AddScoped<KoreNet.API.Services.IRbzFicComplianceService, KoreNet.API.Services.RbzFicComplianceService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.API.Services.InvestecNostroService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IKoreTradexQFSService, KoreNet.API.Services.KoreTradexQFSService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>();
+builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
+builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
 
 builder.Services.AddScoped(provider =>
 {

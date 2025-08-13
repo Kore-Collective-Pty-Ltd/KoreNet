@@ -518,6 +518,86 @@ namespace KoreNet.API.Models
         public decimal Amount { get; set; } = 10000000m;
     }
 
+    public class InvestecNostroVaultRequest
+    {
+        public string CustodianId { get; set; } = string.Empty;
+        public decimal VaultAmount { get; set; }
+        public string VaultType { get; set; } = "sovereign_nostro";
+        public string BondType { get; set; } = "sovereign_infinity";
+        public string InsuranceType { get; set; } = "global_collateral";
+        public string SovereignAccountNumber { get; set; } = string.Empty;
+        public string[] GlobalCollateralAccounts { get; set; } = Array.Empty<string>();
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public int MultiSignatureThreshold { get; set; } = 2;
+        public bool EnableEscrow { get; set; } = true;
+        public bool EnableLedgerSync { get; set; } = true;
+        public bool EnableSTP { get; set; } = true;
+        public bool EnableMoneyCreation { get; set; } = true;
+        public bool EnableGoldCertificates { get; set; } = true;
+        public bool EnableInfinityFeatures { get; set; } = true;
+    }
+
+    public class InvestecNostroVaultResult
+    {
+        public bool Success { get; set; }
+        public string VaultId { get; set; } = string.Empty;
+        public string SovereignAccountNumber { get; set; } = string.Empty;
+        public string[] PairedGlobalCollateralAccounts { get; set; } = Array.Empty<string>();
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string VaultType { get; set; } = string.Empty;
+        public string BondType { get; set; } = string.Empty;
+        public string InsuranceType { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public int MultiSignatureThreshold { get; set; }
+        public decimal WeeklyTransferLimit { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string CallableInsuranceBondId { get; set; } = string.Empty;
+        public string GoldCertificateId { get; set; } = string.Empty;
+        public bool EscrowEnabled { get; set; }
+        public bool LedgerSyncEnabled { get; set; }
+        public bool STPEnabled { get; set; }
+        public bool MoneyCreationEnabled { get; set; }
+        public bool GoldCertificatesEnabled { get; set; }
+        public bool InfinityFeaturesEnabled { get; set; }
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class GlobalCollateralAccountPairingRequest
+    {
+        public Guid VaultId { get; set; }
+        public string AccountHolderName { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string CollateralType { get; set; } = "global_sovereign";
+        public bool EnableInfinityFeatures { get; set; } = true;
+        public bool EnableMoneyCreation { get; set; } = true;
+        public bool EnableGoldCertificates { get; set; } = true;
+    }
+
+    public class GoldCertificateRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public decimal GoldAmount { get; set; }
+        public string GoldUnit { get; set; } = "oz";
+        public string CertificateType { get; set; } = "sovereign_gold";
+        public string BackingVault { get; set; } = string.Empty;
+    }
+
+    public class GoldCertificateResult
+    {
+        public bool Success { get; set; }
+        public string CertificateId { get; set; } = string.Empty;
+        public string CertificateNumber { get; set; } = string.Empty;
+        public decimal GoldAmount { get; set; }
+        public string GoldUnit { get; set; } = string.Empty;
+        public string BlockchainAddress { get; set; } = string.Empty;
+        public string SmartContractHash { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
+
     public class WiseBusinessTransferRequest
     {
         public string VaultId { get; set; } = string.Empty;

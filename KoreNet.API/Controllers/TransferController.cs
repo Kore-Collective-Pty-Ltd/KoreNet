@@ -200,7 +200,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("wise-euro-account")]
-        public async Task<IActionResult> WiseEuroAccountTransfer([FromBody] WiseBusinessTransferRequest request)
+        public async Task<IActionResult> WiseEuroAccountTransfer([FromBody] Models.WiseBusinessTransferRequest request)
         {
             try
             {
