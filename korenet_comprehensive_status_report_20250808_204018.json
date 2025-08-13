@@ -1,0 +1,149 @@
+{
+  "korenet_comprehensive_status_report": {
+    "timestamp": "2025-08-08T20:40:18.753505Z",
+    "local_services": {
+      "total_services": 8,
+      "healthy_services": 0,
+      "offline_services": 8,
+      "services": [
+        {
+          "service_name": "KoreNet.API",
+          "description": "Main API Gateway",
+          "port": 8080,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 8080 not listening"
+        },
+        {
+          "service_name": "Fabric.Data",
+          "description": "Data Access Layer (gRPC)",
+          "port": 5001,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5001 not listening"
+        },
+        {
+          "service_name": "KoreID.Module",
+          "description": "Identity Management",
+          "port": 5002,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5002 not listening"
+        },
+        {
+          "service_name": "KoreValues.Module",
+          "description": "Financial Value Processing",
+          "port": 5003,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5003 not listening"
+        },
+        {
+          "service_name": "LICK.Module",
+          "description": "Liquidity Contracts",
+          "port": 5004,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5004 not listening"
+        },
+        {
+          "service_name": "KorePulse.Module",
+          "description": "Real-time Monitoring",
+          "port": 5005,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5005 not listening"
+        },
+        {
+          "service_name": "Stablecoin.Module",
+          "description": "EURC Basket Management",
+          "port": 5006,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5006 not listening"
+        },
+        {
+          "service_name": "KoreDoctor.Module",
+          "description": "Health Diagnostics",
+          "port": 5008,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5008 not listening"
+        }
+      ]
+    },
+    "production_services": {
+      "total_services": 6,
+      "available_services": 2,
+      "services": {
+        "KoreNet Production API": {
+          "url": "https://api.korenet.cloud",
+          "status_code": 404,
+          "response_time_ms": 1275.41,
+          "available": true
+        },
+        "Vault Service": {
+          "url": "https://vault.korenet.cloud",
+          "status_code": 0,
+          "response_time_ms": 0,
+          "available": false,
+          "error": "HTTPSConnectionPool(host='vault.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fb7db8bdc40>: Failed to resolve 'vault.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+        },
+        "Settlement Service": {
+          "url": "https://settlement.korenet.cloud",
+          "status_code": 0,
+          "response_time_ms": 0,
+          "available": false,
+          "error": "HTTPSConnectionPool(host='settlement.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fb7db8bfbc0>: Failed to resolve 'settlement.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+        },
+        "Open Banking": {
+          "url": "https://openbanking.korenet.cloud",
+          "status_code": 0,
+          "response_time_ms": 0,
+          "available": false,
+          "error": "HTTPSConnectionPool(host='openbanking.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fb7db8f4380>: Failed to resolve 'openbanking.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+        },
+        "Control Panel": {
+          "url": "https://control.korenet.cloud",
+          "status_code": 200,
+          "response_time_ms": 1268.26,
+          "available": true
+        },
+        "Monitor Dashboard": {
+          "url": "https://monitor.korenet.cloud",
+          "status_code": 0,
+          "response_time_ms": 0,
+          "available": false,
+          "error": "HTTPSConnectionPool(host='monitor.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fb7db8bfcb0>: Failed to resolve 'monitor.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    },
+    "infrastructure": {
+      "dotnet_processes": {
+        "count": 0,
+        "processes": []
+      },
+      "docker_containers": {
+        "count": 0,
+        "containers": []
+      },
+      "kubernetes_pods": {
+        "count": 0,
+        "pods": []
+      }
+    },
+    "overall_status": {
+      "local_infrastructure": "OFFLINE",
+      "production_infrastructure": "AVAILABLE",
+      "deployment_status": "NOT_DEPLOYED"
+    }
+  }
+}
