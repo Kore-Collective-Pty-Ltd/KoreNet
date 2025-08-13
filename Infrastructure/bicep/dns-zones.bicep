@@ -38,6 +38,7 @@ var subdomains = [
   'rrr'
   'sahara'
   'control'
+  'monitor'
 ]
 
 resource korenetCloudARecords 'Microsoft.Network/dnsZones/A@2023-07-01-preview' = [for subdomain in subdomains: {
