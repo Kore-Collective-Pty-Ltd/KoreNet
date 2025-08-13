@@ -41,42 +41,90 @@ def trigger_sentinel_deployment():
     
     print(f"KrptTrigger payload: {json.dumps(krpt_trigger, indent=2)}")
     
-    sentinel_api_url = "https://sentinelapi.korenet.cloud/api/krpt/trigger"
+    deployment_endpoints = [
+        "https://api.korenet.cloud/api/DeploymentConfig/initialize-korenow-global",  # Primary deployment endpoint
+        "https://api.korenet.cloud/api/Vault/trigger-bank-action",                   # Bank action trigger
+        "https://sentinelapi.korenet.cloud/api/krpt/trigger",                        # Original (when DNS propagates)
+    ]
     
-    try:
-        print(f"Sending deployment trigger to: {sentinel_api_url}")
-        
-        response = requests.post(
-            sentinel_api_url,
-            json=krpt_trigger,
-            headers={
-                "Content-Type": "application/json",
-                "User-Agent": "KoreNet-Deployment-Trigger/1.0"
-            },
-            timeout=30
-        )
-        
-        print(f"HTTP Status: {response.status_code}")
-        print(f"Response Headers: {dict(response.headers)}")
-        print(f"Response Body: {response.text}")
-        
-        if response.status_code == 200:
-            result = response.json() if response.content else {}
-            print(f"✅ Sentinel deployment triggered successfully!")
-            print(f"Deployment ID: {result.get('deploymentId', 'N/A')}")
-            print(f"Status: {result.get('status', 'Processing')}")
-            return True
-        else:
-            print(f"❌ Deployment trigger failed: HTTP {response.status_code}")
-            print(f"Error: {response.text}")
-            return False
+    deployment_success = False
+    last_error = None
+    
+    for endpoint in deployment_endpoints:
+        try:
+            print(f"Trying deployment trigger: {endpoint}")
             
-    except requests.exceptions.RequestException as e:
-        print(f"❌ Network error triggering deployment: {e}")
+            if "initialize-korenow-global" in endpoint:
+                # This endpoint doesn't need payload, it initializes global deployment
+                response = requests.post(
+                    endpoint,
+                    headers={
+                        "Content-Type": "application/json",
+                        "User-Agent": "KoreNet-Deployment-Trigger/1.0"
+                    },
+                    timeout=30
+                )
+            elif "trigger-bank-action" in endpoint:
+                bank_action_payload = {
+                    "BankName": "KoreNet Infrastructure",
+                    "Action": "HELM_DEPLOYMENT_TRIGGER",
+                    "Payload": krpt_trigger["Payload"]
+                }
+                response = requests.post(
+                    endpoint,
+                    json=bank_action_payload,
+                    headers={
+                        "Content-Type": "application/json",
+                        "User-Agent": "KoreNet-Deployment-Trigger/1.0"
+                    },
+                    timeout=30
+                )
+            else:
+                response = requests.post(
+                    endpoint,
+                    json=krpt_trigger,
+                    headers={
+                        "Content-Type": "application/json",
+                        "User-Agent": "KoreNet-Deployment-Trigger/1.0"
+                    },
+                    timeout=30
+                )
+            
+            print(f"HTTP Status: {response.status_code}")
+            print(f"Response Headers: {dict(response.headers)}")
+            print(f"Response Body: {response.text}")
+            
+            if response.status_code == 200:
+                result = response.json() if response.content else {}
+                print(f"✅ Sentinel deployment triggered successfully via {endpoint}!")
+                print(f"Deployment ID: {result.get('deploymentId', 'N/A')}")
+                print(f"Status: {result.get('status', 'Processing')}")
+                deployment_success = True
+                break
+            elif response.status_code == 404:
+                print(f"⚠️ Endpoint not found: {endpoint}")
+                last_error = f"HTTP {response.status_code}: {response.text}"
+                continue
+            else:
+                print(f"❌ Deployment trigger failed: HTTP {response.status_code}")
+                print(f"Error: {response.text}")
+                last_error = f"HTTP {response.status_code}: {response.text}"
+                continue
+                
+        except requests.exceptions.RequestException as e:
+            print(f"❌ Network error for {endpoint}: {e}")
+            last_error = str(e)
+            continue
+        except Exception as e:
+            print(f"❌ Error for {endpoint}: {e}")
+            last_error = str(e)
+            continue
+    
+    if not deployment_success:
+        print(f"❌ All deployment trigger endpoints failed. Last error: {last_error}")
         return False
-    except Exception as e:
-        print(f"❌ Error triggering deployment: {e}")
-        return False
+    
+    return True
 
 def verify_production_deployment():
     """Verify that api.korenet.cloud is accessible and serving updated code"""
