@@ -1,0 +1,6 @@
+dependencies:
+- name: common-fabric
+  repository: file://../common-fabric
+  version: 1.0.0
+digest: sha256:049d5716a31390009a0df1f2fcbc02ca4e9693d5244f9235764ec2b2f6cebded
+generated: "2025-08-13T14:05:37.06719614Z"
