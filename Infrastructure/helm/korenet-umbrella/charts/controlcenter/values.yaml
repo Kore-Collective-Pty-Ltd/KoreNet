@@ -1,0 +1,116 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/controlcenter
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "azure-sp-issuer"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: admin.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: vault.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: payments.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: control.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+    - host: command.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenet-api-tls
+      hosts:
+        - admin.korenet.cloud
+        - vault.korenet.cloud
+        - payments.korenet.cloud
+        - control.korenet.cloud
+        - command.korenet.cloud
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  - name: VITE_API_URL
+    value: "https://admin.korenet.cloud"
+  - name: VITE_AUTH_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: controlcenter-auth-token
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 5
+  periodSeconds: 5

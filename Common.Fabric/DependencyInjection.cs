@@ -4,6 +4,8 @@ using Common.Fabric.Security;
 using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
+using Common.Fabric.Compliance;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -15,10 +17,14 @@ namespace Common.Fabric
             services.AddScoped<IEncryptionService, EncryptionService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<ILICKKeyService, LICKKeyService>();
-            services.AddScoped<ConfigManager.IConfigurationManager, ConfigManager.ConfigurationManager>();
+
+            services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
+            services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
             services.AddScoped<IStructuredLogger, StructuredLogger>();
             services.AddScoped<IMessageBus, MessageBus>();
             services.AddScoped<IAuditTrail, AuditTrail>();
+            services.AddScoped<IKoreIdService, KoreIdService>();
+            services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
 
             return services;
         }
