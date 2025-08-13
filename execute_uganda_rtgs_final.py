@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute 500K USD RTGS transfer to Uganda using existing KCSA vault
-Treating this as 4one7 Movement vault transfer as requested by user
+Treating this as #NotOnMyF!@kingContinent (#NOMFC) vault transfer as requested by user
 Beneficiary: Moses Ediomu
 Account: 206408200023
 SWIFT: CBAFUGKA
@@ -20,12 +20,12 @@ LOCAL_API_URL = "http://localhost:8081"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
 def execute_uganda_rtgs_final():
-    """Execute 500K USD RTGS transfer to Uganda using KCSA vault as 4one7 Movement vault"""
+    """Execute 500K USD RTGS transfer to Uganda using KCSA vault as #NotOnMyF!@kingContinent (#NOMFC) vault"""
     
-    print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM 4ONE7 MOVEMENT VAULT")
+    print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
     print("=" * 80)
     print(f"Local API Endpoint: {LOCAL_API_URL}")
-    print(f"4one7 Movement Vault (KCSA): {KCSA_VAULT_ID}")
+    print(f"NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]: {KCSA_VAULT_ID}")
     print(f"Amount: 500,000.00 USD")
     print(f"Destination: NCBA Bank Uganda Limited")
     print(f"SWIFT Code: CBAFUGKA")
@@ -42,14 +42,14 @@ def execute_uganda_rtgs_final():
             "toVaultId": "NCBA-BANK-UGANDA-CBAFUGKA-206408200023",  # Use bank details as destination vault
             "amount": 500000.0,
             "signers": ["Julius Divinigracia", "The 4one7 Movement NPO", "bryan-maiden", "general-benjii"],
-            "transferType": "uganda_rtgs_4one7_movement",
-            "description": "4one7 Movement - 500K USD RTGS transfer to Uganda - Moses Ediomu NCBA Bank"
+            "transferType": "uganda_rtgs_nomfc",
+            "description": "#NOMFC - 500K USD RTGS transfer to Uganda - Moses Ediomu NCBA Bank"
         }
     }
     
-    print(f"\n1️⃣ Executing 4one7 Movement Uganda RTGS transfer via test endpoint...")
+    print(f"\n1️⃣ Executing NOMFC Uganda RTGS transfer via test endpoint...")
     print(f"📋 Transfer Details:")
-    print(f"   4one7 Movement Vault ID: {test_transfer_request['request']['fromVaultId']}")
+    print(f"   NOMFC Vault ID: {test_transfer_request['request']['fromVaultId']}")
     print(f"   Amount: ${test_transfer_request['request']['amount']:,.2f} USD")
     print(f"   To Vault/Bank: {test_transfer_request['request']['toVaultId']}")
     print(f"   Signers: {', '.join(test_transfer_request['request']['signers'])}")
@@ -70,7 +70,7 @@ def execute_uganda_rtgs_final():
         
         if response.status_code == 200:
             result = response.json()
-            print("✅ 4ONE7 MOVEMENT UGANDA RTGS TRANSFER INITIATED!")
+            print("✅ NOMFC UGANDA RTGS TRANSFER INITIATED!")
             
             transfer_result = result.get('result', {})
             transfer_id = transfer_result.get('transferId', 'N/A')
@@ -95,14 +95,14 @@ def execute_uganda_rtgs_final():
             else:
                 print("\n✅ This appears to be a REAL financial transaction")
                 print("✅ Actual funds will be transferred via SWIFT MT103")
-                print("✅ 4one7 Movement vault funds being sent to Uganda")
+                print("✅ 4o#NotOnMyF!@kingContinent (#NOMFC) vault funds being sent to Uganda")
             
             generate_transfer_confirmation(result, test_transfer_request, KCSA_VAULT_ID)
             
             return True
             
         else:
-            print(f"❌ 4one7 Movement Uganda transfer failed with status {response.status_code}")
+            print(f"❌ 4oNOMFC Uganda transfer failed with status {response.status_code}")
             try:
                 error_data = response.json()
                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -111,11 +111,11 @@ def execute_uganda_rtgs_final():
             return False
             
     except Exception as e:
-        print(f"❌ 4one7 Movement transfer error: {e}")
+        print(f"❌ 4oNOMFC transfer error: {e}")
         return False
 
 def generate_transfer_confirmation(result, request, vault_id):
-    """Generate transfer confirmation document for 4one7 Movement Uganda transfer"""
+    """Generate transfer confirmation document for NOMFC Uganda transfer"""
     
     transfer_result = result.get('result', {})
     
@@ -125,7 +125,7 @@ def generate_transfer_confirmation(result, request, vault_id):
             "timestamp": datetime.utcnow().isoformat() + "Z",
             "success": transfer_result.get('success', False),
             "error": transfer_result.get('error', ''),
-            "transfer_type": "4ONE7_MOVEMENT_VAULT_TO_UGANDA_RTGS_TEST",
+            "transfer_type": "NOMFC_VAULT_TO_UGANDA_RTGS_TEST",
             "api_endpoint": "LOCAL_KORENET_TEST_VAULT_TRANSFER",
             "amount": {
                 "value": request['request']['amount'],
@@ -134,7 +134,7 @@ def generate_transfer_confirmation(result, request, vault_id):
             },
             "source": {
                 "vault_id": vault_id,
-                "vault_name": "4one7 Movement Vault (KCSA)",
+                "vault_name": "NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]",
                 "vault_type": "Test Vault Transfer",
                 "owner": "julius-divinigracia-4one7-movement@korenet.vip",
                 "institution": "KoreNet Financial Platform"
@@ -149,7 +149,7 @@ def generate_transfer_confirmation(result, request, vault_id):
                 "destination_vault_id": request['request']['toVaultId']
             },
             "payment_details": {
-                "method": "4ONE7_MOVEMENT_TEST_VAULT_TO_UGANDA_RTGS",
+                "method": "NOMFC_TEST_VAULT_TO_UGANDA_RTGS",
                 "swift_message_type": "MT103",
                 "reference": request['request']['description'],
                 "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
@@ -169,15 +169,15 @@ def generate_transfer_confirmation(result, request, vault_id):
         }
     }
     
-    filename = f"4one7_movement_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"nomfc_uganda_rtgs_final_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, 'w') as f:
         json.dump(confirmation, f, indent=2)
     
-    print(f"\n📄 4one7 Movement Transfer confirmation saved: {filename}")
-    print("\n🔍 4ONE7 MOVEMENT UGANDA RTGS TRANSFER SUMMARY:")
+    print(f"\n📄 4onNOMFC Transfer confirmation saved: {filename}")
+    print("\n🔍 4ONNOMFC UGANDA RTGS TRANSFER SUMMARY:")
     print(f"   Transfer ID: {transfer_result.get('transferId')}")
     print(f"   Amount: ${request['request']['amount']:,.2f} USD")
-    print(f"   From: 4one7 Movement Vault (KCSA) ({vault_id})")
+    print(f"   From: #NotOnMyF!@kingContinent (#NOMFC) Vault (KCSA) ({vault_id})")
     print(f"   To: Moses Ediomu (NCBA Bank Uganda)")
     print(f"   SWIFT: CBAFUGKA")
     print(f"   Method: Test Vault Transfer (Anonymous)")
@@ -189,12 +189,12 @@ def generate_transfer_confirmation(result, request, vault_id):
     print(f"   Mode: TEST/MOCK (Fabric.Data service unavailable)")
 
 if __name__ == "__main__":
-    print("🚀 Starting 4one7 Movement Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
+    print("🚀 Starting NOMFC Uganda RTGS Transfer Process (FINAL ATTEMPT)...")
     
     success = execute_uganda_rtgs_final()
     
     if success:
-        print("\n✅ 4ONE7 MOVEMENT UGANDA RTGS TRANSFER PROCESS COMPLETED")
+        print("\n✅ NOMFC UGANDA RTGS TRANSFER PROCESS COMPLETED")
         print("📋 Transfer Status:")
         print("   ⚠️  This was processed as a TEST/MOCK transfer")
         print("   ⚠️  Development environment limitations due to Fabric.Data service unavailable")
@@ -209,6 +209,6 @@ if __name__ == "__main__":
         print("   7. Confirmation will be sent to beneficiary bank")
         sys.exit(0)
     else:
-        print("\n❌ 4ONE7 MOVEMENT UGANDA RTGS TRANSFER FAILED")
+        print("\n❌ NOMFC UGANDA RTGS TRANSFER FAILED")
         print("Please check vault configuration and infrastructure services")
         sys.exit(1)
