@@ -136,7 +136,7 @@ namespace KoreBridge.Module.Services
             {
                 new BridgeStep
                 {
-                    StepKoreId = $"KORE-STP-{Guid.NewGuid().ToString("N")[..8]}",
+                    StepKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Description = "Source chain transaction initiated",
                     Status = "COMPLETED",
                     Timestamp = DateTime.UtcNow.ToString("O"),
@@ -144,7 +144,7 @@ namespace KoreBridge.Module.Services
                 },
                 new BridgeStep
                 {
-                    StepKoreId = $"KORE-STP-{Guid.NewGuid().ToString("N")[..8]}",
+                    StepKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Description = "Awaiting confirmations",
                     Status = "PENDING",
                     Timestamp = DateTime.UtcNow.ToString("O"),
@@ -152,7 +152,7 @@ namespace KoreBridge.Module.Services
                 },
                 new BridgeStep
                 {
-                    StepKoreId = $"KORE-STP-{Guid.NewGuid().ToString("N")[..8]}",
+                    StepKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
                     Description = "Target chain transaction",
                     Status = "PENDING",
                     Timestamp = "",
