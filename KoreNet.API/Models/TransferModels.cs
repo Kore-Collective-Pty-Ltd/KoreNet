@@ -543,8 +543,8 @@ namespace KoreNet.API.Models
         public string VaultId { get; set; } = string.Empty;
         public string SovereignAccountNumber { get; set; } = string.Empty;
         public string[] PairedGlobalCollateralAccounts { get; set; } = Array.Empty<string>();
-        public string BankName { get; set; } = "Investec Bank Limited";
-        public string SwiftCode { get; set; } = "IVESZAJJ";
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
         public string VaultType { get; set; } = string.Empty;
         public string BondType { get; set; } = string.Empty;
         public string InsuranceType { get; set; } = string.Empty;
@@ -553,7 +553,6 @@ namespace KoreNet.API.Models
         public decimal WeeklyTransferLimit { get; set; }
         public string Status { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
         public string CallableInsuranceBondId { get; set; } = string.Empty;
         public string GoldCertificateId { get; set; } = string.Empty;
         public bool EscrowEnabled { get; set; }
@@ -562,6 +561,7 @@ namespace KoreNet.API.Models
         public bool MoneyCreationEnabled { get; set; }
         public bool GoldCertificatesEnabled { get; set; }
         public bool InfinityFeaturesEnabled { get; set; }
+        public string Error { get; set; } = string.Empty;
     }
 
     public class GlobalCollateralAccountPairingRequest
