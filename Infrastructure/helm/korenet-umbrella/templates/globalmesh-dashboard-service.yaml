@@ -1,0 +1,16 @@
+{{- if .Values.globalmeshDashboard.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: globalmesh-dashboard
+  labels:
+    app: globalmesh-dashboard
+spec:
+  type: {{ .Values.globalmeshDashboard.service.type }}
+  selector:
+    app: globalmesh-dashboard
+  ports:
+    - name: http
+      port: {{ .Values.globalmeshDashboard.service.port }}
+      targetPort: {{ .Values.globalmeshDashboard.service.targetPort }}
+{{- end }}
