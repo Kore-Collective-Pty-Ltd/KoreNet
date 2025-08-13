@@ -7,7 +7,7 @@ namespace Fabric.Data.Data.Models
         [Key]
         [StringLength(1)]
         public string Code { get; set; } = string.Empty;
-        
+
         [Required]
         public string Name { get; set; } = string.Empty;
     }
