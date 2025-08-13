@@ -1,4 +1,5 @@
-keusing System;
+using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KoreSettlement.Module.Protos;
@@ -46,7 +47,7 @@ namespace KoreSettlement.Module.Services
             await _auditTrail.LogAsync("SettlementStarted", new
             {
                 settlementId,
-                transactionId = request.TransactionId,
+                transactionId = request.TransactionKoreId,
                 amount = request.Amount,
                 settlementRail = request.SettlementRail,
                 priority = request.Priority
@@ -67,8 +68,8 @@ namespace KoreSettlement.Module.Services
 
                 var response = new SettlementResponse
                 {
-                    SettlementId = settlementId,
-                    TransactionId = request.TransactionId,
+                    SettlementKoreId = settlementId,
+                    TransactionKoreId = request.TransactionKoreId,
                     Status = settlementResult.Status,
                     FinalityTimeSeconds = finalityTime,
                     BlockchainTxHash = settlementResult.BlockchainTxHash,
@@ -81,7 +82,7 @@ namespace KoreSettlement.Module.Services
                 await _auditTrail.LogAsync("SettlementCompleted", new
                 {
                     settlementId,
-                    transactionId = request.TransactionId,
+                    transactionId = request.TransactionKoreId,
                     status = response.Status,
                     finalityTime = finalityTime,
                     actualCost = response.ActualCost,
@@ -95,15 +96,15 @@ namespace KoreSettlement.Module.Services
                 await _auditTrail.LogAsync("SettlementFailed", new
                 {
                     settlementId,
-                    transactionId = request.TransactionId,
+                    transactionId = request.TransactionKoreId,
                     error = ex.Message,
                     processingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
                 });
 
                 return new SettlementResponse
                 {
-                    SettlementId = settlementId,
-                    TransactionId = request.TransactionId,
+                    SettlementKoreId = settlementId,
+                    TransactionKoreId = request.TransactionKoreId,
                     Status = "FAILED",
                     SettlementTimestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
                 };
@@ -114,15 +115,15 @@ namespace KoreSettlement.Module.Services
         {
             await _auditTrail.LogAsync("SettlementStatusQuery", new
             {
-                settlementId = request.SettlementId,
-                transactionId = request.TransactionId
+                settlementId = request.SettlementKoreId,
+                transactionId = request.TransactionKoreId
             });
 
-            if (_settlementStatuses.TryGetValue(request.SettlementId, out var status))
+            if (_settlementStatuses.TryGetValue(request.SettlementKoreId, out var status))
             {
                 var response = new SettlementStatusResponse
                 {
-                    SettlementId = request.SettlementId,
+                    SettlementKoreId = request.SettlementKoreId,
                     Status = status.CurrentStatus,
                     ProgressPercentage = status.ProgressPercentage,
                     CurrentStep = status.CurrentStep,
@@ -135,7 +136,7 @@ namespace KoreSettlement.Module.Services
 
             return new SettlementStatusResponse
             {
-                SettlementId = request.SettlementId,
+                SettlementKoreId = request.SettlementKoreId,
                 Status = "NOT_FOUND",
                 ProgressPercentage = 0,
                 CurrentStep = "Unknown"
@@ -250,7 +251,7 @@ namespace KoreSettlement.Module.Services
         {
             var step1 = new SettlementStep
             {
-                StepId = Guid.NewGuid().ToString(),
+                StepKoreId = Guid.NewGuid().ToString(),
                 Description = "Blockchain transaction preparation",
                 Status = "PROCESSING",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
@@ -266,7 +267,7 @@ namespace KoreSettlement.Module.Services
 
             var step2 = new SettlementStep
             {
-                StepId = Guid.NewGuid().ToString(),
+                StepKoreId = Guid.NewGuid().ToString(),
                 Description = "Blockchain confirmation",
                 Status = "COMPLETED",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
@@ -290,7 +291,7 @@ namespace KoreSettlement.Module.Services
         {
             var step1 = new SettlementStep
             {
-                StepId = Guid.NewGuid().ToString(),
+                StepKoreId = Guid.NewGuid().ToString(),
                 Description = "Fedwire message preparation",
                 Status = "PROCESSING",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
@@ -306,7 +307,7 @@ namespace KoreSettlement.Module.Services
 
             var step2 = new SettlementStep
             {
-                StepId = Guid.NewGuid().ToString(),
+                StepKoreId = Guid.NewGuid().ToString(),
                 Description = "Federal Reserve processing",
                 Status = "COMPLETED",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
@@ -330,7 +331,7 @@ namespace KoreSettlement.Module.Services
         {
             var step1 = new SettlementStep
             {
-                StepId = Guid.NewGuid().ToString(),
+                StepKoreId = Guid.NewGuid().ToString(),
                 Description = "SWIFT MT103 message creation",
                 Status = "PROCESSING",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
@@ -346,7 +347,7 @@ namespace KoreSettlement.Module.Services
 
             var step2 = new SettlementStep
             {
-                StepId = Guid.NewGuid().ToString(),
+                StepKoreId = Guid.NewGuid().ToString(),
                 Description = "Correspondent bank processing",
                 Status = "COMPLETED",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
@@ -370,7 +371,7 @@ namespace KoreSettlement.Module.Services
         {
             var step1 = new SettlementStep
             {
-                StepId = Guid.NewGuid().ToString(),
+                StepKoreId = Guid.NewGuid().ToString(),
                 Description = "SEPA instant payment processing",
                 Status = "PROCESSING",
                 Timestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
@@ -403,7 +404,7 @@ namespace KoreSettlement.Module.Services
 
             await _auditTrail.LogAsync("BlockchainTransactionExecuted", new
             {
-                transactionId = request.TransactionId,
+                transactionId = request.TransactionKoreId,
                 txHash = txHash,
                 amount = request.Amount,
                 network = "Algorand"

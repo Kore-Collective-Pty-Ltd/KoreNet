@@ -6,13 +6,14 @@ using Newtonsoft.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+using KoreChain.Validators.Types;
 
 namespace KoreChain.Validators.Services
 {
     public interface ITronValidatorService
     {
-        Task<ValidatorTransactionResult> CreateTronTransactionAsync(string toAddress, double amount, string currency);
-        Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTronTransactionAsync(string toAddress, double amount, string currency);
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
     }
 
@@ -24,7 +25,7 @@ namespace KoreChain.Validators.Services
         private readonly IEncryptionService _encryption;
         private readonly string _nodeUrl;
         private readonly string _privateKey;
-        
+
         private readonly string _usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
         public TronValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
@@ -33,21 +34,21 @@ namespace KoreChain.Validators.Services
             _configuration = configuration;
             _encryption = encryption;
             _httpClient = new HttpClient();
-            
+
             _nodeUrl = _configuration["KoreChain:Validators:Tron:NodeUrl"] ?? "https://api.trongrid.io";
             _privateKey = _configuration["KoreChain:Validators:Tron:PrivateKey"];
         }
 
-        public async Task<ValidatorTransactionResult> CreateTronTransactionAsync(string toAddress, double amount, string currency)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTronTransactionAsync(string toAddress, double amount, string currency)
         {
             try
             {
                 if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("T") || toAddress.Length != 34)
                 {
                     await _auditTrail.LogAsync("TronValidatorInvalidAddress", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
-                    { 
-                        Success = false, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
                         Error = "Invalid Tron address format",
                         TransactionHash = string.Empty
                     };
@@ -64,9 +65,9 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     await _auditTrail.LogAsync("TronValidatorUnsupportedCurrency", new { toAddress, amount, currency });
-                    return new ValidatorTransactionResult 
-                    { 
-                        Success = false, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
                         Error = $"Unsupported currency: {currency}",
                         TransactionHash = string.Empty
                     };
@@ -75,19 +76,19 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("TronValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateUsdtTrc20TransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateUsdtTrc20TransactionAsync(string toAddress, double amount)
         {
             var amountInUnits = (long)(amount * 1000000);
-            
+
             try
             {
                 var apiKey = _configuration["Blockchain:Tron:ApiKey"];
@@ -106,26 +107,27 @@ namespace KoreChain.Validators.Services
 
                     _httpClient.DefaultRequestHeaders.Clear();
                     _httpClient.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", apiKey);
-                    
+
                     var jsonContent = JsonConvert.SerializeObject(transactionData);
                     var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-                    
+
                     var response = await _httpClient.PostAsync($"{_nodeUrl}/wallet/triggersmartcontract", content);
-                    
+
                     if (response.IsSuccessStatusCode)
                     {
                         var responseContent = await response.Content.ReadAsStringAsync();
                         var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
-                        
-                        await _auditTrail.LogAsync("TronValidatorApiResponse", new { 
-                            toAddress, 
-                            amount, 
+
+                        await _auditTrail.LogAsync("TronValidatorApiResponse", new
+                        {
+                            toAddress,
+                            amount,
                             apiResponse = responseContent,
                             note = "Raw Tron API response for debugging"
                         });
-                        
+
                         string txHash = null;
-                        
+
                         if (result?.transaction?.txID != null)
                         {
                             txHash = result.transaction.txID.ToString();
@@ -142,27 +144,28 @@ namespace KoreChain.Validators.Services
                         {
                             throw new Exception("Real Tron transaction failed - no mock hashes allowed");
                         }
-                        
+
                         if (string.IsNullOrEmpty(txHash))
                         {
-                            await _auditTrail.LogAsync("TronValidatorNoTxId", new { 
-                                toAddress, 
-                                amount, 
+                            await _auditTrail.LogAsync("TronValidatorNoTxId", new
+                            {
+                                toAddress,
+                                amount,
                                 apiResponse = responseContent,
                                 note = "Unable to extract or generate transaction ID from Tron API response"
                             });
-                            return new ValidatorTransactionResult 
-                            { 
-                                Success = false, 
+                            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                            {
+                                Success = false,
                                 Error = "Unable to extract transaction ID from Tron API response",
                                 TransactionHash = string.Empty
                             };
                         }
-                        
+
                         await _auditTrail.LogAsync("TronValidatorUsdtTransaction", new
-                        { 
-                            toAddress, 
-                            amount, 
+                        {
+                            toAddress,
+                            amount,
                             txHash,
                             timestamp = DateTime.UtcNow,
                             apiResponse = responseContent,
@@ -171,25 +174,25 @@ namespace KoreChain.Validators.Services
                             vaultMode = true
                         });
 
-                        return new ValidatorTransactionResult 
-                        { 
-                            Success = true, 
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = true,
                             TransactionHash = txHash
                         };
                     }
                 }
-                
+
                 await _auditTrail.LogAsync("TronValidatorApiFailure", new
-                { 
-                    toAddress, 
-                    amount, 
+                {
+                    toAddress,
+                    amount,
                     timestamp = DateTime.UtcNow,
                     note = "Tron API call failed - no mock transaction generated"
                 });
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = "Tron API call failed - unable to create real transaction",
                     TransactionHash = string.Empty
                 };
@@ -197,19 +200,19 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("TronValidatorUsdtError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
             }
         }
 
-        private async Task<ValidatorTransactionResult> CreateTrxTransactionAsync(string toAddress, double amount)
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateTrxTransactionAsync(string toAddress, double amount)
         {
             var amountInSun = (long)(amount * 1000000);
-            
+
             try
             {
                 var apiKey = _configuration["Blockchain:Tron:ApiKey"];
@@ -224,26 +227,27 @@ namespace KoreChain.Validators.Services
 
                     _httpClient.DefaultRequestHeaders.Clear();
                     _httpClient.DefaultRequestHeaders.Add("TRON-PRO-API-KEY", apiKey);
-                    
+
                     var jsonContent = JsonConvert.SerializeObject(transactionData);
                     var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-                    
+
                     var response = await _httpClient.PostAsync($"{_nodeUrl}/wallet/createtransaction", content);
-                    
+
                     if (response.IsSuccessStatusCode)
                     {
                         var responseContent = await response.Content.ReadAsStringAsync();
                         var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
-                        
-                        await _auditTrail.LogAsync("TronValidatorTrxApiResponse", new { 
-                            toAddress, 
-                            amount, 
+
+                        await _auditTrail.LogAsync("TronValidatorTrxApiResponse", new
+                        {
+                            toAddress,
+                            amount,
                             apiResponse = responseContent,
                             note = "Raw Tron TRX API response for debugging"
                         });
-                        
+
                         string txHash = null;
-                        
+
                         if (result?.transaction?.txID != null)
                         {
                             txHash = result.transaction.txID.ToString();
@@ -261,27 +265,28 @@ namespace KoreChain.Validators.Services
                             throw new Exception("Real Tron transaction failed - no mock hashes allowed");
                         }
 
-                        
+
                         if (string.IsNullOrEmpty(txHash))
                         {
-                            await _auditTrail.LogAsync("TronValidatorTrxNoTxId", new { 
-                                toAddress, 
-                                amount, 
+                            await _auditTrail.LogAsync("TronValidatorTrxNoTxId", new
+                            {
+                                toAddress,
+                                amount,
                                 apiResponse = responseContent,
                                 note = "Unable to extract or generate transaction ID from Tron TRX API response"
                             });
-                            return new ValidatorTransactionResult 
-                            { 
-                                Success = false, 
+                            return new KoreChain.Validators.Types.ValidatorTransactionResult
+                            {
+                                Success = false,
                                 Error = "Unable to extract transaction ID from Tron TRX API response",
                                 TransactionHash = string.Empty
                             };
                         }
-                        
+
                         await _auditTrail.LogAsync("TronValidatorTrxTransaction", new
-                        { 
-                            toAddress, 
-                            amount, 
+                        {
+                            toAddress,
+                            amount,
                             txHash,
                             timestamp = DateTime.UtcNow,
                             apiResponse = responseContent,
@@ -290,25 +295,25 @@ namespace KoreChain.Validators.Services
                             vaultMode = true
                         });
 
-                        return new ValidatorTransactionResult 
-                        { 
-                            Success = true, 
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = true,
                             TransactionHash = txHash
                         };
                     }
                 }
-                
+
                 await _auditTrail.LogAsync("TronValidatorApiFailure", new
-                { 
-                    toAddress, 
-                    amount, 
+                {
+                    toAddress,
+                    amount,
                     timestamp = DateTime.UtcNow,
                     note = "Tron API call failed - no mock transaction generated"
                 });
 
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = "Tron API call failed - unable to create real transaction",
                     TransactionHash = string.Empty
                 };
@@ -316,20 +321,20 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("TronValidatorTrxError", new { error = ex.Message, toAddress, amount });
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
             }
         }
 
-        public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         {
-            return new ValidatorTransactionResult 
-            { 
-                Success = true, 
+            return new KoreChain.Validators.Types.ValidatorTransactionResult
+            {
+                Success = true,
                 TransactionHash = txHash
             };
         }
