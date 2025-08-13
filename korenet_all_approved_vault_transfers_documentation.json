@@ -1,0 +1,511 @@
+{
+  "generation_timestamp": "2025-07-15T09:30:10.862426",
+  "total_transfers": 8,
+  "documentation_type": "KORENET_COMPREHENSIVE_PAYMENT_DOCUMENTATION",
+  "transfers": [
+    {
+      "transfer_summary": {
+        "transferId": "CAP_001_1560706447",
+        "vaultId": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bankAccountId": "1560706447",
+        "beneficiary": "CAPITEC ACCOUNT HOLDER 1560706447",
+        "swiftCode": "CABLZAJJ",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "payment_slip": {
+        "document_type": "KORENET_PAYMENT_SLIP",
+        "koreid": "202507/9de14424-7fba---",
+        "transaction_details": {
+          "transfer_id": "CAP_001_1560706447",
+          "vault_id": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "beneficiary": "CAPITEC ACCOUNT HOLDER 1560706447",
+          "bank_account": "1560706447",
+          "swift_code": "CABLZAJJ",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING"
+        },
+        "validation": {
+          "koreid_valid": true,
+          "signature_verified": true,
+          "vault_balance_confirmed": true
+        },
+        "timestamp": "2025-07-15T09:30:10.862569",
+        "generated_by": "KoreNet Payment System"
+      },
+      "mt103_trace": ":20:CAP_001_15607064\n:23B:CRED\n:32A:250715ZAR1000000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/202507/9de14424-7fba---\nKORENET ENTERPRISE VAULT\n:57A:CABLZAJJ\n:59:/1560706447\nCAPITEC ACCOUNT HOLDER 1560706447\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/202507/9de14424-7fba---\n/VAULT/02072501/00112345-cap1-0a1b-03e8-000f10fa9999\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE",
+      "bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER",
+        "koreid": "202507/9de14424-7fba---",
+        "entry_details": {
+          "transaction_hash": "28ae34807e19e6909e44ddc31e4979dbc784b54eaad01e3393a40ead3ecb37e5",
+          "vault_id": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "transfer_id": "CAP_001_1560706447",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "1560706447",
+            "swift_code": "CABLZAJJ",
+            "beneficiary": "CAPITEC ACCOUNT HOLDER 1560706447"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "c4421f727ca9cd66e749f3e9dbb21ff24984cf179b33d5280618eec1c9737581",
+          "blockchain_anchor": "TRON-5370e6b86300eb4af6964957651acf07",
+          "signature_hash": "a77b154fbd1abc56cc41f2d089bccf146fb854c68f7267f3ade810f97c490a75"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-15T09:30:10.862700",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/202507/9de14424-7fba---"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "CAP_002_1139641962",
+        "vaultId": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bankAccountId": "1139641962",
+        "beneficiary": "CAPITEC ACCOUNT HOLDER 1139641962",
+        "swiftCode": "CABLZAJJ",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "payment_slip": {
+        "document_type": "KORENET_PAYMENT_SLIP",
+        "koreid": "202507/62ad34de-8288---",
+        "transaction_details": {
+          "transfer_id": "CAP_002_1139641962",
+          "vault_id": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "beneficiary": "CAPITEC ACCOUNT HOLDER 1139641962",
+          "bank_account": "1139641962",
+          "swift_code": "CABLZAJJ",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING"
+        },
+        "validation": {
+          "koreid_valid": true,
+          "signature_verified": true,
+          "vault_balance_confirmed": true
+        },
+        "timestamp": "2025-07-15T09:30:10.862751",
+        "generated_by": "KoreNet Payment System"
+      },
+      "mt103_trace": ":20:CAP_002_11396419\n:23B:CRED\n:32A:250715ZAR1000000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/202507/62ad34de-8288---\nKORENET ENTERPRISE VAULT\n:57A:CABLZAJJ\n:59:/1139641962\nCAPITEC ACCOUNT HOLDER 1139641962\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/202507/62ad34de-8288---\n/VAULT/02072501/00112345-cap1-0a1b-03e8-000f10fa9999\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE",
+      "bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER",
+        "koreid": "202507/62ad34de-8288---",
+        "entry_details": {
+          "transaction_hash": "ce996ce7b3aa1fc915ceb1f03f366daecf74a688110964e4ca532f9b51b78140",
+          "vault_id": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "transfer_id": "CAP_002_1139641962",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "1139641962",
+            "swift_code": "CABLZAJJ",
+            "beneficiary": "CAPITEC ACCOUNT HOLDER 1139641962"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "cd4a2cd572b31f259ec9b623b81239a52f2759d0c254f5577e5027a8b8b43d1f",
+          "blockchain_anchor": "TRON-9ac0b94eeed9ebe5e050fc2f172bbeb5",
+          "signature_hash": "42d22f15a70b1f0b2edb586bdc0442ef19fbb5017398455fff09a687b16f73de"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-15T09:30:10.862794",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/202507/62ad34de-8288---"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "FNB_001_63143136273",
+        "vaultId": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bankAccountId": "63143136273",
+        "beneficiary": "FNB ACCOUNT HOLDER 63143136273",
+        "swiftCode": "FIRNZAJJ",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "payment_slip": {
+        "document_type": "KORENET_PAYMENT_SLIP",
+        "koreid": "202507/973b7047-efbc---",
+        "transaction_details": {
+          "transfer_id": "FNB_001_63143136273",
+          "vault_id": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "beneficiary": "FNB ACCOUNT HOLDER 63143136273",
+          "bank_account": "63143136273",
+          "swift_code": "FIRNZAJJ",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING"
+        },
+        "validation": {
+          "koreid_valid": true,
+          "signature_verified": true,
+          "vault_balance_confirmed": true
+        },
+        "timestamp": "2025-07-15T09:30:10.862806",
+        "generated_by": "KoreNet Payment System"
+      },
+      "mt103_trace": ":20:FNB_001_63143136\n:23B:CRED\n:32A:250715ZAR1000000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/202507/973b7047-efbc---\nKORENET ENTERPRISE VAULT\n:57A:FIRNZAJJ\n:59:/63143136273\nFNB ACCOUNT HOLDER 63143136273\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/202507/973b7047-efbc---\n/VAULT/09072501/01112345-7109-a1b2-c3d4-000110001abc\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE",
+      "bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER",
+        "koreid": "202507/973b7047-efbc---",
+        "entry_details": {
+          "transaction_hash": "7b7adf57d6a9ae3eca7d89909c7b97796bd4d5fe9af253202b91575e09821972",
+          "vault_id": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+          "transfer_id": "FNB_001_63143136273",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "63143136273",
+            "swift_code": "FIRNZAJJ",
+            "beneficiary": "FNB ACCOUNT HOLDER 63143136273"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "23123f67ba49c9ab4ed6295e51e6f96d65026d1093e6bf10a078198ba04667c9",
+          "blockchain_anchor": "TRON-6b59c829ca37903527ec7ec008a44cd4",
+          "signature_hash": "e1600b14defc2b6214e25a47d16c44f9c1a35eef4f255a3df1155d823f59de6c"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-15T09:30:10.862839",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/202507/973b7047-efbc---"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "FNB_002_63013337539",
+        "vaultId": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bankAccountId": "63013337539",
+        "beneficiary": "FNB ACCOUNT HOLDER 63013337539",
+        "swiftCode": "FIRNZAJJ",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "payment_slip": {
+        "document_type": "KORENET_PAYMENT_SLIP",
+        "koreid": "202507/665f6627-5393---",
+        "transaction_details": {
+          "transfer_id": "FNB_002_63013337539",
+          "vault_id": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "beneficiary": "FNB ACCOUNT HOLDER 63013337539",
+          "bank_account": "63013337539",
+          "swift_code": "FIRNZAJJ",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING"
+        },
+        "validation": {
+          "koreid_valid": true,
+          "signature_verified": true,
+          "vault_balance_confirmed": true
+        },
+        "timestamp": "2025-07-15T09:30:10.862851",
+        "generated_by": "KoreNet Payment System"
+      },
+      "mt103_trace": ":20:FNB_002_63013337\n:23B:CRED\n:32A:250715ZAR1000000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/202507/665f6627-5393---\nKORENET ENTERPRISE VAULT\n:57A:FIRNZAJJ\n:59:/63013337539\nFNB ACCOUNT HOLDER 63013337539\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/202507/665f6627-5393---\n/VAULT/09072501/01112345-7109-a1b2-c3d4-000110001abc\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE",
+      "bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER",
+        "koreid": "202507/665f6627-5393---",
+        "entry_details": {
+          "transaction_hash": "424154367081501889b2f2cf1307f5e92e5f8452c3c0773bcabf5f6180127b35",
+          "vault_id": "09072501/01112345-7109-a1b2-c3d4-000110001abc",
+          "transfer_id": "FNB_002_63013337539",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "63013337539",
+            "swift_code": "FIRNZAJJ",
+            "beneficiary": "FNB ACCOUNT HOLDER 63013337539"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "61685cf40f51cae7251187fc57bdbc5ecad1880e76e55320618ceb33ffbb26ef",
+          "blockchain_anchor": "TRON-e2d39403b0c2da4ecf16bbb1f06a777c",
+          "signature_hash": "2cc7881bc4e950415d891b94358691f3cc7b448556225a86556e4c2062f5a9ff"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-15T09:30:10.862885",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/202507/665f6627-5393---"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "NED_001_1317594924",
+        "vaultId": "nedbank-vault-1",
+        "amount": 500000.0,
+        "currency": "ZAR",
+        "bankAccountId": "1317594924",
+        "beneficiary": "NEDBANK ACCOUNT HOLDER 1317594924",
+        "swiftCode": "NEDSZAJJ",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "payment_slip": {
+        "document_type": "KORENET_PAYMENT_SLIP",
+        "koreid": "202507/2888510f-179f---",
+        "transaction_details": {
+          "transfer_id": "NED_001_1317594924",
+          "vault_id": "nedbank-vault-1",
+          "amount": 500000.0,
+          "currency": "ZAR",
+          "beneficiary": "NEDBANK ACCOUNT HOLDER 1317594924",
+          "bank_account": "1317594924",
+          "swift_code": "NEDSZAJJ",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING"
+        },
+        "validation": {
+          "koreid_valid": true,
+          "signature_verified": true,
+          "vault_balance_confirmed": true
+        },
+        "timestamp": "2025-07-15T09:30:10.862896",
+        "generated_by": "KoreNet Payment System"
+      },
+      "mt103_trace": ":20:NED_001_13175949\n:23B:CRED\n:32A:250715ZAR500000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/202507/2888510f-179f---\nKORENET ENTERPRISE VAULT\n:57A:NEDSZAJJ\n:59:/1317594924\nNEDBANK ACCOUNT HOLDER 1317594924\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/202507/2888510f-179f---\n/VAULT/nedbank-vault-1\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE",
+      "bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER",
+        "koreid": "202507/2888510f-179f---",
+        "entry_details": {
+          "transaction_hash": "e08d277c09d92a4c079fb1cb845bd9f04af2899b835cbd32c3224beee3b3aaa2",
+          "vault_id": "nedbank-vault-1",
+          "transfer_id": "NED_001_1317594924",
+          "amount": 500000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "1317594924",
+            "swift_code": "NEDSZAJJ",
+            "beneficiary": "NEDBANK ACCOUNT HOLDER 1317594924"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "0337f633a89e1ea595eb5390e46d227333656fb0058283f004e4a07061529b39",
+          "blockchain_anchor": "TRON-8e0a234bf0ac5a7bccca0effb77c674d",
+          "signature_hash": "75aff4a677f95fd8a852466946b8c9c0930d045f6b40f7a966fb1566b875410b"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-15T09:30:10.862926",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/202507/2888510f-179f---"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "ABSA_001_220405328",
+        "vaultId": "02072501/00112345-kcsa-0a1b-03e8-000f10fa8888",
+        "amount": 1700000.0,
+        "currency": "ZAR",
+        "bankAccountId": "220405328",
+        "beneficiary": "ABSA ACCOUNT HOLDER 220405328",
+        "swiftCode": "ABSAZAJJ",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "payment_slip": {
+        "document_type": "KORENET_PAYMENT_SLIP",
+        "koreid": "202507/947811b6-7976---",
+        "transaction_details": {
+          "transfer_id": "ABSA_001_220405328",
+          "vault_id": "02072501/00112345-kcsa-0a1b-03e8-000f10fa8888",
+          "amount": 1700000.0,
+          "currency": "ZAR",
+          "beneficiary": "ABSA ACCOUNT HOLDER 220405328",
+          "bank_account": "220405328",
+          "swift_code": "ABSAZAJJ",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING"
+        },
+        "validation": {
+          "koreid_valid": true,
+          "signature_verified": true,
+          "vault_balance_confirmed": true
+        },
+        "timestamp": "2025-07-15T09:30:10.862937",
+        "generated_by": "KoreNet Payment System"
+      },
+      "mt103_trace": ":20:ABSA_001_2204053\n:23B:CRED\n:32A:250715ZAR1700000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/202507/947811b6-7976---\nKORENET ENTERPRISE VAULT\n:57A:ABSAZAJJ\n:59:/220405328\nABSA ACCOUNT HOLDER 220405328\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/202507/947811b6-7976---\n/VAULT/02072501/00112345-kcsa-0a1b-03e8-000f10fa8888\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE",
+      "bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER",
+        "koreid": "202507/947811b6-7976---",
+        "entry_details": {
+          "transaction_hash": "53dd073b6f95f6b57b564f5c955ac5b0f0941023aa6f47ae213ad40c91be62e7",
+          "vault_id": "02072501/00112345-kcsa-0a1b-03e8-000f10fa8888",
+          "transfer_id": "ABSA_001_220405328",
+          "amount": 1700000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "220405328",
+            "swift_code": "ABSAZAJJ",
+            "beneficiary": "ABSA ACCOUNT HOLDER 220405328"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "f5e6ab4483d1336ac35edf7d9fd07d276acde19a473121f0be9bd803dc8eb4a4",
+          "blockchain_anchor": "TRON-b57efc92c43c2512620c5018f1a8b00a",
+          "signature_hash": "2e4e2171e04b48706580c7f5851c512984eed206c36e72314334d8a53ad9d5d5"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-15T09:30:10.862965",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/202507/947811b6-7976---"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "FAB_001_1011001068117029",
+        "vaultId": "02072501/00112345-7843-0a1b-03e8-000f10fa1a63",
+        "amount": 30000000.0,
+        "currency": "AED",
+        "bankAccountId": "1011001068117029",
+        "beneficiary": "HUMAID AHMED MOHAMED H. K. ALAJMANI",
+        "swiftCode": "NBADAEAA",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "payment_slip": {
+        "document_type": "KORENET_PAYMENT_SLIP",
+        "koreid": "202507/ff8b61cc-16ec---",
+        "transaction_details": {
+          "transfer_id": "FAB_001_1011001068117029",
+          "vault_id": "02072501/00112345-7843-0a1b-03e8-000f10fa1a63",
+          "amount": 30000000.0,
+          "currency": "AED",
+          "beneficiary": "HUMAID AHMED MOHAMED H. K. ALAJMANI",
+          "bank_account": "1011001068117029",
+          "swift_code": "NBADAEAA",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING"
+        },
+        "validation": {
+          "koreid_valid": true,
+          "signature_verified": true,
+          "vault_balance_confirmed": true
+        },
+        "timestamp": "2025-07-15T09:30:10.862975",
+        "generated_by": "KoreNet Payment System"
+      },
+      "mt103_trace": ":20:FAB_001_10110010\n:23B:CRED\n:32A:250715AED30000000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/202507/ff8b61cc-16ec---\nKORENET ENTERPRISE VAULT\n:57A:NBADAEAA\n:59:/1011001068117029\nHUMAID AHMED MOHAMED H. K. ALAJMANI\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/202507/ff8b61cc-16ec---\n/VAULT/02072501/00112345-7843-0a1b-03e8-000f10fa1a63\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE",
+      "bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER",
+        "koreid": "202507/ff8b61cc-16ec---",
+        "entry_details": {
+          "transaction_hash": "2dd4fdacc82ac673af10733acaf5ca564aeb5c553088ee2986cc0169285a0ca6",
+          "vault_id": "02072501/00112345-7843-0a1b-03e8-000f10fa1a63",
+          "transfer_id": "FAB_001_1011001068117029",
+          "amount": 30000000.0,
+          "currency": "AED",
+          "destination": {
+            "bank_account": "1011001068117029",
+            "swift_code": "NBADAEAA",
+            "beneficiary": "HUMAID AHMED MOHAMED H. K. ALAJMANI"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "3633e2384a1bb80a4bbfee63110177f9fd84139804aa46c4eaa92eaa86541d42",
+          "blockchain_anchor": "TRON-55671ed8d5ebd1b7cdc7a7534a3bde41",
+          "signature_hash": "7fee678e4dcf5143fd351057a65700e0357d56c7161eb3b1bc518765f2a9751d"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-15T09:30:10.863002",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/202507/ff8b61cc-16ec---"
+      }
+    },
+    {
+      "transfer_summary": {
+        "transferId": "WISE_001_BE14967056650083",
+        "vaultId": "",
+        "amount": 7777777.77,
+        "currency": "EUR",
+        "bankAccountId": "BE14 9670 5665 0083",
+        "beneficiary": "LUKE LY",
+        "swiftCode": "TRWIBEB1XXX",
+        "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
+        "initiated_by": "Bryan Maiden"
+      },
+      "payment_slip": {
+        "document_type": "KORENET_PAYMENT_SLIP",
+        "koreid": "202507/3c0c4eb0-96c6---",
+        "transaction_details": {
+          "transfer_id": "WISE_001_BE14967056650083",
+          "vault_id": "",
+          "amount": 7777777.77,
+          "currency": "EUR",
+          "beneficiary": "LUKE LY",
+          "bank_account": "BE14 9670 5665 0083",
+          "swift_code": "TRWIBEB1XXX",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING"
+        },
+        "validation": {
+          "koreid_valid": true,
+          "signature_verified": true,
+          "vault_balance_confirmed": true
+        },
+        "timestamp": "2025-07-15T09:30:10.863017",
+        "generated_by": "KoreNet Payment System"
+      },
+      "mt103_trace": ":20:WISE_001_BE14967\n:23B:CRED\n:32A:250715EUR7777777.77\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/202507/3c0c4eb0-96c6---\nKORENET ENTERPRISE VAULT\n:57A:TRWIBEB1XXX\n:59:/BE14 9670 5665 0083\nLUKE LY\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/202507/3c0c4eb0-96c6---\n/VAULT/\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE",
+      "bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER",
+        "koreid": "202507/3c0c4eb0-96c6---",
+        "entry_details": {
+          "transaction_hash": "80b06593784d097a41d339cb46f468b4361c8e5f7ac2adc8229d785fa07fb9f2",
+          "vault_id": "",
+          "transfer_id": "WISE_001_BE14967056650083",
+          "amount": 7777777.77,
+          "currency": "EUR",
+          "destination": {
+            "bank_account": "BE14 9670 5665 0083",
+            "swift_code": "TRWIBEB1XXX",
+            "beneficiary": "LUKE LY"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "72ce514443ecd6f46abb44c8513b3d80c412c29cbfebb8f19fda7756e27f7a1c",
+          "blockchain_anchor": "TRON-d6e9ace68fb74937a6ea0cabdee96ea8",
+          "signature_hash": "bd427ae79c6c6572249fd6d211ae9da2814e38ec6b68dc0b7a596d90806300b5"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-15T09:30:10.863050",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/202507/3c0c4eb0-96c6---"
+      }
+    }
+  ]
+}
