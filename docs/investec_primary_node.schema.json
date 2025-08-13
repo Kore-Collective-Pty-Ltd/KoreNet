@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InvestecPrimaryNode",
+  "type": "object",
+  "properties": {
+    "branding": { "type": "string", "const": "#NotOnMyF!@kingContinent (#NOMFC)" },
+    "registeredName": { "type": "string", "const": "The 4one7 Movement NPO" },
+    "currencies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "enum": ["EUR","USD","ZAR","USDT","USDC","BTC","ETH","BNB","SOL"] },
+      "uniqueItems": true
+    },
+    "sovereign": {
+      "type": "object",
+      "required": ["role","bankName","swiftBic","sovereignAccountNumber","enableInfinityFeatures"],
+      "properties": {
+        "role": { "type": "string", "const": "SovereignInfinity" },
+        "bankName": { "type": "string", "const": "Investec Bank Limited" },
+        "swiftBic": { "type": "string", "const": "IVESZAJJ" },
+        "sovereignAccountNumber": { "type": "string" },
+        "currency": { "type": "string", "enum": ["EUR","USD","ZAR"] },
+        "authorizedSigners": { "type": "array", "items": { "type": "string" } },
+        "multiSigThreshold": { "type": "integer", "minimum": 1 },
+        "custodianId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "enableInfinityFeatures": { "type": "boolean", "const": true }
+      }
+    },
+    "operational": {
+      "type": "object",
+      "required": ["role","bankName","swiftBic","accountNumber","branchCode","ownerName"],
+      "properties": {
+        "role": { "type": "string", "const": "Operational" },
+        "bankName": { "type": "string", "const": "Capitec" },
+        "swiftBic": { "type": "string", "const": "CABLZAJJ" },
+        "accountNumber": { "type": "string", "const": "1560706447" },
+        "branchCode": { "type": "string", "const": "470010" },
+        "ownerName": { "type": "string", "const": "BW Maiden" },
+        "currency": { "type": "string", "enum": ["ZAR","USD","EUR","USDT","USDC"] },
+        "custodianId": { "type": "string" },
+        "signers": { "type": "array", "items": { "type": "string" } },
+        "multiSigThreshold": { "type": "integer", "minimum": 1 },
+        "weeklyLimit": { "type": "number" },
+        "dailyLimit": { "type": "number" },
+        "balance": { "type": "number" },
+        "reference": { "type": "string" }
+      }
+    },
+    "treasury": {
+      "type": "object",
+      "required": ["role","bankName","swiftBic","accountNumber","ownerName"],
+      "properties": {
+        "role": { "type": "string", "const": "Treasury" },
+        "bankName": { "type": "string", "const": "Capitec Business" },
+        "swiftBic": { "type": "string", "const": "CABLZAJJ" },
+        "accountNumber": { "type": "string", "const": "4001262282" },
+        "ownerName": { "type": "string", "const": "Lance Wilfred Brogden" },
+        "currency": { "type": "string", "enum": ["ZAR","USD","EUR","USDT","USDC"] },
+        "custodianId": { "type": "string" },
+        "signers": { "type": "array", "items": { "type": "string" } },
+        "multiSigThreshold": { "type": "integer" },
+        "weeklyLimit": { "type": "number" },
+        "dailyLimit": { "type": "number" },
+        "balance": { "type": "number" },
+        "reference": { "type": "string" }
+      }
+    },
+    "collateral": {
+      "type": "object",
+      "required": ["role","bankName","swiftBic","accountNumber","accountName","reference"],
+      "properties": {
+        "role": { "type": "string", "const": "Collateral" },
+        "bankName": { "type": "string", "const": "First National Bank" },
+        "swiftBic": { "type": "string", "const": "FIRNZAJJ" },
+        "accountNumber": { "type": "string", "const": "6304 2640 359" },
+        "accountName": { "type": "string", "const": "Dixon Attorneys" },
+        "reference": { "type": "string", "const": "Kore" },
+        "currency": { "type": "string", "enum": ["ZAR","USD","EUR"] },
+        "custodianId": { "type": "string" },
+        "signers": { "type": "array", "items": { "type": "string" } },
+        "multiSigThreshold": { "type": "integer" },
+        "weeklyLimit": { "type": "number" },
+        "dailyLimit": { "type": "number" },
+        "balance": { "type": "number" }
+      }
+    },
+    "compliance": {
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "const": "Compliance" },
+        "bankName": { "type": "string" },
+        "swiftBic": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "currency": { "type": "string", "enum": ["ZAR","USD","EUR","USDT","USDC"] },
+        "custodianId": { "type": "string" },
+        "signers": { "type": "array", "items": { "type": "string" } },
+        "multiSigThreshold": { "type": "integer" }
+      }
+    },
+    "escrow": {
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "const": "Escrow" },
+        "bankName": { "type": "string" },
+        "swiftBic": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "currency": { "type": "string", "enum": ["ZAR","USD","EUR","USDT","USDC"] },
+        "custodianId": { "type": "string" },
+        "escrowType": { "type": "string", "enum": ["SINGLE","MULTI_PARTY_JOINT_ESCROW"] },
+        "escrowParties": { "type": "array", "items": { "type": "string" } },
+        "releaseConditions": { "type": "array", "items": { "type": "string" } },
+        "escrowThreshold": { "type": "number" },
+        "autoReleaseEnabled": { "type": "boolean" },
+        "timeoutHours": { "type": "integer" }
+      }
+    },
+    "flashline": {
+      "type": "object",
+      "properties": {
+        "partners": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type","name","enabled"],
+            "properties": {
+              "type": { "type": "string", "enum": ["PSP","Exchange","Bank"] },
+              "name": { "type": "string" },
+              "endpoint": { "type": "string", "format": "uri" },
+              "authMode": { "type": "string", "enum": ["Bearer","APIKey","ServicePrincipal","None"] },
+              "enabled": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "mirror": {
+      "type": "object",
+      "properties": {
+        "alphaOmegaEnabled": { "type": "boolean", "default": true },
+        "timelineEnabled": { "type": "boolean", "default": true }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "properties": {
+        "killSwitchEnabled": { "type": "boolean", "default": false },
+        "quarantineEnabled": { "type": "boolean", "default": false },
+        "amountCeilings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["currency"],
+            "properties": {
+              "currency": { "type": "string", "enum": ["EUR","USD","ZAR","USDT","USDC","BTC","ETH","BNB","SOL"] },
+              "daily": { "type": "number" },
+              "perTx": { "type": "number" }
+            }
+          }
+        },
+        "velocityRules": { "type": "array", "items": { "type": "string" } },
+        "geofencing": { "type": "array", "items": { "type": "string" } },
+        "aiRiskGates": { "type": "boolean", "default": false }
+      }
+    },
+    "optionalFeatures": {
+      "type": "object",
+      "properties": {
+        "esgEnabled": { "type": "boolean", "default": false },
+        "tokenizedAssetsEnabled": { "type": "boolean", "default": false },
+        "aiDashboardsEnabled": { "type": "boolean", "default": false }
+      }
+    }
+  },
+  "required": ["branding","registeredName","currencies","sovereign","operational","treasury","collateral"],
+  "additionalProperties": false
+}

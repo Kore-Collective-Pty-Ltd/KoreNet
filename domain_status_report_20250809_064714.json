@@ -1,0 +1,810 @@
+{
+  "timestamp": "2025-08-09T06:47:00.090648",
+  "total_domains": 35,
+  "domain_status": [
+    {
+      "domain": "api.korenet.cloud",
+      "dns_resolution": {
+        "domain": "api.korenet.cloud",
+        "resolves": true,
+        "ip_address": "20.87.81.0",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "api.korenet.cloud",
+        "url": "https://api.korenet.cloud",
+        "accessible": true,
+        "status_code": 404,
+        "response_time_ms": 1216.28,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "hooks.korenet.cloud",
+      "dns_resolution": {
+        "domain": "hooks.korenet.cloud",
+        "resolves": true,
+        "ip_address": "20.87.81.0",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "hooks.korenet.cloud",
+        "url": "https://hooks.korenet.cloud",
+        "accessible": true,
+        "status_code": 200,
+        "response_time_ms": 1154.47,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "openbanking.korenet.cloud",
+      "dns_resolution": {
+        "domain": "openbanking.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "openbanking.korenet.cloud",
+        "url": "https://openbanking.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='openbanking.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ebfac30>: Failed to resolve 'openbanking.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "openbanking.korenet.cloud",
+        "url": "http://openbanking.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='openbanking.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ebfa9f0>: Failed to resolve 'openbanking.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "settlement.korenet.cloud",
+      "dns_resolution": {
+        "domain": "settlement.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "settlement.korenet.cloud",
+        "url": "https://settlement.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='settlement.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ebfbbf0>: Failed to resolve 'settlement.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "settlement.korenet.cloud",
+        "url": "http://settlement.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='settlement.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec54320>: Failed to resolve 'settlement.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "onboarding.korenet.cloud",
+      "dns_resolution": {
+        "domain": "onboarding.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "onboarding.korenet.cloud",
+        "url": "https://onboarding.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='onboarding.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec54d10>: Failed to resolve 'onboarding.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "onboarding.korenet.cloud",
+        "url": "http://onboarding.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='onboarding.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ebfbb90>: Failed to resolve 'onboarding.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "lick.korenet.cloud",
+      "dns_resolution": {
+        "domain": "lick.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "lick.korenet.cloud",
+        "url": "https://lick.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='lick.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ebf8770>: Failed to resolve 'lick.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "lick.korenet.cloud",
+        "url": "http://lick.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='lick.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180fab1af0>: Failed to resolve 'lick.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "pulse.korenet.cloud",
+      "dns_resolution": {
+        "domain": "pulse.korenet.cloud",
+        "resolves": true,
+        "ip_address": "20.87.81.0",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "pulse.korenet.cloud",
+        "url": "https://pulse.korenet.cloud",
+        "accessible": true,
+        "status_code": 200,
+        "response_time_ms": 1171.64,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "ids.korenet.cloud",
+      "dns_resolution": {
+        "domain": "ids.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "ids.korenet.cloud",
+        "url": "https://ids.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='ids.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec552e0>: Failed to resolve 'ids.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "ids.korenet.cloud",
+        "url": "http://ids.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='ids.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec55700>: Failed to resolve 'ids.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "id.korenet.cloud",
+      "dns_resolution": {
+        "domain": "id.korenet.cloud",
+        "resolves": true,
+        "ip_address": "20.87.81.0",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "id.korenet.cloud",
+        "url": "https://id.korenet.cloud",
+        "accessible": true,
+        "status_code": 403,
+        "response_time_ms": 1161.38,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "values.korenet.cloud",
+      "dns_resolution": {
+        "domain": "values.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "values.korenet.cloud",
+        "url": "https://values.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='values.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec55940>: Failed to resolve 'values.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "values.korenet.cloud",
+        "url": "http://values.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='values.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ebfbcb0>: Failed to resolve 'values.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "rrr.korenet.cloud",
+      "dns_resolution": {
+        "domain": "rrr.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "rrr.korenet.cloud",
+        "url": "https://rrr.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='rrr.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ebfbe90>: Failed to resolve 'rrr.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "rrr.korenet.cloud",
+        "url": "http://rrr.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='rrr.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec55430>: Failed to resolve 'rrr.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "sahara.korenet.cloud",
+      "dns_resolution": {
+        "domain": "sahara.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "sahara.korenet.cloud",
+        "url": "https://sahara.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='sahara.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec54c50>: Failed to resolve 'sahara.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "sahara.korenet.cloud",
+        "url": "http://sahara.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='sahara.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec55af0>: Failed to resolve 'sahara.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "control.korenet.cloud",
+      "dns_resolution": {
+        "domain": "control.korenet.cloud",
+        "resolves": true,
+        "ip_address": "102.133.250.160",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "control.korenet.cloud",
+        "url": "https://control.korenet.cloud",
+        "accessible": true,
+        "status_code": 200,
+        "response_time_ms": 1180.96,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "admin.korenet.cloud",
+      "dns_resolution": {
+        "domain": "admin.korenet.cloud",
+        "resolves": true,
+        "ip_address": "20.87.81.0",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "admin.korenet.cloud",
+        "url": "https://admin.korenet.cloud",
+        "accessible": true,
+        "status_code": 200,
+        "response_time_ms": 1205.73,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "vault.korenet.cloud",
+      "dns_resolution": {
+        "domain": "vault.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "vault.korenet.cloud",
+        "url": "https://vault.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='vault.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ebfac90>: Failed to resolve 'vault.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "vault.korenet.cloud",
+        "url": "http://vault.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='vault.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180eebf6e0>: Failed to resolve 'vault.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "payments.korenet.cloud",
+      "dns_resolution": {
+        "domain": "payments.korenet.cloud",
+        "resolves": true,
+        "ip_address": "20.87.81.0",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "payments.korenet.cloud",
+        "url": "https://payments.korenet.cloud",
+        "accessible": true,
+        "status_code": 200,
+        "response_time_ms": 1183.61,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "command.korenet.cloud",
+      "dns_resolution": {
+        "domain": "command.korenet.cloud",
+        "resolves": true,
+        "ip_address": "20.87.81.0",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "command.korenet.cloud",
+        "url": "https://command.korenet.cloud",
+        "accessible": true,
+        "status_code": 403,
+        "response_time_ms": 1162.73,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "koreTreasury.korenet.cloud",
+      "dns_resolution": {
+        "domain": "koreTreasury.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "koreTreasury.korenet.cloud",
+        "url": "https://koreTreasury.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='koretreasury.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec56cf0>: Failed to resolve 'koretreasury.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "koreTreasury.korenet.cloud",
+        "url": "http://koreTreasury.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='koretreasury.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec548c0>: Failed to resolve 'koretreasury.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "watchdog.korenet.cloud",
+      "dns_resolution": {
+        "domain": "watchdog.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "watchdog.korenet.cloud",
+        "url": "https://watchdog.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='watchdog.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec55400>: Failed to resolve 'watchdog.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "watchdog.korenet.cloud",
+        "url": "http://watchdog.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='watchdog.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec57050>: Failed to resolve 'watchdog.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "doctor.korenet.cloud",
+      "dns_resolution": {
+        "domain": "doctor.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "doctor.korenet.cloud",
+        "url": "https://doctor.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='doctor.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ebfb5f0>: Failed to resolve 'doctor.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "doctor.korenet.cloud",
+        "url": "http://doctor.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='doctor.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180f15f950>: Failed to resolve 'doctor.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "ledger.korenet.cloud",
+      "dns_resolution": {
+        "domain": "ledger.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "ledger.korenet.cloud",
+        "url": "https://ledger.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='ledger.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec55340>: Failed to resolve 'ledger.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "ledger.korenet.cloud",
+        "url": "http://ledger.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='ledger.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec56510>: Failed to resolve 'ledger.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "verify.korenet.cloud",
+      "dns_resolution": {
+        "domain": "verify.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "verify.korenet.cloud",
+        "url": "https://verify.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='verify.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec57260>: Failed to resolve 'verify.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "verify.korenet.cloud",
+        "url": "http://verify.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='verify.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180f13da00>: Failed to resolve 'verify.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "sentinel.korenet.cloud",
+      "dns_resolution": {
+        "domain": "sentinel.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "sentinel.korenet.cloud",
+        "url": "https://sentinel.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='sentinel.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ebfb3e0>: Failed to resolve 'sentinel.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "sentinel.korenet.cloud",
+        "url": "http://sentinel.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='sentinel.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec56b70>: Failed to resolve 'sentinel.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "sentinelapi.korenet.cloud",
+      "dns_resolution": {
+        "domain": "sentinelapi.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "sentinelapi.korenet.cloud",
+        "url": "https://sentinelapi.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='sentinelapi.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec557f0>: Failed to resolve 'sentinelapi.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "sentinelapi.korenet.cloud",
+        "url": "http://sentinelapi.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='sentinelapi.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec55340>: Failed to resolve 'sentinelapi.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "sentinelmobile.korenet.cloud",
+      "dns_resolution": {
+        "domain": "sentinelmobile.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "sentinelmobile.korenet.cloud",
+        "url": "https://sentinelmobile.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='sentinelmobile.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec546e0>: Failed to resolve 'sentinelmobile.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "sentinelmobile.korenet.cloud",
+        "url": "http://sentinelmobile.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='sentinelmobile.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180eebf980>: Failed to resolve 'sentinelmobile.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "explorer.korenet.cloud",
+      "dns_resolution": {
+        "domain": "explorer.korenet.cloud",
+        "resolves": true,
+        "ip_address": "102.133.250.160",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "explorer.korenet.cloud",
+        "url": "https://explorer.korenet.cloud",
+        "accessible": true,
+        "status_code": 200,
+        "response_time_ms": 1160.44,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "audit.korenet.cloud",
+      "dns_resolution": {
+        "domain": "audit.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "audit.korenet.cloud",
+        "url": "https://audit.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='audit.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ebfacf0>: Failed to resolve 'audit.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "audit.korenet.cloud",
+        "url": "http://audit.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='audit.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec54c20>: Failed to resolve 'audit.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "bond.korenet.cloud",
+      "dns_resolution": {
+        "domain": "bond.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "bond.korenet.cloud",
+        "url": "https://bond.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='bond.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec540e0>: Failed to resolve 'bond.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "bond.korenet.cloud",
+        "url": "http://bond.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='bond.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec547d0>: Failed to resolve 'bond.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "crypto.korenet.cloud",
+      "dns_resolution": {
+        "domain": "crypto.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "crypto.korenet.cloud",
+        "url": "https://crypto.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='crypto.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec57440>: Failed to resolve 'crypto.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "crypto.korenet.cloud",
+        "url": "http://crypto.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='crypto.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ebfabd0>: Failed to resolve 'crypto.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "one.korenet.cloud",
+      "dns_resolution": {
+        "domain": "one.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "one.korenet.cloud",
+        "url": "https://one.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='one.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180fbbb560>: Failed to resolve 'one.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "one.korenet.cloud",
+        "url": "http://one.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='one.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec568a0>: Failed to resolve 'one.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "monitor.korenet.cloud",
+      "dns_resolution": {
+        "domain": "monitor.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "monitor.korenet.cloud",
+        "url": "https://monitor.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='monitor.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec57110>: Failed to resolve 'monitor.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "monitor.korenet.cloud",
+        "url": "http://monitor.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='monitor.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec56a80>: Failed to resolve 'monitor.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "auth.korenet.cloud",
+      "dns_resolution": {
+        "domain": "auth.korenet.cloud",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "auth.korenet.cloud",
+        "url": "https://auth.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='auth.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec55310>: Failed to resolve 'auth.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "auth.korenet.cloud",
+        "url": "http://auth.korenet.cloud",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='auth.korenet.cloud', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180eebf980>: Failed to resolve 'auth.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+      }
+    },
+    {
+      "domain": "chain.korenet.cloud",
+      "dns_resolution": {
+        "domain": "chain.korenet.cloud",
+        "resolves": true,
+        "ip_address": "20.87.81.0",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "chain.korenet.cloud",
+        "url": "https://chain.korenet.cloud",
+        "accessible": true,
+        "status_code": 200,
+        "response_time_ms": 1164.63,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "benjii.korenet.cloud",
+      "dns_resolution": {
+        "domain": "benjii.korenet.cloud",
+        "resolves": true,
+        "ip_address": "20.87.81.0",
+        "error": null
+      },
+      "https_connectivity": {
+        "domain": "benjii.korenet.cloud",
+        "url": "https://benjii.korenet.cloud",
+        "accessible": true,
+        "status_code": 200,
+        "response_time_ms": 1165.53,
+        "error": null
+      },
+      "http_connectivity": null
+    },
+    {
+      "domain": "api.korecollective.co.za",
+      "dns_resolution": {
+        "domain": "api.korecollective.co.za",
+        "resolves": false,
+        "ip_address": null,
+        "error": "[Errno -2] Name or service not known"
+      },
+      "https_connectivity": {
+        "domain": "api.korecollective.co.za",
+        "url": "https://api.korecollective.co.za",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPSConnectionPool(host='api.korecollective.co.za', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f180ec55340>: Failed to resolve 'api.korecollective.co.za' ([Errno -2] Name or service not known)\"))"
+      },
+      "http_connectivity": {
+        "domain": "api.korecollective.co.za",
+        "url": "http://api.korecollective.co.za",
+        "accessible": false,
+        "status_code": null,
+        "response_time_ms": null,
+        "error": "HTTPConnectionPool(host='api.korecollective.co.za', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPConnection object at 0x7f180ec54080>: Failed to resolve 'api.korecollective.co.za' ([Errno -2] Name or service not known)\"))"
+      }
+    }
+  ],
+  "summary": {
+    "resolving": 11,
+    "accessible_https": 11,
+    "accessible_http": 0,
+    "failed": 24
+  }
+}
