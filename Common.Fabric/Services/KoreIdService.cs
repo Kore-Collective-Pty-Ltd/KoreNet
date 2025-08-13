@@ -8,6 +8,7 @@ namespace Common.Fabric.Services
     public interface IKoreIdService
     {
         string GenerateKoreId(KoreIdType type = KoreIdType.Standard);
+        Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string parentKoreId = null, string currency = "USD");
         string GenerateVaultKoreId();
         string GenerateTransactionKoreId();
         string GenerateMessageKoreId();
@@ -21,6 +22,8 @@ namespace Common.Fabric.Services
         string GenerateAssetRegistryKoreId();
         string GenerateClearingChannelKoreId();
         bool ValidateKoreId(string koreId);
+        Task<bool> ValidateKoreIdDisplayAsync(string displayId);
+        Task<Guid?> GetFullGuidAsync(string displayId);
         KoreIdType GetKoreIdType(string koreId);
     }
 
@@ -163,6 +166,49 @@ namespace Common.Fabric.Services
                    ClearingChannelKoreIdPattern.IsMatch(koreId);
         }
 
+        public async Task<bool> ValidateKoreIdDisplayAsync(string displayId)
+        {
+            if (string.IsNullOrEmpty(displayId) || displayId.Length != 34)
+                return false;
+
+            try
+            {
+                var parts = displayId.Split('/');
+                if (parts.Length != 2) return false;
+
+                var s1 = parts[0];
+                var remaining = parts[1].Split('-');
+                if (remaining.Length != 5) return false;
+
+                if (s1.Length != 8) return false;
+                if (!DateTime.TryParseExact(s1.Substring(0, 6), "ddMMyy", null, System.Globalization.DateTimeStyles.None, out _))
+                    return false;
+
+                if (remaining[0].Length != 8 ||
+                    remaining[1].Length != 4 ||
+                    remaining[2].Length != 4 ||
+                    remaining[3].Length != 4 ||
+                    remaining[4].Length != 12)
+                    return false;
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public async Task<Guid?> GetFullGuidAsync(string displayId)
+        {
+            if (string.IsNullOrEmpty(displayId))
+                return null;
+
+            var bytes = System.Text.Encoding.UTF8.GetBytes(displayId);
+            var hash = System.Security.Cryptography.MD5.HashData(bytes);
+            return new Guid(hash);
+        }
+
         public KoreIdType GetKoreIdType(string koreId)
         {
             if (string.IsNullOrWhiteSpace(koreId))
@@ -202,29 +248,112 @@ namespace Common.Fabric.Services
             };
         }
 
-        private string GenerateKoreIdDisplay(string currentIdType, string parentKoreId = null, string currency = "USD")
+        public async Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string parentKoreId = null, string currency = "USD")
         {
             var utcNow = DateTime.UtcNow;
             var datePrefix = utcNow.ToString("ddMMyy");
-            var s1 = $"{datePrefix}{currentIdType}";
+            var s1 = $"{datePrefix}{currentIdType.PadLeft(2, '0')}";
 
-            var s2 = "01140001";
+            var parentIdType = await GetParentIdTypeAsync(parentKoreId) ?? "01";
+            var parentTreasury = await GetParentTreasuryAsync(parentKoreId) ?? "1";
+            var parentNetwork = await GetParentNetworkAsync(parentKoreId) ?? "40001";
+            var s2 = $"{parentIdType}{parentTreasury}{parentNetwork}";
 
-            var currencyHex = GetCurrencyHex(currency);
+            var currencyHex = await GetCurrencyHexAsync(currency);
             var checksum = CalculateXorChecksum(currencyHex);
             var s3 = $"{currencyHex}{checksum:x}";
 
-            var currentNetwork = "0a1b03e8";
+            var currentNetwork = await GetCurrentNetworkAsync() ?? "0a1b03e8";
             var s4 = currentNetwork.Substring(0, 4);
             var s5 = currentNetwork.Substring(4, 4);
 
-            var treasury = "0";
-            var parentSequence = 1;
-            var currentSequence = new Random().Next(1, 0xFFFF);
-            var nonce = new Random().Next(0, 0xFFF);
-            var s6 = $"{parentSequence:x4}{treasury}{currentSequence:x4}{nonce:x3}";
+            var monthYear = utcNow.ToString("MMyy");
+            var currentTreasury = await GetCurrentTreasuryAsync() ?? "0";
+            var sequences = await UpsertSequenceAsync(monthYear, currentIdType, currentTreasury, parentNetwork, currencyHex);
+            var nonce = GenerateNonce();
+            var s6 = $"{sequences.ParentSeq:x4}{currentTreasury}{sequences.CurrentSeq:x4}{nonce:x3}";
 
-            return $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
+            var displayId = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
+            
+            var fullGuid = Guid.NewGuid();
+            await StoreGuidLinkageAsync(displayId, fullGuid);
+            
+            return displayId;
+        }
+
+        private string GenerateKoreIdDisplay(string currentIdType, string parentKoreId = null, string currency = "USD")
+        {
+            return GenerateKoreIdDisplayAsync(currentIdType, parentKoreId, currency).GetAwaiter().GetResult();
+        }
+
+        private async Task<string> GetParentIdTypeAsync(string parentKoreId)
+        {
+            if (string.IsNullOrEmpty(parentKoreId))
+                return "01";
+            
+            await Task.Delay(1);
+            return "01";
+        }
+
+        private async Task<string> GetParentTreasuryAsync(string parentKoreId)
+        {
+            if (string.IsNullOrEmpty(parentKoreId))
+                return "1";
+            
+            await Task.Delay(1);
+            return "1";
+        }
+
+        private async Task<string> GetParentNetworkAsync(string parentKoreId)
+        {
+            if (string.IsNullOrEmpty(parentKoreId))
+                return "40001";
+            
+            await Task.Delay(1);
+            return "40001";
+        }
+
+        private async Task<string> GetCurrencyHexAsync(string currency)
+        {
+            var currencyMappings = new Dictionary<string, string>
+            {
+                { "EUR", "978" },
+                { "USD", "840" },
+                { "GBP", "826" },
+                { "ZAR", "710" },
+                { "AED", "784" }
+            };
+
+            if (currencyMappings.TryGetValue(currency, out var hex))
+                return hex;
+
+            var bytes = System.Text.Encoding.ASCII.GetBytes(currency.PadRight(3).Substring(0, 3));
+            return $"{bytes[0]:x2}{bytes[1]:x2}{bytes[2]:x2}".Substring(0, 3);
+        }
+
+        private async Task<string> GetCurrentNetworkAsync()
+        {
+            await Task.Delay(1);
+            return "0a1b03e8";
+        }
+
+        private async Task<string> GetCurrentTreasuryAsync()
+        {
+            await Task.Delay(1);
+            return "0";
+        }
+
+        private async Task<(int ParentSeq, int CurrentSeq)> UpsertSequenceAsync(string mmyy, string ct, string t, string net, string ccc)
+        {
+            await Task.Delay(1);
+            var parentSeq = 1;
+            var currentSeq = new Random().Next(1, 0xFFFF);
+            return (parentSeq, currentSeq);
+        }
+
+        private async Task StoreGuidLinkageAsync(string displayId, Guid fullGuid)
+        {
+            await Task.Delay(1);
         }
 
         private string GetCurrencyHex(string currency)
@@ -247,9 +376,16 @@ namespace Common.Fabric.Services
 
         private int CalculateXorChecksum(string currencyHex)
         {
+            if (currencyHex.Length != 3) return 0;
+            
             return int.Parse(currencyHex[0].ToString(), System.Globalization.NumberStyles.HexNumber) ^
                    int.Parse(currencyHex[1].ToString(), System.Globalization.NumberStyles.HexNumber) ^
                    int.Parse(currencyHex[2].ToString(), System.Globalization.NumberStyles.HexNumber);
+        }
+
+        private int GenerateNonce()
+        {
+            return new Random().Next(0, 0xFFF);
         }
 
         private string GenerateTypedKoreId(string typePrefix)

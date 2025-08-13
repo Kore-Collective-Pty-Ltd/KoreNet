@@ -1,0 +1,316 @@
+{
+  "metadata": {
+    "version": "1.2.0",
+    "lastUpdated": "2023-12-01",
+    "schemaVersion": "2023-11-KORE-1"
+  },
+  "branding": "#NotOnMyContinent (#NOMFC)",
+  "registeredName": "The 4one7 Movement NPO",
+  "registrationNumber": "NPO123-456-789",
+  "jurisdiction": "South Africa",
+  "legalEntityIdentifier": "9845001A3B4C5D6E7F89102",
+  "currencies": ["EUR", "USD", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL"],
+  "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+  "hub": {
+    "name": "Investec Sovereign Hub",
+    "role": "SovereignInfinity",
+    "bankName": "Investec Bank Limited",
+    "swiftBic": "IVESZAJJ",
+    "sovereignAccountNumber": "77762534AM-519",
+    "enableInfinityFeatures": true
+  },
+  "partners": [
+    { "name": "OVEX", "type": "Exchange", "endpoint": "https://api.ovex.io/v2", "authMode": "Bearer", "apiKeyReference": "OVEX-PROD-001", "enabled": true, "limits": { "daily": 50000, "perTransaction": 10000 } },
+    { "name": "Bybit", "type": "Exchange", "endpoint": "https://api.bybit.com", "authMode": "APIKey", "apiKeyReference": "BYBIT-PROD-001", "enabled": true },
+    { "name": "VALR", "type": "Exchange", "endpoint": "https://api.valr.com", "authMode": "APIKey", "apiKeyReference": "VALR-PROD-001", "enabled": true },
+    { "name": "Upstream", "type": "Exchange", "endpoint": "https://api.upstream.exchange", "authMode": "APIKey", "apiKeyReference": "UPSTREAM-PROD-001", "enabled": true },
+    { "name": "Binance", "type": "Exchange", "endpoint": "https://api.binance.com", "authMode": "APIKey", "enabled": false },
+    { "name": "Kraken", "type": "Exchange", "endpoint": "https://api.kraken.com", "authMode": "APIKey", "enabled": false },
+    { "name": "OKX", "type": "Exchange", "endpoint": "https://www.okx.com", "authMode": "APIKey", "enabled": false },
+    { "name": "Luno", "type": "Exchange", "endpoint": "https://api.luno.com", "authMode": "APIKey", "enabled": false },
+    { "name": "Bitstamp", "type": "Exchange", "endpoint": "https://www.bitstamp.net/api", "authMode": "APIKey", "enabled": false },
+    { "name": "Coinbase", "type": "Exchange", "endpoint": "https://api.coinbase.com", "authMode": "APIKey", "enabled": false }
+  ],
+  "valeBridge": {
+    "name": "Vale",
+    "endpoint": "https://vale.korenet.cloud",
+    "participants": ["Citibank", "Capitec", "JP Morgan", "Bank of China"],
+    "payoutBank": "Bank of China",
+    "rails": ["SWIFT", "SEPA", "Fedwire", "Blockchain"],
+    "supportedAssets": ["USD", "EUR", "ZAR", "USDT", "USDC", "BTC", "ETH"],
+    "enabled": true
+  },
+  "mirrors": {
+    "alphaOmegaEnabled": true,
+    "timelineEnabled": true,
+    "syncFrequency": "15m",
+    "dataRetention": "365d"
+  },
+  "governance": {
+    "killSwitchEnabled": true,
+    "quarantineEnabled": true,
+    "aiDashboardsEnabled": true,
+    "amountCeilings": [
+      { "currency": "USD", "daily": 1000000000000, "perTx": 1000000000000 },
+      { "currency": "ZAR", "daily": 1000000000000, "perTx": 1000000000000 }
+    ],
+    "velocityRules": [
+      { "type": "withdrawal", "period": "day", "limit": 5 },
+      { "type": "transfer", "period": "hour", "limit": 10 },
+      { "type": "exchange", "period": "day", "limit": 3 }
+    ],
+    "geofencing": [
+      { "country": "ZA", "allowed": true },
+      { "country": "UG", "allowed": true },
+      { "country": "*", "allowed": false }
+    ],
+    "aiRiskGates": true,
+    "lastAuditDate": "2023-12-01",
+    "nextAuditDue": "2024-06-01",
+    "auditor": "KPMG South Africa"
+  },
+  "optionalFeatures": {
+    "esgEnabled": false,
+    "tokenizedAssetsEnabled": false,
+    "aiDashboardsEnabled": true,
+    "deFiIntegration": false,
+    "crossChainSwaps": false
+  },
+  "complianceDocuments": {
+    "kyc": "documents/kyc-certificate.pdf",
+    "amlPolicy": "documents/aml-policy-v2.3.pdf",
+    "certificateOfRegistration": "documents/npo-registration-certificate.pdf"
+  },
+  "sovereign": {
+    "role": "SovereignInfinity",
+    "bankName": "Investec Bank Limited",
+    "swiftBic": "IVESZAJJ",
+    "accountReference": "SOV-INF-001",
+    "iban": "ZA12345678901234567890",
+    "currency": "USD",
+    "authorizedSigners": ["signer1@4one7.org", "signer2@4one7.org", "signer3@4one7.org"],
+    "multiSigThreshold": 3,
+    "custodianId": "julius-divinigracia-4one7-movement@korenet.vip",
+    "ownerName": "The 4one7 Movement NPO Sovereign Account",
+    "enableInfinityFeatures": true,
+    "kycStatus": "completed",
+    "balance": 0,
+    "limits": { "daily": 500000, "weekly": 2000000, "perTransaction": 250000 },
+    "accessControl": { "ipWhitelist": ["192.168.1.0/24"], "timeRestrictions": "24/7" }
+  },
+  "operational": {
+    "role": "Operational",
+    "bankName": "Capitec",
+    "swiftBic": "CABLZAJJ",
+    "accountReference": "OPS-001",
+    "iban": "ZA98765432109876543210",
+    "branchCode": "470010",
+    "ownerName": "The 4one7 Movement NPO Operational Account",
+    "currency": "ZAR",
+    "custodianId": "ops-custodian@4one7.org",
+    "signers": ["ops-signer1@4one7.org", "ops-signer2@4one7.org"],
+    "multiSigThreshold": 2,
+    "limits": { "daily": 200000, "weekly": 1000000, "perTransaction": 100000 },
+    "balance": 0,
+    "reference": "OPERATIONAL_ACCOUNT",
+    "autoSweep": { "enabled": true, "targetAccount": "SOV-INF-001", "threshold": 50000 }
+  },
+  "treasury": {
+    "role": "Treasury",
+    "bankName": "Capitec Business",
+    "swiftBic": "CABLZAJJ",
+    "accountReference": "TRS-001",
+    "iban": "ZA56789012345678901234",
+    "ownerName": "The 4one7 Movement NPO Treasury Account",
+    "currency": "ZAR",
+    "custodianId": "treasury-custodian@4one7.org",
+    "signers": ["treasury-signer1@4one7.org", "treasury-signer2@4one7.org"],
+    "multiSigThreshold": 2,
+    "limits": { "daily": 500000, "weekly": 2000000, "perTransaction": 250000 },
+    "balance": 0,
+    "reference": "TREASURY_ACCOUNT",
+    "investmentPolicy": "conservative"
+  },
+  "collateral": {
+    "role": "Collateral",
+    "bankName": "First National Bank",
+    "swiftBic": "FIRNZAJJ",
+    "accountReference": "COL-001",
+    "iban": "ZA09876543210987654321",
+    "accountName": "The 4one7 Movement NPO Collateral Account",
+    "reference": "Kore",
+    "currency": "ZAR",
+    "custodianId": "collateral-custodian@4one7.org",
+    "signers": ["collateral-signer1@4one7.org", "collateral-signer2@4one7.org"],
+    "multiSigThreshold": 2,
+    "limits": { "daily": 1000000, "weekly": 5000000, "perTransaction": 500000 },
+    "balance": 0,
+    "collateralRatio": 1.5,
+    "liquidationPolicy": "manual"
+  },
+  "compliance": {
+    "role": "Compliance",
+    "bankName": "Standard Bank of South Africa",
+    "swiftBic": "SBZAZAJJ",
+    "accountReference": "COMP-001",
+    "iban": "ZA12340987654321098765",
+    "currency": "USD",
+    "custodianId": "compliance-officer@4one7.org",
+    "signers": ["compliance-signer1@4one7.org", "compliance-signer2@4one7.org"],
+    "multiSigThreshold": 2,
+    "monitoring": { "amlScanFrequency": "daily", "sanctionsScreening": true, "pepChecks": true }
+  },
+  "escrow": {
+    "role": "Escrow",
+    "bankName": "Absa Bank Limited",
+    "swiftBic": "ABSAZAJJ",
+    "accountReference": "ESC-001",
+    "iban": "ZA67890123456789012345",
+    "currency": "USD",
+    "custodianId": "escrow-agent@4one7.org",
+    "escrowType": "MULTI_PARTY_JOINT_ESCROW",
+    "escrowParties": ["Julius Divinigracia", "The 4one7 Movement NPO", "Moses Ediomu (Beneficiary)", "NCBA Bank Uganda Limited"],
+    "releaseConditions": ["MULTI_SIGNATURE_APPROVAL", "BENEFICIARY_CONFIRMATION", "BANK_VERIFICATION", "COMPLIANCE_CHECK"],
+    "escrowThreshold": 100000.0,
+    "autoReleaseEnabled": false,
+    "timeoutHours": 72,
+    "disputeResolution": "arbitration"
+  },
+  "regions": [
+    {
+      "name": "Africa",
+      "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+      "nodes": [
+        {
+          "name": "Investec Sovereign Hub",
+          "role": "SovereignInfinity",
+          "bankName": "Investec Bank Limited",
+          "swiftBic": "IVESZAJJ",
+          "accounts": [
+            { "number": "77762534AM-519", "ownerName": "#NOMFC [registered: The 4one7 Movement NPO]", "currency": "USD", "balance": "TBD" }
+          ],
+          "currencies": ["USD", "EUR", "ZAR", "USDT", "USDC", "BTC", "ETH"],
+          "flags": { "enabled": true, "initialized": true, "synced": true }
+        },
+        {
+          "name": "Capitec Operational",
+          "role": "Operational",
+          "bankName": "Capitec",
+          "swiftBic": "CABLZAJJ",
+          "accounts": [
+            { "number": "1560706447", "ownerName": "BW Maiden", "branchCode": "470010", "currency": "ZAR", "balance": 0 }
+          ],
+          "currencies": ["ZAR"],
+          "flags": { "enabled": true, "initialized": true, "synced": true }
+        },
+        {
+          "name": "Capitec Treasury",
+          "role": "Treasury",
+          "bankName": "Capitec Business",
+          "swiftBic": "CABLZAJJ",
+          "accounts": [
+            { "number": "4001262282", "ownerName": "Lance Wilfred Brogden", "currency": "ZAR", "balance": 0 }
+          ],
+          "currencies": ["ZAR"],
+          "flags": { "enabled": true, "initialized": true, "synced": true }
+        },
+        {
+          "name": "FNB Collateral",
+          "role": "Collateral",
+          "bankName": "First National Bank",
+          "swiftBic": "FIRNZAJJ",
+          "accounts": [
+            { "number": "6304 2640 359", "ownerName": "Dixon Attorneys", "reference": "Kore", "currency": "ZAR", "balance": 0 }
+          ],
+          "currencies": ["ZAR"],
+          "flags": { "enabled": true, "initialized": true, "synced": true }
+        }
+      ],
+      "pairings": [
+        { "from": "Capitec Operational", "to": "Investec Sovereign Hub", "type": "HubLink", "currencies": ["ZAR", "USD"], "enabled": true },
+        { "from": "Capitec Treasury", "to": "Investec Sovereign Hub", "type": "HubLink", "currencies": ["ZAR", "USD"], "enabled": true },
+        { "from": "FNB Collateral", "to": "Investec Sovereign Hub", "type": "HubLink", "currencies": ["ZAR", "USD"], "enabled": true },
+        { "from": "Investec Sovereign Hub", "to": "OVEX", "type": "Exchange", "currencies": ["BTC", "ETH", "USDT", "USDC", "ZAR"], "enabled": true },
+        { "from": "Investec Sovereign Hub", "to": "Bybit", "type": "Exchange", "currencies": ["BTC", "ETH", "USDT", "USDC"], "enabled": true },
+        { "from": "Investec Sovereign Hub", "to": "VALR", "type": "Exchange", "currencies": ["BTC", "ETH", "USDT", "ZAR"], "enabled": true },
+        { "from": "Investec Sovereign Hub", "to": "Upstream", "type": "Exchange", "currencies": ["BTC", "ETH", "USDT"], "enabled": true }
+      ],
+      "recommendedPartners": ["Binance", "Kraken", "OKX", "Luno", "Bitstamp", "Coinbase"]
+    },
+    {
+      "name": "Europe",
+      "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+      "nodes": [
+        {
+          "name": "Europe Compliance",
+          "role": "Compliance",
+          "bankName": "TBD",
+          "swiftBic": "TBD",
+          "accounts": [],
+          "currencies": ["EUR"],
+          "flags": { "enabled": true, "initialized": true, "synced": true }
+        }
+      ],
+      "pairings": [
+        { "from": "Europe Compliance", "to": "Investec Sovereign Hub", "type": "HubLink", "currencies": ["EUR", "USD"], "enabled": true }
+      ],
+      "recommendedPartners": ["Binance", "Kraken", "Bitstamp", "Coinbase"]
+    },
+    {
+      "name": "Asia",
+      "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+      "nodes": [
+        {
+          "name": "Bank Negara Malaysia Node",
+          "role": "Operational",
+          "bankName": "Bank Negara Malaysia",
+          "swiftBic": "TBD",
+          "accounts": [],
+          "currencies": ["USD", "MYR"],
+          "flags": { "enabled": true, "initialized": true, "synced": true }
+        },
+        {
+          "name": "OCBC Node",
+          "role": "Operational",
+          "bankName": "OCBC",
+          "swiftBic": "TBD",
+          "accounts": [],
+          "currencies": ["USD", "SGD"],
+          "flags": { "enabled": true, "initialized": true, "synced": true }
+        },
+        {
+          "name": "Bank of China Node",
+          "role": "Operational",
+          "bankName": "Bank of China",
+          "swiftBic": "BKCHCNBJ",
+          "accounts": [],
+          "currencies": ["USD", "CNY"],
+          "flags": { "enabled": true, "initialized": true, "synced": true }
+        }
+      ],
+      "pairings": [
+        { "from": "Bank of China Node", "to": "Investec Sovereign Hub", "type": "HubLink", "currencies": ["USD"], "enabled": true }
+      ],
+      "recommendedPartners": ["OKX", "Binance"]
+    },
+    {
+      "name": "Americas",
+      "flags": { "enabled": true, "initialized": true, "synced": true, "goLive": true },
+      "nodes": [
+        {
+          "name": "Americas Treasury",
+          "role": "Treasury",
+          "bankName": "TBD",
+          "swiftBic": "TBD",
+          "accounts": [],
+          "currencies": ["USD"],
+          "flags": { "enabled": true, "initialized": true, "synced": true }
+        }
+      ],
+      "pairings": [
+        { "from": "Americas Treasury", "to": "Investec Sovereign Hub", "type": "HubLink", "currencies": ["USD"], "enabled": true }
+      ],
+      "recommendedPartners": ["Coinbase", "Kraken", "Bitstamp"]
+    }
+  ]
+}
