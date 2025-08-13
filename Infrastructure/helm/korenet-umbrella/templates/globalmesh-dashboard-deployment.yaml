@@ -1,0 +1,30 @@
+{{- if .Values.globalmeshDashboard.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: globalmesh-dashboard
+  labels:
+    app: globalmesh-dashboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: globalmesh-dashboard
+  template:
+    metadata:
+      labels:
+        app: globalmesh-dashboard
+    spec:
+      containers:
+        - name: globalmesh-dashboard
+          image: "{{ .Values.globalmeshDashboard.image.repository }}:{{ .Values.globalmeshDashboard.image.tag }}"
+          imagePullPolicy: "{{ .Values.globalmeshDashboard.image.pullPolicy }}"
+          ports:
+            - containerPort: {{ .Values.globalmeshDashboard.service.targetPort }}
+          readinessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.globalmeshDashboard.service.targetPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+{{- end }}

@@ -1039,15 +1039,6 @@ namespace KoreNet.API.Handlers
         public string BalanceHash { get; set; } = string.Empty;
     }
 
-    public class InvestecNostroVaultResult
-    {
-        public bool Success { get; set; }
-        public string VaultId { get; set; } = string.Empty;
-        public string[] PairedGlobalCollateralAccounts { get; set; } = Array.Empty<string>();
-        public string CallableInsuranceBondId { get; set; } = string.Empty;
-        public string GoldCertificateId { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-    }
 
     public class GoldCertificateResult
     {
