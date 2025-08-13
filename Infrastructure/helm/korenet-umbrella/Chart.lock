@@ -5,6 +5,9 @@ dependencies:
 - name: fabric-data
   repository: file://./charts/fabric-data
   version: 1.0.0
+- name: treasury-module
+  repository: file://./charts/treasury-module
+  version: 1.0.0
 - name: koreid-module
   repository: file://./charts/koreid-module
   version: 1.0.0
@@ -26,6 +29,18 @@ dependencies:
 - name: common-fabric
   repository: file://./charts/common-fabric
   version: 1.0.0
+- name: koredoctor-module
+  repository: file://./charts/koredoctor-module
+  version: 1.0.0
+- name: koreoracle-module
+  repository: file://./charts/koreoracle-module
+  version: 1.0.0
+- name: korebridge-module
+  repository: file://./charts/korebridge-module
+  version: 1.0.0
+- name: korerouter-module
+  repository: file://./charts/korerouter-module
+  version: 1.0.0
 - name: postgresql
   repository: https://charts.bitnami.com/bitnami
   version: 12.1.9
@@ -38,11 +53,8 @@ dependencies:
 - name: bitcoin-node
   repository: file://./charts/bitcoin-node
   version: 1.0.0
-- name: koredoctor-module
-  repository: file://./charts/koredoctor-module
-  version: 1.0.0
 - name: paylockx-monitor
   repository: file://./charts/paylockx-monitor
   version: 1.0.0
-digest: sha256:e1edf7f2f21a3583ab148d83d282d99c0dea9d682320d5c2ce40118268f6ab11
-generated: "2025-08-07T17:46:15.984476535Z"
+digest: sha256:4871267bf69f3d987d2907e113c27012c94ef18696cd48f8ee6a98452b3eb44c
+generated: "2025-08-10T23:45:15.976599876Z"
