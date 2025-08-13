@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: "1.0.2"
+  tag: "1.0.8"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -26,6 +26,9 @@ securityContext:
   readOnlyRootFilesystem: true
   runAsNonRoot: true
   runAsUser: 1000
+  allowPrivilegeEscalation: false
+  seccompProfile:
+    type: RuntimeDefault
 
 service:
   type: ClusterIP
@@ -34,9 +37,9 @@ service:
 
 ingress:
   enabled: true
-  className: "nginx"
+  className: "webapprouting.kubernetes.azure.com"
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    cert-manager.io/cluster-issuer: "azure-sp-issuer"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/rate-limit: "1000"
@@ -73,11 +76,11 @@ ingress:
 
 resources:
   limits:
-    cpu: 100m
-    memory: 128Mi
+    cpu: 1000m
+    memory: 1Gi
   requests:
-    cpu: 25m
-    memory: 32Mi
+    cpu: 500m
+    memory: 512Mi
 
 autoscaling:
   enabled: false
@@ -96,16 +99,11 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://+:8080"
+    value: "http://0.0.0.0:8080"
   - name: JWT__Issuer
     value: "korenet.cloud"
   - name: JWT__Audience
     value: "api.korenet.cloud"
-  - name: JWT__SecretKey
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret-key
 
 configMapRefs: []
 secretRefs:
