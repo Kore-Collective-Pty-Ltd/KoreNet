@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.OpenApi.Models;
 using Microsoft.Extensions.FileProviders;
+using System.Net;
+using System.Net.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -167,16 +169,21 @@ builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>();
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 
+builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
+
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://localhost:5001";
+    var httpHandler = new HttpClientHandler
+    {
+        ServerCertificateCustomValidationCallback =
+            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+    };
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
-        HttpHandler = new HttpClientHandler
-        {
-            ServerCertificateCustomValidationCallback =
-                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-        }
+        HttpHandler = httpHandler,
+        HttpVersion = HttpVersion.Version11,
+        ThrowOperationCanceledOnCancellation = true
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
@@ -338,3 +345,5 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
 }));
 
 app.Run();
+
+public partial class Program { }

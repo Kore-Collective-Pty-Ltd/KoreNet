@@ -18,9 +18,7 @@ var app = builder.Build();
 
 app.Urls.Add("http://0.0.0.0:5001");
 
-app.MapGrpcService<IdentityGrpcService>();
 app.MapGrpcService<VaultGrpcService>();
-app.MapGrpcService<ValuesGrpcService>();
 
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Fabric.Data" }));
