@@ -9,6 +9,9 @@ service KoreSettlementService {
   rpc GetSettlementStatus(SettlementStatusRequest) returns (SettlementStatusResponse);
   rpc CalculateFinality(FinalityRequest) returns (FinalityResponse);
   rpc ValidateSettlementPath(ValidationRequest) returns (ValidationResponse);
+  rpc ProcessCallableBond(CallableBondRequest) returns (CallableBondResponse);
+  rpc ProcessVoucherRedemption(VoucherRedemptionRequest) returns (VoucherRedemptionResponse);
+  rpc ProcessCrossChainSettlement(CrossChainSettlementRequest) returns (CrossChainSettlementResponse);
 }
 
 message SettlementRequest {
@@ -86,4 +89,67 @@ message ValidationResponse {
   repeated string requirements = 3;
   double estimated_time_seconds = 4;
   double estimated_cost = 5;
+}
+
+message CallableBondRequest {
+  string bond_kore_id = 1; // Bond KoreID
+  string issuer_kore_id = 2; // Issuer KoreID
+  string asset_type = 3; // "Callable Bond", "Sovereign Bond", "Corporate Bond"
+  double face_value = 4;
+  string currency = 5;
+  string callable_date = 6;
+  string maturity_date = 7;
+  string tokenized_on = 8; // "KoreChain", "Ethereum", "Solana"
+  repeated string compliance = 9; // ["Basel III", "SEC", "FATF"]
+  bool auditable = 10;
+}
+
+message CallableBondResponse {
+  string bond_kore_id = 1; // Bond KoreID
+  string bond_token_kore_id = 2; // Bond Token KoreID
+  bool success = 3;
+  string token_contract_address = 4;
+  double total_tokens_minted = 5;
+  string token_symbol = 6;
+  string insurance_provider = 7;
+  string notary_signature = 8;
+  string status_message = 9;
+}
+
+message VoucherRedemptionRequest {
+  string voucher_kore_id = 1; // Voucher KoreID
+  string redeemer_kore_id = 2; // Redeemer KoreID
+  string redemption_signature = 3;
+  string target_wallet_address = 4;
+}
+
+message VoucherRedemptionResponse {
+  string voucher_kore_id = 1; // Voucher KoreID
+  bool success = 2;
+  double redeemed_value = 3;
+  string currency = 4;
+  string transaction_hash = 5;
+  string linked_asset_transferred = 6;
+  string status_message = 7;
+}
+
+message CrossChainSettlementRequest {
+  string source_chain = 1; // "ETHEREUM", "SOLANA", "ALGORAND", "KORECHAIN"
+  string target_chain = 2;
+  double amount = 3;
+  string asset_kore_id = 4; // Asset KoreID
+  string user_kore_id = 5; // User KoreID
+  string priority = 6; // "INSTANT", "FAST", "STANDARD"
+}
+
+message CrossChainSettlementResponse {
+  string bridge_kore_id = 1; // Bridge KoreID
+  string source_chain = 2;
+  string target_chain = 3;
+  bool success = 4;
+  string source_tx_hash = 5;
+  string target_tx_hash = 6;
+  double bridge_fee = 7;
+  double estimated_completion_seconds = 8;
+  string status_message = 9;
 }
