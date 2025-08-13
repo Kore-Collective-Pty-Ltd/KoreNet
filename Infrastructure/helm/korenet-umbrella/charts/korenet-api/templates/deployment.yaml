@@ -75,11 +75,20 @@ spec:
               mountPath: /tmp
             - name: var-log
               mountPath: /var/log
+            {{- if .Values.sentinel.enabled }}
+            - name: sentinel-apk-storage
+              mountPath: /app/wwwroot/mobile
+            {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}
         - name: var-log
           emptyDir: {}
+        {{- if .Values.sentinel.enabled }}
+        - name: sentinel-apk-storage
+          persistentVolumeClaim:
+            claimName: {{ include "korenet-api.fullname" . }}-sentinel-apk
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

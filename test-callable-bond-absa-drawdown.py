@@ -14,22 +14,26 @@ def test_callable_bond_with_absa_drawdown():
     print("=" * 70)
     
     source_vault_id = str(uuid.uuid4())
-    beneficiary_account_id = "LATHAM_DIXON_ACCOUNT_001"
+    beneficiary_account_id = "63042640359"
     
     payload = {
         "sourceVaultId": source_vault_id,
         "beneficiaryAccountId": beneficiary_account_id,
         "bondAmount": 1000000000.0,
         "currency": "USD",
-        "beneficiaryName": "Latham Dixon",
+        "beneficiaryName": "LW Dixon Att Trust",
+        "beneficiaryBank": "FNB",
+        "beneficiaryBranchCode": "250655",
         "koreCollectiveReference": "Kore Collective",
         "signers": ["General Benjii", "BW Maiden"]
     }
     
     print(f"📋 Test Parameters:")
     print(f"   Source Vault ID: {source_vault_id}")
-    print(f"   Beneficiary: Latham Dixon")
-    print(f"   Account ID: {beneficiary_account_id}")
+    print(f"   Beneficiary: LW Dixon Att Trust")
+    print(f"   Bank: FNB")
+    print(f"   Account Number: {beneficiary_account_id}")
+    print(f"   Branch Code: 250655")
     print(f"   Bond Amount: $1,000,000,000.00 USD")
     print(f"   Kore Collective Reference: Kore Collective")
     print(f"   Required Signers: General Benjii, BW Maiden")
@@ -103,9 +107,10 @@ def test_callable_bond_with_absa_drawdown():
     print()
     print("=" * 70)
     print("🎯 Test Summary:")
-    print("   - Callable surety bond creation for Latham Dixon")
+    print("   - Callable surety bond creation for LW Dixon Att Trust")
+    print("   - FNB Account: 63042640359, Branch: 250655")
     print("   - 1B USD bond amount with Kore Collective reference")
-    print("   - Immediate ABSA vault drawdown execution")
+    print("   - Immediate ABSA vault drawdown to FNB account")
     print("   - Dual signature validation (General Benjii + BW Maiden)")
     print("   - Comprehensive insurance coverage (2x bond amount)")
     print("   - Notarized sovereign surety bond issuance")
