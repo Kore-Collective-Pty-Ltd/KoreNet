@@ -22,7 +22,6 @@ namespace KoreMesh.Module.Services
         Task<OfflineCapabilitiesResponse> GetOfflineCapabilitiesAsync(OfflineCapabilitiesRequest request);
         Task<SatelliteNodeResponse> RegisterSatelliteNodeAsync(SatelliteNodeRequest request);
         Task<MeshStatusResponse> GetMeshStatusAsync(MeshStatusRequest request);
-        Task<QuantumSyncResponse> SynchronizeQuantumStateAsync(QuantumSyncRequest request);
         Task<GeofenceResponse> EstablishGeofenceAsync(GeofenceRequest request);
         Task<EdgeNodeResponse> GetEdgeNodeStatusAsync(EdgeNodeRequest request);
     }
@@ -634,6 +633,66 @@ namespace KoreMesh.Module.Services
             public double UptimePercentage { get; set; }
             public double QuantumCoherence { get; set; }
             public DateTime? LastSyncTimestamp { get; set; }
+        }
+
+        public async Task<SatelliteNodeResponse> RegisterSatelliteNodeAsync(SatelliteNodeRequest request)
+        {
+            var nodeKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            
+            _logger.LogInformation($"Registering satellite node {nodeKoreId}");
+
+            await _auditTrail.LogAsync("SATELLITE_NODE_REGISTRATION", nodeKoreId);
+
+            return new SatelliteNodeResponse
+            {
+                NodeKoreId = nodeKoreId,
+                RegistrationStatus = "REGISTERED",
+                MeshAddress = "mesh://cluster1.korenet.cloud"
+            };
+        }
+
+        public async Task<MeshStatusResponse> GetMeshStatusAsync(MeshStatusRequest request)
+        {
+            var statusKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            
+            _logger.LogInformation($"Getting mesh status {statusKoreId}");
+
+            return new MeshStatusResponse
+            {
+                MeshKoreId = statusKoreId,
+                NetworkHealth = 95.5,
+                ActiveNodes = 10
+            };
+        }
+
+        public async Task<GeofenceResponse> EstablishGeofenceAsync(GeofenceRequest request)
+        {
+            var geofenceKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            
+            _logger.LogInformation($"Establishing geofence {geofenceKoreId}");
+
+            await _auditTrail.LogAsync("GEOFENCE_ESTABLISHED", geofenceKoreId);
+
+            return new GeofenceResponse
+            {
+                GeofenceKoreId = geofenceKoreId,
+                EstablishmentStatus = "ESTABLISHED",
+                EnforcementLevel = "GLOBAL"
+            };
+        }
+
+        public async Task<EdgeNodeResponse> GetEdgeNodeStatusAsync(EdgeNodeRequest request)
+        {
+            var edgeKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            
+            _logger.LogInformation($"Getting edge node status {edgeKoreId}");
+
+            return new EdgeNodeResponse
+            {
+                EdgeKoreId = edgeKoreId,
+                AverageLatency = 25.5,
+                CoverageArea = "GLOBAL"
+            };
         }
 
         private class QuantumEntanglementInfo
