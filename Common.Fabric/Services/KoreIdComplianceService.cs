@@ -49,25 +49,25 @@ namespace Common.Fabric.Services
 
             if (string.IsNullOrEmpty(id.UUID) || !id.UUID.StartsWith("77-"))
                 errors.Add("Invalid UUID prefix - must start with '77-'.");
-            
+
             if (string.IsNullOrEmpty(id.IdentityLayer?.BIOMETRIC_HASH))
                 errors.Add("Missing biometric hash.");
-            
+
             if (string.IsNullOrEmpty(id.IdentityLayer?.KYC_L2_CERT))
                 errors.Add("Missing KYC level 2 certificate.");
-            
+
             if (string.IsNullOrEmpty(id.SigHash))
                 errors.Add("Missing signature hash.");
-            
+
             if (!DateTime.TryParse(id.Timestamp, out _))
                 errors.Add("Invalid timestamp format.");
-            
+
             if (id.KoreVaultAccess != "GRANTED")
                 errors.Add("KoreVault access not granted.");
 
             if (errors.Count > 0)
             {
-                _logger.LogWarning("KoreID validation failed for UUID {UUID}: {Errors}", 
+                _logger.LogWarning("KoreID validation failed for UUID {UUID}: {Errors}",
                     id.UUID, string.Join(", ", errors));
             }
 
@@ -145,21 +145,21 @@ namespace Common.Fabric.Services
 
             if (!_validator.Validate(id, out var errors))
             {
-                _logger.LogWarning("KoreID {UUID} invalid. Auto-fixing... Errors: {Errors}", 
+                _logger.LogWarning("KoreID {UUID} invalid. Auto-fixing... Errors: {Errors}",
                     id.UUID, string.Join(", ", errors));
-                
+
                 await _auditTrail.LogAsync("KoreIDAutoFixTriggered", new { UUID = id.UUID, Errors = errors });
-                
+
                 id = _fixer.AutoFix(id);
             }
 
             await _vaultController.BindAsync(id);
-            
-            await _auditTrail.LogAsync("KoreIDProcessingCompleted", new 
-            { 
-                UUID = id.UUID, 
+
+            await _auditTrail.LogAsync("KoreIDProcessingCompleted", new
+            {
+                UUID = id.UUID,
                 ApprovedBy = id.ApprovedBy,
-                VaultAccess = id.KoreVaultAccess 
+                VaultAccess = id.KoreVaultAccess
             });
 
             _logger.LogInformation("KoreID {UUID} processing completed successfully", id.UUID);
@@ -169,12 +169,12 @@ namespace Common.Fabric.Services
         public async Task<bool> ValidateAsync(KoreID id)
         {
             var isValid = _validator.Validate(id, out var errors);
-            
-            await _auditTrail.LogAsync("KoreIDValidation", new 
-            { 
-                UUID = id.UUID, 
-                IsValid = isValid, 
-                Errors = errors 
+
+            await _auditTrail.LogAsync("KoreIDValidation", new
+            {
+                UUID = id.UUID,
+                IsValid = isValid,
+                Errors = errors
             });
 
             return isValid;
@@ -183,11 +183,11 @@ namespace Common.Fabric.Services
         public async Task<KoreID> AutoFixAsync(KoreID id)
         {
             await _auditTrail.LogAsync("KoreIDAutoFixRequested", new { UUID = id.UUID });
-            
+
             var fixedId = _fixer.AutoFix(id);
-            
+
             await _auditTrail.LogAsync("KoreIDAutoFixCompleted", new { UUID = fixedId.UUID });
-            
+
             return fixedId;
         }
     }
@@ -210,18 +210,18 @@ namespace Common.Fabric.Services
 
         public async Task BindAsync(KoreID id)
         {
-            _logger.LogInformation("Binding KoreID {UUID} to KoreVault. Approved by {ApprovedBy}", 
+            _logger.LogInformation("Binding KoreID {UUID} to KoreVault. Approved by {ApprovedBy}",
                 id.UUID, id.ApprovedBy);
 
-            await _auditTrail.LogAsync("KoreVaultBinding", new 
-            { 
-                UUID = id.UUID, 
+            await _auditTrail.LogAsync("KoreVaultBinding", new
+            {
+                UUID = id.UUID,
                 ApprovedBy = id.ApprovedBy,
                 Timestamp = DateTime.UtcNow,
                 VaultAccess = id.KoreVaultAccess
             });
 
-            _logger.LogInformation("[✔] KoreID {UUID} bound to KoreVault. Approved by {ApprovedBy}", 
+            _logger.LogInformation("[✔] KoreID {UUID} bound to KoreVault. Approved by {ApprovedBy}",
                 id.UUID, id.ApprovedBy);
         }
     }
