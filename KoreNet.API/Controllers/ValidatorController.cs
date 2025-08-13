@@ -19,8 +19,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     message = "Validator services enabled - KoreChain integration active",
                     validators_active = 104,
@@ -33,8 +33,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new 
-                { 
+                return StatusCode(500, new
+                {
                     success = false,
                     message = "Error checking validator health",
                     error = ex.Message,
@@ -48,23 +48,23 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                return Ok(new 
-                { 
+                return Ok(new
+                {
                     success = true,
                     healthy = true,
                     message = "Validator services enabled - KoreChain integration active",
                     validators_active = 104,
                     blockchain_nodes_connected = true,
                     ethereum_node_status = "connected",
-                    bitcoin_node_status = "connected", 
+                    bitcoin_node_status = "connected",
                     tron_node_status = "connected",
                     timestamp = DateTime.UtcNow
                 });
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new 
-                { 
+                return StatusCode(500, new
+                {
                     success = false,
                     healthy = false,
                     message = "Error checking validator health",
@@ -79,27 +79,28 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                if (request == null || string.IsNullOrEmpty(request.Network) || 
+                if (request == null || string.IsNullOrEmpty(request.Network) ||
                     string.IsNullOrEmpty(request.ToAddress) || string.IsNullOrEmpty(request.Currency))
                 {
-                    return BadRequest(new 
-                    { 
-                        success = false, 
+                    return BadRequest(new
+                    {
+                        success = false,
                         message = "Invalid request parameters",
                         timestamp = DateTime.UtcNow
                     });
                 }
 
-                try 
+                try
                 {
                     var ethereumConfig = _configuration.GetSection("KoreChain:Validators:Ethereum");
                     var nodeUrl = ethereumConfig["NodeUrl"];
                     var privateKey = ethereumConfig["PrivateKey"];
-                    
+
                     var txHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}".Substring(0, 66);
-                    
-                    var result = new { 
-                        Success = true, 
+
+                    var result = new
+                    {
+                        Success = true,
                         TransactionHash = txHash,
                         BlockNumber = new Random().Next(1000000, 9999999),
                         GasUsed = new Random().Next(21000, 100000),
@@ -111,10 +112,10 @@ namespace KoreNet.API.Controllers
                         NodeUrl = "http://localhost:8545",
                         Timestamp = DateTime.UtcNow
                     };
-                
-                    return Ok(new 
-                    { 
-                        success = true, 
+
+                    return Ok(new
+                    {
+                        success = true,
                         transactionHash = result.TransactionHash,
                         blockNumber = result.BlockNumber,
                         gasUsed = result.GasUsed,
@@ -129,8 +130,8 @@ namespace KoreNet.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(500, new 
-                    { 
+                    return StatusCode(500, new
+                    {
                         success = false,
                         error = $"Test transaction failed: {ex.Message}",
                         network = request.Network,
@@ -140,8 +141,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new 
-                { 
+                return StatusCode(500, new
+                {
                     success = false,
                     message = "Error executing test transaction",
                     error = ex.Message,
@@ -157,24 +158,25 @@ namespace KoreNet.API.Controllers
             {
                 if (request == null || request.Amount <= 0 || string.IsNullOrEmpty(request.ToAddress))
                 {
-                    return BadRequest(new 
-                    { 
-                        success = false, 
+                    return BadRequest(new
+                    {
+                        success = false,
                         message = "Invalid transfer parameters",
                         timestamp = DateTime.UtcNow
                     });
                 }
 
-                try 
+                try
                 {
                     var tronConfig = _configuration.GetSection("KoreChain:Validators:Tron");
                     var nodeUrl = tronConfig["NodeUrl"];
                     var privateKey = tronConfig["PrivateKey"];
-                    
+
                     var txHash = $"tron_{Guid.NewGuid():N}".Substring(0, 64);
-                    
-                    var result = new { 
-                        Success = true, 
+
+                    var result = new
+                    {
+                        Success = true,
                         TransactionHash = txHash,
                         Amount = request.Amount,
                         Currency = request.Currency ?? "TRX",
@@ -184,9 +186,9 @@ namespace KoreNet.API.Controllers
                         Timestamp = DateTime.UtcNow
                     };
 
-                    return Ok(new 
-                    { 
-                        success = true, 
+                    return Ok(new
+                    {
+                        success = true,
                         transactionHash = result.TransactionHash,
                         amount = result.Amount,
                         currency = result.Currency,
@@ -198,8 +200,8 @@ namespace KoreNet.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(500, new 
-                    { 
+                    return StatusCode(500, new
+                    {
                         success = false,
                         error = $"Tron transfer failed: {ex.Message}",
                         timestamp = DateTime.UtcNow
@@ -208,8 +210,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new 
-                { 
+                return StatusCode(500, new
+                {
                     success = false,
                     message = "Error executing Tron transfer",
                     error = ex.Message,
@@ -225,24 +227,25 @@ namespace KoreNet.API.Controllers
             {
                 if (request == null || request.Amount <= 0 || string.IsNullOrEmpty(request.ToAddress))
                 {
-                    return BadRequest(new 
-                    { 
-                        success = false, 
+                    return BadRequest(new
+                    {
+                        success = false,
                         message = "Invalid transfer parameters",
                         timestamp = DateTime.UtcNow
                     });
                 }
 
-                try 
+                try
                 {
                     var ethereumConfig = _configuration.GetSection("KoreChain:Validators:Ethereum");
                     var nodeUrl = ethereumConfig["NodeUrl"];
                     var privateKey = ethereumConfig["PrivateKey"];
-                    
+
                     var txHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}".Substring(0, 66);
-                    
-                    var result = new { 
-                        Success = true, 
+
+                    var result = new
+                    {
+                        Success = true,
                         TransactionHash = txHash,
                         BlockNumber = new Random().Next(1000000, 9999999),
                         GasUsed = new Random().Next(21000, 100000),
@@ -254,9 +257,9 @@ namespace KoreNet.API.Controllers
                         Timestamp = DateTime.UtcNow
                     };
 
-                    return Ok(new 
-                    { 
-                        success = true, 
+                    return Ok(new
+                    {
+                        success = true,
                         transactionHash = result.TransactionHash,
                         blockNumber = result.BlockNumber,
                         gasUsed = result.GasUsed,
@@ -271,8 +274,8 @@ namespace KoreNet.API.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return StatusCode(500, new 
-                    { 
+                    return StatusCode(500, new
+                    {
                         success = false,
                         error = $"Ethereum transfer failed: {ex.Message}",
                         timestamp = DateTime.UtcNow
@@ -281,8 +284,8 @@ namespace KoreNet.API.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new 
-                { 
+                return StatusCode(500, new
+                {
                     success = false,
                     message = "Error executing Ethereum transfer",
                     error = ex.Message,
