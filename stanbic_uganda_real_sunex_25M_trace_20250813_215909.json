@@ -1,0 +1,156 @@
+{
+  "trace_identification": {
+    "trace_id": "STANBIC_UGANDA_SUNEX_TRACE_20250813_215909",
+    "kore_id": "13082502/01140001-840i-0a23-03f0-00010f5293b8",
+    "analysis_type": "INSTITUTIONAL_VAULT_DRAWDOWN_TRACE",
+    "timestamp": "2025-08-13T21:59:09.926193+00:00"
+  },
+  "transfer_overview": {
+    "amount": 25000000.0,
+    "currency": "USD",
+    "message_type": "MT103",
+    "ordering_customer": "STANBIC UGANDA INSTITUTIONAL VAULT",
+    "beneficiary": "Real Sunex Limited",
+    "beneficiary_account": "9030018774606",
+    "beneficiary_address": "Lugogo, Kampala",
+    "operation_type": "T+0_IMMEDIATE_DRAWDOWN",
+    "authorization": "LICK_APPROVED"
+  },
+  "mt103_message": "\n:20:MT103-KORE-1753843401-E3014B29\n:23B:CRED\n:32A:250813USD25000000.00\n:50K:STANBIC UGANDA INSTITUTIONAL VAULT\nKAMPALA, UGANDA\n:52A:SBICUGKX\n:53B:CITIUS33XXX\n:59:/9030018774606\nReal Sunex Limited\nLugogo, Kampala\n:70:T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION\nOPERATION ID: STANBIC-UGANDA-25M-001\nKOREID: 13082502/01140001-840i-0a23-03f0-00010f5293b8\nAUTHORIZATION: LICK-APPROVED\n:71A:OUR\n",
+  "routing_trace": [
+    {
+      "sequence": 1,
+      "bank_name": "KoreNet Enterprise Vault",
+      "swift_code": "KORENETZA",
+      "country": "ZA",
+      "timestamp": "2025-08-13T21:59:09.926210+00:00",
+      "action": "Transfer initiated with KoreID validation and Uganda compliance check",
+      "status": "PROCESSED",
+      "processing_time_seconds": 30
+    },
+    {
+      "sequence": 2,
+      "bank_name": "FirstRand Bank Ltd",
+      "swift_code": "FIRNZAJJ",
+      "country": "ZA",
+      "timestamp": "2025-08-13T21:59:39.926210+00:00",
+      "action": "SWIFT routing verification and East Africa corridor setup",
+      "status": "FORWARDED",
+      "processing_time_seconds": 120
+    },
+    {
+      "sequence": 3,
+      "bank_name": "Stanbic Bank Uganda Limited",
+      "swift_code": "SBICUGKX",
+      "country": "UG",
+      "timestamp": "2025-08-13T22:01:39.926210+00:00",
+      "action": "Institutional vault drawdown authorization and beneficiary validation",
+      "status": "VAULT_DRAWDOWN_APPROVED",
+      "processing_time_seconds": 180
+    },
+    {
+      "sequence": 4,
+      "bank_name": "Citibank N.A.",
+      "swift_code": "CITIUS33XXX",
+      "country": "US",
+      "timestamp": "2025-08-13T22:04:39.926210+00:00",
+      "action": "Intermediary bank processing and USD settlement preparation",
+      "status": "INTERMEDIARY_PROCESSED",
+      "processing_time_seconds": 240
+    },
+    {
+      "sequence": 5,
+      "bank_name": "Real Sunex Limited (Beneficiary)",
+      "swift_code": "BENEFICIARY",
+      "country": "UG",
+      "timestamp": "2025-08-13T22:08:39.926210+00:00",
+      "action": "Final beneficiary account credit via Stanbic Uganda",
+      "status": "CREDITED",
+      "processing_time_seconds": 120
+    }
+  ],
+  "compliance_analysis": {
+    "aml_kyc_screening": {
+      "status": "PASSED",
+      "institutions_checked": [
+        "KoreNet",
+        "FirstRand",
+        "Stanbic Uganda",
+        "Citibank"
+      ],
+      "screening_time": "35 seconds"
+    },
+    "sanctions_screening": {
+      "ofac_check": "CLEARED",
+      "eu_sanctions": "CLEARED",
+      "un_sanctions": "CLEARED",
+      "bou_watchlist": "CLEARED"
+    },
+    "regulatory_compliance": {
+      "sarb_approval": "APPROVED",
+      "bou_notification": "FILED",
+      "fatf_standards": "COMPLIANT",
+      "vault_operation": "LICK_APPROVED"
+    },
+    "pep_screening": "NEGATIVE",
+    "enhanced_due_diligence": {
+      "institutional_vault": "VERIFIED",
+      "immediate_drawdown": "AUTHORIZED",
+      "beneficial_ownership": "DISCLOSED"
+    }
+  },
+  "settlement_analysis": {
+    "settlement_method": "T+0 Immediate Drawdown",
+    "settlement_currency": "USD",
+    "settlement_time": "Same Day Value",
+    "total_processing_time": "9.5 minutes",
+    "network_path": "KoreNet \u2192 SWIFT \u2192 Stanbic Uganda \u2192 Real Sunex",
+    "settlement_finality": "IRREVOCABLE",
+    "vault_operation": "INSTITUTIONAL_DRAWDOWN"
+  },
+  "fee_breakdown": {
+    "firstrand_routing_fee": 150.0,
+    "stanbic_uganda_fee": 275.0,
+    "citibank_intermediary_fee": 185.0,
+    "vault_operation_fee": 95.0,
+    "total_charges": 705.0,
+    "charge_bearer": "Ordering Customer (OUR)",
+    "currency": "USD"
+  },
+  "risk_assessment": {
+    "overall_risk_score": "MEDIUM",
+    "risk_breakdown": {
+      "transaction_risk": "LOW",
+      "country_risk_za": "MEDIUM",
+      "country_risk_ug": "MEDIUM",
+      "currency_risk": "LOW",
+      "operational_risk": "LOW",
+      "compliance_risk": "LOW"
+    },
+    "risk_factors": [
+      "East Africa corridor transfer",
+      "Institutional vault operation",
+      "Immediate drawdown authorization"
+    ],
+    "mitigation_measures": [
+      "LICK authorization required",
+      "Real-time transaction monitoring",
+      "BOU regulatory compliance"
+    ]
+  },
+  "audit_trail": {
+    "korenet_audit_id": "AUDIT_13082502/01140001-840i-0a23-03f0-00010f5293b8",
+    "blockchain_anchor": "0x5a04a2f9efe6e141468ee57a529c9500",
+    "compliance_officer": "BRYAN MAIDEN",
+    "immutable_record": "VERIFIED",
+    "audit_timestamp": "2025-08-13T21:59:09.926266+00:00",
+    "mt103_reference": "MT103-KORE-1753843401-E3014B29",
+    "operation_id": "STANBIC-UGANDA-25M-001",
+    "regulatory_notifications": [
+      "SARB: Cross-border transfer notification sent",
+      "BOU: Foreign exchange transaction reported",
+      "SWIFT: Compliance screening completed",
+      "Stanbic Uganda: Vault operation confirmed"
+    ]
+  }
+}
