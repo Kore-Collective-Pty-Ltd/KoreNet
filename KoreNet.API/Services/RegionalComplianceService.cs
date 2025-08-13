@@ -142,7 +142,7 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("sca_validation", new { userId, authMethod, region });
 
                 var supportedMethods = GetSupportedAuthMethodsForRegion(region);
-                
+
                 if (!supportedMethods.Contains(authMethod))
                 {
                     _logger.LogWarning("Unsupported auth method {AuthMethod} for region {Region}", authMethod, region);

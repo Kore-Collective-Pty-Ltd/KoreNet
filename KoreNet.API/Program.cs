@@ -24,16 +24,16 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo 
-    { 
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
 
-        Title = "KoreNet Bank Vault Registration API", 
+        Title = "KoreNet Bank Vault Registration API",
         Version = "v1",
         Description = "Enterprise vault management system with bank integration, multi-signature authentication, and regulatory compliance for multiple jurisdictions including SARB, Barclays, Ithala, and international banks."
     });
-    c.SwaggerDoc("openbanking", new OpenApiInfo 
-    { 
-        Title = "KoreNet Open Banking API", 
+    c.SwaggerDoc("openbanking", new OpenApiInfo
+    {
+        Title = "KoreNet Open Banking API",
         Version = "v1",
         Description = "Open Banking API with regional compliance (PSD2, CMA9, CDR) and settlement message relay",
         Contact = new OpenApiContact
@@ -85,7 +85,15 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "Morrison Card Issuance" };
         if (api.ActionDescriptor.RouteValues["controller"] == "KoreNow")
             return new[] { "KoreNow Global Patch 7777" };
-        
+        if (api.ActionDescriptor.RouteValues["controller"] == "KoreTradexQFS")
+            return new[] { "Quantum Financial System" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "QuantumPostman")
+            return new[] { "Quantum Postman Layer 3" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "EntryToEntry")
+            return new[] { "Entry-to-Entry Infrastructure" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "QuantumDNS")
+            return new[] { "Quantum DNS System" };
+
         return new[] { api.ActionDescriptor.RouteValues["controller"] ?? "Default" };
     });
 
@@ -112,15 +120,22 @@ builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, Kore
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
+builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
@@ -140,6 +155,21 @@ builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
+builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
+builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IForcedCreditService, KoreNet.API.Services.ForcedCreditService>();
+builder.Services.AddScoped<KoreNet.API.Services.IRbzFicComplianceService, KoreNet.API.Services.RbzFicComplianceService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.API.Services.InvestecNostroService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IKoreTradexQFSService, KoreNet.API.Services.KoreTradexQFSService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>();
+builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
+builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
 
 builder.Services.AddScoped(provider =>
 {
@@ -148,7 +178,7 @@ builder.Services.AddScoped(provider =>
     {
         HttpHandler = new HttpClientHandler
         {
-            ServerCertificateCustomValidationCallback = 
+            ServerCertificateCustomValidationCallback =
                 HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
         }
     });
@@ -160,15 +190,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
         byte[] keyBytes;
-        
+
         Console.WriteLine($"JWT: Raw secret from config: {jwtSecret}");
-        
+
         try
         {
             var decodedSecret = Convert.FromBase64String(jwtSecret);
             var secretString = Encoding.UTF8.GetString(decodedSecret);
             Console.WriteLine($"JWT: Decoded K8s secret: {secretString}");
-            
+
             keyBytes = Convert.FromBase64String(secretString);
             Console.WriteLine($"JWT: Successfully decoded double base64 secret, final length: {keyBytes.Length} bytes");
         }
@@ -187,7 +217,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 Console.WriteLine($"JWT: Using UTF8 secret, length: {keyBytes.Length} bytes");
             }
         }
-        
+
         if (keyBytes.Length != 16 && keyBytes.Length != 24 && keyBytes.Length != 32)
         {
             Console.WriteLine($"JWT: Invalid key size {keyBytes.Length}, using SHA256 hash");
@@ -195,7 +225,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             keyBytes = sha256.ComputeHash(keyBytes);
             Console.WriteLine($"JWT: Final key size after SHA256: {keyBytes.Length} bytes");
         }
-        
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
@@ -207,7 +237,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(5)
         };
-        
+
         Console.WriteLine($"JWT: Configuration complete - Issuer: {options.TokenValidationParameters.ValidIssuer}, Audience: {options.TokenValidationParameters.ValidAudience}");
     });
 
@@ -222,7 +252,7 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-builder.WebHost.UseUrls("http://0.0.0.0:8080");
+builder.WebHost.UseUrls("http://0.0.0.0:8081");
 
 var app = builder.Build();
 
@@ -271,34 +301,40 @@ app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
     await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
+app.MapGet("/health", () => Results.Ok(new
+{
+    status = "healthy",
     timestamp = DateTime.UtcNow,
     version = "1.0.0",
     environment = app.Environment.EnvironmentName
 }));
 
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    timestamp = DateTime.UtcNow 
+app.MapGet("/health/ready", () => Results.Ok(new
+{
+    status = "ready",
+    timestamp = DateTime.UtcNow
 }));
 
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    timestamp = DateTime.UtcNow 
+app.MapGet("/health/live", () => Results.Ok(new
+{
+    status = "live",
+    timestamp = DateTime.UtcNow
 }));
 
-app.MapGet("/api/info", () => Results.Ok(new {
+app.MapGet("/api/info", () => Results.Ok(new
+{
     service = "KoreNet.API",
     version = "1.0.0",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));
 
-app.MapGet("/api/test-auth", () => Results.Ok(new {
+app.MapGet("/api/test-auth", () => Results.Ok(new
+{
     message = "Test endpoint - no auth required",
     timestamp = DateTime.UtcNow,
-    jwtConfig = new {
+    jwtConfig = new
+    {
         issuer = "korenet.cloud",
         audience = "api.korenet.cloud",
         secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
