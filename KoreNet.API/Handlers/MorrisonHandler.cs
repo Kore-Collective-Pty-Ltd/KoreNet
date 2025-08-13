@@ -34,40 +34,40 @@ namespace KoreNet.API.Handlers
         public async Task<string> IssueKoreBlackCardAsync(Guid vaultId, string cardholderName)
         {
             await ValidateCardIssuanceAsync(vaultId, "kore_black");
-            
+
             var cardId = await ProcessUltraCardRequestAsync("kore_black", cardholderName, vaultId);
-            
-            await _auditTrail.LogAsync("MorrisonIssueKoreBlackCard", new 
-            { 
-                vaultId, 
-                cardId, 
+
+            await _auditTrail.LogAsync("MorrisonIssueKoreBlackCard", new
+            {
+                vaultId,
+                cardId,
                 cardholderName,
                 cardType = "kore_black",
                 issuedAt = DateTime.UtcNow,
                 provider = "Ultra Virtual Cards (Test)",
                 module = "Morrison"
             });
-            
+
             return cardId;
         }
 
         public async Task<string> IssueAmbientBlackCardAsync(Guid vaultId, string cardholderName)
         {
             await ValidateCardIssuanceAsync(vaultId, "ambient_black");
-            
+
             var cardId = await ProcessUltraCardRequestAsync("ambient_black", cardholderName, vaultId);
-            
-            await _auditTrail.LogAsync("MorrisonIssueAmbientBlackCard", new 
-            { 
-                vaultId, 
-                cardId, 
+
+            await _auditTrail.LogAsync("MorrisonIssueAmbientBlackCard", new
+            {
+                vaultId,
+                cardId,
                 cardholderName,
                 cardType = "ambient_black",
                 issuedAt = DateTime.UtcNow,
                 provider = "Ultra Virtual Cards (Test)",
                 module = "Morrison"
             });
-            
+
             return cardId;
         }
 
@@ -77,7 +77,7 @@ namespace KoreNet.API.Handlers
             var cardNumber = GenerateTestCardNumber(cardType);
             var expiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy");
             var cvv = new Random().Next(100, 999).ToString();
-            
+
             var ultraRequest = new
             {
                 CardType = cardType,
@@ -89,30 +89,30 @@ namespace KoreNet.API.Handlers
                 Provider = "Ultra Virtual Cards",
                 TestMode = true
             };
-            
-            await _auditTrail.LogAsync("MorrisonUltraCardRequest", new 
-            { 
+
+            await _auditTrail.LogAsync("MorrisonUltraCardRequest", new
+            {
                 cardId,
                 request = ultraRequest,
                 maskedCardNumber = cardNumber[..4] + "****",
                 processedAt = DateTime.UtcNow
             });
-            
+
             return cardId;
         }
 
         public async Task<List<MorrisonCard>> GetIssuedCardsAsync(Guid vaultId)
         {
             await _auditTrail.LogAsync("GetMorrisonIssuedCards", new { vaultId });
-            
+
             var vaultResponse = await _client.GetVaultAsync(new GetVaultRequest { VaultId = vaultId.ToString() });
             if (!vaultResponse.Found)
             {
                 throw new KeyNotFoundException($"Vault {vaultId} not found");
             }
-            
+
             var cards = new List<MorrisonCard>();
-            
+
             return cards;
         }
 
@@ -123,15 +123,15 @@ namespace KoreNet.API.Handlers
             {
                 throw new KeyNotFoundException($"Vault {vaultId} not found");
             }
-            
+
             var balance = vaultResponse.Balance;
             var minimumBalance = cardType.Contains("black") ? 10000.0 : 1000.0;
-            
+
             if (balance < minimumBalance)
             {
                 throw new InvalidOperationException($"Insufficient vault balance for {cardType} card issuance. Required: {minimumBalance:C}, Available: {balance:C}");
             }
-            
+
             await _auditTrail.LogAsync("MorrisonCardIssuanceValidated", new { vaultId, cardType, balance, minimumBalance });
             return true;
         }
@@ -139,7 +139,7 @@ namespace KoreNet.API.Handlers
         public async Task<MorrisonCardDetails> GetCardDetailsAsync(string cardId)
         {
             await _auditTrail.LogAsync("GetMorrisonCardDetails", new { cardId });
-            
+
             return new MorrisonCardDetails
             {
                 CardId = cardId,
@@ -160,11 +160,11 @@ namespace KoreNet.API.Handlers
                 "ambient_black" => "4111",
                 _ => "4000"
             };
-            
+
             var random = new Random();
             var middle = random.Next(10000000, 99999999).ToString();
             var last = random.Next(1000, 9999).ToString();
-            
+
             return $"{prefix}{middle}{last}";
         }
     }

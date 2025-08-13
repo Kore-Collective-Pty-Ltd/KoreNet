@@ -14,13 +14,14 @@ namespace Fabric.Data
         public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
         {
             services.AddCommonFabric(cfg);
-            
+
             services.AddDbContext<FabricDbContext>(o =>
                 o.UseSqlServer(cfg.GetConnectionString("FabricDb")));
             services.AddScoped<IVaultRepository, VaultRepository>();
             services.AddScoped<IIdentityRepository, IdentityRepository>();
             services.AddScoped<IValueRepository, ValueRepository>();
             services.AddScoped<ISequenceRepository, SequenceRepository>();
+            services.AddScoped<IBankAccountPairingRepository, BankAccountPairingRepository>();
 
             services.AddGrpc();
             services.AddScoped<VaultGrpcService>();
