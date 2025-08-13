@@ -29,7 +29,7 @@ namespace Common.Fabric.Audit
 
             var serialized = JsonSerializer.Serialize(auditEntry);
             var encrypted = await _encryption.EncryptAsync(serialized);
-            
+
             _logger.LogInformation("AUDIT: {EncryptedData}", encrypted);
         }
 
