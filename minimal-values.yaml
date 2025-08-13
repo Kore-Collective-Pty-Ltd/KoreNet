@@ -106,7 +106,15 @@ monitoring:
   enabled: false
 
 paylockx-monitor:
-  enabled: false
+  enabled: true
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 25m
+      memory: 32Mi
 
 koredoctor-module:
   enabled: false
