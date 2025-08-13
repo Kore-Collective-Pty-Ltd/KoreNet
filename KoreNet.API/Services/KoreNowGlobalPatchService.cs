@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
             try
             {
                 _logger.LogInformation("Initializing KoreNow Global Patch 7777 - Bank of Commonwealth Integration");
-                
+
                 var correspondentAccountsCount = _config.CorrespondentAccounts.Count;
                 var activatedSystems = GetActivatedSystemsCount();
                 var paymentSystems = _config.PaymentSystemsIntegrated.Count;
@@ -64,9 +64,9 @@ namespace KoreNet.API.Services
         public async Task<bool> ValidateCorrespondentAccountAsync(string swift, string currency)
         {
             var account = _config.CorrespondentAccounts
-                .FirstOrDefault(a => a.Swift.Equals(swift, StringComparison.OrdinalIgnoreCase) && 
+                .FirstOrDefault(a => a.Swift.Equals(swift, StringComparison.OrdinalIgnoreCase) &&
                                    a.Currency.Equals(currency, StringComparison.OrdinalIgnoreCase));
-            
+
             var isValid = account != null;
             _logger.LogDebug("Correspondent account validation for {Swift}/{Currency}: {IsValid}", swift, currency, isValid);
             return await Task.FromResult(isValid);
@@ -91,7 +91,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                _logger.LogInformation("Processing KoreNow payment: {KoreId} -> {Amount} {Currency} to {TargetAccount}", 
+                _logger.LogInformation("Processing KoreNow payment: {KoreId} -> {Amount} {Currency} to {TargetAccount}",
                     koreId, amount, currency, targetAccount);
 
                 if (!_config.SecurityValidation.BiometricKoreIdRequired || await ValidateKoreIdAsync(koreId))

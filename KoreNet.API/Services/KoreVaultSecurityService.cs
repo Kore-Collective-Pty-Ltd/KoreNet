@@ -177,7 +177,7 @@ namespace KoreNet.API.Services
                     features = new[]
                     {
                         "Real-time balance tracking",
-                        "Automated reconciliation", 
+                        "Automated reconciliation",
                         "Audit trail generation",
                         "Compliance reporting",
                         "Transaction validation"
