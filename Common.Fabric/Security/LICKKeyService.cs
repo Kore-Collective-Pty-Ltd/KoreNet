@@ -17,7 +17,7 @@ namespace Common.Fabric.Security
         {
             _configuration = configuration;
             _logger = logger;
-            
+
             var vaultUri = _configuration["Azure:VaultUri"] ?? "https://korenet-vault.vault.azure.net";
             _keyClient = new KeyClient(new Uri(vaultUri), new DefaultAzureCredential());
         }
@@ -35,7 +35,7 @@ namespace Common.Fabric.Security
                 };
 
                 KeyVaultKey lickKey = await _keyClient.CreateRsaKeyAsync(keyOptions);
-                
+
                 _logger.LogInformation("LICK key created successfully: {KeyId}", lickKey.Id);
                 return lickKey.Id.ToString();
             }
@@ -51,7 +51,7 @@ namespace Common.Fabric.Security
             try
             {
                 var cryptoClient = new CryptographyClient(new Uri(keyId), new DefaultAzureCredential());
-                
+
                 var dataBytes = Encoding.UTF8.GetBytes(data);
                 var signatureBytes = Convert.FromBase64String(signature);
 
@@ -75,7 +75,7 @@ namespace Common.Fabric.Security
             try
             {
                 var cryptoClient = new CryptographyClient(new Uri(keyId), new DefaultAzureCredential());
-                
+
                 var dataBytes = Encoding.UTF8.GetBytes(data);
                 var signResult = await cryptoClient.SignDataAsync(SignatureAlgorithm.RS256, dataBytes);
 
@@ -107,7 +107,7 @@ namespace Common.Fabric.Security
             try
             {
                 _logger.LogInformation("Rotating LICK key: {KeyId}", keyId);
-                
+
                 var existingKey = await GetLICKKeyAsync(keyId);
                 var newKeyOptions = new CreateRsaKeyOptions(existingKey.Name)
                 {
@@ -116,7 +116,7 @@ namespace Common.Fabric.Security
                 };
 
                 await _keyClient.CreateRsaKeyAsync(newKeyOptions);
-                
+
                 _logger.LogInformation("LICK key rotated successfully: {KeyId}", keyId);
                 return true;
             }
