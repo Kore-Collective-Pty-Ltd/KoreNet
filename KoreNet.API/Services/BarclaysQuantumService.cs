@@ -66,7 +66,7 @@ namespace KoreNet.API.Services
                     wiseRouting = "BE55 9050 5002 6644"
                 });
 
-                _logger.LogInformation("Barclays Quantum API routing initiated for {Amount} {Currency} to Wise account {AccountHolder}", 
+                _logger.LogInformation("Barclays Quantum API routing initiated for {Amount} {Currency} to Wise account {AccountHolder}",
                     request.Amount, request.Currency, "BW Maiden");
 
                 return new BarclaysRoutingResult
@@ -89,8 +89,8 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Executing quantum multi-party computation for session {SessionId}", request.SessionId);
 
-            await _auditTrail.LogAsync("QuantumMpcInitiated", new 
-            { 
+            await _auditTrail.LogAsync("QuantumMpcInitiated", new
+            {
                 SessionKoreId = request.SessionKoreId,
                 SessionId = request.SessionId,
                 ParticipantCount = request.Participants.Count,
@@ -113,8 +113,8 @@ namespace KoreNet.API.Services
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
-            await _auditTrail.LogAsync("QuantumMpcCompleted", new 
-            { 
+            await _auditTrail.LogAsync("QuantumMpcCompleted", new
+            {
                 SessionKoreId = request.SessionKoreId,
                 ComputationSuccess = !string.IsNullOrEmpty(mpcResult.Result),
                 ResistanceFactor = resistanceFactor,
@@ -127,7 +127,7 @@ namespace KoreNet.API.Services
         private async Task<(string Proof, List<string> KeyShards)> InitializeDecentralizedKeyManagement(QuantumMpcRequest request)
         {
             await Task.Delay(200);
-            
+
             var keyShards = new List<string>();
             for (int i = 0; i < request.Participants.Count; i++)
             {
@@ -146,7 +146,7 @@ namespace KoreNet.API.Services
             QuantumMpcRequest request, (string Proof, List<string> KeyShards) keyManagement)
         {
             await Task.Delay(300);
-            
+
             var participantSignatures = new List<string>();
             var computationInputs = new List<string>();
 
@@ -154,7 +154,7 @@ namespace KoreNet.API.Services
             {
                 var participantInput = $"MPC_INPUT_{participant}_{request.ComputationType}";
                 computationInputs.Add(participantInput);
-                
+
                 var signature = await GenerateParticipantSignature(participant, participantInput, keyManagement.KeyShards);
                 participantSignatures.Add(signature);
             }
@@ -173,21 +173,21 @@ namespace KoreNet.API.Services
         private async Task<string> GenerateCrystalsDilithiumSignature(QuantumMpcRequest request, (string Result, List<string> ParticipantSignatures) mpcResult)
         {
             await Task.Delay(150);
-            
+
             var signatureData = $"CRYSTALS_DILITHIUM_{request.SessionKoreId}_{mpcResult.Result}_{string.Join(",", mpcResult.ParticipantSignatures)}";
             var dilithiumSignature = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(signatureData));
-            
+
             return $"DILITHIUM_SIG_{dilithiumSignature}";
         }
 
         private async Task<double> CalculateQuantumResistanceFactor((string Result, List<string> ParticipantSignatures) mpcResult)
         {
             await Task.Delay(100);
-            
+
             var baseResistance = 0.9999;
             var participantBonus = mpcResult.ParticipantSignatures.Count * 0.00001;
             var resultComplexity = mpcResult.Result.Length * 0.000001;
-            
+
             return Math.Min(0.9999, baseResistance + participantBonus + resultComplexity);
         }
 

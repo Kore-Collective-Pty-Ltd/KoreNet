@@ -59,7 +59,7 @@ namespace KoreNet.API.Services
                     accountHolder = "BW Maiden"
                 });
 
-                _logger.LogInformation("Wise transfer initiated for {Amount} {Currency} to {AccountHolder}", 
+                _logger.LogInformation("Wise transfer initiated for {Amount} {Currency} to {AccountHolder}",
                     request.Amount, request.Currency, "BW Maiden");
 
                 return new WiseRoutingResult

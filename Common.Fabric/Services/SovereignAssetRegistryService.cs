@@ -58,14 +58,14 @@ namespace Common.Fabric.Services
             _encryption = encryption;
             _sovereignRegistries = new Dictionary<string, SovereignRegistryInfo>();
             _sovereignFunds = new Dictionary<string, SovereignFundConnection>();
-            
+
             InitializeDefault155RegistriesAsync().Wait();
         }
 
         public async Task<SovereignRegistryResponse> RegisterSovereignAssetAsync(SovereignRegistryRequest request)
         {
             var sovereignRegistryKoreId = _koreIdService.GenerateKoreId(KoreIdType.SovereignRegistry);
-            
+
             await _auditTrail.LogAsync("SovereignAssetRegistration", new
             {
                 sovereignRegistryKoreId = sovereignRegistryKoreId,
@@ -75,7 +75,7 @@ namespace Common.Fabric.Services
                 sovereignAuthority = request.SovereignAuthority
             });
 
-            _logger.LogInformation("Registering sovereign asset {AssetKoreId} in {Jurisdiction} registry {SovereignRegistryKoreId}", 
+            _logger.LogInformation("Registering sovereign asset {AssetKoreId} in {Jurisdiction} registry {SovereignRegistryKoreId}",
                 request.AssetKoreId, request.Jurisdiction, sovereignRegistryKoreId);
 
             var registryInfo = new SovereignRegistryInfo
@@ -142,7 +142,7 @@ namespace Common.Fabric.Services
         public async Task<MultiJurisdictionalResponse> ProcessMultiJurisdictionalAssetAsync(MultiJurisdictionalRequest request)
         {
             var processKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            
+
             await _auditTrail.LogAsync("MultiJurisdictionalProcessing", new
             {
                 processKoreId = processKoreId,
@@ -151,11 +151,11 @@ namespace Common.Fabric.Services
                 authorities = request.SovereignAuthorities
             });
 
-            _logger.LogInformation("Processing multi-jurisdictional asset {AssetKoreId} across {JurisdictionCount} jurisdictions", 
+            _logger.LogInformation("Processing multi-jurisdictional asset {AssetKoreId} across {JurisdictionCount} jurisdictions",
                 request.AssetKoreId, request.Jurisdictions.Count);
 
             var jurisdictionalApprovals = new List<JurisdictionalApproval>();
-            
+
             foreach (var jurisdiction in request.Jurisdictions)
             {
                 var approval = await ProcessJurisdictionalApprovalAsync(request.AssetKoreId, jurisdiction);
@@ -179,7 +179,7 @@ namespace Common.Fabric.Services
         public async Task<SovereignFundResponse> ConnectToSovereignFundAsync(SovereignFundRequest request)
         {
             var connectionKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             await _auditTrail.LogAsync("SovereignFundConnection", new
             {
                 connectionKoreId = connectionKoreId,
@@ -189,7 +189,7 @@ namespace Common.Fabric.Services
                 fundValue = request.FundValue
             });
 
-            _logger.LogInformation("Connecting to sovereign fund {SovereignFundKoreId} - {FundName} with value {FundValue}", 
+            _logger.LogInformation("Connecting to sovereign fund {SovereignFundKoreId} - {FundName} with value {FundValue}",
                 request.SovereignFundKoreId, request.FundName, request.FundValue);
 
             var fundConnection = new SovereignFundConnection
@@ -229,7 +229,7 @@ namespace Common.Fabric.Services
         private async Task InitializeDefault155RegistriesAsync()
         {
             await Task.Delay(100);
-            
+
             var defaultRegistries = new[]
             {
                 ("USA", "United States Treasury", "USD"),
@@ -271,7 +271,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateSovereignAssetHashAsync(SovereignRegistryInfo registryInfo)
         {
             await Task.Delay(1);
-            
+
             var hashData = JsonSerializer.Serialize(new
             {
                 asset = registryInfo.AssetKoreId,
@@ -279,7 +279,7 @@ namespace Common.Fabric.Services
                 authority = registryInfo.SovereignAuthority,
                 timestamp = registryInfo.RegistrationTimestamp
             });
-            
+
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(hashData));
             return Convert.ToHexString(hashBytes).ToLower();
@@ -288,7 +288,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateLegalProofAsync(SovereignRegistryInfo registryInfo)
         {
             await Task.Delay(1);
-            
+
             var proofData = JsonSerializer.Serialize(new
             {
                 jurisdiction = registryInfo.Jurisdiction,
@@ -297,14 +297,14 @@ namespace Common.Fabric.Services
                 complianceLevel = registryInfo.ComplianceLevel,
                 timestamp = DateTime.UtcNow
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(proofData));
         }
 
         private async Task<bool> ProcessMultiJurisdictionalRecognitionAsync(SovereignRegistryInfo registryInfo)
         {
             await Task.Delay(50);
-            
+
             var recognizedJurisdictions = new[] { "USA", "GBR", "DEU", "FRA", "JPN", "CHN", "IND", "BRA", "RUS", "CAN" };
             return Array.Exists(recognizedJurisdictions, j => j == registryInfo.Jurisdiction);
         }
@@ -312,7 +312,7 @@ namespace Common.Fabric.Services
         private async Task<JurisdictionalApproval> ProcessJurisdictionalApprovalAsync(string assetKoreId, string jurisdiction)
         {
             await Task.Delay(100);
-            
+
             return new JurisdictionalApproval
             {
                 ApprovalKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
@@ -328,7 +328,7 @@ namespace Common.Fabric.Services
         private async Task<string> ValidateTreatyComplianceAsync(List<string> jurisdictions)
         {
             await Task.Delay(50);
-            
+
             var treatyData = JsonSerializer.Serialize(new
             {
                 jurisdictions = jurisdictions,
@@ -336,14 +336,14 @@ namespace Common.Fabric.Services
                 compliance = "FULL",
                 timestamp = DateTime.UtcNow
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(treatyData));
         }
 
         private async Task<string> ProcessLegalHarmonizationAsync(List<JurisdictionalApproval> approvals)
         {
             await Task.Delay(50);
-            
+
             var harmonizationData = JsonSerializer.Serialize(new
             {
                 approvals = approvals.Count,
@@ -351,14 +351,14 @@ namespace Common.Fabric.Services
                 legalFrameworks = approvals.Select(a => a.LegalAuthority).Distinct(),
                 timestamp = DateTime.UtcNow
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(harmonizationData));
         }
 
         private async Task<List<string>> GetStructuredFacilitiesAsync(string jurisdiction)
         {
             await Task.Delay(10);
-            
+
             return jurisdiction switch
             {
                 "USA" => new List<string> { "Federal Reserve", "Treasury Direct", "FDIC" },
@@ -404,7 +404,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateSovereignHashAsync(string jurisdiction, string authority)
         {
             await Task.Delay(1);
-            
+
             var hashData = $"{jurisdiction}:{authority}:{DateTime.UtcNow:yyyy-MM-dd}";
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(hashData));
@@ -414,7 +414,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateLegalProofAsync(string jurisdiction)
         {
             await Task.Delay(1);
-            
+
             var proofData = JsonSerializer.Serialize(new
             {
                 jurisdiction = jurisdiction,
@@ -422,7 +422,7 @@ namespace Common.Fabric.Services
                 treaties = GetTreatyRecognition(jurisdiction),
                 timestamp = DateTime.UtcNow
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(proofData));
         }
 

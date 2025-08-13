@@ -12,14 +12,64 @@ namespace KoreNet.API.Controllers
         public IActionResult GetLatestApk()
         {
             var apkPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "mobile", "SentinelMobileApp-latest.apk");
-            
+
             if (!System.IO.File.Exists(apkPath))
             {
                 return NotFound("APK file not found");
             }
-            
+
             var fileBytes = System.IO.File.ReadAllBytes(apkPath);
             return File(fileBytes, "application/vnd.android.package-archive", "SentinelMobileApp-latest.apk");
+        }
+
+        [HttpGet("apk/{configuration}")]
+        [AllowAnonymous]
+        public IActionResult GetApk(string configuration)
+        {
+            var validConfigurations = new[] { "release", "fullbuild", "restrictedbuild", "superadmin", "latest" };
+            if (!validConfigurations.Contains(configuration.ToLower()))
+            {
+                return BadRequest("Invalid configuration. Valid options: release, fullbuild, restrictedbuild, superadmin, latest");
+            }
+
+            var fileName = configuration.ToLower() == "latest"
+                ? "SentinelMobileApp-latest.apk"
+                : $"SentinelMobile-{configuration}-latest.apk";
+
+            var apkPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "mobile", fileName);
+
+            if (!System.IO.File.Exists(apkPath))
+            {
+                return NotFound($"APK file not found: {fileName}");
+            }
+
+            var fileBytes = System.IO.File.ReadAllBytes(apkPath);
+            return File(fileBytes, "application/vnd.android.package-archive", fileName);
+        }
+
+        [HttpGet("apk-versions")]
+        [AllowAnonymous]
+        public IActionResult GetAvailableVersions()
+        {
+            var mobileDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "mobile");
+            if (!Directory.Exists(mobileDir))
+            {
+                return Ok(new { AvailableVersions = new List<object>(), TotalCount = 0 });
+            }
+
+            var apkFiles = Directory.GetFiles(mobileDir, "*.apk")
+                .Select(f => new FileInfo(f))
+                .Select(fi => new
+                {
+                    FileName = fi.Name,
+                    Configuration = ExtractConfiguration(fi.Name),
+                    Size = fi.Length,
+                    LastModified = fi.LastWriteTime,
+                    DownloadUrl = $"/api/mobileapp/apk/{ExtractConfiguration(fi.Name)}"
+                })
+                .ToList();
+
+            return Ok(new { AvailableVersions = apkFiles, TotalCount = apkFiles.Count });
         }
 
         [HttpGet("apk-info")]
@@ -27,7 +77,7 @@ namespace KoreNet.API.Controllers
         public IActionResult GetApkInfo()
         {
             var apkPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "mobile", "SentinelMobileApp-latest.apk");
-            
+
             if (!System.IO.File.Exists(apkPath))
             {
                 return NotFound("APK file not found");
@@ -41,6 +91,15 @@ namespace KoreNet.API.Controllers
                 LastModified = fileInfo.LastWriteTime,
                 DownloadUrl = "/api/mobileapp/latest-apk"
             });
+        }
+
+        private string ExtractConfiguration(string fileName)
+        {
+            if (fileName.Contains("Release")) return "release";
+            if (fileName.Contains("FullBuild")) return "fullbuild";
+            if (fileName.Contains("RestrictedBuild")) return "restrictedbuild";
+            if (fileName.Contains("SuperAdmin")) return "superadmin";
+            return "latest";
         }
     }
 }
