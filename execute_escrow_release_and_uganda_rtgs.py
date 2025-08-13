@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Execute 500K USD escrow release and RTGS transfer to Uganda from 4one7 Movement vault
+Execute 500K USD escrow release and RTGS transfer to Uganda from #NotOnMyF!@kingContinent (#NOMFC) vault [registered: The 4one7 Movement NPO]
 Complete workflow: Escrow Release → Bank Account Pairing → RTGS Transfer
 
 Bank Details:
@@ -19,13 +19,17 @@ import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
+VAULT_API_URL = "https://vault.korenet.cloud"
+SETTLEMENT_API_URL = "https://settlement.korenet.cloud"
+OPENBANKING_API_URL = "https://openbanking.korenet.cloud"
 LOCAL_API_URL = "http://localhost:8081"
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Using KCSA vault as 4one7 Movement vault
+KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Using KCSA vault as NOMFC vault [registered: The 4one7 Movement NPO]
+
 
 def release_funds_from_escrow():
-    """Release 500K USD from 4one7 Movement vault escrow using QuantumPostman service"""
+    """Release 500K USD from NOMFC vault escrow [registered: The 4one7 Movement NPO] using QuantumPostman service"""
     
-    print("🔒 RELEASING 500K USD FROM 4ONE7 MOVEMENT VAULT ESCROW")
+    print("🔒 RELEASING 500K USD FROM NOMFC VAULT ESCROW [registered: The 4one7 Movement NPO]")
     print("=" * 70)
     
     escrow_release_request = {
@@ -51,7 +55,7 @@ def release_funds_from_escrow():
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/qpm/v3/escrow",
+            f"{VAULT_API_URL}/qpm/v3/escrow",
             json=escrow_release_request,
             headers={
                 "Content-Type": "application/json"
@@ -88,9 +92,9 @@ def release_funds_from_escrow():
         return None, None
 
 def pair_uganda_bank_account():
-    """Pair Uganda NCBA Bank account with 4one7 Movement vault"""
+    """Pair Uganda NCBA Bank account with NOMFC vault [registered: The 4one7 Movement NPO]"""
     
-    print(f"\n🏦 PAIRING UGANDA BANK ACCOUNT WITH 4ONE7 MOVEMENT VAULT")
+    print(f"\n🏦 PAIRING UGANDA BANK ACCOUNT WITH NOMFC VAULT [registered: The 4one7 Movement NPO]")
     print("=" * 70)
     
     bank_pairing_request = {
@@ -101,14 +105,14 @@ def pair_uganda_bank_account():
     }
     
     print(f"📋 Bank Account Pairing Details:")
-    print(f"   4one7 Movement Vault ID: {bank_pairing_request['VaultId']}")
+    print(f"   NOMFC Vault ID: {bank_pairing_request['VaultId']}")
     print(f"   Bank Name: {bank_pairing_request['BankName']}")
     print(f"   SWIFT Code: {bank_pairing_request['SwiftCode']}")
     print(f"   Account Number: {bank_pairing_request['BankAccountId']}")
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/pair-bank-account",
+            f"{OPENBANKING_API_URL}/api/transfer/pair-bank-account",
             json=bank_pairing_request,
             headers={
                 "Content-Type": "application/json"
@@ -152,7 +156,7 @@ def execute_rtgs_transfer(escrow_transaction_id, pairing_id):
         "BankAccountId": "206408200023",
         "Amount": 500000.00,
         "Currency": "USD",
-        "Reference": f"4one7 Movement Escrow Release {escrow_transaction_id} - RTGS Transfer to Uganda - Moses Ediomu",
+        "Reference": f"#NotOnMyF!@kingContinent (#NOMFC) Escrow Release {escrow_transaction_id} - RTGS Transfer to Uganda - Moses Ediomu",
         "Signers": [
             "Julius Divinigracia",
             "The 4one7 Movement NPO",
@@ -164,7 +168,7 @@ def execute_rtgs_transfer(escrow_transaction_id, pairing_id):
     }
     
     print(f"📋 RTGS Transfer Details:")
-    print(f"   4one7 Movement Vault ID: {rtgs_transfer_request['VaultId']}")
+    print(f"   NOMFC Vault ID: {rtgs_transfer_request['VaultId']}")
     print(f"   Amount: ${rtgs_transfer_request['Amount']:,.2f} {rtgs_transfer_request['Currency']}")
     print(f"   Bank Account: {rtgs_transfer_request['BankAccountId']}")
     print(f"   SWIFT Code: {rtgs_transfer_request['SwiftCode']}")
@@ -176,7 +180,7 @@ def execute_rtgs_transfer(escrow_transaction_id, pairing_id):
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/vault-to-bank",
+            f"{SETTLEMENT_API_URL}/api/transfer/vault-to-bank",
             json=rtgs_transfer_request,
             headers={
                 "Content-Type": "application/json"
@@ -216,8 +220,8 @@ def generate_comprehensive_confirmation(escrow_result, pairing_result, transfer_
     """Generate comprehensive confirmation document for the complete workflow"""
     
     confirmation = {
-        "4one7_movement_escrow_release_and_uganda_rtgs_confirmation": {
-            "workflow_id": f"4ONE7-ESCROW-RTGS-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+        "nomfc_escrow_release_and_uganda_rtgs_confirmation": {
+            "workflow_id": f"NOMFC-ESCROW-RTGS-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             "timestamp": datetime.now().isoformat() + "Z",
             "workflow_type": "ESCROW_RELEASE_TO_UGANDA_RTGS_TRANSFER",
             "total_amount": {
@@ -250,7 +254,7 @@ def generate_comprehensive_confirmation(escrow_result, pairing_result, transfer_
             },
             "source_vault": {
                 "vault_id": KCSA_VAULT_ID,
-                "vault_name": "4one7 Movement Vault (KCSA)",
+                "vault_name": "NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]",
                 "owner": "julius-divinigracia-4one7-movement@korenet.vip",
                 "custodian": "Julius Divinigracia",
                 "organization": "The 4one7 Movement NPO"
@@ -286,7 +290,7 @@ def generate_comprehensive_confirmation(escrow_result, pairing_result, transfer_
         }
     }
     
-    filename = f"4one7_escrow_release_uganda_rtgs_confirmation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"nomfc_escrow_release_uganda_rtgs_confirmation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, 'w') as f:
         json.dump(confirmation, f, indent=2)
     
@@ -294,7 +298,7 @@ def generate_comprehensive_confirmation(escrow_result, pairing_result, transfer_
     return filename
 
 if __name__ == "__main__":
-    print("🚀 Starting 4one7 Movement Escrow Release and Uganda RTGS Transfer Process...")
+    print("🚀 Starting NOMFC Escrow Release and Uganda RTGS Transfer Process [registered: The 4one7 Movement NPO]...")
     print("🔄 Complete Workflow: Escrow Release → Bank Pairing → RTGS Transfer")
     
     print("\n" + "="*80)
@@ -330,13 +334,13 @@ if __name__ == "__main__":
     print(f"🏦 Bank Pairing ID: {pairing_id}")
     print(f"💸 RTGS Transfer ID: {transfer_id}")
     print(f"💰 Amount: $500,000.00 USD")
-    print(f"🏛️ From: 4one7 Movement Vault")
+    print(f"🏛️ From: NOMFC Vault [registered: The 4one7 Movement NPO]")
     print(f"🇺🇬 To: Moses Ediomu (NCBA Bank Uganda)")
     print(f"📄 Confirmation: {confirmation_file}")
     
     print(f"\n🎯 Complete Workflow Summary:")
     print(f"   ✅ Escrow Release: Multi-signature quantum vault validation")
-    print(f"   ✅ Bank Pairing: Uganda NCBA Bank account paired with 4one7 vault")
+    print(f"   ✅ Bank Pairing: Uganda NCBA Bank account paired with NOMFC vault [registered: The 4one7 Movement NPO]")
     print(f"   ✅ RTGS Transfer: SWIFT MT103 generated for international transfer")
     print(f"   ✅ Compliance: All regulatory requirements met")
     print(f"   ⚠️  Infrastructure: Mock/test mode due to Fabric.Data service limitations")
