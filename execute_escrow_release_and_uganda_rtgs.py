@@ -19,8 +19,12 @@ import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
+VAULT_API_URL = "https://vault.korenet.cloud"
+SETTLEMENT_API_URL = "https://settlement.korenet.cloud"
+OPENBANKING_API_URL = "https://openbanking.korenet.cloud"
 LOCAL_API_URL = "http://localhost:8081"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Using KCSA vault as NOMFC vault [registered: The 4one7 Movement NPO]
+
 
 def release_funds_from_escrow():
     """Release 500K USD from NOMFC vault escrow [registered: The 4one7 Movement NPO] using QuantumPostman service"""
@@ -51,7 +55,7 @@ def release_funds_from_escrow():
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/qpm/v3/escrow",
+            f"{VAULT_API_URL}/qpm/v3/escrow",
             json=escrow_release_request,
             headers={
                 "Content-Type": "application/json"
@@ -108,7 +112,7 @@ def pair_uganda_bank_account():
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/pair-bank-account",
+            f"{OPENBANKING_API_URL}/api/transfer/pair-bank-account",
             json=bank_pairing_request,
             headers={
                 "Content-Type": "application/json"
@@ -176,7 +180,7 @@ def execute_rtgs_transfer(escrow_transaction_id, pairing_id):
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/vault-to-bank",
+            f"{SETTLEMENT_API_URL}/api/transfer/vault-to-bank",
             json=rtgs_transfer_request,
             headers={
                 "Content-Type": "application/json"
