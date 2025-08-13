@@ -1,0 +1,176 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Handlers;
+using System;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class BankRegistrationController : ControllerBase
+    {
+        private readonly IBankRegistrationHandler _bankRegistrationHandler;
+
+        public BankRegistrationController(IBankRegistrationHandler bankRegistrationHandler)
+        {
+            _bankRegistrationHandler = bankRegistrationHandler;
+        }
+
+        [HttpPost("institutional-vault")]
+        public async Task<IActionResult> CreateInstitutionalVault([FromBody] CreateInstitutionalVaultRequest request)
+        {
+            try
+            {
+                var vaultId = await _bankRegistrationHandler.CreateInstitutionalVaultAsync(
+                    request.OwnerId,
+                    request.InitialBalance,
+                    request.VaultType,
+                    request.Jurisdiction,
+                    request.MultiSigThreshold,
+                    request.AuthorizedSigners,
+                    request.WeeklyLimit,
+                    request.RegulatoryComplianceLevel);
+
+                return Ok(new { success = true, vaultId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("sovereign-vault")]
+        public async Task<IActionResult> CreateSovereignVault([FromBody] CreateSovereignVaultRequest request)
+        {
+            try
+            {
+                var result = await _bankRegistrationHandler.CreateSovereignVaultAsync(
+                    request.OwnerId,
+                    request.InitialBalance,
+                    request.Jurisdiction,
+                    request.MultiSigThreshold,
+                    request.AuthorizedSigners,
+                    request.WeeklyLimit,
+                    request.GenerateCallableBond);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("register-bank-account")]
+        public async Task<IActionResult> RegisterBankAccount([FromBody] RegisterBankAccountRequest request)
+        {
+            try
+            {
+                var pairingId = await _bankRegistrationHandler.RegisterBankAccountAsync(
+                    Guid.Parse(request.VaultId),
+                    request.BankName,
+                    request.SwiftCode,
+                    request.RoutingNumber,
+                    request.IBAN,
+                    request.AccountNumber,
+                    request.AuthorizedSigners,
+                    request.Jurisdiction);
+
+                return Ok(new { success = true, pairingId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("validate-compliance")]
+        public async Task<IActionResult> ValidateJurisdictionCompliance([FromBody] ValidateComplianceRequest request)
+        {
+            try
+            {
+                var result = await _bankRegistrationHandler.ValidateJurisdictionComplianceAsync(
+                    Guid.Parse(request.VaultId),
+                    request.Jurisdiction,
+                    request.OperationType,
+                    request.Amount);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("generate-callable-bond")]
+        public async Task<IActionResult> GenerateCallableInsuranceBond([FromBody] GenerateCallableBondRequest request)
+        {
+            try
+            {
+                var result = await _bankRegistrationHandler.GenerateCallableInsuranceBondAsync(
+                    Guid.Parse(request.VaultId),
+                    request.Jurisdiction,
+                    request.VaultBalance);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+    }
+
+    public class CreateInstitutionalVaultRequest
+    {
+        public string OwnerId { get; set; } = string.Empty;
+        public double InitialBalance { get; set; }
+        public string VaultType { get; set; } = string.Empty;
+        public string Jurisdiction { get; set; } = string.Empty;
+        public int MultiSigThreshold { get; set; } = 1;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public double WeeklyLimit { get; set; }
+        public string RegulatoryComplianceLevel { get; set; } = string.Empty;
+    }
+
+    public class CreateSovereignVaultRequest
+    {
+        public string OwnerId { get; set; } = string.Empty;
+        public double InitialBalance { get; set; }
+        public string Jurisdiction { get; set; } = string.Empty;
+        public int MultiSigThreshold { get; set; } = 1;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public double WeeklyLimit { get; set; }
+        public bool GenerateCallableBond { get; set; } = true;
+    }
+
+    public class RegisterBankAccountRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string RoutingNumber { get; set; } = string.Empty;
+        public string IBAN { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public string Jurisdiction { get; set; } = string.Empty;
+    }
+
+    public class ValidateComplianceRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string Jurisdiction { get; set; } = string.Empty;
+        public string OperationType { get; set; } = string.Empty;
+        public double Amount { get; set; }
+    }
+
+    public class GenerateCallableBondRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string Jurisdiction { get; set; } = string.Empty;
+        public double VaultBalance { get; set; }
+    }
+}

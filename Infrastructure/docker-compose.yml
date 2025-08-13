@@ -3,10 +3,11 @@ version: '3.8'
 services:
   korenet-api:
     build:
-      context: ../KoreNet.API
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KoreNet.API/Dockerfile
     ports:
-      - "5000:80"
+      - "8081:8081"
+      - "5000:8081"
       - "5001:443"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
@@ -19,8 +20,8 @@ services:
 
   fabric-data:
     build:
-      context: ../Fabric.Data
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: Fabric.Data/Dockerfile
     ports:
       - "5002:80"
     environment:
@@ -33,8 +34,8 @@ services:
 
   koreid-module:
     build:
-      context: ../KoreID.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KoreID.Module/Dockerfile
     ports:
       - "5003:80"
     environment:
@@ -47,8 +48,8 @@ services:
 
   korevalues-module:
     build:
-      context: ../KoreValues.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KoreValues.Module/Dockerfile
     ports:
       - "5004:80"
     environment:
@@ -61,8 +62,8 @@ services:
 
   lick-module:
     build:
-      context: ../LICK.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: LICK.Module/Dockerfile
     ports:
       - "5005:80"
     environment:
@@ -74,8 +75,8 @@ services:
 
   korepulse-module:
     build:
-      context: ../KorePulse.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KorePulse.Module/Dockerfile
     ports:
       - "5006:80"
     environment:
@@ -87,14 +88,29 @@ services:
 
   stablecoin-module:
     build:
-      context: ../Stablecoin.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: Stablecoin.Module/Dockerfile
     ports:
       - "5007:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
     depends_on:
       - sqlserver
+    networks:
+      - korenet-network
+
+  koresettlement-module:
+    build:
+      context: ..
+      dockerfile: KoreSettlement.Module/Dockerfile
+    ports:
+      - "5008:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
+    depends_on:
+      - sqlserver
+      - rabbitmq
     networks:
       - korenet-network
 
@@ -132,11 +148,6 @@ services:
     networks:
       - korenet-network
 
-volumes:
-  sqlserver_data:
-  rabbitmq_data:
-  redis_data:
-
   ethereum-node:
     image: ethereum/client-go:latest
     container_name: korenet-ethereum-node
@@ -156,6 +167,37 @@ volumes:
     networks:
       - korenet-network
 
+  bitcoin-node:
+    image: bitcoin/bitcoin:latest
+    container_name: korenet-bitcoin-node
+    ports:
+      - "8332:8332"
+      - "8333:8333"
+    environment:
+      - BITCOIN_RPC_USER=${BITCOIN_RPC_USER}
+      - BITCOIN_RPC_PASSWORD=${BITCOIN_RPC_PASSWORD}
+    command: >
+      bitcoind
+      -server=1
+      -rpcallowip=0.0.0.0/0
+      -rpcbind=0.0.0.0:8332
+      -rpcuser=${BITCOIN_RPC_USER}
+      -rpcpassword=${BITCOIN_RPC_PASSWORD}
+      -wallet=kcsa-vault
+      -deprecatedrpc=create_bdb
+      -txindex=1
+      -daemon=0
+      -printtoconsole=1
+    volumes:
+      - bitcoin_data:/home/bitcoin/.bitcoin
+    networks:
+      - korenet-network
+
+volumes:
+  sqlserver_data:
+  rabbitmq_data:
+  redis_data:
+  bitcoin_data:
 networks:
   korenet-network:
     driver: bridge
