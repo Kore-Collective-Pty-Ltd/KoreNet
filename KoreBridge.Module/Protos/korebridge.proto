@@ -25,8 +25,7 @@ message CrossChainTransferRequest {
   string target_address = 7;
   string user_kore_id = 8; // User KoreID
   string priority = 9; // "INSTANT", "FAST", "STANDARD"
-  string asset_type = 7; // "CBDC", "CRYPTO", "TRADITIONAL"
-  string priority = 8; // "INSTANT", "FAST", "STANDARD"
+  string asset_type = 10; // "CBDC", "CRYPTO", "TRADITIONAL"
 }
 
 message CrossChainTransferResponse {
@@ -43,24 +42,23 @@ message CrossChainTransferResponse {
 message BridgeStatusRequest {
   string bridge_kore_id = 1; // Bridge KoreID
   string transfer_kore_id = 2; // Transfer KoreID
-  string bridge_transaction_hash = 2;
-  }
+  string bridge_transaction_hash = 3;
+}
 
 message BridgeStatusResponse {
   string bridge_kore_id = 1; // Bridge KoreID
-  string status = 2;
+  string status = 2; // "PENDING", "CONFIRMED", "COMPLETED", "FAILED"
   double progress_percentage = 3;
   repeated BridgeStep steps = 4;
   string current_step = 5;
   string estimated_completion = 6;
-  string bridge_transaction_hash = 2;
-  string source_tx_hash = 3;
-  string target_tx_hash = 4;
-  string status = 5; // "PENDING", "CONFIRMED", "COMPLETED", "FAILED"
-  double estimated_completion_time = 6;
-  double bridge_fee = 7;
-  int32 confirmations_required = 6;
-  int32 confirmations_received = 7;
+  string bridge_transaction_hash = 7;
+  string source_tx_hash = 8;
+  string target_tx_hash = 9;
+  double estimated_completion_time = 10;
+  double bridge_fee = 11;
+  int32 confirmations_required = 12;
+  int32 confirmations_received = 13;
 }
 
 message BridgeStep {
@@ -82,13 +80,14 @@ message BridgeValidationRequest {
 message BridgeValidationResponse {
   string validation_kore_id = 1; // Validation KoreID
   bool is_valid = 2;
- bool is_supported = 1;
-  string validation_message = 2;
-  double minimum_amount = 3;
-  double maximum_amount = 4;
-  repeated string requirements = 5;
-  double estimated_time_seconds = 6;
-    double estimated_fee = 7;}
+  bool is_supported = 3;
+  string validation_message = 4;
+  double minimum_amount = 5;
+  double maximum_amount = 6;
+  repeated string requirements = 7;
+  double estimated_time_seconds = 8;
+  double estimated_fee = 9;
+}
 message SupportedChainsRequest {
   string asset_type = 1; // "ERC20", "SPL", "NATIVE", "CBDC"
 }
@@ -131,30 +130,12 @@ message BridgeFeeResponse {
   double liquidity_fee = 4;
   double total_fee = 5;
   string fee_currency = 6;
-  string status = 3;
-  string timestamp = 4;
-  string transaction_hash = 5;
+  string status = 7;
+  string timestamp = 8;
+  string transaction_hash = 9;
 }
 
 
-message SupportedChainsRequest {
-  string request_kore_id = 1; // Request KoreID
-  string asset_type = 2;
-}
-
-message SupportedChainsResponse {
-  string request_kore_id = 1; // Request KoreID
-  repeated ChainInfo supported_chains = 2;
-}
-
-message ChainInfo {
-  string chain_id = 1;
-  string chain_name = 2;
-  string network_type = 3; // "MAINNET", "TESTNET"
-  bool is_active = 4;
-  double bridge_fee_percentage = 5;
-  repeated string supported_assets = 6;
-}
 
 message AtomicSwapRequest {
   string swap_kore_id = 1; // Swap KoreID
