@@ -156,11 +156,6 @@ message OfflineService {
   string availability = 3; // "AVAILABLE", "LIMITED", "UNAVAILABLE"
   double capacity_percentage = 4;
   string last_sync = 5;
-  rpc RegisterSatelliteNode(SatelliteNodeRequest) returns (SatelliteNodeResponse);
-  rpc GetMeshStatus(MeshStatusRequest) returns (MeshStatusResponse);
-  rpc SynchronizeQuantumState(QuantumSyncRequest) returns (QuantumSyncResponse);
-  rpc EstablishGeofence(GeofenceRequest) returns (GeofenceResponse);
-  rpc GetEdgeNodeStatus(EdgeNodeRequest) returns (EdgeNodeResponse);
 }
 
 message SatelliteNodeRequest {
@@ -204,28 +199,6 @@ message NodeStatus {
   string location = 5;
 }
 
-message QuantumSyncRequest {
-  string sync_kore_id = 1; // Sync KoreID
-  string source_node_id = 2;
-  repeated string target_node_ids = 3;
-  string quantum_state_data = 4;
-  string encryption_algorithm = 5; // "CRYSTALS_DILITHIUM", "FALCON_512"
-}
-
-message QuantumSyncResponse {
-  string sync_kore_id = 1; // Sync KoreID
-  string sync_status = 2; // "SYNCHRONIZED", "PARTIAL", "FAILED"
-  repeated SyncResult results = 3;
-  double quantum_fidelity = 4;
-  string entanglement_proof = 5;
-}
-
-message SyncResult {
-  string target_node_id = 1;
-  string status = 2;
-  double fidelity_score = 3;
-  string error_message = 4;
-}
 
 message GeofenceRequest {
   string geofence_kore_id = 1; // Geofence KoreID
