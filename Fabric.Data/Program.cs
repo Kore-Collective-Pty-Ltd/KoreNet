@@ -10,11 +10,13 @@ using Microsoft.AspNetCore.Http;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection") ?? "Server=localhost;Database=FabricDb;Trusted_Connection=true;"));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("FabricDb") ?? "Server=localhost;Database=FabricDb;Trusted_Connection=true;"));
 
 builder.Services.AddGrpc();
 
 var app = builder.Build();
+
+app.Urls.Add("http://0.0.0.0:5001");
 
 app.MapGrpcService<IdentityGrpcService>();
 app.MapGrpcService<VaultGrpcService>();
