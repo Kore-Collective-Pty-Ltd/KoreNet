@@ -1,0 +1,2841 @@
+{
+  "timestamp": "2025-08-09T10:04:52.221009+00:00",
+  "connectivity_tests": [
+    {
+      "ip": "51.8.19.83",
+      "description": "DNS Target IP",
+      "port": 80,
+      "connected": false,
+      "error": "Connection failed with code 11"
+    },
+    {
+      "ip": "51.8.19.83",
+      "description": "DNS Target IP",
+      "port": 443,
+      "connected": false,
+      "error": "Connection failed with code 11"
+    },
+    {
+      "ip": "172.214.22.67",
+      "description": "Azure Load Balancer IP",
+      "port": 80,
+      "connected": false,
+      "error": "Connection failed with code 11"
+    },
+    {
+      "ip": "172.214.22.67",
+      "description": "Azure Load Balancer IP",
+      "port": 443,
+      "connected": false,
+      "error": "Connection failed with code 11"
+    }
+  ],
+  "azure_network_config": {
+    "nsg_rules": [
+      {
+        "access": "Allow",
+        "destinationAddressPrefix": "51.8.19.83",
+        "destinationAddressPrefixes": [],
+        "destinationPortRanges": [
+          "443",
+          "80"
+        ],
+        "direction": "Inbound",
+        "etag": "W/\"ad183294-344b-4eda-bb22-6f7b5d560e1c\"",
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Network/networkSecurityGroups/aks-agentpool-30761937-nsg/securityRules/k8s-azure-lb_allow_IPv4_556f7044ec033071ec0dfcf7cd85bc93",
+        "name": "k8s-azure-lb_allow_IPv4_556f7044ec033071ec0dfcf7cd85bc93",
+        "priority": 500,
+        "protocol": "Tcp",
+        "provisioningState": "Succeeded",
+        "resourceGroup": "mc_korenet-rg_korenet-cluster_eastus",
+        "sourceAddressPrefix": "Internet",
+        "sourceAddressPrefixes": [],
+        "sourcePortRange": "*",
+        "sourcePortRanges": [],
+        "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+      },
+      {
+        "access": "Allow",
+        "destinationAddressPrefix": "172.212.32.23",
+        "destinationAddressPrefixes": [],
+        "destinationPortRanges": [
+          "80"
+        ],
+        "direction": "Inbound",
+        "etag": "W/\"ad183294-344b-4eda-bb22-6f7b5d560e1c\"",
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Network/networkSecurityGroups/aks-agentpool-30761937-nsg/securityRules/k8s-azure-lb_allow_IPv4_d39272f7f57ed937951650d93992ad77",
+        "name": "k8s-azure-lb_allow_IPv4_d39272f7f57ed937951650d93992ad77",
+        "priority": 501,
+        "protocol": "Tcp",
+        "provisioningState": "Succeeded",
+        "resourceGroup": "mc_korenet-rg_korenet-cluster_eastus",
+        "sourceAddressPrefix": "Internet",
+        "sourceAddressPrefixes": [],
+        "sourcePortRange": "*",
+        "sourcePortRanges": [],
+        "type": "Microsoft.Network/networkSecurityGroups/securityRules"
+      }
+    ]
+  },
+  "kubernetes_status": {
+    "nodes": {
+      "apiVersion": "v1",
+      "items": [
+        {
+          "apiVersion": "v1",
+          "kind": "Node",
+          "metadata": {
+            "annotations": {
+              "alpha.kubernetes.io/provided-node-ip": "10.224.0.5",
+              "csi.volume.kubernetes.io/nodeid": "{\"disk.csi.azure.com\":\"aks-nodepool1-24233830-vmss000000\",\"file.csi.azure.com\":\"aks-nodepool1-24233830-vmss000000\"}",
+              "node.alpha.kubernetes.io/ttl": "0",
+              "volumes.kubernetes.io/controller-managed-attach-detach": "true"
+            },
+            "creationTimestamp": "2025-08-04T00:51:43Z",
+            "labels": {
+              "agentpool": "nodepool1",
+              "beta.kubernetes.io/arch": "amd64",
+              "beta.kubernetes.io/instance-type": "Standard_B2s",
+              "beta.kubernetes.io/os": "linux",
+              "failure-domain.beta.kubernetes.io/region": "eastus",
+              "failure-domain.beta.kubernetes.io/zone": "0",
+              "kubernetes.azure.com/agentpool": "nodepool1",
+              "kubernetes.azure.com/azure-cni-overlay": "true",
+              "kubernetes.azure.com/cluster": "MC_KoreNet-RG_korenet-cluster_eastus",
+              "kubernetes.azure.com/consolidated-additional-properties": "868d9571-70cc-11f0-962c-8a92f3136d69",
+              "kubernetes.azure.com/kubelet-identity-client-id": "7c6ddee2-5acf-4f73-825e-c121f65ccc00",
+              "kubernetes.azure.com/kubelet-serving-ca": "cluster",
+              "kubernetes.azure.com/mode": "system",
+              "kubernetes.azure.com/network-name": "aks-vnet-30761937",
+              "kubernetes.azure.com/network-policy": "none",
+              "kubernetes.azure.com/network-resourcegroup": "KoreNet-RG",
+              "kubernetes.azure.com/network-subnet": "aks-subnet",
+              "kubernetes.azure.com/network-subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+              "kubernetes.azure.com/node-image-version": "AKSUbuntu-2204gen2containerd-202507.21.0",
+              "kubernetes.azure.com/nodenetwork-vnetguid": "35233d7e-b7e4-4ff4-a2a2-e25ca7faae5e",
+              "kubernetes.azure.com/nodepool-type": "VirtualMachineScaleSets",
+              "kubernetes.azure.com/os-sku": "Ubuntu",
+              "kubernetes.azure.com/os-sku-effective": "Ubuntu2204",
+              "kubernetes.azure.com/os-sku-requested": "Ubuntu",
+              "kubernetes.azure.com/podnetwork-type": "overlay",
+              "kubernetes.azure.com/role": "agent",
+              "kubernetes.azure.com/storageprofile": "managed",
+              "kubernetes.azure.com/storagetier": "Premium_LRS",
+              "kubernetes.io/arch": "amd64",
+              "kubernetes.io/hostname": "aks-nodepool1-24233830-vmss000000",
+              "kubernetes.io/os": "linux",
+              "node.kubernetes.io/instance-type": "Standard_B2s",
+              "storageprofile": "managed",
+              "storagetier": "Premium_LRS",
+              "topology.disk.csi.azure.com/zone": "",
+              "topology.kubernetes.io/region": "eastus",
+              "topology.kubernetes.io/zone": "0"
+            },
+            "name": "aks-nodepool1-24233830-vmss000000",
+            "resourceVersion": "8138795",
+            "uid": "9c0177e5-d913-4e7d-8b60-31047bb12e52"
+          },
+          "spec": {
+            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/0"
+          },
+          "status": {
+            "addresses": [
+              {
+                "address": "10.224.0.5",
+                "type": "InternalIP"
+              },
+              {
+                "address": "aks-nodepool1-24233830-vmss000000",
+                "type": "Hostname"
+              }
+            ],
+            "allocatable": {
+              "cpu": "1900m",
+              "ephemeral-storage": "119703055367",
+              "hugepages-1Gi": "0",
+              "hugepages-2Mi": "0",
+              "memory": "2856348Ki",
+              "pods": "250"
+            },
+            "capacity": {
+              "cpu": "2",
+              "ephemeral-storage": "129886128Ki",
+              "hugepages-1Gi": "0",
+              "hugepages-2Mi": "0",
+              "memory": "4007324Ki",
+              "pods": "250"
+            },
+            "conditions": [
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T04:17:12Z",
+                "message": "node is functioning properly",
+                "reason": "NoFrequentUnregisterNetDevice",
+                "status": "False",
+                "type": "FrequentUnregisterNetDevice"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T04:17:12Z",
+                "message": "kubelet is functioning properly",
+                "reason": "NoFrequentKubeletRestart",
+                "status": "False",
+                "type": "FrequentKubeletRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T04:17:12Z",
+                "message": "containerd is functioning properly",
+                "reason": "NoFrequentContainerdRestart",
+                "status": "False",
+                "type": "FrequentContainerdRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T16:25:03Z",
+                "message": "VM has no scheduled event",
+                "reason": "NoVMEventScheduled",
+                "status": "False",
+                "type": "VMEventScheduled"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T04:17:12Z",
+                "message": "Filesystem is not read-only",
+                "reason": "FilesystemIsNotReadOnly",
+                "status": "False",
+                "type": "ReadonlyFilesystem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T04:17:12Z",
+                "message": "container runtime service is up",
+                "reason": "ContainerRuntimeIsUp",
+                "status": "False",
+                "type": "ContainerRuntimeProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T04:17:12Z",
+                "message": "docker is functioning properly",
+                "reason": "NoFrequentDockerRestart",
+                "status": "False",
+                "type": "FrequentDockerRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T04:17:12Z",
+                "message": "kernel has no deadlock",
+                "reason": "KernelHasNoDeadlock",
+                "status": "False",
+                "type": "KernelDeadlock"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T04:17:12Z",
+                "message": "Filesystem is healthy",
+                "reason": "FilesystemIsOK",
+                "status": "False",
+                "type": "FilesystemCorruptionProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:07Z",
+                "lastTransitionTime": "2025-08-08T15:00:43Z",
+                "message": "kubelet service is up",
+                "reason": "KubeletIsUp",
+                "status": "False",
+                "type": "KubeletProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:01:16Z",
+                "lastTransitionTime": "2025-08-04T00:51:43Z",
+                "message": "kubelet has sufficient memory available",
+                "reason": "KubeletHasSufficientMemory",
+                "status": "False",
+                "type": "MemoryPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:01:16Z",
+                "lastTransitionTime": "2025-08-04T00:51:43Z",
+                "message": "kubelet has no disk pressure",
+                "reason": "KubeletHasNoDiskPressure",
+                "status": "False",
+                "type": "DiskPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:01:16Z",
+                "lastTransitionTime": "2025-08-04T00:51:43Z",
+                "message": "kubelet has sufficient PID available",
+                "reason": "KubeletHasSufficientPID",
+                "status": "False",
+                "type": "PIDPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:01:16Z",
+                "lastTransitionTime": "2025-08-04T00:52:30Z",
+                "message": "kubelet is posting ready status",
+                "reason": "KubeletReady",
+                "status": "True",
+                "type": "Ready"
+              }
+            ],
+            "daemonEndpoints": {
+              "kubeletEndpoint": {
+                "Port": 10250
+              }
+            },
+            "images": [
+              {
+                "names": [
+                  "mcr.microsoft.com/aks/aks-gpu-cuda:550.144.03-20250609191705"
+                ],
+                "sizeBytes": 513155636
+              },
+              {
+                "names": [
+                  "korenetsacr.azurecr.io/korenet/api@sha256:28992a3de9124d57b8a742b279acaaaeec57c32dbe610cefbc843276e04e29f5",
+                  "korenetsacr.azurecr.io/korenet/api:1.0.8"
+                ],
+                "sizeBytes": 328241447
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.19.0-main-07-10-2025-36d292f8"
+                ],
+                "sizeBytes": 294660437
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images@sha256:32ea0de62351aed4d2881e0acd6cfbff1dd86801cba094d5d9d9121fdaeb7492",
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.18.0-main-06-19-2025-4901e151"
+                ],
+                "sizeBytes": 289698875
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod@sha256:e9fdc573397ec75a82be68cbc56a6ef65698c6bbc1ce3ff268b0a76ed18a6291",
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.1.27"
+                ],
+                "sizeBytes": 274761097
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.1.28"
+                ],
+                "sizeBytes": 272784669
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/retina-agent@sha256:23d790864a3921b6b3a1edda116fa9d9c624c07e7d0051120a93c91833a19ef7",
+                  "mcr.microsoft.com/containernetworking/retina-agent:v1.0.0-rc1"
+                ],
+                "sizeBytes": 269408007
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.16.6-250129"
+                ],
+                "sizeBytes": 224395607
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.16.5-250110"
+                ],
+                "sizeBytes": 224340974
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.5.48"
+                ],
+                "sizeBytes": 219344837
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.5.45"
+                ],
+                "sizeBytes": 219140795
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.4.59"
+                ],
+                "sizeBytes": 207697715
+              },
+              {
+                "names": [
+                  "docker.io/grafana/grafana@sha256:6ac590e7cabc2fbe8d7b8fc1ce9c9f0582177b334e0df9c927ebd9670469440f",
+                  "docker.io/grafana/grafana:12.1.0"
+                ],
+                "sizeBytes": 201268200
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.14.19-250129"
+                ],
+                "sizeBytes": 195911020
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.14.18-250107"
+                ],
+                "sizeBytes": 195584094
+              },
+              {
+                "names": [
+                  "korenetsacr.azurecr.io/paylockx-backend@sha256:61d8ae6c8806aafffd010e322beabb3d25ff213b181e7fac6acc3483b571fca3",
+                  "korenetsacr.azurecr.io/paylockx-backend:1753808800"
+                ],
+                "sizeBytes": 178709511
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.25.9"
+                ],
+                "sizeBytes": 173210422
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.26.6"
+                ],
+                "sizeBytes": 173140320
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.24.11"
+                ],
+                "sizeBytes": 170480481
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/retina-init@sha256:e5916cdec3e225bcae09888f2c31434f52fa0692c77af3ed49bd880671e41661",
+                  "mcr.microsoft.com/containernetworking/retina-init:v1.0.0-rc1"
+                ],
+                "sizeBytes": 142667722
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.19.0-main-07-10-2025-36d292f8-cfg"
+                ],
+                "sizeBytes": 128976978
+              },
+              {
+                "names": [
+                  "quay.io/prometheus/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996",
+                  "quay.io/prometheus/prometheus:v3.5.0"
+                ],
+                "sizeBytes": 123797512
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.30.10"
+                ],
+                "sizeBytes": 120577350
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.33.3"
+                ],
+                "sizeBytes": 112099523
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni@sha256:7fc936ddbcb68893b261cd75dc073b2e3ccff0ff2bde53d80d2023fe25f24fe0",
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.30"
+                ],
+                "sizeBytes": 108973802
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.32.5"
+                ],
+                "sizeBytes": 107057920
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.31.7"
+                ],
+                "sizeBytes": 106893396
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.33.2"
+                ],
+                "sizeBytes": 106697884
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.32.8"
+                ],
+                "sizeBytes": 106670099
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.31.11"
+                ],
+                "sizeBytes": 105978369
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-npm:v1.5.48"
+                ],
+                "sizeBytes": 104626608
+              },
+              {
+                "names": [
+                  "docker.io/bitnami/rabbitmq@sha256:fbe831eda0ba5b60eec9d4642f5e25da6abca7ab903cbb91326425eef1a80b70",
+                  "docker.io/bitnami/rabbitmq:3.11.3-debian-11-r0"
+                ],
+                "sizeBytes": 103444610
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.33.2"
+                ],
+                "sizeBytes": 99152221
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.33.1"
+                ],
+                "sizeBytes": 99143517
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.32.6"
+                ],
+                "sizeBytes": 95351133
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.32.5"
+                ],
+                "sizeBytes": 95321945
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.31.10"
+                ],
+                "sizeBytes": 93299037
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.31.9"
+                ],
+                "sizeBytes": 93184861
+              },
+              {
+                "names": [
+                  "docker.io/bitnami/postgresql@sha256:c9d75b4521dbb75747d936504cb16031a087ae51755868c6b4e7fad0e2b8615d",
+                  "docker.io/bitnami/postgresql:15.1.0-debian-11-r20"
+                ],
+                "sizeBytes": 92577975
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.14"
+                ],
+                "sizeBytes": 86507869
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.13"
+                ],
+                "sizeBytes": 86393693
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy@sha256:f89d816f1574f44932279e647003524b4f1ee2f610f3fcf6fb8d64a4e9b8e570",
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.12"
+                ],
+                "sizeBytes": 86385501
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.21"
+                ],
+                "sizeBytes": 86108791
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.20"
+                ],
+                "sizeBytes": 86102033
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.5.42"
+                ],
+                "sizeBytes": 84680442
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.5.44"
+                ],
+                "sizeBytes": 84666530
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.29.15"
+                ],
+                "sizeBytes": 84648797
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.29.14"
+                ],
+                "sizeBytes": 84243293
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.28.101-akslts"
+                ],
+                "sizeBytes": 83041629
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.28.100-akslts"
+                ],
+                "sizeBytes": 83041629
+              }
+            ],
+            "nodeInfo": {
+              "architecture": "amd64",
+              "bootID": "cce00ff2-fa1e-49d8-ad3c-39813281bf37",
+              "containerRuntimeVersion": "containerd://1.7.27-1",
+              "kernelVersion": "5.15.0-1091-azure",
+              "kubeProxyVersion": "v1.30.12",
+              "kubeletVersion": "v1.30.12",
+              "machineID": "d019a4b4317b4b8090283a7108a37ec3",
+              "operatingSystem": "linux",
+              "osImage": "Ubuntu 22.04.5 LTS",
+              "systemUUID": "36388723-0b2e-4825-ac30-f7b318836e21"
+            }
+          }
+        },
+        {
+          "apiVersion": "v1",
+          "kind": "Node",
+          "metadata": {
+            "annotations": {
+              "alpha.kubernetes.io/provided-node-ip": "10.224.0.4",
+              "csi.volume.kubernetes.io/nodeid": "{\"disk.csi.azure.com\":\"aks-nodepool1-24233830-vmss000001\",\"file.csi.azure.com\":\"aks-nodepool1-24233830-vmss000001\"}",
+              "node.alpha.kubernetes.io/ttl": "0",
+              "volumes.kubernetes.io/controller-managed-attach-detach": "true"
+            },
+            "creationTimestamp": "2025-08-04T00:55:22Z",
+            "labels": {
+              "agentpool": "nodepool1",
+              "beta.kubernetes.io/arch": "amd64",
+              "beta.kubernetes.io/instance-type": "Standard_B2s",
+              "beta.kubernetes.io/os": "linux",
+              "failure-domain.beta.kubernetes.io/region": "eastus",
+              "failure-domain.beta.kubernetes.io/zone": "0",
+              "kubernetes.azure.com/agentpool": "nodepool1",
+              "kubernetes.azure.com/azure-cni-overlay": "true",
+              "kubernetes.azure.com/cluster": "MC_KoreNet-RG_korenet-cluster_eastus",
+              "kubernetes.azure.com/consolidated-additional-properties": "868d9571-70cc-11f0-962c-8a92f3136d69",
+              "kubernetes.azure.com/kubelet-identity-client-id": "7c6ddee2-5acf-4f73-825e-c121f65ccc00",
+              "kubernetes.azure.com/kubelet-serving-ca": "cluster",
+              "kubernetes.azure.com/mode": "system",
+              "kubernetes.azure.com/network-name": "aks-vnet-30761937",
+              "kubernetes.azure.com/network-policy": "none",
+              "kubernetes.azure.com/network-resourcegroup": "KoreNet-RG",
+              "kubernetes.azure.com/network-subnet": "aks-subnet",
+              "kubernetes.azure.com/network-subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+              "kubernetes.azure.com/node-image-version": "AKSUbuntu-2204gen2containerd-202507.21.0",
+              "kubernetes.azure.com/nodenetwork-vnetguid": "35233d7e-b7e4-4ff4-a2a2-e25ca7faae5e",
+              "kubernetes.azure.com/nodepool-type": "VirtualMachineScaleSets",
+              "kubernetes.azure.com/os-sku": "Ubuntu",
+              "kubernetes.azure.com/os-sku-effective": "Ubuntu2204",
+              "kubernetes.azure.com/os-sku-requested": "Ubuntu",
+              "kubernetes.azure.com/podnetwork-type": "overlay",
+              "kubernetes.azure.com/role": "agent",
+              "kubernetes.azure.com/storageprofile": "managed",
+              "kubernetes.azure.com/storagetier": "Premium_LRS",
+              "kubernetes.io/arch": "amd64",
+              "kubernetes.io/hostname": "aks-nodepool1-24233830-vmss000001",
+              "kubernetes.io/os": "linux",
+              "node.kubernetes.io/instance-type": "Standard_B2s",
+              "storageprofile": "managed",
+              "storagetier": "Premium_LRS",
+              "topology.disk.csi.azure.com/zone": "",
+              "topology.kubernetes.io/region": "eastus",
+              "topology.kubernetes.io/zone": "0"
+            },
+            "name": "aks-nodepool1-24233830-vmss000001",
+            "resourceVersion": "8140200",
+            "uid": "79fc5499-14aa-4942-8b72-d24e17e00883"
+          },
+          "spec": {
+            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/1"
+          },
+          "status": {
+            "addresses": [
+              {
+                "address": "10.224.0.4",
+                "type": "InternalIP"
+              },
+              {
+                "address": "aks-nodepool1-24233830-vmss000001",
+                "type": "Hostname"
+              }
+            ],
+            "allocatable": {
+              "cpu": "1900m",
+              "ephemeral-storage": "119703055367",
+              "hugepages-1Gi": "0",
+              "hugepages-2Mi": "0",
+              "memory": "2856348Ki",
+              "pods": "250"
+            },
+            "capacity": {
+              "cpu": "2",
+              "ephemeral-storage": "129886128Ki",
+              "hugepages-1Gi": "0",
+              "hugepages-2Mi": "0",
+              "memory": "4007324Ki",
+              "pods": "250"
+            },
+            "conditions": [
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:24Z",
+                "message": "VM has no scheduled event",
+                "reason": "NoVMEventScheduled",
+                "status": "False",
+                "type": "VMEventScheduled"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:24Z",
+                "message": "node is functioning properly",
+                "reason": "NoFrequentUnregisterNetDevice",
+                "status": "False",
+                "type": "FrequentUnregisterNetDevice"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:23Z",
+                "message": "docker is functioning properly",
+                "reason": "NoFrequentDockerRestart",
+                "status": "False",
+                "type": "FrequentDockerRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:23Z",
+                "message": "Filesystem is healthy",
+                "reason": "FilesystemIsOK",
+                "status": "False",
+                "type": "FilesystemCorruptionProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:23Z",
+                "message": "kubelet is functioning properly",
+                "reason": "NoFrequentKubeletRestart",
+                "status": "False",
+                "type": "FrequentKubeletRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:23Z",
+                "message": "containerd is functioning properly",
+                "reason": "NoFrequentContainerdRestart",
+                "status": "False",
+                "type": "FrequentContainerdRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:24Z",
+                "message": "kernel has no deadlock",
+                "reason": "KernelHasNoDeadlock",
+                "status": "False",
+                "type": "KernelDeadlock"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:24Z",
+                "message": "kubelet service is up",
+                "reason": "KubeletIsUp",
+                "status": "False",
+                "type": "KubeletProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:23Z",
+                "message": "container runtime service is up",
+                "reason": "ContainerRuntimeIsUp",
+                "status": "False",
+                "type": "ContainerRuntimeProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:05:15Z",
+                "lastTransitionTime": "2025-08-08T02:26:24Z",
+                "message": "Filesystem is not read-only",
+                "reason": "FilesystemIsNotReadOnly",
+                "status": "False",
+                "type": "ReadonlyFilesystem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:03:28Z",
+                "lastTransitionTime": "2025-08-04T00:55:22Z",
+                "message": "kubelet has sufficient memory available",
+                "reason": "KubeletHasSufficientMemory",
+                "status": "False",
+                "type": "MemoryPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:03:28Z",
+                "lastTransitionTime": "2025-08-04T00:55:22Z",
+                "message": "kubelet has no disk pressure",
+                "reason": "KubeletHasNoDiskPressure",
+                "status": "False",
+                "type": "DiskPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:03:28Z",
+                "lastTransitionTime": "2025-08-04T00:55:22Z",
+                "message": "kubelet has sufficient PID available",
+                "reason": "KubeletHasSufficientPID",
+                "status": "False",
+                "type": "PIDPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:03:28Z",
+                "lastTransitionTime": "2025-08-04T00:56:22Z",
+                "message": "kubelet is posting ready status",
+                "reason": "KubeletReady",
+                "status": "True",
+                "type": "Ready"
+              }
+            ],
+            "daemonEndpoints": {
+              "kubeletEndpoint": {
+                "Port": 10250
+              }
+            },
+            "images": [
+              {
+                "names": [
+                  "mcr.microsoft.com/aks/aks-gpu-cuda:550.144.03-20250609191705"
+                ],
+                "sizeBytes": 513155636
+              },
+              {
+                "names": [
+                  "korenetsacr.azurecr.io/paylockx-backend@sha256:233c65f4fff6706ce3098acd67ab0d9d514df08eff5db9785b942b7abf8cac89",
+                  "korenetsacr.azurecr.io/paylockx-backend:stripe-latest"
+                ],
+                "sizeBytes": 427672783
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.19.0-main-07-10-2025-36d292f8"
+                ],
+                "sizeBytes": 294660437
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images@sha256:32ea0de62351aed4d2881e0acd6cfbff1dd86801cba094d5d9d9121fdaeb7492",
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.18.0-main-06-19-2025-4901e151"
+                ],
+                "sizeBytes": 289698875
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod@sha256:e9fdc573397ec75a82be68cbc56a6ef65698c6bbc1ce3ff268b0a76ed18a6291",
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.1.27"
+                ],
+                "sizeBytes": 274761097
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.1.28"
+                ],
+                "sizeBytes": 272784669
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/retina-agent@sha256:23d790864a3921b6b3a1edda116fa9d9c624c07e7d0051120a93c91833a19ef7",
+                  "mcr.microsoft.com/containernetworking/retina-agent:v1.0.0-rc1"
+                ],
+                "sizeBytes": 269408007
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.16.6-250129"
+                ],
+                "sizeBytes": 224395607
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.16.5-250110"
+                ],
+                "sizeBytes": 224340974
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.5.48"
+                ],
+                "sizeBytes": 219344837
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.5.45"
+                ],
+                "sizeBytes": 219140795
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.4.59"
+                ],
+                "sizeBytes": 207697715
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.14.19-250129"
+                ],
+                "sizeBytes": 195911020
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.14.18-250107"
+                ],
+                "sizeBytes": 195584094
+              },
+              {
+                "names": [
+                  "korenetsacr.azurecr.io/paylockx-backend@sha256:61d8ae6c8806aafffd010e322beabb3d25ff213b181e7fac6acc3483b571fca3",
+                  "korenetsacr.azurecr.io/paylockx-backend:1753808800"
+                ],
+                "sizeBytes": 178709511
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.25.9"
+                ],
+                "sizeBytes": 173210422
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.26.6"
+                ],
+                "sizeBytes": 173140320
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.24.11"
+                ],
+                "sizeBytes": 170480481
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/retina-init@sha256:e5916cdec3e225bcae09888f2c31434f52fa0692c77af3ed49bd880671e41661",
+                  "mcr.microsoft.com/containernetworking/retina-init:v1.0.0-rc1"
+                ],
+                "sizeBytes": 142667722
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.19.0-main-07-10-2025-36d292f8-cfg"
+                ],
+                "sizeBytes": 128976978
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.30.10"
+                ],
+                "sizeBytes": 120577350
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.33.3"
+                ],
+                "sizeBytes": 112099523
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni@sha256:7fc936ddbcb68893b261cd75dc073b2e3ccff0ff2bde53d80d2023fe25f24fe0",
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.30"
+                ],
+                "sizeBytes": 108973802
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.32.5"
+                ],
+                "sizeBytes": 107057920
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.31.7"
+                ],
+                "sizeBytes": 106893396
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.33.2"
+                ],
+                "sizeBytes": 106697884
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.32.8"
+                ],
+                "sizeBytes": 106670099
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.31.11"
+                ],
+                "sizeBytes": 105978369
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-npm:v1.5.48"
+                ],
+                "sizeBytes": 104626608
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.33.2"
+                ],
+                "sizeBytes": 99152221
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.33.1"
+                ],
+                "sizeBytes": 99143517
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.32.6"
+                ],
+                "sizeBytes": 95351133
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.32.5"
+                ],
+                "sizeBytes": 95321945
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.31.10"
+                ],
+                "sizeBytes": 93299037
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.31.9"
+                ],
+                "sizeBytes": 93184861
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.14"
+                ],
+                "sizeBytes": 86507869
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.13"
+                ],
+                "sizeBytes": 86393693
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy@sha256:f89d816f1574f44932279e647003524b4f1ee2f610f3fcf6fb8d64a4e9b8e570",
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.12"
+                ],
+                "sizeBytes": 86385501
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.21"
+                ],
+                "sizeBytes": 86108791
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.20"
+                ],
+                "sizeBytes": 86102033
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.5.42"
+                ],
+                "sizeBytes": 84680442
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.5.44"
+                ],
+                "sizeBytes": 84666530
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.29.15"
+                ],
+                "sizeBytes": 84648797
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.29.14"
+                ],
+                "sizeBytes": 84243293
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.28.101-akslts"
+                ],
+                "sizeBytes": 83041629
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.28.100-akslts"
+                ],
+                "sizeBytes": 83041629
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.27.103-akslts"
+                ],
+                "sizeBytes": 81187677
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.27.102-akslts"
+                ],
+                "sizeBytes": 81187165
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.6.30"
+                ],
+                "sizeBytes": 74320505
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.30.12"
+                ],
+                "sizeBytes": 66717906
+              }
+            ],
+            "nodeInfo": {
+              "architecture": "amd64",
+              "bootID": "2a0584dc-30ae-4316-b42c-8ea6e8ac5771",
+              "containerRuntimeVersion": "containerd://1.7.27-1",
+              "kernelVersion": "5.15.0-1091-azure",
+              "kubeProxyVersion": "v1.30.12",
+              "kubeletVersion": "v1.30.12",
+              "machineID": "fa89572d41b04847b0f7856b2b5b3fef",
+              "operatingSystem": "linux",
+              "osImage": "Ubuntu 22.04.5 LTS",
+              "systemUUID": "d066b9f1-d445-4203-a81e-b1bc1c4e288b"
+            },
+            "volumesAttached": [
+              {
+                "devicePath": "",
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-080d507a-d0fd-4d2f-b77f-3792352cfdad"
+              }
+            ],
+            "volumesInUse": [
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-080d507a-d0fd-4d2f-b77f-3792352cfdad"
+            ]
+          }
+        },
+        {
+          "apiVersion": "v1",
+          "kind": "Node",
+          "metadata": {
+            "annotations": {
+              "alpha.kubernetes.io/provided-node-ip": "10.224.0.6",
+              "csi.volume.kubernetes.io/nodeid": "{\"disk.csi.azure.com\":\"aks-nodepool1-24233830-vmss000003\",\"file.csi.azure.com\":\"aks-nodepool1-24233830-vmss000003\"}",
+              "node.alpha.kubernetes.io/ttl": "0",
+              "volumes.kubernetes.io/controller-managed-attach-detach": "true"
+            },
+            "creationTimestamp": "2025-08-04T00:58:35Z",
+            "labels": {
+              "agentpool": "nodepool1",
+              "beta.kubernetes.io/arch": "amd64",
+              "beta.kubernetes.io/instance-type": "Standard_B2s",
+              "beta.kubernetes.io/os": "linux",
+              "failure-domain.beta.kubernetes.io/region": "eastus",
+              "failure-domain.beta.kubernetes.io/zone": "0",
+              "kubernetes.azure.com/agentpool": "nodepool1",
+              "kubernetes.azure.com/azure-cni-overlay": "true",
+              "kubernetes.azure.com/cluster": "MC_KoreNet-RG_korenet-cluster_eastus",
+              "kubernetes.azure.com/consolidated-additional-properties": "868d9571-70cc-11f0-962c-8a92f3136d69",
+              "kubernetes.azure.com/kubelet-identity-client-id": "7c6ddee2-5acf-4f73-825e-c121f65ccc00",
+              "kubernetes.azure.com/kubelet-serving-ca": "cluster",
+              "kubernetes.azure.com/mode": "system",
+              "kubernetes.azure.com/network-name": "aks-vnet-30761937",
+              "kubernetes.azure.com/network-policy": "none",
+              "kubernetes.azure.com/network-resourcegroup": "KoreNet-RG",
+              "kubernetes.azure.com/network-subnet": "aks-subnet",
+              "kubernetes.azure.com/network-subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+              "kubernetes.azure.com/node-image-version": "AKSUbuntu-2204gen2containerd-202507.21.0",
+              "kubernetes.azure.com/nodenetwork-vnetguid": "35233d7e-b7e4-4ff4-a2a2-e25ca7faae5e",
+              "kubernetes.azure.com/nodepool-type": "VirtualMachineScaleSets",
+              "kubernetes.azure.com/os-sku": "Ubuntu",
+              "kubernetes.azure.com/os-sku-effective": "Ubuntu2204",
+              "kubernetes.azure.com/os-sku-requested": "Ubuntu",
+              "kubernetes.azure.com/podnetwork-type": "overlay",
+              "kubernetes.azure.com/role": "agent",
+              "kubernetes.azure.com/storageprofile": "managed",
+              "kubernetes.azure.com/storagetier": "Premium_LRS",
+              "kubernetes.io/arch": "amd64",
+              "kubernetes.io/hostname": "aks-nodepool1-24233830-vmss000003",
+              "kubernetes.io/os": "linux",
+              "node.kubernetes.io/instance-type": "Standard_B2s",
+              "storageprofile": "managed",
+              "storagetier": "Premium_LRS",
+              "topology.disk.csi.azure.com/zone": "",
+              "topology.kubernetes.io/region": "eastus",
+              "topology.kubernetes.io/zone": "0"
+            },
+            "name": "aks-nodepool1-24233830-vmss000003",
+            "resourceVersion": "8139422",
+            "uid": "e97597c6-2e29-41f2-a6fa-35d8ae8f9cbf"
+          },
+          "spec": {
+            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/3"
+          },
+          "status": {
+            "addresses": [
+              {
+                "address": "10.224.0.6",
+                "type": "InternalIP"
+              },
+              {
+                "address": "aks-nodepool1-24233830-vmss000003",
+                "type": "Hostname"
+              }
+            ],
+            "allocatable": {
+              "cpu": "1900m",
+              "ephemeral-storage": "119703055367",
+              "hugepages-1Gi": "0",
+              "hugepages-2Mi": "0",
+              "memory": "2856348Ki",
+              "pods": "250"
+            },
+            "capacity": {
+              "cpu": "2",
+              "ephemeral-storage": "129886128Ki",
+              "hugepages-1Gi": "0",
+              "hugepages-2Mi": "0",
+              "memory": "4007324Ki",
+              "pods": "250"
+            },
+            "conditions": [
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "containerd is functioning properly",
+                "reason": "NoFrequentContainerdRestart",
+                "status": "False",
+                "type": "FrequentContainerdRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "node is functioning properly",
+                "reason": "NoFrequentUnregisterNetDevice",
+                "status": "False",
+                "type": "FrequentUnregisterNetDevice"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "container runtime service is up",
+                "reason": "ContainerRuntimeIsUp",
+                "status": "False",
+                "type": "ContainerRuntimeProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "kernel has no deadlock",
+                "reason": "KernelHasNoDeadlock",
+                "status": "False",
+                "type": "KernelDeadlock"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "kubelet is functioning properly",
+                "reason": "NoFrequentKubeletRestart",
+                "status": "False",
+                "type": "FrequentKubeletRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "docker is functioning properly",
+                "reason": "NoFrequentDockerRestart",
+                "status": "False",
+                "type": "FrequentDockerRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "Filesystem is healthy",
+                "reason": "FilesystemIsOK",
+                "status": "False",
+                "type": "FilesystemCorruptionProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "VM has no scheduled event",
+                "reason": "NoVMEventScheduled",
+                "status": "False",
+                "type": "VMEventScheduled"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "Filesystem is not read-only",
+                "reason": "FilesystemIsNotReadOnly",
+                "status": "False",
+                "type": "ReadonlyFilesystem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:38Z",
+                "lastTransitionTime": "2025-08-07T23:36:18Z",
+                "message": "kubelet service is up",
+                "reason": "KubeletIsUp",
+                "status": "False",
+                "type": "KubeletProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:50Z",
+                "lastTransitionTime": "2025-08-04T00:58:35Z",
+                "message": "kubelet has sufficient memory available",
+                "reason": "KubeletHasSufficientMemory",
+                "status": "False",
+                "type": "MemoryPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:50Z",
+                "lastTransitionTime": "2025-08-04T00:58:35Z",
+                "message": "kubelet has no disk pressure",
+                "reason": "KubeletHasNoDiskPressure",
+                "status": "False",
+                "type": "DiskPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:50Z",
+                "lastTransitionTime": "2025-08-04T00:58:35Z",
+                "message": "kubelet has sufficient PID available",
+                "reason": "KubeletHasSufficientPID",
+                "status": "False",
+                "type": "PIDPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:02:50Z",
+                "lastTransitionTime": "2025-08-04T00:59:40Z",
+                "message": "kubelet is posting ready status",
+                "reason": "KubeletReady",
+                "status": "True",
+                "type": "Ready"
+              }
+            ],
+            "daemonEndpoints": {
+              "kubeletEndpoint": {
+                "Port": 10250
+              }
+            },
+            "images": [
+              {
+                "names": [
+                  "mcr.microsoft.com/aks/aks-gpu-cuda:550.144.03-20250609191705"
+                ],
+                "sizeBytes": 513155636
+              },
+              {
+                "names": [
+                  "korenetsacr.azurecr.io/paylockx-backend@sha256:582c75235c2e8d45b45c899c8ac220fbf6fc32ac00affe6124b28b35790a85ac",
+                  "korenetsacr.azurecr.io/paylockx-backend:stripe-fixed-final"
+                ],
+                "sizeBytes": 427773952
+              },
+              {
+                "names": [
+                  "korenetsacr.azurecr.io/korenet/api@sha256:28992a3de9124d57b8a742b279acaaaeec57c32dbe610cefbc843276e04e29f5",
+                  "korenetsacr.azurecr.io/korenet/api:1.0.8"
+                ],
+                "sizeBytes": 328241447
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.19.0-main-07-10-2025-36d292f8"
+                ],
+                "sizeBytes": 294660437
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images@sha256:32ea0de62351aed4d2881e0acd6cfbff1dd86801cba094d5d9d9121fdaeb7492",
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.18.0-main-06-19-2025-4901e151"
+                ],
+                "sizeBytes": 289698875
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod@sha256:e9fdc573397ec75a82be68cbc56a6ef65698c6bbc1ce3ff268b0a76ed18a6291",
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.1.27"
+                ],
+                "sizeBytes": 274761097
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.1.28"
+                ],
+                "sizeBytes": 272784669
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/retina-agent@sha256:23d790864a3921b6b3a1edda116fa9d9c624c07e7d0051120a93c91833a19ef7",
+                  "mcr.microsoft.com/containernetworking/retina-agent:v1.0.0-rc1"
+                ],
+                "sizeBytes": 269408007
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.16.6-250129"
+                ],
+                "sizeBytes": 224395607
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.16.5-250110"
+                ],
+                "sizeBytes": 224340974
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.5.48"
+                ],
+                "sizeBytes": 219344837
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.5.45"
+                ],
+                "sizeBytes": 219140795
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.4.59"
+                ],
+                "sizeBytes": 207697715
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.14.19-250129"
+                ],
+                "sizeBytes": 195911020
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.14.18-250107"
+                ],
+                "sizeBytes": 195584094
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.25.9"
+                ],
+                "sizeBytes": 173210422
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.26.6"
+                ],
+                "sizeBytes": 173140320
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.24.11"
+                ],
+                "sizeBytes": 170480481
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/retina-init@sha256:e5916cdec3e225bcae09888f2c31434f52fa0692c77af3ed49bd880671e41661",
+                  "mcr.microsoft.com/containernetworking/retina-init:v1.0.0-rc1"
+                ],
+                "sizeBytes": 142667722
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.19.0-main-07-10-2025-36d292f8-cfg"
+                ],
+                "sizeBytes": 128976978
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images@sha256:7f8321d4824ed6c718fd09b044a654a1c7de35e38961236911c17342a4821fcb",
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.18.0-main-06-19-2025-4901e151-cfg"
+                ],
+                "sizeBytes": 128973070
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.30.10"
+                ],
+                "sizeBytes": 120577350
+              },
+              {
+                "names": [
+                  "registry.k8s.io/ingress-nginx/controller@sha256:dc75a7baec7a3b827a5d7ab0acd10ab507904c7dad692365b3e3b596eca1afd2"
+                ],
+                "sizeBytes": 112734993
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.33.3"
+                ],
+                "sizeBytes": 112099523
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni@sha256:7fc936ddbcb68893b261cd75dc073b2e3ccff0ff2bde53d80d2023fe25f24fe0",
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.30"
+                ],
+                "sizeBytes": 108973802
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.32.5"
+                ],
+                "sizeBytes": 107057920
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.31.7"
+                ],
+                "sizeBytes": 106893396
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.33.2"
+                ],
+                "sizeBytes": 106697884
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.32.8"
+                ],
+                "sizeBytes": 106670099
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.31.11"
+                ],
+                "sizeBytes": 105978369
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-npm:v1.5.48"
+                ],
+                "sizeBytes": 104626608
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.33.2"
+                ],
+                "sizeBytes": 99152221
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.33.1"
+                ],
+                "sizeBytes": 99143517
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.32.6"
+                ],
+                "sizeBytes": 95351133
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.32.5"
+                ],
+                "sizeBytes": 95321945
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.31.10"
+                ],
+                "sizeBytes": 93299037
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.31.9"
+                ],
+                "sizeBytes": 93184861
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.14"
+                ],
+                "sizeBytes": 86507869
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.13"
+                ],
+                "sizeBytes": 86393693
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy@sha256:f89d816f1574f44932279e647003524b4f1ee2f610f3fcf6fb8d64a4e9b8e570",
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.12"
+                ],
+                "sizeBytes": 86385501
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.21"
+                ],
+                "sizeBytes": 86108791
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.20"
+                ],
+                "sizeBytes": 86102033
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.5.42"
+                ],
+                "sizeBytes": 84680442
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.5.44"
+                ],
+                "sizeBytes": 84666530
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.29.15"
+                ],
+                "sizeBytes": 84648797
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.29.14"
+                ],
+                "sizeBytes": 84243293
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.28.101-akslts"
+                ],
+                "sizeBytes": 83041629
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.28.100-akslts"
+                ],
+                "sizeBytes": 83041629
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.27.103-akslts"
+                ],
+                "sizeBytes": 81187677
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.27.102-akslts"
+                ],
+                "sizeBytes": 81187165
+              }
+            ],
+            "nodeInfo": {
+              "architecture": "amd64",
+              "bootID": "b8a77952-975d-4ef6-9d4d-03172c7d7a4a",
+              "containerRuntimeVersion": "containerd://1.7.27-1",
+              "kernelVersion": "5.15.0-1091-azure",
+              "kubeProxyVersion": "v1.30.12",
+              "kubeletVersion": "v1.30.12",
+              "machineID": "ba425562d1154381bf44e363cdcfae15",
+              "operatingSystem": "linux",
+              "osImage": "Ubuntu 22.04.5 LTS",
+              "systemUUID": "7b91f45c-0e0d-4b8d-b453-58cfe525ce17"
+            },
+            "volumesAttached": [
+              {
+                "devicePath": "",
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-06770df9-b061-4914-b0ef-d6b576aa5d8e"
+              },
+              {
+                "devicePath": "",
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e8d434a0-212b-4895-ab5c-f99c2ee1f74a"
+              }
+            ],
+            "volumesInUse": [
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-06770df9-b061-4914-b0ef-d6b576aa5d8e",
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e8d434a0-212b-4895-ab5c-f99c2ee1f74a"
+            ]
+          }
+        },
+        {
+          "apiVersion": "v1",
+          "kind": "Node",
+          "metadata": {
+            "annotations": {
+              "alpha.kubernetes.io/provided-node-ip": "10.224.0.7",
+              "csi.volume.kubernetes.io/nodeid": "{\"disk.csi.azure.com\":\"aks-nodepool1-24233830-vmss000004\",\"file.csi.azure.com\":\"aks-nodepool1-24233830-vmss000004\"}",
+              "node.alpha.kubernetes.io/ttl": "0",
+              "volumes.kubernetes.io/controller-managed-attach-detach": "true"
+            },
+            "creationTimestamp": "2025-08-04T01:01:53Z",
+            "labels": {
+              "agentpool": "nodepool1",
+              "beta.kubernetes.io/arch": "amd64",
+              "beta.kubernetes.io/instance-type": "Standard_B2s",
+              "beta.kubernetes.io/os": "linux",
+              "failure-domain.beta.kubernetes.io/region": "eastus",
+              "failure-domain.beta.kubernetes.io/zone": "0",
+              "kubernetes.azure.com/agentpool": "nodepool1",
+              "kubernetes.azure.com/azure-cni-overlay": "true",
+              "kubernetes.azure.com/cluster": "MC_KoreNet-RG_korenet-cluster_eastus",
+              "kubernetes.azure.com/consolidated-additional-properties": "868d9571-70cc-11f0-962c-8a92f3136d69",
+              "kubernetes.azure.com/kubelet-identity-client-id": "7c6ddee2-5acf-4f73-825e-c121f65ccc00",
+              "kubernetes.azure.com/kubelet-serving-ca": "cluster",
+              "kubernetes.azure.com/mode": "system",
+              "kubernetes.azure.com/network-name": "aks-vnet-30761937",
+              "kubernetes.azure.com/network-policy": "none",
+              "kubernetes.azure.com/network-resourcegroup": "KoreNet-RG",
+              "kubernetes.azure.com/network-subnet": "aks-subnet",
+              "kubernetes.azure.com/network-subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+              "kubernetes.azure.com/node-image-version": "AKSUbuntu-2204gen2containerd-202507.21.0",
+              "kubernetes.azure.com/nodenetwork-vnetguid": "35233d7e-b7e4-4ff4-a2a2-e25ca7faae5e",
+              "kubernetes.azure.com/nodepool-type": "VirtualMachineScaleSets",
+              "kubernetes.azure.com/os-sku": "Ubuntu",
+              "kubernetes.azure.com/os-sku-effective": "Ubuntu2204",
+              "kubernetes.azure.com/os-sku-requested": "Ubuntu",
+              "kubernetes.azure.com/podnetwork-type": "overlay",
+              "kubernetes.azure.com/role": "agent",
+              "kubernetes.azure.com/storageprofile": "managed",
+              "kubernetes.azure.com/storagetier": "Premium_LRS",
+              "kubernetes.io/arch": "amd64",
+              "kubernetes.io/hostname": "aks-nodepool1-24233830-vmss000004",
+              "kubernetes.io/os": "linux",
+              "node.kubernetes.io/instance-type": "Standard_B2s",
+              "storageprofile": "managed",
+              "storagetier": "Premium_LRS",
+              "topology.disk.csi.azure.com/zone": "",
+              "topology.kubernetes.io/region": "eastus",
+              "topology.kubernetes.io/zone": "0"
+            },
+            "name": "aks-nodepool1-24233830-vmss000004",
+            "resourceVersion": "8139566",
+            "uid": "69cf5be2-6742-46ed-b06f-b1c41d3b54e4"
+          },
+          "spec": {
+            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/4"
+          },
+          "status": {
+            "addresses": [
+              {
+                "address": "10.224.0.7",
+                "type": "InternalIP"
+              },
+              {
+                "address": "aks-nodepool1-24233830-vmss000004",
+                "type": "Hostname"
+              }
+            ],
+            "allocatable": {
+              "cpu": "1900m",
+              "ephemeral-storage": "119703055367",
+              "hugepages-1Gi": "0",
+              "hugepages-2Mi": "0",
+              "memory": "2856348Ki",
+              "pods": "250"
+            },
+            "capacity": {
+              "cpu": "2",
+              "ephemeral-storage": "129886128Ki",
+              "hugepages-1Gi": "0",
+              "hugepages-2Mi": "0",
+              "memory": "4007324Ki",
+              "pods": "250"
+            },
+            "conditions": [
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:18Z",
+                "message": "container runtime service is up",
+                "reason": "ContainerRuntimeIsUp",
+                "status": "False",
+                "type": "ContainerRuntimeProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:18Z",
+                "message": "node is functioning properly",
+                "reason": "NoFrequentUnregisterNetDevice",
+                "status": "False",
+                "type": "FrequentUnregisterNetDevice"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:17Z",
+                "message": "kubelet is functioning properly",
+                "reason": "NoFrequentKubeletRestart",
+                "status": "False",
+                "type": "FrequentKubeletRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:18Z",
+                "message": "kernel has no deadlock",
+                "reason": "KernelHasNoDeadlock",
+                "status": "False",
+                "type": "KernelDeadlock"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:18Z",
+                "message": "Filesystem is healthy",
+                "reason": "FilesystemIsOK",
+                "status": "False",
+                "type": "FilesystemCorruptionProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:17Z",
+                "message": "VM has no scheduled event",
+                "reason": "NoVMEventScheduled",
+                "status": "False",
+                "type": "VMEventScheduled"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:17Z",
+                "message": "docker is functioning properly",
+                "reason": "NoFrequentDockerRestart",
+                "status": "False",
+                "type": "FrequentDockerRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:17Z",
+                "message": "kubelet service is up",
+                "reason": "KubeletIsUp",
+                "status": "False",
+                "type": "KubeletProblem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:18Z",
+                "message": "Filesystem is not read-only",
+                "reason": "FilesystemIsNotReadOnly",
+                "status": "False",
+                "type": "ReadonlyFilesystem"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:00:44Z",
+                "lastTransitionTime": "2025-08-08T04:32:17Z",
+                "message": "containerd is functioning properly",
+                "reason": "NoFrequentContainerdRestart",
+                "status": "False",
+                "type": "FrequentContainerdRestart"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:03:10Z",
+                "lastTransitionTime": "2025-08-04T01:01:53Z",
+                "message": "kubelet has sufficient memory available",
+                "reason": "KubeletHasSufficientMemory",
+                "status": "False",
+                "type": "MemoryPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:03:10Z",
+                "lastTransitionTime": "2025-08-04T01:01:53Z",
+                "message": "kubelet has no disk pressure",
+                "reason": "KubeletHasNoDiskPressure",
+                "status": "False",
+                "type": "DiskPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:03:10Z",
+                "lastTransitionTime": "2025-08-04T01:01:53Z",
+                "message": "kubelet has sufficient PID available",
+                "reason": "KubeletHasSufficientPID",
+                "status": "False",
+                "type": "PIDPressure"
+              },
+              {
+                "lastHeartbeatTime": "2025-08-09T10:03:10Z",
+                "lastTransitionTime": "2025-08-04T01:03:11Z",
+                "message": "kubelet is posting ready status",
+                "reason": "KubeletReady",
+                "status": "True",
+                "type": "Ready"
+              }
+            ],
+            "daemonEndpoints": {
+              "kubeletEndpoint": {
+                "Port": 10250
+              }
+            },
+            "images": [
+              {
+                "names": [
+                  "mcr.microsoft.com/aks/aks-gpu-cuda:550.144.03-20250609191705"
+                ],
+                "sizeBytes": 513155636
+              },
+              {
+                "names": [
+                  "korenetsacr.azurecr.io/korenet/api@sha256:28992a3de9124d57b8a742b279acaaaeec57c32dbe610cefbc843276e04e29f5",
+                  "korenetsacr.azurecr.io/korenet/api:1.0.8"
+                ],
+                "sizeBytes": 328241447
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.19.0-main-07-10-2025-36d292f8"
+                ],
+                "sizeBytes": 294660437
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images@sha256:32ea0de62351aed4d2881e0acd6cfbff1dd86801cba094d5d9d9121fdaeb7492",
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.18.0-main-06-19-2025-4901e151"
+                ],
+                "sizeBytes": 289698875
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod@sha256:e9fdc573397ec75a82be68cbc56a6ef65698c6bbc1ce3ff268b0a76ed18a6291",
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.1.27"
+                ],
+                "sizeBytes": 274761097
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod:3.1.28"
+                ],
+                "sizeBytes": 272784669
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/retina-agent@sha256:23d790864a3921b6b3a1edda116fa9d9c624c07e7d0051120a93c91833a19ef7",
+                  "mcr.microsoft.com/containernetworking/retina-agent:v1.0.0-rc1"
+                ],
+                "sizeBytes": 269408007
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.16.6-250129"
+                ],
+                "sizeBytes": 224395607
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.16.5-250110"
+                ],
+                "sizeBytes": 224340974
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.5.48"
+                ],
+                "sizeBytes": 219344837
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.5.45"
+                ],
+                "sizeBytes": 219140795
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.4.59"
+                ],
+                "sizeBytes": 207697715
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.14.19-250129"
+                ],
+                "sizeBytes": 195911020
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/cilium/cilium:v1.14.18-250107"
+                ],
+                "sizeBytes": 195584094
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.25.9"
+                ],
+                "sizeBytes": 173210422
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.26.6"
+                ],
+                "sizeBytes": 173140320
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/blob-csi:v1.24.11"
+                ],
+                "sizeBytes": 170480481
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/retina-init@sha256:e5916cdec3e225bcae09888f2c31434f52fa0692c77af3ed49bd880671e41661",
+                  "mcr.microsoft.com/containernetworking/retina-init:v1.0.0-rc1"
+                ],
+                "sizeBytes": 142667722
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/azuremonitor/containerinsights/ciprod/prometheus-collector/images:6.19.0-main-07-10-2025-36d292f8-cfg"
+                ],
+                "sizeBytes": 128976978
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.30.10"
+                ],
+                "sizeBytes": 120577350
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.33.3"
+                ],
+                "sizeBytes": 112099523
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni@sha256:7fc936ddbcb68893b261cd75dc073b2e3ccff0ff2bde53d80d2023fe25f24fe0",
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.30"
+                ],
+                "sizeBytes": 108973802
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.32.5"
+                ],
+                "sizeBytes": 107057920
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azurefile-csi:v1.31.7"
+                ],
+                "sizeBytes": 106893396
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.33.2"
+                ],
+                "sizeBytes": 106697884
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.32.8"
+                ],
+                "sizeBytes": 106670099
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.31.11"
+                ],
+                "sizeBytes": 105978369
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-npm:v1.5.48"
+                ],
+                "sizeBytes": 104626608
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.33.2"
+                ],
+                "sizeBytes": 99152221
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.33.1"
+                ],
+                "sizeBytes": 99143517
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.32.6"
+                ],
+                "sizeBytes": 95351133
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.32.5"
+                ],
+                "sizeBytes": 95321945
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.31.10"
+                ],
+                "sizeBytes": 93299037
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.31.9"
+                ],
+                "sizeBytes": 93184861
+              },
+              {
+                "names": [
+                  "docker.io/bitnami/postgresql@sha256:c9d75b4521dbb75747d936504cb16031a087ae51755868c6b4e7fad0e2b8615d",
+                  "docker.io/bitnami/postgresql:15.1.0-debian-11-r20"
+                ],
+                "sizeBytes": 92577975
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.14"
+                ],
+                "sizeBytes": 86507869
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.13"
+                ],
+                "sizeBytes": 86393693
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy@sha256:f89d816f1574f44932279e647003524b4f1ee2f610f3fcf6fb8d64a4e9b8e570",
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.30.12"
+                ],
+                "sizeBytes": 86385501
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.21"
+                ],
+                "sizeBytes": 86108791
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.6.20"
+                ],
+                "sizeBytes": 86102033
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.5.42"
+                ],
+                "sizeBytes": 84680442
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cni:v1.5.44"
+                ],
+                "sizeBytes": 84666530
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.29.15"
+                ],
+                "sizeBytes": 84648797
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.29.14"
+                ],
+                "sizeBytes": 84243293
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.28.101-akslts"
+                ],
+                "sizeBytes": 83041629
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.28.100-akslts"
+                ],
+                "sizeBytes": 83041629
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.27.103-akslts"
+                ],
+                "sizeBytes": 81187677
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes/kube-proxy:v1.27.102-akslts"
+                ],
+                "sizeBytes": 81187165
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/containernetworking/azure-cns:v1.6.30"
+                ],
+                "sizeBytes": 74320505
+              },
+              {
+                "names": [
+                  "mcr.microsoft.com/oss/kubernetes-csi/azuredisk-csi:v1.30.12"
+                ],
+                "sizeBytes": 66717906
+              }
+            ],
+            "nodeInfo": {
+              "architecture": "amd64",
+              "bootID": "5813fb1d-efce-4b53-bf12-c15991ccc8c3",
+              "containerRuntimeVersion": "containerd://1.7.27-1",
+              "kernelVersion": "5.15.0-1091-azure",
+              "kubeProxyVersion": "v1.30.12",
+              "kubeletVersion": "v1.30.12",
+              "machineID": "76f1d155e96a402db6fd03eab47c38a3",
+              "operatingSystem": "linux",
+              "osImage": "Ubuntu 22.04.5 LTS",
+              "systemUUID": "cc44d10e-89a3-43d9-a485-126337d0180d"
+            },
+            "volumesAttached": [
+              {
+                "devicePath": "",
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e303409d-c068-4dcb-bcb3-5a32196492f9"
+              },
+              {
+                "devicePath": "",
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-234d0801-e305-432d-9dcc-2a148d64ad4f"
+              },
+              {
+                "devicePath": "",
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-4788081f-5a02-49df-8374-41f1a4874652"
+              }
+            ],
+            "volumesInUse": [
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-234d0801-e305-432d-9dcc-2a148d64ad4f",
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-4788081f-5a02-49df-8374-41f1a4874652",
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e303409d-c068-4dcb-bcb3-5a32196492f9"
+            ]
+          }
+        }
+      ],
+      "kind": "List",
+      "metadata": {
+        "resourceVersion": ""
+      }
+    },
+    "ingress_service": {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "annotations": {
+          "meta.helm.sh/release-name": "ingress-nginx",
+          "meta.helm.sh/release-namespace": "ingress-nginx"
+        },
+        "creationTimestamp": "2025-07-30T20:27:14Z",
+        "finalizers": [
+          "service.kubernetes.io/load-balancer-cleanup"
+        ],
+        "labels": {
+          "app.kubernetes.io/component": "controller",
+          "app.kubernetes.io/instance": "ingress-nginx",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "ingress-nginx",
+          "app.kubernetes.io/part-of": "ingress-nginx",
+          "app.kubernetes.io/version": "1.13.0",
+          "helm.sh/chart": "ingress-nginx-4.13.0"
+        },
+        "name": "ingress-nginx-controller",
+        "namespace": "ingress-nginx",
+        "resourceVersion": "3917508",
+        "uid": "052fd861-0902-4fcc-ac5d-3e8959df73cf"
+      },
+      "spec": {
+        "allocateLoadBalancerNodePorts": true,
+        "clusterIP": "10.0.109.46",
+        "clusterIPs": [
+          "10.0.109.46"
+        ],
+        "externalTrafficPolicy": "Cluster",
+        "internalTrafficPolicy": "Cluster",
+        "ipFamilies": [
+          "IPv4"
+        ],
+        "ipFamilyPolicy": "SingleStack",
+        "ports": [
+          {
+            "appProtocol": "http",
+            "name": "http",
+            "nodePort": 31324,
+            "port": 80,
+            "protocol": "TCP",
+            "targetPort": "http"
+          },
+          {
+            "appProtocol": "https",
+            "name": "https",
+            "nodePort": 32747,
+            "port": 443,
+            "protocol": "TCP",
+            "targetPort": "https"
+          }
+        ],
+        "selector": {
+          "app.kubernetes.io/component": "controller",
+          "app.kubernetes.io/instance": "ingress-nginx",
+          "app.kubernetes.io/name": "ingress-nginx"
+        },
+        "sessionAffinity": "None",
+        "type": "LoadBalancer"
+      },
+      "status": {
+        "loadBalancer": {
+          "ingress": [
+            {
+              "ip": "51.8.19.83",
+              "ipMode": "VIP"
+            }
+          ]
+        }
+      }
+    },
+    "certificates": {
+      "apiVersion": "v1",
+      "items": [
+        {
+          "apiVersion": "cert-manager.io/v1",
+          "kind": "Certificate",
+          "metadata": {
+            "creationTimestamp": "2025-07-29T23:56:28Z",
+            "generation": 1,
+            "labels": {
+              "app.kubernetes.io/instance": "isdo-api",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "isdo-api",
+              "app.kubernetes.io/version": "1.0.0",
+              "helm.sh/chart": "isdo-api-0.1.0"
+            },
+            "name": "isdo-api-tls",
+            "namespace": "isdo",
+            "ownerReferences": [
+              {
+                "apiVersion": "networking.k8s.io/v1",
+                "blockOwnerDeletion": true,
+                "controller": true,
+                "kind": "Ingress",
+                "name": "isdo-api",
+                "uid": "9b267d28-8dc2-4b09-a8e4-d312869a7f37"
+              }
+            ],
+            "resourceVersion": "8130702",
+            "uid": "09fd063c-6c0c-4c60-be09-584dd2381541"
+          },
+          "spec": {
+            "dnsNames": [
+              "isdo.korenet.cloud"
+            ],
+            "issuerRef": {
+              "group": "cert-manager.io",
+              "kind": "ClusterIssuer",
+              "name": "letsencrypt-prod-paylockx"
+            },
+            "secretName": "isdo-api-tls",
+            "usages": [
+              "digital signature",
+              "key encipherment"
+            ]
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2025-08-09T09:50:14Z",
+                "message": "The certificate request has failed to complete and will be retried: Failed to wait for order resource \"isdo-api-tls-1-2190131700\" to become ready: order is in \"errored\" state: Failed to retrieve Order resource: 404 urn:ietf:params:acme:error:malformed: No order for ID 412336276811",
+                "observedGeneration": 1,
+                "reason": "Failed",
+                "status": "False",
+                "type": "Issuing"
+              },
+              {
+                "lastTransitionTime": "2025-07-29T23:56:28Z",
+                "message": "Issuing certificate as Secret does not exist",
+                "observedGeneration": 1,
+                "reason": "DoesNotExist",
+                "status": "False",
+                "type": "Ready"
+              }
+            ],
+            "failedIssuanceAttempts": 1,
+            "lastFailureTime": "2025-08-09T09:50:14Z"
+          }
+        },
+        {
+          "apiVersion": "cert-manager.io/v1",
+          "kind": "Certificate",
+          "metadata": {
+            "annotations": {
+              "cert-manager.io/force-renewal": "1753877979",
+              "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"cert-manager.io/v1\",\"kind\":\"Certificate\",\"metadata\":{\"annotations\":{},\"name\":\"korenet-payment-services-tls\",\"namespace\":\"korenet-payment\"},\"spec\":{\"dnsNames\":[\"pay.korenet.cloud\",\"connect.korenet.cloud\",\"rails.korenet.cloud\",\"wealth.korenet.cloud\",\"bank.korenet.cloud\"],\"issuerRef\":{\"kind\":\"ClusterIssuer\",\"name\":\"letsencrypt-prod-paylockx\"},\"secretName\":\"korenet-payment-services-tls\"}}\n"
+            },
+            "creationTimestamp": "2025-07-30T12:15:30Z",
+            "generation": 1,
+            "name": "korenet-payment-services-tls",
+            "namespace": "korenet-payment",
+            "resourceVersion": "8130427",
+            "uid": "f8c1c5fc-a160-4a26-8913-a9f562ad4ae5"
+          },
+          "spec": {
+            "dnsNames": [
+              "pay.korenet.cloud",
+              "connect.korenet.cloud",
+              "rails.korenet.cloud",
+              "wealth.korenet.cloud",
+              "bank.korenet.cloud"
+            ],
+            "issuerRef": {
+              "kind": "ClusterIssuer",
+              "name": "letsencrypt-prod-paylockx"
+            },
+            "secretName": "korenet-payment-services-tls"
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2025-07-30T12:15:30Z",
+                "message": "Issuing certificate as Secret was previously issued by \"Issuer.cert-manager.io/\"",
+                "observedGeneration": 1,
+                "reason": "IncorrectIssuer",
+                "status": "False",
+                "type": "Ready"
+              },
+              {
+                "lastTransitionTime": "2025-08-09T09:50:05Z",
+                "message": "The certificate request has failed to complete and will be retried: Failed to wait for order resource \"korenet-payment-services-tls-1-3563933862\" to become ready: order is in \"errored\" state: Failed to retrieve Order resource: 404 urn:ietf:params:acme:error:malformed: No order for ID 412530638871",
+                "observedGeneration": 1,
+                "reason": "Failed",
+                "status": "False",
+                "type": "Issuing"
+              }
+            ],
+            "failedIssuanceAttempts": 1,
+            "lastFailureTime": "2025-08-09T09:50:05Z",
+            "notAfter": "2025-10-28T12:05:52Z",
+            "notBefore": "2025-07-30T12:05:52Z",
+            "renewalTime": "2025-09-28T12:05:52Z"
+          }
+        },
+        {
+          "apiVersion": "cert-manager.io/v1",
+          "kind": "Certificate",
+          "metadata": {
+            "creationTimestamp": "2025-08-09T09:56:58Z",
+            "generation": 2,
+            "labels": {
+              "app.kubernetes.io/instance": "korenet-enterprise",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "korenet-api",
+              "app.kubernetes.io/version": "1.0.0",
+              "helm.sh/chart": "korenet-api-1.0.0"
+            },
+            "name": "korenet-api-tls",
+            "namespace": "korenet",
+            "ownerReferences": [
+              {
+                "apiVersion": "networking.k8s.io/v1",
+                "blockOwnerDeletion": true,
+                "controller": true,
+                "kind": "Ingress",
+                "name": "korenet-enterprise-korenet-api",
+                "uid": "84579b5e-ada1-4bac-ab37-568757550d48"
+              }
+            ],
+            "resourceVersion": "8138341",
+            "uid": "d563fc00-7d86-43e7-bd86-49d9dccc90e3"
+          },
+          "spec": {
+            "dnsNames": [
+              "api.korenet.cloud",
+              "hooks.korenet.cloud",
+              "openbanking.korenet.cloud",
+              "settlement.korenet.cloud",
+              "lick.korenet.cloud",
+              "pulse.korenet.cloud",
+              "ids.korenet.cloud",
+              "id.korenet.cloud",
+              "values.korenet.cloud",
+              "rrr.korenet.cloud",
+              "sahara.korenet.cloud",
+              "control.korenet.cloud",
+              "onboarding.korenet.cloud",
+              "auth.korenet.cloud",
+              "chain.korenet.cloud",
+              "benjii.korenet.cloud",
+              "api.korecollective.co.za",
+              "watchdog.korenet.cloud",
+              "doctor.korenet.cloud",
+              "ledger.korenet.cloud",
+              "verify.korenet.cloud",
+              "sentinel.korenet.cloud",
+              "sentinelapi.korenet.cloud",
+              "sentinelmobile.korenet.cloud",
+              "explorer.korenet.cloud",
+              "audit.korenet.cloud",
+              "bond.korenet.cloud",
+              "crypto.korenet.cloud",
+              "one.korenet.cloud"
+            ],
+            "issuerRef": {
+              "group": "cert-manager.io",
+              "kind": "ClusterIssuer",
+              "name": "letsencrypt-prod-simple"
+            },
+            "secretName": "korenet-api-tls",
+            "usages": [
+              "digital signature",
+              "key encipherment"
+            ]
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2025-08-09T09:56:58Z",
+                "message": "Issuing certificate as Secret does not exist",
+                "observedGeneration": 2,
+                "reason": "DoesNotExist",
+                "status": "False",
+                "type": "Ready"
+              },
+              {
+                "lastTransitionTime": "2025-08-09T10:01:06Z",
+                "message": "The certificate request has failed to complete and will be retried: Failed to wait for order resource \"korenet-api-tls-1-1963081145\" to become ready: order is in \"invalid\" state: ",
+                "observedGeneration": 2,
+                "reason": "Failed",
+                "status": "False",
+                "type": "Issuing"
+              }
+            ],
+            "failedIssuanceAttempts": 1,
+            "lastFailureTime": "2025-08-09T10:01:06Z"
+          }
+        },
+        {
+          "apiVersion": "cert-manager.io/v1",
+          "kind": "Certificate",
+          "metadata": {
+            "creationTimestamp": "2025-08-09T09:56:58Z",
+            "generation": 2,
+            "labels": {
+              "app.kubernetes.io/instance": "korenet-enterprise",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "treasury-module",
+              "app.kubernetes.io/version": "1.0.0",
+              "helm.sh/chart": "treasury-module-1.0.0"
+            },
+            "name": "koretreasury-tls",
+            "namespace": "korenet",
+            "ownerReferences": [
+              {
+                "apiVersion": "networking.k8s.io/v1",
+                "blockOwnerDeletion": true,
+                "controller": true,
+                "kind": "Ingress",
+                "name": "korenet-enterprise-treasury-module",
+                "uid": "eae80761-e97a-4f4e-bf94-29e8af36c59f"
+              }
+            ],
+            "resourceVersion": "8138790",
+            "uid": "af7bafb8-e121-4140-acc7-32d54ad0db2b"
+          },
+          "spec": {
+            "dnsNames": [
+              "koretreasury.korenet.cloud"
+            ],
+            "issuerRef": {
+              "group": "cert-manager.io",
+              "kind": "ClusterIssuer",
+              "name": "letsencrypt-prod-simple"
+            },
+            "secretName": "koretreasury-tls",
+            "usages": [
+              "digital signature",
+              "key encipherment"
+            ]
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2025-08-09T09:56:58Z",
+                "message": "Issuing certificate as Secret does not exist",
+                "observedGeneration": 2,
+                "reason": "DoesNotExist",
+                "status": "False",
+                "type": "Ready"
+              },
+              {
+                "lastTransitionTime": "2025-08-09T10:02:06Z",
+                "message": "The certificate request has failed to complete and will be retried: Failed to wait for order resource \"koretreasury-tls-1-2047268068\" to become ready: order is in \"invalid\" state: ",
+                "observedGeneration": 2,
+                "reason": "Failed",
+                "status": "False",
+                "type": "Issuing"
+              }
+            ],
+            "failedIssuanceAttempts": 1,
+            "lastFailureTime": "2025-08-09T10:02:06Z"
+          }
+        },
+        {
+          "apiVersion": "cert-manager.io/v1",
+          "kind": "Certificate",
+          "metadata": {
+            "creationTimestamp": "2025-07-30T20:24:48Z",
+            "generation": 1,
+            "labels": {
+              "app.kubernetes.io/instance": "paylockx-cryptohost",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "paylockx-cryptohost",
+              "app.kubernetes.io/version": "1.0.0",
+              "helm.sh/chart": "paylockx-cryptohost-1.0.0"
+            },
+            "name": "paylockx-cryptohost-tls",
+            "namespace": "paylockx-cryptohost",
+            "ownerReferences": [
+              {
+                "apiVersion": "networking.k8s.io/v1",
+                "blockOwnerDeletion": true,
+                "controller": true,
+                "kind": "Ingress",
+                "name": "paylockx-cryptohost",
+                "uid": "54d7fb4f-8451-4226-88be-b0bf1914956a"
+              }
+            ],
+            "resourceVersion": "8130644",
+            "uid": "feb2d7e6-98cf-447c-b516-1d6396c34ec7"
+          },
+          "spec": {
+            "dnsNames": [
+              "cryptohost.korenet.cloud"
+            ],
+            "issuerRef": {
+              "group": "cert-manager.io",
+              "kind": "ClusterIssuer",
+              "name": "letsencrypt-prod-paylockx"
+            },
+            "secretName": "paylockx-cryptohost-tls",
+            "usages": [
+              "digital signature",
+              "key encipherment"
+            ]
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2025-07-30T20:24:48Z",
+                "message": "Issuing certificate as Secret does not exist",
+                "observedGeneration": 1,
+                "reason": "DoesNotExist",
+                "status": "False",
+                "type": "Ready"
+              },
+              {
+                "lastTransitionTime": "2025-08-09T09:50:11Z",
+                "message": "The certificate request has failed to complete and will be retried: Failed to wait for order resource \"paylockx-cryptohost-tls-1-658944366\" to become ready: order is in \"errored\" state: Failed to retrieve Order resource: 404 urn:ietf:params:acme:error:malformed: No order for ID 412650952301",
+                "observedGeneration": 1,
+                "reason": "Failed",
+                "status": "False",
+                "type": "Issuing"
+              }
+            ],
+            "failedIssuanceAttempts": 1,
+            "lastFailureTime": "2025-08-09T09:50:11Z"
+          }
+        },
+        {
+          "apiVersion": "cert-manager.io/v1",
+          "kind": "Certificate",
+          "metadata": {
+            "creationTimestamp": "2025-07-30T12:09:58Z",
+            "generation": 1,
+            "labels": {
+              "app.kubernetes.io/instance": "paylockx-stripe",
+              "app.kubernetes.io/managed-by": "Helm",
+              "app.kubernetes.io/name": "paylockx-cryptohost",
+              "app.kubernetes.io/version": "1.0.0",
+              "helm.sh/chart": "paylockx-cryptohost-1.0.0"
+            },
+            "name": "paylockx-stripe-tls",
+            "namespace": "paylockx-stripe",
+            "ownerReferences": [
+              {
+                "apiVersion": "networking.k8s.io/v1",
+                "blockOwnerDeletion": true,
+                "controller": true,
+                "kind": "Ingress",
+                "name": "paylockx-stripe-paylockx-cryptohost",
+                "uid": "7f284da8-179d-4235-8a6f-ce6db1744242"
+              }
+            ],
+            "resourceVersion": "3765636",
+            "uid": "9ac1b81a-2251-413c-bd8d-b9e34d588131"
+          },
+          "spec": {
+            "dnsNames": [
+              "stripe.korenet.cloud"
+            ],
+            "issuerRef": {
+              "group": "cert-manager.io",
+              "kind": "ClusterIssuer",
+              "name": "letsencrypt-prod"
+            },
+            "secretName": "paylockx-stripe-tls",
+            "usages": [
+              "digital signature",
+              "key encipherment"
+            ]
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2025-07-30T12:09:58Z",
+                "message": "Issuing certificate as Secret does not exist",
+                "observedGeneration": 1,
+                "reason": "DoesNotExist",
+                "status": "True",
+                "type": "Issuing"
+              },
+              {
+                "lastTransitionTime": "2025-07-30T12:09:58Z",
+                "message": "Issuing certificate as Secret does not exist",
+                "observedGeneration": 1,
+                "reason": "DoesNotExist",
+                "status": "False",
+                "type": "Ready"
+              }
+            ],
+            "nextPrivateKeySecretName": "paylockx-stripe-tls-dmv6s"
+          }
+        },
+        {
+          "apiVersion": "cert-manager.io/v1",
+          "kind": "Certificate",
+          "metadata": {
+            "creationTimestamp": "2025-07-30T12:15:13Z",
+            "generation": 1,
+            "name": "stripe-korenet-tls",
+            "namespace": "paylockx-stripe",
+            "ownerReferences": [
+              {
+                "apiVersion": "networking.k8s.io/v1",
+                "blockOwnerDeletion": true,
+                "controller": true,
+                "kind": "Ingress",
+                "name": "paylockx-stripe-ingress",
+                "uid": "ec2e46a5-95a2-4bb3-9dcb-bb953d8c2873"
+              }
+            ],
+            "resourceVersion": "3767538",
+            "uid": "f0fd3453-3a6f-4115-9ece-2b8ba1bb896f"
+          },
+          "spec": {
+            "dnsNames": [
+              "stripe.korenet.cloud"
+            ],
+            "issuerRef": {
+              "group": "cert-manager.io",
+              "kind": "ClusterIssuer",
+              "name": "letsencrypt-prod"
+            },
+            "secretName": "stripe-korenet-tls",
+            "usages": [
+              "digital signature",
+              "key encipherment"
+            ]
+          },
+          "status": {
+            "conditions": [
+              {
+                "lastTransitionTime": "2025-07-30T12:15:13Z",
+                "message": "Issuing certificate as Secret does not exist",
+                "observedGeneration": 1,
+                "reason": "DoesNotExist",
+                "status": "True",
+                "type": "Issuing"
+              },
+              {
+                "lastTransitionTime": "2025-07-30T12:15:13Z",
+                "message": "Issuing certificate as Secret does not exist",
+                "observedGeneration": 1,
+                "reason": "DoesNotExist",
+                "status": "False",
+                "type": "Ready"
+              }
+            ],
+            "nextPrivateKeySecretName": "stripe-korenet-tls-q97rm"
+          }
+        }
+      ],
+      "kind": "List",
+      "metadata": {
+        "resourceVersion": ""
+      }
+    }
+  },
+  "dns_resolution": {
+    "vault.korenet.cloud": {
+      "ip": "51.8.19.83",
+      "resolves": true
+    },
+    "settlement.korenet.cloud": {
+      "ip": "51.8.19.83",
+      "resolves": true
+    },
+    "openbanking.korenet.cloud": {
+      "ip": "51.8.19.83",
+      "resolves": true
+    },
+    "monitor.korenet.cloud": {
+      "ip": "51.8.19.83",
+      "resolves": true
+    },
+    "koretreasury.korenet.cloud": {
+      "ip": "51.8.19.83",
+      "resolves": true
+    },
+    "watchdog.korenet.cloud": {
+      "ip": "51.8.19.83",
+      "resolves": true
+    },
+    "doctor.korenet.cloud": {
+      "ip": "51.8.19.83",
+      "resolves": true
+    }
+  },
+  "recommendations": [
+    "Address: Network connectivity blocked - both DNS target and load balancer IPs unreachable",
+    "Address: SSL certificates not ready - ACME challenges failing due to connectivity",
+    "1. Verify Azure NSG rules allow inbound traffic on ports 80/443 from Internet",
+    "2. Check if Azure Load Balancer is properly configured with backend pools",
+    "3. Ensure Kubernetes ingress controller is running and healthy",
+    "4. Verify Azure public IP is correctly assigned to load balancer",
+    "5. Test connectivity from within Azure network to isolate external vs internal issues",
+    "6. Consider using Azure Network Watcher for detailed connectivity diagnostics",
+    "7. Check if Azure DDoS protection or other security features are blocking traffic"
+  ]
+}
