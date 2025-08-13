@@ -8,6 +8,7 @@ builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddGrpc();
 builder.Services.AddScoped<IdentityService>();
+builder.Services.AddScoped<KoreID.Module.Services.IDeploymentIntegrationService, KoreID.Module.Services.DeploymentIntegrationService>();
 
 var app = builder.Build();
 

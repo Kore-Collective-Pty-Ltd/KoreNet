@@ -14,7 +14,7 @@ namespace Fabric.Data.Services
         public override async Task<CreateUserResponse> CreateUser(CreateUserRequest req, ServerCallContext ctx)
         {
             var id = Guid.NewGuid();
-            var user = new IdentityRecord { Id = id, Username = req.Username, Email = req.Email, CreatedAt = DateTime.UtcNow }; 
+            var user = new IdentityRecord { Id = id, Username = req.Username, Email = req.Email, CreatedAt = DateTime.UtcNow };
             await _repo.CreateAsync(user);
             return new CreateUserResponse { Success = true, UserId = id.ToString() };
         }

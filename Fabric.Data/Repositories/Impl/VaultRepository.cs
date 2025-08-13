@@ -41,6 +41,13 @@ namespace Fabric.Data.Repositories.Impl
             return await _context.Vaults.ToListAsync();
         }
 
+        public async Task<List<VaultRecord>> GetByOwnerIdAsync(string encryptedOwnerId)
+        {
+            return await _context.Vaults
+                .Where(v => v.EncryptedOwnerId == encryptedOwnerId)
+                .ToListAsync();
+        }
+
         public async Task<bool> ExistsAsync(Guid id)
         {
             return await _context.Vaults.AnyAsync(v => v.Id == id);
