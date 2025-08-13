@@ -6,7 +6,7 @@ namespace KoreNet.API.Models
     {
         [Required]
         public string ConsentId { get; set; } = string.Empty;
-        
+
         public string? AccountId { get; set; }
         public DateTime? FromDate { get; set; }
         public DateTime? ToDate { get; set; }
@@ -16,20 +16,20 @@ namespace KoreNet.API.Models
     {
         [Required]
         public string ConsentId { get; set; } = string.Empty;
-        
+
         [Required]
         public string DebtorAccountId { get; set; } = string.Empty;
-        
+
         [Required]
         public string CreditorAccountId { get; set; } = string.Empty;
-        
+
         [Required]
         [Range(0.01, double.MaxValue)]
         public decimal Amount { get; set; }
-        
+
         [Required]
         public string Currency { get; set; } = string.Empty;
-        
+
         public string? Reference { get; set; }
         public string? RemittanceInformation { get; set; }
         public DateTime? RequestedExecutionDate { get; set; }
@@ -39,10 +39,10 @@ namespace KoreNet.API.Models
     {
         [Required]
         public string ConsentId { get; set; } = string.Empty;
-        
+
         [Required]
         public string UserId { get; set; } = string.Empty;
-        
+
         public string? AuthenticationMethod { get; set; }
         public Dictionary<string, object>? AdditionalData { get; set; }
     }
@@ -51,13 +51,13 @@ namespace KoreNet.API.Models
     {
         [Required]
         public string EventType { get; set; } = string.Empty;
-        
+
         [Required]
         public string PaymentId { get; set; } = string.Empty;
-        
+
         [Required]
         public string Status { get; set; } = string.Empty;
-        
+
         public string? SettlementReference { get; set; }
         public DateTime Timestamp { get; set; }
         public string? Signature { get; set; }
@@ -172,11 +172,11 @@ namespace KoreNet.API.Models
     {
         [Required]
         public string CustodianId { get; set; } = string.Empty;
-        
+
         [Required]
         [Range(1000, double.MaxValue)]
         public decimal VaultAmount { get; set; }
-        
+
         public string? VaultPurpose { get; set; }
         public Dictionary<string, object>? AdditionalRequirements { get; set; }
     }
