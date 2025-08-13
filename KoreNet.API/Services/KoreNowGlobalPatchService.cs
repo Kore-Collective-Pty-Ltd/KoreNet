@@ -123,7 +123,11 @@ namespace KoreNet.API.Services
 
         private async Task<bool> ValidateKoreIdAsync(string koreId)
         {
-            return !string.IsNullOrEmpty(koreId) && koreId.StartsWith("KORE-ID:");
+            if (string.IsNullOrWhiteSpace(koreId))
+                return false;
+
+            var pdfPattern = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+            return System.Text.RegularExpressions.Regex.IsMatch(koreId, pdfPattern);
         }
 
         private int GetActivatedSystemsCount()
