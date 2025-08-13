@@ -79,6 +79,9 @@ global:
       auditRetentionDays: 2555
       merkleTreeDepth: 16
       blockchainNetwork: "EthereumMainnet"
+      
+  controlcenter:
+    authToken: ""
 
 korenet-api:
   enabled: true
