@@ -21,22 +21,22 @@ namespace KoreNet.API.Models
     {
         [Required]
         public string Currency { get; set; } = string.Empty;
-        
+
         [Required]
         public string Swift { get; set; } = string.Empty;
-        
+
         [Required]
         public string Bank { get; set; } = string.Empty;
-        
+
         public string? IntermediaryBank { get; set; }
         public string? IntermediaryAccount { get; set; }
         public List<AccountDetail> Accounts { get; set; } = new();
         public string? Account { get; set; }
         public string? Iban { get; set; }
-        
+
         [Required]
         public string LedgerMap { get; set; } = string.Empty;
-        
+
         public string? LedgerPrefix { get; set; }
         public IntermediaryDetails? Intermediary { get; set; }
     }
@@ -76,7 +76,7 @@ namespace KoreNet.API.Models
         public List<string> Engines { get; set; } = new()
         {
             "KoreNow FXCore",
-            "Livinci Conversion Gateway", 
+            "Livinci Conversion Gateway",
             "SuperSonik QuantumFX"
         };
         public string SupportedPairs { get; set; } = "ALL major + exotic pairs including crypto/fiat";
