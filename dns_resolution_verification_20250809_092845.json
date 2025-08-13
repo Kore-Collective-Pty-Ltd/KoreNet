@@ -1,0 +1,258 @@
+{
+  "timestamp": "2025-08-09T09:28:44.925719+00:00",
+  "total_domains": 35,
+  "domain_status": [
+    {
+      "domain": "api.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "hooks.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "openbanking.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "settlement.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "onboarding.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "lick.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "pulse.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "ids.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "id.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "values.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "rrr.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "sahara.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "control.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "admin.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "vault.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "payments.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "command.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "koreTreasury.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "watchdog.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "doctor.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "ledger.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "verify.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "sentinel.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "sentinelapi.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "sentinelmobile.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "explorer.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "audit.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "bond.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "crypto.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "one.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "monitor.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "auth.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "chain.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "benjii.korenet.cloud",
+      "resolves": true,
+      "ip_address": "51.8.19.83",
+      "error": null
+    },
+    {
+      "domain": "api.korecollective.co.za",
+      "resolves": false,
+      "ip_address": null,
+      "error": "[Errno -2] Name or service not known"
+    }
+  ],
+  "summary": {
+    "resolving": 34,
+    "failed": 1,
+    "ip_addresses": {
+      "51.8.19.83": [
+        "api.korenet.cloud",
+        "hooks.korenet.cloud",
+        "openbanking.korenet.cloud",
+        "settlement.korenet.cloud",
+        "onboarding.korenet.cloud",
+        "lick.korenet.cloud",
+        "pulse.korenet.cloud",
+        "ids.korenet.cloud",
+        "id.korenet.cloud",
+        "values.korenet.cloud",
+        "rrr.korenet.cloud",
+        "sahara.korenet.cloud",
+        "control.korenet.cloud",
+        "admin.korenet.cloud",
+        "vault.korenet.cloud",
+        "payments.korenet.cloud",
+        "command.korenet.cloud",
+        "koreTreasury.korenet.cloud",
+        "watchdog.korenet.cloud",
+        "doctor.korenet.cloud",
+        "ledger.korenet.cloud",
+        "verify.korenet.cloud",
+        "sentinel.korenet.cloud",
+        "sentinelapi.korenet.cloud",
+        "sentinelmobile.korenet.cloud",
+        "explorer.korenet.cloud",
+        "audit.korenet.cloud",
+        "bond.korenet.cloud",
+        "crypto.korenet.cloud",
+        "one.korenet.cloud",
+        "monitor.korenet.cloud",
+        "auth.korenet.cloud",
+        "chain.korenet.cloud",
+        "benjii.korenet.cloud"
+      ]
+    }
+  }
+}

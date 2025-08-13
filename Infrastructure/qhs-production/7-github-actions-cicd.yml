@@ -1,0 +1,240 @@
+name: Build & Deploy QHS to Production
+on:
+  push:
+    branches: [ main, production ]
+    paths:
+      - 'qhs-api/**'
+      - 'qpm/**'
+      - 'k8s/**'
+      - '.github/workflows/deploy-qhs.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'qhs-api/**'
+      - 'qpm/**'
+
+env:
+  REGISTRY: registry.korenet.tech
+  QHS_API_IMAGE: qhs/qhs-api
+  QPM_IMAGE: qhs/qpm
+  KUBERNETES_NAMESPACE: qhs
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+    
+    - name: Upload Trivy scan results
+      uses: github/codeql-action/upload-sarif@v3
+      if: always()
+      with:
+        sarif_file: 'trivy-results.sarif'
+
+  build-and-test:
+    runs-on: ubuntu-latest
+    needs: security-scan
+    outputs:
+      qhs-api-tag: ${{ steps.meta.outputs.qhs-api-tag }}
+      qpm-tag: ${{ steps.meta.outputs.qpm-tag }}
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+    
+    - name: Log in to Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ secrets.REGISTRY_USERNAME }}
+        password: ${{ secrets.REGISTRY_PASSWORD }}
+    
+    - name: Extract metadata
+      id: meta
+      run: |
+        QHS_API_TAG="${{ env.REGISTRY }}/${{ env.QHS_API_IMAGE }}:${{ github.sha }}"
+        QPM_TAG="${{ env.REGISTRY }}/${{ env.QPM_IMAGE }}:${{ github.sha }}"
+        echo "qhs-api-tag=${QHS_API_TAG}" >> $GITHUB_OUTPUT
+        echo "qpm-tag=${QPM_TAG}" >> $GITHUB_OUTPUT
+    
+    - name: Build and push QHS API image
+      uses: docker/build-push-action@v5
+      with:
+        context: ./qhs-api
+        file: ./qhs-api/Dockerfile
+        push: true
+        tags: ${{ steps.meta.outputs.qhs-api-tag }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        build-args: |
+          BUILD_VERSION=${{ github.sha }}
+          BUILD_DATE=${{ github.event.head_commit.timestamp }}
+    
+    - name: Build and push QPM image
+      uses: docker/build-push-action@v5
+      with:
+        context: ./qpm
+        file: ./qpm/Dockerfile
+        push: true
+        tags: ${{ steps.meta.outputs.qpm-tag }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        build-args: |
+          BUILD_VERSION=${{ github.sha }}
+          BUILD_DATE=${{ github.event.head_commit.timestamp }}
+    
+    - name: Run unit tests
+      run: |
+        docker run --rm ${{ steps.meta.outputs.qhs-api-tag }} dotnet test --logger trx --results-directory /tmp/test-results
+        docker run --rm ${{ steps.meta.outputs.qpm-tag }} dotnet test --logger trx --results-directory /tmp/test-results
+
+  deploy-staging:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v3
+      with:
+        version: 'v1.28.0'
+    
+    - name: Configure kubectl for staging
+      run: |
+        echo "${{ secrets.KUBE_CONFIG_STAGING }}" | base64 -d > kubeconfig
+        export KUBECONFIG=kubeconfig
+        kubectl config current-context
+    
+    - name: Deploy to staging
+      run: |
+        export KUBECONFIG=kubeconfig
+        
+        # Update image tags in manifests
+        sed -i "s|registry.korenet.tech/qhs/qhs-api:.*|${{ needs.build-and-test.outputs.qhs-api-tag }}|g" k8s/staging/qhs-api-deployment.yaml
+        sed -i "s|registry.korenet.tech/qhs/qpm:.*|${{ needs.build-and-test.outputs.qpm-tag }}|g" k8s/staging/qpm-deployment.yaml
+        
+        # Apply manifests
+        kubectl apply -f k8s/staging/namespace.yaml
+        kubectl apply -f k8s/staging/qhs-configmap.yaml
+        kubectl apply -f k8s/staging/qhs-secrets.yaml
+        kubectl apply -f k8s/staging/qhs-api-deployment.yaml
+        kubectl apply -f k8s/staging/qpm-deployment.yaml
+        kubectl apply -f k8s/staging/qhs-ingress.yaml
+        
+        # Wait for rollout
+        kubectl rollout status deployment/qhs-api -n qhs-staging --timeout=300s
+        kubectl rollout status deployment/qpm -n qhs-staging --timeout=300s
+    
+    - name: Run smoke tests
+      run: |
+        # Wait for ingress to be ready
+        sleep 60
+        
+        # Test QHS API health
+        curl -f https://api.qhs-staging.korenet.tech/health || exit 1
+        
+        # Test QPM health  
+        curl -f https://api.qhs-staging.korenet.tech/qpm/health || exit 1
+        
+        # Test E2E endpoint
+        curl -f https://freedom.qhs-staging.korenet.tech/health || exit 1
+
+  deploy-production:
+    runs-on: ubuntu-latest
+    needs: [build-and-test, deploy-staging]
+    if: github.ref == 'refs/heads/production'
+    environment: production
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up kubectl
+      uses: azure/setup-kubectl@v3
+      with:
+        version: 'v1.28.0'
+    
+    - name: Configure kubectl for production
+      run: |
+        echo "${{ secrets.KUBE_CONFIG_PRODUCTION }}" | base64 -d > kubeconfig
+        export KUBECONFIG=kubeconfig
+        kubectl config current-context
+    
+    - name: Pre-deployment validation
+      run: |
+        export KUBECONFIG=kubeconfig
+        
+        # Validate cluster health
+        kubectl get nodes
+        kubectl get pods -n qhs --field-selector=status.phase!=Running
+        
+        # Validate secrets exist
+        kubectl get secret qhs-secrets -n qhs
+        kubectl get secret qhs-sovereign-certs -n qhs
+    
+    - name: Deploy to production
+      run: |
+        export KUBECONFIG=kubeconfig
+        
+        # Update image tags in manifests
+        sed -i "s|registry.korenet.tech/qhs/qhs-api:.*|${{ needs.build-and-test.outputs.qhs-api-tag }}|g" k8s/production/qhs-api-deployment.yaml
+        sed -i "s|registry.korenet.tech/qhs/qpm:.*|${{ needs.build-and-test.outputs.qpm-tag }}|g" k8s/production/qpm-deployment.yaml
+        
+        # Apply manifests with rolling update
+        kubectl apply -f k8s/production/qhs-configmap.yaml
+        kubectl apply -f k8s/production/qhs-api-deployment.yaml
+        kubectl apply -f k8s/production/qpm-deployment.yaml
+        
+        # Wait for rollout with extended timeout for production
+        kubectl rollout status deployment/qhs-api -n qhs --timeout=600s
+        kubectl rollout status deployment/qpm -n qhs --timeout=600s
+    
+    - name: Production smoke tests
+      run: |
+        # Wait for load balancer to update
+        sleep 120
+        
+        # Test all production endpoints
+        curl -f https://api.qhs.korenet.tech/health || exit 1
+        curl -f https://freedom.qhs.korenet.tech/health || exit 1
+        curl -f https://qhs.korenet.tech/health || exit 1
+        
+        # Test QPM transfer endpoint (mock)
+        curl -f -X POST https://api.qhs.korenet.tech/qpm/v3/health || exit 1
+    
+    - name: Update deployment status
+      if: always()
+      run: |
+        if [ "${{ job.status }}" == "success" ]; then
+          echo "✅ QHS Production deployment successful"
+          echo "🌐 API: https://api.qhs.korenet.tech"
+          echo "🔓 Freedom: https://freedom.qhs.korenet.tech"
+          echo "📊 Main: https://qhs.korenet.tech"
+        else
+          echo "❌ QHS Production deployment failed"
+          exit 1
+        fi
+
+  notify:
+    runs-on: ubuntu-latest
+    needs: [deploy-production]
+    if: always()
+    steps:
+    - name: Notify deployment status
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ needs.deploy-production.result }}
+        channel: '#qhs-deployments'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+        fields: repo,message,commit,author,action,eventName,ref,workflow
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}

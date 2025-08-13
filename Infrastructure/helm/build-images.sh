@@ -28,8 +28,10 @@ docker build -t korenet/korepulse-module:1.0.0 -f ../../KorePulse.Module/Dockerf
 PULSE_PID=$!
 
 docker build -t korenet/stablecoin-module:1.0.0 -f ../../Stablecoin.Module/Dockerfile ../../ &
-
 STABLE_PID=$!
+
+docker build -t korenet/controlcenter:1.0.0 -f /home/ubuntu/repos/ConotrolCenter/backend/Dockerfile /home/ubuntu/repos/ConotrolCenter/backend &
+CONTROLCENTER_PID=$!
 
 echo -e "${YELLOW}⏳ Waiting for builds to complete${NC}"
 
@@ -42,6 +44,7 @@ wait $VALUES_PID && echo -e "${GREEN}✅ Values build completed${NC}" || { echo 
 wait $LICK_PID && echo -e "${GREEN}✅ LICK build completed${NC}" || { echo -e "${RED}❌ LICK build failed${NC}"; BUILD_FAILED=1; }
 wait $PULSE_PID && echo -e "${GREEN}✅ Pulse build completed${NC}" || { echo -e "${RED}❌ Pulse build failed${NC}"; BUILD_FAILED=1; }
 wait $STABLE_PID && echo -e "${GREEN}✅ Stablecoin build completed${NC}" || { echo -e "${RED}❌ Stablecoin build failed${NC}"; BUILD_FAILED=1; }
+wait $CONTROLCENTER_PID && echo -e "${GREEN}✅ ControlCenter build completed${NC}" || { echo -e "${RED}❌ ControlCenter build failed${NC}"; BUILD_FAILED=1; }
 
 if [ $BUILD_FAILED -eq 0 ]; then
     echo -e "${GREEN}🎉 All Docker images built successfully!${NC}"
