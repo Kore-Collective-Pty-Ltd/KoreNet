@@ -15,6 +15,7 @@ namespace KoreNet.API.Handlers
         Task<TransferStatus> GetTransferStatusAsync(string transferId);
         Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold);
         Task<TransferResult> ProcessVaultToBankTransferAsync(Models.VaultToBankTransferRequest request);
+        Task<TransferResult> ProcessWiseBusinessTransferAsync(Models.WiseBusinessTransferRequest request);
         Task<TransferResult> ProcessAbsaFromVaultTransferAsync(Models.AbsaFromVaultTransferRequest request);
         Task<TransferResult> ProcessNedbankFromVaultTransferAsync(Models.NedbankFromVaultTransferRequest request);
         Task<TransferResult> ProcessTymebankFromVaultTransferAsync(Models.TymebankFromVaultTransferRequest request);

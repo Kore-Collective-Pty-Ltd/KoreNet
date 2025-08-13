@@ -170,13 +170,14 @@ def main():
     }
     
     wise_payload = {
-        "vaultId": "",
-        "bankAccountId": "BE14 9670 5665 0083",
-        "amount": 7777777.77,
-        "currency": "EUR",
-        "signers": ["Bryan Maiden"],
-        "swiftCode": "TRWIBEB1XXX",
-        "beneficiaryName": "LUKE LY"
+        "VaultId": "02072501-0011-2345-wise-000f10fa0001",
+        "BankAccountId": "458148146692943",
+        "Amount": 50.00,
+        "Currency": "USD",
+        "Signers": ["Bryan Maiden"],
+        "SwiftCode": "TRWIBEB1XXX",
+        "BeneficiaryName": "infiinnitepowersystemsllc",
+        "WiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
     }
     
     results = []
@@ -234,9 +235,9 @@ def main():
         print(f"❌ FAILED: Status {result['status_code']}, Error: {result['error']}")
     
     print("\n💸 Executing Wise Transfer...")
-    print(f"\nWise Transfer: Account {wise_payload['bankAccountId']}")
+    print(f"\nWise Transfer: Account {wise_payload['BankAccountId']}")
     result = make_transfer_request("straight-bank-transfer", wise_payload)
-    results.append(('Wise', 1, wise_payload['bankAccountId'], result))
+    results.append(('Wise', 1, wise_payload['BankAccountId'], result))
     
     if result['success']:
         print(f"✅ SUCCESS: {result['response']}")

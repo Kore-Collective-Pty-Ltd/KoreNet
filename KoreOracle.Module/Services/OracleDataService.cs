@@ -140,12 +140,12 @@ namespace KoreOracle.Module.Services
         public async Task<FXRateResult> GetFXRates(FXRateRequest request)
         {
             var rateKoreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            
-            _logger.LogInformation("Fetching FX rates for {BaseCurrency}/{TargetCurrency} from {DataSource}", 
+
+            _logger.LogInformation("Fetching FX rates for {BaseCurrency}/{TargetCurrency} from {DataSource}",
                 request.BaseCurrency, request.TargetCurrency, request.DataSource);
 
             var mockRate = GenerateMockFXRate(request.BaseCurrency, request.TargetCurrency);
-            
+
             var result = new FXRateResult
             {
                 RateKoreId = rateKoreId,
@@ -165,12 +165,12 @@ namespace KoreOracle.Module.Services
         public async Task<AssetPricingResult> GetAssetPricing(AssetPricingRequest request)
         {
             var pricingKoreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            
-            _logger.LogInformation("Fetching asset pricing for {AssetKoreId} of type {AssetType}", 
+
+            _logger.LogInformation("Fetching asset pricing for {AssetKoreId} of type {AssetType}",
                 request.AssetKoreId, request.AssetType);
 
             var mockPrice = GenerateMockAssetPrice(request.AssetType);
-            
+
             var result = new AssetPricingResult
             {
                 AssetKoreId = request.AssetKoreId,
@@ -191,7 +191,7 @@ namespace KoreOracle.Module.Services
         public async Task<BondMaturityResult> GetBondMaturity(BondMaturityRequest request)
         {
             var maturityKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             _logger.LogInformation("Fetching bond maturity data for {BondKoreId}", request.BondKoreId);
 
             var result = new BondMaturityResult
@@ -214,8 +214,8 @@ namespace KoreOracle.Module.Services
         public async Task<RealWorldDataResult> GetRealWorldData(RealWorldDataRequest request)
         {
             var dataKoreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-            
-            _logger.LogInformation("Fetching real-world data: {DataType} for {Location}", 
+
+            _logger.LogInformation("Fetching real-world data: {DataType} for {Location}",
                 request.DataType, request.Location);
 
             var result = new RealWorldDataResult
@@ -230,14 +230,14 @@ namespace KoreOracle.Module.Services
             };
 
             await Task.Delay(60);
-            _logger.LogInformation("Real-world data retrieved: {DataKoreId} = {Value} {Unit}", 
+            _logger.LogInformation("Real-world data retrieved: {DataKoreId} = {Value} {Unit}",
                 dataKoreId, result.Value, result.Unit);
             return result;
         }
 
         public async Task<UpdateDataFeedResult> UpdateDataFeed(UpdateDataFeedRequest request)
         {
-            _logger.LogInformation("Updating data feed: {FeedKoreId} with frequency {UpdateFrequency}", 
+            _logger.LogInformation("Updating data feed: {FeedKoreId} with frequency {UpdateFrequency}",
                 request.FeedKoreId, request.UpdateFrequency);
 
             var result = new UpdateDataFeedResult
@@ -250,7 +250,7 @@ namespace KoreOracle.Module.Services
             };
 
             await Task.Delay(25);
-            _logger.LogInformation("Data feed updated: {FeedKoreId} with {ActiveSubscriptions} subscriptions", 
+            _logger.LogInformation("Data feed updated: {FeedKoreId} with {ActiveSubscriptions} subscriptions",
                 request.FeedKoreId, result.ActiveSubscriptions);
             return result;
         }
@@ -286,7 +286,7 @@ namespace KoreOracle.Module.Services
         {
             var history = new List<PriceHistoryItem>();
             var basePrice = currentPrice;
-            
+
             for (int i = 24; i >= 0; i--)
             {
                 var variance = (Random.Shared.NextDouble() - 0.5) * 0.05;
@@ -297,7 +297,7 @@ namespace KoreOracle.Module.Services
                     Volume = Random.Shared.NextDouble() * 10000
                 });
             }
-            
+
             return history;
         }
 
@@ -345,11 +345,11 @@ namespace KoreOracle.Module.Services
 
         public async Task<FxRatesResponse> GetFxRatesAsync(FxRatesRequest request)
         {
-            _logger.LogInformation("Processing FX rates request for {BaseCurrency}/{TargetCurrency}", 
+            _logger.LogInformation("Processing FX rates request for {BaseCurrency}/{TargetCurrency}",
                 request.BaseCurrency, request.TargetCurrency);
 
-            await _auditTrail.LogAsync("OracleFxRatesRequest", new 
-            { 
+            await _auditTrail.LogAsync("OracleFxRatesRequest", new
+            {
                 OracleKoreId = request.OracleKoreId,
                 BaseCurrency = request.BaseCurrency,
                 TargetCurrency = request.TargetCurrency,
@@ -370,8 +370,8 @@ namespace KoreOracle.Module.Services
                 ConfidenceScore = 0.95
             };
 
-            await _auditTrail.LogAsync("OracleFxRatesResponse", new 
-            { 
+            await _auditTrail.LogAsync("OracleFxRatesResponse", new
+            {
                 OracleKoreId = response.OracleKoreId,
                 ExchangeRate = response.ExchangeRate,
                 ConfidenceScore = response.ConfidenceScore
@@ -382,11 +382,11 @@ namespace KoreOracle.Module.Services
 
         public async Task<AssetPricingResponse> GetAssetPricingAsync(AssetPricingRequest request)
         {
-            _logger.LogInformation("Processing asset pricing request for {AssetKoreId} of type {AssetType}", 
+            _logger.LogInformation("Processing asset pricing request for {AssetKoreId} of type {AssetType}",
                 request.AssetKoreId, request.AssetType);
 
-            await _auditTrail.LogAsync("OracleAssetPricingRequest", new 
-            { 
+            await _auditTrail.LogAsync("OracleAssetPricingRequest", new
+            {
                 AssetKoreId = request.AssetKoreId,
                 AssetType = request.AssetType,
                 PricingModel = request.PricingModel
@@ -412,8 +412,8 @@ namespace KoreOracle.Module.Services
         {
             _logger.LogInformation("Processing bond maturity analysis for {BondKoreId}", request.BondKoreId);
 
-            await _auditTrail.LogAsync("OracleBondMaturityRequest", new 
-            { 
+            await _auditTrail.LogAsync("OracleBondMaturityRequest", new
+            {
                 BondKoreId = request.BondKoreId,
                 Issuer = request.Issuer,
                 MaturityDate = request.MaturityDate
@@ -434,11 +434,11 @@ namespace KoreOracle.Module.Services
 
         public async Task<PredictiveAnalysisResponse> GetPredictiveAnalysisAsync(PredictiveAnalysisRequest request)
         {
-            _logger.LogInformation("Processing predictive analysis for {AnalysisKoreId} of type {PredictionType}", 
+            _logger.LogInformation("Processing predictive analysis for {AnalysisKoreId} of type {PredictionType}",
                 request.AnalysisKoreId, request.PredictionType);
 
-            await _auditTrail.LogAsync("OraclePredictiveAnalysisRequest", new 
-            { 
+            await _auditTrail.LogAsync("OraclePredictiveAnalysisRequest", new
+            {
                 AnalysisKoreId = request.AnalysisKoreId,
                 PredictionType = request.PredictionType,
                 TimeHorizon = request.TimeHorizon
@@ -460,11 +460,11 @@ namespace KoreOracle.Module.Services
 
         public async Task<RealWorldDataResponse> GetRealWorldDataAsync(RealWorldDataRequest request)
         {
-            _logger.LogInformation("Processing real-world data request for {DataKoreId} of type {DataType}", 
+            _logger.LogInformation("Processing real-world data request for {DataKoreId} of type {DataType}",
                 request.DataKoreId, request.DataType);
 
-            await _auditTrail.LogAsync("OracleRealWorldDataRequest", new 
-            { 
+            await _auditTrail.LogAsync("OracleRealWorldDataRequest", new
+            {
                 DataKoreId = request.DataKoreId,
                 DataType = request.DataType,
                 Location = request.Location
@@ -487,7 +487,7 @@ namespace KoreOracle.Module.Services
         private async Task<double> CalculateFxRate(string baseCurrency, string targetCurrency)
         {
             await Task.Delay(50);
-            
+
             var rates = new Dictionary<string, double>
             {
                 ["USD"] = 1.0,
