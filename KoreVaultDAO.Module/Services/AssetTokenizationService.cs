@@ -948,7 +948,7 @@ namespace KoreVaultDAO.Module.Services
             {
                 holders.Add(new TokenHolder
                 {
-                    HolderKoreId = $"KORE-HLD-{Guid.NewGuid().ToString("N")[..8]}",
+                    HolderKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity),
                     Balance = random.NextDouble() * 1000,
                     AcquisitionDate = DateTime.UtcNow.AddDays(-random.Next(365)).ToString("O"),
                     HolderType = random.NextDouble() > 0.5 ? "INSTITUTIONAL" : "INDIVIDUAL"
@@ -1026,7 +1026,7 @@ namespace KoreVaultDAO.Module.Services
 
                 routes.Add(new LiquidityRoute
                 {
-                    RouteKoreId = $"KORE-RTE-{Guid.NewGuid().ToString("N")[..8]}",
+                    RouteKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity),
                     LiquiditySource = source,
                     AmountRouted = routeAmount,
                     RateAchieved = rate,
@@ -1061,7 +1061,7 @@ namespace KoreVaultDAO.Module.Services
 
             var record = new ProvenanceRecord
             {
-                RecordKoreId = $"KORE-PRV-{Guid.NewGuid().ToString("N")[..8]}",
+                RecordKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity),
                 EventType = eventType,
                 FromKoreId = fromKoreId,
                 ToKoreId = toKoreId,
@@ -1235,13 +1235,8 @@ namespace KoreVaultDAO.Module.Services
         private async Task<string> GenerateKoreIdAsync(Common.Fabric.Services.KoreIdType type)
         {
             await Task.Delay(10);
-            return type switch
-            {
-                Common.Fabric.Services.KoreIdType.Vault => $"KORE-VLT-{Guid.NewGuid():N}"[..16],
-                Common.Fabric.Services.KoreIdType.Entity => $"KORE-ENT-{Guid.NewGuid():N}"[..16],
-                Common.Fabric.Services.KoreIdType.Transaction => $"KORE-TXN-{Guid.NewGuid():N}"[..16],
-                _ => $"KORE-{Guid.NewGuid():N}"[..16]
-            };
+            var koreIdService = new Common.Fabric.Services.KoreIdService();
+            return koreIdService.GenerateKoreId(type);
         }
     }
 
