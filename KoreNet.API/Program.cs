@@ -179,10 +179,12 @@ builder.Services.AddScoped(provider =>
         ServerCertificateCustomValidationCallback =
             HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
     };
+    
+    
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
-        HttpVersion = HttpVersion.Version11,
+        HttpVersion = HttpVersion.Version20,
         ThrowOperationCanceledOnCancellation = true
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
@@ -292,17 +294,6 @@ app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
 
-app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
-{
-    context.Items["SkipAuth"] = true;
-    await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
-}).AllowAnonymous();
-
-app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
-{
-    context.Items["SkipAuth"] = true;
-    await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
-}).AllowAnonymous();
 
 app.MapGet("/health", () => Results.Ok(new
 {

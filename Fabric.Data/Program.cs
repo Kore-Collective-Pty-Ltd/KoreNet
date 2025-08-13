@@ -14,9 +14,15 @@ builder.Services.AddDbContext<FabricDbContext>(options =>
 
 builder.Services.AddGrpc();
 
-var app = builder.Build();
+builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
+{
+    options.ListenAnyIP(5001, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+    });
+});
 
-app.Urls.Add("http://0.0.0.0:5001");
+var app = builder.Build();
 
 app.MapGrpcService<VaultGrpcService>();
 
