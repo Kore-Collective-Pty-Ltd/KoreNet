@@ -45,7 +45,7 @@ namespace Common.Fabric.Services
         public async Task<AlphaOmegaSyncResponse> InitializeAlphaOmegaSyncAsync(AlphaOmegaSyncRequest request)
         {
             var syncKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             await _auditTrail.LogAsync("AlphaOmegaSyncInitialization", new
             {
                 syncKoreId = syncKoreId,
@@ -55,7 +55,7 @@ namespace Common.Fabric.Services
                 syncType = request.SyncType
             });
 
-            _logger.LogInformation("Initializing Alpha-Omega sync {SyncKoreId} for asset {AssetKoreId} and vault {VaultKoreId}", 
+            _logger.LogInformation("Initializing Alpha-Omega sync {SyncKoreId} for asset {AssetKoreId} and vault {VaultKoreId}",
                 syncKoreId, request.AssetKoreId, request.VaultKoreId);
 
             var genesisBlockLink = await CreateGenesisBlockLinkAsync(request.AssetKoreId);
@@ -95,7 +95,7 @@ namespace Common.Fabric.Services
         public async Task<GenesisBlockLinkResponse> LinkToGenesisBlockAsync(GenesisBlockLinkRequest request)
         {
             var linkKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             await _auditTrail.LogAsync("GenesisBlockLinking", new
             {
                 linkKoreId = linkKoreId,
@@ -103,7 +103,7 @@ namespace Common.Fabric.Services
                 blockchainNetwork = request.BlockchainNetwork
             });
 
-            _logger.LogInformation("Linking asset {AssetKoreId} to Genesis Block on {BlockchainNetwork}", 
+            _logger.LogInformation("Linking asset {AssetKoreId} to Genesis Block on {BlockchainNetwork}",
                 request.AssetKoreId, request.BlockchainNetwork);
 
             var genesisBlockHash = GetGenesisBlockHash(request.BlockchainNetwork);
@@ -124,7 +124,7 @@ namespace Common.Fabric.Services
         public async Task<SovereignFundMirrorResponse> MirrorSovereignFundAsync(SovereignFundMirrorRequest request)
         {
             var mirrorKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             await _auditTrail.LogAsync("SovereignFundMirroring", new
             {
                 mirrorKoreId = mirrorKoreId,
@@ -133,7 +133,7 @@ namespace Common.Fabric.Services
                 jurisdiction = request.Jurisdiction
             });
 
-            _logger.LogInformation("Mirroring sovereign fund {SovereignFundKoreId} with value {FundValue} in {Jurisdiction}", 
+            _logger.LogInformation("Mirroring sovereign fund {SovereignFundKoreId} with value {FundValue} in {Jurisdiction}",
                 request.SovereignFundKoreId, request.FundValue, request.Jurisdiction);
 
             var mirrorHash = await GenerateSovereignFundMirrorHashAsync(request);
@@ -154,7 +154,7 @@ namespace Common.Fabric.Services
         public async Task<VaultTimelineResponse> CreateVaultTimelineAsync(VaultTimelineRequest request)
         {
             var timelineKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             await _auditTrail.LogAsync("VaultTimelineCreation", new
             {
                 timelineKoreId = timelineKoreId,
@@ -162,7 +162,7 @@ namespace Common.Fabric.Services
                 timelineType = request.TimelineType
             });
 
-            _logger.LogInformation("Creating vault timeline {TimelineKoreId} for vault {VaultKoreId}", 
+            _logger.LogInformation("Creating vault timeline {TimelineKoreId} for vault {VaultKoreId}",
                 timelineKoreId, request.VaultKoreId);
 
             var timelineIndex = DateTime.UtcNow.Ticks;
@@ -195,7 +195,7 @@ namespace Common.Fabric.Services
         public async Task<AssetTimelineMappingResponse> MapAssetTimelineAsync(AssetTimelineMappingRequest request)
         {
             var mappingKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             await _auditTrail.LogAsync("AssetTimelineMapping", new
             {
                 mappingKoreId = mappingKoreId,
@@ -203,7 +203,7 @@ namespace Common.Fabric.Services
                 vaultTimelineIndex = request.VaultTimelineIndex
             });
 
-            _logger.LogInformation("Mapping asset {AssetKoreId} to vault timeline index {VaultTimelineIndex}", 
+            _logger.LogInformation("Mapping asset {AssetKoreId} to vault timeline index {VaultTimelineIndex}",
                 request.AssetKoreId, request.VaultTimelineIndex);
 
             var mappingHash = await GenerateAssetTimelineMappingHashAsync(request);
@@ -222,10 +222,10 @@ namespace Common.Fabric.Services
         private async Task<GenesisBlockLinkInfo> CreateGenesisBlockLinkAsync(string assetKoreId)
         {
             await Task.Delay(50);
-            
+
             var genesisBlockHash = "0x000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f";
             var linkProof = await GenerateGenesisLinkProofAsync(assetKoreId, genesisBlockHash);
-            
+
             return new GenesisBlockLinkInfo
             {
                 GenesisBlockHash = genesisBlockHash,
@@ -236,9 +236,9 @@ namespace Common.Fabric.Services
         private async Task<SovereignFundMirrorInfo> CreateSovereignFundMirrorAsync(string sovereignFundKoreId)
         {
             await Task.Delay(50);
-            
+
             var mirrorHash = await GenerateSovereignFundMirrorHashAsync(sovereignFundKoreId);
-            
+
             return new SovereignFundMirrorInfo
             {
                 MirrorHash = mirrorHash
@@ -254,14 +254,14 @@ namespace Common.Fabric.Services
         private async Task<string> CreateAssetTimelineMappingAsync(string assetKoreId, long vaultTimelineIndex)
         {
             await Task.Delay(10);
-            
+
             var mappingData = JsonSerializer.Serialize(new
             {
                 assetKoreId = assetKoreId,
                 vaultTimelineIndex = vaultTimelineIndex,
                 timestamp = DateTime.UtcNow
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(mappingData));
         }
 
@@ -279,7 +279,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateGenesisLinkProofAsync(string assetKoreId, string genesisBlockHash)
         {
             await Task.Delay(10);
-            
+
             var proofData = JsonSerializer.Serialize(new
             {
                 assetKoreId = assetKoreId,
@@ -287,14 +287,14 @@ namespace Common.Fabric.Services
                 linkTimestamp = DateTime.UtcNow,
                 linkType = "ALPHA_OMEGA_SYNC"
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(proofData));
         }
 
         private async Task<string> CreateBlockchainAnchorAsync(string assetKoreId, string genesisBlockHash)
         {
             await Task.Delay(10);
-            
+
             var anchorData = $"ANCHOR:{assetKoreId}:{genesisBlockHash}:{DateTime.UtcNow:O}";
             using var sha256 = SHA256.Create();
             var anchorBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(anchorData));
@@ -304,7 +304,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateSovereignFundMirrorHashAsync(SovereignFundMirrorRequest request)
         {
             await Task.Delay(10);
-            
+
             var mirrorData = JsonSerializer.Serialize(new
             {
                 sovereignFundKoreId = request.SovereignFundKoreId,
@@ -312,7 +312,7 @@ namespace Common.Fabric.Services
                 jurisdiction = request.Jurisdiction,
                 timestamp = DateTime.UtcNow
             });
-            
+
             using var sha256 = SHA256.Create();
             var mirrorBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(mirrorData));
             return Convert.ToHexString(mirrorBytes).ToLower();
@@ -321,7 +321,7 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateSovereignFundMirrorHashAsync(string sovereignFundKoreId)
         {
             await Task.Delay(10);
-            
+
             var mirrorData = $"MIRROR:{sovereignFundKoreId}:{DateTime.UtcNow:O}";
             using var sha256 = SHA256.Create();
             var mirrorBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(mirrorData));
@@ -331,7 +331,7 @@ namespace Common.Fabric.Services
         private async Task<string> CreateReserveMappingAsync(string sovereignFundKoreId, double fundValue)
         {
             await Task.Delay(10);
-            
+
             var mappingData = JsonSerializer.Serialize(new
             {
                 sovereignFundKoreId = sovereignFundKoreId,
@@ -339,28 +339,28 @@ namespace Common.Fabric.Services
                 reserveRatio = 0.1,
                 timestamp = DateTime.UtcNow
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(mappingData));
         }
 
         private async Task<string> GenerateComplianceProofAsync(string jurisdiction)
         {
             await Task.Delay(10);
-            
+
             var complianceData = JsonSerializer.Serialize(new
             {
                 jurisdiction = jurisdiction,
                 compliance = new[] { "FATF", "Basel III", "AML", "KYC" },
                 timestamp = DateTime.UtcNow
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(complianceData));
         }
 
         private async Task<string> GenerateVaultTimelineHashAsync(string vaultKoreId, long timelineIndex)
         {
             await Task.Delay(10);
-            
+
             var timelineData = $"TIMELINE:{vaultKoreId}:{timelineIndex}:{DateTime.UtcNow:O}";
             using var sha256 = SHA256.Create();
             var timelineBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(timelineData));
@@ -370,7 +370,7 @@ namespace Common.Fabric.Services
         private async Task<string> CreateTimelineAuditTrailAsync(string vaultKoreId)
         {
             await Task.Delay(10);
-            
+
             var auditData = JsonSerializer.Serialize(new
             {
                 vaultKoreId = vaultKoreId,
@@ -378,21 +378,21 @@ namespace Common.Fabric.Services
                 timestamp = DateTime.UtcNow,
                 auditHash = Guid.NewGuid().ToString()
             });
-            
+
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(auditData));
         }
 
         private async Task<string> GenerateAssetTimelineMappingHashAsync(AssetTimelineMappingRequest request)
         {
             await Task.Delay(10);
-            
+
             var mappingData = JsonSerializer.Serialize(new
             {
                 assetKoreId = request.AssetKoreId,
                 vaultTimelineIndex = request.VaultTimelineIndex,
                 timestamp = DateTime.UtcNow
             });
-            
+
             using var sha256 = SHA256.Create();
             var mappingBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(mappingData));
             return Convert.ToHexString(mappingBytes).ToLower();
@@ -401,7 +401,7 @@ namespace Common.Fabric.Services
         private async Task<string> CreateAssetTimelineAnchorAsync(string assetKoreId, long vaultTimelineIndex)
         {
             await Task.Delay(10);
-            
+
             var anchorData = $"ASSET_ANCHOR:{assetKoreId}:{vaultTimelineIndex}:{DateTime.UtcNow:O}";
             using var sha256 = SHA256.Create();
             var anchorBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(anchorData));

@@ -14,7 +14,7 @@ namespace Fabric.Data
         public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
         {
             services.AddCommonFabric(cfg);
-            
+
             services.AddDbContext<FabricDbContext>(o =>
                 o.UseSqlServer(cfg.GetConnectionString("FabricDb")));
             services.AddScoped<IVaultRepository, VaultRepository>();

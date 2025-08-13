@@ -59,12 +59,17 @@ fi
 
 echo -e "${YELLOW}🔑 Removing any existing secrets to let Helm manage them${NC}"
 kubectl delete secret korenet-secrets -n ${NAMESPACE} --ignore-not-found=true
+echo -e "${YELLOW}🔐 Checking for TLS secret creation prerequisites${NC}"
+if [ -n "${KORENET_KEYVAULT:-}" ] && [ -n "${TLS_PFX_PASSWORD:-}" ]; then
+  echo -e "${YELLOW}🔐 Creating TLS secrets from Azure Key Vault${NC}"
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  bash "${SCRIPT_DIR}/scripts/create-tls-secrets-from-keyvault.sh" "${KORENET_KEYVAULT}" "wildcardcloudcert" "wildcardvipcert" "${TLS_PFX_PASSWORD}" "${NAMESPACE}" "korenet-api-tls" "paylockx-monitor-tls" || true
+else
+  echo -e "${YELLOW}ℹ️  Skipping TLS secret creation, KORENET_KEYVAULT or TLS_PFX_PASSWORD not set${NC}"
+fi
 
-echo -e "${YELLOW}🐳 Building Docker images${NC}"
-cd /home/ubuntu/repos/KoreNet
-docker build -t korenet/api:1.0.1 -f KoreNet.API/Dockerfile .
-echo -e "${YELLOW}📋 Note: Building only KoreNet.API image for APK serving functionality${NC}"
-cd Infrastructure/helm
+
+echo -e "${YELLOW}📋 Skipping local Docker image builds (using prebuilt images from ACR)${NC}"
 
 echo -e "${YELLOW}🔑 Creating secrets${NC}"
 echo -e "${YELLOW}⚠️  Please set the following environment variables before deployment:${NC}"
@@ -108,7 +113,7 @@ echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
     --values=${VALUES_FILE} \
-    --set controlcenter.enabled=$CONTROLCENTER_ENABLED \
+    --set controlcenter.enabled=${CONTROLCENTER_ENABLED:-true} \
     --timeout=7m \
     --wait
 
@@ -138,11 +143,25 @@ echo -e "${YELLOW}⚠️  DNS Configuration Required:${NC}"
 echo "Point the following DNS records to ${EXTERNAL_IP}:"
 echo "  api.korenet.cloud    A/CNAME    ${EXTERNAL_IP}"
 echo "  hooks.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  openbanking.korenet.cloud A/CNAME ${EXTERNAL_IP}"
+echo "  settlement.korenet.cloud A/CNAME ${EXTERNAL_IP}"
+echo "  lick.korenet.cloud   A/CNAME    ${EXTERNAL_IP}"
+echo "  pulse.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  ids.korenet.cloud    A/CNAME    ${EXTERNAL_IP}"
+echo "  id.korenet.cloud     A/CNAME    ${EXTERNAL_IP}"
+echo "  values.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
+echo "  rrr.korenet.cloud    A/CNAME    ${EXTERNAL_IP}"
+echo "  sahara.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
+echo "  control.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
+echo "  onboarding.korenet.cloud A/CNAME ${EXTERNAL_IP}"
+echo "  auth.korenet.cloud   A/CNAME    ${EXTERNAL_IP}"
+echo "  chain.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
+echo "  benjii.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
 echo "  admin.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
 echo "  vault.korenet.cloud  A/CNAME    ${EXTERNAL_IP}"
 echo "  payments.korenet.cloud A/CNAME  ${EXTERNAL_IP}"
-echo "  control.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
 echo "  command.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
-echo "  doctor.korenet.cloud A/CNAME    ${EXTERNAL_IP}"
+echo "  monitor.korenet.cloud A/CNAME   ${EXTERNAL_IP}"
+echo "  api.korecollective.co.za A/CNAME ${EXTERNAL_IP}"
 
 echo -e "${GREEN}✅ KoreNet Enterprise deployment completed successfully!${NC}"

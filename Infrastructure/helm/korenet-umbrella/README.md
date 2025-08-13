@@ -1,3 +1,11 @@
+Azure Key Vault & TLS Orchestrator
+
+For validating and remediating Key Vault access and TLS secret bindings used by the umbrella chart, see:
+- Infrastructure/helm/scripts/akv-tls-orchestrator.ps1
+
+Run in dry-run to generate a report without making changes:
+pwsh ./Infrastructure/helm/scripts/akv-tls-orchestrator.ps1 -DryRun
+
 # KoreNet Enterprise Helm Umbrella Chart
 
 This Helm umbrella chart deploys the complete KoreNet Enterprise solution with all business modules, infrastructure components, and supporting services.
