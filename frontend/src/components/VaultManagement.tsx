@@ -52,6 +52,22 @@ const VaultManagement: React.FC<VaultManagementProps> = ({ user }) => {
     try {
       setLoading(true);
       
+      const response = await fetch('/api/vault/get-vaults', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${user.token}`
+        }
+      });
+
+      if (response.ok) {
+        const vaultData = await response.json();
+        if (vaultData.vaults && vaultData.vaults.length > 0) {
+          setVaults(vaultData.vaults);
+          return;
+        }
+      }
+
       if (user.isVIP) {
         const userVault = predefinedVIPVaults.find(v => v.email === user.email);
         if (userVault) {

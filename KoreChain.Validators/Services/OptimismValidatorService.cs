@@ -19,7 +19,7 @@ namespace KoreChain.Validators.Services
         private readonly string _usdtContractAddress = "0x94b008aA00579c1307B0EF2c499aD98a8ce58e58";
 
         public OptimismValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
-            : base(auditTrail, configuration, encryption, 
+            : base(auditTrail, configuration, encryption,
                    configuration["KoreChain:Validators:Optimism:NodeUrl"] ?? "https://mainnet.optimism.io",
                    "10")
         {
