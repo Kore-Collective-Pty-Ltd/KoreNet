@@ -42,9 +42,9 @@ namespace KoreNet.API.Controllers
             {
                 var username = await GenerateUsernameAsync(request.PreferredName, request.UserType);
                 var keyPair = GenerateSigningKeyPair();
-                
+
                 var userId = await _identityHandler.CreateUserAsync(username, request.Email);
-                
+
                 var userProfile = new UserProfile
                 {
                     UserId = userId,
@@ -59,8 +59,8 @@ namespace KoreNet.API.Controllers
                     RequiresApproval = request.UserType == "vip" || request.RequestedVaultAccess.Contains("kcsa")
                 };
 
-                await _auditTrail.LogAsync("UserRegistration", new 
-                { 
+                await _auditTrail.LogAsync("UserRegistration", new
+                {
                     username,
                     email = request.Email,
                     userType = request.UserType,
@@ -75,7 +75,7 @@ namespace KoreNet.API.Controllers
                     Username = username,
                     PublicKey = keyPair.PublicKey,
                     RequiresApproval = userProfile.RequiresApproval,
-                    Message = userProfile.RequiresApproval 
+                    Message = userProfile.RequiresApproval
                         ? "Registration submitted for approval. You will receive credentials once approved."
                         : "Registration successful. Please securely store your private key."
                 });
@@ -94,9 +94,9 @@ namespace KoreNet.API.Controllers
             try
             {
                 var certificate = await GenerateUserCertificateAsync(request.UserId, request.ApprovedVaultAccess);
-                
-                await _auditTrail.LogAsync("UserApproval", new 
-                { 
+
+                await _auditTrail.LogAsync("UserApproval", new
+                {
                     userId = request.UserId,
                     approvedBy = User.Identity?.Name,
                     vaultAccess = request.ApprovedVaultAccess,
@@ -128,9 +128,9 @@ namespace KoreNet.API.Controllers
                     return Unauthorized();
 
                 var certificate = await GenerateUserCertificateAsync(userId, request.Operations);
-                
-                await _auditTrail.LogAsync("CertificateGeneration", new 
-                { 
+
+                await _auditTrail.LogAsync("CertificateGeneration", new
+                {
                     userId,
                     operations = request.Operations,
                     certificateId = certificate.CertificateId,
@@ -160,14 +160,14 @@ namespace KoreNet.API.Controllers
             {
                 var userId = User.FindFirst("sub")?.Value;
                 var username = User.FindFirst("name")?.Value;
-                
+
                 if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(username))
                     return Unauthorized();
 
                 var signature = await GeneratePayloadSignatureAsync(request.Payload, userId, request.Algorithm);
-                
-                await _auditTrail.LogAsync("PayloadSigning", new 
-                { 
+
+                await _auditTrail.LogAsync("PayloadSigning", new
+                {
                     userId,
                     username,
                     payloadHash = await _encryption.GenerateHashAsync(request.Payload),
@@ -195,16 +195,16 @@ namespace KoreNet.API.Controllers
         {
             var domain = userType.ToLower() == "vip" ? "@korenet.vip" : "@korenet.cloud";
             var baseUsername = preferredName.ToLower().Replace(" ", ".");
-            
+
             var username = $"{baseUsername}{domain}";
             var counter = 1;
-            
+
             while (await _identityHandler.UsernameExistsAsync(username))
             {
                 username = $"{baseUsername}.{counter}{domain}";
                 counter++;
             }
-            
+
             return username;
         }
 
@@ -213,7 +213,7 @@ namespace KoreNet.API.Controllers
             using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
             var privateKey = Convert.ToBase64String(ecdsa.ExportECPrivateKey());
             var publicKey = Convert.ToBase64String(ecdsa.ExportSubjectPublicKeyInfo());
-            
+
             return new SigningKeyPair
             {
                 PrivateKey = privateKey,
@@ -226,7 +226,7 @@ namespace KoreNet.API.Controllers
         {
             var certificateId = Guid.NewGuid().ToString();
             var validUntil = DateTime.UtcNow.AddMinutes(15);
-            
+
             var certificateData = new
             {
                 certificateId,
@@ -236,10 +236,10 @@ namespace KoreNet.API.Controllers
                 issuer = "korenet.cloud",
                 audience = "api.korenet.cloud"
             };
-            
+
             var certificateJson = System.Text.Json.JsonSerializer.Serialize(certificateData);
             var encryptedCertificate = await _encryption.EncryptAsync(certificateJson);
-            
+
             return new UserCertificate
             {
                 CertificateId = certificateId,
@@ -253,11 +253,11 @@ namespace KoreNet.API.Controllers
         {
             var signatureId = Guid.NewGuid().ToString();
             var payloadHash = await _encryption.GenerateHashAsync(payload);
-            
+
             using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
             var signature = ecdsa.SignData(Encoding.UTF8.GetBytes(payloadHash), HashAlgorithmName.SHA256);
             var publicKey = Convert.ToBase64String(ecdsa.ExportSubjectPublicKeyInfo());
-            
+
             return new PayloadSignature
             {
                 SignatureId = signatureId,
@@ -274,7 +274,7 @@ namespace KoreNet.API.Controllers
             {
                 var apiKeyId = Guid.NewGuid().ToString();
                 var apiKey = GenerateSecureApiKey();
-                
+
                 var keyData = new
                 {
                     apiKeyId,
@@ -285,11 +285,11 @@ namespace KoreNet.API.Controllers
                     expiresAt = DateTime.UtcNow.AddYears(1),
                     issuer = "korenet.cloud"
                 };
-                
+
                 var encryptedKeyData = await _encryption.EncryptAsync(System.Text.Json.JsonSerializer.Serialize(keyData));
-                
-                await _auditTrail.LogAsync("ApiKeyGeneration", new 
-                { 
+
+                await _auditTrail.LogAsync("ApiKeyGeneration", new
+                {
                     apiKeyId,
                     email = request.Email,
                     permissions = request.Permissions,
@@ -322,9 +322,9 @@ namespace KoreNet.API.Controllers
                 if (request.Email == "eddy@korenet.vip" && request.Password == "B0zzwell")
                 {
                     var loginToken = GenerateJwtToken(request.Email, "ddyeddy", new[] { "read", "write", "vault_access", "transfer", "login" });
-                    
-                    await _auditTrail.LogAsync("UserLogin", new 
-                    { 
+
+                    await _auditTrail.LogAsync("UserLogin", new
+                    {
                         email = request.Email,
                         loginTime = DateTime.UtcNow,
                         note = "Password-based login successful"
@@ -366,7 +366,7 @@ namespace KoreNet.API.Controllers
             var secretKey = _configuration["JWT:SecretKey"];
             var issuer = _configuration["JWT:Issuer"];
             var audience = _configuration["JWT:Audience"];
-            
+
             var key = Encoding.UTF8.GetBytes(secretKey);
             var tokenDescriptor = new Microsoft.IdentityModel.Tokens.SecurityTokenDescriptor
             {

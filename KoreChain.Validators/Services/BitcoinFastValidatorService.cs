@@ -17,7 +17,7 @@ namespace KoreChain.Validators.Services
     public class BitcoinFastValidatorService : BaseBitcoinValidatorService, IBitcoinFastValidatorService
     {
         public BitcoinFastValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
-            : base(auditTrail, configuration, encryption, "BitcoinFast", 
+            : base(auditTrail, configuration, encryption, "BitcoinFast",
                    configuration["KoreChain:Validators:BitcoinFast:NodeUrl"] ?? "http://localhost:8346",
                    configuration["KoreChain:Validators:BitcoinFast:PrivateKey"])
         {
@@ -34,19 +34,19 @@ namespace KoreChain.Validators.Services
             {
                 if (string.IsNullOrEmpty(txHash) || txHash.Length != 64)
                 {
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                    { 
-                        Success = false, 
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
                         Error = "Invalid transaction hash format",
                         TransactionHash = string.Empty
                     };
                 }
 
                 await _auditTrail.LogAsync("BitcoinFastValidatorValidation", new { txHash, timestamp = DateTime.UtcNow });
-                
-                return new KoreChain.Validators.Types.ValidatorTransactionResult 
-                { 
-                    Success = true, 
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = true,
                     TransactionHash = txHash,
                     BlockNumber = "1",
                     GasUsed = "0"
@@ -63,12 +63,13 @@ namespace KoreChain.Validators.Services
         {
             try
             {
-                await _auditTrail.LogAsync("BitcoinFastValidatorHealthCheck", new { 
-                    nodeUrl = _nodeUrl, 
+                await _auditTrail.LogAsync("BitcoinFastValidatorHealthCheck", new
+                {
+                    nodeUrl = _nodeUrl,
                     networkName = _networkName,
-                    timestamp = DateTime.UtcNow 
+                    timestamp = DateTime.UtcNow
                 });
-                
+
                 return true;
             }
             catch (Exception ex)
@@ -85,13 +86,14 @@ namespace KoreChain.Validators.Services
 
         protected override async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)
         {
-            await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new { 
-                toAddress, 
-                amount, 
+            await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
+            {
+                toAddress,
+                amount,
                 error = "No real Bitcoin node connection available",
                 note = "Failing instead of generating mock hash"
             });
-            
+
             throw new InvalidOperationException($"Bitcoin transaction failed: No real {_networkName} node connection available");
         }
     }
