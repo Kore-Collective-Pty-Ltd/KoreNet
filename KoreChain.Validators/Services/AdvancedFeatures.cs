@@ -23,11 +23,11 @@ namespace KoreChain.Validators.Services
 
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
-            _logger.LogInformation("Starting parallel validation for block {BlockHash} with {TransactionCount} transactions", 
+            _logger.LogInformation("Starting parallel validation for block {BlockHash} with {TransactionCount} transactions",
                 block.BlockHash, block.Transactions?.Count ?? 0);
 
             var results = new ConcurrentBag<ValidationResult>();
-            
+
             if (block.Transactions?.Any() == true)
             {
                 await Parallel.ForEachAsync(
@@ -48,12 +48,12 @@ namespace KoreChain.Validators.Services
                 IsValid = results.All(r => r.IsValid),
                 ConfidenceScore = results.Any() ? results.Average(r => r.ConfidenceScore) : 1.0
             };
-            
+
             foreach (var error in results.SelectMany(r => r.Errors))
             {
                 combinedResult.Errors.Add(error);
             }
-            
+
             foreach (var warning in results.SelectMany(r => r.Warnings))
             {
                 combinedResult.Warnings.Add(warning);
@@ -65,7 +65,7 @@ namespace KoreChain.Validators.Services
             combinedResult.Warnings.AddRange(blockValidation.Warnings);
             combinedResult.ConfidenceScore = Math.Min(combinedResult.ConfidenceScore, blockValidation.ConfidenceScore);
 
-            _logger.LogInformation("Parallel validation completed for block {BlockHash}. Valid: {IsValid}, Confidence: {ConfidenceScore}", 
+            _logger.LogInformation("Parallel validation completed for block {BlockHash}. Valid: {IsValid}, Confidence: {ConfidenceScore}",
                 block.BlockHash, combinedResult.IsValid, combinedResult.ConfidenceScore);
 
             return combinedResult;
@@ -85,7 +85,7 @@ namespace KoreChain.Validators.Services
 
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
-            _logger.LogInformation("Starting composite validation for block {BlockHash} using {ValidatorCount} validators", 
+            _logger.LogInformation("Starting composite validation for block {BlockHash} using {ValidatorCount} validators",
                 block.BlockHash, _validators.Count);
 
             var tasks = _validators.Select(v => v.ValidateBlockAsync(block));
@@ -96,18 +96,18 @@ namespace KoreChain.Validators.Services
                 IsValid = results.All(r => r.IsValid),
                 ConfidenceScore = results.Any() ? results.Average(r => r.ConfidenceScore) : 1.0
             };
-            
+
             foreach (var error in results.SelectMany(r => r.Errors))
             {
                 combinedResult.Errors.Add(error);
             }
-            
+
             foreach (var warning in results.SelectMany(r => r.Warnings))
             {
                 combinedResult.Warnings.Add(warning);
             }
 
-            _logger.LogInformation("Composite validation completed for block {BlockHash}. Valid: {IsValid}, Confidence: {ConfidenceScore}", 
+            _logger.LogInformation("Composite validation completed for block {BlockHash}. Valid: {IsValid}, Confidence: {ConfidenceScore}",
                 block.BlockHash, combinedResult.IsValid, combinedResult.ConfidenceScore);
 
             return combinedResult;

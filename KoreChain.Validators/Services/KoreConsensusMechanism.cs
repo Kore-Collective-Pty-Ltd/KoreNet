@@ -21,8 +21,8 @@ namespace KoreChain.Validators.Services
         {
             _logger.LogInformation("Checking consensus for block {BlockHash}", block.BlockHash);
 
-            await _auditTrail.LogAsync("ConsensusCheckStarted", new 
-            { 
+            await _auditTrail.LogAsync("ConsensusCheckStarted", new
+            {
                 BlockHash = block.BlockHash,
                 ValidatorKoreId = block.Header.ValidatorKoreId,
                 TransactionCount = block.Transactions.Count
@@ -30,8 +30,8 @@ namespace KoreChain.Validators.Services
 
             var consensusResult = await ValidateHybridConsensus(block);
 
-            await _auditTrail.LogAsync("ConsensusCheckCompleted", new 
-            { 
+            await _auditTrail.LogAsync("ConsensusCheckCompleted", new
+            {
                 BlockHash = block.BlockHash,
                 ConsensusResult = consensusResult
             });
@@ -42,11 +42,11 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateConsensusAsync(Block block)
         {
             var result = new ValidationResult();
-            
+
             try
             {
                 var consensusValid = await CheckConsensusAsync(block);
-                
+
                 if (!consensusValid)
                 {
                     result.Errors.Add("Block failed consensus validation");
@@ -83,7 +83,7 @@ namespace KoreChain.Validators.Services
         private async Task<bool> ValidateProofOfStake(Block block)
         {
             await Task.Delay(50);
-            
+
             if (string.IsNullOrWhiteSpace(block.Header.ValidatorKoreId))
                 return false;
 
@@ -96,7 +96,7 @@ namespace KoreChain.Validators.Services
         private async Task<bool> ValidateProofOfAuthority(Block block)
         {
             await Task.Delay(30);
-            
+
             var authorizedValidators = await GetAuthorizedValidators();
             return authorizedValidators.Contains(block.Header.ValidatorKoreId);
         }
@@ -104,7 +104,7 @@ namespace KoreChain.Validators.Services
         private async Task<bool> ValidateQuantumProof(Block block)
         {
             await Task.Delay(75);
-            
+
             if (string.IsNullOrWhiteSpace(block.ValidatorSignature))
                 return false;
 
@@ -114,7 +114,7 @@ namespace KoreChain.Validators.Services
         private async Task<double> CalculateConsensusConfidence(Block block)
         {
             await Task.Delay(25);
-            
+
             var baseConfidence = 0.85;
             var stakeWeight = await GetValidatorStakeWeight(block.Header.ValidatorKoreId);
             var authorityWeight = await GetValidatorAuthorityWeight(block.Header.ValidatorKoreId);

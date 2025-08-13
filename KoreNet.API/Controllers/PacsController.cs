@@ -38,7 +38,7 @@ namespace KoreNet.API.Controllers
             {
                 bool isApproved = request.ApprovedExecution || (request.RemittanceInformation?.Contains("APPROVED") == true);
                 bool isUrgentFamily = request.RemittanceInformation?.Contains("URGENT") == true && request.RemittanceInformation?.Contains("Family support") == true;
-                
+
                 if ((request.Amount >= 500_000_000 || (request.Amount >= 5_000_000 && isUrgentFamily) || isApproved) && request.Currency == "EUR")
                 {
                     var approvalRequest = new
@@ -49,7 +49,7 @@ namespace KoreNet.API.Controllers
                         Description = $"PACS.008.001.08 transfer to {request.CreditorName}",
                         RequiredApprovals = isApproved ? 0 : 2,
                         Metadata = new Dictionary<string, object>
-                        { 
+                        {
                             { "MessageId", request.MessageId },
                             { "CreditorIban", request.CreditorIban },
                             { "CreditorName", request.CreditorName },
@@ -57,7 +57,7 @@ namespace KoreNet.API.Controllers
                             { "UrgentFamily", isUrgentFamily }
                         }
                     };
-                    
+
                     var approvalId = Guid.NewGuid().ToString();
 
                     var routingResult = await _barclaysService.RouteToWiseAsync(new BarclaysWiseRoutingRequest
@@ -121,7 +121,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 var cancellationId = Guid.NewGuid().ToString();
-                
+
                 return Ok(new
                 {
                     success = true,
@@ -144,7 +144,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var payloadJson = System.Text.Json.JsonSerializer.Serialize(payload);
-                
+
                 await _auditTrail.LogAsync("PacsWebhookReceived", new
                 {
                     timestamp = DateTime.UtcNow,
@@ -153,7 +153,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 _logger.LogInformation("PACS webhook received from Postman");
-                
+
                 return Ok(new { success = true, message = "PACS webhook received successfully" });
             }
             catch (Exception ex)
