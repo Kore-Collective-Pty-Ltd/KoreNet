@@ -300,8 +300,8 @@ globalmeshDashboard:
     targetCPUUtilizationPercentage: 70
 
 fabric-data:
-  enabled: false
-  replicaCount: 1
+  enabled: true
+  replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -338,8 +338,8 @@ treasury-module:
       memory: 256Mi
 
 koreid-module:
-  enabled: false
-  replicaCount: 1
+  enabled: true
+  replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -357,8 +357,8 @@ koreid-module:
       memory: 256Mi
 
 korevalues-module:
-  enabled: false
-  replicaCount: 1
+  enabled: true
+  replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -376,8 +376,8 @@ korevalues-module:
       memory: 256Mi
 
 lick-module:
-  enabled: false
-  replicaCount: 1
+  enabled: true
+  replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -395,8 +395,8 @@ lick-module:
       memory: 256Mi
 
 korepulse-module:
-  enabled: false
-  replicaCount: 1
+  enabled: true
+  replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -414,8 +414,8 @@ korepulse-module:
       memory: 256Mi
 
 stablecoin-module:
-  enabled: false
-  replicaCount: 1
+  enabled: true
+  replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
