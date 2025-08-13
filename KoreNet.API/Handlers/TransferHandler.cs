@@ -1713,6 +1713,7 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = ex.Message };
             }
         }
+    }
 
         private async Task<(bool IsValid, string ErrorMessage)> ValidateEnhancedRiskControlsAsync(dynamic request)
         {
