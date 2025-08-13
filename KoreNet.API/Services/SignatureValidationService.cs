@@ -17,7 +17,7 @@ namespace KoreNet.API.Services
     {
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
-        
+
         private readonly Dictionary<string, string> _authorizedSigners = new()
         {
             { "bryan-maiden", "bryan.maiden@korenet.vip" },
@@ -34,29 +34,29 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ValidateMultiSignatureAsync(string[] signers, int threshold)
         {
-            await _auditTrail.LogAsync("ValidateMultiSignature", new 
-            { 
-                signers, 
-                signerCount = signers.Length, 
+            await _auditTrail.LogAsync("ValidateMultiSignature", new
+            {
+                signers,
+                signerCount = signers.Length,
                 threshold,
                 timestamp = DateTime.UtcNow
             });
-            
+
             return signers.Length >= threshold;
         }
 
         public async Task<bool> ValidateAuthorizedSignersAsync(string[] signers, string[] authorizedSigners)
         {
             var validSigners = signers.Where(s => authorizedSigners.Contains(s)).ToArray();
-            
-            await _auditTrail.LogAsync("ValidateAuthorizedSigners", new 
-            { 
+
+            await _auditTrail.LogAsync("ValidateAuthorizedSigners", new
+            {
                 providedSigners = signers,
                 authorizedSigners,
                 validSigners,
                 isValid = validSigners.Length == signers.Length
             });
-            
+
             return validSigners.Length == signers.Length;
         }
 
@@ -64,28 +64,28 @@ namespace KoreNet.API.Services
         {
             var hash = await _encryption.GenerateHashAsync(payload);
             var signature = $"sig_{signerId}_{hash.Substring(0, 32)}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-            
-            await _auditTrail.LogAsync("SignatureGenerated", new 
-            { 
-                signerId, 
+
+            await _auditTrail.LogAsync("SignatureGenerated", new
+            {
+                signerId,
                 signature,
                 timestamp = DateTime.UtcNow
             });
-            
+
             return signature;
         }
 
         public async Task<bool> VerifySignatureAsync(string signature, string payload, string publicKey)
         {
             var isValid = !string.IsNullOrEmpty(signature) && signature.StartsWith("sig_");
-            
-            await _auditTrail.LogAsync("SignatureVerified", new 
-            { 
-                signature, 
+
+            await _auditTrail.LogAsync("SignatureVerified", new
+            {
+                signature,
                 isValid,
                 timestamp = DateTime.UtcNow
             });
-            
+
             return isValid;
         }
     }

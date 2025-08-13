@@ -36,10 +36,11 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await _auditTrail.LogAsync("settlement_message_relay", new { 
-                    message.Type, 
-                    message.Region, 
-                    message.PaymentId 
+                await _auditTrail.LogAsync("settlement_message_relay", new
+                {
+                    message.Type,
+                    message.Region,
+                    message.PaymentId
                 });
 
                 await _messageBus.PublishAsync($"settlement.{message.Region}.{message.Type}", message);
@@ -49,7 +50,7 @@ namespace KoreNet.API.Services
                     await ForwardToExternalSettlementAsync(message, endpoint);
                 }
 
-                _logger.LogInformation("Settlement message relayed: {Type} for region {Region}", 
+                _logger.LogInformation("Settlement message relayed: {Type} for region {Region}",
                     message.Type, message.Region);
             }
             catch (Exception ex)
@@ -70,7 +71,7 @@ namespace KoreNet.API.Services
                 }
 
                 var region = ExtractRegionFromPaymentId(request.PaymentId);
-                
+
                 if (!_settlementEndpoints.TryGetValue(region, out var endpoint))
                 {
                     _logger.LogWarning("No settlement endpoint configured for region {Region}", region);
@@ -87,11 +88,12 @@ namespace KoreNet.API.Services
                 }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
 
                 var isValid = ValidateHmacSignature(payload, request.Signature, endpoint.WebhookSecret);
-                
-                await _auditTrail.LogAsync("webhook_signature_validation", new { 
-                    request.PaymentId, 
-                    region, 
-                    isValid 
+
+                await _auditTrail.LogAsync("webhook_signature_validation", new
+                {
+                    request.PaymentId,
+                    region,
+                    isValid
                 });
 
                 return isValid;
@@ -107,10 +109,11 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await _auditTrail.LogAsync("incoming_settlement_processing", new { 
-                    request.EventType, 
-                    request.PaymentId, 
-                    request.Status 
+                await _auditTrail.LogAsync("incoming_settlement_processing", new
+                {
+                    request.EventType,
+                    request.PaymentId,
+                    request.Status
                 });
 
                 var settlementMessage = new SettlementMessage
@@ -130,7 +133,7 @@ namespace KoreNet.API.Services
                 await RelayMessageAsync(settlementMessage);
                 await UpdatePaymentStatusFromWebhook(request);
 
-                _logger.LogInformation("Processed incoming settlement webhook for payment {PaymentId}", 
+                _logger.LogInformation("Processed incoming settlement webhook for payment {PaymentId}",
                     request.PaymentId);
             }
             catch (Exception ex)
@@ -181,7 +184,7 @@ namespace KoreNet.API.Services
 
                 _settlementEndpoints[region] = endpoint;
 
-                _logger.LogInformation("Registered settlement endpoint for region {Region}: {Url}", 
+                _logger.LogInformation("Registered settlement endpoint for region {Region}: {Url}",
                     region, endpointUrl);
             }
             catch (Exception ex)
@@ -195,9 +198,9 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var payload = JsonSerializer.Serialize(message, new JsonSerializerOptions 
-                { 
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase 
+                var payload = JsonSerializer.Serialize(message, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
                 });
 
                 var request = new HttpRequestMessage(HttpMethod.Post, endpoint.Url)
@@ -210,15 +213,15 @@ namespace KoreNet.API.Services
                 request.Headers.Add("X-Message-Type", message.Type);
 
                 var response = await _httpClient.SendAsync(request);
-                
+
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogWarning("Failed to forward settlement message to {Url}: {StatusCode}", 
+                    _logger.LogWarning("Failed to forward settlement message to {Url}: {StatusCode}",
                         endpoint.Url, response.StatusCode);
                 }
                 else
                 {
-                    _logger.LogInformation("Successfully forwarded settlement message to {Region} endpoint", 
+                    _logger.LogInformation("Successfully forwarded settlement message to {Region} endpoint",
                         endpoint.Region);
                 }
             }
@@ -236,7 +239,7 @@ namespace KoreNet.API.Services
                 using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
                 var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
                 var computedSignature = Convert.ToBase64String(computedHash);
-                
+
                 return signature.Equals(computedSignature, StringComparison.OrdinalIgnoreCase);
             }
             catch
@@ -255,7 +258,7 @@ namespace KoreNet.API.Services
             if (paymentId.StartsWith("sg_")) return "SG";
             if (paymentId.StartsWith("hk_")) return "HK";
             if (paymentId.StartsWith("jp_")) return "JP";
-            
+
             return "UK";
         }
 
@@ -269,7 +272,7 @@ namespace KoreNet.API.Services
             if (settlementReference.Contains("_SG_")) return "SG";
             if (settlementReference.Contains("_HK_")) return "HK";
             if (settlementReference.Contains("_JP_")) return "JP";
-            
+
             return "UK";
         }
 
@@ -297,19 +300,19 @@ namespace KoreNet.API.Services
         private Dictionary<string, SettlementEndpoint> InitializeSettlementEndpoints()
         {
             var endpoints = new Dictionary<string, SettlementEndpoint>();
-            
+
             var regions = new[] { "UK", "EU", "US", "AU", "CA", "SG", "HK", "JP" };
-            
+
             foreach (var region in regions)
             {
                 var urlKey = $"Settlement:{region}:Url";
                 var tokenKey = $"Settlement:{region}:AuthToken";
                 var secretKey = $"Settlement:{region}:WebhookSecret";
-                
+
                 var url = Environment.GetEnvironmentVariable(urlKey) ?? GetDefaultSettlementUrl(region);
                 var authToken = Environment.GetEnvironmentVariable(tokenKey) ?? GenerateTemporaryToken();
                 var webhookSecret = Environment.GetEnvironmentVariable(secretKey) ?? GenerateWebhookSecret();
-                
+
                 if (!string.IsNullOrEmpty(url))
                 {
                     endpoints[region] = new SettlementEndpoint
@@ -323,16 +326,16 @@ namespace KoreNet.API.Services
                     };
                 }
             }
-            
+
             return endpoints;
         }
-        
+
         private string GetDefaultSettlementUrl(string region)
         {
             return region switch
             {
                 "UK" => "https://settlement.openbanking.org.uk/webhooks",
-                "EU" => "https://settlement.psd2.eu/webhooks", 
+                "EU" => "https://settlement.psd2.eu/webhooks",
                 "US" => "https://settlement.nacha.org/webhooks",
                 "AU" => "https://settlement.cdr.gov.au/webhooks",
                 "CA" => "https://settlement.payments.ca/webhooks",
@@ -342,7 +345,7 @@ namespace KoreNet.API.Services
                 _ => string.Empty
             };
         }
-        
+
         private string GenerateTemporaryToken()
         {
             using var rng = RandomNumberGenerator.Create();
@@ -355,10 +358,11 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await _auditTrail.LogAsync("bank_transfer_settlement_processing", new { 
-                    message.Type, 
-                    message.PaymentId, 
-                    message.Amount 
+                await _auditTrail.LogAsync("bank_transfer_settlement_processing", new
+                {
+                    message.Type,
+                    message.PaymentId,
+                    message.Amount
                 });
 
                 switch (message.Type)
@@ -374,7 +378,7 @@ namespace KoreNet.API.Services
                         break;
                 }
 
-                _logger.LogInformation("Bank transfer settlement processed: {Type} for payment {PaymentId}", 
+                _logger.LogInformation("Bank transfer settlement processed: {Type} for payment {PaymentId}",
                     message.Type, message.PaymentId);
             }
             catch (Exception ex)
@@ -386,17 +390,18 @@ namespace KoreNet.API.Services
 
         private async Task ProcessSWIFTSettlementAsync(SettlementMessage message)
         {
-            await _auditTrail.LogAsync("swift_mt103_settlement", new { 
-                message.PaymentId, 
-                message.Data 
+            await _auditTrail.LogAsync("swift_mt103_settlement", new
+            {
+                message.PaymentId,
+                message.Data
             });
 
-            var swiftEndpoint = _settlementEndpoints.GetValueOrDefault("SWIFT") ?? 
-                new SettlementEndpoint 
-                { 
-                    Region = "SWIFT", 
-                    Url = "https://swift.korenet.cloud/mt103", 
-                    IsActive = true 
+            var swiftEndpoint = _settlementEndpoints.GetValueOrDefault("SWIFT") ??
+                new SettlementEndpoint
+                {
+                    Region = "SWIFT",
+                    Url = "https://swift.korenet.cloud/mt103",
+                    IsActive = true
                 };
 
             await ForwardToExternalSettlementAsync(message, swiftEndpoint);
@@ -404,17 +409,18 @@ namespace KoreNet.API.Services
 
         private async Task ProcessABSASettlementAsync(SettlementMessage message)
         {
-            await _auditTrail.LogAsync("absa_core_banking_settlement", new { 
-                message.PaymentId, 
-                message.Data 
+            await _auditTrail.LogAsync("absa_core_banking_settlement", new
+            {
+                message.PaymentId,
+                message.Data
             });
 
-            var absaEndpoint = _settlementEndpoints.GetValueOrDefault("ABSA") ?? 
-                new SettlementEndpoint 
-                { 
-                    Region = "ZA", 
-                    Url = "https://absa.korenet.cloud/settlement", 
-                    IsActive = true 
+            var absaEndpoint = _settlementEndpoints.GetValueOrDefault("ABSA") ??
+                new SettlementEndpoint
+                {
+                    Region = "ZA",
+                    Url = "https://absa.korenet.cloud/settlement",
+                    IsActive = true
                 };
 
             await ForwardToExternalSettlementAsync(message, absaEndpoint);
@@ -422,17 +428,18 @@ namespace KoreNet.API.Services
 
         private async Task ProcessStandardBankSettlementAsync(SettlementMessage message)
         {
-            await _auditTrail.LogAsync("standard_bank_settlement", new { 
-                message.PaymentId, 
-                message.Data 
+            await _auditTrail.LogAsync("standard_bank_settlement", new
+            {
+                message.PaymentId,
+                message.Data
             });
 
-            var endpoint = _settlementEndpoints.GetValueOrDefault(message.Region) ?? 
-                new SettlementEndpoint 
-                { 
-                    Region = message.Region, 
-                    Url = $"https://banking.{message.Region.ToLower()}.korenet.cloud/settlement", 
-                    IsActive = true 
+            var endpoint = _settlementEndpoints.GetValueOrDefault(message.Region) ??
+                new SettlementEndpoint
+                {
+                    Region = message.Region,
+                    Url = $"https://banking.{message.Region.ToLower()}.korenet.cloud/settlement",
+                    IsActive = true
                 };
 
             await ForwardToExternalSettlementAsync(message, endpoint);
