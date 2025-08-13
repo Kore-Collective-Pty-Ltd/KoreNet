@@ -4,7 +4,7 @@
 
 **Settlement Status**: ✅ **SUCCESSFULLY EXECUTED**
 
-KoreNet has successfully executed a $200,000,000.00 USD FIToFI customer credit transfer from KORENETVXXX to Citibank (CITIUS33XXX) for beneficiary HARVER PORTES account 33071032958. The settlement was processed via the PACS webhook endpoint with full compliance to PACS.008.001.08 standards.
+KoreNet has successfully executed a $200,000,000.00 USD FIToFI customer credit transfer from KORENETVXXX to Citibank (CITIUS33XXX) for beneficiary HARVER PORTES account 4001234567890. The settlement was processed via the PACS webhook endpoint with full compliance to PACS.008.001.08 standards.
 
 ---
 
@@ -16,7 +16,7 @@ KoreNet has successfully executed a $200,000,000.00 USD FIToFI customer credit t
 - **Debtor Institution**: KORENETVXXX (KoreNet INF-01-SOV Vault Custody)
 - **Creditor Institution**: CITIUS33XXX (Citibank)
 - **Beneficiary**: HARVER PORTES
-- **Beneficiary Account**: 33071032958
+- **Beneficiary Account**: 4001234567890
 - **Settlement Method**: CLRG (Clearing)
 - **Charge Bearer**: OUR (Debtor bears all charges)
 
@@ -36,7 +36,7 @@ KoreNet has successfully executed a $200,000,000.00 USD FIToFI customer credit t
 - **Country**: United States (US)
 - **Bank**: Citibank
 - **SWIFT Code**: CITIUS33XXX
-- **Account Number**: 33071032958
+- **Account Number**: 4001234567890
 
 ---
 
@@ -259,7 +259,7 @@ This $200,000,000 USD settlement to HARVER PORTES at Citibank represents the twe
 9. **$500K USD** - Cottonwood Title Insurance Agency, Inc. at Wells Fargo Bank account 4134972843 - ✅ Completed
 10. **R100,002,008 ZAR** - Corporate Cashman Account at First National Bank account 63012810487 - ✅ Completed
 11. **$2,500,000,000 USD** - MANUEL PORTES MEDINA at Banco de Reservas Dominican Republic account 248-001126-8 - ✅ Completed
-12. **$200,000,000 USD** - HARVER PORTES at Citibank account 33071032958 - ✅ Completed
+12. **$200,000,000 USD** - HARVER PORTES at Citibank account 4001234567890 - ✅ Completed
 
 ### Series Totals
 - **Total USD Settlements**: $2,889,330,000 USD (over $2.88 billion)
