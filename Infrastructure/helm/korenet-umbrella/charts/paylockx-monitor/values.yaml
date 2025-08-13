@@ -1,9 +1,9 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/paylockx/monitor
+  repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: "latest"
+  tag: "1.0.8"
 
 service:
   type: ClusterIP
@@ -12,9 +12,9 @@ service:
 
 ingress:
   enabled: true
-  className: "nginx"
+  className: "webapprouting.kubernetes.azure.com"
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    cert-manager.io/cluster-issuer: "azure-sp-issuer"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/rate-limit: "1000"
