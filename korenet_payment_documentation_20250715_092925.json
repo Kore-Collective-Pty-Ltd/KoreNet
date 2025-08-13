@@ -1,0 +1,68 @@
+{
+  "generation_timestamp": "2025-07-15T09:29:25.184334",
+  "total_transfers": 1,
+  "documentation_type": "KORENET_COMPREHENSIVE_PAYMENT_DOCUMENTATION",
+  "transfers": [
+    {
+      "transfer_summary": {
+        "transferId": "TXN_001",
+        "vaultId": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bankAccountId": "1560706447",
+        "beneficiary": "CAPITEC ACCOUNT HOLDER",
+        "swiftCode": "CABLZAJJ"
+      },
+      "payment_slip": {
+        "document_type": "KORENET_PAYMENT_SLIP",
+        "koreid": "202507/8788fced-c718---",
+        "transaction_details": {
+          "transfer_id": "TXN_001",
+          "vault_id": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "beneficiary": "CAPITEC ACCOUNT HOLDER",
+          "bank_account": "1560706447",
+          "swift_code": "CABLZAJJ",
+          "reference": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING"
+        },
+        "validation": {
+          "koreid_valid": true,
+          "signature_verified": true,
+          "vault_balance_confirmed": true
+        },
+        "timestamp": "2025-07-15T09:29:25.184463",
+        "generated_by": "KoreNet Payment System"
+      },
+      "mt103_trace": ":20:TXN_001\n:23B:CRED\n:32A:250715ZAR1000000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/202507/8788fced-c718---\nKORENET ENTERPRISE VAULT\n:57A:CABLZAJJ\n:59:/1560706447\nCAPITEC ACCOUNT HOLDER\n:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING\n:77T:/KOREID/202507/8788fced-c718---\n/VAULT/02072501/00112345-cap1-0a1b-03e8-000f10fa9999\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE",
+      "bank_verifiable_ledger": {
+        "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER",
+        "koreid": "202507/8788fced-c718---",
+        "entry_details": {
+          "transaction_hash": "407116620e1cfadb55843d93d13343845a4b87dcba0747a08d400a820c0990cd",
+          "vault_id": "02072501/00112345-cap1-0a1b-03e8-000f10fa9999",
+          "transfer_id": "TXN_001",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "destination": {
+            "bank_account": "1560706447",
+            "swift_code": "CABLZAJJ",
+            "beneficiary": "CAPITEC ACCOUNT HOLDER"
+          }
+        },
+        "cryptographic_verification": {
+          "merkle_root": "0da455428c2e3d5851b508a29165a7760e32410df0f8f2c1282b4291450bdc25",
+          "blockchain_anchor": "TRON-a3bd7a5e35b71e23b5221dd59edf3742",
+          "signature_hash": "2a64f28f1afb00c136d1cb9c8de2da73207eff423b0324bed006339abdf54a86"
+        },
+        "audit_trail": {
+          "created_at": "2025-07-15T09:29:25.184585",
+          "authorized_by": "Bryan Maiden",
+          "system": "KoreNet Enterprise Vault",
+          "compliance_status": "VERIFIED"
+        },
+        "verification_url": "https://verify.korenet.cloud/ledger/202507/8788fced-c718---"
+      }
+    }
+  ]
+}

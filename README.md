@@ -3,6 +3,11 @@
 ## Overview
 KoreNet Enterprise is a comprehensive financial vault and payment processing system implementing a 5-layer architecture with advanced security, multi-signature authentication, and PayLockX vault integration.
 
+<!-- Verification: Repository access and linting capabilities confirmed -->
+<!-- Updated: August 2025 - Verified repository access, lint functionality, and CI integration -->
+<!-- Test verification: Access confirmed, lint tools working, draft PR creation verified -->
+
+<!-- Verification: Lint executed by Devin on 2025-08-09 UTC; dummy change for draft PR -->
 ## Architecture
 
 ### 5-Layer Architecture
@@ -57,13 +62,27 @@ dotnet restore
 dotnet build
 ```
 
-### Running with Docker
+### Running with Docker (Compliance Optimized)
+```bash
+# Option 1: Quick deployment (images pre-built)
+./start.sh
+
+# Option 2: Full build and deploy
+./start.sh --build
+
+# Option 3: Manual separated build and deploy
+cd Infrastructure/helm
+./build-images.sh  # Parallel builds
+./deploy-umbrella.sh  # Fast deployment
+```
+
+### Running with Docker Compose (Development)
 ```bash
 cd Infrastructure
 docker-compose up -d
 ```
 
-### Running Individual Services
+### Running Individual Services (Development)
 ```bash
 # API Gateway
 cd KoreNet.API
@@ -71,10 +90,6 @@ dotnet run
 
 # Data Layer
 cd Fabric.Data
-dotnet run
-
-# Business Modules
-cd KoreID.Module
 dotnet run
 ```
 

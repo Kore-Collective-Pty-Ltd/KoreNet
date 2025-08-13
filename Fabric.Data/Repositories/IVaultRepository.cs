@@ -11,6 +11,7 @@ namespace Fabric.Data.Repositories
         Task<VaultRecord> CreateAsync(VaultRecord vault);
         Task UpdateAsync(VaultRecord vault);
         Task<List<VaultRecord>> GetAllAsync();
+        Task<List<VaultRecord>> GetByOwnerIdAsync(string encryptedOwnerId);
         Task<bool> ExistsAsync(Guid id);
         Task DeleteAsync(Guid id);
     }
