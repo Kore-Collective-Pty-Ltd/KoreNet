@@ -1,0 +1,17 @@
+apiVersion: v2
+name: bitcoin-node
+description: Bitcoin Core Node Helm Chart
+type: application
+version: 1.0.0
+appVersion: "27.0"
+keywords:
+  - bitcoin
+  - blockchain
+  - node
+  - cryptocurrency
+home: https://bitcoin.org
+sources:
+  - https://github.com/bitcoin/bitcoin
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud
