@@ -15,13 +15,10 @@ namespace KoreBridge.Module.Services
     {
         Task<CrossChainTransferResponse> InitiateCrossChainTransferAsync(CrossChainTransferRequest request);
         Task<BridgeStatusResponse> GetBridgeStatusAsync(BridgeStatusRequest request);
-
         Task<BridgeValidationResponse> ValidateBridgePathAsync(BridgeValidationRequest request);
         Task<SupportedChainsResponse> GetSupportedChainsAsync(SupportedChainsRequest request);
         Task<BridgeFeeResponse> EstimateBridgeFeesAsync(BridgeFeeRequest request);
-
         Task<BridgeValidationResponse> ValidateBridgeTransactionAsync(BridgeValidationRequest request);
-        Task<SupportedChainsResponse> GetSupportedChainsAsync(SupportedChainsRequest request);
         Task<AtomicSwapResponse> ExecuteAtomicSwapAsync(AtomicSwapRequest request);
     }
 
@@ -44,8 +41,6 @@ namespace KoreBridge.Module.Services
             _auditTrail = auditTrail;
             _encryption = encryption;
             _transferStatuses = new Dictionary<string, BridgeTransferStatus>();
-            _encryptionService = encryptionService;
-            _bridgeStatuses = new Dictionary<string, BridgeStatusResponse>();
         }
 
         public async Task<CrossChainTransferResponse> InitiateCrossChainTransferAsync(CrossChainTransferRequest request)
@@ -114,33 +109,30 @@ namespace KoreBridge.Module.Services
                 Priority = request.Priority
             });
 
-            var bridgeTxHash = await GenerateBridgeTransactionHash(request);
-            var sourceTxHash = await InitiateSourceChainTransaction(request);
-            var estimatedTime = CalculateEstimatedCompletionTime(request.SourceChain, request.TargetChain, request.Priority);
-            var bridgeFee = CalculateBridgeFee(request.Amount, request.SourceChain, request.TargetChain);
+            var bridgeTxHash = Guid.NewGuid().ToString();
+            var sourceTxHash = Guid.NewGuid().ToString();
+            var estimatedTime = 300.0; // 5 minutes
+            var bridgeFee = CalculateBridgeFee(request.SourceChain, request.TargetChain, request.Amount, request.Priority);
 
             var response = new CrossChainTransferResponse
             {
                 TransferKoreId = request.TransferKoreId,
-                BridgeTransactionHash = bridgeTxHash,
+                BridgeKoreId = bridgeKoreId,
                 SourceTxHash = sourceTxHash,
                 TargetTxHash = "", // Will be populated when target chain transaction is confirmed
                 Status = "PENDING",
-                EstimatedCompletionTime = estimatedTime,
-                BridgeFee = bridgeFee
+                EstimatedCompletionSeconds = estimatedTime,
+                ActualFee = bridgeFee
             };
 
-            _bridgeStatuses[request.TransferKoreId] = new BridgeStatusResponse
+            _transferStatuses[request.TransferKoreId] = new BridgeTransferStatus
             {
                 TransferKoreId = request.TransferKoreId,
                 Status = "PENDING",
-                ProgressPercentage = 25.0,
-                EstimatedCompletion = DateTime.UtcNow.AddSeconds(estimatedTime).ToString("O"),
-                ConfirmationsRequired = GetRequiredConfirmations(request.SourceChain),
-                ConfirmationsReceived = 0
+                ProgressPercentage = 25.0
             };
 
-            _bridgeStatuses[request.TransferKoreId].Steps.AddRange(new[]
+            var bridgeSteps = new[]
             {
                 new BridgeStep
                 {
@@ -148,7 +140,7 @@ namespace KoreBridge.Module.Services
                     Description = "Source chain transaction initiated",
                     Status = "COMPLETED",
                     Timestamp = DateTime.UtcNow.ToString("O"),
-                    TransactionHash = sourceTxHash
+                    TxHash = sourceTxHash
                 },
                 new BridgeStep
                 {
@@ -156,7 +148,7 @@ namespace KoreBridge.Module.Services
                     Description = "Awaiting confirmations",
                     Status = "PENDING",
                     Timestamp = DateTime.UtcNow.ToString("O"),
-                    TransactionHash = ""
+                    TxHash = ""
                 },
                 new BridgeStep
                 {
@@ -164,39 +156,28 @@ namespace KoreBridge.Module.Services
                     Description = "Target chain transaction",
                     Status = "PENDING",
                     Timestamp = "",
-                    TransactionHash = ""
+                    TxHash = ""
                 }
-            });
+            };
 
-            await _auditTrail.LogAsync("CrossChainTransferResponse", new
-            {
-                TransferKoreId = response.TransferKoreId,
-                BridgeTransactionHash = response.BridgeTransactionHash,
-                Status = response.Status,
-                EstimatedCompletionTime = response.EstimatedCompletionTime
-            });
+            await _auditTrail.LogAsync("CROSS_CHAIN_TRANSFER_INITIATED", response.TransferKoreId);
 
             return response;
         }
 
         public async Task<BridgeStatusResponse> GetBridgeStatusAsync(BridgeStatusRequest request)
         {
-            await _auditTrail.LogAsync("BridgeStatusQuery", new
-            {
-                bridgeKoreId = request.BridgeKoreId,
-                transferKoreId = request.TransferKoreId
-            });
+            await _auditTrail.LogAsync("BRIDGE_STATUS_QUERY", request.BridgeKoreId);
 
             if (_transferStatuses.TryGetValue(request.TransferKoreId, out var status))
             {
                 return new BridgeStatusResponse
                 {
-                    BridgeKoreId = status.BridgeKoreId,
+                    BridgeKoreId = request.BridgeKoreId,
                     Status = status.Status,
                     ProgressPercentage = status.ProgressPercentage,
                     CurrentStep = status.CurrentStep,
-                    EstimatedCompletion = status.EstimatedCompletion,
-                    Steps = { status.Steps }
+                    EstimatedCompletion = status.EstimatedCompletion
                 };
             }
 
@@ -211,13 +192,7 @@ namespace KoreBridge.Module.Services
 
         public async Task<BridgeValidationResponse> ValidateBridgePathAsync(BridgeValidationRequest request)
         {
-            await _auditTrail.LogAsync("BridgePathValidation", new
-            {
-                sourceChain = request.SourceChain,
-                targetChain = request.TargetChain,
-                assetKoreId = request.AssetKoreId,
-                amount = request.Amount
-            });
+            await _auditTrail.LogAsync("BRIDGE_PATH_VALIDATION", request.AssetKoreId);
 
             var validation = await ValidateBridgePathInternalAsync(request.SourceChain, request.TargetChain, request.AssetKoreId, request.Amount);
 
@@ -229,13 +204,6 @@ namespace KoreBridge.Module.Services
                 MaximumAmount = validation.MaximumAmount,
                 Requirements = { validation.Requirements },
                 EstimatedTimeSeconds = validation.EstimatedTimeSeconds
-
-                TransferKoreId = request.TransferKoreId,
-                Status = "NOT_FOUND",
-                ProgressPercentage = 0,
-                EstimatedCompletion = "",
-                ConfirmationsRequired = 0,
-                ConfirmationsReceived = 0
             };
         }
 
@@ -244,29 +212,20 @@ namespace KoreBridge.Module.Services
             _logger.LogInformation("Validating bridge transaction from {SourceChain} to {TargetChain}",
                 request.SourceChain, request.TargetChain);
 
-            await _auditTrail.LogAsync("BridgeValidationRequest", new
-            {
-                ValidationKoreId = request.ValidationKoreId,
-                SourceChain = request.SourceChain,
-                TargetChain = request.TargetChain,
-                Amount = request.Amount,
-                AssetType = request.AssetType
-            });
+            await _auditTrail.LogAsync("BRIDGE_VALIDATION_REQUEST", request.AssetKoreId);
 
-            var isValid = await ValidateBridgeParameters(request);
+            var isValid = await ValidateBridgeParametersAsync(request);
             var requirements = GetBridgeRequirements(request.SourceChain, request.TargetChain);
-            var (minAmount, maxAmount) = GetAmountLimits(request.SourceChain, request.TargetChain, request.AssetType);
-            var estimatedFee = CalculateBridgeFee(request.Amount, request.SourceChain, request.TargetChain);
+            var (minAmount, maxAmount) = GetAmountLimits(request.SourceChain, request.TargetChain);
+            var estimatedFee = CalculateBridgeFee(request.SourceChain, request.TargetChain, request.Amount, "STANDARD");
 
             return new BridgeValidationResponse
             {
-                ValidationKoreId = request.ValidationKoreId,
                 IsValid = isValid,
                 ValidationMessage = isValid ? "Bridge transaction is valid" : "Bridge transaction validation failed",
                 MinimumAmount = minAmount,
                 MaximumAmount = maxAmount,
                 EstimatedFee = estimatedFee
-
             };
         }
 
@@ -429,13 +388,7 @@ namespace KoreBridge.Module.Services
             await Task.Delay(100);
             var txHash = $"0x{Guid.NewGuid():N}";
 
-            await _auditTrail.LogAsync("SourceChainLock", new
-            {
-                transferKoreId = request.TransferKoreId,
-                sourceChain = request.SourceChain,
-                txHash = txHash,
-                amount = request.Amount
-            });
+            await _auditTrail.LogAsync("SOURCE_CHAIN_LOCK", request.TransferKoreId);
 
             return txHash;
         }
@@ -445,13 +398,7 @@ namespace KoreBridge.Module.Services
             await Task.Delay(150);
             var txHash = $"0x{Guid.NewGuid():N}";
 
-            await _auditTrail.LogAsync("TargetChainMint", new
-            {
-                transferKoreId = request.TransferKoreId,
-                targetChain = request.TargetChain,
-                txHash = txHash,
-                amount = request.Amount
-            });
+            await _auditTrail.LogAsync("TARGET_CHAIN_MINT", request.TransferKoreId);
 
             return txHash;
         }
@@ -568,6 +515,7 @@ namespace KoreBridge.Module.Services
 
         private class BridgeTransferStatus
         {
+            public string TransferKoreId { get; set; } = string.Empty;
             public string BridgeKoreId { get; set; } = string.Empty;
             public string Status { get; set; } = string.Empty;
             public double ProgressPercentage { get; set; }
@@ -584,6 +532,52 @@ namespace KoreBridge.Module.Services
             public double MaximumAmount { get; set; }
             public List<string> Requirements { get; set; } = new();
             public double EstimatedTimeSeconds { get; set; }
+        }
+
+        public async Task<AtomicSwapResponse> ExecuteAtomicSwapAsync(AtomicSwapRequest request)
+        {
+            var swapKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            
+            _logger.LogInformation($"Executing atomic swap {swapKoreId} from {request.PartyAChain} to {request.PartyBChain}");
+
+            await _auditTrail.LogAsync("ATOMIC_SWAP_INITIATED", swapKoreId);
+
+            return new AtomicSwapResponse
+            {
+                SwapKoreId = swapKoreId,
+                Status = "INITIATED",
+                ContractAddressA = "",
+                ContractAddressB = "",
+                SecretHash = Guid.NewGuid().ToString(),
+                ExpirationTime = DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds()
+            };
+        }
+
+        private async Task<bool> ValidateBridgeParametersAsync(BridgeValidationRequest request)
+        {
+            await Task.Delay(10);
+            
+            var supportedChains = new[] { "ETHEREUM", "SOLANA", "ALGORAND", "KORECHAIN" };
+            return Array.Exists(supportedChains, c => c == request.SourceChain) &&
+                   Array.Exists(supportedChains, c => c == request.TargetChain) &&
+                   request.SourceChain != request.TargetChain &&
+                   request.Amount > 0;
+        }
+
+        private List<string> GetBridgeRequirements(string sourceChain, string targetChain)
+        {
+            return new List<string>
+            {
+                "Valid wallet addresses on both chains",
+                "Sufficient liquidity in bridge pool",
+                "Asset supported on target chain",
+                "Minimum amount requirements met"
+            };
+        }
+
+        private (double minAmount, double maxAmount) GetAmountLimits(string sourceChain, string targetChain)
+        {
+            return (10.0, 1000000.0);
         }
     }
 }

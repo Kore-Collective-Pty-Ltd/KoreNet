@@ -429,6 +429,12 @@ namespace KoreNet.API.Handlers
                     request.Currency
                 });
 
+                var riskValidation = await ValidateEnhancedRiskControlsAsync(request);
+                if (!riskValidation.IsValid)
+                {
+                    return new TransferResult { Success = false, Error = riskValidation.ErrorMessage };
+                }
+
                 if (request.Amount >= 150000000)
                 {
                     var isValid = await ValidateMultiSignatureAsync(request.VaultId.ToString(), request.Signers, 3);
@@ -1636,20 +1642,6 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = ex.Message };
             }
         }
-    }
-
-    public class BankTransferResult
-    {
-        public bool Success { get; set; }
-        public string TransactionId { get; set; } = string.Empty;
-        public double Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string BeneficiaryAccount { get; set; } = string.Empty;
-        public string BeneficiaryName { get; set; } = string.Empty;
-        public string BankName { get; set; } = string.Empty;
-        public string SwiftCode { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-    }
 
         public async Task<TransferResult> ProcessWiseBusinessTransferAsync(Models.WiseBusinessTransferRequest request)
         {
@@ -1661,6 +1653,12 @@ namespace KoreNet.API.Handlers
                     request.Amount,
                     request.Currency
                 });
+
+                var riskValidation = await ValidateEnhancedRiskControlsAsync(request);
+                if (!riskValidation.IsValid)
+                {
+                    return new TransferResult { Success = false, Error = riskValidation.ErrorMessage };
+                }
 
                 if (request.Amount >= 150000000)
                 {
@@ -1715,5 +1713,78 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = ex.Message };
             }
         }
-
     }
+
+        private async Task<(bool IsValid, string ErrorMessage)> ValidateEnhancedRiskControlsAsync(dynamic request)
+        {
+            await Task.Delay(1);
+
+            var dailyLimit = request.Currency switch
+            {
+                "ZAR" => 10000000000.0,
+                "USD" => 2000000000.0,
+                _ => 1000000000.0 // Default 1B for other currencies
+            };
+
+            var transactionLimit = request.Currency switch
+            {
+                "ZAR" => 5000000000.0,
+                "USD" => 500000000.0,
+                _ => 100000000.0 // Default 100M for other currencies
+            };
+
+            if (request.Amount > transactionLimit)
+            {
+                return (false, $"Transaction exceeds maximum {request.Currency} limit of {transactionLimit:N0} per transaction");
+            }
+
+            var dailyTotal = await GetDailyTransferTotalAsync(request.Currency);
+            if (dailyTotal + request.Amount > dailyLimit)
+            {
+                return (false, $"Transaction would exceed daily {request.Currency} limit of {dailyLimit:N0}");
+            }
+
+            var autoFreezeThreshold = request.Currency switch
+            {
+                "ZAR" => 15000000000.0,
+                "USD" => 3000000000.0,
+                _ => 2000000000.0
+            };
+
+            if (dailyTotal + request.Amount > autoFreezeThreshold)
+            {
+                await _auditTrail.LogAsync("AutoFreezeTriggered", new
+                {
+                    vaultId = request.VaultId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    dailyTotal,
+                    threshold = autoFreezeThreshold
+                });
+
+                return (false, $"Transaction triggers auto-freeze threshold for {request.Currency}. Manual review required.");
+            }
+
+            return (true, string.Empty);
+        }
+
+        private async Task<double> GetDailyTransferTotalAsync(string currency)
+        {
+            await Task.Delay(1);
+            return 0.0;
+        }
+    }
+
+    public class BankTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
+}

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
+using KoreNet.API.Models;
 using Common.Fabric.Audit;
 using System;
 using System.Threading.Tasks;
@@ -273,7 +274,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("investec/create-nostro-vault")]
-        public async Task<IActionResult> CreateInvestecNostroVault([FromBody] InvestecNostroVaultRequest request)
+        public async Task<IActionResult> CreateInvestecNostroVault([FromBody] Models.InvestecNostroVaultRequest request)
         {
             try
             {
@@ -315,7 +316,7 @@ namespace KoreNet.API.Controllers
                     pairedGlobalCollateralAccounts = vaultResult.PairedGlobalCollateralAccounts
                 });
 
-                return Ok(new InvestecNostroVaultResult
+                return Ok(new Models.InvestecNostroVaultResult
                 { 
                     Success = true,
                     VaultId = vaultResult.VaultId,
@@ -344,7 +345,7 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("InvestecNostroVaultCreationError", new { error = ex.Message, request });
-                return BadRequest(new InvestecNostroVaultResult { Success = false, Error = ex.Message });
+                return BadRequest(new Models.InvestecNostroVaultResult { Success = false, Error = ex.Message });
             }
         }
 
