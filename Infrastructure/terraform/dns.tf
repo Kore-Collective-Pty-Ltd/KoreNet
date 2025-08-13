@@ -143,7 +143,7 @@ resource "azurerm_dns_a_record" "vip_wildcard" {
 variable "kubernetes_external_ip" {
   description = "External IP address of the Kubernetes ingress controller"
   type        = string
-  default     = "4.156.247.187"
+  default     = "51.8.19.83"
 }
 
 output "dns_zone_name_servers" {
@@ -269,6 +269,110 @@ resource "azurerm_dns_a_record" "wealth" {
 
 resource "azurerm_dns_a_record" "bank" {
   name                = "bank"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "koretreasury" {
+  name                = "koreTreasury"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "watchdog" {
+  name                = "watchdog"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "doctor" {
+  name                = "doctor"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "ledger" {
+  name                = "ledger"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "verify" {
+  name                = "verify"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "sentinel" {
+  name                = "sentinel"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "sentinelapi" {
+  name                = "sentinelapi"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "sentinelmobile" {
+  name                = "sentinelmobile"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "explorer" {
+  name                = "explorer"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "audit" {
+  name                = "audit"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "bond" {
+  name                = "bond"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "crypto" {
+  name                = "crypto"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "one" {
+  name                = "one"
   zone_name           = azurerm_dns_zone.korenet_cloud.name
   resource_group_name = azurerm_resource_group.korenet.name
   ttl                 = 300

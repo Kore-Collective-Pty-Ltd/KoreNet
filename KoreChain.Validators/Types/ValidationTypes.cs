@@ -120,7 +120,7 @@ namespace KoreChain.Validators.Types
         protected virtual async Task<ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress = null)
         {
             await _auditTrail.LogAsync("EVMTransactionCreation", new { toAddress, amount, currency, contractAddress });
-            
+
             return new ValidatorTransactionResult
             {
                 Success = true,
@@ -163,7 +163,7 @@ namespace KoreChain.Validators.Types
         protected virtual async Task<ValidatorTransactionResult> CreateMockTransaction(string toAddress, double amount, string currency)
         {
             await _auditTrail.LogAsync("MockTransactionCreation", new { toAddress, amount, currency, network = _networkId });
-            
+
             return new ValidatorTransactionResult
             {
                 Success = true,
