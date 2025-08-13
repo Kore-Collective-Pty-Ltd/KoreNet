@@ -45,7 +45,8 @@ namespace KoreNet.API.Services
                 RequiredApprovers = rule.RequiredApprovers,
                 RequiredApprovalCount = rule.RequiredApprovalCount,
                 ExpiresAt = DateTime.UtcNow.AddHours(rule.ExpirationHours),
-                Metadata = JsonSerializer.Serialize(new { 
+                Metadata = JsonSerializer.Serialize(new
+                {
                     reference = request.Reference,
                     remittanceInformation = request.RemittanceInformation,
                     ruleId = rule.RuleId
@@ -80,7 +81,7 @@ namespace KoreNet.API.Services
         public async Task<ApprovalRequest[]> GetPendingApprovalsForUserAsync(string userId)
         {
             return _approvalRequests.Values
-                .Where(r => r.Status == ApprovalStatus.Pending && 
+                .Where(r => r.Status == ApprovalStatus.Pending &&
                            r.RequiredApprovers.Contains(userId) &&
                            !r.Votes.Any(v => v.VoterId == userId))
                 .ToArray();
@@ -89,7 +90,7 @@ namespace KoreNet.API.Services
         public async Task<ApprovalRequest> SubmitVoteAsync(string requestId, ApprovalVoteRequest voteRequest, string voterId)
         {
             var request = await GetApprovalRequestAsync(requestId);
-            
+
             if (request.Status != ApprovalStatus.Pending)
                 throw new InvalidOperationException($"Cannot vote on request with status: {request.Status}");
 
@@ -229,15 +230,15 @@ namespace KoreNet.API.Services
         public async Task ProcessExpiredApprovalsAsync()
         {
             var expiredRequests = _approvalRequests.Values
-                .Where(r => r.Status == ApprovalStatus.Pending && 
-                           r.ExpiresAt.HasValue && 
+                .Where(r => r.Status == ApprovalStatus.Pending &&
+                           r.ExpiresAt.HasValue &&
                            DateTime.UtcNow > r.ExpiresAt.Value)
                 .ToArray();
 
             foreach (var request in expiredRequests)
             {
                 request.Status = ApprovalStatus.Expired;
-                
+
                 await _auditTrail.LogAsync("ApprovalRequestExpired", new
                 {
                     requestId = request.RequestId,
@@ -337,7 +338,7 @@ namespace KoreNet.API.Services
             if (approvalVotes >= request.RequiredApprovalCount)
             {
                 request.Status = ApprovalStatus.Approved;
-                
+
                 await _auditTrail.LogAsync("PaymentApprovalApproved", new
                 {
                     requestId = request.RequestId,
@@ -352,7 +353,7 @@ namespace KoreNet.API.Services
             else if (rejectionVotes > (request.RequiredApprovers.Length - request.RequiredApprovalCount))
             {
                 request.Status = ApprovalStatus.Rejected;
-                
+
                 await _auditTrail.LogAsync("PaymentApprovalRejected", new
                 {
                     requestId = request.RequestId,

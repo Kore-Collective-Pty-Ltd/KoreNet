@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreBridge.Module.Protos";
+
+package korebridge;
+
+service KoreBridgeService {
+  rpc InitiateCrossChainTransfer(CrossChainTransferRequest) returns (CrossChainTransferResponse);
+  rpc GetBridgeStatus(BridgeStatusRequest) returns (BridgeStatusResponse);
+ rpc ValidateBridgePath(BridgeValidationRequest) returns (BridgeValidationResponse);
+  rpc GetSupportedChains(SupportedChainsRequest) returns (SupportedChainsResponse);
+  rpc EstimateBridgeFees(BridgeFeeRequest) returns (BridgeFeeResponse);
+  rpc ValidateBridgeTransaction(BridgeValidationRequest) returns (BridgeValidationResponse);
+ rpc ExecuteAtomicSwap(AtomicSwapRequest) returns (AtomicSwapResponse);
+
+}
+
+message CrossChainTransferRequest {
+  string transfer_kore_id = 1; // Transfer KoreID
+  string source_chain = 2; // "ETHEREUM", "SOLANA", "ALGORAND", "KORECHAIN"
+  string target_chain = 3;
+  string asset_kore_id = 4; // Asset KoreID
+  double amount = 5;
+  string source_address = 6;
+  string target_address = 7;
+  string user_kore_id = 8; // User KoreID
+  string priority = 9; // "INSTANT", "FAST", "STANDARD"
+  string asset_type = 10; // "CBDC", "CRYPTO", "TRADITIONAL"
+}
+
+message CrossChainTransferResponse {
+  string transfer_kore_id = 1; // Transfer KoreID
+  string bridge_kore_id = 2; // Bridge KoreID
+  string status = 3; // "INITIATED", "LOCKED", "MINTED", "COMPLETED", "FAILED"
+  string source_tx_hash = 4;
+  string target_tx_hash = 5;
+  double estimated_completion_seconds = 6;
+  double actual_fee = 7;
+  string bridge_contract_address = 8;
+}
+
+message BridgeStatusRequest {
+  string bridge_kore_id = 1; // Bridge KoreID
+  string transfer_kore_id = 2; // Transfer KoreID
+  string bridge_transaction_hash = 3;
+}
+
+message BridgeStatusResponse {
+  string bridge_kore_id = 1; // Bridge KoreID
+  string status = 2; // "PENDING", "CONFIRMED", "COMPLETED", "FAILED"
+  double progress_percentage = 3;
+  repeated BridgeStep steps = 4;
+  string current_step = 5;
+  string estimated_completion = 6;
+  string bridge_transaction_hash = 7;
+  string source_tx_hash = 8;
+  string target_tx_hash = 9;
+  double estimated_completion_time = 10;
+  double bridge_fee = 11;
+  int32 confirmations_required = 12;
+  int32 confirmations_received = 13;
+}
+
+message BridgeStep {
+  string step_kore_id = 1; // Step KoreID
+  string description = 2;
+  string status = 3; // "PENDING", "IN_PROGRESS", "COMPLETED", "FAILED"
+  string tx_hash = 4;
+  string timestamp = 5;
+  double gas_used = 6;
+}
+
+message BridgeValidationRequest {
+  string source_chain = 1;
+  string target_chain = 2;
+  string asset_kore_id = 3; // Asset KoreID
+  double amount = 4;
+}
+
+message BridgeValidationResponse {
+  string validation_kore_id = 1; // Validation KoreID
+  bool is_valid = 2;
+  bool is_supported = 3;
+  string validation_message = 4;
+  double minimum_amount = 5;
+  double maximum_amount = 6;
+  repeated string requirements = 7;
+  double estimated_time_seconds = 8;
+  double estimated_fee = 9;
+}
+message SupportedChainsRequest {
+  string asset_type = 1; // "ERC20", "SPL", "NATIVE", "CBDC"
+}
+
+message SupportedChainsResponse {
+  repeated ChainInfo supported_chains = 1;
+  repeated BridgePair available_bridges = 2;
+}
+
+message ChainInfo {
+  string chain_name = 1;
+  string chain_kore_id = 2; // Chain KoreID
+  string network_type = 3; // "MAINNET", "TESTNET"
+  bool is_active = 4;
+  double average_block_time = 5;
+  repeated string supported_assets = 6;
+}
+
+message BridgePair {
+  string bridge_kore_id = 1; // Bridge KoreID
+  string source_chain = 2;
+  string target_chain = 3;
+  double liquidity_available = 4;
+  double fee_percentage = 5;
+  bool is_active = 6;
+}
+
+message BridgeFeeRequest {
+  string source_chain = 1;
+  string target_chain = 2;
+  double amount = 3;
+  string asset_kore_id = 4; // Asset KoreID
+  string priority = 5;
+}
+
+message BridgeFeeResponse {
+  double bridge_fee = 1;
+  double gas_fee_source = 2;
+  double gas_fee_target = 3;
+  double liquidity_fee = 4;
+  double total_fee = 5;
+  string fee_currency = 6;
+  string status = 7;
+  string timestamp = 8;
+  string transaction_hash = 9;
+}
+
+
+
+message AtomicSwapRequest {
+  string swap_kore_id = 1; // Swap KoreID
+  string party_a_chain = 2;
+  string party_b_chain = 3;
+  string party_a_asset = 4;
+  string party_b_asset = 5;
+  double party_a_amount = 6;
+  double party_b_amount = 7;
+  string hash_lock = 8;
+  int64 time_lock = 9;
+}
+
+message AtomicSwapResponse {
+  string swap_kore_id = 1; // Swap KoreID
+  string contract_address_a = 2;
+  string contract_address_b = 3;
+  string status = 4; // "INITIATED", "LOCKED", "REDEEMED", "REFUNDED"
+  string secret_hash = 5;
+  int64 expiration_time = 6;
+}

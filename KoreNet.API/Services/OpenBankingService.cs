@@ -11,6 +11,7 @@ namespace KoreNet.API.Services
         private readonly IIdentityHandler _identityHandler;
         private readonly IEncryptionService _encryptionService;
         private readonly IAuditTrail _auditTrail;
+        private readonly IBarclaysQuantumService _barclaysQuantumService;
         private readonly ILogger<OpenBankingService> _logger;
 
         public OpenBankingService(
@@ -18,12 +19,14 @@ namespace KoreNet.API.Services
             IIdentityHandler identityHandler,
             IEncryptionService encryptionService,
             IAuditTrail auditTrail,
+            IBarclaysQuantumService barclaysQuantumService,
             ILogger<OpenBankingService> logger)
         {
             _vaultHandler = vaultHandler;
             _identityHandler = identityHandler;
             _encryptionService = encryptionService;
             _auditTrail = auditTrail;
+            _barclaysQuantumService = barclaysQuantumService;
             _logger = logger;
         }
 
@@ -92,35 +95,44 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await _auditTrail.LogAsync("open_banking_payment_initiation", new { 
-                    request.ConsentId, 
-                    request.Amount, 
-                    request.Currency, 
-                    region 
+                await _auditTrail.LogAsync("open_banking_payment_initiation", new
+                {
+                    request.ConsentId,
+                    request.Amount,
+                    request.Currency,
+                    region
                 });
 
                 var paymentId = Guid.NewGuid().ToString();
                 var settlementReference = $"OB_{region}_{DateTime.UtcNow:yyyyMMdd}_{paymentId[..8]}";
 
                 var paymentFormat = GetPaymentFormatForRegion(region);
-                
+
+                var quantumRequest = new BarclaysWiseRoutingRequest
+                {
+                    Amount = request.Amount,
+                    Currency = request.Currency
+                };
+
+                var quantumResult = await _barclaysQuantumService.RouteToWiseAsync(quantumRequest);
+
                 var result = new PaymentInitiationResult
                 {
                     PaymentId = paymentId,
-                    Status = "pending_authorization",
+                    Status = quantumResult.Success ? "routed_to_quantum" : "routing_failed",
                     SettlementReference = settlementReference,
                     CreatedAt = DateTime.UtcNow,
                     AuthorizationUrl = $"https://auth.korenet.cloud/open-banking/authorize?payment_id={paymentId}"
                 };
 
-                _logger.LogInformation("Payment initiated: {PaymentId} for {Amount} {Currency} in region {Region}", 
-                    paymentId, request.Amount, request.Currency, region);
+                _logger.LogInformation("Payment initiated via Quantum: {PaymentId} for {Amount} {Currency} in region {Region}, Quantum Status: {QuantumStatus}",
+                    paymentId, request.Amount, request.Currency, region, quantumResult.Success ? "Success" : "Failed");
 
                 return result;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error initiating payment");
+                _logger.LogError(ex, "Error initiating payment via Quantum");
                 throw;
             }
         }
@@ -150,10 +162,11 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await _auditTrail.LogAsync("open_banking_consent_authorization", new { 
-                    request.ConsentId, 
-                    request.UserId, 
-                    region 
+                await _auditTrail.LogAsync("open_banking_consent_authorization", new
+                {
+                    request.ConsentId,
+                    request.UserId,
+                    region
                 });
 
                 var authUrl = $"https://auth.korenet.cloud/open-banking/sca?consent_id={request.ConsentId}&region={region}";
@@ -176,11 +189,12 @@ namespace KoreNet.API.Services
         {
             try
             {
-                await _auditTrail.LogAsync("open_banking_transaction_history", new { 
-                    accountId, 
-                    consentId, 
-                    fromDate, 
-                    toDate 
+                await _auditTrail.LogAsync("open_banking_transaction_history", new
+                {
+                    accountId,
+                    consentId,
+                    fromDate,
+                    toDate
                 });
 
                 var transactions = new List<Transaction>
