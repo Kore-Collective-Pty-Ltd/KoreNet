@@ -301,7 +301,7 @@ globalmeshDashboard:
 
 fabric-data:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -312,10 +312,10 @@ fabric-data:
     targetPort: 5001
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 treasury-module:
@@ -339,7 +339,7 @@ treasury-module:
 
 koreid-module:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -350,15 +350,15 @@ koreid-module:
     targetPort: 5002
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 korevalues-module:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -369,15 +369,15 @@ korevalues-module:
     targetPort: 5003
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 lick-module:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -388,15 +388,15 @@ lick-module:
     targetPort: 5004
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 korepulse-module:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -407,15 +407,15 @@ korepulse-module:
     targetPort: 5005
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 stablecoin-module:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -426,10 +426,10 @@ stablecoin-module:
     targetPort: 5006
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 controlcenter:
