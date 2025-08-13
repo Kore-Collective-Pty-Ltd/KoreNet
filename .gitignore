@@ -7,6 +7,9 @@ packages/
 *.log
 appsettings.Development.json
 
+# Node.js dependencies
+node_modules/
+
 # Production credentials - NEVER commit
 configure-production-credentials.sh
 *.env
