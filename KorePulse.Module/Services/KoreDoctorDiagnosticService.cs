@@ -4,11 +4,22 @@ using System.Collections.Generic;
 using System.Linq;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using KoreChain.Validators;
+using KoreChain.Validators.Services;
+
 using Microsoft.Extensions.Logging;
 
 namespace KorePulse.Module.Services
 {
+    public interface IValidatorCoordinatorService
+    {
+        Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync();
+    }
+
+    public class ValidatorHealthStatus
+    {
+        public bool OverallHealthy { get; set; } = true;
+    }
+
     public interface IKoreDoctorDiagnosticService
     {
         Task<DiagnosisResult> DiagnoseSystemHealthAsync();
@@ -41,7 +52,7 @@ namespace KorePulse.Module.Services
             {
                 _logger.LogInformation("Starting comprehensive system health diagnosis");
 
-                var validatorHealth = await _validatorCoordinator.GetValidatorHealthStatusAsync();
+                var validatorHealth = await _validatorCoordinator.GetValidatorHealthAsync();
                 var auditEvents = await GetRecentAuditEventsAsync();
                 var systemAnomalies = await DetectAnomaliesAsync();
                 var complianceStatus = await AssessComplianceStatusAsync();
@@ -125,10 +136,10 @@ namespace KorePulse.Module.Services
             {
                 _logger.LogInformation($"Diagnosing validator health for network: {network ?? "ALL"}");
 
-                var validatorHealth = await _validatorCoordinator.GetValidatorHealthStatusAsync();
+                var validatorHealth = await _validatorCoordinator.GetValidatorHealthAsync();
                 var unhealthyValidators = new List<ValidatorIssue>();
 
-                if (!validatorHealth.OverallHealthy)
+                if (!validatorHealth.IsHealthy)
                 {
                     unhealthyValidators = IdentifyUnhealthyValidators(validatorHealth, network);
                 }
@@ -139,7 +150,7 @@ namespace KorePulse.Module.Services
                     Timestamp = DateTime.UtcNow,
                     DiagnosisType = "VALIDATOR_HEALTH_CHECK",
                     TargetEntity = network ?? "ALL_NETWORKS",
-                    OverallHealthScore = validatorHealth.OverallHealthy ? 100.0 : CalculateValidatorHealthScore(validatorHealth),
+                    OverallHealthScore = validatorHealth.IsHealthy ? 100.0 : CalculateValidatorHealthScore(validatorHealth),
                     ValidatorStatus = validatorHealth,
                     ValidatorIssues = unhealthyValidators,
                     RecommendedTreatments = GenerateValidatorTreatments(unhealthyValidators),
@@ -299,22 +310,24 @@ namespace KorePulse.Module.Services
 
         private async Task LogDiagnosisAsync(DiagnosisResult diagnosis)
         {
-            await LogAsync("KoreDoctorDiagnosis", new
-            {
+
+                _logger.LogInformation("KoreDoctorDiagnosis: {DiagnosisId} {DiagnosisType} Score:{OverallHealthScore} Severity:{Severity} Time:{DiagnosisTimeMs}ms Anomalies:{AnomalyCount} Compliance:{ComplianceIssueCount} Treatments:{TreatmentCount}",
                 diagnosis.DiagnosisId,
                 diagnosis.DiagnosisType,
                 diagnosis.OverallHealthScore,
                 diagnosis.Severity,
                 diagnosis.DiagnosisTimeMs,
-                AnomalyCount = diagnosis.DetectedAnomalies?.Count ?? 0,
-                ComplianceIssueCount = diagnosis.ComplianceIssues?.Count ?? 0,
-                TreatmentCount = diagnosis.RecommendedTreatments?.Count ?? 0
-            });
+                diagnosis.DetectedAnomalies?.Count ?? 0,
+                diagnosis.ComplianceIssues?.Count ?? 0,
+                diagnosis.RecommendedTreatments?.Count ?? 0);
+            await Task.CompletedTask;
         }
 
         private async Task LogAnomalyAsync(SystemAnomaly anomaly)
         {
-            await LogAsync("SystemAnomaly", anomaly);
+            _logger.LogWarning("SystemAnomaly: {AnomalyId} {Type} {Description} {Severity}", 
+                anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
+            await Task.CompletedTask;
         }
 
         private async Task<object> AssessComplianceStatusAsync()
