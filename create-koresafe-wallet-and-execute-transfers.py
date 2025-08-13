@@ -78,12 +78,22 @@ def create_koresafe_wallet():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/vault/paylockx",
+            f"{BASE_URL}/api/vault/create",
             json=koresafe_wallet_data,
             headers=get_headers(),
             timeout=30,
             verify=False
         )
+        
+        if response.status_code != 200:
+            print("Standard vault creation failed, trying PayLockX endpoint...")
+            response = requests.post(
+                f"{BASE_URL}/api/vault/paylockx",
+                json=koresafe_wallet_data,
+                headers=get_headers(),
+                timeout=30,
+                verify=False
+            )
         
         if response.status_code != 200:
             print(f"Standard vault creation failed ({response.status_code}), trying PayLockX endpoint...")
