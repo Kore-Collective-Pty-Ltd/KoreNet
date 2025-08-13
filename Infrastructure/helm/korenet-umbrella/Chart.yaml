@@ -26,6 +26,10 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/fabric-data"
     condition: fabric-data.enabled
+  - name: treasury-module
+    version: "1.0.0"
+    repository: "file://./charts/treasury-module"
+    condition: treasury-module.enabled
   - name: koreid-module
     version: "1.0.0"
     repository: "file://./charts/koreid-module"
@@ -54,6 +58,22 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/common-fabric"
     condition: common-fabric.enabled
+  - name: koredoctor-module
+    version: "1.0.0"
+    repository: "file://./charts/koredoctor-module"
+    condition: koredoctor-module.enabled
+  - name: koreoracle-module
+    version: "1.0.0"
+    repository: "file://./charts/koreoracle-module"
+    condition: koreoracle-module.enabled
+  - name: korebridge-module
+    version: "1.0.0"
+    repository: "file://./charts/korebridge-module"
+    condition: korebridge-module.enabled
+  - name: korerouter-module
+    version: "1.0.0"
+    repository: "file://./charts/korerouter-module"
+    condition: korerouter-module.enabled
   - name: postgresql
     version: "12.1.9"
     repository: "https://charts.bitnami.com/bitnami"
@@ -70,10 +90,6 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/bitcoin-node"
     condition: bitcoin-node.enabled
-  - name: koredoctor-module
-    version: "1.0.0"
-    repository: "file://./charts/koredoctor-module"
-    condition: koredoctor-module.enabled
   - name: paylockx-monitor
     version: "1.0.0"
     repository: "file://./charts/paylockx-monitor"

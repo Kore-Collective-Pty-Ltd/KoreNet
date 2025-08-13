@@ -59,7 +59,7 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
             - name: bitcoin-data
-              mountPath: /home/bitcoin/.bitcoin
+              mountPath: /.bitcoin
       volumes:
         - name: bitcoin-data
           {{- if .Values.persistence.enabled }}
