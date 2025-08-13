@@ -5,10 +5,21 @@ using System.Linq;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using KoreChain.Validators.Services;
+
 using Microsoft.Extensions.Logging;
 
 namespace KorePulse.Module.Services
 {
+    public interface IValidatorCoordinatorService
+    {
+        Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync();
+    }
+
+    public class ValidatorHealthStatus
+    {
+        public bool OverallHealthy { get; set; } = true;
+    }
+
     public interface IKoreDoctorDiagnosticService
     {
         Task<DiagnosisResult> DiagnoseSystemHealthAsync();
@@ -299,22 +310,24 @@ namespace KorePulse.Module.Services
 
         private async Task LogDiagnosisAsync(DiagnosisResult diagnosis)
         {
-            await _auditTrail.LogAsync("KoreDoctorDiagnosis", new
-            {
+
+                _logger.LogInformation("KoreDoctorDiagnosis: {DiagnosisId} {DiagnosisType} Score:{OverallHealthScore} Severity:{Severity} Time:{DiagnosisTimeMs}ms Anomalies:{AnomalyCount} Compliance:{ComplianceIssueCount} Treatments:{TreatmentCount}",
                 diagnosis.DiagnosisId,
                 diagnosis.DiagnosisType,
                 diagnosis.OverallHealthScore,
                 diagnosis.Severity,
                 diagnosis.DiagnosisTimeMs,
-                AnomalyCount = diagnosis.DetectedAnomalies?.Count ?? 0,
-                ComplianceIssueCount = diagnosis.ComplianceIssues?.Count ?? 0,
-                TreatmentCount = diagnosis.RecommendedTreatments?.Count ?? 0
-            });
+                diagnosis.DetectedAnomalies?.Count ?? 0,
+                diagnosis.ComplianceIssues?.Count ?? 0,
+                diagnosis.RecommendedTreatments?.Count ?? 0);
+            await Task.CompletedTask;
         }
 
         private async Task LogAnomalyAsync(SystemAnomaly anomaly)
         {
-            await _auditTrail.LogAsync("SystemAnomaly", anomaly);
+            _logger.LogWarning("SystemAnomaly: {AnomalyId} {Type} {Description} {Severity}", 
+                anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
+            await Task.CompletedTask;
         }
 
         private async Task<object> AssessComplianceStatusAsync()
