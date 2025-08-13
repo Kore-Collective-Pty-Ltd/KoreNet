@@ -29,7 +29,7 @@ namespace KoreNet.API.Controllers
             {
                 var vaults = await _vaultHandler.GetAllVaultsAsync();
                 var cards = new List<CardSummary>();
-                
+
                 foreach (var vault in vaults)
                 {
                     foreach (var cardDescription in vault.IssuedCards)
@@ -46,7 +46,7 @@ namespace KoreNet.API.Controllers
                         });
                     }
                 }
-                
+
                 return Ok(cards);
             }
             catch (Exception ex)
@@ -70,7 +70,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow,
                     provider = "Morrison (Ultra Test Environment)"
                 };
-                
+
                 return Ok(result);
             }
             catch (Exception ex)
@@ -92,7 +92,7 @@ namespace KoreNet.API.Controllers
                     updatedAt = DateTime.UtcNow,
                     provider = "Morrison (Ultra)"
                 };
-                
+
                 return Ok(result);
             }
             catch (Exception ex)
@@ -107,7 +107,7 @@ namespace KoreNet.API.Controllers
         {
             var vaults = await _vaultHandler.GetAllVaultsAsync();
             var cards = new List<CardSummary>();
-            
+
             foreach (var vault in vaults)
             {
                 foreach (var cardDescription in vault.IssuedCards)
@@ -299,7 +299,7 @@ namespace KoreNet.API.Controllers
     </div>
 </body>
 </html>";
-            
+
             return Content(html, "text/html");
         }
     }
