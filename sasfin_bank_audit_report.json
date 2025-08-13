@@ -1,0 +1,106 @@
+{
+  "report_type": "SASFIN_BANK_LEDGER_VERIFICATION",
+  "bank_name": "Sasfin Bank Limited",
+  "report_id": "SASFIN_AUDIT_1752244347",
+  "generation_timestamp": "2025-07-11T14:32:27.488706",
+  "reporting_period": {
+    "start_date": "2025-06-11T14:32:27.488706",
+    "end_date": "2025-07-11T14:32:27.488706"
+  },
+  "regulatory_framework": "South African Reserve Bank (SARB)",
+  "compliance_standards": [
+    "SARB Regulations",
+    "Basel III",
+    "POPIA"
+  ],
+  "vault_types_audited": [
+    "reserve",
+    "corporate_banking",
+    "retail_banking",
+    "investment_banking"
+  ],
+  "summary": {
+    "total_transactions": 3,
+    "verified_transactions": 3,
+    "total_amount_audited": 8250000.0,
+    "currency": "ZAR",
+    "compliance_rate": "100%"
+  },
+  "transactions": [
+    {
+      "vault_id": "sasfin-reserve-ZAR001-12345",
+      "transaction_id": "SASFIN_TXN_001_2025071114",
+      "amount": 5000000.0,
+      "currency": "ZAR",
+      "vault_type": "reserve",
+      "transaction_type": "deposit",
+      "timestamp": "2025-07-11T14:15:00Z",
+      "beneficiary": "Sasfin Reserve Fund",
+      "reference": "SARB_RESERVE_DEPOSIT_001",
+      "ledger_verification": {
+        "vault_id": "sasfin-reserve-ZAR001-12345",
+        "transaction_id": "SASFIN_TXN_001_2025071114",
+        "amount": 5000000.0,
+        "is_verified": true,
+        "ledger_hash": "7dc812a1d76519667db8a24d7509a74bf30f444fe13e2cedd71bd79531e2120a",
+        "verification_timestamp": "2025-07-11T14:32:27.488842",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Cryptographic Hash Verification"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT"
+    },
+    {
+      "vault_id": "sasfin-corporate-ZAR002-67890",
+      "transaction_id": "SASFIN_TXN_002_2025071114",
+      "amount": 2500000.0,
+      "currency": "ZAR",
+      "vault_type": "corporate_banking",
+      "transaction_type": "transfer",
+      "timestamp": "2025-07-11T14:20:00Z",
+      "beneficiary": "Corporate Client ABC",
+      "reference": "CORP_TRANSFER_002",
+      "ledger_verification": {
+        "vault_id": "sasfin-corporate-ZAR002-67890",
+        "transaction_id": "SASFIN_TXN_002_2025071114",
+        "amount": 2500000.0,
+        "is_verified": true,
+        "ledger_hash": "741b10c395578c63097cec71dfdb194e991d1c3da981def74f323db739f3ecf2",
+        "verification_timestamp": "2025-07-11T14:32:27.488876",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Cryptographic Hash Verification"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT"
+    },
+    {
+      "vault_id": "sasfin-retail-ZAR003-11111",
+      "transaction_id": "SASFIN_TXN_003_2025071114",
+      "amount": 750000.0,
+      "currency": "ZAR",
+      "vault_type": "retail_banking",
+      "transaction_type": "withdrawal",
+      "timestamp": "2025-07-11T14:25:00Z",
+      "beneficiary": "Retail Customer XYZ",
+      "reference": "RETAIL_WITHDRAWAL_003",
+      "ledger_verification": {
+        "vault_id": "sasfin-retail-ZAR003-11111",
+        "transaction_id": "SASFIN_TXN_003_2025071114",
+        "amount": 750000.0,
+        "is_verified": true,
+        "ledger_hash": "60a61d01e6c30f9809d823fdfbab30935d4e56195b5eae80a2f034a8f55b026c",
+        "verification_timestamp": "2025-07-11T14:32:27.488889",
+        "bank_system_response": "VERIFIED",
+        "compliance_status": "SARB_COMPLIANT",
+        "verification_method": "Cryptographic Hash Verification"
+      },
+      "audit_status": "VERIFIED",
+      "compliance_status": "SARB_COMPLIANT"
+    }
+  ],
+  "audit_trail_hash": "c647a4d2443c0296e3d4dae7bedf51c4a6a2125636619e2d248948efd936ac6a1cdd5a74bbfd222908c6c20eee0184e6",
+  "auditor_signature": "KoreNet Audit System v1.0",
+  "next_audit_due": "2025-10-09T14:32:27.488706"
+}
