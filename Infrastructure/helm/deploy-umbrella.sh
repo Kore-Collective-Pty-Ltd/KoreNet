@@ -59,12 +59,17 @@ fi
 
 echo -e "${YELLOW}🔑 Removing any existing secrets to let Helm manage them${NC}"
 kubectl delete secret korenet-secrets -n ${NAMESPACE} --ignore-not-found=true
+echo -e "${YELLOW}🔐 Checking for TLS secret creation prerequisites${NC}"
+if [ -n "${KORENET_KEYVAULT:-}" ] && [ -n "${TLS_PFX_PASSWORD:-}" ]; then
+  echo -e "${YELLOW}🔐 Creating TLS secrets from Azure Key Vault${NC}"
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  bash "${SCRIPT_DIR}/scripts/create-tls-secrets-from-keyvault.sh" "${KORENET_KEYVAULT}" "wildcardcloudcert" "wildcardvipcert" "${TLS_PFX_PASSWORD}" "${NAMESPACE}" "korenet-api-tls" "paylockx-monitor-tls" || true
+else
+  echo -e "${YELLOW}ℹ️  Skipping TLS secret creation, KORENET_KEYVAULT or TLS_PFX_PASSWORD not set${NC}"
+fi
 
-echo -e "${YELLOW}🐳 Building Docker images${NC}"
-cd /home/ubuntu/repos/KoreNet
-docker build -t korenet/api:1.0.1 -f KoreNet.API/Dockerfile .
-echo -e "${YELLOW}📋 Note: Building only KoreNet.API image for APK serving functionality${NC}"
-cd Infrastructure/helm
+
+echo -e "${YELLOW}📋 Skipping local Docker image builds (using prebuilt images from ACR)${NC}"
 
 echo -e "${YELLOW}🔑 Creating secrets${NC}"
 echo -e "${YELLOW}⚠️  Please set the following environment variables before deployment:${NC}"
@@ -108,7 +113,7 @@ echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
     --values=${VALUES_FILE} \
-    --set controlcenter.enabled=$CONTROLCENTER_ENABLED \
+    --set controlcenter.enabled=${CONTROLCENTER_ENABLED:-true} \
     --timeout=7m \
     --wait
 
