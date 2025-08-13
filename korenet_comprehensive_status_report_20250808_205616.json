@@ -1,0 +1,157 @@
+{
+  "korenet_comprehensive_status_report": {
+    "timestamp": "2025-08-08T20:56:16.029729Z",
+    "local_services": {
+      "total_services": 8,
+      "healthy_services": 0,
+      "offline_services": 4,
+      "services": [
+        {
+          "service_name": "KoreNet.API",
+          "description": "Main API Gateway",
+          "port": 8081,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 8081 not listening"
+        },
+        {
+          "service_name": "Fabric.Data",
+          "description": "Data Access Layer (gRPC)",
+          "port": 5002,
+          "port_open": true,
+          "health_status": "GRPC_UNKNOWN",
+          "response_time_ms": 0,
+          "error": null
+        },
+        {
+          "service_name": "KoreID.Module",
+          "description": "Identity Management",
+          "port": 5003,
+          "port_open": true,
+          "health_status": "ERROR",
+          "response_time_ms": 0,
+          "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
+        },
+        {
+          "service_name": "KoreValues.Module",
+          "description": "Financial Value Processing",
+          "port": 5004,
+          "port_open": true,
+          "health_status": "ERROR",
+          "response_time_ms": 0,
+          "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
+        },
+        {
+          "service_name": "LICK.Module",
+          "description": "Liquidity Contracts",
+          "port": 5005,
+          "port_open": true,
+          "health_status": "ERROR",
+          "response_time_ms": 0,
+          "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
+        },
+        {
+          "service_name": "KorePulse.Module",
+          "description": "Real-time Monitoring",
+          "port": 5006,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5006 not listening"
+        },
+        {
+          "service_name": "Stablecoin.Module",
+          "description": "EURC Basket Management",
+          "port": 5007,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5007 not listening"
+        },
+        {
+          "service_name": "KoreDoctor.Module",
+          "description": "Health Diagnostics",
+          "port": 5008,
+          "port_open": false,
+          "health_status": "OFFLINE",
+          "response_time_ms": 0,
+          "error": "Port 5008 not listening"
+        }
+      ]
+    },
+    "production_services": {
+      "total_services": 6,
+      "available_services": 2,
+      "services": {
+        "KoreNet Production API": {
+          "url": "https://api.korenet.cloud",
+          "status_code": 404,
+          "response_time_ms": 1236.45,
+          "available": true
+        },
+        "Vault Service": {
+          "url": "https://vault.korenet.cloud",
+          "status_code": 0,
+          "response_time_ms": 0,
+          "available": false,
+          "error": "HTTPSConnectionPool(host='vault.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fc367b48050>: Failed to resolve 'vault.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+        },
+        "Settlement Service": {
+          "url": "https://settlement.korenet.cloud",
+          "status_code": 0,
+          "response_time_ms": 0,
+          "available": false,
+          "error": "HTTPSConnectionPool(host='settlement.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fc367b496d0>: Failed to resolve 'settlement.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+        },
+        "Open Banking": {
+          "url": "https://openbanking.korenet.cloud",
+          "status_code": 0,
+          "response_time_ms": 0,
+          "available": false,
+          "error": "HTTPSConnectionPool(host='openbanking.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fc367b49eb0>: Failed to resolve 'openbanking.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+        },
+        "Control Panel": {
+          "url": "https://control.korenet.cloud",
+          "status_code": 200,
+          "response_time_ms": 1214.29,
+          "available": true
+        },
+        "Monitor Dashboard": {
+          "url": "https://monitor.korenet.cloud",
+          "status_code": 0,
+          "response_time_ms": 0,
+          "available": false,
+          "error": "HTTPSConnectionPool(host='monitor.korenet.cloud', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fc367e22810>: Failed to resolve 'monitor.korenet.cloud' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    },
+    "infrastructure": {
+      "dotnet_processes": {
+        "count": 0,
+        "processes": []
+      },
+      "docker_containers": {
+        "count": 7,
+        "containers": [
+          "456a4fbf02cf   infrastructure-korevalues-module             \"dotnet KoreValues.M\u2026\"   2 minutes ago   Up 2 minutes   5003/tcp, 0.0.0.0:5004->80/tcp, [::]:5004->80/tcp                                                                                                     infrastructure-korevalues-module-1",
+          "a7f5a77a3cbd   infrastructure-koreid-module                 \"dotnet KoreID.Modul\u2026\"   2 minutes ago   Up 2 minutes   5002/tcp, 0.0.0.0:5003->80/tcp, [::]:5003->80/tcp                                                                                                     infrastructure-koreid-module-1",
+          "fd90a5666ed3   infrastructure-lick-module                   \"dotnet LICK.Module.\u2026\"   2 minutes ago   Up 2 minutes   5004/tcp, 0.0.0.0:5005->80/tcp, [::]:5005->80/tcp                                                                                                     infrastructure-lick-module-1",
+          "b0ae5dbceec3   infrastructure-fabric-data                   \"dotnet Fabric.Data.\u2026\"   8 minutes ago   Up 8 minutes   5001/tcp, 0.0.0.0:5002->80/tcp, [::]:5002->80/tcp                                                                                                     infrastructure-fabric-data-1",
+          "5a6e28ad1c82   redis:7-alpine                               \"docker-entrypoint.s\u2026\"   9 minutes ago   Up 9 minutes   0.0.0.0:6379->6379/tcp, :::6379->6379/tcp                                                                                                             infrastructure-redis-1",
+          "15465916899e   rabbitmq:3-management                        \"docker-entrypoint.s\u2026\"   9 minutes ago   Up 9 minutes   4369/tcp, 5671/tcp, 0.0.0.0:5672->5672/tcp, :::5672->5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 0.0.0.0:15672->15672/tcp, :::15672->15672/tcp   infrastructure-rabbitmq-1",
+          "dd02167dbb23   mcr.microsoft.com/mssql/server:2022-latest   \"/opt/mssql/bin/laun\u2026\"   9 minutes ago   Up 9 minutes   0.0.0.0:1433->1433/tcp, :::1433->1433/tcp                                                                                                             infrastructure-sqlserver-1"
+        ]
+      },
+      "kubernetes_pods": {
+        "count": 0,
+        "pods": []
+      }
+    },
+    "overall_status": {
+      "local_infrastructure": "OFFLINE",
+      "production_infrastructure": "AVAILABLE",
+      "deployment_status": "DEPLOYED"
+    }
+  }
+}
