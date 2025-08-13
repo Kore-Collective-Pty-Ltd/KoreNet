@@ -33,7 +33,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 5001
-  targetPort: 5001
+  targetPort: 8080
 
 resources:
   limits:
@@ -53,12 +53,12 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://+:5001"
+    value: "http://+:8080"
 
 livenessProbe:
   httpGet:
     path: /health
-    port: 5001
+    port: 8080
   initialDelaySeconds: 15
   periodSeconds: 10
   timeoutSeconds: 5
@@ -67,7 +67,7 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /health
-    port: 5001
+    port: 8080
   initialDelaySeconds: 3
   periodSeconds: 5
   timeoutSeconds: 3
