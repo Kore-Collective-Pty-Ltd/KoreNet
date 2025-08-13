@@ -122,27 +122,27 @@ namespace Common.Fabric.Services
 
         public string GenerateBiometricIdentityKoreId()
         {
-            return GenerateTypedKoreId("BIO");
+            return GenerateKoreIdDisplay("08", null, "USD");
         }
 
         public string GenerateSovereignRegistryKoreId()
         {
-            return GenerateTypedKoreId("SOV");
+            return GenerateKoreIdDisplay("09", null, "USD");
         }
 
         public string GenerateQuantumSatelliteKoreId()
         {
-            return GenerateTypedKoreId("SAT");
+            return GenerateKoreIdDisplay("0a", null, "USD");
         }
 
         public string GenerateAssetRegistryKoreId()
         {
-            return GenerateTypedKoreId("ASR");
+            return GenerateKoreIdDisplay("0b", null, "USD");
         }
 
         public string GenerateClearingChannelKoreId()
         {
-            return GenerateTypedKoreId("CLR");
+            return GenerateKoreIdDisplay("0c", null, "USD");
         }
 
         public bool ValidateKoreId(string koreId)
@@ -388,13 +388,6 @@ namespace Common.Fabric.Services
             return new Random().Next(0, 0xFFF);
         }
 
-        private string GenerateTypedKoreId(string typePrefix)
-        {
-            var random = new Random();
-            var part1 = random.Next(10000000, 99999999).ToString("X8");
-            var part2 = random.Next(1000, 9999).ToString("X4");
-            return $"KORE-{typePrefix}-{part1}-{part2}";
-        }
     }
 
     public static class KoreIdExtensions
