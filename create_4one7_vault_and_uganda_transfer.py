@@ -18,7 +18,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 LOCAL_API_URL = "http://localhost:8081"
 
 def create_4one7_movement_vault():
-    """Create 4one7 Movement vault locally using PayLockX endpoint"""
+    """Create NOMFC vault locally using PayLockX endpoint [registered: The 4one7 Movement NPO]"""
     
     print("🏦 CREATING NOMFC VAULT FOR UGANDA RTGS TRANSFER (#NotOnMyF!@kingContinent)")
     print("=" * 70)
@@ -157,14 +157,14 @@ def execute_uganda_rtgs_from_4one7_vault(vault_id):
             else:
                 print("\n✅ This appears to be a REAL financial transaction")
                 print("✅ Actual funds will be transferred via SWIFT MT103")
-                print("✅ 4one7 Movement vault funds being sent to Uganda")
+                print("✅ NOMFC vault funds being sent to Uganda [registered: The 4one7 Movement NPO]")
             
             generate_transfer_confirmation(result, legacy_transfer_request, vault_id)
             
             return True
             
         else:
-            print(f"❌ 4one7 Movement Uganda transfer failed with status {response.status_code}")
+            print(f"❌ NOMFC Uganda transfer failed with status {response.status_code} [registered: The 4one7 Movement NPO]")
             try:
                 error_data = response.json()
                 print(f"Error: {error_data.get('error', 'Unknown error')}")
@@ -173,11 +173,11 @@ def execute_uganda_rtgs_from_4one7_vault(vault_id):
             return False
             
     except Exception as e:
-        print(f"❌ 4one7 Movement transfer error: {e}")
+        print(f"❌ NOMFC transfer error [registered: The 4one7 Movement NPO]: {e}")
         return False
 
 def generate_transfer_confirmation(result, request, vault_id):
-    """Generate transfer confirmation document for 4one7 Movement Uganda transfer"""
+    """Generate transfer confirmation document for NOMFC Uganda transfer [registered: The 4one7 Movement NPO]"""
     
     confirmation = {
         "transfer_confirmation": {
@@ -185,7 +185,7 @@ def generate_transfer_confirmation(result, request, vault_id):
             "timestamp": datetime.utcnow().isoformat() + "Z",
             "status": result.get('status'),
             "transfer_type": "NOMFC_VAULT_TO_UGANDA_RTGS",
-            "api_endpoint": "LOCAL_KORENET_4ONE7_VAULT",
+            "api_endpoint": "LOCAL_KORENET_NOMFC_VAULT",
             "amount": {
                 "value": request['amount'],
                 "currency": request['currency'],
@@ -249,7 +249,7 @@ if __name__ == "__main__":
     vault_id = create_4one7_movement_vault()
     
     if not vault_id:
-        print("\n❌ 4ONE7 MOVEMENT VAULT CREATION FAILED - Cannot proceed with transfer")
+        print("\n❌ NOMFC VAULT CREATION FAILED - Cannot proceed with transfer [registered: The 4one7 Movement NPO]")
         sys.exit(1)
     
     success = execute_uganda_rtgs_from_4one7_vault(vault_id)
