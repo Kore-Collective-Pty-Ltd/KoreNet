@@ -85,6 +85,57 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpGet("get-vaults")]
+        public async Task<IActionResult> GetVaults()
+        {
+            try
+            {
+                var userEmail = User.FindFirst("email")?.Value;
+                if (string.IsNullOrEmpty(userEmail))
+                {
+                    return Unauthorized(new { error = "User email not found in token" });
+                }
+
+                var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(userEmail);
+                
+                var vaults = new List<object>();
+                foreach (var group in vaultGroups)
+                {
+                    foreach (var vault in group.Value)
+                    {
+                        vaults.Add(new
+                        {
+                            vaultId = vault.VaultId,
+                            ownerId = vault.OwnerId,
+                            vaultType = vault.VaultType,
+                            balance = vault.Balance,
+                            currency = vault.Currency ?? "EUR",
+                            isCallable = true,
+                            insurancePolicy = new
+                            {
+                                policyId = $"ins-{vault.VaultId}",
+                                coverageAmount = vault.Balance * 2,
+                                policyType = "production_coverage"
+                            },
+                            suretyBond = new
+                            {
+                                bondId = $"bond-{vault.VaultId}",
+                                bondAmount = vault.Balance * 1.1,
+                                bondType = "production_surety"
+                            },
+                            createdAt = DateTime.UtcNow.ToString("O")
+                        });
+                    }
+                }
+
+                return Ok(new { success = true, vaults, totalCount = vaults.Count });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpGet("all-by-type")]
         public async Task<IActionResult> GetAllVaultsByType([FromQuery] string ownerId)
         {
