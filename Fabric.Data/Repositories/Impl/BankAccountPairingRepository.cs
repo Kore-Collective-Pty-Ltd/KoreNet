@@ -67,15 +67,15 @@ namespace Fabric.Data.Repositories.Impl
 
         public async Task<bool> ValidateSwiftCodeAsync(string swiftCode)
         {
-            return !string.IsNullOrEmpty(swiftCode) && 
-                   swiftCode.Length >= 8 && 
+            return !string.IsNullOrEmpty(swiftCode) &&
+                   swiftCode.Length >= 8 &&
                    swiftCode.Length <= 11 &&
                    swiftCode.All(char.IsLetterOrDigit);
         }
 
         public async Task<bool> ValidateRoutingNumberAsync(string routingNumber)
         {
-            return !string.IsNullOrEmpty(routingNumber) && 
+            return !string.IsNullOrEmpty(routingNumber) &&
                    routingNumber.Length == 9 &&
                    routingNumber.All(char.IsDigit);
         }

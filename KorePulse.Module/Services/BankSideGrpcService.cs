@@ -32,14 +32,14 @@ namespace KorePulse.Module.Services
         {
             if (data.DeploymentConfig != null && data.EnableBankSideGrpc)
             {
-                _logger.LogInformation("Processing KorePulse integration for vault {VaultKoreId} with deployment {DeploymentId}", 
+                _logger.LogInformation("Processing KorePulse integration for vault {VaultKoreId} with deployment {DeploymentId}",
                     data.VaultKoreId, data.DeploymentConfigId);
-                
+
                 if (data.DeploymentConfig.Layers.KoreNowCore.RealTimePayments)
                 {
                     await EnableRealTimePaymentsAsync(data.VaultKoreId);
                 }
-                
+
                 if (data.DeploymentConfig.Layers.KoreNowCore.CrossChainFx)
                 {
                     await EnableCrossChainFxAsync(data.VaultKoreId);

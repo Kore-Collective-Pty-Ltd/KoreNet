@@ -20,8 +20,8 @@ services:
 
   fabric-data:
     build:
-      context: ../Fabric.Data
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: Fabric.Data/Dockerfile
     ports:
       - "5002:80"
     environment:
@@ -34,8 +34,8 @@ services:
 
   koreid-module:
     build:
-      context: ../KoreID.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KoreID.Module/Dockerfile
     ports:
       - "5003:80"
     environment:
@@ -48,8 +48,8 @@ services:
 
   korevalues-module:
     build:
-      context: ../KoreValues.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KoreValues.Module/Dockerfile
     ports:
       - "5004:80"
     environment:
@@ -62,8 +62,8 @@ services:
 
   lick-module:
     build:
-      context: ../LICK.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: LICK.Module/Dockerfile
     ports:
       - "5005:80"
     environment:
@@ -75,8 +75,8 @@ services:
 
   korepulse-module:
     build:
-      context: ../KorePulse.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: KorePulse.Module/Dockerfile
     ports:
       - "5006:80"
     environment:
@@ -88,14 +88,29 @@ services:
 
   stablecoin-module:
     build:
-      context: ../Stablecoin.Module
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: Stablecoin.Module/Dockerfile
     ports:
       - "5007:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
     depends_on:
       - sqlserver
+    networks:
+      - korenet-network
+
+  koresettlement-module:
+    build:
+      context: ..
+      dockerfile: KoreSettlement.Module/Dockerfile
+    ports:
+      - "5008:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
+    depends_on:
+      - sqlserver
+      - rabbitmq
     networks:
       - korenet-network
 
