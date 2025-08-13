@@ -312,10 +312,10 @@ fabric-data:
     targetPort: 5001
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 treasury-module:
@@ -338,7 +338,7 @@ treasury-module:
       memory: 256Mi
 
 koreid-module:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -350,11 +350,11 @@ koreid-module:
     targetPort: 5002
   resources:
     limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 250m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
 
 korevalues-module:
   enabled: false
@@ -369,10 +369,10 @@ korevalues-module:
     targetPort: 5003
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 lick-module:
@@ -388,14 +388,14 @@ lick-module:
     targetPort: 5004
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 korepulse-module:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -407,11 +407,11 @@ korepulse-module:
     targetPort: 5005
   resources:
     limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 250m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
 
 stablecoin-module:
   enabled: false
@@ -426,10 +426,10 @@ stablecoin-module:
     targetPort: 5006
   resources:
     limits:
-      cpu: 500m
+      cpu: 300m
       memory: 512Mi
     requests:
-      cpu: 250m
+      cpu: 100m
       memory: 256Mi
 
 controlcenter:
@@ -713,3 +713,6 @@ korerouter-module:
     requests:
       cpu: 250m
       memory: 256Mi
+
+certManager:
+  clusterIssuer: "letsencrypt-prod"
