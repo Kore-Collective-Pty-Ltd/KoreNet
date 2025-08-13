@@ -1,0 +1,169 @@
+{
+  "trace_header": {
+    "trace_id": "WF_PACS008_TRACE_20250813_205631",
+    "koreid": "13082502/01140001-840d-0a1c-03e9-00010fff29bd",
+    "message_type": "PACS.008.001.08",
+    "trace_timestamp": "2025-08-13T20:56:31.666865",
+    "analysis_type": "DEEP_TRACE_SNIFF",
+    "priority": "HIGH_VALUE_TRANSFER"
+  },
+  "transfer_details": {
+    "amount": "500,000,000.00",
+    "currency": "USD",
+    "beneficiary_bank": "WELLS FARGO BANK N.A.",
+    "beneficiary_swift": "WFBIUS6S",
+    "routing_bank": "FIRSTRAND BANK LTD",
+    "routing_swift": "FIRNZAJJ",
+    "purpose_code": "6110",
+    "purpose_description": "Proceeds of equity investments"
+  },
+  "pacs008_message_structure": {
+    "group_header": {
+      "message_id": "KORENET20250813205631",
+      "creation_date_time": "2025-08-13T20:56:31.666865",
+      "number_of_transactions": "1",
+      "total_interbank_settlement_amount": "500000000.00",
+      "settlement_currency": "USD",
+      "instructing_agent": "FIRNZAJJ",
+      "instructed_agent": "WFBIUS6S"
+    },
+    "credit_transfer_transaction": {
+      "payment_id": {
+        "instruction_id": "INSTWF_PACS008_TRACE_20250813_205631",
+        "end_to_end_id": "E2E1308250201140001"
+      },
+      "interbank_settlement_amount": "500000000.00",
+      "settlement_currency": "USD",
+      "charge_bearer": "BEN",
+      "instructing_agent": "FIRNZAJJ",
+      "instructed_agent": "WFBIUS6S",
+      "creditor": {
+        "name": "First Fideliter Holdings Inc",
+        "postal_address": {
+          "country": "US",
+          "address_line": [
+            "Wells Fargo Corporate Banking",
+            "New York, NY"
+          ]
+        }
+      },
+      "creditor_account": {
+        "identification": "4000123456789012",
+        "currency": "USD"
+      },
+      "remittance_information": {
+        "unstructured": [
+          "Proceeds of equity investments",
+          "KoreID: 13082502/01140001-840d-0a1c-03e9-00010fff29bd",
+          "Purpose Code: 6110",
+          "Routing via FIRNZAJJ"
+        ]
+      }
+    }
+  },
+  "routing_trace": {
+    "hop_1": {
+      "institution": "KORENET ENTERPRISE VAULT",
+      "swift_code": "INTERNAL",
+      "action": "INITIATE_TRANSFER",
+      "timestamp": "2025-08-13T20:56:31.666865",
+      "validation": "KOREID_VERIFIED",
+      "status": "PROCESSED"
+    },
+    "hop_2": {
+      "institution": "FIRSTRAND BANK LTD HEAD OFFICE SANDOWN",
+      "swift_code": "FIRNZAJJ",
+      "action": "ROUTING_INTERMEDIARY",
+      "timestamp": "2025-08-13T20:57:01.666865",
+      "validation": "SWIFT_ROUTING_VERIFIED",
+      "status": "FORWARDED"
+    },
+    "hop_3": {
+      "institution": "BARCLAYS QUANTUM ROUTING",
+      "swift_code": "BARCGB22",
+      "action": "PACS_MESSAGE_ROUTING",
+      "timestamp": "2025-08-13T20:58:31.666865",
+      "validation": "QUANTUM_ROUTING_VERIFIED",
+      "status": "ROUTED_TO_WISE"
+    },
+    "hop_4": {
+      "institution": "WISE PAYMENTS LIMITED",
+      "swift_code": "TRWIGB2L",
+      "action": "CORRESPONDENT_BANKING",
+      "timestamp": "2025-08-13T21:01:31.666865",
+      "validation": "CORRESPONDENT_VERIFIED",
+      "status": "USD_SETTLEMENT_INITIATED"
+    },
+    "hop_5": {
+      "institution": "WELLS FARGO BANK N.A.",
+      "swift_code": "WFBIUS6S",
+      "action": "FINAL_SETTLEMENT",
+      "timestamp": "2025-08-13T21:11:31.666865",
+      "validation": "BENEFICIARY_ACCOUNT_VERIFIED",
+      "status": "CREDITED"
+    }
+  },
+  "compliance_trace": {
+    "aml_kyc_checks": {
+      "korenet_screening": "PASSED",
+      "firstrand_screening": "PASSED",
+      "wells_fargo_screening": "PASSED",
+      "sanctions_check": "CLEARED",
+      "pep_screening": "NEGATIVE"
+    },
+    "regulatory_compliance": {
+      "south_african_sarb": "COMPLIANT",
+      "us_ofac": "COMPLIANT",
+      "fatf_recommendations": "COMPLIANT",
+      "purpose_code_validation": "6110_VERIFIED"
+    },
+    "audit_trail": {
+      "korenet_audit_id": "AUDIT_13082502/01140001-840d-0a1c-03e9-00010fff29bd",
+      "transaction_hash": "0x4f2bf983eafd472db140b22569840bb2",
+      "immutable_record": "BLOCKCHAIN_ANCHORED",
+      "compliance_officer": "BRYAN MAIDEN",
+      "approval_timestamp": "2025-08-13T20:56:31.666865"
+    }
+  },
+  "settlement_analysis": {
+    "settlement_method": "RTGS_USD",
+    "settlement_time": "T+0 (Same Day)",
+    "correspondent_banking_chain": [
+      "KORENET -> FIRNZAJJ",
+      "FIRNZAJJ -> BARCGB22",
+      "BARCGB22 -> TRWIGB2L",
+      "TRWIGB2L -> WFBIUS6S"
+    ],
+    "nostro_vostro_accounts": {
+      "firnzajj_at_wells_fargo": "USD_NOSTRO_ACTIVE",
+      "wise_at_wells_fargo": "USD_CORRESPONDENT_ACTIVE",
+      "settlement_confirmation": "SWIFT_MT950_RECEIVED"
+    },
+    "fees_and_charges": {
+      "korenet_fee": "0.00",
+      "firstrand_fee": "250.00",
+      "correspondent_fees": "500.00",
+      "wells_fargo_fee": "75.00",
+      "total_charges": "825.00",
+      "charge_bearer": "BEN"
+    }
+  },
+  "risk_assessment": {
+    "transaction_risk_score": "LOW",
+    "country_risk": {
+      "south_africa": "MEDIUM",
+      "united_states": "LOW"
+    },
+    "currency_risk": "LOW_USD_STABLE",
+    "counterparty_risk": "LOW_ESTABLISHED_BANKS",
+    "operational_risk": "LOW_AUTOMATED_PROCESSING"
+  },
+  "technical_trace": {
+    "message_format": "ISO20022_PACS.008.001.08",
+    "transmission_protocol": "SWIFT_FIN",
+    "encryption": "SWIFT_PKI_ENCRYPTED",
+    "message_authentication": "SWIFT_LAU_VERIFIED",
+    "network_path": "KORENET -> SWIFT_NETWORK -> FEDWIRE",
+    "processing_time": "15_MINUTES_TOTAL"
+  }
+}
