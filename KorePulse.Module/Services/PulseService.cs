@@ -7,8 +7,8 @@ namespace KorePulse.Module.Services
 {
     public class PulseService
     {
-        private readonly IEncryptionService _encryption;
-        private readonly IAuditTrail _auditTrail;
+        protected readonly IEncryptionService _encryption;
+        protected readonly IAuditTrail _auditTrail;
 
         public PulseService(IEncryptionService encryption, IAuditTrail auditTrail)
         {
