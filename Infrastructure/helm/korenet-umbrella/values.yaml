@@ -23,7 +23,7 @@ global:
     payments: "payments.korenet.cloud"
     command: "command.korenet.cloud"
     korecollective: "api.korecollective.co.za"
-    koretreasury: "koreTreasury.korenet.cloud"
+    koretreasury: "koretreasury.korenet.cloud"
     watchdog: "watchdog.korenet.cloud"
     doctor: "doctor.korenet.cloud"
     ledger: "ledger.korenet.cloud"
@@ -85,7 +85,7 @@ korenet-api:
   replicaCount: 3
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.2"
+    tag: "1.0.8"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -103,7 +103,7 @@ korenet-api:
       - "SentinelMobileApp-latest.apk"
   ingress:
     enabled: true
-    className: "nginx"
+    className: "webapprouting.kubernetes.azure.com"
     annotations:
       cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
@@ -177,7 +177,7 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
-      - host: koreTreasury.korenet.cloud
+      - host: koretreasury.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
@@ -273,7 +273,7 @@ globalmeshDashboard:
           - chain.korenet.cloud
           - benjii.korenet.cloud
           - api.korecollective.co.za
-          - koreTreasury.korenet.cloud
+          - koretreasury.korenet.cloud
           - watchdog.korenet.cloud
           - doctor.korenet.cloud
           - ledger.korenet.cloud
@@ -300,11 +300,11 @@ globalmeshDashboard:
     targetCPUUtilizationPercentage: 70
 
 fabric-data:
-  enabled: true
-  replicaCount: 2
+  enabled: false
+  replicaCount: 1
   image:
-    repository: korenet/fabric-data
-    tag: "1.0.1"
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -322,9 +322,9 @@ treasury-module:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/treasury-module
+    repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   service:
     type: ClusterIP
     port: 80
@@ -338,11 +338,11 @@ treasury-module:
       memory: 256Mi
 
 koreid-module:
-  enabled: true
-  replicaCount: 2
+  enabled: false
+  replicaCount: 1
   image:
-    repository: korenet/koreid-module
-    tag: "1.0.1"
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -357,11 +357,11 @@ koreid-module:
       memory: 256Mi
 
 korevalues-module:
-  enabled: true
-  replicaCount: 2
+  enabled: false
+  replicaCount: 1
   image:
-    repository: korenet/korevalues-module
-    tag: "1.0.1"
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -376,11 +376,11 @@ korevalues-module:
       memory: 256Mi
 
 lick-module:
-  enabled: true
-  replicaCount: 2
+  enabled: false
+  replicaCount: 1
   image:
-    repository: korenet/lick-module
-    tag: "1.0.2"
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -395,11 +395,11 @@ lick-module:
       memory: 256Mi
 
 korepulse-module:
-  enabled: true
-  replicaCount: 2
+  enabled: false
+  replicaCount: 1
   image:
-    repository: korenet/korepulse-module
-    tag: "1.0.1"
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -414,12 +414,12 @@ korepulse-module:
       memory: 256Mi
 
 stablecoin-module:
-  enabled: true
-  replicaCount: 2
+  enabled: false
+  replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/stablecoin-module
+    repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   service:
     type: ClusterIP
     port: 5006
@@ -434,10 +434,10 @@ stablecoin-module:
 
 controlcenter:
   enabled: true
-  replicaCount: 2
+  replicaCount: 1
   image:
-    repository: korenet/controlcenter
-    tag: "1.0.0"
+    repository: korenetsacr.azurecr.io/controlcenter-backend
+    tag: "latest"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -455,7 +455,7 @@ common-fabric:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenet/common-fabric
+    repository: korenetsacr.azurecr.io/korenet/common-fabric
     tag: "1.0.0"
     pullPolicy: IfNotPresent
   service:
@@ -480,6 +480,7 @@ postgresql:
   primary:
     persistence:
       enabled: true
+      storageClass: managed-csi
       size: 20Gi
     resources:
       limits:
@@ -523,13 +524,13 @@ rabbitmq:
       memory: 256Mi
 
 monitoring:
-  enabled: true
+  enabled: false
   prometheus:
-    enabled: true
+    enabled: false
   grafana:
-    enabled: true
+    enabled: false
   jaeger:
-    enabled: true
+    enabled: false
 
 bitcoin-node:
   enabled: true
@@ -545,7 +546,7 @@ bitcoin-node:
   persistence:
     enabled: true
     storageClass: managed-csi-premium
-    size: 4096Gi
+    size: 16384Gi
   bitcoin:
     network: mainnet
     rpcUser: bitcoin
@@ -555,26 +556,26 @@ bitcoin-node:
     server: true
   resources:
     limits:
-      cpu: 2000m
-      memory: 4Gi
-    requests:
-      cpu: 1000m
+      cpu: 800m
       memory: 2Gi
+    requests:
+      cpu: 400m
+      memory: 1Gi
 
 paylockx-monitor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/paylockx/monitor
-    pullPolicy: Always
-    tag: "latest"
+    repository: korenetsacr.azurecr.io/korenet/api
+    pullPolicy: IfNotPresent
+    tag: "1.0.8"
   service:
     type: ClusterIP
     port: 80
     targetPort: 8000
   ingress:
     enabled: true
-    className: "nginx"
+    className: "webapprouting.kubernetes.azure.com"
     annotations:
       cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
@@ -638,7 +639,7 @@ koredoctor-module:
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   service:
     type: ClusterIP
     port: 80
@@ -654,15 +655,15 @@ koredoctor-module:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5008"
+      value: "http://0.0.0.0:80"
 
 koreoracle-module:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/koreoracle-module
+    repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   service:
     type: ClusterIP
     port: 80
@@ -676,12 +677,12 @@ koreoracle-module:
       memory: 256Mi
 
 korebridge-module:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/korebridge-module
+    repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   service:
     type: ClusterIP
     port: 80
@@ -695,12 +696,12 @@ korebridge-module:
       memory: 256Mi
 
 korerouter-module:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/korerouter-module
+    repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
-    pullPolicy: Always
+    pullPolicy: IfNotPresent
   service:
     type: ClusterIP
     port: 80
