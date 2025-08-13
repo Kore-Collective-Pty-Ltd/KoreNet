@@ -18,15 +18,13 @@ class Program
         using var context = new FabricDbContext(options);
         
         var loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
-        var logger = loggerFactory.CreateLogger<KoreIdDisplayService>();
+        var logger = loggerFactory.CreateLogger<KoreIdService>();
         
-        var service = new KoreIdDisplayService(context, logger);
+        var service = new KoreIdService();
         
         try
         {
-            Console.WriteLine("Initializing lookup tables...");
-            await service.InitializeLookupsAsync();
-            Console.WriteLine("✓ Lookup tables initialized");
+            Console.WriteLine("Testing consolidated KoreID service...");
             
             var testCases = new[]
             {
