@@ -19,7 +19,7 @@ namespace KoreChain.Validators.Services
         private readonly string _usdtContractAddress = "0x04068DA6C83AFCFA0e13ba15A6696662335D5B75";
 
         public FantomValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
-            : base(auditTrail, configuration, encryption, 
+            : base(auditTrail, configuration, encryption,
                    configuration["KoreChain:Validators:Fantom:NodeUrl"] ?? "https://rpc.ftm.tools",
                    "250")
         {
