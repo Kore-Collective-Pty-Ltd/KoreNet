@@ -25,14 +25,14 @@ namespace KoreID.Module.Services
         {
             if (data.DeploymentConfig != null && data.DeploymentConfig.Layers.KoreID.Active)
             {
-                _logger.LogInformation("Processing KoreID integration for vault {VaultKoreId} with deployment {DeploymentId}", 
+                _logger.LogInformation("Processing KoreID integration for vault {VaultKoreId} with deployment {DeploymentId}",
                     data.VaultKoreId, data.DeploymentConfigId);
-                
+
                 if (data.DeploymentConfig.Layers.KoreID.BiometricAuth)
                 {
                     await EnableBiometricAuthForVaultAsync(data.VaultKoreId);
                 }
-                
+
                 if (data.DeploymentConfig.Layers.KoreID.SovereignId)
                 {
                     await EnableSovereignIdForVaultAsync(data.VaultKoreId);
