@@ -175,12 +175,12 @@ const UserProfile: React.FC<UserProfileProps> = ({ user }) => {
           </div>
         </div>
 
-        {profileData.apiKey && (
-          <div className="profile-section">
-            <h3>API Access</h3>
-            <div className="api-key-section">
+        <div className="profile-section">
+          <h3>API Access & Authentication</h3>
+          <div className="api-key-section">
+            {profileData.apiKey ? (
               <div className="api-key-item">
-                <span className="label">API Key:</span>
+                <span className="label">Current API Key:</span>
                 <div className="api-key-value">
                   <span className="api-key-text">
                     {showApiKey ? profileData.apiKey : '••••••••••••••••••••••••••••••••••••••••••••••••••'}
@@ -193,15 +193,56 @@ const UserProfile: React.FC<UserProfileProps> = ({ user }) => {
                   </button>
                 </div>
               </div>
+            ) : (
+              <div className="no-api-key">
+                <p>No API key generated yet. Generate one to access KoreNet APIs programmatically.</p>
+              </div>
+            )}
+            
+            <div className="api-key-actions">
               <button 
                 onClick={generateNewApiKey}
                 className="generate-key-btn"
               >
-                Generate New API Key
+                {profileData.apiKey ? 'Regenerate API Key' : 'Generate API Key'}
               </button>
             </div>
+
+            <div className="api-usage-info">
+              <h4>API Usage Information</h4>
+              <div className="usage-grid">
+                <div className="usage-item">
+                  <span className="usage-label">Unified API Endpoint:</span>
+                  <span className="usage-value">https://api.korenet.cloud</span>
+                </div>
+                <div className="usage-item">
+                  <span className="usage-label">REST API Endpoint:</span>
+                  <span className="usage-value">https://api.korenet.cloud/api</span>
+                </div>
+                <div className="usage-item">
+                  <span className="usage-label">Authentication Method:</span>
+                  <span className="usage-value">Bearer Token or API Key Header</span>
+                </div>
+                <div className="usage-item">
+                  <span className="usage-label">Rate Limit:</span>
+                  <span className="usage-value">100 requests/minute</span>
+                </div>
+              </div>
+              
+              <div className="api-examples">
+                <h5>Usage Examples:</h5>
+                <div className="code-example">
+                  <strong>Bearer Token Authentication:</strong>
+                  <code>Authorization: Bearer {user.token.substring(0, 20)}...</code>
+                </div>
+                <div className="code-example">
+                  <strong>API Key Authentication:</strong>
+                  <code>X-API-Key: {profileData.apiKey ? profileData.apiKey.substring(0, 20) + '...' : 'your-api-key'}</code>
+                </div>
+              </div>
+            </div>
           </div>
-        )}
+        </div>
 
         <div className="profile-section">
           <h3>Signing Keys</h3>
