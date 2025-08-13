@@ -19,9 +19,9 @@ namespace Stablecoin.Module.Services
         public async Task<double> CalculateTransitionAlphaAsync(double timeInDays)
         {
             var alpha = 0.5 * (1 - Math.Exp(-timeInDays / 180));
-            
-            await _auditTrail.LogAsync("TransitionAlphaCalculated", new 
-            { 
+
+            await _auditTrail.LogAsync("TransitionAlphaCalculated", new
+            {
                 timeInDays,
                 alpha,
                 timestamp = DateTime.UtcNow
@@ -33,9 +33,9 @@ namespace Stablecoin.Module.Services
         public async Task<double> CalculateTargetPriceAsync(double eurPrice, double meBasketPrice, double meBasketInitial, double alpha)
         {
             var targetPrice = (1 - alpha) * eurPrice + alpha * (meBasketPrice / meBasketInitial);
-            
-            await _auditTrail.LogAsync("TargetPriceCalculated", new 
-            { 
+
+            await _auditTrail.LogAsync("TargetPriceCalculated", new
+            {
                 eurPrice,
                 meBasketPrice,
                 meBasketInitial,
@@ -50,9 +50,9 @@ namespace Stablecoin.Module.Services
         public async Task<double> CalculateSupplyFeedbackAsync(double k, double targetPrice, double marketPrice, double currentSupply)
         {
             var supplyChange = k * (targetPrice - marketPrice) * currentSupply;
-            
-            await _auditTrail.LogAsync("SupplyFeedbackCalculated", new 
-            { 
+
+            await _auditTrail.LogAsync("SupplyFeedbackCalculated", new
+            {
                 k,
                 targetPrice,
                 marketPrice,
@@ -69,9 +69,9 @@ namespace Stablecoin.Module.Services
             var totalReserve = cEur + cMe;
             var requiredReserve = gamma * supply;
             var isValid = totalReserve >= requiredReserve;
-            
-            await _auditTrail.LogComplianceEventAsync("CollateralizationValidation", new 
-            { 
+
+            await _auditTrail.LogComplianceEventAsync("CollateralizationValidation", new
+            {
                 cEur,
                 cMe,
                 totalReserve,

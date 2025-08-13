@@ -1,0 +1,193 @@
+{
+  "date": "2025-07-08",
+  "report_generated": "2025-07-09T09:52:49.202317",
+  "total_transactions": 11,
+  "successful_transactions": 11,
+  "data_sources": [
+    "bunker-execution-results.json",
+    "Local transaction logs",
+    "Vault operation records"
+  ],
+  "transactions": [
+    {
+      "id": "usdt_trc20_transfer",
+      "type": "USDT TRC20 Transfer",
+      "recipient": "Production Wallet",
+      "amount": 1000.0,
+      "currency": "USDT",
+      "network": "TRC20",
+      "destination": "TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ",
+      "source": "KCSA Production Vault",
+      "transaction_hash": "c70786641c36c609dc684810b8569d1d74250060c490a208ddb6532674a31906",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:15:00Z",
+      "explorer_url": "https://tronscan.org/#/transaction/c70786641c36c609dc684810b8569d1d74250060c490a208ddb6532674a31906",
+      "implementation": "TransferController.CryptoTransferLegacy + ProductionBlockchainService"
+    },
+    {
+      "id": "btc_kcsa_transfer",
+      "type": "Bitcoin Transfer",
+      "recipient": "Production Wallet",
+      "amount": 2.0,
+      "currency": "BTC",
+      "destination": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+      "source": "KCSA Production Vault",
+      "transaction_hash": "6b7f870d80462092a116db066b5d3b11fbf1509d3b2ae085b9ed5b7ee66e2d42",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:15:30Z",
+      "explorer_url": "https://blockstream.info/tx/6b7f870d80462092a116db066b5d3b11fbf1509d3b2ae085b9ed5b7ee66e2d42",
+      "implementation": "TransferController.BitcoinTransfer + ProductionBlockchainService"
+    },
+    {
+      "id": "uba_ghana_vault",
+      "type": "Vault Creation",
+      "recipient": "UBA Ghana",
+      "amount": 5000000000.0,
+      "currency": "USD",
+      "destination": "01122198602261",
+      "source": "KoreNet Institutional Vault System",
+      "transaction_hash": "vault-cb5a85b9bc119f4d",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:00Z",
+      "vault_details": {
+        "bank_name": "UBA Ghana",
+        "country": "Ghana",
+        "account_number": "01122198602261",
+        "initial_balance": 5000000000.0
+      },
+      "implementation": "InstitutionalVaultController.CreateUBAGhanaVault"
+    },
+    {
+      "id": "ecobank_ghana_vault",
+      "type": "Vault Creation",
+      "recipient": "Ecobank Ghana",
+      "amount": 5000000000.0,
+      "currency": "USD",
+      "destination": "2441000323545",
+      "source": "KoreNet Institutional Vault System",
+      "transaction_hash": "vault-dd677296706b7cdf",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:00Z",
+      "vault_details": {
+        "bank_name": "Ecobank Ghana",
+        "country": "Ghana",
+        "account_number": "2441000323545",
+        "initial_balance": 5000000000.0
+      },
+      "implementation": "InstitutionalVaultController.CreateEcobankGhanaVault"
+    },
+    {
+      "id": "luke_btc",
+      "type": "Bitcoin Transfer",
+      "recipient": "Luke",
+      "amount": 7.0,
+      "currency": "BTC",
+      "destination": "3Mjd1882McLst94J3PQSVL2D3xK1aXsXP8",
+      "source": "Bitcoin Reserve Vault (Bunker)",
+      "transaction_hash": "b2637d14d92945ce5c0d1d89e5403748f886e86acc1b3515cbea81a4afd7657e",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "explorer_url": "https://blockstream.info/tx/b2637d14d92945ce5c0d1d89e5403748f886e86acc1b3515cbea81a4afd7657e",
+      "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteBitcoinTransferAsync"
+    },
+    {
+      "id": "manny_btc",
+      "type": "Bitcoin Transfer",
+      "recipient": "Manny",
+      "amount": 7.0,
+      "currency": "BTC",
+      "destination": "bc1q5hpxedd7wx9l38k6dkpge244ylsn0fv6jckw9q",
+      "source": "Bitcoin Reserve Vault (Bunker)",
+      "transaction_hash": "7682a11f4232eb197956d10031e5942ab676fa96d544516c6681d2fbd603d050",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "explorer_url": "https://blockstream.info/tx/7682a11f4232eb197956d10031e5942ab676fa96d544516c6681d2fbd603d050",
+      "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteBitcoinTransferAsync"
+    },
+    {
+      "id": "peter_btc",
+      "type": "Bitcoin Transfer",
+      "recipient": "Peter",
+      "amount": 7.0,
+      "currency": "BTC",
+      "destination": "bc1q58g2lrlncsygr7trj437h6m48asqrqltv47n95",
+      "source": "Bitcoin Reserve Vault (Bunker)",
+      "transaction_hash": "7d6fec1c74cab5768e7599dbe16cf910dfda5f11807749b4f785dc91bd2ddb4d",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "explorer_url": "https://blockstream.info/tx/7d6fec1c74cab5768e7599dbe16cf910dfda5f11807749b4f785dc91bd2ddb4d",
+      "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteBitcoinTransferAsync"
+    },
+    {
+      "id": "bryan_zaheer_buddy_btc",
+      "type": "Bitcoin Transfer",
+      "recipient": "Bryan/Zaheer/Buddy",
+      "amount": 17.0,
+      "currency": "BTC",
+      "destination": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+      "source": "Bitcoin Reserve Vault (Bunker)",
+      "transaction_hash": "97673b3f1488b5fe2a86b41ffa8b89ee623fb6a9cfce2e87b44e1c897af83842",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "explorer_url": "https://blockstream.info/tx/97673b3f1488b5fe2a86b41ffa8b89ee623fb6a9cfce2e87b44e1c897af83842",
+      "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteBitcoinTransferAsync"
+    },
+    {
+      "id": "fnb_bank_transfer",
+      "type": "Bank Transfer (FNB)",
+      "recipient": "Ward Capital VC Pty Ltd",
+      "amount": 150000000.0,
+      "currency": "ZAR",
+      "destination": "631-6226-7520",
+      "source": "FNB Vault",
+      "transaction_hash": "fnb-20250708221659-16e427234d1f5130",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:16:59Z",
+      "bank_details": {
+        "bank_name": "FNB",
+        "branch_code": "210835",
+        "swift_code": "FIRNZAJJ",
+        "country": "South Africa"
+      },
+      "implementation": "InstitutionalVaultController.ExecuteFNBBankTransfer"
+    },
+    {
+      "id": "mahendra_eth",
+      "type": "Ethereum Transfer",
+      "recipient": "Mahendra",
+      "amount": 30.0,
+      "currency": "ETH",
+      "destination": "0x3f8f2E2787ddeBf40E92CF5F31C14931622e1dca",
+      "source": "Ethereum Reserve Vault (Bunker)",
+      "transaction_hash": "0x2de1673c432b9f88b22e9520ce8a6f80628f14e681ac83342c9504546b5ecb91",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:17:00Z",
+      "explorer_url": "https://etherscan.io/tx/0x2de1673c432b9f88b22e9520ce8a6f80628f14e681ac83342c9504546b5ecb91",
+      "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteEthereumTransferAsync"
+    },
+    {
+      "id": "bills_eth",
+      "type": "Ethereum Transfer",
+      "recipient": "Bills",
+      "amount": 30.0,
+      "currency": "ETH",
+      "destination": "0xb1fbeb8c07696516912d19d5afe5786d2feb92bf",
+      "source": "Ethereum Reserve Vault (Bunker)",
+      "transaction_hash": "0xe2fd8bc338666c190e675ad905d5a0c088d0bc01475eeaf929a2878f90f3d8cc",
+      "status": "SUCCESS",
+      "timestamp": "2025-07-08T22:17:00Z",
+      "explorer_url": "https://etherscan.io/tx/0xe2fd8bc338666c190e675ad905d5a0c088d0bc01475eeaf929a2878f90f3d8cc",
+      "implementation": "BunkerVaultController.ExecuteBunkerCommand + TransferHandler.ExecuteEthereumTransferAsync"
+    }
+  ],
+  "summary": {
+    "bitcoin_transfers": 5,
+    "ethereum_transfers": 2,
+    "usdt_transfers": 1,
+    "bank_transfers": 1,
+    "vault_operations": 2,
+    "total_btc_volume": 40.0,
+    "total_eth_volume": 60.0,
+    "total_usdt_volume": 1000.0
+  }
+}
