@@ -1,0 +1,64 @@
+{
+  "execution_timestamp": "2025-07-09T15:12:08.765700",
+  "blockchain_mode": "PRODUCTION",
+  "total_transfers": 3,
+  "successful_transfers": 1,
+  "transfers": [
+    {
+      "success": true,
+      "transactionHash": "ec73b939b7f6256dc24163b18db4c9f7aabbab77e8c54ddeb8988ca5138cb389",
+      "network": "tron",
+      "currency": "USDT",
+      "amount": 1000,
+      "toAddress": "TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ",
+      "status": "PRODUCTION_EXECUTED",
+      "timestamp": "2025-07-09T15:12:00.536860",
+      "explorerUrl": "https://tronscan.org/#/transaction/ec73b939b7f6256dc24163b18db4c9f7aabbab77e8c54ddeb8988ca5138cb389",
+      "blockchainMode": "PRODUCTION"
+    },
+    {
+      "success": false,
+      "error": "Failed to execute BITCOIN transfer",
+      "transfer": {
+        "type": "BITCOIN",
+        "amount": 2,
+        "currency": "BTC",
+        "network": "bitcoin",
+        "to_address": "bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh",
+        "from_vault": "KCSA_PRODUCTION_VAULT",
+        "description": "2 BTC production transfer"
+      },
+      "timestamp": "2025-07-09T15:12:05.611632"
+    },
+    {
+      "success": false,
+      "error": "Failed to execute ERC20_TOKEN transfer",
+      "transfer": {
+        "type": "ERC20_TOKEN",
+        "amount": 10000,
+        "currency": "ERC20",
+        "network": "ethereum",
+        "to_address": "0x3f8f2E2787ddeBf40E92CF5F31C14931622e1dca",
+        "from_vault": "KCSA_PRODUCTION_VAULT",
+        "description": "10000 ERC20 token production transfer"
+      },
+      "timestamp": "2025-07-09T15:12:08.765550"
+    }
+  ],
+  "summary": {
+    "trc20_usdt": {
+      "success": true,
+      "transactionHash": "ec73b939b7f6256dc24163b18db4c9f7aabbab77e8c54ddeb8988ca5138cb389",
+      "network": "tron",
+      "currency": "USDT",
+      "amount": 1000,
+      "toAddress": "TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ",
+      "status": "PRODUCTION_EXECUTED",
+      "timestamp": "2025-07-09T15:12:00.536860",
+      "explorerUrl": "https://tronscan.org/#/transaction/ec73b939b7f6256dc24163b18db4c9f7aabbab77e8c54ddeb8988ca5138cb389",
+      "blockchainMode": "PRODUCTION"
+    },
+    "bitcoin": null,
+    "erc20_token": null
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "usdt_trc20": {
+    "success": false,
+    "hash": null
+  },
+  "btc_kcsa": {
+    "success": false,
+    "hash": null
+  },
+  "luke_btc": {
+    "success": false,
+    "hash": null
+  },
+  "manny_btc": {
+    "success": false,
+    "hash": null
+  },
+  "peter_btc": {
+    "success": false,
+    "hash": null
+  },
+  "bryan_zaheer_buddy_btc": {
+    "success": false,
+    "hash": null
+  },
+  "mahendra_eth": {
+    "success": false,
+    "hash": null
+  },
+  "bills_eth": {
+    "success": false,
+    "hash": null
+  }
+}

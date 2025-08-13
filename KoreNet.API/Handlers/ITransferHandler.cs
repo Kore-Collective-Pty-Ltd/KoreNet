@@ -9,11 +9,13 @@ namespace KoreNet.API.Handlers
     {
         Task<TransferResult> ProcessVaultTransferAsync(Guid fromVaultId, Guid toVaultId, double amount, string[] signers);
         Task<TransferResult> ProcessCryptoTransferAsync(Guid fromVaultId, string toAddress, double amount, string currency, string[] signers);
-        Task<TransferResult> ProcessCryptoTransferAsync(CryptoTransferRequest request);
+        Task<TransferResult> ProcessCryptoTransferAsync(HandlerCryptoTransferRequest request);
         Task<TransferResult> ProcessFiatConversionAsync(Guid vaultId, double amount, string fromCurrency, string toCurrency, string[] signers);
         Task<TransferResult> ProcessLickExtractionAsync(Guid vaultId, double amount, string extractionType, string[] signers);
         Task<TransferStatus> GetTransferStatusAsync(string transferId);
+        Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold);
         Task<TransferResult> ProcessVaultToBankTransferAsync(Models.VaultToBankTransferRequest request);
+        Task<TransferResult> ProcessWiseBusinessTransferAsync(Models.WiseBusinessTransferRequest request);
         Task<TransferResult> ProcessAbsaFromVaultTransferAsync(Models.AbsaFromVaultTransferRequest request);
         Task<TransferResult> ProcessNedbankFromVaultTransferAsync(Models.NedbankFromVaultTransferRequest request);
         Task<TransferResult> ProcessTymebankFromVaultTransferAsync(Models.TymebankFromVaultTransferRequest request);
@@ -25,9 +27,11 @@ namespace KoreNet.API.Handlers
         Task<string> PairBankAccountAsync(Guid vaultId, string bankAccountId, string bankName, string swiftCode);
         Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(Guid vaultId);
         Task<TransferResult> ProcessBitcoinTransferAsync(Models.BitcoinTransferRequest request);
+        Task<TransferResult> ExecuteBitcoinTransferAsync(double amount, string destination, string sourceVault);
+        Task<TransferResult> ExecuteEthereumTransferAsync(double amount, string destination, string sourceVault);
     }
 
-    public class CryptoTransferRequest
+    public class HandlerCryptoTransferRequest
     {
         public string FromVaultId { get; set; } = string.Empty;
         public string ToAddress { get; set; } = string.Empty;
@@ -49,10 +53,6 @@ namespace KoreNet.API.Handlers
         public string Timestamp { get; set; } = string.Empty;
     }
 
-    public class CryptoTransferRequestWrapper
-    {
-        public CryptoTransferRequest Request { get; set; } = new();
-    }
 
     public class TransferResult
     {
@@ -64,6 +64,11 @@ namespace KoreNet.API.Handlers
         public string ExternalAddress { get; set; } = string.Empty;
         public double ConvertedAmount { get; set; }
         public string ExtractionResult { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Destination { get; set; } = string.Empty;
+        public string Source { get; set; } = string.Empty;
     }
 
     public class TransferStatus

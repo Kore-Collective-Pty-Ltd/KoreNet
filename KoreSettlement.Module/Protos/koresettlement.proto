@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+option csharp_namespace = "KoreSettlement.Module.Protos";
+
+package koresettlement;
+
+service KoreSettlementService {
+  rpc ProcessSettlement(SettlementRequest) returns (SettlementResponse);
+  rpc GetSettlementStatus(SettlementStatusRequest) returns (SettlementStatusResponse);
+  rpc CalculateFinality(FinalityRequest) returns (FinalityResponse);
+  rpc ValidateSettlementPath(ValidationRequest) returns (ValidationResponse);
+  rpc ProcessCallableBond(CallableBondRequest) returns (CallableBondResponse);
+  rpc ProcessVoucherRedemption(VoucherRedemptionRequest) returns (VoucherRedemptionResponse);
+  rpc ProcessCrossChainSettlement(CrossChainSettlementRequest) returns (CrossChainSettlementResponse);
+}
+
+message SettlementRequest {
+  string transaction_kore_id = 1; // Transaction KoreID
+  string route_kore_id = 2; // Route KoreID
+  double amount = 3;
+  string source_currency = 4;
+  string target_currency = 5;
+  string source_account_kore_id = 6; // Source account KoreID
+  string target_account_kore_id = 7; // Target account KoreID
+  string settlement_rail = 8; // "FEDWIRE", "SWIFT", "BLOCKCHAIN", "SEPA"
+  string priority = 9;
+  repeated string compliance_checks = 10;
+}
+
+message SettlementResponse {
+  string settlement_kore_id = 1; // Settlement KoreID
+  string transaction_kore_id = 2; // Transaction KoreID
+  string status = 3; // "PENDING", "PROCESSING", "SETTLED", "FAILED"
+  double finality_time_seconds = 4;
+  string blockchain_tx_hash = 5;
+  string swift_reference = 6;
+  string fedwire_reference = 7;
+  double actual_cost = 8;
+  string settlement_timestamp = 9;
+}
+
+message SettlementStatusRequest {
+  string settlement_kore_id = 1; // Settlement KoreID
+  string transaction_kore_id = 2; // Transaction KoreID
+}
+
+message SettlementStatusResponse {
+  string settlement_kore_id = 1; // Settlement KoreID
+  string status = 2;
+  double progress_percentage = 3;
+  string current_step = 4;
+  repeated SettlementStep steps = 5;
+  string estimated_completion = 6;
+}
+
+message SettlementStep {
+  string step_kore_id = 1; // Step KoreID
+  string description = 2;
+  string status = 3;
+  string timestamp = 4;
+  double duration_seconds = 5;
+}
+
+message FinalityRequest {
+  double transaction_value = 1;
+  double compliance_cost_factor = 2;
+  int32 network_redundancy_nodes = 3;
+  double cryptographic_proof_time = 4;
+}
+
+message FinalityResponse {
+  double finality_time_seconds = 1;
+  string calculation_formula = 2;
+  repeated string factors = 3;
+}
+
+message ValidationRequest {
+  string settlement_rail = 1;
+  double amount = 2;
+  string source_currency = 3;
+  string target_currency = 4;
+  string source_account_kore_id = 5; // Source account KoreID
+  string target_account_kore_id = 6; // Target account KoreID
+}
+
+message ValidationResponse {
+  bool is_valid = 1;
+  string validation_message = 2;
+  repeated string requirements = 3;
+  double estimated_time_seconds = 4;
+  double estimated_cost = 5;
+}
+
+message CallableBondRequest {
+  string bond_kore_id = 1; // Bond KoreID
+  string issuer_kore_id = 2; // Issuer KoreID
+  string asset_type = 3; // "Callable Bond", "Sovereign Bond", "Corporate Bond"
+  double face_value = 4;
+  string currency = 5;
+  string callable_date = 6;
+  string maturity_date = 7;
+  string tokenized_on = 8; // "KoreChain", "Ethereum", "Solana"
+  repeated string compliance = 9; // ["Basel III", "SEC", "FATF"]
+  bool auditable = 10;
+}
+
+message CallableBondResponse {
+  string bond_kore_id = 1; // Bond KoreID
+  string bond_token_kore_id = 2; // Bond Token KoreID
+  bool success = 3;
+  string token_contract_address = 4;
+  double total_tokens_minted = 5;
+  string token_symbol = 6;
+  string insurance_provider = 7;
+  string notary_signature = 8;
+  string status_message = 9;
+}
+
+message VoucherRedemptionRequest {
+  string voucher_kore_id = 1; // Voucher KoreID
+  string redeemer_kore_id = 2; // Redeemer KoreID
+  string redemption_signature = 3;
+  string target_wallet_address = 4;
+}
+
+message VoucherRedemptionResponse {
+  string voucher_kore_id = 1; // Voucher KoreID
+  bool success = 2;
+  double redeemed_value = 3;
+  string currency = 4;
+  string transaction_hash = 5;
+  string linked_asset_transferred = 6;
+  string status_message = 7;
+}
+
+message CrossChainSettlementRequest {
+  string source_chain = 1; // "ETHEREUM", "SOLANA", "ALGORAND", "KORECHAIN"
+  string target_chain = 2;
+  double amount = 3;
+  string asset_kore_id = 4; // Asset KoreID
+  string user_kore_id = 5; // User KoreID
+  string priority = 6; // "INSTANT", "FAST", "STANDARD"
+}
+
+message CrossChainSettlementResponse {
+  string bridge_kore_id = 1; // Bridge KoreID
+  string source_chain = 2;
+  string target_chain = 3;
+  bool success = 4;
+  string source_tx_hash = 5;
+  string target_tx_hash = 6;
+  double bridge_fee = 7;
+  double estimated_completion_seconds = 8;
+  string status_message = 9;
+}
