@@ -86,6 +86,11 @@ namespace KoreChain.Validators.Services
         }
 
 
+        public override async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBaseTransactionAsync(string toAddress, double amount, string currency)
+        {
+            return await CreateStandardBitcoinTransaction(toAddress, amount);
+        }
+
         protected override async Task<string> ExecuteBitcoinTransaction(string toAddress, double amount)
         {
             await _auditTrail.LogAsync($"{_networkName}TransactionFailed", new
