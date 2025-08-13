@@ -1,0 +1,166 @@
+{
+  "trace_identification": {
+    "trace_id": "CAPITEC_TRACE_20250813_222110",
+    "koreid": "13082502/01140001-840k-0a25-03f2-00010f84b05c",
+    "generated_timestamp": "2025-08-13T22:21:10.939360+00:00",
+    "analysis_type": "PACS.008 Deep Trace",
+    "classification": "DOMESTIC TRANSFER"
+  },
+  "transfer_details": {
+    "amount": 10000000.0,
+    "currency": "USD",
+    "originator": "KoreNet Enterprise Vault",
+    "beneficiary_bank": "CAPITEC BANK LIMITED",
+    "beneficiary_name": "BW MAIDEN",
+    "account_number": "1560706447",
+    "swift_code": "CABLZAJJ",
+    "purpose": "Institutional Vault Transfer"
+  },
+  "routing_path": [
+    {
+      "hop": 1,
+      "bank": "KoreNet Enterprise Vault",
+      "swift_code": "KORENET",
+      "location": "Johannesburg, South Africa",
+      "role": "Originating Institution",
+      "processing_time": "0.5 minutes",
+      "fees": "USD 0.00",
+      "compliance_checks": [
+        "AML/KYC",
+        "SARB Approval",
+        "Vault Authorization"
+      ],
+      "status": "INITIATED"
+    },
+    {
+      "hop": 2,
+      "bank": "FirstRand Bank Ltd",
+      "swift_code": "FIRNZAJJ",
+      "location": "Sandton, South Africa",
+      "role": "Correspondent Bank",
+      "processing_time": "2.5 minutes",
+      "fees": "USD 185.00",
+      "compliance_checks": [
+        "SWIFT Screening",
+        "FIC Compliance",
+        "SARB Reporting"
+      ],
+      "status": "PROCESSING"
+    },
+    {
+      "hop": 3,
+      "bank": "Standard Bank of South Africa",
+      "swift_code": "SBZAZAJJ",
+      "location": "Johannesburg, South Africa",
+      "role": "Clearing Bank",
+      "processing_time": "1.5 minutes",
+      "fees": "USD 125.00",
+      "compliance_checks": [
+        "SADC Clearing",
+        "Cross-Border Validation"
+      ],
+      "status": "CLEARING"
+    },
+    {
+      "hop": 4,
+      "bank": "Capitec Bank Limited",
+      "swift_code": "CABLZAJJ",
+      "location": "Stellenbosch, South Africa",
+      "role": "Beneficiary Bank",
+      "processing_time": "1.0 minutes",
+      "fees": "USD 65.00",
+      "compliance_checks": [
+        "Account Validation",
+        "Beneficiary Verification",
+        "Multi-Signature Check"
+      ],
+      "status": "CREDITED"
+    }
+  ],
+  "compliance_analysis": {
+    "aml_kyc_screening": {
+      "status": "COMPLETED",
+      "risk_score": "LOW",
+      "sanctions_check": "CLEARED",
+      "pep_screening": "NEGATIVE",
+      "adverse_media": "CLEAR"
+    },
+    "regulatory_compliance": {
+      "sarb_approval": "GRANTED",
+      "fic_compliance": "VERIFIED",
+      "sadc_clearing": "APPROVED",
+      "capitec_validation": "CONFIRMED"
+    },
+    "transaction_monitoring": {
+      "velocity_check": "PASSED",
+      "pattern_analysis": "NORMAL",
+      "threshold_monitoring": "WITHIN_LIMITS",
+      "suspicious_activity": "NONE_DETECTED"
+    },
+    "multi_signature_validation": {
+      "required_signatures": 2,
+      "obtained_signatures": [
+        "General Benjii",
+        "BW Maiden"
+      ],
+      "authorization_status": "FULLY_AUTHORIZED",
+      "vault_approval": "CONFIRMED"
+    }
+  },
+  "settlement_mechanics": {
+    "settlement_method": "Real-Time Gross Settlement (RTGS)",
+    "clearing_system": "SADC-RTGS",
+    "settlement_currency": "USD",
+    "value_date": "2025-08-13",
+    "cut_off_time": "15:00 SAST",
+    "processing_window": "5.5 minutes",
+    "finality": "IRREVOCABLE",
+    "settlement_status": "COMPLETED",
+    "confirmation_method": "MT900/MT910"
+  },
+  "fee_breakdown": {
+    "originating_fees": {
+      "korenet_vault": 0.0,
+      "authorization": 0.0
+    },
+    "correspondent_fees": {
+      "firstrand_processing": 185.0,
+      "swift_messaging": 25.0
+    },
+    "clearing_fees": {
+      "standard_bank_clearing": 125.0,
+      "sadc_rtgs": 45.0
+    },
+    "receiving_fees": {
+      "capitec_credit": 65.0,
+      "account_maintenance": 15.0
+    },
+    "total_fees": 460.0,
+    "fee_currency": "USD",
+    "charge_bearer": "OUR"
+  },
+  "risk_assessment": {
+    "transfer_classification": "DOMESTIC",
+    "risk_level": "LOW",
+    "jurisdiction_risk": "SOUTH_AFRICA_DOMESTIC",
+    "counterparty_risk": "MINIMAL",
+    "operational_risk": "LOW",
+    "liquidity_risk": "NONE",
+    "settlement_risk": "MINIMAL",
+    "regulatory_risk": "COMPLIANT",
+    "mitigation_measures": [
+      "Multi-signature authorization",
+      "Real-time monitoring",
+      "SARB oversight",
+      "Capitec account validation"
+    ]
+  },
+  "audit_trail": {
+    "audit_id": "AUDIT_13082502/01140001-840k-0a25-03f2-00010f84b05c",
+    "blockchain_anchor": "0x68b6500397c744db8e3aacfa03d03982",
+    "immutable_record": "VERIFIED",
+    "compliance_officer": "BRYAN MAIDEN",
+    "multi_signature_approval": "CONFIRMED",
+    "sarb_notification": "FILED"
+  }
+}
