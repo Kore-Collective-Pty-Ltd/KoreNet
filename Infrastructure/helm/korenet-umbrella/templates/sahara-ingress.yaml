@@ -11,11 +11,11 @@ metadata:
 spec:
   tls:
   - hosts:
-    - {{ .Values.domains.sahara }}
-    - {{ .Values.domains.rrr }}
+    - {{ .Values.global.domains.sahara }}
+    - {{ .Values.global.domains.rrr }}
     secretName: sahara-sands-tls
   rules:
-  - host: {{ .Values.domains.sahara }}
+  - host: {{ .Values.global.domains.sahara }}
     http:
       paths:
       - path: /
@@ -25,7 +25,7 @@ spec:
             name: korenet-api-service
             port:
               number: 80
-  - host: {{ .Values.domains.rrr }}
+  - host: {{ .Values.global.domains.rrr }}
     http:
       paths:
       - path: /
