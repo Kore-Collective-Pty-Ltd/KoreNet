@@ -36,6 +36,10 @@ env:
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:5021"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: ATOMIC_SWAP_ENABLED
+    value: "true"
 
 livenessProbe:
   httpGet:
