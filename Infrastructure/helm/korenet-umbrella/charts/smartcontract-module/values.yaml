@@ -36,6 +36,10 @@ env:
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:5022"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: SMART_CONTRACT_ENABLED
+    value: "true"
 
 livenessProbe:
   httpGet:
