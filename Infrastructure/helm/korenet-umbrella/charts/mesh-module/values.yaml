@@ -40,6 +40,8 @@ env:
     value: "true"
   - name: GLOBAL_MESH_DASHBOARD
     value: "true"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
 
 livenessProbe:
   httpGet:

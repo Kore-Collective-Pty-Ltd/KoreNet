@@ -44,6 +44,9 @@ korenet-api:
           - korehq.korenet.cloud
           - docs.korenet.cloud
           - charts.korenet.cloud
+          - isdo.korenet.cloud
+          - flashloan.korenet.cloud
+          - flashmint.korenet.cloud
 
 fabric-data:
   enabled: true
@@ -169,4 +172,16 @@ mesh-module:
   enabled: true
 
 globalmeshDashboard:
+  enabled: true
+
+monitoring:
+  enabled: true
+
+isdo-module:
+  enabled: true
+
+flashloan-module:
+  enabled: true
+
+flashmint-module:
   enabled: true
