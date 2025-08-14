@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 class VaultCryptoBalanceChecker:
     def __init__(self):
         self.operation_id = f"vault-balance-check-{int(datetime.now().timestamp())}"
-        self.korenet_api_url = "http://localhost:8081/api"
+        self.korenet_api_url = "https://api.korenet.cloud/api"
         
         self.korenet_token = os.getenv('KORENET_PROD_TOKEN')
         
