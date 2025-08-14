@@ -1,0 +1,57 @@
+{
+  "operation_id": "vault-ovex-btc-1755146739",
+  "timestamp": "2025-08-14T04:45:39.906478",
+  "operation_type": "vault_to_ovex_btc_purchase",
+  "amount": 50.0,
+  "currency": "BTC",
+  "status": "completed",
+  "steps": [
+    {
+      "step": "check_vault_balance",
+      "status": "started",
+      "timestamp": "2025-08-14T04:45:39.906631",
+      "details": {}
+    },
+    {
+      "step": "get_bitcoin_price",
+      "status": "started",
+      "timestamp": "2025-08-14T04:45:40.141370",
+      "details": {}
+    },
+    {
+      "step": "execute_bitcoin_purchase",
+      "status": "started",
+      "timestamp": "2025-08-14T04:45:40.827731",
+      "details": {}
+    },
+    {
+      "step": "verify_ovex_balance",
+      "status": "started",
+      "timestamp": "2025-08-14T04:45:40.993719",
+      "details": {}
+    }
+  ],
+  "errors": [
+    {
+      "error": "Connection refused - KoreNet API not accessible",
+      "timestamp": "2025-08-14T04:45:40.141178",
+      "details": {}
+    },
+    {
+      "error": "Bitcoin price fetch failed with status 525",
+      "timestamp": "2025-08-14T04:45:40.827366",
+      "details": {}
+    },
+    {
+      "error": "Connection refused during Bitcoin purchase",
+      "timestamp": "2025-08-14T04:45:40.993514",
+      "details": {}
+    },
+    {
+      "error": "OVEX balance verification failed with status 525",
+      "timestamp": "2025-08-14T04:45:41.485068",
+      "details": {}
+    }
+  ],
+  "completion_time": "2025-08-14T04:45:41.485381"
+}
