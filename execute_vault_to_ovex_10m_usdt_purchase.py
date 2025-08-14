@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 class VaultToOvexUSDTPurchase:
     def __init__(self):
         self.operation_id = f"vault-ovex-usdt-{int(datetime.now().timestamp())}"
-        self.korenet_api_url = "https://api.korenet.cloud/api"
+        self.korenet_api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         self.ovex_api_url = "https://api.ovex.io/api/v2"
         
         self.korenet_token = os.getenv('KORENET_PROD_TOKEN')
