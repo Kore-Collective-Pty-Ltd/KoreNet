@@ -12,8 +12,10 @@ import sys
 import hashlib
 import time
 from datetime import datetime
+from requests.exceptions import RequestException
 
-BASE_URL = "http://localhost:8081"
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+BASE_URL = API_BASE_URL
 KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
 def set_production_mode():
@@ -25,9 +27,11 @@ def set_production_mode():
 def check_api_availability():
     """Check if KoreNet API server is available"""
     try:
-        response = requests.get(f"{BASE_URL}/health", timeout=5)
+        response = requests.get(f"{BASE_URL}/health", timeout=10)
+        response.raise_for_status()
         return response.status_code == 200
-    except:
+    except RequestException as e:
+        print(f"⚠ Failed to connect to KoreNet API: {e}")
         return False
 
 def execute_direct_tron_transfer():
