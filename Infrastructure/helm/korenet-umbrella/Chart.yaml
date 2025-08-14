@@ -142,3 +142,15 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/mesh-module"
     condition: mesh-module.enabled
+  - name: isdo-module
+    version: "1.0.0"
+    repository: "file://./charts/isdo-module"
+    condition: isdo-module.enabled
+  - name: flashloan-module
+    version: "1.0.0"
+    repository: "file://./charts/flashloan-module"
+    condition: flashloan-module.enabled
+  - name: flashmint-module
+    version: "1.0.0"
+    repository: "file://./charts/flashmint-module"
+    condition: flashmint-module.enabled
