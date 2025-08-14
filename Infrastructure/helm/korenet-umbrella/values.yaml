@@ -49,6 +49,9 @@ global:
     atomicswap: "atomicswap.korenet.cloud"
     smartcontract: "smartcontract.korenet.cloud"
     mesh: "mesh.korenet.cloud"
+    isdo: "isdo.korenet.cloud"
+    flashloan: "flashloan.korenet.cloud"
+    flashmint: "flashmint.korenet.cloud"
     
 
   database:
@@ -277,6 +280,18 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
+      - host: isdo.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: flashloan.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: flashmint.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
     tls:
       - secretName: korenet-api-tls
         hosts:
@@ -343,6 +358,9 @@ globalmeshDashboard:
           - korehq.korenet.cloud
           - docs.korenet.cloud
           - charts.korenet.cloud
+          - isdo.korenet.cloud
+          - flashloan.korenet.cloud
+          - flashmint.korenet.cloud
   resources:
     limits:
       cpu: 1000m
@@ -581,13 +599,13 @@ rabbitmq:
       memory: 256Mi
 
 monitoring:
-  enabled: false
+  enabled: true
   prometheus:
-    enabled: false
+    enabled: true
   grafana:
-    enabled: false
+    enabled: true
   jaeger:
-    enabled: false
+    enabled: true
 
 bitcoin-node:
   enabled: true
