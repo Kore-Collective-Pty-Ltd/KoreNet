@@ -1,0 +1,29 @@
+{
+  "operation_id": "vault-balance-check-1755131021",
+  "timestamp": "2025-08-14T00:23:41.310703",
+  "operation_type": "VAULT_CRYPTO_BALANCE_CHECK",
+  "blockchain_mode": "PRODUCTION",
+  "summary": {
+    "aggregated_balance_check": false,
+    "individual_balance_check": false,
+    "paired_wallet_check": false,
+    "total_usd_value": 0,
+    "vault_count": 0
+  },
+  "details": {
+    "aggregated_balances": {
+      "success": false,
+      "error": "HTTPConnectionPool(host='localhost', port=8081): Max retries exceeded with url: /api/vault/aggregated-balance (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7fd4b404a6f0>: Failed to establish a new connection: [Errno 111] Connection refused'))"
+    },
+    "individual_balances": {
+      "success": false,
+      "error": "HTTPConnectionPool(host='localhost', port=8081): Max retries exceeded with url: /api/vault/list (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7fd4b3057a40>: Failed to establish a new connection: [Errno 111] Connection refused'))"
+    },
+    "paired_wallets": {
+      "success": false,
+      "error": "HTTPConnectionPool(host='localhost', port=8081): Max retries exceeded with url: /api/vault/paired-wallets (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7fd4b3094350>: Failed to establish a new connection: [Errno 111] Connection refused'))"
+    },
+    "api_connectivity": false
+  },
+  "status": "FAILED"
+}
