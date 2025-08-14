@@ -1,7 +1,9 @@
 import requests
 import json
 import sys
+import os
 from datetime import datetime
+from requests.exceptions import RequestException
 
 def trigger_sentinel_deployment():
     """Trigger Sentinel ecosystem to deploy KoreNet to production api.korenet.cloud"""
