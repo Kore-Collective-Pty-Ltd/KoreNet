@@ -18,10 +18,13 @@ namespace KoreNet.API.Handlers
 
         Task<object> GetAllVaultsByTypeAsync(string ownerId);
 
-        Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName);
+        Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName, bool vaultLinked = false, bool spendingEnabled = false);
         Task<string> PairTRC20WalletAsync(Guid vaultId, string walletAddress, string walletType);
         Task<string> TransferUSDTAsync(Guid vaultId, string toAddress, double amount, string[] signers);
         Task<List<VaultSummary>> GetAllVaultsAsync();
+        Task<VaultCreationResult> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, double weeklyLimit, string[] authorizedSigners, int multiSigThreshold, string regulatoryComplianceLevel);
+        Task<string> PairBankAccountAsync(Guid vaultId, BankAccountPairingRequest request);
+        Task<CardTransactionResult> ProcessCardTransactionAsync(Guid vaultId, CardTransactionRequest request);
 
         Task<Dictionary<string, WalletBalanceInfo>> GetPairedWalletBalancesAsync(Guid vaultId, string[] walletAddresses = null);
         Task<AggregatedVaultBalance> GetAggregatedVaultBalanceAsync(Guid vaultId, bool includePairedWallets = true, bool includePending = false);
@@ -1002,7 +1005,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var request = new CreateInstitutionalVaultRequest
+                var request = new Fabric.Data.Protos.CreateInstitutionalVaultRequest
                 {
                     OwnerId = ownerId,
                     InitialBalance = initialBalance,
