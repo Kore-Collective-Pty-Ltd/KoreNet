@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "kore_id": "KORE-TXN-MLG100M-20250815175218",
+  "amount": 100000000.0,
+  "currency": "USD",
+  "beneficiary": "Media Law Group",
+  "account_number": "MEDIA-LAW-GROUP-USD",
+  "swift_code": "CHASUS33",
+  "bank_name": "Chase Bank",
+  "status": "offline_processed",
+  "offline_mode": true,
+  "api_response": {
+    "message": "Processed in offline mode due to API unavailability"
+  }
+}
