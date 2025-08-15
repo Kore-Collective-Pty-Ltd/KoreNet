@@ -144,6 +144,45 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("{vaultId}/pair-capitec-card")]
+        [AllowAnonymous]
+        public async Task<IActionResult> PairCapitecCard(string vaultId, [FromBody] PairCapitecCardRequest request)
+        {
+            try
+            {
+                var cardId = await _morrisonHandler.PairCapitecCardAsync(
+                    vaultId,
+                    request.CardNumber,
+                    request.ExpiryDate,
+                    request.CVV,
+                    request.CardholderName,
+                    request.SavingsAccount
+                );
+
+                var syncResult = await _morrisonHandler.SyncCapitecCardAsync(cardId, vaultId);
+                var initResult = await _morrisonHandler.InitializeCapitecCardAsync(cardId, vaultId);
+
+                return Ok(new
+                {
+                    cardId,
+                    cardType = "capitec_debit",
+                    cardholderName = request.CardholderName,
+                    status = "paired_and_initialized",
+                    provider = "Capitec",
+                    module = "Morrison",
+                    synchronized = syncResult,
+                    initialized = initResult,
+                    savingsAccount = request.SavingsAccount,
+                    vaultId = vaultId,
+                    custodian = "Bergman"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
         [HttpGet("test")]
         [AllowAnonymous]
         public IActionResult TestMorrisonModule()
@@ -153,7 +192,7 @@ namespace KoreNet.API.Controllers
                 module = "Morrison",
                 status = "Active",
                 provider = "Ultra Virtual Cards (Test)",
-                supportedCardTypes = new[] { "kore_black", "ambient_black", "tyme_card" },
+                supportedCardTypes = new[] { "kore_black", "ambient_black", "tyme_card", "capitec_debit" },
                 testMode = true,
                 timestamp = DateTime.UtcNow
             });
@@ -176,5 +215,14 @@ namespace KoreNet.API.Controllers
         public string ExpiryDate { get; set; } = string.Empty;
         public string CVV { get; set; } = string.Empty;
         public string CardholderName { get; set; } = string.Empty;
+    }
+
+    public class PairCapitecCardRequest
+    {
+        public string CardNumber { get; set; } = string.Empty;
+        public string ExpiryDate { get; set; } = string.Empty;
+        public string CVV { get; set; } = string.Empty;
+        public string CardholderName { get; set; } = string.Empty;
+        public string SavingsAccount { get; set; } = string.Empty;
     }
 }
