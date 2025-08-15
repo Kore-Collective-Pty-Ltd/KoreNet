@@ -1,11 +1,20 @@
-bin/
-obj/
+# Binary files
+**/bin/
+**/obj/
+**/publish/
+*.dll
+*.pdb
+*.exe
 *.user
 *.suo
 .vs/
 packages/
 *.log
 appsettings.Development.json
+
+# Python cache
+__pycache__/
+*.pyc
 
 # Node.js dependencies
 node_modules/
