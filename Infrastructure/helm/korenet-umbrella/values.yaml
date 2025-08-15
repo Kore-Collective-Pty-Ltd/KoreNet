@@ -989,3 +989,47 @@ dynamic-liquidity-module:
     requests:
       cpu: 125m
       memory: 256Mi
+
+korevault-master-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5017
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5017"
+    - name: MASTER_VAULT_ID
+      value: "KV-MASTER-EUR-500B"
+    - name: MASTER_VAULT_BALANCE
+      value: "500000000000.00"
+    - name: QUANTUM_KEY_ROTATION_ENABLED
+      value: "true"
+    - name: SWIFT_PROCESSING_ENABLED
+      value: "true"
+    - name: ARBITRAGE_ENGINE_ENABLED
+      value: "true"
+    - name: COMPLIANCE_MONITORING_ENABLED
+      value: "true"
+    - name: SETTLEMENT_FINALITY_FIAT
+      value: "T+0"
+    - name: SETTLEMENT_FINALITY_CRYPTO
+      value: "6_CONFIRMATIONS"
+    - name: DISASTER_RECOVERY_RTO
+      value: "15_MINUTES"
+    - name: DISASTER_RECOVERY_RPO
+      value: "0_DATA_LOSS"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi

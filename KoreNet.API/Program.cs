@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.OpenApi.Models;
 using Microsoft.Extensions.FileProviders;
+using KoreVault.Master.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,8 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
+
+builder.Services.AddKoreVaultMasterServices();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

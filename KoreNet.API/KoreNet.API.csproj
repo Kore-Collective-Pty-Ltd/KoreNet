@@ -32,5 +32,6 @@
     <ProjectReference Include="../Morrison.Module/Morrison.Module.csproj" />
     <ProjectReference Include="../KoreChain.Validators/KoreChain.Validators.csproj" />
     <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
+    <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
   </ItemGroup>
 </Project>
