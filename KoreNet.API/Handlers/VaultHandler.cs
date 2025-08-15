@@ -19,6 +19,7 @@ namespace KoreNet.API.Handlers
         Task<object> GetAllVaultsByTypeAsync(string ownerId);
 
         Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName);
+        Task<string> PairExistingCardAsync(Guid vaultId, string cardNumber, string expiryDate, string cvv, string cardholderName);
         Task<string> PairTRC20WalletAsync(Guid vaultId, string walletAddress, string walletType);
         Task<string> TransferUSDTAsync(Guid vaultId, string toAddress, double amount, string[] signers);
         Task<List<VaultSummary>> GetAllVaultsAsync();
@@ -172,6 +173,40 @@ namespace KoreNet.API.Handlers
                 await _auditTrail.LogAsync("CardVaultLinkage", new { vaultId, cardId, spendingEnabled });
             }
 
+            return cardId;
+        }
+
+        public async Task<string> PairExistingCardAsync(Guid vaultId, string cardNumber, string expiryDate, string cvv, string cardholderName)
+        {
+            var cardId = Guid.NewGuid().ToString();
+            
+            var encryptedCardNumber = await _encryption.EncryptAsync(cardNumber);
+            var encryptedCvv = await _encryption.EncryptAsync(cvv);
+            
+            var cardInfo = new
+            {
+                CardId = cardId,
+                CardType = "existing_visa",
+                CardholderName = cardholderName,
+                EncryptedCardNumber = encryptedCardNumber,
+                ExpiryDate = expiryDate,
+                EncryptedCVV = encryptedCvv,
+                Status = "Active",
+                PairedAt = DateTime.UtcNow,
+                Provider = "Visa",
+                IsExistingCard = true
+            };
+            
+            var cardDescription = $"Visa Card (****{cardNumber.Substring(cardNumber.Length - 4)}) - {cardholderName}";
+            
+            await _auditTrail.LogAsync("PairExistingCard", new { 
+                vaultId, 
+                cardId, 
+                cardholderName, 
+                maskedCardNumber = $"****{cardNumber.Substring(cardNumber.Length - 4)}",
+                pairedAt = DateTime.UtcNow
+            });
+            
             return cardId;
         }
 
