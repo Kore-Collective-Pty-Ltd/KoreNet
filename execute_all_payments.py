@@ -60,6 +60,24 @@ class MasterPaymentExecutor:
                 "description": "Nedbank ZAR 5,000,000 Payment to B Riley",
                 "amount": "ZAR 5,000,000",
                 "beneficiary": "B Riley (Account: 1987429796)"
+            },
+            {
+                "script": "process_stanbic_uganda_55m_usd.py",
+                "description": "Stanbic Uganda $55M USD Payment to Real Sunex Limited",
+                "amount": "$55,000,000 USD",
+                "beneficiary": "Real Sunex Limited (Account: 9030018774606)"
+            },
+            {
+                "script": "process_stanbic_uganda_255m_usd.py",
+                "description": "Stanbic Uganda $255M USD Payment to Alpha Refinery Limited",
+                "amount": "$255,000,000 USD",
+                "beneficiary": "Alpha Refinery Limited (Account: 9030025516612)"
+            },
+            {
+                "script": "process_usdt_trc20_10m.py",
+                "description": "USDT TRC20 10M Payment to Blockchain Address",
+                "amount": "10,000,000 USDT",
+                "beneficiary": "TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp"
             }
         ]
         
@@ -197,8 +215,9 @@ SETTLEMENT DETAILS:
 TOTAL TRANSFER VALUE PROCESSED:
 ==============================
 - ZAR Transfers: ~ZAR 154,931,000 (Capitec + TymeBank + Legal Trust Accounts + Nedbank)
-- USD Transfers: ~$10.97 Billion (Hamilton Reserve + Philippines)
+- USD Transfers: ~$11.28 Billion (Hamilton Reserve + Philippines + Stanbic Uganda)
 - EUR Transfers: €7,777,777 (Wise routing to Brussels)
+- USDT Transfers: 10,000,000 USDT (TRC20 Blockchain)
 
 EXECUTION COMPLETION STATUS: {"✅ ALL PAYMENTS PROCESSED" if len(failed_payments) == 0 else f"⚠️ {len(failed_payments)} PAYMENT(S) FAILED"}
 """
