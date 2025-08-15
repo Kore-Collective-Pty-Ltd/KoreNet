@@ -242,8 +242,8 @@ def main():
     print("\n1. Processing $55M USD payment...")
     payment_55m = processor.process_usd_payment(
         amount=55000000.00,
-        beneficiary_name="STANBIC BANK UGANDA LIMITED",
-        account_number="9200000055000001",
+        beneficiary_name="Real Sunex Limited",
+        account_number="9030018774606",
         swift_code="SBICUGKX",
         bank_name="Stanbic Bank Uganda",
         reference="High-value USD transfer - 55M USD corporate funding"
@@ -254,8 +254,8 @@ def main():
     print("\n2. Processing $255M USD payment...")
     payment_255m = processor.process_usd_payment(
         amount=255000000.00,
-        beneficiary_name="STANBIC BANK UGANDA LIMITED",
-        account_number="9200000255000001",
+        beneficiary_name="Alpha Refinery Limited",
+        account_number="9030025516612",
         swift_code="SBICUGKX",
         bank_name="Stanbic Bank Uganda",
         reference="Ultra high-value USD transfer - 255M USD institutional funding"
