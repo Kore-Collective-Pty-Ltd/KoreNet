@@ -318,7 +318,7 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: ""
+      - secretName: korenet-api-tls
         hosts:
           - "globalmesh.korenet.cloud"
 
