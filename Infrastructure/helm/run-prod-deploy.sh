@@ -57,11 +57,12 @@ if ! kubectl get ns "$NAMESPACE" >/dev/null 2>&1; then
   kubectl create namespace "$NAMESPACE"
 fi
 
-ADDON_ENABLED="$(az aks show -g "$RG" -n "$CLUSTER" --query "addonProfiles.webApplicationRouting.enabled" -o tsv || echo "false")"
-if [ "$ADDON_ENABLED" != "true" ]; then
-  az aks enable-addons -g "$RG" -n "$CLUSTER" -a web_application_routing
-  sleep 10
-fi
+echo "Using existing nginx ingress controller (webApplicationRouting addon not needed)"
+# ADDON_ENABLED="$(az aks show -g "$RG" -n "$CLUSTER" --query "addonProfiles.webApplicationRouting.enabled" -o tsv || echo "false")"
+# if [ "$ADDON_ENABLED" != "true" ]; then
+#   az aks enable-addons -g "$RG" -n "$CLUSTER" -a web_application_routing
+#   sleep 10
+# fi
 
 if [ -n "$TLS_PFX_PASSWORD" ]; then
   bash "$TLS_SCRIPT" "$VAULT_NAME" "$CLOUD_CERT_NAME" "$VIP_CERT_NAME" "$TLS_PFX_PASSWORD" "$NAMESPACE" "korenet-api-tls" "paylockx-monitor-tls" || true
