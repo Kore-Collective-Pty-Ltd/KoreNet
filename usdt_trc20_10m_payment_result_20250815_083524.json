@@ -1,0 +1,15 @@
+{
+  "usdt_trc20_10m_payment": {
+    "transfer_id": "OFFLINE-USDT-TRC20-10M-20250815083524",
+    "timestamp": "2025-08-15T08:35:24.617685+00:00Z",
+    "amount": 10000000.0,
+    "currency": "USDT",
+    "network": "TRC20",
+    "to_address": "TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp",
+    "contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+    "blockchain": "TRON",
+    "status": "pending_api_connection",
+    "blockchain_tx_id": null,
+    "offline_mode": true
+  }
+}
