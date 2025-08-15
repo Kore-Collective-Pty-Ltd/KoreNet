@@ -56,7 +56,7 @@ def pair_capitec_with_master_vault():
     print(f"Account: {capitec_account_details['accountNumber']}")
     print(f"Card: {capitec_card_details['cardNumber']}")
     
-    api_base_url = os.getenv("KORENET_API_URL", "http://localhost:8081")
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
     
     if "localhost" not in api_base_url:
         print(f"⚠️  Using production API: {api_base_url}")
@@ -65,11 +65,16 @@ def pair_capitec_with_master_vault():
         print(f"🔧 Using local development API: {api_base_url}")
     
     try:
-        print("\n🏗️ Step 1: Creating/verifying master vault...")
+        print("\n🏗️ Step 1: Creating master vault...")
+        headers_create = {"Content-Type": "application/json"}
+        if "localhost" not in api_base_url:
+            headers_create["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
+            headers_create["X-KoreNet-Client"] = "escrow-release/v1.2"
+            
         vault_response = requests.post(
             f"{api_base_url}/api/vault/create-institutional",
             json=vault_payload,
-            headers={"Content-Type": "application/json"},
+            headers=headers_create,
             timeout=30,
             verify=False if "localhost" not in api_base_url else True
         )
@@ -77,20 +82,19 @@ def pair_capitec_with_master_vault():
         if vault_response.status_code == 200:
             vault_data = vault_response.json()
             master_vault_id = vault_data["vaultId"]
-            print(f"✅ Master vault ready: {master_vault_id}")
+            print(f"✅ Master vault created successfully: {master_vault_id}")
         else:
-            master_vault_id = "KV-MASTER-EUR-500B"
-            print(f"⚠️ Using existing vault: {master_vault_id}")
+            print(f"❌ Vault creation failed: {vault_response.text}")
+            return False
         
         print("\n🔗 Step 2: Pairing bank account with master vault...")
-        vault_guid = "550e8400-e29b-41d4-a716-446655440000"
         headers = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
             headers["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
             headers["X-KoreNet-Client"] = "escrow-release/v1.2"
         
         pairing_response = requests.post(
-            f"{api_base_url}/api/vault/{vault_guid}/pair-bank-account",
+            f"{api_base_url}/api/vault/{master_vault_id}/pair-bank-account",
             json=capitec_account_details,
             headers=headers,
             timeout=30,
@@ -187,7 +191,7 @@ def test_pairing_connection():
     """Test the pairing connection and vault access"""
     print("\n🧪 Testing pairing connection...")
     
-    api_base_url = os.getenv("KORENET_API_URL", "http://localhost:8081")
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
     
     if "localhost" not in api_base_url:
         print(f"⚠️  Using production API: {api_base_url}")
