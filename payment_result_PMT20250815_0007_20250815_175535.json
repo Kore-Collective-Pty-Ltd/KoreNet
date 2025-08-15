@@ -1,0 +1,19 @@
+{
+  "otheli_kenya_50m_usd_payment": {
+    "transfer_id": "OFFLINE-OTHELI-USD50M-20250815175535",
+    "kore_id": "KORE-TXN-OTHELI-USD50M-20250815175534",
+    "timestamp": "2025-08-15T17:55:35.065251+00:00Z",
+    "message_id": "PMT20250815-0007",
+    "amount": 50000000.0,
+    "currency": "USD",
+    "beneficiary_name": "Otheli Limited",
+    "account_number": "001215011007445",
+    "creditor_bank": "African Banking Corporation Ltd",
+    "creditor_swift": "ABCLKENA",
+    "country": "KENYA",
+    "transfer_type": "INTERNATIONAL",
+    "status": "pending_api_connection",
+    "api_success": false,
+    "offline_mode": true
+  }
+}
