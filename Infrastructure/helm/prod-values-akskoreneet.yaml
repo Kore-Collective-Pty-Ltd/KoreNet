@@ -35,6 +35,18 @@ korenet-api:
           - bond.korenet.cloud
           - crypto.korenet.cloud
           - one.korenet.cloud
+          - governance.korenet.cloud
+          - compliance.korenet.cloud
+          - security.korenet.cloud
+          - quest.korenet.cloud
+          - keymanager.korenet.cloud
+          - unify.korenet.cloud
+          - korehq.korenet.cloud
+          - docs.korenet.cloud
+          - charts.korenet.cloud
+          - isdo.korenet.cloud
+          - flashloan.korenet.cloud
+          - flashmint.korenet.cloud
 
 fabric-data:
   enabled: true
@@ -121,4 +133,55 @@ korerouter-module:
   enabled: true
 
 koreoracle-module:
+  enabled: true
+
+governance-module:
+  enabled: true
+
+compliance-module:
+  enabled: true
+
+security-module:
+  enabled: true
+
+quest-module:
+  enabled: true
+
+keymanager-module:
+  enabled: true
+
+unify-module:
+  enabled: true
+
+korehq-module:
+  enabled: true
+
+docs-module:
+  enabled: true
+
+charts-module:
+  enabled: true
+
+atomicswap-module:
+  enabled: true
+
+smartcontract-module:
+  enabled: true
+
+mesh-module:
+  enabled: true
+
+globalmeshDashboard:
+  enabled: true
+
+monitoring:
+  enabled: true
+
+isdo-module:
+  enabled: true
+
+flashloan-module:
+  enabled: true
+
+flashmint-module:
   enabled: true

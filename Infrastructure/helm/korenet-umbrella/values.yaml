@@ -40,6 +40,21 @@ global:
     crypto: "crypto.korenet.cloud"
     one: "one.korenet.cloud"
     globalmesh: "globalmesh.korenet.cloud"
+    governance: "governance.korenet.cloud"
+    compliance: "compliance.korenet.cloud"
+    security: "security.korenet.cloud"
+    quest: "quest.korenet.cloud"
+    keymanager: "keymanager.korenet.cloud"
+    unify: "unify.korenet.cloud"
+    korehq: "korehq.korenet.cloud"
+    docs: "docs.korenet.cloud"
+    charts: "charts.korenet.cloud"
+    atomicswap: "atomicswap.korenet.cloud"
+    smartcontract: "smartcontract.korenet.cloud"
+    mesh: "mesh.korenet.cloud"
+    isdo: "isdo.korenet.cloud"
+    flashloan: "flashloan.korenet.cloud"
+    flashmint: "flashmint.korenet.cloud"
     
 
   database:
@@ -232,6 +247,54 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
+      - host: governance.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: compliance.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: security.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: quest.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: keymanager.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: unify.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: korehq.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: docs.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: charts.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: isdo.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: flashloan.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: flashmint.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
     tls:
       - secretName: korenet-api-tls
         hosts:
@@ -243,7 +306,7 @@ korenet-api:
           - pulse.korenet.cloud
           - ids.korenet.cloud
 globalmeshDashboard:
-  enabled: false
+  enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
     tag: "1.0.0"
@@ -289,6 +352,18 @@ globalmeshDashboard:
           - bond.korenet.cloud
           - crypto.korenet.cloud
           - one.korenet.cloud
+          - governance.korenet.cloud
+          - compliance.korenet.cloud
+          - security.korenet.cloud
+          - quest.korenet.cloud
+          - keymanager.korenet.cloud
+          - unify.korenet.cloud
+          - korehq.korenet.cloud
+          - docs.korenet.cloud
+          - charts.korenet.cloud
+          - isdo.korenet.cloud
+          - flashloan.korenet.cloud
+          - flashmint.korenet.cloud
   resources:
     limits:
       cpu: 1000m
@@ -303,7 +378,7 @@ globalmeshDashboard:
     targetCPUUtilizationPercentage: 70
 
 fabric-data:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -341,7 +416,7 @@ treasury-module:
       memory: 64Mi
 
 koreid-module:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -360,7 +435,7 @@ koreid-module:
       memory: 64Mi
 
 korevalues-module:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -379,7 +454,7 @@ korevalues-module:
       memory: 64Mi
 
 lick-module:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -398,7 +473,7 @@ lick-module:
       memory: 64Mi
 
 korepulse-module:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -417,7 +492,7 @@ korepulse-module:
       memory: 64Mi
 
 stablecoin-module:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -527,13 +602,13 @@ rabbitmq:
       memory: 64Mi
 
 monitoring:
-  enabled: false
+  enabled: true
   prometheus:
-    enabled: false
+    enabled: true
   grafana:
-    enabled: false
+    enabled: true
   jaeger:
-    enabled: false
+    enabled: true
 
 bitcoin-node:
   enabled: false
@@ -661,16 +736,25 @@ koredoctor-module:
       value: "http://0.0.0.0:80"
 
 koreoracle-module:
-  enabled: false
-  replicaCount: 1
+  enabled: true
+  replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
   service:
     type: ClusterIP
     port: 80
     targetPort: 5009
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5009"
+    - name: ORACLE_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
   resources:
     limits:
       cpu: 200m
@@ -680,16 +764,27 @@ koreoracle-module:
       memory: 64Mi
 
 korebridge-module:
-  enabled: false
-  replicaCount: 1
+  enabled: true
+  replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
   service:
     type: ClusterIP
     port: 80
     targetPort: 5010
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5010"
+    - name: CROSSCHAIN_ENABLED
+      value: "true"
+    - name: BRIDGE_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
   resources:
     limits:
       cpu: 200m
@@ -699,16 +794,25 @@ korebridge-module:
       memory: 64Mi
 
 korerouter-module:
-  enabled: false
-  replicaCount: 1
+  enabled: true
+  replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
   service:
     type: ClusterIP
     port: 80
     targetPort: 5011
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5011"
+    - name: ROUTER_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
   resources:
     limits:
       cpu: 200m

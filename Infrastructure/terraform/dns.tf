@@ -387,6 +387,20 @@ resource "azurerm_dns_cname_record" "autodiscover" {
   record              = "autodiscover.outlook.com"
 }
 
+resource "azurerm_dns_ns_record" "ns_delegation_09" {
+  name                = "@"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+
+  records = [
+    "ns1-09.azure-dns.com",
+    "ns2-09.azure-dns.net", 
+    "ns3-09.azure-dns.org",
+    "ns4-09.azure-dns.info"
+  ]
+}
+
 output "dns_zone_id" {
   description = "ID of the korenet.cloud DNS zone"
   value       = azurerm_dns_zone.korenet_cloud.id
