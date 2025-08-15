@@ -183,6 +183,46 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("{vaultId}/pair-existing-card")]
+        public async Task<IActionResult> PairExistingCard(Guid vaultId, [FromBody] PairExistingCardRequest request)
+        {
+            try
+            {
+                var cardId = await _vaultHandler.PairExistingCardAsync(
+                    vaultId, 
+                    request.CardNumber, 
+                    request.ExpiryDate, 
+                    request.CVV, 
+                    request.CardholderName
+                );
+                return Ok(new { cardId, cardType = "existing_visa", status = "paired", vaultLinked = true });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/pair-existing-card")]
+        public async Task<IActionResult> PairExistingCard(Guid vaultId, [FromBody] PairExistingCardRequest request)
+        {
+            try
+            {
+                var cardId = await _vaultHandler.PairExistingCardAsync(
+                    vaultId, 
+                    request.CardNumber, 
+                    request.ExpiryDate, 
+                    request.CVV, 
+                    request.CardholderName
+                );
+                return Ok(new { cardId, cardType = "existing_visa", status = "paired", vaultLinked = true });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         [HttpPost("{vaultId}/pair-wallet")]
         public async Task<IActionResult> PairWallet(Guid vaultId, [FromBody] PairWalletRequest request)
         {
@@ -500,5 +540,16 @@ namespace KoreNet.API.Controllers
         public string AccountNumber { get; set; } = string.Empty;
         public double InitialBalance { get; set; }
         public string VaultType { get; set; } = string.Empty;
+    }
+
+    public class PairExistingCardRequest
+    {
+        public string CardNumber { get; set; } = string.Empty;
+        public string ExpiryDate { get; set; } = string.Empty;
+        public string CVV { get; set; } = string.Empty;
+        public string CardholderName { get; set; } = string.Empty;
+        public string CardType { get; set; } = "visa";
+        public bool VaultLinked { get; set; } = true;
+        public bool SpendingEnabled { get; set; } = true;
     }
 }
