@@ -1,0 +1,60 @@
+{
+  "timestamp": "2025-08-15T18:10:41.439585Z",
+  "operation": "FINAL_ETH_TRANSFER_INVESTIGATION",
+  "target_address": "0x9F13e242F4E5Fd5369fbefe29a3B08320CfcCC9B",
+  "requested_amount": 10.0,
+  "currency": "ETH",
+  "services_tested": 6,
+  "successful_transfers": 0,
+  "transaction_hash": null,
+  "services_investigated": [
+    {
+      "service": "ValidatorController.ExecuteEthereumTransfer",
+      "endpoint": "/api/validator/ethereum/transfer",
+      "status": "\u274c FAILED",
+      "reason": "KoreChain validator integration pending",
+      "implementation": "Returns mock transaction hashes via Guid.NewGuid()"
+    },
+    {
+      "service": "BunkerVaultController.ExecuteBunkerCommand",
+      "endpoint": "/api/bunkervault/command",
+      "status": "\u274c FAILED",
+      "reason": "JWT authentication failed (401)",
+      "implementation": "Requires bryan@korenet.cloud or general.benjii@korenet.cloud authorization"
+    },
+    {
+      "service": "TransferHandler.ExecuteEthereumTransferAsync",
+      "endpoint": "Internal service (no direct API)",
+      "status": "\u274c FAILED",
+      "reason": "Calls ProductionBlockchainService which throws NotImplementedException",
+      "implementation": "Only supports BUNKER_ETHEREUM_RESERVE vault"
+    },
+    {
+      "service": "EthereumValidatorService.CreateEthereumTransactionAsync",
+      "endpoint": "No direct API endpoint found",
+      "status": "\u274c FAILED",
+      "reason": "Mock implementation - generates fake transaction hashes",
+      "implementation": "Returns mock data instead of real blockchain transactions"
+    },
+    {
+      "service": "ProductionBlockchainService.CreateEthereumTransferAsync",
+      "endpoint": "No direct API endpoint found",
+      "status": "\u274c FAILED",
+      "reason": "Throws NotImplementedException for real transfers",
+      "implementation": "Placeholder implementation - not connected to blockchain"
+    },
+    {
+      "service": "ArbitrumValidatorService",
+      "endpoint": "/api/validator/arbitrum/ethereum-transfer",
+      "status": "\u274c FAILED",
+      "reason": "Endpoint not found (404)",
+      "implementation": "Limited ETH support on Arbitrum network"
+    }
+  ],
+  "authentication_methods": [
+    "JWT",
+    "Basic Auth"
+  ],
+  "final_status": "FAILED",
+  "conclusion": "Real blockchain ETH transfers not yet implemented in KoreNet"
+}
