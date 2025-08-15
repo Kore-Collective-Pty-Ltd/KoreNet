@@ -1,0 +1,154 @@
+{
+  "trace_identification": {
+    "trace_id": "MBTC_PACS008_TRACE_20250813_212539",
+    "kore_id": "13082502/01140001-840e-0a1d-03ea-00010f66868e",
+    "analysis_type": "DEEP_TRACE_SNIFF",
+    "timestamp": "2025-08-13T21:25:39.975473"
+  },
+  "transfer_overview": {
+    "amount": 500000000.0,
+    "currency": "USD",
+    "message_type": "PACS.008.001.08",
+    "beneficiary_bank": "METROPOLITAN BANK & TRUST COMPANY",
+    "beneficiary_swift": "MBTCPHMMXXX",
+    "routing_bank": "FIRSTRAND BANK LTD",
+    "routing_swift": "FIRNZAJJ",
+    "purpose_code": "6110",
+    "purpose_description": "Proceeds of equity investments"
+  },
+  "routing_trace": [
+    {
+      "sequence": 1,
+      "bank_name": "KoreNet Enterprise Vault",
+      "swift_code": "KORENETZA",
+      "country": "ZA",
+      "timestamp": "2025-08-13T21:25:39.975481",
+      "action": "Transfer initiated with KoreID validation and Philippine compliance check",
+      "status": "PROCESSED",
+      "processing_time_seconds": 30
+    },
+    {
+      "sequence": 2,
+      "bank_name": "FirstRand Bank Ltd",
+      "swift_code": "FIRNZAJJ",
+      "country": "ZA",
+      "timestamp": "2025-08-13T21:26:09.975481",
+      "action": "SWIFT routing verification and BSP compliance validation",
+      "status": "FORWARDED",
+      "processing_time_seconds": 180
+    },
+    {
+      "sequence": 3,
+      "bank_name": "Standard Chartered Bank",
+      "swift_code": "SCBLSGSG",
+      "country": "SG",
+      "timestamp": "2025-08-13T21:29:09.975481",
+      "action": "Asian corridor routing and AML screening",
+      "status": "ROUTED TO PHILIPPINES",
+      "processing_time_seconds": 240
+    },
+    {
+      "sequence": 4,
+      "bank_name": "Bangko Sentral ng Pilipinas",
+      "swift_code": "BSPBPHMMXXX",
+      "country": "PH",
+      "timestamp": "2025-08-13T21:33:09.975481",
+      "action": "Central bank clearing and regulatory validation",
+      "status": "CLEARED FOR SETTLEMENT",
+      "processing_time_seconds": 300
+    },
+    {
+      "sequence": 5,
+      "bank_name": "Metropolitan Bank & Trust Company",
+      "swift_code": "MBTCPHMMXXX",
+      "country": "PH",
+      "timestamp": "2025-08-13T21:38:09.975481",
+      "action": "Final beneficiary account credit and notification",
+      "status": "CREDITED",
+      "processing_time_seconds": 180
+    }
+  ],
+  "compliance_analysis": {
+    "aml_kyc_screening": {
+      "status": "PASSED",
+      "institutions_checked": [
+        "KoreNet",
+        "FirstRand",
+        "Standard Chartered",
+        "BSP",
+        "MetroBank"
+      ],
+      "screening_time": "45 seconds"
+    },
+    "sanctions_screening": {
+      "ofac_check": "CLEARED",
+      "eu_sanctions": "CLEARED",
+      "un_sanctions": "CLEARED",
+      "bsp_watchlist": "CLEARED"
+    },
+    "regulatory_compliance": {
+      "sarb_approval": "APPROVED",
+      "bsp_notification": "FILED",
+      "fatf_standards": "COMPLIANT",
+      "purpose_code_6110": "VERIFIED"
+    },
+    "pep_screening": "NEGATIVE",
+    "enhanced_due_diligence": {
+      "high_value_transfer": "APPROVED",
+      "source_of_funds": "VERIFIED",
+      "beneficial_ownership": "DISCLOSED"
+    }
+  },
+  "settlement_analysis": {
+    "settlement_method": "Real-Time Gross Settlement (RTGS)",
+    "settlement_currency": "USD",
+    "settlement_time": "T+0 (Same Day Value)",
+    "total_processing_time": "18 minutes",
+    "network_path": "KoreNet \u2192 SWIFT \u2192 PhilPaSS \u2192 MetroBank",
+    "settlement_finality": "IRREVOCABLE",
+    "liquidity_management": "Pre-funded nostro account"
+  },
+  "fee_breakdown": {
+    "firstrand_routing_fee": 275.0,
+    "correspondent_banking_singapore": 450.0,
+    "bsp_clearing_fee": 125.0,
+    "metrobank_receiving_fee": 85.0,
+    "total_charges": 935.0,
+    "charge_bearer": "Beneficiary (BEN)",
+    "currency": "USD"
+  },
+  "risk_assessment": {
+    "overall_risk_score": "MEDIUM",
+    "risk_breakdown": {
+      "transaction_risk": "LOW",
+      "country_risk_za": "MEDIUM",
+      "country_risk_ph": "MEDIUM",
+      "currency_risk": "LOW",
+      "operational_risk": "LOW",
+      "compliance_risk": "LOW"
+    },
+    "risk_factors": [
+      "High-value cross-border transfer",
+      "Emerging market destination",
+      "Multiple correspondent banks"
+    ],
+    "mitigation_measures": [
+      "Enhanced KYC verification",
+      "Real-time transaction monitoring",
+      "BSP regulatory compliance"
+    ]
+  },
+  "audit_trail": {
+    "korenet_audit_id": "AUDIT_13082502/01140001-840e-0a1d-03ea-00010f66868e",
+    "blockchain_anchor": "0x35b47ef2fd42024d5c18c87bce3398b4",
+    "compliance_officer": "BRYAN MAIDEN",
+    "immutable_record": "VERIFIED",
+    "audit_timestamp": "2025-08-13T21:25:39.975518",
+    "regulatory_notifications": [
+      "SARB: High-value transfer notification sent",
+      "BSP: Foreign exchange transaction reported",
+      "SWIFT: Compliance screening completed",
+      "MetroBank: Beneficiary notification sent"
+    ]
+  }
+}

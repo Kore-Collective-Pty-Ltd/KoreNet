@@ -1,0 +1,126 @@
+{
+  "trace_id": "USD321M_PACS008_TRACE_20250813_212540",
+  "koreid": "13082502/01140001-840f-0a20-03ed-00010f00f590",
+  "timestamp": "2025-08-13T21:25:40.351047+00:00",
+  "transfer": {
+    "amount": 321000000.0,
+    "currency": "USD",
+    "purpose_code": "6110",
+    "purpose_description": "Proceeds of equity investments",
+    "classification": "HIGH-VALUE TRANSFER"
+  },
+  "routing_hops": [
+    {
+      "hop_number": 1,
+      "bank_name": "KORENET ENTERPRISE VAULT",
+      "swift_code": "KORENETZA",
+      "location": "Johannesburg, South Africa",
+      "timestamp": "21:25:40",
+      "action": "High-value transfer initiated with enhanced KoreID validation and multi-tier compliance check",
+      "status": "PROCESSED \u2713",
+      "processing_time": "45 seconds"
+    },
+    {
+      "hop_number": 2,
+      "bank_name": "FIRSTRAND BANK LTD",
+      "swift_code": "FIRNZAJJ",
+      "location": "Sandton, South Africa",
+      "timestamp": "21:26:40",
+      "action": "USD 321M SWIFT routing verification, enhanced AML screening, and correspondent bank selection",
+      "status": "FORWARDED \u2713",
+      "processing_time": "2 minutes"
+    },
+    {
+      "hop_number": 3,
+      "bank_name": "STANDARD CHARTERED BANK",
+      "swift_code": "SCBLSGSG",
+      "location": "Singapore",
+      "timestamp": "21:29:40",
+      "action": "Asian corridor high-value routing, regulatory compliance, and liquidity management",
+      "status": "ROUTED TO PHILIPPINES \u2713",
+      "processing_time": "3 minutes"
+    },
+    {
+      "hop_number": 4,
+      "bank_name": "BANGKO SENTRAL NG PILIPINAS",
+      "swift_code": "BSPBPHMMXXX",
+      "location": "Manila, Philippines",
+      "timestamp": "21:33:40",
+      "action": "Central bank high-value clearing, foreign exchange validation, and BSP regulatory approval",
+      "status": "CLEARED FOR SETTLEMENT \u2713",
+      "processing_time": "4 minutes"
+    },
+    {
+      "hop_number": 5,
+      "bank_name": "METROPOLITAN BANK & TRUST COMPANY",
+      "swift_code": "MBTCPHMMXXX",
+      "location": "Makati City, Philippines",
+      "timestamp": "21:40:40",
+      "action": "Final beneficiary account credit, high-value notification, and settlement confirmation",
+      "status": "CREDITED \u2713",
+      "processing_time": "2 minutes"
+    }
+  ],
+  "compliance": {
+    "aml_kyc_screening": "PASSED (Enhanced due diligence for USD 321M)",
+    "ofac_sanctions_check": "CLEARED (All parties screened)",
+    "bsp_watchlist": "CLEARED (Philippine central bank)",
+    "pep_screening": "NEGATIVE (No politically exposed persons)",
+    "purpose_code_6110": "VERIFIED (Proceeds of equity investments)",
+    "sarb_compliance": "APPROVED (South African Reserve Bank)",
+    "bsp_notification": "FILED (High-value transfer reported)",
+    "fatf_standards": "COMPLIANT (Anti-money laundering)",
+    "high_value_monitoring": "ACTIVE (USD 321M threshold triggered)",
+    "correspondent_banking": "VALIDATED (All intermediary banks cleared)"
+  },
+  "settlement": {
+    "settlement_method": "Real-Time Gross Settlement (RTGS)",
+    "settlement_currency": "USD",
+    "settlement_time": "T+0 (Same Day Value)",
+    "total_processing_time": "20 minutes",
+    "network_path": "KoreNet \u2192 SWIFT \u2192 PhilPaSS \u2192 MetroBank",
+    "settlement_finality": "IRREVOCABLE",
+    "liquidity_management": "Pre-funded correspondent accounts",
+    "high_value_processing": "Enhanced monitoring and validation"
+  },
+  "fees": {
+    "firstrand_routing_fee": 425.0,
+    "correspondent_banking_singapore": 675.0,
+    "bsp_clearing_fee": 185.0,
+    "metrobank_receiving_fee": 125.0,
+    "high_value_processing_fee": 150.0,
+    "total_charges": 1560.0
+  },
+  "risk_assessment": {
+    "overall_risk_score": "MEDIUM-HIGH",
+    "risk_factors": {
+      "transaction_risk": "MEDIUM (High-value USD 321M transfer)",
+      "country_risk_sa": "MEDIUM (Emerging market, stable banking)",
+      "country_risk_ph": "MEDIUM (BSP regulated, stable)",
+      "currency_risk": "LOW (USD stable reserve currency)",
+      "operational_risk": "LOW (Automated RTGS processing)",
+      "compliance_risk": "LOW (Enhanced screening completed)",
+      "liquidity_risk": "LOW (Pre-funded correspondent accounts)"
+    },
+    "mitigation_measures": [
+      "Enhanced due diligence completed",
+      "Multi-tier compliance screening",
+      "Real-time monitoring active",
+      "Correspondent bank pre-validation",
+      "BSP high-value notification filed"
+    ]
+  },
+  "audit_trail": {
+    "audit_id": "AUDIT_13082502/01140001-840f-0a20-03ed-00010f00f590",
+    "blockchain_anchor": "0x056e938cb83c41799a9dabae300f78d1",
+    "compliance_officer": "BRYAN MAIDEN",
+    "audit_timestamp": "2025-08-13T21:25:40.351097+00:00",
+    "immutable_record": "VERIFIED",
+    "regulatory_notifications": [
+      "SARB: High-value transfer notification sent (USD 321M)",
+      "BSP: Foreign exchange transaction reported (USD 321M)",
+      "SWIFT: Enhanced compliance screening completed",
+      "MetroBank: High-value beneficiary notification sent"
+    ]
+  }
+}

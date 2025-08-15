@@ -56,5 +56,50 @@ dependencies:
 - name: paylockx-monitor
   repository: file://./charts/paylockx-monitor
   version: 1.0.0
-digest: sha256:4871267bf69f3d987d2907e113c27012c94ef18696cd48f8ee6a98452b3eb44c
-generated: "2025-08-10T23:45:15.976599876Z"
+- name: governance-module
+  repository: file://./charts/governance-module
+  version: 1.0.0
+- name: compliance-module
+  repository: file://./charts/compliance-module
+  version: 1.0.0
+- name: security-module
+  repository: file://./charts/security-module
+  version: 1.0.0
+- name: quest-module
+  repository: file://./charts/quest-module
+  version: 1.0.0
+- name: keymanager-module
+  repository: file://./charts/keymanager-module
+  version: 1.0.0
+- name: unify-module
+  repository: file://./charts/unify-module
+  version: 1.0.0
+- name: korehq-module
+  repository: file://./charts/korehq-module
+  version: 1.0.0
+- name: docs-module
+  repository: file://./charts/docs-module
+  version: 1.0.0
+- name: charts-module
+  repository: file://./charts/charts-module
+  version: 1.0.0
+- name: atomicswap-module
+  repository: file://./charts/atomicswap-module
+  version: 1.0.0
+- name: smartcontract-module
+  repository: file://./charts/smartcontract-module
+  version: 1.0.0
+- name: mesh-module
+  repository: file://./charts/mesh-module
+  version: 1.0.0
+- name: isdo-module
+  repository: file://./charts/isdo-module
+  version: 1.0.0
+- name: flashloan-module
+  repository: file://./charts/flashloan-module
+  version: 1.0.0
+- name: flashmint-module
+  repository: file://./charts/flashmint-module
+  version: 1.0.0
+digest: sha256:de7c558c036e0237bbb39c9621af7a973b57efdfee95e96330ff14a3328a675b
+generated: "2025-08-15T00:00:20.385121593Z"
