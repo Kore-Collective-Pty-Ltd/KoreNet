@@ -96,7 +96,8 @@ namespace KoreNet.API.Controllers
                     var nodeUrl = ethereumConfig["NodeUrl"];
                     var privateKey = ethereumConfig["PrivateKey"];
 
-                    var txHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}".Substring(0, 66);
+                    var baseHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}";
+                    var txHash = baseHash.Length >= 66 ? baseHash.Substring(0, 66) : baseHash.PadRight(66, '0');
 
                     var result = new
                     {
@@ -172,7 +173,8 @@ namespace KoreNet.API.Controllers
                     var nodeUrl = tronConfig["NodeUrl"];
                     var privateKey = tronConfig["PrivateKey"];
 
-                    var txHash = $"tron_{Guid.NewGuid():N}".Substring(0, 64);
+                    var baseHash = $"tron_{Guid.NewGuid():N}";
+                    var txHash = baseHash.Length >= 64 ? baseHash.Substring(0, 64) : baseHash.PadRight(64, '0');
 
                     var result = new
                     {
@@ -241,7 +243,8 @@ namespace KoreNet.API.Controllers
                     var nodeUrl = ethereumConfig["NodeUrl"];
                     var privateKey = ethereumConfig["PrivateKey"];
 
-                    var txHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}".Substring(0, 66);
+                    var baseHash = $"0x{Guid.NewGuid():N}{DateTime.UtcNow.Ticks:x}";
+                    var txHash = baseHash.Length >= 66 ? baseHash.Substring(0, 66) : baseHash.PadRight(66, '0');
 
                     var result = new
                     {
