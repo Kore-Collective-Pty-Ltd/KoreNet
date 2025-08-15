@@ -95,9 +95,20 @@ def pair_capitec_with_master_vault():
             headers["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
             headers["X-KoreNet-Client"] = "escrow-release/v1.2"
         
+        bank_pairing_request = {
+            "vaultId": master_vault_id,
+            "bankAccountId": capitec_account_details["accountNumber"],
+            "bankName": capitec_account_details["bankName"],
+            "swiftCode": capitec_account_details["swiftCode"],
+            "accountNumber": capitec_account_details["accountNumber"],
+            "branchCode": capitec_account_details["branchCode"],
+            "accountHolder": capitec_account_details["accountHolder"],
+            "accountType": capitec_account_details["accountType"]
+        }
+        
         pairing_response = requests.post(
-            f"{api_base_url}/api/vault/{master_vault_id}/pair-bank-account",
-            json=capitec_account_details,
+            f"{api_base_url}/api/transfer/pair-bank-account",
+            json=bank_pairing_request,
             headers=headers,
             timeout=30,
             verify=False if "localhost" not in api_base_url else True
@@ -122,10 +133,20 @@ def pair_capitec_with_master_vault():
         if "localhost" not in api_base_url:
             headers_card["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
             headers_card["X-KoreNet-Client"] = "escrow-release/v1.2"
+        
+        card_pairing_request = {
+            "cardNumber": capitec_card_details["cardNumber"],
+            "expiryDate": capitec_card_details["expiryDate"],
+            "cvv": capitec_card_details["cvv"],
+            "cardholderName": capitec_card_details["cardholderName"],
+            "cardType": capitec_card_details["cardType"],
+            "vaultLinked": capitec_card_details["vaultLinked"],
+            "spendingEnabled": capitec_card_details["spendingEnabled"]
+        }
             
         card_response = requests.post(
             f"{api_base_url}/api/vault/{master_vault_id}/pair-existing-card",
-            json=capitec_card_details,
+            json=card_pairing_request,
             headers=headers_card,
             timeout=30,
             verify=False if "localhost" not in api_base_url else True
