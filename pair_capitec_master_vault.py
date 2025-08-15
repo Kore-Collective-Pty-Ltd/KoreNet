@@ -56,7 +56,7 @@ def pair_capitec_with_master_vault():
     print(f"Account: {capitec_account_details['accountNumber']}")
     print(f"Card: {capitec_card_details['cardNumber']}")
     
-    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+    api_base_url = os.getenv("KORENET_API_URL", "http://localhost:8081")
     
     if "localhost" not in api_base_url:
         print(f"⚠️  Using production API: {api_base_url}")
@@ -84,10 +84,15 @@ def pair_capitec_with_master_vault():
         
         print("\n🔗 Step 2: Pairing bank account with master vault...")
         vault_guid = "550e8400-e29b-41d4-a716-446655440000"
+        headers = {"Content-Type": "application/json"}
+        if "localhost" not in api_base_url:
+            headers["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
+            headers["X-KoreNet-Client"] = "escrow-release/v1.2"
+        
         pairing_response = requests.post(
             f"{api_base_url}/api/vault/{vault_guid}/pair-bank-account",
             json=capitec_account_details,
-            headers={"Content-Type": "application/json"},
+            headers=headers,
             timeout=30,
             verify=False if "localhost" not in api_base_url else True
         )
@@ -182,7 +187,7 @@ def test_pairing_connection():
     """Test the pairing connection and vault access"""
     print("\n🧪 Testing pairing connection...")
     
-    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+    api_base_url = os.getenv("KORENET_API_URL", "http://localhost:8081")
     
     if "localhost" not in api_base_url:
         print(f"⚠️  Using production API: {api_base_url}")
