@@ -1,0 +1,126 @@
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: ""
+  
+  certManager:
+    clusterIssuer: "letsencrypt-prod"
+  
+  domains:
+    api: "api.korenet.cloud"
+    command: "command.korenet.cloud"
+    treasury: "treasury.korenet.cloud"
+    sahara: "sahara.korenet.cloud"
+    rrr: "rrr.korenet.cloud"
+
+namespace: korenet-prod
+
+korenet-api:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 25m
+      memory: 32Mi
+
+controlcenter:
+  enabled: true
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 25m
+      memory: 32Mi
+
+postgresql:
+  enabled: true
+  auth:
+    postgresPassword: "korenet123"
+    database: "korenet"
+  primary:
+    persistence:
+      enabled: true
+      size: 5Gi
+    resources:
+      limits:
+        cpu: 200m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 128Mi
+
+redis:
+  enabled: true
+  auth:
+    enabled: false
+  master:
+    persistence:
+      enabled: true
+      size: 2Gi
+    resources:
+      limits:
+        cpu: 100m
+        memory: 128Mi
+      requests:
+        cpu: 25m
+        memory: 64Mi
+  replica:
+    replicaCount: 0
+
+rabbitmq:
+  enabled: false
+
+bitcoin-node:
+  enabled: false
+
+treasury-module:
+  enabled: false
+
+koreid-module:
+  enabled: false
+
+korevalues-module:
+  enabled: false
+
+lick-module:
+  enabled: false
+
+korepulse-module:
+  enabled: false
+
+stablecoin-module:
+  enabled: false
+
+common-fabric:
+  enabled: false
+
+monitoring:
+  enabled: false
+
+paylockx-monitor:
+  enabled: true
+  replicaCount: 1
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 25m
+      memory: 32Mi
+
+koredoctor-module:
+  enabled: false
+
+korebridge-module:
+  enabled: false
+
+korerouter-module:
+  enabled: false
