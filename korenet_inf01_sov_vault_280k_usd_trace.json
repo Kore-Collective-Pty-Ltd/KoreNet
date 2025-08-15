@@ -1,0 +1,146 @@
+{
+  "trace_header": {
+    "trace_id": "KORENET-VAULT-SETTLEMENT-280K-USD-20250813",
+    "message_type": "PACS.008.001.08",
+    "settlement_type": "OUTBOUND_VAULT_SETTLEMENT",
+    "generated_at": "2025-08-15T07:53:04.201663Z"
+  },
+  "pacs_message_details": {
+    "message_id": "KORENET-INF01-USD280K-20250813",
+    "instruction_id": "INF01-280K-001",
+    "end_to_end_id": "KORENET-PAYMENT-002",
+    "transaction_id": "KORENET-TX-280K-20250813",
+    "creation_datetime": "2025-08-13T09:15:00Z",
+    "settlement_method": "CLRG",
+    "charge_bearer": "OUR"
+  },
+  "vault_operations": {
+    "vault_id": "550e8400-e29b-41d4-a716-446655440000",
+    "vault_name": "KoreNet INF-01-SOV Vault Custody",
+    "vault_type": "INSTITUTIONAL_SOVEREIGN_VAULT",
+    "debit_amount": -280000.0,
+    "currency": "USD",
+    "multi_signature_required": true,
+    "authorized_signers": [
+      "General Benjii",
+      "BW Maiden",
+      "settlement.executor@korenet.vip"
+    ],
+    "signature_threshold": 2,
+    "vault_custody_location": "KoreNet Primary Settlement Node, US"
+  },
+  "debtor_agent_details": {
+    "bic": "KORENETVXXX",
+    "institution_name": "KoreNet Financial Infrastructure",
+    "role": "ORIGINATING_INSTITUTION",
+    "settlement_capability": "DIRECT_SWIFT_NETWORK",
+    "correspondent_banking": "ENABLED",
+    "vault_custody_services": "ACTIVE"
+  },
+  "creditor_agent_details": {
+    "bic": "BOFAUS3N",
+    "institution_name": "Bank of America",
+    "location": "Charlotte, United States",
+    "routing_number": "026009593",
+    "processing_fee": 65.0,
+    "settlement_time": "SAME_DAY_US_DOMESTIC",
+    "correspondent_relationship": "ESTABLISHED"
+  },
+  "beneficiary_details": {
+    "account_number": "138135116634",
+    "account_type": "BUSINESS_ACCOUNT",
+    "beneficiary_name": "[Beneficiary Name]",
+    "country": "US",
+    "purpose_code": "BUSINESS"
+  },
+  "routing_path": {
+    "step_1": {
+      "timestamp": "2025-08-13T09:15:00Z",
+      "action": "Vault debit authorization",
+      "system": "KoreNet VaultHandler",
+      "status": "MULTI_SIGNATURE_VALIDATION",
+      "processing_time": "30 seconds"
+    },
+    "step_2": {
+      "timestamp": "2025-08-13T09:15:30Z",
+      "action": "SWIFT MT103 generation",
+      "system": "KoreNet SWIFT Service",
+      "status": "MT103_CREATED_WITH_KOREID",
+      "processing_time": "15 seconds"
+    },
+    "step_3": {
+      "timestamp": "2025-08-13T09:15:45Z",
+      "action": "Direct SWIFT network routing",
+      "system": "SWIFT Network",
+      "status": "ROUTED_TO_BOFAUS3N",
+      "processing_time": "2 minutes"
+    },
+    "step_4": {
+      "timestamp": "2025-08-13T09:17:45Z",
+      "action": "Bank of America account credit",
+      "system": "Bank of America Core Banking",
+      "status": "CREDITED_TO_138135116634",
+      "processing_time": "1 minute"
+    }
+  },
+  "swift_mt103_structure": {
+    "field_20": "KORENET-INF01-USD280K-20250813",
+    "field_23b": "CRED",
+    "field_32a": "250813USD280000,00",
+    "field_50k": "/KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nUNITED STATES",
+    "field_52a": "KORENETVXXX",
+    "field_57a": "BOFAUS3N",
+    "field_59": "/138135116634\n[Beneficiary Name]\nUNITED STATES",
+    "field_70": "Settlement from KoreNet Vault INF-01-SOV\nKORE-TXN-[Generated-KoreID]",
+    "field_71a": "OUR"
+  },
+  "compliance_validation": {
+    "kyc_verification": "COMPLETED",
+    "aml_screening": "PASSED",
+    "sanctions_check": "CLEAR",
+    "risk_assessment": "DOMESTIC_US_TRANSFER",
+    "regulatory_compliance": "PACS.008.001.08_COMPLIANT",
+    "koreid_inclusion": "MANDATORY_FIELD_70",
+    "audit_trail": "COMPLETE_VAULT_OPERATION_LOG"
+  },
+  "settlement_mechanics": {
+    "settlement_currency": "USD",
+    "settlement_time": "T+0",
+    "total_processing_time": "3 minutes 45 seconds",
+    "network_path": "KoreNet Vault \u2192 SWIFT Network \u2192 Bank of America",
+    "settlement_finality": "IRREVOCABLE",
+    "liquidity_source": "INF-01-SOV_VAULT_RESERVES",
+    "processing_type": "OUTBOUND_VAULT_SETTLEMENT"
+  },
+  "fees_and_charges": {
+    "korenet_vault_fee": 0.0,
+    "swift_network_fee": 25.0,
+    "bank_of_america_receiving_fee": 65.0,
+    "total_charges": 90.0,
+    "charge_bearer": "OUR",
+    "charged_to": "KoreNet INF-01-SOV Vault"
+  },
+  "comparison_with_inbound_processing": {
+    "key_differences": [
+      "KoreNet as originating institution vs. processing agent",
+      "Direct vault debit vs. third-party payment validation",
+      "SWIFT network routing vs. Barclays Quantum Service routing",
+      "OUR charge bearer vs. BEN charge bearer",
+      "Institutional vault controls vs. standard payment processing"
+    ],
+    "enhanced_security": [
+      "Multi-signature vault authorization",
+      "Institutional vault custody controls",
+      "Enhanced audit trail for vault operations",
+      "Quantum-secured vault access"
+    ]
+  },
+  "technical_specifications": {
+    "vault_handler_method": "ProcessVaultToBankTransferAsync",
+    "settlement_relay_service": "ProcessSWIFTSettlementAsync",
+    "swift_endpoint": "https://swift.korenet.cloud/mt103",
+    "audit_trail_service": "VaultOperationAuditTrail",
+    "koreid_generation": "KoreIdService.GenerateKoreId()",
+    "multi_signature_validation": "ValidateMultiSignatureAsync"
+  }
+}
