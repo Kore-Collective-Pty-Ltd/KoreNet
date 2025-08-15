@@ -54,7 +54,7 @@ namespace KoreNet.API.Controllers
                         timestamp = DateTime.UtcNow,
                         system = "KoreNow",
                         entity = "Bank of Commonwealth",
-                        koreId = "KORE-ID:COMMBANK-UK-MT",
+                        koreId = "150125b1/b231f4e5-826c-0a1b-03e8-001540009abc",
                         vaultId = "KOREVAULT-MT-13"
                     });
                 }
