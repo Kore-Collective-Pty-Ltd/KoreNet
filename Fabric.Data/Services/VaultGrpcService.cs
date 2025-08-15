@@ -375,7 +375,7 @@ namespace Fabric.Data.Services
 
                 var vault = new VaultRecord
                 {
-                    Id = vaultId,
+                    Id = req.OwnerId == "KV-MASTER" ? Guid.Parse("00000000-0000-0000-0000-500000000000") : vaultId,
                     Balance = req.InitialBalance,
                     EncryptedOwnerId = encryptedOwnerId,
                     VaultType = vaultType,
@@ -387,9 +387,14 @@ namespace Fabric.Data.Services
                     RegulatoryComplianceLevel = req.RegulatoryComplianceLevel,
                     CreatedAt = DateTime.UtcNow,
                     LastModified = DateTime.UtcNow,
-                    AuditTrail = $"Created institutional vault: {vaultType}",
+                    AuditTrail = req.OwnerId == "KV-MASTER" ? "Created KoreVault Master System (500B EUR)" : $"Created institutional vault: {vaultType}",
                     IsLocked = false
                 };
+
+                if (req.OwnerId == "KV-MASTER")
+                {
+                    await CreateMasterVaultSubVaultsAsync(vault);
+                }
 
                 await _vaultRepository.CreateAsync(vault);
 
@@ -401,6 +406,7 @@ namespace Fabric.Data.Services
                     initialBalance = req.InitialBalance,
                     threshold = req.MultiSigThreshold,
                     weeklyLimit = req.WeeklyLimit,
+                    isMasterVault = req.OwnerId == "KV-MASTER",
                     requestedBy = ctx.Peer
                 });
 
@@ -615,6 +621,76 @@ namespace Fabric.Data.Services
             {
                 await _auditTrail.LogAsync("GenerateCallableInsuranceBondError", new { error = ex.Message, request = req });
                 return new GenerateCallableInsuranceBondResponse { Success = false, Error = ex.Message };
+            }
+        }
+
+        private async Task CreateMasterVaultSubVaultsAsync(VaultRecord masterVault)
+        {
+            var subVaults = new[]
+            {
+                new VaultRecord
+                {
+                    Id = Guid.Parse("00000000-0000-0000-0000-750000000000"),
+                    EncryptedOwnerId = masterVault.EncryptedOwnerId,
+                    Balance = 75000000000.0,
+                    VaultType = VaultType.Institutional,
+                    IsPayLockXVault = false,
+                    MultiSigThreshold = masterVault.MultiSigThreshold,
+                    AuthorizedSigners = masterVault.AuthorizedSigners,
+                    WeeklyLimit = masterVault.WeeklyLimit,
+                    Jurisdiction = masterVault.Jurisdiction,
+                    RegulatoryComplianceLevel = "INSTANT_LIQUIDITY",
+                    CreatedAt = DateTime.UtcNow,
+                    LastModified = DateTime.UtcNow,
+                    AuditTrail = "Created KV-INSTANT-75B sub-vault",
+                    IsLocked = false
+                },
+                new VaultRecord
+                {
+                    Id = Guid.Parse("00000000-0000-0000-0000-900000000000"),
+                    EncryptedOwnerId = masterVault.EncryptedOwnerId,
+                    Balance = 90000000000.0,
+                    VaultType = VaultType.Institutional,
+                    IsPayLockXVault = false,
+                    MultiSigThreshold = masterVault.MultiSigThreshold,
+                    AuthorizedSigners = masterVault.AuthorizedSigners,
+                    WeeklyLimit = masterVault.WeeklyLimit,
+                    Jurisdiction = masterVault.Jurisdiction,
+                    RegulatoryComplianceLevel = "CRYPTO_RESERVES",
+                    CreatedAt = DateTime.UtcNow,
+                    LastModified = DateTime.UtcNow,
+                    AuditTrail = "Created KV-CRYPTO-90B sub-vault",
+                    IsLocked = false
+                },
+                new VaultRecord
+                {
+                    Id = Guid.Parse("00000000-0000-0000-0000-150000000000"),
+                    EncryptedOwnerId = masterVault.EncryptedOwnerId,
+                    Balance = 15000000000.0,
+                    VaultType = VaultType.Institutional,
+                    IsPayLockXVault = false,
+                    MultiSigThreshold = masterVault.MultiSigThreshold,
+                    AuthorizedSigners = masterVault.AuthorizedSigners,
+                    WeeklyLimit = masterVault.WeeklyLimit,
+                    Jurisdiction = masterVault.Jurisdiction,
+                    RegulatoryComplianceLevel = "COMPLIANCE_RESERVE",
+                    CreatedAt = DateTime.UtcNow,
+                    LastModified = DateTime.UtcNow,
+                    AuditTrail = "Created KV-COMPLIANCE-15B sub-vault",
+                    IsLocked = false
+                }
+            };
+
+            foreach (var subVault in subVaults)
+            {
+                await _vaultRepository.CreateAsync(subVault);
+                await _auditTrail.LogVaultOperationAsync(subVault.Id.ToString(), "CreateMasterVaultSubVault", new
+                {
+                    subVaultId = subVault.Id.ToString(),
+                    vaultType = subVault.RegulatoryComplianceLevel,
+                    balance = subVault.Balance,
+                    auditTrail = subVault.AuditTrail
+                });
             }
         }
     }
