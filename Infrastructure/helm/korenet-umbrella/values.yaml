@@ -3,6 +3,9 @@ global:
   imagePullSecrets: []
   storageClass: ""
   
+  certManager:
+    clusterIssuer: "letsencrypt-prod"
+  
   domains:
     api: "api.korenet.cloud"
     hooks: "hooks.korenet.cloud"
@@ -97,7 +100,7 @@ global:
 
 korenet-api:
   enabled: true
-  replicaCount: 3
+  replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "1.0.8"
@@ -387,11 +390,11 @@ fabric-data:
     targetPort: 5001
   resources:
     limits:
-      cpu: 300m
-      memory: 512Mi
-    requests:
-      cpu: 100m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 
 treasury-module:
   enabled: true
@@ -406,11 +409,11 @@ treasury-module:
     targetPort: 3000
   resources:
     limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 250m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 
 koreid-module:
   enabled: true
@@ -429,7 +432,7 @@ koreid-module:
       memory: 256Mi
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 64Mi
 
 korevalues-module:
   enabled: true
@@ -444,11 +447,11 @@ korevalues-module:
     targetPort: 5003
   resources:
     limits:
-      cpu: 300m
-      memory: 512Mi
-    requests:
-      cpu: 100m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 
 lick-module:
   enabled: true
@@ -463,11 +466,11 @@ lick-module:
     targetPort: 5004
   resources:
     limits:
-      cpu: 300m
-      memory: 512Mi
-    requests:
-      cpu: 100m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 
 korepulse-module:
   enabled: true
@@ -486,7 +489,7 @@ korepulse-module:
       memory: 256Mi
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 64Mi
 
 stablecoin-module:
   enabled: true
@@ -501,11 +504,11 @@ stablecoin-module:
     targetPort: 5006
   resources:
     limits:
-      cpu: 300m
-      memory: 512Mi
-    requests:
-      cpu: 100m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 
 controlcenter:
   enabled: true
@@ -520,11 +523,11 @@ controlcenter:
     targetPort: 8001
   resources:
     limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 250m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 
 common-fabric:
   enabled: true
@@ -559,11 +562,11 @@ postgresql:
       size: 20Gi
     resources:
       limits:
-        cpu: 1000m
+        cpu: 500m
         memory: 1Gi
       requests:
-        cpu: 500m
-        memory: 512Mi
+        cpu: 100m
+        memory: 256Mi
 
 redis:
   enabled: true
@@ -592,11 +595,11 @@ rabbitmq:
     size: 8Gi
   resources:
     limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 250m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 
 monitoring:
   enabled: true
@@ -608,7 +611,7 @@ monitoring:
     enabled: true
 
 bitcoin-node:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: bitcoin/bitcoin
@@ -631,11 +634,11 @@ bitcoin-node:
     server: true
   resources:
     limits:
-      cpu: 800m
-      memory: 2Gi
+      cpu: 200m
+      memory: 512Mi
     requests:
-      cpu: 400m
-      memory: 1Gi
+      cpu: 50m
+      memory: 256Mi
 
 paylockx-monitor:
   enabled: true
@@ -680,13 +683,13 @@ paylockx-monitor:
     - name: ENVIRONMENT
       value: "production"
     - name: PORT
-      value: "8000"
+      value: "8080"
     - name: KORENET_BASE_URL
       value: "https://api.korenet.cloud"
   livenessProbe:
     httpGet:
       path: /health
-      port: 8000
+      port: 8080
     initialDelaySeconds: 30
     periodSeconds: 10
     timeoutSeconds: 5
@@ -694,7 +697,7 @@ paylockx-monitor:
   readinessProbe:
     httpGet:
       path: /health
-      port: 8000
+      port: 8080
     initialDelaySeconds: 5
     periodSeconds: 5
     timeoutSeconds: 3
@@ -721,11 +724,11 @@ koredoctor-module:
     targetPort: 5008
   resources:
     limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 250m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -754,11 +757,11 @@ koreoracle-module:
       value: "PRODUCTION"
   resources:
     limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 250m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 
 korebridge-module:
   enabled: true
@@ -784,11 +787,11 @@ korebridge-module:
       value: "PRODUCTION"
   resources:
     limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 250m
+      cpu: 200m
       memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
 
 korerouter-module:
   enabled: true
@@ -812,11 +815,8 @@ korerouter-module:
       value: "PRODUCTION"
   resources:
     limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 250m
+      cpu: 200m
       memory: 256Mi
-
-certManager:
-  clusterIssuer: "letsencrypt-prod"
+    requests:
+      cpu: 50m
+      memory: 64Mi

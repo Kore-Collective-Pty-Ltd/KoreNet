@@ -4,11 +4,12 @@ metadata:
   name: sahara-sands-ingress
   namespace: {{ .Values.namespace }}
   annotations:
-    kubernetes.io/ingress.class: nginx
-    cert-manager.io/cluster-issuer: {{ .Values.certManager.clusterIssuer }}
+    kubernetes.io/ingress.class: webapprouting.kubernetes.azure.com
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: {{ .Values.global.certManager.clusterIssuer }}
 spec:
+  ingressClassName: webapprouting.kubernetes.azure.com
   tls:
   - hosts:
     - {{ .Values.global.domains.sahara }}
@@ -22,7 +23,7 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: korenet-api-service
+            name: sahara-sands-korenet-api
             port:
               number: 80
   - host: {{ .Values.global.domains.rrr }}
@@ -32,6 +33,6 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: paylockx-service
+            name: sahara-sands-paylockx-monitor
             port:
               number: 80
