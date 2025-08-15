@@ -32,8 +32,8 @@ securityContext:
 
 service:
   type: ClusterIP
-  port: 5015
-  targetPort: 5015
+  port: 8080
+  targetPort: 8080
 
 resources:
   limits:
@@ -51,20 +51,24 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://+:5015"
+    value: "http://+:8080"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
+  - name: QUEST_MODE
+    value: "PRODUCTION"
+  - name: QUANTUM_SECURITY
+    value: "ENABLED"
 
 livenessProbe:
   httpGet:
     path: /health
-    port: 5015
+    port: 8080
   initialDelaySeconds: 15
   periodSeconds: 10
 
 readinessProbe:
   httpGet:
     path: /health
-    port: 5015
+    port: 8080
   initialDelaySeconds: 3
   periodSeconds: 5
