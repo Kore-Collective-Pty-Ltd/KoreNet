@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
                 };
             }
 
-            var atomicSwap = await ExecuteQuantumAtomicSwapAsync(new QuantumAtomicSwapRequest
+            var atomicSwap = await ProcessQuantumAtomicSwapAsync(new QuantumAtomicSwapRequest
             {
                 SourceAsset = "SWIFT_USD",
                 TargetAsset = "ERC7689_TOKEN",
@@ -120,7 +120,7 @@ namespace KoreNet.API.Services
                 };
             }
 
-            var atomicSwap = await ExecuteQuantumAtomicSwapAsync(new QuantumAtomicSwapRequest
+            var atomicSwap = await ProcessQuantumAtomicSwapAsync(new QuantumAtomicSwapRequest
             {
                 SourceAsset = "USDC",
                 TargetAsset = "FEDNOW_USD",
@@ -182,7 +182,7 @@ namespace KoreNet.API.Services
                 };
             }
 
-            var atomicSwap = await ExecuteQuantumAtomicSwapAsync(new QuantumAtomicSwapRequest
+            var atomicSwap = await ProcessQuantumAtomicSwapAsync(new QuantumAtomicSwapRequest
             {
                 SourceAsset = "VISA_USD",
                 TargetAsset = "SKR-X",
@@ -443,6 +443,7 @@ namespace KoreNet.API.Services
         public double FinalityTime { get; set; }
         public string SettlementTime { get; set; } = string.Empty;
         public string AtomicSwapProof { get; set; } = string.Empty;
+        public string SwapProof { get; set; } = string.Empty;
         public string QuantumEntanglementProof { get; set; } = string.Empty;
         public string ChannelType { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;

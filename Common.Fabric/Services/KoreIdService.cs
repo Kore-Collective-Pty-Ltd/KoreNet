@@ -27,6 +27,13 @@ namespace Common.Fabric.Services
         KoreIdType GetKoreIdType(string koreId);
     }
 
+    public interface IKoreIdDisplayService
+    {
+        Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string parentKoreId = null, string currency = "USD");
+        Task<bool> ValidateKoreIdDisplayAsync(string displayId);
+        Task<Guid?> GetFullGuidAsync(string displayId);
+    }
+
     public enum KoreIdType
     {
         Standard,
@@ -46,7 +53,7 @@ namespace Common.Fabric.Services
         CrossChainBridge
     }
 
-    public class KoreIdService : IKoreIdService
+    public class KoreIdService : IKoreIdService, IKoreIdDisplayService
     {
         private static readonly Regex PdfKoreIdPattern = new(@"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", RegexOptions.Compiled);
         private static readonly Regex StandardKoreIdPattern = new(@"^KORE-[A-Z0-9]{8}-[A-Z0-9]{4}-[A-Z0-9]{4}$", RegexOptions.Compiled);
