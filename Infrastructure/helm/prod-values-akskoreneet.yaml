@@ -1,7 +1,7 @@
 korenet-api:
   ingress:
     enabled: true
-    className: "webapprouting.kubernetes.azure.com"
+    className: "nginx"
     tls:
       - secretName: korenet-api-tls
         hosts:
@@ -22,7 +22,6 @@ korenet-api:
           - chain.korenet.cloud
           - benjii.korenet.cloud
           - api.korecollective.co.za
-          - koretreasury.korenet.cloud
           - watchdog.korenet.cloud
           - doctor.korenet.cloud
           - ledger.korenet.cloud
@@ -55,7 +54,7 @@ treasury-module:
   enabled: true
   ingress:
     enabled: true
-    className: "webapprouting.kubernetes.azure.com"
+    className: "nginx"
     hosts:
       - host: koretreasury.korenet.cloud
         paths:
@@ -88,7 +87,7 @@ paylockx-monitor:
   enabled: true
   ingress:
     enabled: true
-    className: "webapprouting.kubernetes.azure.com"
+    className: "nginx"
     annotations: {}
     hosts:
       - host: monitor.korenet.cloud
@@ -108,7 +107,7 @@ controlcenter:
   enabled: true
   ingress:
     enabled: true
-    className: "webapprouting.kubernetes.azure.com"
+    className: "nginx"
     annotations: {}
 
 bitcoin-node:

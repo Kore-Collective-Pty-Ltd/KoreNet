@@ -121,7 +121,7 @@ korenet-api:
       - "SentinelMobileApp-latest.apk"
   ingress:
     enabled: true
-    className: "webapprouting.kubernetes.azure.com"
+    className: "nginx"
     annotations:
       cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
@@ -192,10 +192,6 @@ korenet-api:
           - path: /
             pathType: Prefix
       - host: api.korecollective.co.za
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: koretreasury.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
@@ -339,7 +335,6 @@ globalmeshDashboard:
           - chain.korenet.cloud
           - benjii.korenet.cloud
           - api.korecollective.co.za
-          - koretreasury.korenet.cloud
           - watchdog.korenet.cloud
           - doctor.korenet.cloud
           - ledger.korenet.cloud
@@ -653,7 +648,7 @@ paylockx-monitor:
     targetPort: 8000
   ingress:
     enabled: true
-    className: "webapprouting.kubernetes.azure.com"
+    className: "nginx"
     annotations:
       cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
