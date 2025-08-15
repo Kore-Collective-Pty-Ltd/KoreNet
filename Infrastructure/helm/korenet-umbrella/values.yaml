@@ -3,8 +3,6 @@ global:
   imagePullSecrets: []
   storageClass: ""
   
-  certManager:
-    clusterIssuer: "letsencrypt-prod"
   
   domains:
     api: "api.korenet.cloud"
@@ -123,7 +121,6 @@ korenet-api:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     hosts:
@@ -650,7 +647,6 @@ paylockx-monitor:
     enabled: true
     className: "nginx"
     annotations:
-      cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/rate-limit: "1000"
