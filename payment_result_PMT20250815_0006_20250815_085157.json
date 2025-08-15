@@ -1,0 +1,14 @@
+{
+  "payment_processing": {
+    "message_id": "PMT20250815-0006",
+    "timestamp": "2025-08-15T08:51:57.509761+00:00Z",
+    "amount": 31500.0,
+    "currency": "ZAR",
+    "beneficiary": "Ms G Modimoeng",
+    "bank": "Unknown Bank",
+    "swift_code": "UNKNOWNZA",
+    "transfer_id": "OFFLINE-PMT20250815-0006-20250815085157",
+    "status": "pending_api_connection",
+    "offline_mode": true
+  }
+}
