@@ -1,0 +1,14 @@
+{
+  "payment_processing": {
+    "message_id": "KORENET-EQUILIBRIUM-500M-ZAR-20250815",
+    "timestamp": "2025-08-15T08:51:28.551415+00:00Z",
+    "amount": 500000000.0,
+    "currency": "ZAR",
+    "beneficiary": "Equilibrium",
+    "bank": "Standard Bank",
+    "swift_code": "SBZAZAJJ",
+    "transfer_id": "OFFLINE-KORENET-EQUILIBRIUM-500M-ZAR-20250815-20250815085128",
+    "status": "pending_api_connection",
+    "offline_mode": true
+  }
+}

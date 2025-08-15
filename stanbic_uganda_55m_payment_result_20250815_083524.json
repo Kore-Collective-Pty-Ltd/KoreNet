@@ -1,0 +1,16 @@
+{
+  "stanbic_uganda_55m_payment": {
+    "transfer_id": "OFFLINE-STANBIC-UG-55M-20250815083524",
+    "timestamp": "2025-08-15T08:35:24.290470+00:00Z",
+    "amount": 55000000.0,
+    "currency": "USD",
+    "beneficiary": "Real Sunex Limited",
+    "account": "9030018774606",
+    "bank": "Stanbic Bank Uganda Limited",
+    "swift": "SBICUGKX",
+    "correspondent_bank": "Citibank N.A.",
+    "correspondent_swift": "CITIUS33XXX",
+    "status": "pending_api_connection",
+    "offline_mode": true
+  }
+}

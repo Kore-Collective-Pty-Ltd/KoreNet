@@ -1,0 +1,14 @@
+{
+  "payment_processing": {
+    "message_id": "PMT20250815-0005",
+    "timestamp": "2025-08-15T08:51:28.588865+00:00Z",
+    "amount": 22150.0,
+    "currency": "ZAR",
+    "beneficiary": "Mr G Mathibe",
+    "bank": "Unknown Bank",
+    "swift_code": "UNKNOWNZA",
+    "transfer_id": "OFFLINE-PMT20250815-0005-20250815085128",
+    "status": "pending_api_connection",
+    "offline_mode": true
+  }
+}
