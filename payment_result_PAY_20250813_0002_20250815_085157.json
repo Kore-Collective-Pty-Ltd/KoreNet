@@ -1,0 +1,14 @@
+{
+  "payment_processing": {
+    "message_id": "PAY-20250813-0002",
+    "timestamp": "2025-08-15T08:51:57.473518+00:00Z",
+    "amount": 133000000.0,
+    "currency": "ZAR",
+    "beneficiary": "MARJORIE BINGHAM ATTORNEYS",
+    "bank": "ABSA Bank N1 City",
+    "swift_code": "ABSAZAJJ",
+    "transfer_id": "OFFLINE-PAY-20250813-0002-20250815085157",
+    "status": "pending_api_connection",
+    "offline_mode": true
+  }
+}
