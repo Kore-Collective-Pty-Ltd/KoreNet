@@ -34,7 +34,7 @@ namespace KoreNet.API.Tests
             Assert.Equal("Bank of Commonwealth", config.BankName);
             Assert.Equal("Montserrat, British West Indies", config.Domicile);
             Assert.Equal("L0004/2018", config.Registration);
-            Assert.Equal("KORE-ID:COMMBANK-UK-MT", config.KoreIdBinding.KoreId);
+            Assert.Equal("250125a1/b231f4e5-840c-0a1b-03e8-001540009abc", config.KoreIdBinding.KoreId);
             Assert.Equal("KOREVAULT-MT-13", config.KoreIdBinding.VaultId);
         }
 
@@ -169,7 +169,7 @@ namespace KoreNet.API.Tests
         {
             var request = new
             {
-                KoreId = "KORE-ID:COMMBANK-UK-MT",
+                KoreId = "250125a1/b231f4e5-840c-0a1b-03e8-001540009abc",
                 Amount = 1000.00m,
                 Currency = "USD",
                 TargetAccount = "123456789"
@@ -183,7 +183,7 @@ namespace KoreNet.API.Tests
             var result = JsonSerializer.Deserialize<JsonElement>(content);
 
             Assert.True(result.GetProperty("success").GetBoolean());
-            Assert.Equal("KORE-ID:COMMBANK-UK-MT", result.GetProperty("koreId").GetString());
+            Assert.Equal("250125a1/b231f4e5-840c-0a1b-03e8-001540009abc", result.GetProperty("koreId").GetString());
             Assert.Equal(1000.00m, result.GetProperty("amount").GetDecimal());
             Assert.Equal("USD", result.GetProperty("currency").GetString());
             Assert.Equal("PROCESSED", result.GetProperty("status").GetString());
@@ -247,7 +247,7 @@ namespace KoreNet.API.Tests
 
             Assert.NotNull(binding);
             Assert.Equal("Bank of Commonwealth", binding.Entity);
-            Assert.Equal("KORE-ID:COMMBANK-UK-MT", binding.KoreId);
+            Assert.Equal("250125a1/b231f4e5-840c-0a1b-03e8-001540009abc", binding.KoreId);
             Assert.Equal("KOREVAULT-MT-13", binding.VaultId);
         }
 
