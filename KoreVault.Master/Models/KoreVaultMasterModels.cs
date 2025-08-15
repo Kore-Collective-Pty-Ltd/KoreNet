@@ -279,4 +279,185 @@ namespace KoreVault.Master.Models
         public DateTime ValidationTimestamp { get; set; }
         public string SystemStatus { get; set; } = string.Empty;
     }
+
+    public class SwiftMT103Request
+    {
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string OrderingCustomer { get; set; } = string.Empty;
+        public string OrderingAddress { get; set; } = string.Empty;
+        public string OrderingInstitution { get; set; } = string.Empty;
+        public string IntermediaryInstitution { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string BeneficiaryCustomer { get; set; } = string.Empty;
+        public string BeneficiaryAddress { get; set; } = string.Empty;
+        public string BeneficiarySwiftCode { get; set; } = string.Empty;
+        public string RemittanceInformation { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string Authorization { get; set; } = string.Empty;
+    }
+
+    public class SwiftMT103Result
+    {
+        public string MessageId { get; set; } = string.Empty;
+        public string MT103Message { get; set; } = string.Empty;
+        public List<SwiftRoutingHop> RoutingHops { get; set; } = new();
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public string SettlementTime { get; set; } = string.Empty;
+        public TimeSpan ProcessingTime { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class SwiftMXRequest
+    {
+        public string MessageType { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string EndToEndId { get; set; } = string.Empty;
+        public string DebtorName { get; set; } = string.Empty;
+        public string CreditorName { get; set; } = string.Empty;
+    }
+
+    public class SwiftMXResult
+    {
+        public string MessageId { get; set; } = string.Empty;
+        public string MXMessage { get; set; } = string.Empty;
+        public bool QuantumEncrypted { get; set; }
+        public string QuantumSignature { get; set; } = string.Empty;
+        public string Schema { get; set; } = string.Empty;
+        public string XSD { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class SwiftRoutingRequest
+    {
+        public string SourceSwiftCode { get; set; } = string.Empty;
+        public string DestinationSwiftCode { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+    }
+
+    public class SwiftRoutingResult
+    {
+        public string RoutingId { get; set; } = string.Empty;
+        public List<SwiftRoutingHop> RoutingHops { get; set; } = new();
+        public TimeSpan EstimatedSettlementTime { get; set; }
+        public double TotalFees { get; set; }
+        public Dictionary<string, double> FeeBreakdown { get; set; } = new();
+        public string NetworkPath { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class SwiftRoutingHop
+    {
+        public int HopNumber { get; set; }
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public string Action { get; set; } = string.Empty;
+        public TimeSpan ProcessingTime { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class ComplianceScreeningResult
+    {
+        public string Status { get; set; } = string.Empty;
+        public string AMLScreening { get; set; } = string.Empty;
+        public string SanctionsCheck { get; set; } = string.Empty;
+        public string FincenReporting { get; set; } = string.Empty;
+        public double ComplianceScore { get; set; }
+    }
+
+    public class KeyRotationRequest
+    {
+        public string KeyType { get; set; } = string.Empty;
+        public string Algorithm { get; set; } = string.Empty;
+        public string RotationReason { get; set; } = string.Empty;
+    }
+
+    public class QuantumKeyRotationResult
+    {
+        public string RotationId { get; set; } = string.Empty;
+        public List<string> NewKeyIds { get; set; } = new();
+        public string Algorithm { get; set; } = string.Empty;
+        public DateTime RotationTimestamp { get; set; }
+        public TimeSpan DualSigningPeriod { get; set; }
+        public string DistributionStatus { get; set; } = string.Empty;
+        public string ValidationStatus { get; set; } = string.Empty;
+        public DateTime NextRotationScheduled { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class KeyMigrationRequest
+    {
+        public string FromAlgorithm { get; set; } = string.Empty;
+        public string ToAlgorithm { get; set; } = string.Empty;
+        public string MigrationPhase { get; set; } = string.Empty;
+    }
+
+    public class KeyMigrationResult
+    {
+        public string MigrationId { get; set; } = string.Empty;
+        public string MigrationPhase { get; set; } = string.Empty;
+        public List<string> MigrationSteps { get; set; } = new();
+        public string Status { get; set; } = string.Empty;
+        public DateTime CompletedAt { get; set; }
+        public DateTime? NextPhaseScheduled { get; set; }
+    }
+
+    public class QuantumKeyGenerationResult
+    {
+        public List<string> KeyIds { get; set; } = new();
+        public string Algorithm { get; set; } = string.Empty;
+        public string KeyStrength { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+    }
+
+    public class DualSigningSetupResult
+    {
+        public TimeSpan Period { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime EndTime { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class QuantumKeySchedule
+    {
+        public QuantumKeyCycle CurrentCycle { get; set; } = new();
+        public QuantumKeyCycle NextCycle { get; set; } = new();
+        public QuantumMigrationPlan MigrationPlan { get; set; } = new();
+        public Dictionary<string, string> RotationIntervals { get; set; } = new();
+        public string ComplianceLevel { get; set; } = string.Empty;
+    }
+
+    public class KeyDistributionResult
+    {
+        public string Status { get; set; } = string.Empty;
+        public int NodesUpdated { get; set; }
+        public Dictionary<string, bool> DistributionResults { get; set; } = new();
+        public DateTime DistributedAt { get; set; }
+    }
+
+    public class KeyValidationResult
+    {
+        public string Status { get; set; } = string.Empty;
+        public List<string> ValidationTests { get; set; } = new();
+        public bool AllTestsPassed { get; set; }
+        public DateTime ValidatedAt { get; set; }
+    }
+
+    public class QuantumEncryptionResult
+    {
+        public bool IsEncrypted { get; set; }
+        public string Signature { get; set; } = string.Empty;
+        public string EncryptedHash { get; set; } = string.Empty;
+    }
+
+    public class QuantumKeyCycle
+    {
+        public string CycleId { get; set; } = string.Empty;
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public Dictionary<string, string> CurrentAlgorithms { get; set; } = new();
+    }
 }
