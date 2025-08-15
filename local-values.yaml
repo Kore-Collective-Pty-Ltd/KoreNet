@@ -1,0 +1,198 @@
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: "standard"
+  
+  certManager:
+    enabled: false
+  
+  domains:
+    api: "api.korenet.local"
+    command: "command.korenet.local"
+    treasury: "treasury.korenet.local"
+    vault: "vault.korenet.local"
+    settlement: "settlement.korenet.local"
+    openbanking: "openbanking.korenet.local"
+
+namespace: korenet
+
+postgresql:
+  enabled: true
+  auth:
+    postgresPassword: "korenet-local-dev"
+    database: "korenet"
+  primary:
+    persistence:
+      enabled: true
+      size: 8Gi
+    resources:
+      requests:
+        memory: "256Mi"
+        cpu: "100m"
+      limits:
+        memory: "512Mi"
+        cpu: "250m"
+
+redis:
+  enabled: true
+  auth:
+    enabled: false
+  master:
+    persistence:
+      enabled: true
+      size: 4Gi
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "50m"
+      limits:
+        memory: "256Mi"
+        cpu: "100m"
+
+rabbitmq:
+  enabled: true
+  auth:
+    username: "korenet"
+    password: "korenet-local-dev"
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+
+korenet-api:
+  enabled: false
+
+controlcenter:
+  enabled: false
+
+paylockx-monitor:
+  enabled: false
+
+bitcoin-node:
+  enabled: false
+
+ethereum-node:
+  enabled: false
+
+tron-node:
+  enabled: false
+
+korebridge-module:
+  enabled: false
+
+korevault-master-module:
+  enabled: false
+
+treasury-module:
+  enabled: false
+
+oracle-module:
+  enabled: false
+
+router-module:
+  enabled: false
+
+mesh-module:
+  enabled: false
+
+atomic-swap-module:
+  enabled: false
+
+smart-contract-module:
+  enabled: false
+
+global-dashboard-module:
+  enabled: false
+
+atomicswap-module:
+  enabled: false
+
+charts-module:
+  enabled: false
+
+compliance-module:
+  enabled: false
+
+docs-module:
+  enabled: false
+
+fabric-data:
+  enabled: false
+
+flashloan-module:
+  enabled: false
+
+flashmint-module:
+  enabled: false
+
+governance-module:
+  enabled: false
+
+isdo-module:
+  enabled: false
+
+keymanager-module:
+  enabled: false
+
+koredoctor-module:
+  enabled: false
+
+korehq-module:
+  enabled: false
+
+koreid-module:
+  enabled: false
+
+koreoracle-module:
+  enabled: false
+
+korepulse-module:
+  enabled: false
+
+korerouter-module:
+  enabled: false
+
+koretunnel-module:
+  enabled: false
+
+korevalues-module:
+  enabled: false
+
+lick-module:
+  enabled: false
+
+quest-module:
+  enabled: false
+
+security-module:
+  enabled: false
+
+smartcontract-module:
+  enabled: false
+
+stablecoin-module:
+  enabled: false
+
+unify-module:
+  enabled: false
+
+globalmeshDashboard:
+  enabled: false
+
+koretunnel-module:
+  enabled: false
+
+web3-vault-module:
+  enabled: false
+
+enhanced-compliance-module:
+  enabled: false
+
+payment-channel-module:
+  enabled: false
+
+dynamic-liquidity-module:
+  enabled: false
