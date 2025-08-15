@@ -168,8 +168,14 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var cardId = await _vaultHandler.IssueVirtualCardAsync(vaultId, request.CardType, request.CardholderName);
-                return Ok(new { cardId, cardType = request.CardType, status = "issued" });
+                var cardId = await _vaultHandler.IssueVirtualCardAsync(
+                    vaultId, 
+                    request.CardType, 
+                    request.CardholderName, 
+                    request.VaultLinked, 
+                    request.SpendingEnabled
+                );
+                return Ok(new { cardId, cardType = request.CardType, status = "issued", vaultLinked = request.VaultLinked });
             }
             catch (Exception ex)
             {
@@ -184,6 +190,57 @@ namespace KoreNet.API.Controllers
             {
                 var pairingId = await _vaultHandler.PairTRC20WalletAsync(vaultId, request.WalletAddress, request.WalletType);
                 return Ok(new { pairingId, walletAddress = request.WalletAddress, status = "paired" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-institutional")]
+        public async Task<IActionResult> CreateInstitutionalVault([FromBody] CreateInstitutionalVaultRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.CreateInstitutionalVaultAsync(
+                    request.OwnerId, 
+                    request.InitialBalance, 
+                    request.VaultType, 
+                    request.Jurisdiction,
+                    request.WeeklyLimit,
+                    request.AuthorizedSigners,
+                    request.MultiSigThreshold,
+                    request.RegulatoryComplianceLevel
+                );
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/pair-bank-account")]
+        public async Task<IActionResult> PairBankAccount(Guid vaultId, [FromBody] BankAccountPairingRequest request)
+        {
+            try
+            {
+                var pairingId = await _vaultHandler.PairBankAccountAsync(vaultId, request);
+                return Ok(new { pairingId, status = "paired" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{vaultId}/card-transaction")]
+        public async Task<IActionResult> ProcessCardTransaction(Guid vaultId, [FromBody] CardTransactionRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.ProcessCardTransactionAsync(vaultId, request);
+                return Ok(result);
             }
             catch (Exception ex)
             {
@@ -414,6 +471,8 @@ namespace KoreNet.API.Controllers
     {
         public string CardType { get; set; } = string.Empty;
         public string CardholderName { get; set; } = string.Empty;
+        public bool VaultLinked { get; set; } = false;
+        public bool SpendingEnabled { get; set; } = false;
     }
 
     public class PairWalletRequest
