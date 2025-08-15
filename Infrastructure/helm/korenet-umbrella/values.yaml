@@ -820,3 +820,172 @@ korerouter-module:
     requests:
       cpu: 50m
       memory: 64Mi
+koretunnel-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5012
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5012"
+    - name: KORETUNNEL_MODE
+      value: "production"
+    - name: ZK_PROOF_ENABLED
+      value: "true"
+    - name: PERPETUAL_SETTLEMENT_CONTRACT
+      value: "0xKT01...PerpetualV2"
+    - name: QUANTUM_ATOMIC_PROOF_CASCADE
+      value: "enabled"
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+web3-vault-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5013
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5013"
+    - name: TWO_PHASE_COMMIT_ENABLED
+      value: "true"
+    - name: DISTRIBUTED_LEDGER_SYNC
+      value: "enabled"
+    - name: CONFLICT_RESOLUTION_ENGINE
+      value: "quantum"
+    - name: WEB3_VAULT_SPECIFICATION
+      value: "RFC-8888"
+    - name: WEB3_VAULT_VERSION
+      value: "3.0.0-web3"
+  resources:
+    limits:
+      cpu: 400m
+      memory: 512Mi
+    requests:
+      cpu: 150m
+      memory: 256Mi
+
+enhanced-compliance-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5014
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5014"
+    - name: FATF_X_ENABLED
+      value: "true"
+    - name: BASEL_IV_ENABLED
+      value: "true"
+    - name: MULTI_JURISDICTIONAL_MODE
+      value: "production"
+    - name: CBDC_BRIDGE_COMPLIANCE
+      value: "enabled"
+    - name: QUANTUM_COMPLIANCE
+      value: "active"
+  resources:
+    limits:
+      cpu: 250m
+      memory: 384Mi
+    requests:
+      cpu: 100m
+      memory: 192Mi
+
+payment-channel-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5015
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5015"
+    - name: ERC7689_ENABLED
+      value: "true"
+    - name: FEDNOW_ENABLED
+      value: "true"
+    - name: QUANTUM_ATOMIC_SWAP
+      value: "enabled"
+    - name: FINALITY_TIME_TARGET
+      value: "0.2"
+    - name: SWIFT_TO_ERC7689_SETTLEMENT
+      value: "0.4s"
+    - name: USDC_TO_FEDNOW_SETTLEMENT
+      value: "0.4s"
+    - name: VISA_TO_SKRX_SETTLEMENT
+      value: "0.3s"
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+dynamic-liquidity-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5016
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5016"
+    - name: DYNAMIC_POOL_FORMULA
+      value: "(TotalDebits/1.02) + StressBuffer + VaultCoverage + NetworkFactor"
+    - name: REBALANCING_CONTRACT
+      value: "0xRB02...AutoRebalanceV2"
+    - name: STRESS_BUFFER_PERCENTAGE
+      value: "0.02"
+    - name: QUANTUM_LIQUIDITY_ENGINE
+      value: "enabled"
+  resources:
+    limits:
+      cpu: 350m
+      memory: 512Mi
+    requests:
+      cpu: 125m
+      memory: 256Mi
