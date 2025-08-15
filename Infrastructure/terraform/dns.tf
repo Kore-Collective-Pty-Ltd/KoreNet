@@ -1,13 +1,13 @@
-resource "azurerm_dns_zone" "korenet_cloud" {
-  name                = "korenet.cloud"
-  resource_group_name = azurerm_resource_group.korenet.name
-
-  tags = {
-    Environment = "Production"
-    Project     = "KoreNet"
-    ManagedBy   = "Terraform"
-  }
-}
+# resource "azurerm_dns_zone" "korenet_cloud" {
+#   name                = "korenet.cloud"
+#   resource_group_name = azurerm_resource_group.korenet.name
+#
+#   tags = {
+#     Environment = "Production"
+#     Project     = "KoreNet"
+#     ManagedBy   = "Terraform"
+#   }
+# }
 
 resource "azurerm_dns_a_record" "api" {
   name                = "api"
@@ -121,16 +121,17 @@ resource "azurerm_dns_a_record" "monitor" {
   records             = [var.kubernetes_external_ip]
 }
 
-resource "azurerm_dns_zone" "korenet_vip" {
-  name                = "korenet.vip"
-  resource_group_name = azurerm_resource_group.korenet.name
-
-  tags = {
-    Environment = "Production"
-    Project     = "KoreNet"
-    ManagedBy   = "Terraform"
-  }
-}
+# DNS management moved to GoDaddy - Azure DNS zone removed
+# resource "azurerm_dns_zone" "korenet_vip" {
+#   name                = "korenet.vip"
+#   resource_group_name = azurerm_resource_group.korenet.name
+#
+#   tags = {
+#     Environment = "Production"
+#     Project     = "KoreNet"
+#     ManagedBy   = "Terraform"
+#   }
+# }
 
 resource "azurerm_dns_a_record" "vip_wildcard" {
   name                = "*"
@@ -146,15 +147,16 @@ variable "kubernetes_external_ip" {
   default     = "172.171.68.151"
 }
 
-output "dns_zone_name_servers" {
-  description = "Name servers for the korenet.cloud DNS zone"
-  value       = azurerm_dns_zone.korenet_cloud.name_servers
-}
-
-output "dns_zone_vip_name_servers" {
-  description = "Name servers for the korenet.vip DNS zone"
-  value       = azurerm_dns_zone.korenet_vip.name_servers
-}
+# DNS outputs disabled - zones moved to GoDaddy
+# output "dns_zone_name_servers" {
+#   description = "Name servers for the korenet.cloud DNS zone"
+#   value       = azurerm_dns_zone.korenet_cloud.name_servers
+# }
+#
+# output "dns_zone_vip_name_servers" {
+#   description = "Name servers for the korenet.vip DNS zone"
+#   value       = azurerm_dns_zone.korenet_vip.name_servers
+# }
 
 resource "azurerm_dns_mx_record" "korenet_mail" {
   name                = "@"
