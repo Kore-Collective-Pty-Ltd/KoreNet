@@ -99,32 +99,45 @@ namespace KoreNet.API.Controllers
                 var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(userEmail);
                 
                 var vaults = new List<object>();
-                foreach (var group in vaultGroups)
+                if (vaultGroups is System.Collections.IEnumerable groupEnumerable)
                 {
-                    foreach (var vault in group.Value)
+                    foreach (dynamic group in groupEnumerable)
                     {
-                        vaults.Add(new
+                        try
                         {
-                            vaultId = vault.VaultId,
-                            ownerId = vault.OwnerId,
-                            vaultType = vault.VaultType,
-                            balance = vault.Balance,
-                            currency = vault.Currency ?? "EUR",
-                            isCallable = true,
-                            insurancePolicy = new
+                            if (group?.Value is System.Collections.IEnumerable enumerable)
+                        {
+                            foreach (dynamic vault in enumerable)
                             {
-                                policyId = $"ins-{vault.VaultId}",
-                                coverageAmount = vault.Balance * 2,
-                                policyType = "production_coverage"
-                            },
-                            suretyBond = new
-                            {
-                                bondId = $"bond-{vault.VaultId}",
-                                bondAmount = vault.Balance * 1.1,
-                                bondType = "production_surety"
-                            },
-                            createdAt = DateTime.UtcNow.ToString("O")
-                        });
+                                vaults.Add(new
+                                {
+                                    vaultId = vault?.VaultId ?? "unknown",
+                                    ownerId = vault?.OwnerId ?? "unknown",
+                                    vaultType = vault?.VaultType ?? "standard",
+                                    balance = vault?.Balance ?? 0.0,
+                                    currency = vault?.Currency ?? "EUR",
+                                    isCallable = true,
+                                    insurancePolicy = new
+                                    {
+                                        policyId = $"ins-{vault?.VaultId ?? "unknown"}",
+                                        coverageAmount = (vault?.Balance ?? 0.0) * 2,
+                                        policyType = "production_coverage"
+                                    },
+                                    suretyBond = new
+                                    {
+                                        bondId = $"bond-{vault?.VaultId ?? "unknown"}",
+                                        bondAmount = (vault?.Balance ?? 0.0) * 1.1,
+                                        bondType = "production_surety"
+                                    },
+                                    createdAt = DateTime.UtcNow.ToString("O")
+                                });
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        continue;
+                    }
                     }
                 }
 
