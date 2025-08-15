@@ -1,0 +1,17 @@
+{
+  "stanbic_uganda_255m_payment": {
+    "transfer_id": "OFFLINE-ALPHA-REF-255M-20250815171604",
+    "timestamp": "2025-08-15T17:16:04.368528+00:00Z",
+    "amount": 255000000.0,
+    "currency": "USD",
+    "beneficiary": "Alpha Refinery Limited",
+    "account": "9030025516612",
+    "bank": "Stanbic Bank Uganda Limited",
+    "swift": "SBICUGKX",
+    "correspondent_bank": "Citibank New York",
+    "correspondent_swift": "CITIUS33",
+    "correspondent_account": "36110279",
+    "status": "pending_api_connection",
+    "offline_mode": true
+  }
+}
