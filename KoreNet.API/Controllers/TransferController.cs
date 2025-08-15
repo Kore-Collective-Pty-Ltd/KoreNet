@@ -1352,8 +1352,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 var pairingId = await _transferHandler.PairBankAccountAsync(
-                    request.VaultId,
-                    request.BankAccountId,
+                    request.VaultId ?? Guid.Empty,
+                    request.BankAccountId ?? request.AccountNumber,
                     request.BankName,
                     request.SwiftCode);
 
@@ -4163,20 +4163,6 @@ namespace KoreNet.API.Controllers
             public string? Reference { get; set; }
         }
 
-        public class BankAccountPairingRequest
-        {
-            [Required]
-            public Guid VaultId { get; set; }
-
-            [Required]
-            public string BankAccountId { get; set; } = string.Empty;
-
-            [Required]
-            public string BankName { get; set; } = string.Empty;
-
-            [Required]
-            public string SwiftCode { get; set; } = string.Empty;
-        }
 
         public class LegacyCryptoTransferRequest
         {

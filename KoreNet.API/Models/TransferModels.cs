@@ -623,6 +623,8 @@ namespace KoreNet.API.Models
 
     public class BankAccountPairingRequest
     {
+        public Guid? VaultId { get; set; }
+        public string BankAccountId { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
         public string SwiftCode { get; set; } = string.Empty;
         public string AccountNumber { get; set; } = string.Empty;
