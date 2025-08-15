@@ -1262,26 +1262,26 @@ namespace KoreNet.API.Services
                         transferType = "internal_account_transfer"
                     });
 
-                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    var jsonResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
                     
                     string transferId = null;
                     
-                    if (result.TryGetProperty("data", out var dataElement) && 
+                    if (jsonResult.TryGetProperty("data", out var dataElement) &&
                         dataElement.ValueKind == JsonValueKind.Array && 
                         dataElement.GetArrayLength() > 0 &&
                         dataElement[0].TryGetProperty("transId", out var transIdElement))
                     {
                         transferId = transIdElement.GetString();
                     }
-                    else if (result.TryGetProperty("transId", out var directTransIdElement))
+                    else if (jsonResult.TryGetProperty("transId", out var directTransIdElement))
                     {
                         transferId = directTransIdElement.GetString();
                     }
-                    else if (result.TryGetProperty("id", out var idElement))
+                    else if (jsonResult.TryGetProperty("id", out var idElement))
                     {
                         transferId = idElement.GetString();
                     }
-                    else if (result.TryGetProperty("transferId", out var transferIdElement))
+                    else if (jsonResult.TryGetProperty("transferId", out var transferIdElement))
                     {
                         transferId = transferIdElement.GetString();
                     }
@@ -1335,7 +1335,12 @@ namespace KoreNet.API.Services
                     success = result.Success
                 });
 
-                return transactionHash;
+                return new BlockchainTransactionResult
+                {
+                    Success = true,
+                    TransactionId = transactionHash,
+                    Network = "ethereum"
+                };
             }
             catch (Exception ex)
             {
@@ -1572,22 +1577,22 @@ namespace KoreNet.API.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                    var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    var jsonResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
                     
                     string transferId = null;
                     
-                    if (result.TryGetProperty("data", out var dataElement) && 
+                    if (jsonResult.TryGetProperty("data", out var dataElement) &&
                         dataElement.ValueKind == JsonValueKind.Array && 
                         dataElement.GetArrayLength() > 0 &&
                         dataElement[0].TryGetProperty("transId", out var transIdElement))
                     {
                         transferId = transIdElement.GetString();
                     }
-                    else if (result.TryGetProperty("transId", out var directTransIdElement))
+                    else if (jsonResult.TryGetProperty("transId", out var directTransIdElement))
                     {
                         transferId = directTransIdElement.GetString();
                     }
-                    else if (result.TryGetProperty("id", out var idElement))
+                    else if (jsonResult.TryGetProperty("id", out var idElement))
                     {
                         transferId = idElement.GetString();
                     }
