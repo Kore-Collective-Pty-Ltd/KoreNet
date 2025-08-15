@@ -51,6 +51,8 @@ namespace LICK.Module.Services
 
             var totalReserve = baseReserve + stressBuffer + vaultCoverage + networkFactor;
 
+            var arbitrageTriggers = await CheckArbitrageTriggers(request);
+
             var result = new LiquidityPoolResult
             {
                 CalculationId = calculationId,
@@ -67,17 +69,56 @@ namespace LICK.Module.Services
                     ["VaultCoverage"] = vaultCoverage,
                     ["NetworkFactor"] = networkFactor
                 },
-                CalculationTimestamp = DateTime.UtcNow
+                CalculationTimestamp = DateTime.UtcNow,
+                ArbitrageTriggers = arbitrageTriggers
             };
 
             await _auditTrail.LogAsync("DynamicPoolCalculationCompleted", new
             {
                 calculationId,
                 totalReserve = totalReserve,
-                components = result.ComponentBreakdown
+                components = result.ComponentBreakdown,
+                arbitrageTriggersDetected = arbitrageTriggers.Count
             });
 
             return result;
+        }
+
+        private async Task<List<string>> CheckArbitrageTriggers(DynamicPoolRequest request)
+        {
+            await Task.Delay(50);
+            
+            var triggers = new List<string>();
+            
+            foreach (var vault in request.VaultBalances)
+            {
+                var vaultId = vault.Key;
+                var balance = vault.Value;
+                
+                if (vaultId.Contains("EUR") && balance < 50000000000.0)
+                {
+                    triggers.Add($"EUR vault {vaultId} below minimum reserve");
+                }
+                
+                if (vaultId.Contains("USD") && balance < 40000000000.0)
+                {
+                    triggers.Add($"USD vault {vaultId} below minimum reserve");
+                }
+                
+                var imbalanceRatio = Math.Abs(balance - request.TotalDebits / request.VaultBalances.Count) / balance;
+                if (imbalanceRatio > 0.15)
+                {
+                    triggers.Add($"Vault {vaultId} liquidity imbalance > 15%");
+                }
+            }
+            
+            var currentHour = DateTime.UtcNow.Hour;
+            if (currentHour >= 8 && currentHour <= 16)
+            {
+                triggers.Add("ECB FX window active - arbitrage opportunities available");
+            }
+            
+            return triggers;
         }
 
         public async Task<RebalancingResult> ExecuteRebalancingAsync(RebalancingRequest request)
@@ -478,6 +519,7 @@ namespace LICK.Module.Services
         public string Formula { get; set; } = string.Empty;
         public Dictionary<string, double> ComponentBreakdown { get; set; } = new();
         public DateTime CalculationTimestamp { get; set; }
+        public List<string> ArbitrageTriggers { get; set; } = new();
     }
 
     public class RebalancingRequest
