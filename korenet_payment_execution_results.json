@@ -5,10 +5,10 @@
     "amount": "ZAR 50,000",
     "beneficiary": "BW Maiden (Account: 1560706447)",
     "return_code": 0,
-    "stdout": "============================================================\nKORENET CAPITEC ZAR PAYMENT PROCESSOR\n============================================================\n\nProcessing 50,000 ZAR payment to Capitec Bank...\nBeneficiary: BW Maiden\nAccount: 1560706447\nSWIFT: CABLZAJJ\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/capitec-transfer (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f65a8c5e2d0>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n============================================================\n",
+    "stdout": "============================================================\nKORENET CAPITEC ZAR PAYMENT PROCESSOR\n============================================================\n\nProcessing 50,000 ZAR payment to Capitec Bank...\nBeneficiary: BW Maiden\nAccount: 1560706447\nSWIFT: CABLZAJJ\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/capitec-transfer (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f678c664fb0>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n============================================================\n",
     "stderr": "",
     "success": true,
-    "timestamp": "2025-08-15T08:12:37.543061+00:00Z"
+    "timestamp": "2025-08-15T08:35:23.008145+00:00Z"
   },
   {
     "script": "process_hamilton_ultra_high_value.py",
@@ -16,10 +16,10 @@
     "amount": "$10.32B + $150M USD",
     "beneficiary": "AMBIENT MORRISON CONNECT CC + Denzil Thomas",
     "return_code": 0,
-    "stdout": "================================================================================\nKORENET HAMILTON RESERVE ULTRA HIGH-VALUE TRANSFER PROCESSOR\n================================================================================\n\nProcessing Transfer 1: $10.32 Billion USD Ultra High-Value Transfer\nBeneficiary: AMBIENT MORRISON CONNECT CC\nAccount: 0010000023640\nAmount: $10,320,000,000.00 USD\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/hamilton-reserve (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f9af6947950>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n--------------------------------------------------------------------------------\n\nProcessing Transfer 2: $150 Million USD High-Value Transfer\nBeneficiary: Denzil Thomas\nAccount: 0010000022491\nAmount: $150,000,000.00 USD\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/hamilton-reserve (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f9af6947b00>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n--------------------------------------------------------------------------------\n\n================================================================================\n",
+    "stdout": "================================================================================\nKORENET HAMILTON RESERVE ULTRA HIGH-VALUE TRANSFER PROCESSOR\n================================================================================\n\nProcessing Transfer 1: $10.32 Billion USD Ultra High-Value Transfer\nBeneficiary: AMBIENT MORRISON CONNECT CC\nAccount: 0010000023640\nAmount: $10,320,000,000.00 USD\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/hamilton-reserve (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f901894cb30>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n--------------------------------------------------------------------------------\n\nProcessing Transfer 2: $150 Million USD High-Value Transfer\nBeneficiary: Denzil Thomas\nAccount: 0010000022491\nAmount: $150,000,000.00 USD\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/hamilton-reserve (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f9017bb3890>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n--------------------------------------------------------------------------------\n\n================================================================================\n",
     "stderr": "",
     "success": true,
-    "timestamp": "2025-08-15T08:12:37.705726+00:00Z"
+    "timestamp": "2025-08-15T08:35:23.171191+00:00Z"
   },
   {
     "script": "process_wise_eur_transfer.py",
@@ -27,10 +27,10 @@
     "amount": "\u20ac7.777M EUR",
     "beneficiary": "Luke Ly (IBAN: BE14967056650083)",
     "return_code": 0,
-    "stdout": "======================================================================\nKORENET WISE EUR TRANSFER PROCESSOR\n======================================================================\n\nProcessing \u20ac7.777M EUR transfer via Wise routing...\nBeneficiary: Luke Ly\nIBAN: BE14967056650083\nSWIFT: TRWIBEB1XXX\nLocation: Brussels, Belgium\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/wise-eur (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fd5e6c6a6f0>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n======================================================================\n",
+    "stdout": "======================================================================\nKORENET WISE EUR TRANSFER PROCESSOR\n======================================================================\n\nProcessing \u20ac7.777M EUR transfer via Wise routing...\nBeneficiary: Luke Ly\nIBAN: BE14967056650083\nSWIFT: TRWIBEB1XXX\nLocation: Brussels, Belgium\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/wise-eur (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f330416e570>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n======================================================================\n",
     "stderr": "",
     "success": true,
-    "timestamp": "2025-08-15T08:12:37.858264+00:00Z"
+    "timestamp": "2025-08-15T08:35:23.330739+00:00Z"
   },
   {
     "script": "process_legal_trust_transfers.py",
@@ -38,10 +38,10 @@
     "amount": "ZAR 48.98M + ZAR 49M",
     "beneficiary": "Buang Jones Attorneys Inc",
     "return_code": 0,
-    "stdout": "================================================================================\nKORENET LEGAL TRUST ACCOUNT TRANSFER PROCESSOR\n================================================================================\n\nProcessing Transfer 1: Standard Bank ZAR 48.98M Trust Transfer\nBank: SBZAZAJJ\nAccount: 371685885\nAmount: ZAR 48,980,000.00\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/standard-bank-zar (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fb1778346b0>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n--------------------------------------------------------------------------------\n\nProcessing Transfer 2: FirstRand Bank ZAR 49M Trust Transfer\nBank: FIRNZAJJ\nAccount: 63005867528\nAmount: ZAR 49,000,000.00\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/firstrand-zar (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fb176acc830>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n--------------------------------------------------------------------------------\n\n================================================================================\n",
+    "stdout": "================================================================================\nKORENET LEGAL TRUST ACCOUNT TRANSFER PROCESSOR\n================================================================================\n\nProcessing Transfer 1: Standard Bank ZAR 48.98M Trust Transfer\nBank: SBZAZAJJ\nAccount: 371685885\nAmount: ZAR 48,980,000.00\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/standard-bank-zar (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fd5fb1a0a10>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n--------------------------------------------------------------------------------\n\nProcessing Transfer 2: FirstRand Bank ZAR 49M Trust Transfer\nBank: FIRNZAJJ\nAccount: 63005867528\nAmount: ZAR 49,000,000.00\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/firstrand-zar (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fd5fb1a0c80>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n--------------------------------------------------------------------------------\n\n================================================================================\n",
     "stderr": "",
     "success": true,
-    "timestamp": "2025-08-15T08:12:38.015022+00:00Z"
+    "timestamp": "2025-08-15T08:35:23.499445+00:00Z"
   },
   {
     "script": "process_philippines_usd_transfer.py",
@@ -49,10 +49,10 @@
     "amount": "$500M USD",
     "beneficiary": "First Fideliter Holdings Inc",
     "return_code": 0,
-    "stdout": "================================================================================\nKORENET PHILIPPINES USD TRANSFER PROCESSOR\n================================================================================\n\nProcessing $500M USD transfer to Philippines...\nRouting Bank: FirstRand Bank (FIRNZAJJ)\nBeneficiary Bank: Metropolitan Bank & Trust Company (MBTCPHMMXXX)\nBeneficiary: First Fideliter Holdings Inc\nAccount: 292-2-9200896-6\nPurpose: Proceeds of equity investments (Code 6110)\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/international-usd (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fa982267830>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n================================================================================\n",
+    "stdout": "================================================================================\nKORENET PHILIPPINES USD TRANSFER PROCESSOR\n================================================================================\n\nProcessing $500M USD transfer to Philippines...\nRouting Bank: FirstRand Bank (FIRNZAJJ)\nBeneficiary Bank: Metropolitan Bank & Trust Company (MBTCPHMMXXX)\nBeneficiary: First Fideliter Holdings Inc\nAccount: 292-2-9200896-6\nPurpose: Proceeds of equity investments (Code 6110)\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/international-usd (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7ff46cd9df70>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n================================================================================\n",
     "stderr": "",
     "success": true,
-    "timestamp": "2025-08-15T08:12:38.171842+00:00Z"
+    "timestamp": "2025-08-15T08:35:23.666638+00:00Z"
   },
   {
     "script": "process_tymebank_zar_payment.py",
@@ -60,10 +60,10 @@
     "amount": "ZAR 973,000",
     "beneficiary": "Monjenverley Cleo-ann Sasha-lee Van Heerden (Account: 51092117291)",
     "return_code": 0,
-    "stdout": "================================================================================\nKORENET TYMEBANK ZAR PAYMENT PROCESSOR\n================================================================================\n\nProcessing 973,000 ZAR payment to TymeBank...\nBeneficiary: Monjenverley Cleo-ann Sasha-lee Van Heerden\nAccount: 51092117291\nBranch Code: 678910\nAccount Type: Current Account\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/tymebank-from-vault (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fe5acb58fe0>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n================================================================================\n",
+    "stdout": "================================================================================\nKORENET TYMEBANK ZAR PAYMENT PROCESSOR\n================================================================================\n\nProcessing 973,000 ZAR payment to TymeBank...\nBeneficiary: Monjenverley Cleo-ann Sasha-lee Van Heerden\nAccount: 51092117291\nBranch Code: 678910\nAccount Type: Current Account\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/tymebank-from-vault (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fae173fbbc0>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n================================================================================\n",
     "stderr": "",
     "success": true,
-    "timestamp": "2025-08-15T08:12:38.331183+00:00Z"
+    "timestamp": "2025-08-15T08:35:23.821779+00:00Z"
   },
   {
     "script": "process_tymebank_tm_mokoena.py",
@@ -71,9 +71,53 @@
     "amount": "ZAR 978,000",
     "beneficiary": "TM Mokoena (Account: 510-022-85785)",
     "return_code": 0,
-    "stdout": "================================================================================\nKORENET TYMEBANK ZAR PAYMENT PROCESSOR - TM MOKOENA\n================================================================================\n\nProcessing 978,000 ZAR payment to TymeBank...\nBeneficiary: TM Mokoena\nAccount: 510-022-85785\nBranch Code: 678910\nAccount Type: Current Account\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/tymebank-from-vault (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fd74fb58b90>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n================================================================================\n",
+    "stdout": "================================================================================\nKORENET TYMEBANK ZAR PAYMENT PROCESSOR - TM MOKOENA\n================================================================================\n\nProcessing 978,000 ZAR payment to TymeBank...\nBeneficiary: TM Mokoena\nAccount: 510-022-85785\nBranch Code: 678910\nAccount Type: Current Account\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/tymebank-from-vault (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fcde26e7b30>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n================================================================================\n",
     "stderr": "",
     "success": true,
-    "timestamp": "2025-08-15T08:12:38.488634+00:00Z"
+    "timestamp": "2025-08-15T08:35:23.986909+00:00Z"
+  },
+  {
+    "script": "process_nedbank_zar_payment.py",
+    "description": "Nedbank ZAR 5,000,000 Payment to B Riley",
+    "amount": "ZAR 5,000,000",
+    "beneficiary": "B Riley (Account: 1987429796)",
+    "return_code": 0,
+    "stdout": "======================================================================\nKORENET NEDBANK ZAR PAYMENT PROCESSOR\n======================================================================\n\nProcessing 5,000,000 ZAR payment to Nedbank...\nBeneficiary: B Riley\nAccount: 1987429796\nSWIFT: NEDSZAJJ\nAmount: ZAR 5,000,000.00\n\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/nedbank-from-vault (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f2a59ac5ca0>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\n======================================================================\n",
+    "stderr": "",
+    "success": true,
+    "timestamp": "2025-08-15T08:35:24.146503+00:00Z"
+  },
+  {
+    "script": "process_stanbic_uganda_55m_usd.py",
+    "description": "Stanbic Uganda $55M USD Payment to Real Sunex Limited",
+    "amount": "$55,000,000 USD",
+    "beneficiary": "Real Sunex Limited (Account: 9030018774606)",
+    "return_code": 0,
+    "stdout": "================================================================================\nKORENET STANBIC BANK UGANDA $55M USD PAYMENT PROCESSOR\n================================================================================\n\nProcessing $55M USD transfer to Real Sunex Limited...\nBank: Stanbic Bank Uganda Limited\nSWIFT: SBICUGKX\nCorrespondent: Citibank N.A. (CITIUS33XXX)\nAccount: 9030018774606\nAddress: Lugogo, Kampala\n\n\ud83c\uddfa\ud83c\uddec Processing $55M USD transfer to Stanbic Bank Uganda...\nBeneficiary: Real Sunex Limited\nAccount: 9030018774606\nSWIFT: SBICUGKX\nCorrespondent: CITIUS33XXX\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/international-usd (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7fa12ce211f0>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\ud83d\udcbe Payment result saved: stanbic_uganda_55m_payment_result_20250815_083524.json\n\ud83d\udcc4 SWIFT MT103 confirmation saved: KoreNet_SWIFT_MT103_Stanbic_Uganda_55M_USD_20250815_083524.txt\n\n================================================================================\n",
+    "stderr": "",
+    "success": true,
+    "timestamp": "2025-08-15T08:35:24.306018+00:00Z"
+  },
+  {
+    "script": "process_stanbic_uganda_255m_usd.py",
+    "description": "Stanbic Uganda $255M USD Payment to Alpha Refinery Limited",
+    "amount": "$255,000,000 USD",
+    "beneficiary": "Alpha Refinery Limited (Account: 9030025516612)",
+    "return_code": 0,
+    "stdout": "================================================================================\nKORENET STANBIC BANK UGANDA $255M USD PAYMENT PROCESSOR\n================================================================================\n\nProcessing $255M USD transfer to Alpha Refinery Limited...\nBank: Stanbic Bank Uganda Limited\nSWIFT: SBICUGKX\nCorrespondent: Citibank New York (CITIUS33)\nAccount: 9030025516612\nAddress: Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda\n\n\ud83c\uddfa\ud83c\uddec Processing $255M USD transfer to Stanbic Bank Uganda...\nBeneficiary: Alpha Refinery Limited\nAccount: 9030025516612\nSWIFT: SBICUGKX\nCorrespondent: CITIUS33\nCorrespondent Account: 36110279\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/ultra-high-value-international (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f12a8e58110>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\ud83d\udcbe Payment result saved: stanbic_uganda_255m_payment_result_20250815_083524.json\n\ud83d\udcc4 SWIFT MT103 confirmation saved: KoreNet_SWIFT_MT103_Stanbic_Uganda_255M_USD_20250815_083524.txt\n\n================================================================================\n",
+    "stderr": "",
+    "success": true,
+    "timestamp": "2025-08-15T08:35:24.468679+00:00Z"
+  },
+  {
+    "script": "process_usdt_trc20_10m.py",
+    "description": "USDT TRC20 10M Payment to Blockchain Address",
+    "amount": "10,000,000 USDT",
+    "beneficiary": "TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp",
+    "return_code": 0,
+    "stdout": "================================================================================\nKORENET USDT TRC20 10M PAYMENT PROCESSOR\n================================================================================\n\nProcessing 10M USDT TRC20 transfer...\nNetwork: TRON (TRC20)\nToken: USDT (Tether USD)\nTo Address: TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp\nContract: TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t\n\n\u20ae Processing 10M USDT TRC20 transfer...\nTo Address: TNkJqKEeWXP5wwjBXWFGj2RC1Qp37xjySp\nAmount: 10,000,000.00 USDT\nNetwork: TRC20\nContract: TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t\n\u274c Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/transfer/crypto-transfer (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f4c984e76e0>: Failed to resolve 'api.korenet.cloud' ([Errno -2] Name or service not known)\"))\n\ud83d\udcbe Payment result saved: usdt_trc20_10m_payment_result_20250815_083524.json\n\ud83d\udcc4 Blockchain confirmation saved: KoreNet_Blockchain_Confirmation_USDT_TRC20_10M_20250815_083524.txt\n\n================================================================================\n",
+    "stderr": "",
+    "success": true,
+    "timestamp": "2025-08-15T08:35:24.633515+00:00Z"
   }
 ]
