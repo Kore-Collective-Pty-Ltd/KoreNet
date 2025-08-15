@@ -18,7 +18,7 @@ namespace KoreNet.API.Handlers
 
         Task<object> GetAllVaultsByTypeAsync(string ownerId);
 
-        Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName);
+        Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName, bool vaultLinked = false, bool spendingEnabled = false);
         Task<string> PairExistingCardAsync(Guid vaultId, string cardNumber, string expiryDate, string cvv, string cardholderName);
         Task<string> PairTRC20WalletAsync(Guid vaultId, string walletAddress, string walletType);
         Task<string> TransferUSDTAsync(Guid vaultId, string toAddress, double amount, string[] signers);
@@ -42,6 +42,9 @@ namespace KoreNet.API.Handlers
         Task<InvestecNostroVaultResult> CreateInvestecNostroVaultAsync(string custodianId, decimal vaultAmount, string vaultType, string bondType, string insuranceType, string sovereignAccountNumber, string[] globalCollateralAccounts, string[] authorizedSigners, int multiSignatureThreshold, bool enableEscrow, bool enableLedgerSync, bool enableSTP, bool enableMoneyCreation, bool enableGoldCertificates, bool enableInfinityFeatures);
         Task<string> PairGlobalCollateralAccountAsync(Guid vaultId, string accountHolderName, string accountNumber, string collateralType);
         Task<GoldCertificateResult> GenerateGoldCertificateAsync(string vaultId, string beneficiaryName, decimal goldAmount, string goldUnit, string certificateType, string backingVault);
+        Task<VaultCreationResult> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, double weeklyLimit, string[] authorizedSigners, int multiSigThreshold, string regulatoryComplianceLevel);
+        Task<string> PairBankAccountAsync(Guid vaultId, BankAccountPairingRequest request);
+        Task<CardTransactionResult> ProcessCardTransactionAsync(Guid vaultId, CardTransactionRequest request);
     }
 
     public class VaultHandler : IVaultHandler
@@ -1037,7 +1040,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var request = new CreateInstitutionalVaultRequest
+                var request = new Fabric.Data.Protos.CreateInstitutionalVaultRequest
                 {
                     OwnerId = ownerId,
                     InitialBalance = initialBalance,

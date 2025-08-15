@@ -203,26 +203,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpPost("{vaultId}/pair-existing-card")]
-        public async Task<IActionResult> PairExistingCard(Guid vaultId, [FromBody] PairExistingCardRequest request)
-        {
-            try
-            {
-                var cardId = await _vaultHandler.PairExistingCardAsync(
-                    vaultId, 
-                    request.CardNumber, 
-                    request.ExpiryDate, 
-                    request.CVV, 
-                    request.CardholderName
-                );
-                return Ok(new { cardId, cardType = "existing_visa", status = "paired", vaultLinked = true });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { error = ex.Message });
-            }
-        }
-
         [HttpPost("{vaultId}/pair-wallet")]
         public async Task<IActionResult> PairWallet(Guid vaultId, [FromBody] PairWalletRequest request)
         {

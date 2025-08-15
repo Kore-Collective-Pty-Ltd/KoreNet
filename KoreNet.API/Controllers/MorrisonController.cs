@@ -63,6 +63,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("{vaultId}/cards")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetIssuedCards(Guid vaultId)
         {
             try
@@ -77,6 +78,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("cards/{cardId}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetCardDetails(string cardId)
         {
             try
@@ -91,12 +93,50 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/validate-issuance")]
+        [AllowAnonymous]
         public async Task<IActionResult> ValidateCardIssuance(Guid vaultId, [FromBody] ValidateIssuanceRequest request)
         {
             try
             {
                 var isValid = await _morrisonHandler.ValidateCardIssuanceAsync(vaultId, request.CardType);
                 return Ok(new { vaultId, cardType = request.CardType, isValid, module = "Morrison" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message, module = "Morrison" });
+            }
+        }
+
+        [HttpPost("{vaultId}/pair-tyme-card")]
+        [AllowAnonymous]
+        public async Task<IActionResult> PairTymeCard(Guid vaultId, [FromBody] PairTymeCardRequest request)
+        {
+            try
+            {
+                var cardId = await _morrisonHandler.PairTymeCardAsync(
+                    vaultId,
+                    request.CardNumber,
+                    request.ExpiryDate,
+                    request.CVV,
+                    request.CardholderName
+                );
+
+                var syncResult = await _morrisonHandler.SyncTymeCardAsync(cardId, vaultId);
+                var initResult = await _morrisonHandler.InitializeTymeCardAsync(cardId, vaultId);
+
+                return Ok(new
+                {
+                    cardId,
+                    cardType = "tyme_card",
+                    cardholderName = request.CardholderName,
+                    status = "paired_and_initialized",
+                    provider = "TymeBank",
+                    module = "Morrison",
+                    synchronized = syncResult,
+                    initialized = initResult,
+                    bankAccount = "510-022-85785",
+                    branchCode = "678910"
+                });
             }
             catch (Exception ex)
             {
@@ -113,7 +153,7 @@ namespace KoreNet.API.Controllers
                 module = "Morrison",
                 status = "Active",
                 provider = "Ultra Virtual Cards (Test)",
-                supportedCardTypes = new[] { "kore_black", "ambient_black" },
+                supportedCardTypes = new[] { "kore_black", "ambient_black", "tyme_card" },
                 testMode = true,
                 timestamp = DateTime.UtcNow
             });
@@ -128,5 +168,13 @@ namespace KoreNet.API.Controllers
     public class ValidateIssuanceRequest
     {
         public string CardType { get; set; } = string.Empty;
+    }
+
+    public class PairTymeCardRequest
+    {
+        public string CardNumber { get; set; } = string.Empty;
+        public string ExpiryDate { get; set; } = string.Empty;
+        public string CVV { get; set; } = string.Empty;
+        public string CardholderName { get; set; } = string.Empty;
     }
 }
