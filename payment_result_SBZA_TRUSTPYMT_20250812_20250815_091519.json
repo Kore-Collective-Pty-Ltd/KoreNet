@@ -1,0 +1,19 @@
+{
+  "SBZA_TRUSTPYMT_20250812_payment": {
+    "transfer_id": "OFFLINE-SBZA-TRUSTPYMT-20250812-20250815091519",
+    "kore_id": "KORE-TXN-SBZATRUSTPYMT20250812-20250815091519",
+    "timestamp": "2025-08-15T09:15:19.556132+00:00Z",
+    "message_id": "SBZA-TRUSTPYMT-20250812",
+    "amount": 4600000.0,
+    "currency": "ZAR",
+    "beneficiary_name": "P. Nienaber",
+    "account_number": null,
+    "bank_name": "Standard Bank",
+    "swift_code": "SBZAZAJJ",
+    "country": "SOUTH AFRICA",
+    "transfer_type": "DOMESTIC",
+    "status": "pending_api_connection",
+    "api_success": false,
+    "offline_mode": true
+  }
+}
