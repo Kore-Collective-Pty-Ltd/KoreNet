@@ -1477,7 +1477,9 @@ namespace KoreNet.API.Handlers
                 await _auditTrail.LogAsync("BitcoinTransferVALRFailed", new
                 {
                     valrError = valrResult.Error,
-                    attemptingBinanceFallback = true,
+                    attemptingBinanceFallback = true
+                });
+
                 var blockchainResult = await _blockchainService.CreateOvexBitcoinTransferAsync("BTC", request.Amount, request.ToAddress);
 
                 if (!blockchainResult.Success)
@@ -1496,9 +1498,7 @@ namespace KoreNet.API.Handlers
                 {
                     transferId,
                     toAddress = request.ToAddress,
-
-                    amount = request.Amount,
-                    toAddress = request.ToAddress
+                    amount = request.Amount
                 });
 
                 var binanceResult = await _blockchainService.CreateBinanceBitcoinTransferAsync("BTC", request.Amount, request.ToAddress);
@@ -1646,12 +1646,6 @@ namespace KoreNet.API.Handlers
                     Success = false, 
                     Error = $"All Bitcoin providers failed. Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}", 
                     TransferId = transferId 
-                return new TransferResult
-                {
-                    Success = true,
-                    TransferId = transferId,
-                    BlockchainTxId = blockchainResult.TransactionId,
-                    Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully"
                 };
 
             }
@@ -1895,7 +1889,6 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = ex.Message };
             }
         }
-    }
 
         private async Task<(bool IsValid, string ErrorMessage)> ValidateEnhancedRiskControlsAsync(dynamic request)
         {
