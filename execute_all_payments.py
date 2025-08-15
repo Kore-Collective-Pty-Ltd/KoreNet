@@ -54,6 +54,12 @@ class MasterPaymentExecutor:
                 "description": "TymeBank ZAR 978,000 Payment - TM Mokoena",
                 "amount": "ZAR 978,000",
                 "beneficiary": "TM Mokoena (Account: 510-022-85785)"
+            },
+            {
+                "script": "process_nedbank_zar_payment.py",
+                "description": "Nedbank ZAR 5,000,000 Payment to B Riley",
+                "amount": "ZAR 5,000,000",
+                "beneficiary": "B Riley (Account: 1987429796)"
             }
         ]
         
@@ -190,7 +196,7 @@ SETTLEMENT DETAILS:
 
 TOTAL TRANSFER VALUE PROCESSED:
 ==============================
-- ZAR Transfers: ~ZAR 149,931,000 (Capitec + TymeBank + Legal Trust Accounts)
+- ZAR Transfers: ~ZAR 154,931,000 (Capitec + TymeBank + Legal Trust Accounts + Nedbank)
 - USD Transfers: ~$10.97 Billion (Hamilton Reserve + Philippines)
 - EUR Transfers: €7,777,777 (Wise routing to Brussels)
 
@@ -208,6 +214,7 @@ EXECUTION COMPLETION STATUS: {"✅ ALL PAYMENTS PROCESSED" if len(failed_payment
         print()
         print("Initiating comprehensive payment processing across all requested transfers...")
         print(f"Total Scripts to Execute: {len(self.payment_scripts)}")
+        print("Including new Nedbank 5M ZAR payment to B Riley...")
         print()
         print("=" * 100)
         print()
