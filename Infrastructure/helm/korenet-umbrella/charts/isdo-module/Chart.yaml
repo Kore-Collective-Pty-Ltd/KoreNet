@@ -1,0 +1,17 @@
+apiVersion: v2
+name: isdo-module
+description: KoreNet ISDO (Initial Stablecoin Distribution Offering) Module Helm Chart
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - korenet
+  - isdo
+  - stablecoin
+  - defi
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud

@@ -1,0 +1,55 @@
+{
+  "routing_document": "PAYMENT ROUTING INSTRUCTION\n==========================\n\nROUTING BANK DETAILS:\n---------------------\nBank Name: FIRSTRAND BANK LTD HEAD OFFICE SANDOWN\nSWIFT BIC: FIRNZAJJ\nAddress: FirstRand Bank Ltd, 4 Sandown Valley Crescent, Sandown, Sandton, 2196, South Africa\n\nBENEFICIARY BANK DETAILS:\n------------------------\nBank Name: METROPOLITAN BANK & TRUST COMPANY\nBank Address: G/F PSBank Center, 777 Paseo de Roxas Avenue corner Sedeno Street, Makati City, Metro Manila, Philippines\nSWIFT Code: MBTCPHMMXXX\n\nBENEFICIARY ACCOUNT DETAILS:\n---------------------------\nAccount Name: First Fideliter Holdings Inc\nAccount Number: 292-2-9200896-6\n\nTRANSACTION DETAILS:\n------------------\nAmount: USD500,000,000\nPurpose of Remittance: Proceeds of equity investments\nPurpose Code: 6110\n\nKORENET INTEGRATION:\n-------------------\nKoreID: 13082502/01140001-840c-0a1b-03e8-00010ffc78ad\nVault ID: philippines-routing-vault-001\nTransfer ID: SWIFT_ROUTING_20250813_205116\n\nPAYMENT ROUTING INSTRUCTIONS:\n-----------------------------\n1. Payment to be routed via FIRSTRAND BANK LTD HEAD OFFICE SANDOWN (FIRNZAJJ)\n2. Funds to be credited to METROPOLITAN BANK & TRUST COMPANY (MBTCPHMMXXX)\n3. Purpose code 6110 must be included in all payment messages\n4. All intermediary charges to be borne by beneficiary\n5. KoreID 13082502/01140001-840c-0a1b-03e8-00010ffc78ad must be included in Field 70 for compliance\n\nMESSAGE FORMAT REQUIREMENTS:\n---------------------------\nField 70: Must include \"Proceeds of equity investments\"\nField 70: Must include \"KoreID: 13082502/01140001-840c-0a1b-03e8-00010ffc78ad\"\nField 23E: Must include purpose code \"6110\"\n\nCOMPLIANCE INFORMATION:\n----------------------\n- This transaction is subject to South African and Philippine banking regulations\n- AML/KYC verification completed\n- Sanctions screening cleared\n- KoreNet compliance validation: VERIFIED\n\nDOCUMENT GENERATED ON: 2025-08-13 20:51:16.010850",
+  "mt103_message": ":20:SWIFT_ROUTING_20\n:23B:CRED\n:23E:INST/6110\n:32A:250813USD500000000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:52A:FIRNZAJJ\n:53B:/D/13082502/01140001-840c-0a1b-03e8-00010ffc78ad\nKORENET ENTERPRISE VAULT\n:57A:MBTCPHMMXXX\n:59:/292-2-9200896-6\nFirst Fideliter Holdings Inc\nMETROPOLITAN BANK & TRUST COMPANY\nMAKATI CITY, METRO MANILA, PHILIPPINES\n:70:Proceeds of equity investments\nKoreID: 13082502/01140001-840c-0a1b-03e8-00010ffc78ad\nROUTING VIA FIRNZAJJ\nPURPOSE CODE: 6110\n:71A:BEN\n:77T:/KOREID/13082502/01140001-840c-0a1b-03e8-00010ffc78ad\n/VAULT/philippines-routing-vault-001\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE\n/COMPLIANCE/INTERNATIONAL\n/ROUTING/FIRNZAJJ\n/PURPOSE/6110",
+  "korenet_integration": {
+    "koreid": "13082502/01140001-840c-0a1b-03e8-00010ffc78ad",
+    "vault_id": "philippines-routing-vault-001",
+    "transfer_id": "SWIFT_ROUTING_20250813_205116",
+    "currency": "USD",
+    "amount": "500,000,000",
+    "purpose_code": "6110"
+  },
+  "beneficiary_details": {
+    "bank_name": "METROPOLITAN BANK & TRUST COMPANY",
+    "swift_code": "MBTCPHMMXXX",
+    "account_name": "First Fideliter Holdings Inc",
+    "account_number": "292-2-9200896-6",
+    "country": "Philippines"
+  },
+  "routing_details": {
+    "routing_bank": "FIRSTRAND BANK LTD HEAD OFFICE SANDOWN",
+    "routing_swift": "FIRNZAJJ",
+    "country": "South Africa"
+  },
+  "payment_slip": {
+    "document_type": "KORENET_SWIFT_ROUTING_PAYMENT_SLIP",
+    "koreid": "13082502/01140001-840c-0a1b-03e8-00010ffc78ad",
+    "transaction_details": {
+      "transfer_id": "SWIFT_ROUTING_20250813_205116",
+      "vault_id": "philippines-routing-vault-001",
+      "amount": 500000000.0,
+      "currency": "USD",
+      "beneficiary": "First Fideliter Holdings Inc",
+      "bank_account": "292-2-9200896-6",
+      "swift_code": "MBTCPHMMXXX",
+      "purpose_code": "6110",
+      "routing_bank": "FIRNZAJJ",
+      "reference": "KORENET SWIFT ROUTING - PHILIPPINES TRANSFER"
+    },
+    "validation": {
+      "koreid_valid": true,
+      "signature_verified": true,
+      "vault_balance_confirmed": true,
+      "swift_routing_verified": true,
+      "purpose_code_validated": true
+    },
+    "compliance": {
+      "aml_kyc_status": "VERIFIED",
+      "sanctions_screening": "CLEARED",
+      "regulatory_approval": "PHILIPPINES_BSP_COMPLIANT",
+      "korenet_compliance": "VERIFIED"
+    },
+    "timestamp": "2025-08-13T20:51:16.010898",
+    "generated_by": "KoreNet Swift Routing Integration"
+  }
+}

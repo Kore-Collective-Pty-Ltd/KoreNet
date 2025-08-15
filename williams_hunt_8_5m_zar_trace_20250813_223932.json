@@ -1,0 +1,185 @@
+{
+  "trace_identification": {
+    "trace_id": "WH_TRACE_20250813_223932",
+    "koreid": "13082502/01140001-710m-0a28-03f5-00010f5dc42e",
+    "generated_timestamp": "2025-08-13T22:39:32.287263+00:00",
+    "analysis_type": "PACS.008 Deep Trace",
+    "classification": "DOMESTIC TRANSFER"
+  },
+  "transfer_details": {
+    "amount": 8500000.0,
+    "currency": "ZAR",
+    "source_vault": "KCSA-500B-EUR",
+    "beneficiary": "Williams Hunt",
+    "account": "WH-8500000-ZAR",
+    "mt103_reference": "MT103-WH-20250813223932",
+    "transfer_id": "KCSA-WH-20250813223932"
+  },
+  "routing_path": [
+    {
+      "hop": 1,
+      "bank": "KoreNet Enterprise Vault",
+      "swift_code": "KORENET",
+      "location": "Johannesburg, South Africa",
+      "role": "Originating Institution",
+      "processing_time": "0.5 minutes",
+      "fees": "ZAR 0.00",
+      "compliance_checks": [
+        "AML/KYC",
+        "SARB Approval",
+        "Vault Authorization"
+      ],
+      "status": "INITIATED"
+    },
+    {
+      "hop": 2,
+      "bank": "ABSA Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "location": "Johannesburg, South Africa",
+      "role": "Source Vault Bank",
+      "processing_time": "1.5 minutes",
+      "fees": "ZAR 285.00",
+      "compliance_checks": [
+        "KCSA Vault Validation",
+        "Multi-Signature Check",
+        "SARB Reporting"
+      ],
+      "status": "PROCESSING"
+    },
+    {
+      "hop": 3,
+      "bank": "FirstRand Bank Ltd",
+      "swift_code": "FIRNZAJJ",
+      "location": "Sandton, South Africa",
+      "role": "Correspondent Bank",
+      "processing_time": "2.0 minutes",
+      "fees": "ZAR 195.00",
+      "compliance_checks": [
+        "SWIFT Screening",
+        "FIC Compliance",
+        "Cross-Bank Transfer"
+      ],
+      "status": "CLEARING"
+    },
+    {
+      "hop": 4,
+      "bank": "Standard Bank of South Africa",
+      "swift_code": "SBZAZAJJ",
+      "location": "Johannesburg, South Africa",
+      "role": "Clearing Bank",
+      "processing_time": "1.5 minutes",
+      "fees": "ZAR 165.00",
+      "compliance_checks": [
+        "SADC Clearing",
+        "Williams Hunt Validation"
+      ],
+      "status": "CLEARING"
+    },
+    {
+      "hop": 5,
+      "bank": "Williams Hunt Receiving Bank",
+      "swift_code": "WHUNZAJJ",
+      "location": "Cape Town, South Africa",
+      "role": "Beneficiary Bank",
+      "processing_time": "1.0 minutes",
+      "fees": "ZAR 125.00",
+      "compliance_checks": [
+        "Account Validation",
+        "Beneficiary Verification",
+        "Final Credit"
+      ],
+      "status": "CREDITED"
+    }
+  ],
+  "compliance_analysis": {
+    "aml_kyc_screening": {
+      "status": "COMPLETED",
+      "risk_score": "LOW",
+      "sanctions_check": "CLEARED",
+      "pep_screening": "NEGATIVE",
+      "adverse_media": "CLEAR"
+    },
+    "regulatory_compliance": {
+      "sarb_approval": "GRANTED",
+      "fic_compliance": "VERIFIED",
+      "sadc_clearing": "APPROVED",
+      "williams_hunt_validation": "CONFIRMED"
+    },
+    "transaction_monitoring": {
+      "velocity_check": "PASSED",
+      "pattern_analysis": "NORMAL",
+      "threshold_monitoring": "WITHIN_LIMITS",
+      "suspicious_activity": "NONE_DETECTED"
+    },
+    "multi_signature_validation": {
+      "required_signatures": 2,
+      "obtained_signatures": [
+        "General Benjii",
+        "BW Maiden"
+      ],
+      "authorization_status": "FULLY_AUTHORIZED",
+      "vault_approval": "CONFIRMED"
+    }
+  },
+  "settlement_mechanics": {
+    "settlement_method": "Real-Time Gross Settlement (RTGS)",
+    "clearing_system": "SADC-RTGS",
+    "settlement_currency": "ZAR",
+    "value_date": "2025-08-13",
+    "cut_off_time": "15:00 SAST",
+    "processing_window": "6.5 minutes",
+    "finality": "IRREVOCABLE",
+    "settlement_status": "COMPLETED",
+    "confirmation_method": "MT900/MT910"
+  },
+  "fee_breakdown": {
+    "originating_fees": {
+      "korenet_vault": 0.0,
+      "authorization": 0.0
+    },
+    "source_vault_fees": {
+      "absa_processing": 285.0,
+      "kcsa_vault_fee": 45.0
+    },
+    "correspondent_fees": {
+      "firstrand_processing": 195.0,
+      "swift_messaging": 35.0
+    },
+    "clearing_fees": {
+      "standard_bank_clearing": 165.0,
+      "sadc_rtgs": 55.0
+    },
+    "receiving_fees": {
+      "williams_hunt_credit": 125.0,
+      "account_maintenance": 25.0
+    },
+    "total_fees": 930.0,
+    "fee_currency": "ZAR",
+    "charge_bearer": "OUR"
+  },
+  "risk_assessment": {
+    "transfer_classification": "DOMESTIC",
+    "risk_level": "LOW",
+    "jurisdiction_risk": "SOUTH_AFRICA_DOMESTIC",
+    "counterparty_risk": "MINIMAL",
+    "operational_risk": "LOW",
+    "liquidity_risk": "NONE",
+    "settlement_risk": "MINIMAL",
+    "regulatory_risk": "COMPLIANT",
+    "mitigation_measures": [
+      "Multi-signature authorization",
+      "Real-time monitoring",
+      "SARB oversight",
+      "Williams Hunt account validation",
+      "KCSA vault controls"
+    ]
+  },
+  "audit_trail": {
+    "audit_id": "AUDIT_13082502/01140001-710m-0a28-03f5-00010f5dc42e",
+    "blockchain_anchor": "0x7b06097ccef74b95898dfe2d42ae69fc",
+    "immutable_record": "VERIFIED",
+    "compliance_officer": "BRYAN MAIDEN",
+    "multi_signature_approval": "CONFIRMED",
+    "sarb_notification": "FILED"
+  }
+}

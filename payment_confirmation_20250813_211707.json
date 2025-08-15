@@ -1,0 +1,64 @@
+{
+  "confirmation_id": "CONF_20250813_211707",
+  "transfer_id": "TXN_20250813_211707",
+  "koreid": "13082502/01140001-840e-0a1f-03ec-00010f1ead58",
+  "timestamp": "2025-08-13T21:17:07.479728+00:00",
+  "status": "CONFIRMED",
+  "transaction": {
+    "amount": 321000000.0,
+    "currency": "USD",
+    "purpose_code": "6110",
+    "purpose_description": "Proceeds of equity investments",
+    "processing_type": "RTGS"
+  },
+  "routing": {
+    "routing_bank": {
+      "name": "FIRSTRAND BANK LTD",
+      "swift_code": "FIRNZAJJ"
+    },
+    "beneficiary_bank": {
+      "name": "METROPOLITAN BANK & TRUST COMPANY",
+      "swift_code": "MBTCPHMMXXX"
+    }
+  },
+  "beneficiary": {
+    "name": "First Fideliter Holdings Inc",
+    "account_number": "292-2-9200896-6",
+    "location": "Makati City, Metro Manila, Philippines"
+  },
+  "compliance": {
+    "aml_kyc": "COMPLETED",
+    "ofac_screening": "CLEARED",
+    "sarb_compliance": "APPROVED",
+    "bsp_notification": "FILED",
+    "purpose_code_validation": "VERIFIED",
+    "koreid_embedding": "CONFIRMED"
+  },
+  "settlement": {
+    "method": "RTGS via PhilPaSS",
+    "currency": "USD",
+    "value_date": "2025-08-13",
+    "status": "IRREVOCABLE",
+    "network_path": "KoreNet \u2192 SWIFT \u2192 PhilPaSS \u2192 MetroBank"
+  },
+  "fees": {
+    "routing_fee": 275.0,
+    "correspondent_banking": 450.0,
+    "bsp_clearing": 125.0,
+    "receiving_fee": 85.0,
+    "total_charges": 935.0,
+    "charge_bearer": "BEN"
+  },
+  "audit": {
+    "audit_id": "AUDIT_13082502/01140001-840e-0a1f-03ec-00010f1ead58",
+    "blockchain_anchor": "0x45271d0e7d1d4a6387a8e4e2c46b140b",
+    "compliance_officer": "BRYAN MAIDEN",
+    "immutable_record": "VERIFIED"
+  },
+  "regulatory_notifications": [
+    "SARB: High-value transfer notification sent",
+    "BSP: Foreign exchange transaction reported",
+    "SWIFT: Compliance screening completed",
+    "MetroBank: Beneficiary notification sent"
+  ]
+}
