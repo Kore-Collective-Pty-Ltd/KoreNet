@@ -152,12 +152,25 @@ namespace KoreNet.API.Handlers
             return response.VaultId;
         }
 
-        public async Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName)
+        public async Task<string> IssueVirtualCardAsync(Guid vaultId, string cardType, string cardholderName, bool vaultLinked = false, bool spendingEnabled = false)
         {
             var cardId = Guid.NewGuid().ToString();
             var cardDescription = $"{System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(cardType.Replace("_", " "))} ({cardholderName})";
 
-            await _auditTrail.LogAsync("IssueVirtualCard", new { vaultId, cardId, cardType, cardholderName, cardDescription });
+            await _auditTrail.LogAsync("IssueVirtualCard", new { 
+                vaultId, 
+                cardId, 
+                cardType, 
+                cardholderName, 
+                cardDescription,
+                vaultLinked,
+                spendingEnabled
+            });
+
+            if (vaultLinked)
+            {
+                await _auditTrail.LogAsync("CardVaultLinkage", new { vaultId, cardId, spendingEnabled });
+            }
 
             return cardId;
         }
@@ -974,6 +987,135 @@ namespace KoreNet.API.Handlers
             {
                 await _auditTrail.LogAsync("GenerateGoldCertificateError", new { error = ex.Message });
                 return new GoldCertificateResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        public async Task<VaultCreationResult> CreateInstitutionalVaultAsync(
+            string ownerId, 
+            double initialBalance, 
+            string vaultType, 
+            string jurisdiction,
+            double weeklyLimit,
+            string[] authorizedSigners,
+            int multiSigThreshold,
+            string regulatoryComplianceLevel)
+        {
+            try
+            {
+                var request = new CreateInstitutionalVaultRequest
+                {
+                    OwnerId = ownerId,
+                    InitialBalance = initialBalance,
+                    VaultType = vaultType,
+                    Jurisdiction = jurisdiction,
+                    WeeklyLimit = weeklyLimit,
+                    MultiSigThreshold = multiSigThreshold,
+                    RegulatoryComplianceLevel = regulatoryComplianceLevel
+                };
+                request.AuthorizedSigners.AddRange(authorizedSigners);
+
+                var response = await _client.CreateInstitutionalVaultAsync(request);
+                
+                if (!response.Success)
+                {
+                    throw new Exception($"Failed to create institutional vault: {response.Error}");
+                }
+
+                await _auditTrail.LogAsync("InstitutionalVaultCreated", new
+                {
+                    vaultId = response.VaultId,
+                    ownerId,
+                    initialBalance,
+                    vaultType,
+                    jurisdiction
+                });
+
+                return new VaultCreationResult
+                {
+                    VaultId = response.VaultId
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("CreateInstitutionalVaultError", new { error = ex.Message });
+                throw;
+            }
+        }
+
+        public async Task<string> PairBankAccountAsync(Guid vaultId, BankAccountPairingRequest request)
+        {
+            try
+            {
+                var pairingId = Guid.NewGuid().ToString();
+                
+                await _auditTrail.LogAsync("BankAccountPaired", new
+                {
+                    vaultId,
+                    pairingId,
+                    bankName = request.BankName,
+                    accountNumber = request.AccountNumber,
+                    swiftCode = request.SwiftCode
+                });
+
+                return pairingId;
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("PairBankAccountError", new { error = ex.Message });
+                throw;
+            }
+        }
+
+        public async Task<CardTransactionResult> ProcessCardTransactionAsync(Guid vaultId, CardTransactionRequest request)
+        {
+            try
+            {
+                if (request.Amount > 10000)
+                {
+                    var isValid = await ValidateMultiSignatureAsync(vaultId, request.AuthorizedSigners, 2);
+                    if (!isValid)
+                    {
+                        throw new UnauthorizedAccessException("Insufficient signatures for card transaction");
+                    }
+                }
+
+                var balance = await GetBalanceAsync(vaultId);
+                if (balance < request.Amount)
+                {
+                    throw new InvalidOperationException("Insufficient vault balance for card transaction");
+                }
+
+                await UpdateBalanceAsync(vaultId, -request.Amount);
+
+                var transactionId = Guid.NewGuid().ToString();
+                
+                await _auditTrail.LogAsync("CardTransaction", new
+                {
+                    vaultId,
+                    transactionId,
+                    cardId = request.CardId,
+                    amount = request.Amount,
+                    merchant = request.MerchantName,
+                    transactionType = request.TransactionType
+                });
+
+                return new CardTransactionResult
+                {
+                    Success = true,
+                    TransactionId = transactionId,
+                    Amount = request.Amount,
+                    RemainingBalance = balance - request.Amount,
+                    Status = "approved"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("CardTransactionError", new { error = ex.Message, vaultId });
+                return new CardTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
             }
         }
 
