@@ -163,30 +163,13 @@ create_tls_from_keyvault() {
 }
 
 create_korenet_secrets() {
-    log_msg "[INFO] Creating/updating korenet-secrets"
+    log_msg "[INFO] Checking korenet-secrets (will be managed by Helm)"
     
-    local DATABASE_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password}"
-    local JWT_SECRET_KEY="${JWT_SECRET_KEY:-KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade}"
-    local ENCRYPTION_KEY="${ENCRYPTION_KEY:-S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=}"
-    local PAYLOCKX_API_KEY="${PAYLOCKX_API_KEY:-plx_live_sk_production_key}"
-    local RABBITMQ_PASSWORD="${RABBITMQ_PASSWORD:-korenet-rabbitmq-password}"
-    local REDIS_PASSWORD="${REDIS_PASSWORD:-korenet-redis-password}"
-    local POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-korenet-postgres-password}"
-    local CONTROLCENTER_AUTH_TOKEN="${CONTROLCENTER_AUTH_TOKEN:-cc_live_sk_production_token}"
-    local MONITORING_API_KEY="${MONITORING_API_KEY:-mon_live_sk_production_key}"
-    
-    kubectl create secret generic korenet-secrets \
-        --from-literal=DATABASE_CONNECTION_STRING="$DATABASE_CONNECTION_STRING" \
-        --from-literal=JWT_SECRET_KEY="$JWT_SECRET_KEY" \
-        --from-literal=ENCRYPTION_KEY="$ENCRYPTION_KEY" \
-        --from-literal=PAYLOCKX_API_KEY="$PAYLOCKX_API_KEY" \
-        --from-literal=RABBITMQ_PASSWORD="$RABBITMQ_PASSWORD" \
-        --from-literal=REDIS_PASSWORD="$REDIS_PASSWORD" \
-        --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
-        --from-literal=CONTROLCENTER_AUTH_TOKEN="$CONTROLCENTER_AUTH_TOKEN" \
-        --from-literal=MONITORING_API_KEY="$MONITORING_API_KEY" \
-        -n "$NAMESPACE" \
-        --dry-run=client -o yaml | kubectl apply -f -
+    if kubectl get secret korenet-secrets -n "$NAMESPACE" >/dev/null 2>&1; then
+        log_msg "[INFO] korenet-secrets already exists"
+    else
+        log_msg "[INFO] korenet-secrets will be created by Helm deployment"
+    fi
 }
 
 deploy_umbrella_chart() {
