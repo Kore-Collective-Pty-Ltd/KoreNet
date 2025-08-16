@@ -47,6 +47,13 @@ global:
     korehq: "korehq.korenet.cloud"
     docs: "docs.korenet.cloud"
     charts: "charts.korenet.cloud"
+    service: "service.korenet.cloud"
+    oracle: "oracle.korenet.cloud"
+    korenow: "korenow.korenet.cloud"
+    koredex: "koredex.korenet.cloud"
+    exchange: "exchange.korenet.cloud"
+    governance: "governance.korenet.cloud"
+    compliance: "compliance.korenet.cloud"
     atomicswap: "atomicswap.korenet.cloud"
     smartcontract: "smartcontract.korenet.cloud"
     mesh: "mesh.korenet.cloud"
@@ -273,6 +280,38 @@ korenet-api:
           - path: /
             pathType: Prefix
       - host: charts.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: service.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: oracle.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: korenow.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: korehq.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: koredex.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: exchange.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: governance.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: compliance.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
