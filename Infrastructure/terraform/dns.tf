@@ -341,6 +341,14 @@ resource "azurerm_dns_a_record" "sentinelmobile" {
   records             = [var.kubernetes_external_ip]
 }
 
+resource "azurerm_dns_a_record" "sentinelweb" {
+  name                = "sentinelweb"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
 resource "azurerm_dns_a_record" "explorer" {
   name                = "explorer"
   zone_name           = azurerm_dns_zone.korenet_cloud.name

@@ -1,0 +1,16 @@
+apiVersion: v2
+name: koreledger-module
+description: KoreNet Ledger Module
+type: application
+version: 1.0.0
+appVersion: "1.0.8"
+keywords:
+  - korenet
+  - ledger
+  - blockchain
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud

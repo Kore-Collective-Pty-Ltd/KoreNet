@@ -158,3 +158,11 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/flashmint-module"
     condition: flashmint-module.enabled
+  - name: koreledger-module
+    version: "1.0.0"
+    repository: "file://./charts/koreledger-module"
+    condition: koreledger-module.enabled
+  - name: korenow-module
+    version: "1.0.0"
+    repository: "file://./charts/korenow-module"
+    condition: korenow-module.enabled
