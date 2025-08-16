@@ -52,8 +52,6 @@ global:
     korenow: "korenow.korenet.cloud"
     koredex: "koredex.korenet.cloud"
     exchange: "exchange.korenet.cloud"
-    governance: "governance.korenet.cloud"
-    compliance: "compliance.korenet.cloud"
     atomicswap: "atomicswap.korenet.cloud"
     smartcontract: "smartcontract.korenet.cloud"
     mesh: "mesh.korenet.cloud"
@@ -395,7 +393,6 @@ globalmeshDashboard:
           - service.korenet.cloud
           - oracle.korenet.cloud
           - korenow.korenet.cloud
-          - korehq.korenet.cloud
           - koredex.korenet.cloud
           - exchange.korenet.cloud
           - governance.korenet.cloud
