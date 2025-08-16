@@ -32,14 +32,11 @@ def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
         'username': 'bryan@korenet.cloud',
         'email': 'bryan@korenet.cloud',
         'role': 'superadmin',
-        'permissions': [
-            'vault:create', 'vault:read', 'vault:update', 'vault:delete',
-            'transfer:execute', 'transfer:read', 'transfer:approve',
-            'blockchain:access', 'blockchain:mainnet', 'blockchain:production',
-            'admin:access', 'vault_admin:access'
-        ],
+        'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access',
         'vault_access': ['*'],
-        'blockchain_mode': 'PRODUCTION'
+        'blockchain_mode': 'PRODUCTION',
+        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name': 'bryan@korenet.cloud',
+        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud'
     }
     
     return jwt.encode(payload, secret_bytes, algorithm='HS256')
