@@ -32,6 +32,7 @@ global:
     sentinel: "sentinel.korenet.cloud"
     sentinelapi: "sentinelapi.korenet.cloud"
     sentinelmobile: "sentinelmobile.korenet.cloud"
+    sentinelweb: "sentinelweb.korenet.cloud"
     explorer: "explorer.korenet.cloud"
     audit: "audit.korenet.cloud"
     bond: "bond.korenet.cloud"
@@ -226,6 +227,10 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
+      - host: sentinelweb.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
       - host: explorer.korenet.cloud
         paths:
           - path: /
@@ -365,6 +370,7 @@ globalmeshDashboard:
           - sentinel.korenet.cloud
           - sentinelapi.korenet.cloud
           - sentinelmobile.korenet.cloud
+          - sentinelweb.korenet.cloud
           - explorer.korenet.cloud
           - audit.korenet.cloud
           - bond.korenet.cloud
@@ -1058,3 +1064,89 @@ korevault-master-module:
     requests:
       cpu: 200m
       memory: 512Mi
+
+korehq-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5018
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5018"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+koreledger-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5019
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5019"
+    - name: LEDGER_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: DISTRIBUTED_LEDGER_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+korenow-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "1.0.8"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5020
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5020"
+    - name: KORENOW_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: REAL_TIME_PROCESSING
+      value: "true"
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
