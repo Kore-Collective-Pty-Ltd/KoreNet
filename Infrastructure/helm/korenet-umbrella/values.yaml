@@ -392,6 +392,14 @@ globalmeshDashboard:
           - korehq.korenet.cloud
           - docs.korenet.cloud
           - charts.korenet.cloud
+          - service.korenet.cloud
+          - oracle.korenet.cloud
+          - korenow.korenet.cloud
+          - korehq.korenet.cloud
+          - koredex.korenet.cloud
+          - exchange.korenet.cloud
+          - governance.korenet.cloud
+          - compliance.korenet.cloud
           - isdo.korenet.cloud
           - flashloan.korenet.cloud
           - flashmint.korenet.cloud
