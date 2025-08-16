@@ -184,3 +184,7 @@ flashloan-module:
 
 flashmint-module:
   enabled: true
+
+global:
+  security:
+    jwtSecret: "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
