@@ -1,0 +1,62 @@
+{
+  "messageHeader": {
+    "messageId": "SEPA20250816-0001",
+    "creationDateTime": "2025-08-16T09:51:08.310068Z",
+    "numberOfTransactions": 1,
+    "settlementMethod": "CLRG",
+    "clearingSystem": "SEPA"
+  },
+  "creditTransferInfo": {
+    "paymentId": {
+      "instructionId": "SEPA-0001",
+      "endToEndId": "AMC-INTL-23640"
+    },
+    "interbankSettlementAmount": {
+      "currency": "EUR",
+      "amount": "202000.00"
+    },
+    "interbankSettlementDate": "2025-08-16",
+    "debtorAgent": {
+      "financialInstitutionId": {
+        "bicfi": "SENDERBICXXX"
+      }
+    },
+    "creditorAgent": {
+      "financialInstitutionId": {
+        "bicfi": "TRUDBGSF"
+      }
+    },
+    "creditor": {
+      "name": "Hamilton Reserve Bank",
+      "postalAddress": {
+        "country": "BG"
+      }
+    },
+    "creditorAccount": {
+      "id": {
+        "iban": "BG22TRUD40059780011692"
+      }
+    },
+    "remittanceInformation": {
+      "unstructured": "Ambient Morrison Connect CC, 0010000023640, KoreID: 16082509/PT10260-3312-cc88-1989-8edb-2ac333"
+    }
+  },
+  "processingStatus": {
+    "status": "PENDING_APPROVAL",
+    "transactionId": "TXN-20250816-2530D269",
+    "approvalId": "d639110a-1777-48ce-bcb1-062e2fb9ca31",
+    "routingPath": "Barclays Quantum API -> ABN AMRO Netherlands",
+    "sepaReference": "SP2025081609502583548",
+    "estimatedCost": 101.0,
+    "processingTime": "~10 minutes",
+    "requiredApprovals": 2
+  },
+  "complianceInfo": {
+    "koreid": "16082509/PT10260-3312-cc88-1989-8edb-2ac333",
+    "amlScreening": "PASSED",
+    "kycVerification": "PASSED",
+    "sanctionsCheck": "PASSED",
+    "riskAssessment": "STANDARD",
+    "auditTrail": "COMPLETE"
+  }
+}
