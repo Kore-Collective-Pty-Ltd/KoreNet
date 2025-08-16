@@ -67,6 +67,9 @@ global:
     port: 5432
     name: "korenet_fabric"
     username: "korenet"
+  korevault:
+    jwtSecret: ""
+    hmacKey: ""
     
   messageBus:
     host: "rabbitmq"
@@ -1064,6 +1067,65 @@ korevault-master-module:
     requests:
       cpu: 200m
       memory: 512Mi
+korevault-module:
+  enabled: true
+  api:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenetsacr.azurecr.io/korevault-api
+      tag: "latest"
+      pullPolicy: Always
+    service:
+      type: ClusterIP
+      port: 80
+      targetPort: 5021
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+  worker:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenetsacr.azurecr.io/korevault-worker
+      tag: "latest"
+      pullPolicy: Always
+    service:
+      type: ClusterIP
+      port: 80
+      targetPort: 5022
+    resources:
+      limits:
+        cpu: 300m
+        memory: 384Mi
+      requests:
+        cpu: 150m
+        memory: 192Mi
+  migration:
+    enabled: true
+    image:
+      repository: korenetsacr.azurecr.io/korevault-migrate
+      tag: "latest"
+      pullPolicy: Always
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    hosts:
+      - host: vault.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korevault-tls
+        hosts:
+          - vault.korenet.cloud
 
 korehq-module:
   enabled: true
@@ -1150,3 +1212,4 @@ korenow-module:
     requests:
       cpu: 100m
       memory: 256Mi
+
