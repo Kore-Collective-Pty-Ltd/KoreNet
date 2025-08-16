@@ -1,9 +1,9 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/governance-module
+  repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: IfNotPresent
-  tag: "1.0.0"
+  tag: "1.0.8"
 
 imagePullSecrets: []
 nameOverride: ""
