@@ -10,7 +10,7 @@ import json
 import time
 from datetime import datetime
 
-BASE_URL = "http://localhost:5001"
+BASE_URL = "http://korenet-fabric-data:5001"
 PRODUCTION_API_URL = "https://api.korenet.cloud"
 
 def get_auth_token():

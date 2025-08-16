@@ -5,7 +5,7 @@ import json
 import sys
 from datetime import datetime
 
-LOCAL_URL = "https://localhost:5001"
+LOCAL_URL = "http://korenet-fabric-data:5001"
 PRODUCTION_URL = "https://api.korenet.cloud"
 
 def create_nedbank_institutional_vault():
