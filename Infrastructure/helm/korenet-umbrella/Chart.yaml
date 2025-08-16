@@ -74,6 +74,10 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/korerouter-module"
     condition: korerouter-module.enabled
+  - name: korevault-module
+    version: "1.0.0"
+    repository: "file://./charts/korevault-module"
+    condition: korevault-module.enabled
   - name: postgresql
     version: "12.1.9"
     repository: "https://charts.bitnami.com/bitnami"
