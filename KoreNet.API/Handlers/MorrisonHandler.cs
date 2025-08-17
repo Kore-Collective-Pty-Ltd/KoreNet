@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
@@ -26,12 +27,14 @@ namespace KoreNet.API.Handlers
         private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
 
-        public MorrisonHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail)
+        public MorrisonHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService)
         {
             _client = client;
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
         }
 
         public async Task<string> IssueKoreBlackCardAsync(Guid vaultId, string cardholderName)
@@ -76,7 +79,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> ProcessUltraCardRequestAsync(string cardType, string cardholderName, Guid vaultId)
         {
-            var cardId = Guid.NewGuid().ToString();
+            var cardId = _koreIdService.GenerateEntityKoreId();
             var cardNumber = GenerateTestCardNumber(cardType);
             var expiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy");
             var cvv = new Random().Next(100, 999).ToString();
@@ -171,7 +174,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            var cardId = Guid.NewGuid().ToString();
+            var cardId = _koreIdService.GenerateEntityKoreId();
             
             try
             {

@@ -9,6 +9,8 @@ using Fabric.Data.Data.Models;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Services;
+using Fabric.Data.Services;
 
 namespace Fabric.Data.Services
 {
@@ -19,16 +21,22 @@ namespace Fabric.Data.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<VaultGrpcService> _logger;
         private readonly PayLockXClient _paylockxClient;
+        private readonly IKoreIdService _koreIdService;
+        private readonly IKoreGuidRegistryService _koreGuidRegistryService;
 
         public VaultGrpcService(
             IVaultRepository vaultRepository,
             IEncryptionService encryption,
             IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
+            IKoreGuidRegistryService koreGuidRegistryService,
             ILogger<VaultGrpcService> logger = null)
         {
             _vaultRepository = vaultRepository;
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
+            _koreGuidRegistryService = koreGuidRegistryService;
             _logger = logger;
             _paylockxClient = new PayLockXClient(null, auditTrail);
         }
@@ -37,8 +45,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepository.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(request.VaultId);
 
                 if (vault == null)
                 {
@@ -50,7 +57,7 @@ namespace Fabric.Data.Services
                 return new GetVaultResponse
                 {
                     Found = true,
-                    VaultId = vault.Id.ToString(),
+                    VaultId = vault.Id,
                     Balance = vault.Balance,
                     Currency = vault.Currency,
                     OwnerId = decryptedOwnerId,
@@ -69,8 +76,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepository.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(request.VaultId);
 
                 if (vault == null)
                 {
@@ -80,7 +86,7 @@ namespace Fabric.Data.Services
                 vault.Balance += request.Delta;
                 await _vaultRepository.UpdateAsync(vault);
 
-                await _auditTrail.LogAsync("VaultBalanceUpdate", new { vaultId, delta = request.Delta, newBalance = vault.Balance });
+                await _auditTrail.LogAsync("VaultBalanceUpdate", new { vaultId = vault.Id, delta = request.Delta, newBalance = vault.Balance });
 
                 return new UpdateVaultResponse { Success = true };
             }
@@ -95,7 +101,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var vaultId = Guid.NewGuid();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
                 var encryptedOwnerId = await _encryption.EncryptAsync(request.OwnerId);
 
                 var vault = new VaultRecord
@@ -142,7 +148,7 @@ namespace Fabric.Data.Services
 
                     vaultSummaries.Add(new VaultSummaryProto
                     {
-                        VaultId = vault.Id.ToString(),
+                        VaultId = vault.Id,
                         VaultName = vault.VaultName,
                         Balance = vault.Balance,
                         Currency = vault.Currency,
@@ -168,8 +174,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepository.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(request.VaultId);
 
                 if (vault == null)
                 {
@@ -196,8 +201,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepository.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(request.VaultId);
 
                 if (vault == null)
                 {
@@ -266,8 +270,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var vaultId = Guid.Parse(request.VaultId);
-                var vault = await _vaultRepository.GetByIdAsync(vaultId);
+                var vault = await _vaultRepository.GetByIdAsync(request.VaultId);
 
                 if (vault == null)
                 {
@@ -368,14 +371,16 @@ namespace Fabric.Data.Services
             try
             {
                 var encryptedOwnerId = await _encryption.EncryptAsync(req.OwnerId);
-                var vaultId = Guid.NewGuid();
+                var vaultKoreId = req.OwnerId == "KV-MASTER" ? 
+                    _koreIdService.GenerateSpecialKoreId("MASTER", "01") : 
+                    _koreIdService.GenerateVaultKoreId();
 
                 var vaultType = Enum.Parse<VaultType>(req.VaultType, true);
                 var jurisdiction = Enum.Parse<JurisdictionType>(req.Jurisdiction, true);
 
                 var vault = new VaultRecord
                 {
-                    Id = req.OwnerId == "KV-MASTER" ? Guid.Parse("00000000-0000-0000-0000-500000000000") : vaultId,
+                    Id = vaultKoreId,
                     Balance = req.InitialBalance,
                     EncryptedOwnerId = encryptedOwnerId,
                     VaultType = vaultType,
@@ -398,7 +403,7 @@ namespace Fabric.Data.Services
 
                 await _vaultRepository.CreateAsync(vault);
 
-                await _auditTrail.LogVaultOperationAsync(vaultId.ToString(), "CreateInstitutionalVault", new
+                await _auditTrail.LogVaultOperationAsync(vaultKoreId, "CreateInstitutionalVault", new
                 {
                     ownerId = req.OwnerId,
                     vaultType = req.VaultType,
@@ -413,7 +418,7 @@ namespace Fabric.Data.Services
                 return new CreateInstitutionalVaultResponse
                 {
                     Success = true,
-                    VaultId = vaultId.ToString()
+                    VaultId = vaultKoreId
                 };
             }
             catch (Exception ex)
@@ -428,12 +433,12 @@ namespace Fabric.Data.Services
             try
             {
                 var encryptedOwnerId = await _encryption.EncryptAsync(req.OwnerId);
-                var vaultId = Guid.NewGuid();
+                var vaultKoreId = _koreIdService.GenerateVaultKoreId();
                 var jurisdiction = Enum.Parse<JurisdictionType>(req.Jurisdiction, true);
 
                 var vault = new VaultRecord
                 {
-                    Id = vaultId,
+                    Id = vaultKoreId,
                     Balance = req.InitialBalance,
                     EncryptedOwnerId = encryptedOwnerId,
                     VaultType = VaultType.Sovereign,
@@ -452,13 +457,13 @@ namespace Fabric.Data.Services
                 string callableInsuranceBondId = string.Empty;
                 if (req.GenerateCallableBond)
                 {
-                    callableInsuranceBondId = $"CIB-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
+                    callableInsuranceBondId = _koreIdService.GenerateCertificateKoreId();
                     vault.CallableInsuranceBondId = callableInsuranceBondId;
                 }
 
                 await _vaultRepository.CreateAsync(vault);
 
-                await _auditTrail.LogVaultOperationAsync(vaultId.ToString(), "CreateSovereignVault", new
+                await _auditTrail.LogVaultOperationAsync(vaultKoreId, "CreateSovereignVault", new
                 {
                     ownerId = req.OwnerId,
                     jurisdiction = req.Jurisdiction,
@@ -472,7 +477,7 @@ namespace Fabric.Data.Services
                 return new CreateSovereignVaultResponse
                 {
                     Success = true,
-                    VaultId = vaultId.ToString(),
+                    VaultId = vaultKoreId,
                     CallableInsuranceBondId = callableInsuranceBondId
                 };
             }
@@ -498,7 +503,7 @@ namespace Fabric.Data.Services
                         Count = g.Count(),
                         Vaults = { g.Select(v => new VaultInfo
                         {
-                            VaultId = v.Id.ToString(),
+                            VaultId = v.Id,
                             Balance = v.Balance,
                             VaultType = v.VaultType.ToString(),
                             MultiSigThreshold = v.MultiSigThreshold,
@@ -546,7 +551,7 @@ namespace Fabric.Data.Services
                 return new RegisterBankAccountResponse
                 {
                     Success = true,
-                    PairingId = Guid.NewGuid().ToString()
+                    PairingId = _koreIdService.GenerateEntityKoreId()
                 };
             }
             catch (Exception ex)
@@ -597,7 +602,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var bondId = $"CIB-{req.VaultId}-{DateTime.UtcNow:yyyyMMdd}";
+                var bondId = _koreIdService.GenerateCertificateKoreId();
                 var bondCertificate = $"CALLABLE_INSURANCE_BOND_{bondId}_JURISDICTION_{req.Jurisdiction}_AMOUNT_{req.VaultBalance:F4}_ISSUED_{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}";
 
                 await _auditTrail.LogComplianceEventAsync($"{req.Jurisdiction}_CALLABLE_BOND", new
@@ -630,7 +635,7 @@ namespace Fabric.Data.Services
             {
                 new VaultRecord
                 {
-                    Id = Guid.Parse("00000000-0000-0000-0000-750000000000"),
+                    Id = _koreIdService.GenerateSpecialKoreId("INSTANT", "01"),
                     EncryptedOwnerId = masterVault.EncryptedOwnerId,
                     Balance = 75000000000.0,
                     VaultType = VaultType.Institutional,
@@ -647,7 +652,7 @@ namespace Fabric.Data.Services
                 },
                 new VaultRecord
                 {
-                    Id = Guid.Parse("00000000-0000-0000-0000-900000000000"),
+                    Id = _koreIdService.GenerateSpecialKoreId("CRYPTO", "01"),
                     EncryptedOwnerId = masterVault.EncryptedOwnerId,
                     Balance = 90000000000.0,
                     VaultType = VaultType.Institutional,
@@ -664,7 +669,7 @@ namespace Fabric.Data.Services
                 },
                 new VaultRecord
                 {
-                    Id = Guid.Parse("00000000-0000-0000-0000-150000000000"),
+                    Id = _koreIdService.GenerateSpecialKoreId("COMPLIANCE", "01"),
                     EncryptedOwnerId = masterVault.EncryptedOwnerId,
                     Balance = 15000000000.0,
                     VaultType = VaultType.Institutional,
@@ -684,9 +689,9 @@ namespace Fabric.Data.Services
             foreach (var subVault in subVaults)
             {
                 await _vaultRepository.CreateAsync(subVault);
-                await _auditTrail.LogVaultOperationAsync(subVault.Id.ToString(), "CreateMasterVaultSubVault", new
+                await _auditTrail.LogVaultOperationAsync(subVault.Id, "CreateMasterVaultSubVault", new
                 {
-                    subVaultId = subVault.Id.ToString(),
+                    subVaultId = subVault.Id,
                     vaultType = subVault.RegulatoryComplianceLevel,
                     balance = subVault.Balance,
                     auditTrail = subVault.AuditTrail
