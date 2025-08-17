@@ -166,3 +166,7 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/korenow-module"
     condition: korenow-module.enabled
+  - name: stripe-webhook
+    version: "1.0.0"
+    repository: "file://./charts/stripe-webhook"
+    condition: stripe-webhook.enabled
