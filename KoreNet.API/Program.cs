@@ -122,6 +122,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
+builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
@@ -173,6 +174,15 @@ builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>();
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
+
+builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReportingService, Common.Fabric.Services.ReportingService>();
+builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabric.Services.CardZoneService>();
+builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
+
+builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
+builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped(provider =>
 {
@@ -302,6 +312,45 @@ app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
 {
     context.Items["SkipAuth"] = true;
     await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
+}).AllowAnonymous();
+
+app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
+{
+    context.Items["SkipAuth"] = true;
+    
+    var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
+    if (string.IsNullOrEmpty(signature))
+    {
+        context.Response.StatusCode = 400;
+        await context.Response.WriteAsync("Missing Stripe signature");
+        return;
+    }
+
+    using var reader = new StreamReader(context.Request.Body);
+    var payload = await reader.ReadToEndAsync();
+
+    if (!await stripeWebhookService.ValidateWebhookSignatureAsync(payload, signature))
+    {
+        context.Response.StatusCode = 400;
+        await context.Response.WriteAsync("Invalid signature");
+        return;
+    }
+
+    try
+    {
+        var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature, 
+            context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
+        
+        await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
+        
+        context.Response.StatusCode = 200;
+        await context.Response.WriteAsync("OK");
+    }
+    catch (Exception ex)
+    {
+        context.Response.StatusCode = 500;
+        await context.Response.WriteAsync($"Webhook processing failed: {ex.Message}");
+    }
 }).AllowAnonymous();
 
 app.MapGet("/health", () => Results.Ok(new
