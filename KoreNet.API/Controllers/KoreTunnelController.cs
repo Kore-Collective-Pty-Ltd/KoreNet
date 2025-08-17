@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Services;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -12,19 +13,22 @@ namespace KoreNet.API.Controllers
     {
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
+        private readonly IKoreIdService _koreIdService;
 
         public KoreTunnelController(
             IAuditTrail auditTrail,
-            IEncryptionService encryption)
+            IEncryptionService encryption,
+            IKoreIdService koreIdService)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
+            _koreIdService = koreIdService;
         }
 
         [HttpPost("perpetual-settlement")]
         public async Task<IActionResult> ProcessPerpetualSettlement([FromBody] dynamic request)
         {
-            var settlementId = Guid.NewGuid().ToString();
+            var settlementId = _koreIdService.GenerateTransactionKoreId();
             
             await _auditTrail.LogAsync("PerpetualSettlementStarted", new
             {
@@ -37,7 +41,7 @@ namespace KoreNet.API.Controllers
             {
                 SettlementId = settlementId,
                 ContractAddress = "0xKT01...PerpetualV2",
-                ZkProof = $"PLONK_PROOF_{Guid.NewGuid():N}",
+                ZkProof = $"PLONK_PROOF_{_koreIdService.GenerateEntityKoreId()}",
                 Status = "SETTLED",
                 FinalityTime = 0.2,
                 Timestamp = DateTime.UtcNow
@@ -49,7 +53,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("quantum-atomic-proof-cascade")]
         public async Task<IActionResult> ProcessQuantumAtomicProofCascade([FromBody] dynamic request)
         {
-            var cascadeId = Guid.NewGuid().ToString();
+            var cascadeId = _koreIdService.GenerateTransactionKoreId();
             
             await _auditTrail.LogAsync("QuantumAtomicProofCascadeStarted", new
             {
@@ -74,7 +78,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("swift-to-erc7689")]
         public async Task<IActionResult> ProcessSwiftToErc7689([FromBody] dynamic request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            var channelId = _koreIdService.GenerateTransactionKoreId();
             var startTime = DateTime.UtcNow;
             
             await _auditTrail.LogAsync("SwiftToErc7689Started", new
@@ -90,7 +94,7 @@ namespace KoreNet.API.Controllers
                 Status = "COMPLETED",
                 Protocol = "SWIFT→ERC7689",
                 SettlementTime = "0.4s",
-                TokenAddress = $"0x{Guid.NewGuid():N}",
+                TokenAddress = $"0x{_koreIdService.GenerateEntityKoreId()}",
                 ProcessingTime = (DateTime.UtcNow - startTime).TotalSeconds,
                 FinalityTime = 0.4,
                 Timestamp = DateTime.UtcNow
@@ -102,7 +106,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("usdc-to-fednow")]
         public async Task<IActionResult> ProcessUsdcToFedNow([FromBody] dynamic request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            var channelId = _koreIdService.GenerateTransactionKoreId();
             var startTime = DateTime.UtcNow;
             
             await _auditTrail.LogAsync("UsdcToFedNowStarted", new
@@ -130,7 +134,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("visa-to-skrx")]
         public async Task<IActionResult> ProcessVisaToSkrX([FromBody] dynamic request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            var channelId = _koreIdService.GenerateTransactionKoreId();
             var startTime = DateTime.UtcNow;
             
             await _auditTrail.LogAsync("VisaToSkrXStarted", new
@@ -158,7 +162,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("quantum-atomic-swap")]
         public async Task<IActionResult> ProcessQuantumAtomicSwap([FromBody] dynamic request)
         {
-            var swapId = Guid.NewGuid().ToString();
+            var swapId = _koreIdService.GenerateTransactionKoreId();
             var startTime = DateTime.UtcNow;
             
             await _auditTrail.LogAsync("QuantumAtomicSwapStarted", new
@@ -167,7 +171,7 @@ namespace KoreNet.API.Controllers
                 quantumFinality = "0.001s"
             });
 
-            var entanglementProof = $"QEP_{Guid.NewGuid():N}";
+            var entanglementProof = $"QEP_{_koreIdService.GenerateEntityKoreId()}";
             var swapProof = $"QUANTUM_SWAP_{swapId}_{DateTime.UtcNow.Ticks}";
 
             var result = new
@@ -188,7 +192,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("web3-vault-network")]
         public async Task<IActionResult> InitializeWeb3VaultNetwork([FromBody] dynamic request)
         {
-            var networkId = Guid.NewGuid().ToString();
+            var networkId = _koreIdService.GenerateEntityKoreId();
             
             await _auditTrail.LogAsync("Web3VaultNetworkInitialized", new
             {
@@ -215,7 +219,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("two-phase-commit")]
         public async Task<IActionResult> ExecuteTwoPhaseCommit([FromBody] dynamic request)
         {
-            var transactionId = Guid.NewGuid().ToString();
+            var transactionId = _koreIdService.GenerateTransactionKoreId();
             
             await _auditTrail.LogAsync("TwoPhaseCommitStarted", new
             {
@@ -241,7 +245,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("distributed-ledger-sync")]
         public async Task<IActionResult> SynchronizeLedger([FromBody] dynamic request)
         {
-            var syncId = Guid.NewGuid().ToString();
+            var syncId = _koreIdService.GenerateTransactionKoreId();
             
             await _auditTrail.LogAsync("LedgerSyncStarted", new
             {
@@ -267,7 +271,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("conflict-resolution")]
         public async Task<IActionResult> ResolveConflict([FromBody] dynamic request)
         {
-            var resolutionId = Guid.NewGuid().ToString();
+            var resolutionId = _koreIdService.GenerateTransactionKoreId();
             
             await _auditTrail.LogAsync("ConflictResolutionStarted", new
             {
@@ -291,7 +295,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("dynamic-liquidity-pool")]
         public async Task<IActionResult> CalculateDynamicPool([FromBody] dynamic request)
         {
-            var poolId = Guid.NewGuid().ToString();
+            var poolId = _koreIdService.GenerateEntityKoreId();
             
             await _auditTrail.LogAsync("DynamicPoolCalculationStarted", new
             {
@@ -317,7 +321,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("rebalancing")]
         public async Task<IActionResult> ExecuteRebalancing([FromBody] dynamic request)
         {
-            var rebalancingId = Guid.NewGuid().ToString();
+            var rebalancingId = _koreIdService.GenerateTransactionKoreId();
             
             await _auditTrail.LogAsync("RebalancingStarted", new
             {
@@ -342,7 +346,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("stress-test")]
         public async Task<IActionResult> RunStressTest([FromBody] dynamic request)
         {
-            var testId = Guid.NewGuid().ToString();
+            var testId = _koreIdService.GenerateEntityKoreId();
             
             await _auditTrail.LogAsync("StressTestStarted", new
             {
@@ -370,7 +374,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("fatf-x-compliance")]
         public async Task<IActionResult> ValidateFatfXCompliance([FromBody] dynamic request)
         {
-            var validationId = Guid.NewGuid().ToString();
+            var validationId = _koreIdService.GenerateEntityKoreId();
             
             await _auditTrail.LogAsync("FatfXValidationStarted", new
             {
@@ -400,7 +404,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("basel-iv-compliance")]
         public async Task<IActionResult> ValidateBaselIVCompliance([FromBody] dynamic request)
         {
-            var validationId = Guid.NewGuid().ToString();
+            var validationId = _koreIdService.GenerateEntityKoreId();
             
             await _auditTrail.LogAsync("BaselIVValidationStarted", new
             {
@@ -430,7 +434,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("multi-jurisdictional-compliance")]
         public async Task<IActionResult> ProcessMultiJurisdictionalCompliance([FromBody] dynamic request)
         {
-            var processId = Guid.NewGuid().ToString();
+            var processId = _koreIdService.GenerateEntityKoreId();
             
             await _auditTrail.LogAsync("MultiJurisdictionalProcessingStarted", new
             {
@@ -460,7 +464,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("cbdc-bridge-compliance")]
         public async Task<IActionResult> ValidateCBDCBridgeCompliance([FromBody] dynamic request)
         {
-            var validationId = Guid.NewGuid().ToString();
+            var validationId = _koreIdService.GenerateEntityKoreId();
             
             await _auditTrail.LogAsync("CBDCBridgeComplianceStarted", new
             {
