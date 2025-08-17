@@ -3,6 +3,7 @@ using KoreNet.API.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
+using Common.Fabric.Services;
 using System.Text.Json;
 
 namespace KoreNet.API.Services
@@ -12,6 +13,7 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IMessageBus _messageBus;
+        private readonly IKoreIdService _koreIdService;
         private readonly Dictionary<string, ApprovalRequest> _approvalRequests = new();
         private readonly Dictionary<string, ApprovalRule> _approvalRules = new();
         private readonly Dictionary<string, List<ApprovalNotification>> _userNotifications = new();
@@ -19,11 +21,13 @@ namespace KoreNet.API.Services
         public ApprovalWorkflowService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
-            IMessageBus messageBus)
+            IMessageBus messageBus,
+            IKoreIdService koreIdService)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _messageBus = messageBus;
+            _koreIdService = koreIdService;
             InitializeDefaultRules();
         }
 
@@ -35,7 +39,7 @@ namespace KoreNet.API.Services
 
             var approvalRequest = new ApprovalRequest
             {
-                PaymentId = Guid.NewGuid().ToString(),
+                PaymentId = _koreIdService.GenerateTransactionKoreId(),
                 PaymentType = "bank_transfer",
                 Amount = (double)request.Amount,
                 Currency = request.Currency,
@@ -157,7 +161,7 @@ namespace KoreNet.API.Services
 
         public async Task<ApprovalRule> CreateApprovalRuleAsync(ApprovalRule rule)
         {
-            rule.RuleId = Guid.NewGuid().ToString();
+            rule.RuleId = _koreIdService.GenerateEntityKoreId();
             _approvalRules[rule.RuleId] = rule;
 
             await _auditTrail.LogAsync("ApprovalRuleCreated", new
