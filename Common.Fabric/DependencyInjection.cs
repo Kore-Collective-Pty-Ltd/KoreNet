@@ -26,6 +26,12 @@ namespace Common.Fabric
             services.AddScoped<IKoreIdService, KoreIdService>();
             services.AddScoped<IKoreIdDisplayGenerator, KoreIdDisplayGenerator>();
 
+            services.AddScoped<IPolicyEngineService, PolicyEngineService>();
+            services.AddScoped<IReconciliationService, ReconciliationService>();
+            services.AddScoped<IReportingService, ReportingService>();
+            services.AddScoped<ICardZoneService, CardZoneService>();
+            services.AddScoped<IEscrowEngineService, EscrowEngineService>();
+
             return services;
         }
     }
