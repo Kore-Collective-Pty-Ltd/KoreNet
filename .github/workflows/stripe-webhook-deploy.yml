@@ -22,20 +22,6 @@ concurrency:
   group: stripe-webhook-${{ github.ref }}
   cancel-in-progress: false
 
-  diagnostic:
-    name: Diagnostic (always)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Print GitHub context
-        run: |
-          echo "event_name=${{ github.event_name }}"
-          echo "ref=${{ github.ref }}"
-          echo "sha=${{ github.sha }}"
-          echo "actor=${{ github.actor }}"
-          echo "workflow=${{ github.workflow }}"
-          echo "run_id=${{ github.run_id }}"
-          echo "run_attempt=${{ github.run_attempt }}"
-
 jobs:
   helm-lint:
     name: Helm Lint (PR)
@@ -118,6 +104,11 @@ jobs:
           sudo apt-get install -y jq
 
       - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ secrets.AKS_RESOURCE_GROUP }}
+          cluster-name: ${{ secrets.AKS_CLUSTER_NAME }}
+
       - name: Ensure TLS secret korenet-api-tls
         env:
           NS: ${{ matrix.namespace }}
@@ -134,11 +125,6 @@ jobs:
           else
             echo "TLS secret korenet-api-tls already exists in ${NS}"
           fi
-
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: ${{ secrets.AKS_RESOURCE_GROUP }}
-          cluster-name: ${{ secrets.AKS_CLUSTER_NAME }}
 
       - name: Install Helm
         uses: azure/setup-helm@v4
