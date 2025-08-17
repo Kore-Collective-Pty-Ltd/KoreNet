@@ -193,12 +193,15 @@ jobs:
           - environment: dev
             namespace: korenet-dev
             environment_name: dev
+            stripe_secret_key_name: DEV_STRIPE_WEBHOOK_SECRET
           - environment: staging
             namespace: korenet-staging
             environment_name: staging
+            stripe_secret_key_name: STAGING_STRIPE_WEBHOOK_SECRET
           - environment: production
             namespace: korenet
             environment_name: production
+            stripe_secret_key_name: PROD_STRIPE_WEBHOOK_SECRET
     environment: ${{ matrix.environment_name }}
     steps:
       - name: Checkout
@@ -251,9 +254,10 @@ jobs:
       - name: Create/Update Stripe webhook secret
         env:
           NS: ${{ matrix.namespace }}
+          STRIPE_SECRET_VALUE: ${{ secrets[ matrix.stripe_secret_key_name ] }}
         run: |
           kubectl -n "${NS}" create secret generic stripe-webhook-secret \
-            --from-literal=webhook-secret="${{ secrets.STRIPE_WEBHOOK_SECRET }}" \
+            --from-literal=webhook-secret="${STRIPE_SECRET_VALUE}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Helm dependency update
