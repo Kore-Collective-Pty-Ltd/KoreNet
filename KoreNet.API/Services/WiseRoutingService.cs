@@ -1,4 +1,5 @@
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 
 namespace KoreNet.API.Services
 {
@@ -12,17 +13,20 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<WiseRoutingService> _logger;
 
         public WiseRoutingService(
             HttpClient httpClient,
             IConfiguration configuration,
             IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
             ILogger<WiseRoutingService> logger)
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -65,7 +69,7 @@ namespace KoreNet.API.Services
                 return new WiseRoutingResult
                 {
                     Success = true,
-                    WiseTransferId = $"WISE_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..8]}",
+                    WiseTransferId = _koreIdService.GenerateTransactionKoreId(),
                     Status = "transfer_initiated",
                     AccountHolder = "BW Maiden",
                     TargetIban = request.TargetIban

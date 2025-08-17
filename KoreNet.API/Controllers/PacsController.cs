@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using System.ComponentModel.DataAnnotations;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -15,6 +16,7 @@ namespace KoreNet.API.Controllers
         private readonly IWiseRoutingService _wiseService;
         private readonly IApprovalWorkflowService _approvalService;
         private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<PacsController> _logger;
 
         public PacsController(
@@ -22,12 +24,14 @@ namespace KoreNet.API.Controllers
             IWiseRoutingService wiseService,
             IApprovalWorkflowService approvalService,
             IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
             ILogger<PacsController> logger)
         {
             _barclaysService = barclaysService;
             _wiseService = wiseService;
             _approvalService = approvalService;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -58,7 +62,7 @@ namespace KoreNet.API.Controllers
                         }
                     };
 
-                    var approvalId = Guid.NewGuid().ToString();
+                    var approvalId = _koreIdService.GenerateEntityKoreId();
 
                     var routingResult = await _barclaysService.RouteToWiseAsync(new BarclaysWiseRoutingRequest
                     {
@@ -120,7 +124,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
 
-                var cancellationId = Guid.NewGuid().ToString();
+                var cancellationId = _koreIdService.GenerateTransactionKoreId();
 
                 return Ok(new
                 {
