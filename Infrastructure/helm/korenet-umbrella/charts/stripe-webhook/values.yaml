@@ -184,3 +184,13 @@ env:
   - name: STRIPE_WEBHOOK_SECRET
     secretName: stripe-webhook-secret
     secretKey: webhook-secret
+
+monitoring:
+  alerts:
+    enabled: true
+    window: 5m
+    errorRateThreshold: 0.05
+    p95LatencySeconds: 1
+    p99LatencySeconds: 2
+    for: 10m
+    severity: warning
