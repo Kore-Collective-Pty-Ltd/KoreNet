@@ -6,6 +6,10 @@ on:
     paths:
       - 'Infrastructure/helm/korenet-umbrella/**'
       - '.github/workflows/stripe-webhook-deploy.yml'
+  pull_request:
+    paths:
+      - 'Infrastructure/helm/korenet-umbrella/**'
+      - '.github/workflows/stripe-webhook-deploy.yml'
   workflow_dispatch:
 
 env:
@@ -16,7 +20,20 @@ env:
   NAMESPACE: korenet
 
 jobs:
+  helm-lint:
+    name: Helm Lint (no deploy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+      - name: Lint stripe-webhook subchart
+        run: |
+          helm lint Infrastructure/helm/korenet-umbrella/charts/stripe-webhook
+
   build-and-push:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -47,12 +64,13 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.Image_Name || env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.Image_Name || env.IMAGE_NAME }}:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build-and-push
     runs-on: ubuntu-latest
     environment: production
