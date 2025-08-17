@@ -18,9 +18,9 @@ namespace Fabric.Data.Repositories.Impl
             _context = context;
         }
 
-        public async Task<VaultRecord?> GetByIdAsync(Guid id)
+        public async Task<VaultRecord?> GetByIdAsync(string koreId)
         {
-            return await _context.Vaults.FirstOrDefaultAsync(v => v.Id == id);
+            return await _context.Vaults.FirstOrDefaultAsync(v => v.Id == koreId);
         }
 
         public async Task<VaultRecord> CreateAsync(VaultRecord vault)
@@ -48,14 +48,14 @@ namespace Fabric.Data.Repositories.Impl
                 .ToListAsync();
         }
 
-        public async Task<bool> ExistsAsync(Guid id)
+        public async Task<bool> ExistsAsync(string koreId)
         {
-            return await _context.Vaults.AnyAsync(v => v.Id == id);
+            return await _context.Vaults.AnyAsync(v => v.Id == koreId);
         }
 
-        public async Task DeleteAsync(Guid id)
+        public async Task DeleteAsync(string koreId)
         {
-            var vault = await GetByIdAsync(id);
+            var vault = await GetByIdAsync(koreId);
             if (vault != null)
             {
                 _context.Vaults.Remove(vault);
