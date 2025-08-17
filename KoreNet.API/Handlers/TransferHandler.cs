@@ -45,7 +45,7 @@ namespace KoreNet.API.Handlers
             IConfiguration configuration,
             IServiceProvider serviceProvider,
             IWiseBusinessService wiseBusinessService,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
             Common.Fabric.Services.IPolicyEngineService policyEngine,
             Common.Fabric.Services.IEscrowEngineService escrowEngine)
         {
