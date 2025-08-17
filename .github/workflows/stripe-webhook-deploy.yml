@@ -112,7 +112,29 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Install jq
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq
+
       - name: Set AKS context
+      - name: Ensure TLS secret korenet-api-tls
+        env:
+          NS: ${{ matrix.namespace }}
+        run: |
+          if ! kubectl -n "${NS}" get secret korenet-api-tls >/dev/null 2>&1; then
+            if kubectl -n korenet get secret korenet-api-tls -o json >/dev/null 2>&1; then
+              kubectl -n korenet get secret korenet-api-tls -o json | \
+                jq --arg ns "${NS}" '.metadata |= (.namespace=$ns) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
+                kubectl -n "${NS}" apply -f -
+              echo "Copied korenet-api-tls from korenet to ${NS}"
+            else
+              echo "TLS secret korenet-api-tls not found in korenet namespace; skipping copy."
+            fi
+          else
+            echo "TLS secret korenet-api-tls already exists in ${NS}"
+          fi
+
         uses: azure/aks-set-context@v4
         with:
           resource-group: ${{ secrets.AKS_RESOURCE_GROUP }}
