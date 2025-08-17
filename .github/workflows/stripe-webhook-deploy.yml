@@ -22,6 +22,20 @@ concurrency:
   group: stripe-webhook-${{ github.ref }}
   cancel-in-progress: false
 
+  diagnostic:
+    name: Diagnostic (always)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print GitHub context
+        run: |
+          echo "event_name=${{ github.event_name }}"
+          echo "ref=${{ github.ref }}"
+          echo "sha=${{ github.sha }}"
+          echo "actor=${{ github.actor }}"
+          echo "workflow=${{ github.workflow }}"
+          echo "run_id=${{ github.run_id }}"
+          echo "run_attempt=${{ github.run_attempt }}"
+
 jobs:
   helm-lint:
     name: Helm Lint (PR)
