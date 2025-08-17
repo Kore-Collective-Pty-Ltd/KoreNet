@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stripe-webhook-grafana-dashboard
+  labels:
+    grafana_dashboard: "1"
+    app: stripe-webhook
+data:
+  stripe-webhook-dashboard.json: |
+{{ .Files.Get "dashboards/stripe-webhook-dashboard.json" | indent 4 }}

@@ -73,7 +73,17 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build-and-push
     runs-on: ubuntu-latest
-    environment: production
+    strategy:
+      matrix:
+        environment: [dev, staging, production]
+        include:
+          - environment: dev
+            namespace: korenet-dev
+          - environment: staging
+            namespace: korenet-staging
+          - environment: production
+            namespace: korenet
+    environment: ${{ matrix.environment }}
     permissions:
       contents: read
       id-token: write
@@ -98,12 +108,16 @@ jobs:
         uses: azure/setup-helm@v4
 
       - name: Ensure namespace
+        env:
+          NS: ${{ matrix.namespace }}
         run: |
-          kubectl create namespace "${NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create namespace "${NS}" --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Create/Update Stripe webhook secret
+        env:
+          NS: ${{ matrix.namespace }}
         run: |
-          kubectl -n "${NAMESPACE}" create secret generic stripe-webhook-secret \
+          kubectl -n "${NS}" create secret generic stripe-webhook-secret \
             --from-literal=webhook-secret="${{ secrets.STRIPE_WEBHOOK_SECRET }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
@@ -113,9 +127,11 @@ jobs:
 
       - name: Helm upgrade
         working-directory: ${{ env.CHART_DIR }}
+        env:
+          NS: ${{ matrix.namespace }}
         run: |
           helm upgrade --install "${RELEASE_NAME}" . \
-            --namespace "${NAMESPACE}" \
+            --namespace "${NS}" \
             --set stripe-webhook.enabled=true \
             --set stripe-webhook.image.repository="${REGISTRY}/${IMAGE_NAME}" \
             --set stripe-webhook.image.tag="${GITHUB_SHA}"
