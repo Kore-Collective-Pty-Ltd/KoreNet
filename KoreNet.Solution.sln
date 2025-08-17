@@ -52,6 +52,9 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVaultDAO.Module", "KoreVaultDAO.Module\KoreVaultDAO.Module.csproj", "{4E5F6D7C-8A9B-0F1E-2D3C-4F5E6A7B8C9D}"
 EndProject
 
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVault.Master", "KoreVault.Master\KoreVault.Master.csproj", "{5F6E7D8C-9A0B-1F2E-3D4C-5F6E7A8B9C0D}"
+EndProject
+
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreDoctor.Module", "KoreDoctor.Module\KoreDoctor.Module.csproj", "{N4O5P6Q7-R8S9-ABCD-789A-456789ABCDEF}"
 EndProject
 
@@ -137,5 +140,9 @@ Global
 		{4E5F6D7C-8A9B-0F1E-2D3C-4F5E6A7B8C9D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4E5F6D7C-8A9B-0F1E-2D3C-4F5E6A7B8C9D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4E5F6D7C-8A9B-0F1E-2D3C-4F5E6A7B8C9D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F6E7D8C-9A0B-1F2E-3D4C-5F6E7A8B9C0D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F6E7D8C-9A0B-1F2E-3D4C-5F6E7A8B9C0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F6E7D8C-9A0B-1F2E-3D4C-5F6E7A8B9C0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F6E7D8C-9A0B-1F2E-3D4C-5F6E7A8B9C0D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
