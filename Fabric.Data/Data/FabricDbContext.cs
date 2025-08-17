@@ -25,12 +25,29 @@ namespace Fabric.Data.Data
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
 
+            model.Entity<VaultRecord>()
+                .HasKey(v => v.Id);
+            
+            model.Entity<VaultRecord>()
+                .Property(v => v.Id)
+                .HasMaxLength(34);
 
             model.Entity<VaultRecord>()
                 .Property(e => e.AuthorizedSigners)
                 .HasConversion(
                     v => string.Join(',', v),
                     v => v.Split(',', StringSplitOptions.RemoveEmptyEntries));
+
+            model.Entity<BankAccountPairing>()
+                .HasKey(b => b.Id);
+            
+            model.Entity<BankAccountPairing>()
+                .Property(b => b.Id)
+                .HasMaxLength(34);
+            
+            model.Entity<BankAccountPairing>()
+                .Property(b => b.VaultId)
+                .HasMaxLength(34);
 
             model.Entity<BankAccountPairing>()
                 .Property(e => e.AuthorizedSigners)
@@ -43,6 +60,19 @@ namespace Fabric.Data.Data
                 .WithMany()
                 .HasForeignKey(b => b.VaultId);
 
+            model.Entity<IdentityRecord>()
+                .HasKey(i => i.Id);
+            
+            model.Entity<IdentityRecord>()
+                .Property(i => i.Id)
+                .HasMaxLength(34);
+
+            model.Entity<KoreGuidRegistry>()
+                .HasKey(k => k.DisplayId);
+            
+            model.Entity<KoreGuidRegistry>()
+                .Property(k => k.DisplayId)
+                .HasMaxLength(34);
 
             model.Entity<KoreSequence>()
                  .HasKey(s => new { s.MonthYear, s.CurrentType, s.Treasury, s.Network, s.Currency });

@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
+using Common.Fabric.Services;
 using Fabric.Data.Data.Models;
 using Fabric.Data.Repositories;
 
@@ -13,17 +14,20 @@ namespace KoreNet.API.Handlers
         private readonly IBankAccountPairingRepository _bankAccountRepository;
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
 
         public BankRegistrationHandler(
             Fabric.Data.Protos.FabricData.FabricDataClient client,
             IBankAccountPairingRepository bankAccountRepository,
             IRegulatoryComplianceService complianceService,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IKoreIdService koreIdService)
         {
             _client = client;
             _bankAccountRepository = bankAccountRepository;
             _complianceService = complianceService;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
         }
 
         public async Task<string> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, string regulatoryComplianceLevel)
@@ -76,7 +80,7 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        public async Task<string> RegisterBankAccountAsync(Guid vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
+        public async Task<string> RegisterBankAccountAsync(string vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
         {
             await _auditTrail.LogAsync("RegisterBankAccount", new { vaultId, bankName, swiftCode, jurisdiction });
 
@@ -90,7 +94,7 @@ namespace KoreNet.API.Handlers
 
             var pairing = new BankAccountPairing
             {
-                Id = Guid.NewGuid(),
+                Id = _koreIdService.GenerateEntityKoreId(),
                 VaultId = vaultId,
                 BankName = bankName,
                 SwiftCode = swiftCode,
@@ -105,10 +109,10 @@ namespace KoreNet.API.Handlers
             };
 
             var createdPairing = await _bankAccountRepository.CreateAsync(pairing);
-            return createdPairing.Id.ToString();
+            return createdPairing.Id;
         }
 
-        public async Task<object> ValidateJurisdictionComplianceAsync(Guid vaultId, string jurisdiction, string operationType, double amount)
+        public async Task<object> ValidateJurisdictionComplianceAsync(string vaultId, string jurisdiction, string operationType, double amount)
         {
             await _auditTrail.LogAsync("ValidateJurisdictionCompliance", new { vaultId, jurisdiction, operationType, amount });
 
@@ -124,11 +128,11 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        public async Task<object> GenerateCallableInsuranceBondAsync(Guid vaultId, string jurisdiction, double vaultBalance)
+        public async Task<object> GenerateCallableInsuranceBondAsync(string vaultId, string jurisdiction, double vaultBalance)
         {
             await _auditTrail.LogAsync("GenerateCallableInsuranceBond", new { vaultId, jurisdiction, vaultBalance });
 
-            var bondId = $"CIB-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
+            var bondId = $"CIB-{vaultId}-{DateTime.UtcNow:yyyyMMdd}";
             var bondCertificate = $"CALLABLE_INSURANCE_BOND_{bondId}_JURISDICTION_{jurisdiction}_AMOUNT_{vaultBalance:F4}_ISSUED_{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}";
 
             await _auditTrail.LogComplianceEventAsync($"{jurisdiction}_CALLABLE_BOND", new
@@ -149,7 +153,7 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        public async Task<string> RegisterGlobalCollateralAccountAsync(Guid vaultId, string accountHolderName, string accountNumber, string collateralType, bool enableInfinityFeatures, bool enableMoneyCreation, bool enableGoldCertificates)
+        public async Task<string> RegisterGlobalCollateralAccountAsync(string vaultId, string accountHolderName, string accountNumber, string collateralType, bool enableInfinityFeatures, bool enableMoneyCreation, bool enableGoldCertificates)
         {
             try
             {
@@ -164,7 +168,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new BankAccountPairing
                 {
-                    Id = Guid.NewGuid(),
+                    Id = _koreIdService.GenerateEntityKoreId(),
                     VaultId = vaultId,
                     BankName = "Global Collateral Bank",
                     AccountNumber = accountNumber,
@@ -195,7 +199,7 @@ namespace KoreNet.API.Handlers
                     collateralType
                 });
 
-                return result.Id.ToString();
+                return result.Id;
             }
             catch (Exception ex)
             {
@@ -204,7 +208,7 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        public async Task<string> RegisterNostroAccountAsync(Guid vaultId, string bankName, string nostroAccountNumber, string swiftCode, string correspondentBank, bool enableSTP, bool enableLedgerSync)
+        public async Task<string> RegisterNostroAccountAsync(string vaultId, string bankName, string nostroAccountNumber, string swiftCode, string correspondentBank, bool enableSTP, bool enableLedgerSync)
         {
             try
             {
@@ -220,7 +224,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new BankAccountPairing
                 {
-                    Id = Guid.NewGuid(),
+                    Id = _koreIdService.GenerateEntityKoreId(),
                     VaultId = vaultId,
                     BankName = bankName,
                     AccountNumber = nostroAccountNumber,
@@ -250,7 +254,7 @@ namespace KoreNet.API.Handlers
                     correspondentBank
                 });
 
-                return result.Id.ToString();
+                return result.Id;
             }
             catch (Exception ex)
             {

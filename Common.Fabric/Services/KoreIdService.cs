@@ -21,6 +21,8 @@ namespace Common.Fabric.Services
         string GenerateQuantumSatelliteKoreId();
         string GenerateAssetRegistryKoreId();
         string GenerateClearingChannelKoreId();
+        string GenerateCertificateKoreId();
+        string GenerateSpecialKoreId(string prefix, string typeCode);
         bool ValidateKoreId(string koreId);
         Task<bool> ValidateKoreIdDisplayAsync(string displayId);
         Task<Guid?> GetFullGuidAsync(string displayId);
@@ -137,6 +139,18 @@ namespace Common.Fabric.Services
         public string GenerateClearingChannelKoreId()
         {
             return GenerateKoreIdDisplay("0c", null, "USD");
+        }
+
+        public string GenerateCertificateKoreId()
+        {
+            return GenerateKoreIdDisplay("05", null, "USD");
+        }
+
+        public string GenerateSpecialKoreId(string prefix, string typeCode)
+        {
+            var baseKoreId = GenerateKoreIdDisplay(typeCode, null, "USD");
+            return baseKoreId.Replace(baseKoreId.Substring(0, 8), 
+                DateTime.UtcNow.ToString("ddMMyy") + prefix.Substring(0, Math.Min(2, prefix.Length)).ToUpper());
         }
 
         public bool ValidateKoreId(string koreId)

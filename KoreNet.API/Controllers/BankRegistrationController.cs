@@ -69,7 +69,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var pairingId = await _bankRegistrationHandler.RegisterBankAccountAsync(
-                    Guid.Parse(request.VaultId),
+                    request.VaultId,
                     request.BankName,
                     request.SwiftCode,
                     request.RoutingNumber,
@@ -92,7 +92,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bankRegistrationHandler.ValidateJurisdictionComplianceAsync(
-                    Guid.Parse(request.VaultId),
+                    request.VaultId,
                     request.Jurisdiction,
                     request.OperationType,
                     request.Amount);
@@ -111,7 +111,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bankRegistrationHandler.GenerateCallableInsuranceBondAsync(
-                    Guid.Parse(request.VaultId),
+                    request.VaultId,
                     request.Jurisdiction,
                     request.VaultBalance);
 
