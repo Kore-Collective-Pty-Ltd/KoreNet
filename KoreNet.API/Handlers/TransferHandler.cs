@@ -29,6 +29,8 @@ namespace KoreNet.API.Handlers
         private readonly IServiceProvider _serviceProvider;
         private readonly Dictionary<string, TransferStatus> _transferStatuses;
         private readonly IWiseBusinessService _wiseBusinessService;
+        private readonly Common.Fabric.Services.IPolicyEngineService _policyEngine;
+        private readonly Common.Fabric.Services.IEscrowEngineService _escrowEngine;
 
         public TransferHandler(
             IVaultHandler vaultHandler,
@@ -40,7 +42,9 @@ namespace KoreNet.API.Handlers
             KoreNet.API.Services.IProductionBlockchainService blockchainService,
             IConfiguration configuration,
             IServiceProvider serviceProvider,
-            IWiseBusinessService wiseBusinessService)
+            IWiseBusinessService wiseBusinessService,
+            Common.Fabric.Services.IPolicyEngineService policyEngine,
+            Common.Fabric.Services.IEscrowEngineService escrowEngine)
         {
             _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -53,11 +57,34 @@ namespace KoreNet.API.Handlers
             _serviceProvider = serviceProvider;
             _transferStatuses = new Dictionary<string, TransferStatus>();
             _wiseBusinessService = wiseBusinessService;
+            _policyEngine = policyEngine;
+            _escrowEngine = escrowEngine;
         }
 
         public async Task<TransferResult> ProcessVaultTransferAsync(Guid fromVaultId, Guid toVaultId, double amount, string[] signers)
         {
             var transferId = Guid.NewGuid().ToString();
+            
+            var policyRequest = new Common.Fabric.Services.TransferPolicyRequest
+            {
+                FromVaultId = fromVaultId.ToString(),
+                ToVaultId = toVaultId.ToString(),
+                Amount = (decimal)amount,
+                Currency = "USD",
+                TransferType = "vault_to_vault",
+                UserId = signers.FirstOrDefault() ?? "system"
+            };
+            
+            var policyResult = await _policyEngine.ValidateTransferAsync(policyRequest);
+            if (!policyResult.IsValid)
+            {
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = string.Join(", ", policyResult.Violations),
+                    TransferId = transferId
+                };
+            }
 
             try
             {
