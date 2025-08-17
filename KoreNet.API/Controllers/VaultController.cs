@@ -403,7 +403,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+                var kcsaVaultId = "150125/01-KCSA-EUR-500B-VAULT";
 
                 var vaultSetupRequest = new VaultSetupRequest
                 {
@@ -444,7 +444,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new AbsaVaultReinitializationResult
                 {
                     Success = true,
-                    VaultId = kcsaVaultId.ToString(),
+                    VaultId = kcsaVaultId,
                     KrptId = initResult.KrptId,
                     AbsaIntegrationStatus = "active",
                     StandardBankPairingStatus = "active",

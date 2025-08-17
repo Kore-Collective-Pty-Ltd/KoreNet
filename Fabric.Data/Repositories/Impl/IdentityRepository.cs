@@ -4,12 +4,18 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
+using Common.Fabric.Services;
 namespace Fabric.Data.Repositories.Impl
 {
     public class IdentityRepository : IIdentityRepository
     {
         private readonly FabricDbContext _db;
-        public IdentityRepository(FabricDbContext db) => _db = db;
+        private readonly IKoreIdService _koreIdService;
+        public IdentityRepository(FabricDbContext db, IKoreIdService koreIdService) 
+        { 
+            _db = db; 
+            _koreIdService = koreIdService;
+        }
 
         public async Task<IdentityRecord> GetAsync(Guid id) => await _db.Identities.FindAsync(id);
 
@@ -21,10 +27,10 @@ namespace Fabric.Data.Repositories.Impl
 
         public async Task<string> CreateUserAsync(string username, string email)
         {
-            var userId = Guid.NewGuid().ToString();
+            var userId = _koreIdService.GenerateEntityKoreId();
             var user = new IdentityRecord
             {
-                Id = Guid.Parse(userId),
+                Id = userId,
                 Username = username,
                 Email = email,
                 DisplayNumber = await GetNextDisplayNumberAsync(),
@@ -38,7 +44,7 @@ namespace Fabric.Data.Repositories.Impl
 
         public async Task<IdentityRecord?> GetUserAsync(string userId)
         {
-            return await _db.Identities.FirstOrDefaultAsync(u => u.Id == Guid.Parse(userId));
+            return await _db.Identities.FirstOrDefaultAsync(u => u.Id == userId);
         }
 
         public async Task<IdentityRecord?> GetUserByUsernameAsync(string username)
@@ -62,7 +68,7 @@ namespace Fabric.Data.Repositories.Impl
 
         public async Task<bool> DeleteUserAsync(string userId)
         {
-            var user = await _db.Identities.FirstOrDefaultAsync(u => u.Id == Guid.Parse(userId));
+            var user = await _db.Identities.FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null) return false;
 
             _db.Identities.Remove(user);
