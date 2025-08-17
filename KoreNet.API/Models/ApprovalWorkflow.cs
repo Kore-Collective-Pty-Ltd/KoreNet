@@ -5,7 +5,7 @@ namespace KoreNet.API.Models
 {
     public class ApprovalRequest
     {
-        [Key] public string RequestId { get; set; } = Guid.NewGuid().ToString();
+        [Key] public string RequestId { get; set; } = string.Empty;
         public string PaymentId { get; set; } = string.Empty;
         public string PaymentType { get; set; } = string.Empty;
         public double Amount { get; set; }
@@ -51,7 +51,7 @@ namespace KoreNet.API.Models
 
     public class ApprovalRule
     {
-        public string RuleId { get; set; } = Guid.NewGuid().ToString();
+        public string RuleId { get; set; } = string.Empty;
         public string PaymentType { get; set; } = string.Empty;
         public double MinAmount { get; set; } = 0;
         public double MaxAmount { get; set; } = double.MaxValue;
@@ -73,7 +73,7 @@ namespace KoreNet.API.Models
 
     public class ApprovalNotification
     {
-        public string NotificationId { get; set; } = Guid.NewGuid().ToString();
+        public string NotificationId { get; set; } = string.Empty;
         public string RequestId { get; set; } = string.Empty;
         public string RecipientUserId { get; set; } = string.Empty;
         public string RecipientUsername { get; set; } = string.Empty;
