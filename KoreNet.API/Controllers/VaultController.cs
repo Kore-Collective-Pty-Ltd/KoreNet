@@ -29,7 +29,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("{vaultId}/balance")]
-        public async Task<IActionResult> GetBalance(Guid vaultId)
+        public async Task<IActionResult> GetBalance(string vaultId)
         {
             try
             {
@@ -43,7 +43,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/update")]
-        public async Task<IActionResult> UpdateBalance(Guid vaultId, [FromBody] UpdateBalanceRequest request)
+        public async Task<IActionResult> UpdateBalance(string vaultId, [FromBody] UpdateBalanceRequest request)
         {
             try
             {
@@ -72,7 +72,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/validate-multisig")]
-        public async Task<IActionResult> ValidateMultiSignature(Guid vaultId, [FromBody] ValidateMultiSigRequest request)
+        public async Task<IActionResult> ValidateMultiSignature(string vaultId, [FromBody] ValidateMultiSigRequest request)
         {
             try
             {
@@ -164,7 +164,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/issue-card")]
-        public async Task<IActionResult> IssueCard(Guid vaultId, [FromBody] IssueCardRequest request)
+        public async Task<IActionResult> IssueCard(string vaultId, [FromBody] IssueCardRequest request)
         {
             try
             {
@@ -184,7 +184,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/pair-existing-card")]
-        public async Task<IActionResult> PairExistingCard(Guid vaultId, [FromBody] PairExistingCardRequest request)
+        public async Task<IActionResult> PairExistingCard(string vaultId, [FromBody] PairExistingCardRequest request)
         {
             try
             {
@@ -204,7 +204,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/pair-wallet")]
-        public async Task<IActionResult> PairWallet(Guid vaultId, [FromBody] PairWalletRequest request)
+        public async Task<IActionResult> PairWallet(string vaultId, [FromBody] PairWalletRequest request)
         {
             try
             {
@@ -241,7 +241,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/pair-bank-account")]
-        public async Task<IActionResult> PairBankAccount(Guid vaultId, [FromBody] BankAccountPairingRequest request)
+        public async Task<IActionResult> PairBankAccount(string vaultId, [FromBody] BankAccountPairingRequest request)
         {
             try
             {
@@ -255,7 +255,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/card-transaction")]
-        public async Task<IActionResult> ProcessCardTransaction(Guid vaultId, [FromBody] CardTransactionRequest request)
+        public async Task<IActionResult> ProcessCardTransaction(string vaultId, [FromBody] CardTransactionRequest request)
         {
             try
             {
@@ -269,7 +269,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/transfer-usdt")]
-        public async Task<IActionResult> TransferUSDT(Guid vaultId, [FromBody] USDTTransferRequest request)
+        public async Task<IActionResult> TransferUSDT(string vaultId, [FromBody] USDTTransferRequest request)
         {
             try
             {
@@ -283,7 +283,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("{vaultId}/paired-wallet-balances")]
-        public async Task<IActionResult> GetPairedWalletBalances(Guid vaultId, [FromQuery] string[] walletAddresses = null)
+        public async Task<IActionResult> GetPairedWalletBalances(string vaultId, [FromQuery] string[] walletAddresses = null)
         {
             try
             {
@@ -313,7 +313,7 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("{vaultId}/aggregated-balance")]
         public async Task<IActionResult> GetAggregatedVaultBalance(
-            Guid vaultId,
+            string vaultId,
             [FromQuery] bool includePairedWallets = true,
             [FromQuery] bool includePending = false)
         {
