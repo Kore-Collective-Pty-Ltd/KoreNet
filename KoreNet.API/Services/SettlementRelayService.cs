@@ -444,6 +444,69 @@ namespace KoreNet.API.Services
 
             await ForwardToExternalSettlementAsync(message, endpoint);
         }
+
+        public async Task ProcessStripeWebhookAsync(Stripe.Event stripeEvent, string payload)
+        {
+            _logger.LogInformation("Processing Stripe webhook in settlement relay: {EventType} - {EventId}", 
+                stripeEvent.Type, stripeEvent.Id);
+
+            try
+            {
+                var settlementData = new
+                {
+                    Source = "Stripe",
+                    EventType = stripeEvent.Type,
+                    EventId = stripeEvent.Id,
+                    Payload = payload,
+                    ProcessedAt = DateTime.UtcNow,
+                    Data = stripeEvent.Data?.Object
+                };
+
+                await _auditTrail.LogAsync("stripe_webhook_settlement", settlementData);
+
+                var settlementMessage = new SettlementMessage
+                {
+                    Type = $"stripe_{stripeEvent.Type}",
+                    Region = "STRIPE",
+                    PaymentId = ExtractPaymentIdFromStripeEvent(stripeEvent),
+                    Timestamp = DateTime.UtcNow,
+                    Data = settlementData
+                };
+
+                await RelayMessageAsync(settlementMessage);
+
+                _logger.LogInformation("Successfully processed Stripe webhook in settlement relay: {EventId}", stripeEvent.Id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing Stripe webhook in settlement relay");
+                throw;
+            }
+        }
+
+        private string ExtractPaymentIdFromStripeEvent(Stripe.Event stripeEvent)
+        {
+            try
+            {
+                if (stripeEvent.Data?.Object is Stripe.PaymentIntent paymentIntent)
+                {
+                    return paymentIntent.Id;
+                }
+                if (stripeEvent.Data?.Object is Stripe.Charge charge)
+                {
+                    return charge.PaymentIntentId ?? charge.Id;
+                }
+                if (stripeEvent.Data?.Object is Stripe.Invoice invoice)
+                {
+                    return invoice.PaymentIntentId ?? invoice.Id;
+                }
+                return stripeEvent.Id;
+            }
+            catch
+            {
+                return stripeEvent.Id;
+            }
+        }
     }
 
     public class SettlementEndpoint
