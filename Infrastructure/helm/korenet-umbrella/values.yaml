@@ -1271,3 +1271,42 @@ stripe-webhook:
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
 
+  enabled: false
+  replicaCount: 3
+  image:
+    repository: korenetsacr.azurecr.io/korenet/stripe-webhook
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  containerPort: 3000
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 3000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  metrics:
+    enabled: true
+    path: /metrics
+    port: 3000
+  ingress:
+    enabled: true
+    className: nginx
+    host: api.korenet.cloud
+    path: /api/v1/webhooks/stripe-vault
+    pathType: Prefix
+    tlsSecretName: korenet-api-tls
+  secret:
+    create: false
+    name: stripe-webhook-secret
+    key: webhook-secret
+    webhookSecretB64: ""
+  env:
+    - name: STRIPE_WEBHOOK_SECRET
+      secretName: stripe-webhook-secret
+      secretKey: webhook-secret
+
