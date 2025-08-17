@@ -2,6 +2,7 @@ name: Deploy Stripe Webhook to Azure AKS
 on:
   push:
     branches: [ main ]
+
     paths:
       - 'KoreNet.StripeWebhook/**'
       - 'Infrastructure/helm/korenet-umbrella/charts/stripe-webhook/**'
@@ -116,21 +117,28 @@ jobs:
       - 'Infrastructure/helm/korenet-umbrella/**'
       - '.github/workflows/stripe-webhook-deploy.yml'
   pull_request:
-    paths:
-      - 'Infrastructure/helm/korenet-umbrella/**'
-      - '.github/workflows/stripe-webhook-deploy.yml'
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
 
 env:
   REGISTRY: korenetsacr.azurecr.io
   IMAGE_NAME: korenet/stripe-webhook
   CHART_DIR: Infrastructure/helm/korenet-umbrella
   RELEASE_NAME: korenet
-  NAMESPACE: korenet
+
+concurrency:
+  group: stripe-webhook-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   helm-lint:
-    name: Helm Lint (no deploy)
+    name: Helm Lint (PR)
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -144,9 +152,6 @@ jobs:
   build-and-push:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -184,18 +189,17 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        environment: [dev, staging, production]
         include:
           - environment: dev
             namespace: korenet-dev
+            environment_name: dev
           - environment: staging
             namespace: korenet-staging
+            environment_name: staging
           - environment: production
             namespace: korenet
-    environment: ${{ matrix.environment }}
-    permissions:
-      contents: read
-      id-token: write
+            environment_name: production
+    environment: ${{ matrix.environment_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -234,7 +238,7 @@ jobs:
         working-directory: ${{ env.CHART_DIR }}
         run: helm dependency update || true
 
-      - name: Helm upgrade
+      - name: Helm upgrade (atomic)
         working-directory: ${{ env.CHART_DIR }}
         env:
           NS: ${{ matrix.namespace }}
@@ -243,4 +247,11 @@ jobs:
             --namespace "${NS}" \
             --set stripe-webhook.enabled=true \
             --set stripe-webhook.image.repository="${REGISTRY}/${IMAGE_NAME}" \
-            --set stripe-webhook.image.tag="${GITHUB_SHA}"
+            --set stripe-webhook.image.tag="${GITHUB_SHA}" \
+            --atomic --wait --timeout 10m
+
+      - name: Rollout status
+        env:
+          NS: ${{ matrix.namespace }}
+        run: |
+          kubectl -n "${NS}" rollout status deploy/stripe-webhook --timeout=5m
