@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -21,20 +22,23 @@ namespace KoreNet.API.Services
         private readonly ILogger<PaymentChannelService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
+        private readonly IKoreIdService _koreIdService;
 
         public PaymentChannelService(
             ILogger<PaymentChannelService> logger,
             IAuditTrail auditTrail,
-            IEncryptionService encryption)
+            IEncryptionService encryption,
+            IKoreIdService koreIdService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _encryption = encryption;
+            _koreIdService = koreIdService;
         }
 
         public async Task<PaymentChannelResult> ProcessSwiftToErc7689Async(SwiftToErc7689Request request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            var channelId = _koreIdService.GenerateTransactionKoreId();
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("SwiftToErc7689Started", new
@@ -96,7 +100,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessUsdcToFedNowAsync(UsdcToFedNowRequest request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            var channelId = _koreIdService.GenerateTransactionKoreId();
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("UsdcToFedNowStarted", new
@@ -158,7 +162,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessVisaToSkrXAsync(VisaToSkrXRequest request)
         {
-            var channelId = Guid.NewGuid().ToString();
+            var channelId = _koreIdService.GenerateTransactionKoreId();
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("VisaToSkrXStarted", new
@@ -220,7 +224,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentChannelResult> ProcessQuantumAtomicSwapAsync(QuantumAtomicSwapRequest request)
         {
-            var swapId = Guid.NewGuid().ToString();
+            var swapId = _koreIdService.GenerateTransactionKoreId();
             var startTime = DateTime.UtcNow;
 
             await _auditTrail.LogAsync("QuantumAtomicSwapStarted", new
@@ -355,7 +359,7 @@ namespace KoreNet.API.Services
             await Task.Delay(100);
             return new TokenGenerationResult
             {
-                TokenAddress = $"0x{Guid.NewGuid():N}",
+                TokenAddress = $"0x{_koreIdService.GenerateEntityKoreId().Replace("/", "").Replace("-", "")}",
                 TokenAmount = request.Amount,
                 TokenStandard = "ERC7689",
                 TransactionHash = await _encryption.GenerateHashAsync($"ERC7689_{request.Amount}_{DateTime.UtcNow.Ticks}")
@@ -391,7 +395,7 @@ namespace KoreNet.API.Services
             await Task.Delay(25);
             return new QuantumEntanglementProof
             {
-                ProofId = $"QEP_{Guid.NewGuid():N}",
+                ProofId = $"QEP_{_koreIdService.GenerateEntityKoreId().Replace("/", "").Replace("-", "")}",
                 EntanglementHash = await _encryption.GenerateHashAsync($"{request.SourceAsset}:{request.TargetAsset}:{DateTime.UtcNow.Ticks}"),
                 QuantumState = "ENTANGLED",
                 SwapProof = $"QUANTUM_SWAP_PROOF_{DateTime.UtcNow.Ticks}"
