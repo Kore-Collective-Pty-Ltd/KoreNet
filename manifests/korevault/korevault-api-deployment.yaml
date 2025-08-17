@@ -17,32 +17,39 @@ spec:
     spec:
       containers:
       - name: korevault-api
-        image: korenetsacr.azurecr.io/korevault-api:latest
+        image: korenetsacr.azurecr.io/korevault-services:latest
         ports:
-        - containerPort: 8080
+        - containerPort: 5021
         env:
-        - name: KV_DB_DSN
-          value: "postgres://prod_user:prod_password@prod-db-host:5432/korevault?sslmode=require"
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ConnectionStrings__VaultDb
+          valueFrom:
+            secretKeyRef:
+              name: korevault-secrets
+              key: vault-db-connection
         - name: JWT_SECRET
           valueFrom:
             secretKeyRef:
-              name: korevault-signing
-              key: jwt_secret
+              name: korevault-secrets
+              key: jwt-secret
         - name: HMAC_KEY
           valueFrom:
             secretKeyRef:
-              name: korevault-signing
-              key: hmac_key
+              name: korevault-secrets
+              key: hmac-key
+        - name: SERVICE_TYPE
+          value: "API"
         livenessProbe:
           httpGet:
             path: /health
-            port: 8080
+            port: 5021
           initialDelaySeconds: 30
           periodSeconds: 10
         readinessProbe:
           httpGet:
-            path: /ready
-            port: 8080
+            path: /health
+            port: 5021
           initialDelaySeconds: 5
           periodSeconds: 5
 ---
@@ -55,6 +62,6 @@ spec:
   selector:
     app: korevault-api
   ports:
-  - port: 8080
-    targetPort: 8080
+  - port: 80
+    targetPort: 5021
   type: ClusterIP
