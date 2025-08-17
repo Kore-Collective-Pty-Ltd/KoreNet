@@ -1,6 +1,7 @@
 apiVersion: v2
 name: stripe-webhook
-description: Stripe webhook receiver for KoreNet
+description: Stripe webhook handler for KoreNet payment processing
 type: application
-version: 0.1.0
+version: 1.0.0
 appVersion: "1.0.0"
+dependencies: []
