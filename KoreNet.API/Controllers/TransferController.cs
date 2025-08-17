@@ -1336,7 +1336,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("bank-accounts/{vaultId}")]
-        public async Task<IActionResult> GetPairedBankAccounts(Guid vaultId)
+        public async Task<IActionResult> GetPairedBankAccounts(string vaultId)
         {
             try
             {
@@ -4120,15 +4120,15 @@ namespace KoreNet.API.Controllers
 
         public class VaultTransferRequest
         {
-            public Guid FromVaultId { get; set; }
-            public Guid ToVaultId { get; set; }
+            public string FromVaultId { get; set; } = string.Empty;
+            public string ToVaultId { get; set; } = string.Empty;
             public double Amount { get; set; }
             public string[] Signers { get; set; } = Array.Empty<string>();
         }
 
         public class FiatConversionRequest
         {
-            public Guid VaultId { get; set; }
+            public string VaultId { get; set; } = string.Empty;
             public double Amount { get; set; }
             public string FromCurrency { get; set; } = string.Empty;
             public string ToCurrency { get; set; } = string.Empty;
@@ -4137,7 +4137,7 @@ namespace KoreNet.API.Controllers
 
         public class LickExtractionRequest
         {
-            public Guid VaultId { get; set; }
+            public string VaultId { get; set; } = string.Empty;
             public double Amount { get; set; }
             public string ExtractionType { get; set; } = string.Empty;
             public string[] Signers { get; set; } = Array.Empty<string>();
@@ -4169,7 +4169,7 @@ namespace KoreNet.API.Controllers
         public class BankAccountPairingRequest
         {
             [Required]
-            public Guid VaultId { get; set; }
+            public string VaultId { get; set; } = string.Empty;
 
             [Required]
             public string BankAccountId { get; set; } = string.Empty;
