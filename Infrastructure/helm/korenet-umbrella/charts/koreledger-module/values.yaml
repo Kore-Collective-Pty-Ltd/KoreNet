@@ -29,7 +29,6 @@ ingress:
   className: "nginx"
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    cert-manager.io/cluster-issuer: "azure-sp-issuer"
   hosts:
     - host: ledger.korenet.cloud
       paths:

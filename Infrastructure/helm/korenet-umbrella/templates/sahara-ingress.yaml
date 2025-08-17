@@ -1,3 +1,5 @@
+{{- if .Values.saharaIngress.enabled }}
+
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -8,7 +10,7 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
 spec:
-  ingressClassName: webapprouting.kubernetes.azure.com
+  ingressClassName: nginx
   tls:
   - hosts:
     - {{ .Values.global.domains.sahara }}
@@ -35,3 +37,4 @@ spec:
             name: sahara-sands-paylockx-monitor
             port:
               number: 80
+{{- end }}

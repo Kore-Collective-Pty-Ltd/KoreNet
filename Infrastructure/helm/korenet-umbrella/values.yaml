@@ -1,3 +1,7 @@
+saharaIngress:
+  enabled: false
+
+
 global:
   imageRegistry: ""
   imagePullSecrets: []
@@ -86,7 +90,7 @@ global:
     encryptionKey: ""  # Set via environment variable ENCRYPTION_KEY
     
   azure:
-    vaultUri: "https://korenet-vault.vault.azure.net"
+    vaultUri: "https://korenet-kv.vault.azure.net"
     managedHSMUri: "https://korenet-managed-hsm.azure.net"
     managedIdentityClientId: ""
   
@@ -1117,14 +1121,13 @@ korevault-module:
     className: "nginx"
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
-      cert-manager.io/cluster-issuer: "letsencrypt-prod"
     hosts:
       - host: vault.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korevault-tls
+      - secretName: korenet-api-tls
         hosts:
           - vault.korenet.cloud
 
@@ -1233,7 +1236,6 @@ stripe-webhook:
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/rate-limit: "100"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-      cert-manager.io/cluster-issuer: "letsencrypt-prod"
     hosts:
       - host: stripe.korenet.cloud
         paths:
@@ -1244,7 +1246,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
     tls:
-      - secretName: stripe-korenet-tls
+      - secretName: korenet-api-tls
         hosts:
           - stripe.korenet.cloud
           - hooks.korenet.cloud
