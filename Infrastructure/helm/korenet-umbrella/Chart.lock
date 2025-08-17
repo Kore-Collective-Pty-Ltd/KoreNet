@@ -41,6 +41,9 @@ dependencies:
 - name: korerouter-module
   repository: file://./charts/korerouter-module
   version: 1.0.0
+- name: korevault-module
+  repository: file://./charts/korevault-module
+  version: 1.0.0
 - name: postgresql
   repository: https://charts.bitnami.com/bitnami
   version: 12.1.9
@@ -101,5 +104,14 @@ dependencies:
 - name: flashmint-module
   repository: file://./charts/flashmint-module
   version: 1.0.0
-digest: sha256:de7c558c036e0237bbb39c9621af7a973b57efdfee95e96330ff14a3328a675b
-generated: "2025-08-15T00:00:20.385121593Z"
+- name: koreledger-module
+  repository: file://./charts/koreledger-module
+  version: 1.0.0
+- name: korenow-module
+  repository: file://./charts/korenow-module
+  version: 1.0.0
+- name: stripe-webhook
+  repository: file://./charts/stripe-webhook
+  version: 1.0.0
+digest: sha256:93939ad9828783dcc81a15eacfb17881b764656141c2786b7c6b5d7ca42dbadb
+generated: "2025-08-17T06:23:16.147531155Z"
