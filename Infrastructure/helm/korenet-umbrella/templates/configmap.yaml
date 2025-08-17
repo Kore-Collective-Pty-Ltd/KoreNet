@@ -17,7 +17,7 @@ data:
   api-domain: {{ .Values.global.domains.api | quote }}
   hooks-domain: {{ .Values.global.domains.hooks | quote }}
   
-  azure-vault-uri: {{ .Values.global.azure.vaultUri | default "https://korenet-vault.vault.azure.net" | quote }}
+  azure-vault-uri: {{ .Values.global.azure.vaultUri | default "https://korenet-kv.vault.azure.net" | quote }}
   lick-key-size: {{ .Values.global.paylockx.lickConfiguration.keySize | default 4096 | quote }}
   lick-hardware-protected: {{ .Values.global.paylockx.lickConfiguration.hardwareProtected | default true | quote }}
   lick-fips-compliance: {{ .Values.global.paylockx.lickConfiguration.fipsCompliance | default "140-3" | quote }}
