@@ -336,7 +336,7 @@ namespace KoreNet.API.Models
 
     public class CallableBondAbsaDrawdownRequest
     {
-        public Guid SourceVaultId { get; set; }
+        public string SourceVaultId { get; set; } = string.Empty;
         public string BeneficiaryAccountId { get; set; } = "63042640359";
         public decimal BondAmount { get; set; } = 1000000000;
         public string Currency { get; set; } = "USD";
@@ -349,7 +349,7 @@ namespace KoreNet.API.Models
 
     public class SovereignSuretyBondRequest
     {
-        public Guid SourceVaultId { get; set; }
+        public string SourceVaultId { get; set; } = string.Empty;
         public string BeneficiaryAccountId { get; set; } = string.Empty;
         public decimal BondAmount { get; set; }
         public string Currency { get; set; } = "ZAR";
