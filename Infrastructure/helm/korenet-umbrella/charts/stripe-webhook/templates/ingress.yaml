@@ -1,9 +1,15 @@
 {{- if .Values.ingress.enabled -}}
 apiVersion: networking.k8s.io/v1
- 
-  name: stripe-webhook
+kind: Ingress
+metadata:
+  name: {{ include "stripe-webhook.fullname" . }}
+  labels:
+    {{- include "stripe-webhook.labels" . | nindent 4 }}
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   tls:
@@ -18,7 +24,7 @@ spec:
             pathType: {{ .Values.ingress.pathType }}
             backend:
               service:
-                name: stripe-webhook
+                name: {{ include "stripe-webhook.fullname" . }}
                 port:
                   number: {{ .Values.service.port }}
 {{- end }}
