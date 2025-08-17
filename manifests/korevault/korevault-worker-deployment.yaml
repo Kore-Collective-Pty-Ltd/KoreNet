@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korevault-worker
+  namespace: production
+  labels:
+    app: korevault-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korevault-worker
+  template:
+    metadata:
+      labels:
+        app: korevault-worker
+    spec:
+      containers:
+      - name: korevault-worker
+        image: korenetsacr.azurecr.io/korevault-worker:latest
+        env:
+        - name: KV_DB_DSN
+          value: "postgres://prod_user:prod_password@prod-db-host:5432/korevault?sslmode=require"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korevault-signing
+              key: jwt_secret
+        - name: HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korevault-signing
+              key: hmac_key
