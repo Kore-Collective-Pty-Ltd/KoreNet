@@ -1,9 +1,118 @@
-name: Stripe Webhook Deploy
-
+name: Deploy Stripe Webhook to Azure AKS
 on:
   push:
     branches: [ main ]
     paths:
+      - 'KoreNet.StripeWebhook/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/stripe-webhook/**'
+      - '.github/workflows/stripe-webhook-deploy.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'KoreNet.StripeWebhook/**'
+      - 'Infrastructure/helm/korenet-umbrella/charts/stripe-webhook/**'
+
+env:
+  AZURE_CONTAINER_REGISTRY: korenetsacr.azurecr.io
+  CONTAINER_NAME: korenet/stripe-webhook
+  RESOURCE_GROUP: korenetprod
+  CLUSTER_NAME: akskoreneet
+  NAMESPACE: default
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Azure Login
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: Login to Azure Container Registry
+      uses: azure/docker-login@v1
+      with:
+        login-server: ${{ env.AZURE_CONTAINER_REGISTRY }}
+        username: ${{ secrets.ACR_USERNAME }}
+        password: ${{ secrets.ACR_PASSWORD }}
+
+    - name: Build and test
+      run: |
+        cd KoreNet.StripeWebhook
+        dotnet restore
+        dotnet build --configuration Release --no-restore
+        dotnet test --no-restore --verbosity normal
+
+    - name: Build Docker image
+      run: |
+        docker build -f KoreNet.StripeWebhook/Dockerfile -t ${{ env.AZURE_CONTAINER_REGISTRY }}/${{ env.CONTAINER_NAME }}:${{ github.sha }} .
+        docker tag ${{ env.AZURE_CONTAINER_REGISTRY }}/${{ env.CONTAINER_NAME }}:${{ github.sha }} ${{ env.AZURE_CONTAINER_REGISTRY }}/${{ env.CONTAINER_NAME }}:latest
+
+    - name: Push Docker image
+      run: |
+        docker push ${{ env.AZURE_CONTAINER_REGISTRY }}/${{ env.CONTAINER_NAME }}:${{ github.sha }}
+        docker push ${{ env.AZURE_CONTAINER_REGISTRY }}/${{ env.CONTAINER_NAME }}:latest
+
+    - name: Set up Helm
+      uses: azure/setup-helm@v3
+      with:
+        version: '3.12.0'
+
+    - name: Get AKS credentials
+      run: |
+        az aks get-credentials --resource-group ${{ env.RESOURCE_GROUP }} --name ${{ env.CLUSTER_NAME }}
+
+    - name: Deploy to AKS using Helm
+      run: |
+        cd Infrastructure/helm/korenet-umbrella
+        
+        # Update image tag in values
+        helm upgrade --install korenet-umbrella . \
+          --namespace ${{ env.NAMESPACE }} \
+          --set stripe-webhook.image.tag=${{ github.sha }} \
+          --set stripe-webhook.enabled=true \
+          --set-string stripe-webhook.env[0].name=STRIPE_WEBHOOK_SECRET \
+          --set-string stripe-webhook.env[0].value="${{ secrets.STRIPE_WEBHOOK_SECRET }}" \
+          --set-string stripe-webhook.env[1].name=STRIPE_SECRET_KEY \
+          --set-string stripe-webhook.env[1].value="${{ secrets.STRIPE_SECRET_KEY }}" \
+          --wait --timeout=10m
+
+    - name: Verify deployment
+      run: |
+        kubectl get pods -l app.kubernetes.io/name=stripe-webhook -n ${{ env.NAMESPACE }}
+        kubectl get services -l app.kubernetes.io/name=stripe-webhook -n ${{ env.NAMESPACE }}
+        kubectl get ingress -l app.kubernetes.io/name=stripe-webhook -n ${{ env.NAMESPACE }}
+
+    - name: Run health check
+      run: |
+        # Wait for deployment to be ready
+        kubectl wait --for=condition=available --timeout=300s deployment/stripe-webhook -n ${{ env.NAMESPACE }}
+        
+        # Test health endpoint
+        kubectl port-forward service/stripe-webhook 8080:80 -n ${{ env.NAMESPACE }} &
+        sleep 10
+        curl -f http://localhost:8080/health || exit 1
+        
+        echo "Stripe webhook service deployed successfully!"
+
+    - name: Slack notification
+      if: always()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        channel: '#deployments'
+        webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+        fields: repo,message,commit,author,action,eventName,ref,workflow
+
       - 'Infrastructure/helm/korenet-umbrella/**'
       - '.github/workflows/stripe-webhook-deploy.yml'
   pull_request:
