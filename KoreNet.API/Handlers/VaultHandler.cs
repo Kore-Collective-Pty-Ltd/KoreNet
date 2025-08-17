@@ -45,7 +45,7 @@ namespace KoreNet.API.Handlers
         Task<GoldCertificateResult> GenerateGoldCertificateAsync(string vaultId, string beneficiaryName, decimal goldAmount, string goldUnit, string certificateType, string backingVault);
         Task<VaultCreationResult> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, double weeklyLimit, string[] authorizedSigners, int multiSigThreshold, string regulatoryComplianceLevel);
         Task<string> PairBankAccountAsync(string vaultKoreId, BankAccountPairingRequest request);
-        Task<CardTransactionResult> ProcessCardTransactionAsync(string vaultKoreId, CardTransactionRequest request);
+        Task<KoreNet.API.Models.CardTransactionResult> ProcessCardTransactionAsync(string vaultKoreId, CardTransactionRequest request);
     }
 
     public class VaultHandler : IVaultHandler
@@ -1107,7 +1107,7 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        public async Task<CardTransactionResult> ProcessCardTransactionAsync(string vaultKoreId, CardTransactionRequest request)
+        public async Task<KoreNet.API.Models.CardTransactionResult> ProcessCardTransactionAsync(string vaultKoreId, CardTransactionRequest request)
         {
             try
             {
@@ -1140,7 +1140,7 @@ namespace KoreNet.API.Handlers
                     transactionType = request.TransactionType
                 });
 
-                return new CardTransactionResult
+                return new KoreNet.API.Models.CardTransactionResult
                 {
                     Success = true,
                     TransactionId = transactionId,
@@ -1152,7 +1152,7 @@ namespace KoreNet.API.Handlers
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("CardTransactionError", new { error = ex.Message, vaultKoreId });
-                return new CardTransactionResult
+                return new KoreNet.API.Models.CardTransactionResult
                 {
                     Success = false,
                     Error = ex.Message
