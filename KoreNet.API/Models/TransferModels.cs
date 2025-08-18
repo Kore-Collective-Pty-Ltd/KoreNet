@@ -26,7 +26,7 @@ namespace KoreNet.API.Models
 
     public class VaultToBankTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string BankAccountId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
@@ -38,7 +38,7 @@ namespace KoreNet.API.Models
 
     public class HighValueTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string Purpose { get; set; } = string.Empty;
@@ -48,7 +48,7 @@ namespace KoreNet.API.Models
 
     public class ABSASettlementRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string SettlementType { get; set; } = string.Empty;
@@ -58,7 +58,7 @@ namespace KoreNet.API.Models
     public class BankAccountPairing
     {
         public string PairingId { get; set; } = string.Empty;
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string BankAccountId { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
         public string AccountType { get; set; } = string.Empty;
@@ -74,7 +74,7 @@ namespace KoreNet.API.Models
 
     public class CapitecTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public double Amount { get; set; } = 15000000;
         public string Currency { get; set; } = "ZAR";
         public string Purpose { get; set; } = string.Empty;
@@ -84,7 +84,7 @@ namespace KoreNet.API.Models
 
     public class BitcoinTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string ToAddress { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = "BTC";
@@ -97,7 +97,7 @@ namespace KoreNet.API.Models
     public class StraightBankTransferRequest
     {
         [Required]
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
 
         [Required]
         public string BankAccountId { get; set; } = string.Empty;
@@ -120,7 +120,7 @@ namespace KoreNet.API.Models
 
     public class AbsaFromVaultTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
@@ -147,7 +147,7 @@ namespace KoreNet.API.Models
 
     public class NedbankFromVaultTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
@@ -174,7 +174,7 @@ namespace KoreNet.API.Models
 
     public class TymebankFromVaultTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
@@ -201,7 +201,7 @@ namespace KoreNet.API.Models
 
     public class AfricanBankFromVaultTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
@@ -228,7 +228,7 @@ namespace KoreNet.API.Models
 
     public class IthalaFromVaultTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
@@ -255,7 +255,7 @@ namespace KoreNet.API.Models
 
     public class FnbFromVaultTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
@@ -282,7 +282,7 @@ namespace KoreNet.API.Models
 
     public class CapitecFromVaultTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
@@ -309,7 +309,7 @@ namespace KoreNet.API.Models
 
     public class StanlibFromVaultTransferRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
         public double Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
@@ -566,7 +566,7 @@ namespace KoreNet.API.Models
 
     public class GlobalCollateralAccountPairingRequest
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string AccountHolderName { get; set; } = string.Empty;
         public string AccountNumber { get; set; } = string.Empty;
         public string CollateralType { get; set; } = "global_sovereign";
@@ -605,5 +605,49 @@ namespace KoreNet.API.Models
         public string Currency { get; set; } = string.Empty;
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
+    }
+
+    public class CreateInstitutionalVaultRequest
+    {
+        public string OwnerId { get; set; } = string.Empty;
+        public double InitialBalance { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string VaultName { get; set; } = string.Empty;
+        public int MultiSigThreshold { get; set; } = 2;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public string VaultType { get; set; } = "institutional";
+        public string Jurisdiction { get; set; } = "SOUTH_AFRICA";
+        public double WeeklyLimit { get; set; }
+        public string RegulatoryComplianceLevel { get; set; } = "INSTITUTIONAL_GRADE";
+    }
+
+    public class BankAccountPairingRequest
+    {
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string BranchCode { get; set; } = string.Empty;
+        public string AccountHolder { get; set; } = string.Empty;
+        public string AccountType { get; set; } = "business";
+    }
+
+    public class CardTransactionRequest
+    {
+        public string CardId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string MerchantName { get; set; } = string.Empty;
+        public string TransactionType { get; set; } = "purchase";
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+    }
+
+    public class CardTransactionResult
+    {
+        public bool Success { get; set; }
+        public string TransactionId { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public double RemainingBalance { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
     }
 }

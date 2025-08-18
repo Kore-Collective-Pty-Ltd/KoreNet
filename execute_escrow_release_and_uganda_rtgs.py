@@ -16,13 +16,15 @@ import json
 import urllib3
 from datetime import datetime
 import sys
+import os
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 VAULT_API_URL = "https://vault.korenet.cloud"
 SETTLEMENT_API_URL = "https://settlement.korenet.cloud"
 OPENBANKING_API_URL = "https://openbanking.korenet.cloud"
-LOCAL_API_URL = "http://localhost:8081"
+LOCAL_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Using KCSA vault as NOMFC vault [registered: The 4one7 Movement NPO]
 
 

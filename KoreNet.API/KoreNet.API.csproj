@@ -19,6 +19,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.*" />
     <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
     <PackageReference Include="Nethereum.Web3" Version="4.19.0" />
+    <PackageReference Include="Stripe.net" Version="43.23.0" />
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
@@ -32,5 +33,6 @@
     <ProjectReference Include="../Morrison.Module/Morrison.Module.csproj" />
     <ProjectReference Include="../KoreChain.Validators/KoreChain.Validators.csproj" />
     <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
+    <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
   </ItemGroup>
 </Project>

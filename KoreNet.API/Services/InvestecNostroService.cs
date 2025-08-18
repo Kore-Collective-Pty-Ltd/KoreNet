@@ -1,6 +1,7 @@
 using KoreNet.API.Controllers;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -9,15 +10,18 @@ namespace KoreNet.API.Services
     {
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<InvestecNostroService> _logger;
 
         public InvestecNostroService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
+            IKoreIdService koreIdService,
             ILogger<InvestecNostroService> logger)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -84,7 +88,7 @@ namespace KoreNet.API.Services
         private async Task<string> ProcessInvestecT0SettlementAsync(InvestecTransferRequest request)
         {
             await Task.Delay(100);
-            return $"INVESTEC_T0_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}";
+            return $"INVESTEC_T0_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..8]}";
         }
     }
 }

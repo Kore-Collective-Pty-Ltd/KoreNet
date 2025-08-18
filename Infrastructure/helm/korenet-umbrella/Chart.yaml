@@ -74,6 +74,10 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/korerouter-module"
     condition: korerouter-module.enabled
+  - name: korevault-module
+    version: "1.0.0"
+    repository: "file://./charts/korevault-module"
+    condition: korevault-module.enabled
   - name: postgresql
     version: "12.1.9"
     repository: "https://charts.bitnami.com/bitnami"
@@ -94,3 +98,75 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/paylockx-monitor"
     condition: paylockx-monitor.enabled
+  - name: governance-module
+    version: "1.0.0"
+    repository: "file://./charts/governance-module"
+    condition: governance-module.enabled
+  - name: compliance-module
+    version: "1.0.0"
+    repository: "file://./charts/compliance-module"
+    condition: compliance-module.enabled
+  - name: security-module
+    version: "1.0.0"
+    repository: "file://./charts/security-module"
+    condition: security-module.enabled
+  - name: quest-module
+    version: "1.0.0"
+    repository: "file://./charts/quest-module"
+    condition: quest-module.enabled
+  - name: keymanager-module
+    version: "1.0.0"
+    repository: "file://./charts/keymanager-module"
+    condition: keymanager-module.enabled
+  - name: unify-module
+    version: "1.0.0"
+    repository: "file://./charts/unify-module"
+    condition: unify-module.enabled
+  - name: korehq-module
+    version: "1.0.0"
+    repository: "file://./charts/korehq-module"
+    condition: korehq-module.enabled
+  - name: docs-module
+    version: "1.0.0"
+    repository: "file://./charts/docs-module"
+    condition: docs-module.enabled
+  - name: charts-module
+    version: "1.0.0"
+    repository: "file://./charts/charts-module"
+    condition: charts-module.enabled
+  - name: atomicswap-module
+    version: "1.0.0"
+    repository: "file://./charts/atomicswap-module"
+    condition: atomicswap-module.enabled
+  - name: smartcontract-module
+    version: "1.0.0"
+    repository: "file://./charts/smartcontract-module"
+    condition: smartcontract-module.enabled
+  - name: mesh-module
+    version: "1.0.0"
+    repository: "file://./charts/mesh-module"
+    condition: mesh-module.enabled
+  - name: isdo-module
+    version: "1.0.0"
+    repository: "file://./charts/isdo-module"
+    condition: isdo-module.enabled
+  - name: flashloan-module
+    version: "1.0.0"
+    repository: "file://./charts/flashloan-module"
+    condition: flashloan-module.enabled
+  - name: flashmint-module
+    version: "1.0.0"
+    repository: "file://./charts/flashmint-module"
+    condition: flashmint-module.enabled
+  - name: koreledger-module
+    version: "1.0.0"
+    repository: "file://./charts/koreledger-module"
+    condition: koreledger-module.enabled
+  - name: korenow-module
+    version: "1.0.0"
+    repository: "file://./charts/korenow-module"
+    condition: korenow-module.enabled
+  - name: stripe-webhook
+    version: "1.0.0"
+    repository: "file://./charts/stripe-webhook"
+    condition: stripe-webhook.enabled

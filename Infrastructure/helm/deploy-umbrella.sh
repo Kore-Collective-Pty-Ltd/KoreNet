@@ -2,8 +2,8 @@
 
 set -e
 
-NAMESPACE="korenet-prod"
-RELEASE_NAME="sahara-sands"
+NAMESPACE="korenet"
+RELEASE_NAME="korenet-enterprise"
 CHART_PATH="./korenet-umbrella"
 VALUES_FILE="./korenet-umbrella/values.yaml"
 
