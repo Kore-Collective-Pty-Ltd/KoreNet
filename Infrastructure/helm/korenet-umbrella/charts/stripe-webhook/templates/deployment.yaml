@@ -1,12 +1,13 @@
 apiVersion: apps/v1
-
+kind: Deployment
+metadata:
   name: {{ include "stripe-webhook.fullname" . }}
   labels:
     {{- include "stripe-webhook.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
-zzzzzzzzzzzzzzzzzzzzzzzzzzz  {{- end }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "stripe-webhook.selectorLabels" . | nindent 6 }}
@@ -38,8 +39,15 @@ zzzzzzzzzzzzzzzzzzzzzzzzzzz  {{- end }}
               protocol: TCP
           env:
             {{- range .Values.env }}
-            - name: {{ .name }}
+            - name: {{ .name | default .Name | default . }}
+              {{- if .value }}
               value: {{ .value | quote }}
+              {{- else if .secretName }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .secretName }}
+                  key: {{ .secretKey }}
+              {{- end }}
             {{- end }}
           envFrom:
             {{- range .Values.configMapRefs }}
@@ -74,49 +82,7 @@ zzzzzzzzzzzzzzzzzzzzzzzzzzz  {{- end }}
       affinity:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- with .Values.t
-  name: stripe-webhook
-  labels:
-    app: stripe-webhook
-spec:
-  replicas: {{ .Values.replicaCount }}
-  selector:
-    matchLabels:
-      app: stripe-webhook
-  template:
-    metadata:
-      labels:
-        app: stripe-webhook
-      {{- if .Values.metrics.enabled }}
-      annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "{{ .Values.metrics.port }}"
-        prometheus.io/path: "{{ .Values.metrics.path }}"
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
       {{- end }}
-    spec:
-      containers:
-        - name: webhook
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          ports:
-            - containerPort: {{ .Values.containerPort }}
-          env:
-            - name: {{ (index .Values.env 0).name }}
-              valueFrom:
-                secretKeyRef:
-                  name: {{ (index .Values.env 0).secretName }}
-                  key: {{ (index .Values.env 0).secretKey }}
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: {{ .Values.containerPort }}
-            initialDelaySeconds: 30
-            periodSeconds: 10
-          readinessProbe:
-            httpGet:
-              path: /ready
-              port: {{ .Values.containerPort }}
-            initialDelaySeconds: 5
-            periodSeconds: 5
-          resources:
-{{ toYaml .Values.resources | indent 12 }}
