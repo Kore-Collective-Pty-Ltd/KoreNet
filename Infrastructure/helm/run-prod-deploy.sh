@@ -4,7 +4,7 @@ set -euo pipefail
 RG="${AKS_RESOURCE_GROUP:-korenetprod}"
 CLUSTER="${AKS_CLUSTER_NAME:-akskoreneet}"
 NAMESPACE="${K8S_NAMESPACE:-korenet}"
-VAULT_NAME="${KORENET_KEYVAULT:-korenet-kv}"
+VAULT_NAME="${KORENET_KEYVAULT:-koreconfigsa}"
 CLOUD_CERT_NAME="${KORENET_CLOUD_CERT_NAME:-wildcardcloudcert}"
 VIP_CERT_NAME="${KORENET_VIP_CERT_NAME:-wildcardvipcert}"
 TLS_PFX_PASSWORD="${TLS_PFX_PASSWORD:-}"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VAULT_NAME="korenet-kv"
+VAULT_NAME="koreconfigsa"
 CLOUD_CERT_NAME="wildcardcloudcert"
 VIP_CERT_NAME="wildcardvipcert"
 PFX_PASSWORD=""
