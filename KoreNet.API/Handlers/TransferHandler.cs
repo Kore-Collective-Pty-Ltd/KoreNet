@@ -1231,7 +1231,7 @@ namespace KoreNet.API.Handlers
             return mt103.ToString();
         }
 
-        public async Task<string> PairBankAccountAsync(Guid vaultId, string bankAccountId, string bankName, string swiftCode)
+        public async Task<string> PairBankAccountAsync(string vaultId, string bankAccountId, string bankName, string swiftCode)
         {
             try
             {
@@ -1268,7 +1268,7 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        public async Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(Guid vaultId)
+        public async Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(string vaultId)
         {
             await _auditTrail.LogAsync("get_paired_bank_accounts", new { vaultId });
 

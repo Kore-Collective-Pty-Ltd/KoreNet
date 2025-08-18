@@ -7,8 +7,8 @@ namespace Common.Fabric.Compliance
 {
     public interface IRegulatoryComplianceService
     {
-        Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, Guid vaultId);
-        Task<List<string>> GetComplianceIssuesAsync(JurisdictionType jurisdiction, string operationType, double amount, Guid vaultId);
+        Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId);
+        Task<List<string>> GetComplianceIssuesAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId);
         Task<bool> ValidateSARBComplianceAsync(double amount, double weeklyLimit);
         Task<bool> ValidateIthalaBankComplianceAsync(double amount, double weeklyLimit);
         Task<bool> ValidateBarclaysComplianceAsync(string operationType, double amount);

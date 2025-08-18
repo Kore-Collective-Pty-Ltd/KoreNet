@@ -7,11 +7,11 @@ namespace KoreNet.API.Handlers
 {
     public interface ITransferHandler
     {
-        Task<TransferResult> ProcessVaultTransferAsync(Guid fromVaultId, Guid toVaultId, double amount, string[] signers);
-        Task<TransferResult> ProcessCryptoTransferAsync(Guid fromVaultId, string toAddress, double amount, string currency, string[] signers);
+        Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers);
+        Task<TransferResult> ProcessCryptoTransferAsync(string fromVaultId, string toAddress, double amount, string currency, string[] signers);
         Task<TransferResult> ProcessCryptoTransferAsync(HandlerCryptoTransferRequest request);
-        Task<TransferResult> ProcessFiatConversionAsync(Guid vaultId, double amount, string fromCurrency, string toCurrency, string[] signers);
-        Task<TransferResult> ProcessLickExtractionAsync(Guid vaultId, double amount, string extractionType, string[] signers);
+        Task<TransferResult> ProcessFiatConversionAsync(string vaultId, double amount, string fromCurrency, string toCurrency, string[] signers);
+        Task<TransferResult> ProcessLickExtractionAsync(string vaultId, double amount, string extractionType, string[] signers);
         Task<TransferStatus> GetTransferStatusAsync(string transferId);
         Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold);
         Task<TransferResult> ProcessVaultToBankTransferAsync(Models.VaultToBankTransferRequest request);
@@ -24,8 +24,8 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ProcessFnbFromVaultTransferAsync(Models.FnbFromVaultTransferRequest request);
         Task<TransferResult> ProcessCapitecFromVaultTransferAsync(Models.CapitecFromVaultTransferRequest request);
         Task<TransferResult> ProcessStanlibFromVaultTransferAsync(Models.StanlibFromVaultTransferRequest request);
-        Task<string> PairBankAccountAsync(Guid vaultId, string bankAccountId, string bankName, string swiftCode);
-        Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(Guid vaultId);
+        Task<string> PairBankAccountAsync(string vaultId, string bankAccountId, string bankName, string swiftCode);
+        Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(string vaultId);
         Task<TransferResult> ProcessBitcoinTransferAsync(Models.BitcoinTransferRequest request);
         Task<TransferResult> ExecuteBitcoinTransferAsync(double amount, string destination, string sourceVault);
         Task<TransferResult> ExecuteEthereumTransferAsync(double amount, string destination, string sourceVault);
