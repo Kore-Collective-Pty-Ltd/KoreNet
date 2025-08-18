@@ -5,7 +5,7 @@ This repository deploys KoreNet Enterprise to AKS using ingress-nginx and Azure 
 Core requirements
 - AKS: Resource group korenetprod, cluster akskoreneet
 - Ingress: ingress-nginx controller with LoadBalancer public IP 4.156.27.147
-- Azure Key Vault: korenet-kv with certificates
+- Azure Key Vault: koreconfigsa with certificates
   - wildcardcloudcert for *.korenet.cloud
   - wildcardvipcert for *.korenet.vip
 - Kubernetes namespace: korenet
@@ -16,7 +16,7 @@ TLS and certificates
   - korenet-api-tls for *.korenet.cloud
   - paylockx-monitor-tls for *.korenet.vip
 - Create/update secrets from Key Vault:
-  Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh korenet-kv wildcardcloudcert wildcardvipcert "$TLS_PFX_PASSWORD" korenet korenet-api-tls paylockx-monitor-tls
+  Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh koreconfigsa wildcardcloudcert wildcardvipcert "$TLS_PFX_PASSWORD" korenet korenet-api-tls paylockx-monitor-tls
 
 Ingress
 - All public ingresses use class nginx.
@@ -44,15 +44,15 @@ Deploy steps (CI-friendly)
 2) Ensure ingress-nginx exists and has a public IP:
    kubectl -n ingress-nginx get svc ingress-nginx-controller
 3) Create TLS secrets from Key Vault:
-   Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh korenet-kv wildcardcloudcert wildcardvipcert "$TLS_PFX_PASSWORD" korenet korenet-api-tls paylockx-monitor-tls
+   Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh koreconfigsa wildcardcloudcert wildcardvipcert "$TLS_PFX_PASSWORD" korenet korenet-api-tls paylockx-monitor-tls
 4) Deploy umbrella chart:
    Infrastructure/helm/run-prod-deploy.sh
 5) Verify:
    kubectl get pods,svc,ingress -n korenet
    kubectl -n ingress-nginx get svc ingress-nginx-controller -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
    kubectl -n korenet get secret korenet-api-tls
-   az keyvault certificate show --vault-name korenet-kv --name wildcardcloudcert
-   az keyvault certificate show --vault-name korenet-kv --name wildcardvipcert
+   az keyvault certificate show --vault-name koreconfigsa --name wildcardcloudcert
+   az keyvault certificate show --vault-name koreconfigsa --name wildcardvipcert
 
 Scaling and resources
 - If pods are Pending or upgrades time out, scale nodepool:

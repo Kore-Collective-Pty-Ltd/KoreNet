@@ -19,13 +19,13 @@ fi
 echo -e "${YELLOW}📦 Creating namespace${NC}"
 kubectl create namespace korenet --dry-run=client -o yaml | kubectl apply -f -
 
-echo -e "${YELLOW}🔐 Deploying wildcard certificates from korenet-kv${NC}"
-export KORENET_KEYVAULT="korenet-kv"
+echo -e "${YELLOW}🔐 Deploying wildcard certificates from koreconfigsa${NC}"
+export KORENET_KEYVAULT="koreconfigsa"
 export TLS_PFX_PASSWORD="B0zzwell"
 export NAMESPACE="korenet"
 
 bash Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
-  korenet-kv wildcardcloudcert wildcardvipcert B0zzwell korenet \
+  koreconfigsa wildcardcloudcert wildcardvipcert B0zzwell korenet \
   korenet-api-tls paylockx-monitor-tls
 
 if [ $? -ne 0 ]; then

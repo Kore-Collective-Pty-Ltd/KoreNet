@@ -151,7 +151,7 @@ Prerequisites:
 - OpenSSL installed on the operator host
 
 Defaults (production-aligned):
-- Key Vault: korenet-kv
+- Key Vault: koreconfigsa
 - Certificates: wildcardcloudcert (*.korenet.cloud), wildcardvipcert (*.korenet.vip)
 - Namespace: korenet
 - TLS secrets: korenet-api-tls, paylockx-monitor-tls
