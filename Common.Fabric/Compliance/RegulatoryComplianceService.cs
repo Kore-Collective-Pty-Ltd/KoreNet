@@ -15,7 +15,7 @@ namespace Common.Fabric.Compliance
             _auditTrail = auditTrail;
         }
 
-        public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, Guid vaultId)
+        public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
         {
             var issues = await GetComplianceIssuesAsync(jurisdiction, operationType, amount, vaultId);
             var isCompliant = issues.Count == 0;
@@ -32,7 +32,7 @@ namespace Common.Fabric.Compliance
             return isCompliant;
         }
 
-        public async Task<List<string>> GetComplianceIssuesAsync(JurisdictionType jurisdiction, string operationType, double amount, Guid vaultId)
+        public async Task<List<string>> GetComplianceIssuesAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
         {
             var issues = new List<string>();
 
