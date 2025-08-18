@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using KoreNet.API.Models;
+using Common.Fabric.Services;
 
 namespace KoreNet.API.Services
 {
@@ -9,12 +10,14 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly ILogger<CapitecApiService> _logger;
+        private readonly IKoreIdService _koreIdService;
 
-        public CapitecApiService(HttpClient httpClient, IConfiguration configuration, ILogger<CapitecApiService> logger)
+        public CapitecApiService(HttpClient httpClient, IConfiguration configuration, ILogger<CapitecApiService> logger, IKoreIdService koreIdService)
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _logger = logger;
+            _koreIdService = koreIdService;
             _httpClient.BaseAddress = new Uri(_configuration["CapitecApi:BaseUrl"] ?? "https://api.capitecbank.co.za");
         }
 
@@ -49,7 +52,7 @@ namespace KoreNet.API.Services
 
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
-                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", _koreIdService.GenerateTransactionKoreId());
 
                 var response = await _httpClient.PostAsync("/v1/transfers/internal/vault-to-account", content);
 
@@ -61,7 +64,7 @@ namespace KoreNet.API.Services
                     return new CapitecTransferResult
                     {
                         Success = true,
-                        TransferId = result.GetProperty("transferId").GetString() ?? Guid.NewGuid().ToString(),
+                        TransferId = result.GetProperty("transferId").GetString() ?? _koreIdService.GenerateTransactionKoreId(),
                         Message = "Capitec vault to account transfer completed successfully"
                     };
                 }

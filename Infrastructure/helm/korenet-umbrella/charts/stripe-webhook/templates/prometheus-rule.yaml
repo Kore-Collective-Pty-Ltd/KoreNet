@@ -1,0 +1,48 @@
+{{- if .Values.monitoring.alerts.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: stripe-webhook-slo-alerts
+  labels:
+    app: stripe-webhook
+spec:
+  groups:
+    - name: stripe-webhook-slo
+      rules:
+        - alert: StripeWebhookHighErrorRate
+          expr: |
+            (
+              sum(rate(http_requests_total{path="{{ .Values.ingress.path }}",status_code=~"5.."}[{{ .Values.monitoring.alerts.window }}]))
+            )
+            /
+            (
+              sum(rate(http_requests_total{path="{{ .Values.ingress.path }}"}[{{ .Values.monitoring.alerts.window }}]))
+            )
+            > {{ .Values.monitoring.alerts.errorRateThreshold }}
+          for: {{ .Values.monitoring.alerts.for }}
+          labels:
+            severity: {{ .Values.monitoring.alerts.severity | quote }}
+          annotations:
+            summary: "High 5xx rate on Stripe webhook"
+            description: "5xx error ratio exceeded {{ .Values.monitoring.alerts.errorRateThreshold }} over {{ .Values.monitoring.alerts.window }} for {{ .Values.ingress.path }}"
+        - alert: StripeWebhookHighLatencyP95
+          expr: |
+            histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{path="{{ .Values.ingress.path }}"}[{{ .Values.monitoring.alerts.window }}])) by (le))
+            > {{ .Values.monitoring.alerts.p95LatencySeconds }}
+          for: {{ .Values.monitoring.alerts.for }}
+          labels:
+            severity: {{ .Values.monitoring.alerts.severity | quote }}
+          annotations:
+            summary: "High p95 latency on Stripe webhook"
+            description: "p95 latency above {{ .Values.monitoring.alerts.p95LatencySeconds }}s over {{ .Values.monitoring.alerts.window }} for {{ .Values.ingress.path }}"
+        - alert: StripeWebhookHighLatencyP99
+          expr: |
+            histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{path="{{ .Values.ingress.path }}"}[{{ .Values.monitoring.alerts.window }}])) by (le))
+            > {{ .Values.monitoring.alerts.p99LatencySeconds }}
+          for: {{ .Values.monitoring.alerts.for }}
+          labels:
+            severity: {{ .Values.monitoring.alerts.severity | quote }}
+          annotations:
+            summary: "High p99 latency on Stripe webhook"
+            description: "p99 latency above {{ .Values.monitoring.alerts.p99LatencySeconds }}s over {{ .Values.monitoring.alerts.window }} for {{ .Values.ingress.path }}"
+{{- end }}

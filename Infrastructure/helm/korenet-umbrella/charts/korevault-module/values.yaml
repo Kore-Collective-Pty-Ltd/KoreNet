@@ -1,0 +1,130 @@
+api:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korevault-api
+    pullPolicy: Always
+    tag: "latest"
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5021
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+worker:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korevault-worker
+    pullPolicy: Always
+    tag: "latest"
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5022
+  resources:
+    limits:
+      cpu: 300m
+      memory: 384Mi
+    requests:
+      cpu: 150m
+      memory: 192Mi
+
+migration:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korevault-migrate
+    pullPolicy: Always
+    tag: "latest"
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: vault.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenet-api-tls
+      hosts:
+        - vault.korenet.cloud
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: KV_DB_DSN
+    valueFrom:
+      secretKeyRef:
+        name: korevault-secrets
+        key: database-connection-string
+  - name: JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korevault-secrets
+        key: jwt-secret
+  - name: HMAC_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korevault-secrets
+        key: hmac-key
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 5021
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  failureThreshold: 5
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 5021
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  failureThreshold: 3

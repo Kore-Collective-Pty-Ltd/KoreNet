@@ -41,6 +41,9 @@ dependencies:
 - name: korerouter-module
   repository: file://./charts/korerouter-module
   version: 1.0.0
+- name: korevault-module
+  repository: file://./charts/korevault-module
+  version: 1.0.0
 - name: postgresql
   repository: https://charts.bitnami.com/bitnami
   version: 12.1.9
@@ -56,5 +59,56 @@ dependencies:
 - name: paylockx-monitor
   repository: file://./charts/paylockx-monitor
   version: 1.0.0
-digest: sha256:4871267bf69f3d987d2907e113c27012c94ef18696cd48f8ee6a98452b3eb44c
-generated: "2025-08-10T23:45:15.976599876Z"
+- name: governance-module
+  repository: file://./charts/governance-module
+  version: 1.0.0
+- name: compliance-module
+  repository: file://./charts/compliance-module
+  version: 1.0.0
+- name: security-module
+  repository: file://./charts/security-module
+  version: 1.0.0
+- name: quest-module
+  repository: file://./charts/quest-module
+  version: 1.0.0
+- name: keymanager-module
+  repository: file://./charts/keymanager-module
+  version: 1.0.0
+- name: unify-module
+  repository: file://./charts/unify-module
+  version: 1.0.0
+- name: korehq-module
+  repository: file://./charts/korehq-module
+  version: 1.0.0
+- name: docs-module
+  repository: file://./charts/docs-module
+  version: 1.0.0
+- name: charts-module
+  repository: file://./charts/charts-module
+  version: 1.0.0
+- name: atomicswap-module
+  repository: file://./charts/atomicswap-module
+  version: 1.0.0
+- name: smartcontract-module
+  repository: file://./charts/smartcontract-module
+  version: 1.0.0
+- name: mesh-module
+  repository: file://./charts/mesh-module
+  version: 1.0.0
+- name: isdo-module
+  repository: file://./charts/isdo-module
+  version: 1.0.0
+- name: flashloan-module
+  repository: file://./charts/flashloan-module
+  version: 1.0.0
+- name: flashmint-module
+  repository: file://./charts/flashmint-module
+  version: 1.0.0
+- name: koreledger-module
+  repository: file://./charts/koreledger-module
+  version: 1.0.0
+- name: korenow-module
+  repository: file://./charts/korenow-module
+  version: 1.0.0
+digest: sha256:9ed329d04499c1c3e47fb5f436fc924e0b2a8c4eaf18246611bfef1095c99482
+generated: "2025-08-17T09:47:50.865899766Z"

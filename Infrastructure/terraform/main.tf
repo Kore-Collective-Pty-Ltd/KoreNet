@@ -68,25 +68,6 @@ resource "azurerm_app_service_custom_hostname_binding" "api_domain" {
   resource_group_name = azurerm_resource_group.korenet.name
 }
 
-resource "azurerm_app_service_managed_certificate" "hooks_ssl" {
-  custom_hostname_binding_id = azurerm_app_service_custom_hostname_binding.hooks_domain.id
-}
-
-resource "azurerm_app_service_managed_certificate" "api_ssl" {
-  custom_hostname_binding_id = azurerm_app_service_custom_hostname_binding.api_domain.id
-}
-
-resource "azurerm_app_service_certificate_binding" "hooks_ssl_binding" {
-  hostname_binding_id = azurerm_app_service_custom_hostname_binding.hooks_domain.id
-  certificate_id      = azurerm_app_service_managed_certificate.hooks_ssl.id
-  ssl_state           = "SniEnabled"
-}
-
-resource "azurerm_app_service_certificate_binding" "api_ssl_binding" {
-  hostname_binding_id = azurerm_app_service_custom_hostname_binding.api_domain.id
-  certificate_id      = azurerm_app_service_managed_certificate.api_ssl.id
-  ssl_state           = "SniEnabled"
-}
 
 resource "azurerm_application_insights" "korenet" {
   name                = "WebhooksAPI-insights"

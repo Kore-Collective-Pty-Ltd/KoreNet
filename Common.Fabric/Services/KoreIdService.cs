@@ -21,10 +21,19 @@ namespace Common.Fabric.Services
         string GenerateQuantumSatelliteKoreId();
         string GenerateAssetRegistryKoreId();
         string GenerateClearingChannelKoreId();
+        string GenerateCertificateKoreId();
+        string GenerateSpecialKoreId(string prefix, string typeCode);
         bool ValidateKoreId(string koreId);
         Task<bool> ValidateKoreIdDisplayAsync(string displayId);
         Task<Guid?> GetFullGuidAsync(string displayId);
         KoreIdType GetKoreIdType(string koreId);
+    }
+
+    public interface IKoreIdDisplayService
+    {
+        Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string parentKoreId = null, string currency = "USD");
+        Task<bool> ValidateKoreIdDisplayAsync(string displayId);
+        Task<Guid?> GetFullGuidAsync(string displayId);
     }
 
     public enum KoreIdType
@@ -46,22 +55,9 @@ namespace Common.Fabric.Services
         CrossChainBridge
     }
 
-    public class KoreIdService : IKoreIdService
+    public class KoreIdService : IKoreIdService, IKoreIdDisplayService
     {
         private static readonly Regex PdfKoreIdPattern = new(@"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", RegexOptions.Compiled);
-        private static readonly Regex StandardKoreIdPattern = new(@"^KORE-[A-Z0-9]{8}-[A-Z0-9]{4}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex VaultKoreIdPattern = new(@"^KORE-VLT-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex TransactionKoreIdPattern = new(@"^KORE-TXN-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex MessageKoreIdPattern = new(@"^KORE-MSG-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex VoucherKoreIdPattern = new(@"^KORE-VCH-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex KrptKoreIdPattern = new(@"^KORE-KRP-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex LickKoreIdPattern = new(@"^KORE-LCK-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex EntityKoreIdPattern = new(@"^KORE-ENT-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex BiometricIdentityKoreIdPattern = new(@"^KORE-BIO-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex SovereignRegistryKoreIdPattern = new(@"^KORE-SOV-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex QuantumSatelliteKoreIdPattern = new(@"^KORE-SAT-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex AssetRegistryKoreIdPattern = new(@"^KORE-ASR-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
-        private static readonly Regex ClearingChannelKoreIdPattern = new(@"^KORE-CLR-[A-Z0-9]{8}-[A-Z0-9]{4}$", RegexOptions.Compiled);
 
         public string GenerateKoreId(KoreIdType type = KoreIdType.Standard)
         {
@@ -122,27 +118,39 @@ namespace Common.Fabric.Services
 
         public string GenerateBiometricIdentityKoreId()
         {
-            return GenerateTypedKoreId("BIO");
+            return GenerateKoreIdDisplay("08", null, "USD");
         }
 
         public string GenerateSovereignRegistryKoreId()
         {
-            return GenerateTypedKoreId("SOV");
+            return GenerateKoreIdDisplay("09", null, "USD");
         }
 
         public string GenerateQuantumSatelliteKoreId()
         {
-            return GenerateTypedKoreId("SAT");
+            return GenerateKoreIdDisplay("0a", null, "USD");
         }
 
         public string GenerateAssetRegistryKoreId()
         {
-            return GenerateTypedKoreId("ASR");
+            return GenerateKoreIdDisplay("0b", null, "USD");
         }
 
         public string GenerateClearingChannelKoreId()
         {
-            return GenerateTypedKoreId("CLR");
+            return GenerateKoreIdDisplay("0c", null, "USD");
+        }
+
+        public string GenerateCertificateKoreId()
+        {
+            return GenerateKoreIdDisplay("05", null, "USD");
+        }
+
+        public string GenerateSpecialKoreId(string prefix, string typeCode)
+        {
+            var baseKoreId = GenerateKoreIdDisplay(typeCode, null, "USD");
+            return baseKoreId.Replace(baseKoreId.Substring(0, 8), 
+                DateTime.UtcNow.ToString("ddMMyy") + prefix.Substring(0, Math.Min(2, prefix.Length)).ToUpper());
         }
 
         public bool ValidateKoreId(string koreId)
@@ -150,20 +158,7 @@ namespace Common.Fabric.Services
             if (string.IsNullOrWhiteSpace(koreId))
                 return false;
 
-            return PdfKoreIdPattern.IsMatch(koreId) ||
-                   StandardKoreIdPattern.IsMatch(koreId) ||
-                   VaultKoreIdPattern.IsMatch(koreId) ||
-                   TransactionKoreIdPattern.IsMatch(koreId) ||
-                   MessageKoreIdPattern.IsMatch(koreId) ||
-                   VoucherKoreIdPattern.IsMatch(koreId) ||
-                   KrptKoreIdPattern.IsMatch(koreId) ||
-                   LickKoreIdPattern.IsMatch(koreId) ||
-                   EntityKoreIdPattern.IsMatch(koreId) ||
-                   BiometricIdentityKoreIdPattern.IsMatch(koreId) ||
-                   SovereignRegistryKoreIdPattern.IsMatch(koreId) ||
-                   QuantumSatelliteKoreIdPattern.IsMatch(koreId) ||
-                   AssetRegistryKoreIdPattern.IsMatch(koreId) ||
-                   ClearingChannelKoreIdPattern.IsMatch(koreId);
+            return PdfKoreIdPattern.IsMatch(koreId);
         }
 
         public async Task<bool> ValidateKoreIdDisplayAsync(string displayId)
@@ -214,20 +209,8 @@ namespace Common.Fabric.Services
             if (string.IsNullOrWhiteSpace(koreId))
                 throw new ArgumentException("KoreId cannot be null or empty", nameof(koreId));
 
-            if (PdfKoreIdPattern.IsMatch(koreId)) return KoreIdType.Standard;
-            if (VaultKoreIdPattern.IsMatch(koreId)) return KoreIdType.Vault;
-            if (TransactionKoreIdPattern.IsMatch(koreId)) return KoreIdType.Transaction;
-            if (MessageKoreIdPattern.IsMatch(koreId)) return KoreIdType.Message;
-            if (VoucherKoreIdPattern.IsMatch(koreId)) return KoreIdType.Voucher;
-            if (KrptKoreIdPattern.IsMatch(koreId)) return KoreIdType.Krpt;
-            if (LickKoreIdPattern.IsMatch(koreId)) return KoreIdType.Lick;
-            if (EntityKoreIdPattern.IsMatch(koreId)) return KoreIdType.Entity;
-            if (BiometricIdentityKoreIdPattern.IsMatch(koreId)) return KoreIdType.BiometricIdentity;
-            if (SovereignRegistryKoreIdPattern.IsMatch(koreId)) return KoreIdType.SovereignRegistry;
-            if (QuantumSatelliteKoreIdPattern.IsMatch(koreId)) return KoreIdType.QuantumSatellite;
-            if (AssetRegistryKoreIdPattern.IsMatch(koreId)) return KoreIdType.AssetRegistry;
-            if (ClearingChannelKoreIdPattern.IsMatch(koreId)) return KoreIdType.ClearingChannel;
-            if (StandardKoreIdPattern.IsMatch(koreId)) return KoreIdType.Standard;
+            if (!PdfKoreIdPattern.IsMatch(koreId))
+                throw new ArgumentException("KoreId must follow PDF specification format", nameof(koreId));
 
             var typeCode = koreId.Substring(6, 2);
             return typeCode switch
@@ -388,27 +371,41 @@ namespace Common.Fabric.Services
             return new Random().Next(0, 0xFFF);
         }
 
-        private string GenerateTypedKoreId(string typePrefix)
-        {
-            var random = new Random();
-            var part1 = random.Next(10000000, 99999999).ToString("X8");
-            var part2 = random.Next(1000, 9999).ToString("X4");
-            return $"KORE-{typePrefix}-{part1}-{part2}";
-        }
     }
 
     public static class KoreIdExtensions
     {
         public static bool IsValidKoreId(this string value)
         {
-            var service = new KoreIdService();
-            return service.ValidateKoreId(value);
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+
+            var pdfPattern = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+            return System.Text.RegularExpressions.Regex.IsMatch(value, pdfPattern);
         }
 
         public static KoreIdType GetKoreIdType(this string value)
         {
-            var service = new KoreIdService();
-            return service.GetKoreIdType(value);
+            if (string.IsNullOrWhiteSpace(value) || !value.IsValidKoreId())
+                return KoreIdType.Standard;
+
+            var typeCode = value.Substring(6, 2);
+            return typeCode switch
+            {
+                "01" => KoreIdType.Vault,
+                "02" => KoreIdType.Transaction,
+                "03" => KoreIdType.Message,
+                "04" => KoreIdType.Voucher,
+                "05" => KoreIdType.Krpt,
+                "06" => KoreIdType.Lick,
+                "07" => KoreIdType.Entity,
+                "08" => KoreIdType.BiometricIdentity,
+                "09" => KoreIdType.SovereignRegistry,
+                "0a" => KoreIdType.QuantumSatellite,
+                "0b" => KoreIdType.OracleData,
+                "0c" => KoreIdType.CrossChainBridge,
+                _ => KoreIdType.Standard
+            };
         }
     }
 }

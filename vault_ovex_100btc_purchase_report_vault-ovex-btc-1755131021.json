@@ -1,0 +1,26 @@
+{
+  "operation_id": "vault-ovex-btc-1755131021",
+  "timestamp": "2025-08-14T00:23:41.713468",
+  "operation_type": "VAULT_TO_OVEX_BTC_PURCHASE",
+  "blockchain_mode": "PRODUCTION",
+  "summary": {
+    "purchase_amount": "100 BTC",
+    "payment_method": "KoreNet Vault Funds",
+    "exchange": "OVEX",
+    "vault_balance_check": false,
+    "price_check": false,
+    "transfer_execution": false,
+    "balance_verification": false
+  },
+  "details": {
+    "vault_balance": {
+      "success": false,
+      "error": "HTTPConnectionPool(host='localhost', port=8081): Max retries exceeded with url: /api/vault/aggregated-balance (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f9d7c27eed0>: Failed to establish a new connection: [Errno 111] Connection refused'))"
+    },
+    "btc_price": {},
+    "transfer_result": {},
+    "ovex_verification": {},
+    "total_operation_time": "N/A"
+  },
+  "status": "FAILED"
+}

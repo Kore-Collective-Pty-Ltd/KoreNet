@@ -1,13 +1,13 @@
-resource "azurerm_dns_zone" "korenet_cloud" {
-  name                = "korenet.cloud"
-  resource_group_name = azurerm_resource_group.korenet.name
-
-  tags = {
-    Environment = "Production"
-    Project     = "KoreNet"
-    ManagedBy   = "Terraform"
-  }
-}
+# resource "azurerm_dns_zone" "korenet_cloud" {
+#   name                = "korenet.cloud"
+#   resource_group_name = azurerm_resource_group.korenet.name
+#
+#   tags = {
+#     Environment = "Production"
+#     Project     = "KoreNet"
+#     ManagedBy   = "Terraform"
+#   }
+# }
 
 resource "azurerm_dns_a_record" "api" {
   name                = "api"
@@ -121,16 +121,17 @@ resource "azurerm_dns_a_record" "monitor" {
   records             = [var.kubernetes_external_ip]
 }
 
-resource "azurerm_dns_zone" "korenet_vip" {
-  name                = "korenet.vip"
-  resource_group_name = azurerm_resource_group.korenet.name
-
-  tags = {
-    Environment = "Production"
-    Project     = "KoreNet"
-    ManagedBy   = "Terraform"
-  }
-}
+# DNS management moved to GoDaddy - Azure DNS zone removed
+# resource "azurerm_dns_zone" "korenet_vip" {
+#   name                = "korenet.vip"
+#   resource_group_name = azurerm_resource_group.korenet.name
+#
+#   tags = {
+#     Environment = "Production"
+#     Project     = "KoreNet"
+#     ManagedBy   = "Terraform"
+#   }
+# }
 
 resource "azurerm_dns_a_record" "vip_wildcard" {
   name                = "*"
@@ -143,18 +144,19 @@ resource "azurerm_dns_a_record" "vip_wildcard" {
 variable "kubernetes_external_ip" {
   description = "External IP address of the Kubernetes ingress controller"
   type        = string
-  default     = "51.8.19.83"
+  default     = "172.171.68.151"
 }
 
-output "dns_zone_name_servers" {
-  description = "Name servers for the korenet.cloud DNS zone"
-  value       = azurerm_dns_zone.korenet_cloud.name_servers
-}
-
-output "dns_zone_vip_name_servers" {
-  description = "Name servers for the korenet.vip DNS zone"
-  value       = azurerm_dns_zone.korenet_vip.name_servers
-}
+# DNS outputs disabled - zones moved to GoDaddy
+# output "dns_zone_name_servers" {
+#   description = "Name servers for the korenet.cloud DNS zone"
+#   value       = azurerm_dns_zone.korenet_cloud.name_servers
+# }
+#
+# output "dns_zone_vip_name_servers" {
+#   description = "Name servers for the korenet.vip DNS zone"
+#   value       = azurerm_dns_zone.korenet_vip.name_servers
+# }
 
 resource "azurerm_dns_mx_record" "korenet_mail" {
   name                = "@"
@@ -339,6 +341,14 @@ resource "azurerm_dns_a_record" "sentinelmobile" {
   records             = [var.kubernetes_external_ip]
 }
 
+resource "azurerm_dns_a_record" "sentinelweb" {
+  name                = "sentinelweb"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
 resource "azurerm_dns_a_record" "explorer" {
   name                = "explorer"
   zone_name           = azurerm_dns_zone.korenet_cloud.name
@@ -379,12 +389,106 @@ resource "azurerm_dns_a_record" "one" {
   records             = [var.kubernetes_external_ip]
 }
 
+resource "azurerm_dns_a_record" "docs" {
+  name                = "docs"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "charts" {
+  name                = "charts"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "service" {
+  name                = "service"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "oracle" {
+  name                = "oracle"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "korenow" {
+  name                = "korenow"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "korehq" {
+  name                = "korehq"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "koredex" {
+  name                = "koredex"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "exchange" {
+  name                = "exchange"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "governance" {
+  name                = "governance"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "compliance" {
+  name                = "compliance"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
 resource "azurerm_dns_cname_record" "autodiscover" {
   name                = "autodiscover"
   zone_name           = azurerm_dns_zone.korenet_cloud.name
   resource_group_name = azurerm_resource_group.korenet.name
   ttl                 = 300
   record              = "autodiscover.outlook.com"
+}
+
+resource "azurerm_dns_ns_record" "ns_delegation_09" {
+  name                = "@"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+
+  records = [
+    "ns1-09.azure-dns.com",
+    "ns2-09.azure-dns.net", 
+    "ns3-09.azure-dns.org",
+    "ns4-09.azure-dns.info"
+  ]
 }
 
 output "dns_zone_id" {

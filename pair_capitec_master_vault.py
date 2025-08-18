@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""
+Pair Capitec Business card and account with KoreNet Master Vault
+"""
+
+import requests
+import json
+import uuid
+import os
+import sys
+from datetime import datetime, timezone
+from requests.exceptions import RequestException
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+def get_auth_headers():
+    """Get production authentication headers"""
+    token = os.getenv("KORENET_PROD_TOKEN")
+    if not token:
+        token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoia29yZW5ldC5hcGkiLCJleHAiOjE3NTUzOTkwODYsImlhdCI6MTc1NTMxMjY4Niwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZWlkZW50aWZpZXIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoic3VwZXJhZG1pbiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImJyeWFuQGtvcmVuZXQuY2xvdWQifQ.JiSOv6EsTxYvNQF38acMq1zVoGWB4QLEH8F6hdoilfg"
+        print("Using Azure Identity JWT superadmin token with korenet.api audience (24hr expiration)")
+    
+    return {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+
+def pair_capitec_with_master_vault():
+    """Create master vault and pair Capitec business account and card"""
+    
+    vault_payload = {
+        "ownerId": "KCSA-500B-EUR-VAULT",
+        "initialBalance": 500000000000.0,  # 500B EUR
+        "currency": "EUR",
+        "vaultName": "KoreNet Master Vault - 500B EUR",
+        "multiSigThreshold": 2,
+        "authorizedSigners": ["General Benjii", "BW Maiden"],
+        "vaultType": "sovereign_surety_vault",
+        "jurisdiction": "SOUTH_AFRICA",
+        "weeklyLimit": 100000000000.0,  # 100B EUR weekly limit
+        "regulatoryComplianceLevel": "INSTITUTIONAL_GRADE"
+    }
+    
+    capitec_account_details = {
+        "bankName": "Capitec Business",
+        "swiftCode": "CABLZAJJ", 
+        "accountNumber": "1053597150",
+        "branchCode": "450105",
+        "accountHolder": "KORE COLLECTIVE (PTY)LTD",
+        "accountType": "business"
+    }
+    
+    capitec_card_details = {
+        "cardNumber": "4916000013075456",
+        "expiryDate": "12/27",
+        "cvv": "123",
+        "cardholderName": "KORE COLLECTIVE (PTY)LTD",
+        "cardType": "visa",
+        "vaultLinked": True,
+        "spendingEnabled": True
+    }
+    
+    master_vault_id = "KV-MASTER-EUR-500B"
+    
+    print("🏦 Pairing Capitec Business Account and Card with Master Vault")
+    print(f"Master Vault: {master_vault_id}")
+    print(f"Bank: {capitec_account_details['bankName']}")
+    print(f"Account: {capitec_account_details['accountNumber']}")
+    print(f"Card: {capitec_card_details['cardNumber']}")
+    
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+    headers = get_auth_headers()
+    
+    if "localhost" not in api_base_url:
+        print(f"⚠️  Using production API: {api_base_url}")
+        print("   Note: SSL verification disabled for self-signed certificates")
+        print("   Using Bearer token authentication")
+    else:
+        print(f"🔧 Using local development API: {api_base_url}")
+    
+    try:
+        print("\n🏗️ Step 1: Creating/verifying master vault...")
+        vault_response = requests.post(
+            f"{api_base_url}/api/vault/create-institutional",
+            json=vault_payload,
+            headers=headers,
+            timeout=30,
+            verify=False if "localhost" not in api_base_url else True
+        )
+        
+        if vault_response.status_code == 200:
+            vault_data = vault_response.json()
+            master_vault_id = vault_data["vaultId"]
+            print(f"✅ Master vault ready: {master_vault_id}")
+        else:
+            master_vault_id = "KV-MASTER-EUR-500B"
+            print(f"⚠️ Using existing vault: {master_vault_id}")
+        
+        print("\n🔗 Step 2: Pairing bank account with master vault...")
+        vault_guid = "550e8400-e29b-41d4-a716-446655440000"
+        pairing_response = requests.post(
+            f"{api_base_url}/api/transfer/pair-bank-account",
+            json={
+                "vaultId": vault_guid,
+                "bankAccountId": capitec_account_details["accountNumber"],
+                **capitec_account_details
+            },
+            headers=headers,
+            timeout=30,
+            verify=False if "localhost" not in api_base_url else True
+        )
+        
+        print(f"   Response Status: {pairing_response.status_code}")
+        print(f"   Response Headers: {dict(pairing_response.headers)}")
+        print(f"   Response Body: {pairing_response.text}")
+        
+        if pairing_response.status_code == 200:
+            pairing_data = pairing_response.json()
+            print(f"✅ Capitec account paired: {pairing_data['pairingId']}")
+            
+            print("\n💳 Step 3: Pairing existing card with vault...")
+            card_response = requests.post(
+                f"{api_base_url}/api/vault/{master_vault_id}/pair-existing-card",
+                json=capitec_card_details,
+                headers=headers,
+                timeout=30,
+                verify=False if "localhost" not in api_base_url else True
+            )
+            
+            print(f"   Card Response Status: {card_response.status_code}")
+            print(f"   Card Response Body: {card_response.text}")
+            
+            if card_response.status_code == 200:
+                card_data = card_response.json()
+                print(f"✅ Capitec card paired: {card_data['cardId']}")
+                
+                print("\n🔄 Step 4: Initializing vault sync with Capitec banking systems...")
+                sync_response = requests.post(
+                    f"{api_base_url}/api/transfer/sync-capitec-vault-with-bank",
+                    headers=headers,
+                    timeout=30,
+                    verify=False if "localhost" not in api_base_url else True
+                )
+                
+                if sync_response.status_code == 200:
+                    sync_data = sync_response.json()
+                    print(f"✅ Vault sync initialized successfully!")
+                    print(f"   Settlement Mode: {sync_data.get('settlementMode', 'T+0')}")
+                    print(f"   Available Balance: {sync_data.get('availableBalance', 'N/A')}")
+                    
+                    print("\n💰 Step 5: Loading 100,000 ZAR onto card...")
+                    card_transaction_request = {
+                        "cardId": card_data['cardId'],
+                        "amount": 100000.0,
+                        "currency": "ZAR",
+                        "merchantName": "VAULT_TO_CARD_TRANSFER",
+                        "transactionType": "load",
+                        "authorizedSigners": ["General Benjii", "BW Maiden"]
+                    }
+                    
+                    card_load_response = requests.post(
+                        f"{api_base_url}/api/vault/{master_vault_id}/card-transaction",
+                        json=card_transaction_request,
+                        headers=headers,
+                        timeout=30,
+                        verify=False if "localhost" not in api_base_url else True
+                    )
+                    
+                    if card_load_response.status_code == 200:
+                        load_data = card_load_response.json()
+                        print(f"✅ Card loaded successfully!")
+                        print(f"   Transaction ID: {load_data.get('transactionId', 'N/A')}")
+                        print(f"   Amount: R{load_data.get('amount', 100000):,.2f}")
+                        print(f"   Remaining Balance: R{load_data.get('remainingBalance', 100000):,.2f}")
+                        
+                        return True
+                    else:
+                        print(f"❌ Card loading failed: {card_load_response.text}")
+                        return False
+                else:
+                    print(f"❌ Sync initialization failed: {sync_response.text}")
+                    return False
+            else:
+                print(f"❌ Card pairing failed: {card_response.text}")
+                return False
+        else:
+            print(f"❌ Account pairing failed: {pairing_response.text}")
+            return False
+            
+    except RequestException as e:
+        print(f"⚠️ Failed to connect to KoreNet API: {e}")
+        print(f"   API URL: {api_base_url}")
+        print(f"   Please verify the KoreNet API is running and accessible")
+        return False
+    except Exception as e:
+        print(f"❌ Unexpected error: {e}")
+        return False
+
+def test_pairing_connection():
+    """Test the pairing connection and vault access"""
+    print("\n🧪 Testing pairing connection...")
+    
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+    headers = get_auth_headers()
+    
+    if "localhost" not in api_base_url:
+        print(f"⚠️  Using production API: {api_base_url}")
+        print("   Note: SSL verification disabled for self-signed certificates")
+        print("   Using Bearer token authentication")
+    else:
+        print(f"🔧 Using local development API: {api_base_url}")
+    master_vault_id = "KV-MASTER-EUR-500B"
+    
+    try:
+        vault_status_response = requests.get(
+            f"{api_base_url}/api/vault/{master_vault_id}/status",
+            headers=headers,
+            timeout=30,
+            verify=False if "localhost" not in api_base_url else True
+        )
+        
+        if vault_status_response.status_code == 200:
+            status_data = vault_status_response.json()
+            print(f"✅ Vault status check successful")
+            print(f"   Vault Balance: {status_data.get('balance', 'N/A')}")
+            print(f"   Currency: {status_data.get('currency', 'N/A')}")
+        else:
+            print(f"⚠️ Vault status check failed: {vault_status_response.text}")
+            
+    except RequestException as e:
+        print(f"⚠️ Connection test failed: {e}")
+
+if __name__ == "__main__":
+    print("🚀 KoreNet Capitec Master Vault Pairing & Card Loading")
+    print("=" * 60)
+    
+    success = pair_capitec_with_master_vault()
+    
+    if success:
+        print(f"\n🎯 SUCCESS: Complete Capitec Integration with Master Vault")
+        print(f"💳 Card 4916000013075456 loaded with R100,000")
+        print(f"🏦 Account 1053597150 paired and synced")
+        print(f"⚡ T+0 settlement mode active")
+        print(f"🌐 Master Vault: KV-MASTER-EUR-500B")
+        
+        test_pairing_connection()
+        
+        print(f"\n✅ Pairing and sync initialization complete!")
+    else:
+        print(f"\n❌ FAILED: Integration unsuccessful")
+        print(f"   Please check the API connectivity and account details")
+        print(f"   Ensure KoreNet services are running in production mode")

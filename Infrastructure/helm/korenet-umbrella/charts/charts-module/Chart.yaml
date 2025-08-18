@@ -1,0 +1,16 @@
+apiVersion: v2
+name: charts-module
+description: KoreNet Charts Module Helm Chart
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - korenet
+  - charts
+  - analytics
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud

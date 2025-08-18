@@ -1,0 +1,27 @@
+{
+  "operation_id": "vault-ovex-usdt-1755131022",
+  "timestamp": "2025-08-14T00:23:42.265932",
+  "operation_type": "VAULT_TO_OVEX_USDT_PURCHASE",
+  "blockchain_mode": "PRODUCTION",
+  "summary": {
+    "purchase_amount": "10,000,000 USDT",
+    "payment_method": "KoreNet Vault Funds",
+    "exchange": "OVEX",
+    "vault_balance_check": false,
+    "price_check": false,
+    "transfer_execution": false,
+    "balance_verification": false
+  },
+  "details": {
+    "vault_balance": {
+      "success": false,
+      "error": "HTTPConnectionPool(host='localhost', port=8081): Max retries exceeded with url: /api/vault/aggregated-balance (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f837a6c66f0>: Failed to establish a new connection: [Errno 111] Connection refused'))"
+    },
+    "usdt_price": {},
+    "transfer_result": {},
+    "ovex_verification": {},
+    "multi_sig_required": true,
+    "compliance_status": "HIGH_VALUE_TRANSFER"
+  },
+  "status": "FAILED"
+}
