@@ -90,7 +90,7 @@ global:
     encryptionKey: ""  # Set via environment variable ENCRYPTION_KEY
     
   azure:
-    vaultUri: "https://korenet-kv.vault.azure.net"
+    vaultUri: "https://koreconfigsa.vault.azure.net"
     managedHSMUri: "https://korenet-managed-hsm.azure.net"
     managedIdentityClientId: ""
   

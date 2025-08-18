@@ -11,7 +11,7 @@ param acrName string = 'korenetsacr'
 param aksClusterName string = 'akskoreneet'
 
 @description('Key Vault name for secrets')
-param keyVaultName string = 'korenet-kv'
+param keyVaultName string = 'koreconfigsa'
 
 @description('Stripe webhook endpoint secret name in Key Vault')
 param stripeWebhookSecretName string = 'stripe-webhook-secret'
