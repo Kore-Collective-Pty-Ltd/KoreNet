@@ -110,5 +110,14 @@ dependencies:
 - name: korenow-module
   repository: file://./charts/korenow-module
   version: 1.0.0
-digest: sha256:9ed329d04499c1c3e47fb5f436fc924e0b2a8c4eaf18246611bfef1095c99482
-generated: "2025-08-17T09:47:50.865899766Z"
+- name: stripe-webhook
+  repository: file://./charts/stripe-webhook
+  version: 1.0.0
+- name: koretunnel-module
+  repository: file://./charts/koretunnel-module
+  version: 1.0.0
+- name: korevault-master-module
+  repository: file://./charts/korevault-master-module
+  version: 1.0.0
+digest: sha256:1dfe909b513fdf952991559f3bb561ddf887776cde4e9a8adf82eb551968e74f
+generated: "2025-08-18T09:08:09.18821751Z"
