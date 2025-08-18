@@ -165,13 +165,6 @@ metrics:
   path: /metrics
   port: 3000
 
-ingress:
-  enabled: true
-  className: nginx
-  host: api.korenet.cloud
-  path: /api/v1/webhooks/stripe-vault
-  pathType: Prefix
-  tlsSecretName: korenet-api-tls
 
 secret:
   create: false

@@ -1233,7 +1233,6 @@ stripe-webhook:
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/rate-limit: "100"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-      cert-manager.io/cluster-issuer: "letsencrypt-prod"
     hosts:
       - host: stripe.korenet.cloud
         paths:
@@ -1244,7 +1243,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
     tls:
-      - secretName: stripe-korenet-tls
+      - secretName: korenet-api-tls
         hosts:
           - stripe.korenet.cloud
           - hooks.korenet.cloud
