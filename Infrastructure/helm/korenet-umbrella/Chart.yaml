@@ -170,3 +170,11 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/stripe-webhook"
     condition: stripe-webhook.enabled
+  - name: koretunnel-module
+    version: "1.0.0"
+    repository: "file://./charts/koretunnel-module"
+    condition: koretunnel-module.enabled
+  - name: korevault-master-module
+    version: "1.0.0"
+    repository: "file://./charts/korevault-master-module"
+    condition: korevault-master-module.enabled
