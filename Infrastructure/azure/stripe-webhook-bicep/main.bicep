@@ -19,7 +19,7 @@ param containerRegistryName string = 'korenetsacr'
 param aksClusterName string = 'akskoreneet'
 
 @description('Key vault name for certificates')
-param keyVaultName string = 'korenet-kv'
+param keyVaultName string = 'koreconfigsa'
 
 // Variables
 var stripeWebhookAppName = 'stripe-webhook-${environment}'
