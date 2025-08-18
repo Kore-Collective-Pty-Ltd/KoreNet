@@ -180,7 +180,7 @@ def main():
     test_success = test_token_authentication(token)
     
     print(f"\n🔧 Azure Key Vault Configuration:")
-    print(f"az keyvault secret set --vault-name korenet-kv --name jwt-secret-key --value '{secret_key}'")
+    print(f"az keyvault secret set --vault-name koreconfigsa --name jwt-secret-key --value '{secret_key}'")
     
     print(f"\n" + "=" * 60)
     if test_success:
