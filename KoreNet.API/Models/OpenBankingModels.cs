@@ -197,8 +197,8 @@ namespace KoreNet.API.Models
 
     public class VaultInsurancePolicy
     {
-        public Guid PolicyId { get; set; }
-        public Guid VaultId { get; set; }
+        public string PolicyId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
         public decimal CoverageAmount { get; set; }
         public string PolicyType { get; set; } = string.Empty;
         public DateTime IssuedAt { get; set; }
@@ -209,8 +209,8 @@ namespace KoreNet.API.Models
 
     public class SovereignSuretyBond
     {
-        public Guid BondId { get; set; }
-        public Guid VaultId { get; set; }
+        public string BondId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
         public string CustodianId { get; set; } = string.Empty;
         public decimal BondAmount { get; set; }
         public string BondType { get; set; } = string.Empty;
