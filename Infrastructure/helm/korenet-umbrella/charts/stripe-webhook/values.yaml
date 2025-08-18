@@ -48,7 +48,6 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit: "100"
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "5"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
   hosts:
     - host: stripe.korenet.cloud
       paths:
@@ -59,7 +58,7 @@ ingress:
         - path: /api/v1/webhooks/stripe-vault
           pathType: Prefix
   tls:
-    - secretName: stripe-korenet-tls
+    - secretName: korenet-api-tls
       hosts:
         - stripe.korenet.cloud
         - hooks.korenet.cloud
