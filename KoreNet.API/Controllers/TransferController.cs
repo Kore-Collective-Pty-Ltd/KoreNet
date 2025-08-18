@@ -439,7 +439,7 @@ namespace KoreNet.API.Controllers
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_star_fresh_exports", new
                 {
@@ -598,7 +598,7 @@ namespace KoreNet.API.Controllers
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_awan_property", new
                 {
@@ -634,7 +634,7 @@ namespace KoreNet.API.Controllers
                     "SBZAZAJJ"
                 );
 
-                var certificateFileName = $"callable-bond-certificate-awan-property-{bondId.ToString()[..8]}.md";
+                var certificateFileName = $"callable-bond-certificate-awan-property-{bondId[..8]}.md";
                 await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
@@ -741,7 +741,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_muzisat", new
                 {
@@ -778,7 +778,7 @@ namespace KoreNet.API.Controllers
                     "FIRNZAJJ"
                 );
 
-                var certificateFileName = $"callable-bond-certificate-muzisat-{bondId.ToString()[..8]}.md";
+                var certificateFileName = $"callable-bond-certificate-muzisat-{bondId[..8]}.md";
                 await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
@@ -885,7 +885,7 @@ namespace KoreNet.API.Controllers
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_tocapitec", new
                 {
@@ -921,7 +921,7 @@ namespace KoreNet.API.Controllers
                     "CABLZAJJ"
                 );
 
-                var certificateFileName = $"callable-bond-certificate-lance-brogden-{bondId.ToString()[..8]}.md";
+                var certificateFileName = $"callable-bond-certificate-lance-brogden-{bondId[..8]}.md";
                 await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
@@ -1336,7 +1336,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("bank-accounts/{vaultId}")]
-        public async Task<IActionResult> GetPairedBankAccounts(Guid vaultId)
+        public async Task<IActionResult> GetPairedBankAccounts(string vaultId)
         {
             try
             {
@@ -1871,7 +1871,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_infinite_power_solutions", new
                 {
@@ -1913,8 +1913,8 @@ namespace KoreNet.API.Controllers
                     "BOFAUS3N"
                 );
 
-                var lloydsCertificateFileName = $"infinite-power-solutions-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"infinite-power-solutions-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"infinite-power-solutions-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"infinite-power-solutions-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -1989,7 +1989,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_bet_el_billionaires", new
                 {
@@ -2031,8 +2031,8 @@ namespace KoreNet.API.Controllers
                     "SBZAZAJJ"
                 );
 
-                var lloydsCertificateFileName = $"bet-el-billionaires-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"bet-el-billionaires-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"bet-el-billionaires-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"bet-el-billionaires-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -2107,7 +2107,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_advocate_basson", new
                 {
@@ -2149,8 +2149,8 @@ namespace KoreNet.API.Controllers
                     "ABZAZAJJ"
                 );
 
-                var lloydsCertificateFileName = $"advocate-basson-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"advocate-basson-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"advocate-basson-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"advocate-basson-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -2225,7 +2225,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_b_riley", new
                 {
@@ -2267,8 +2267,8 @@ namespace KoreNet.API.Controllers
                     "FIRNZAJJ"
                 );
 
-                var lloydsCertificateFileName = $"b-riley-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"b-riley-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"b-riley-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"b-riley-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -2343,7 +2343,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_b_maiden", new
                 {
@@ -2385,8 +2385,8 @@ namespace KoreNet.API.Controllers
                     "FIRNZAJJ"
                 );
 
-                var lloydsCertificateFileName = $"b-maiden-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"b-maiden-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"b-maiden-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"b-maiden-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -2461,7 +2461,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_luke_lee", new
                 {
@@ -2579,7 +2579,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_general_benjii", new
                 {
@@ -2697,7 +2697,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_denzil_thomas", new
                 {
@@ -2816,7 +2816,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_latham_dixon", new
                 {
@@ -2934,7 +2934,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_brian_esposito", new
                 {
@@ -3054,7 +3054,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_s_moyo", new
                 {
@@ -4120,15 +4120,15 @@ namespace KoreNet.API.Controllers
 
         public class VaultTransferRequest
         {
-            public Guid FromVaultId { get; set; }
-            public Guid ToVaultId { get; set; }
+            public string FromVaultId { get; set; } = string.Empty;
+            public string ToVaultId { get; set; } = string.Empty;
             public double Amount { get; set; }
             public string[] Signers { get; set; } = Array.Empty<string>();
         }
 
         public class FiatConversionRequest
         {
-            public Guid VaultId { get; set; }
+            public string VaultId { get; set; } = string.Empty;
             public double Amount { get; set; }
             public string FromCurrency { get; set; } = string.Empty;
             public string ToCurrency { get; set; } = string.Empty;
@@ -4137,7 +4137,7 @@ namespace KoreNet.API.Controllers
 
         public class LickExtractionRequest
         {
-            public Guid VaultId { get; set; }
+            public string VaultId { get; set; } = string.Empty;
             public double Amount { get; set; }
             public string ExtractionType { get; set; } = string.Empty;
             public string[] Signers { get; set; } = Array.Empty<string>();
@@ -4169,7 +4169,7 @@ namespace KoreNet.API.Controllers
         public class BankAccountPairingRequest
         {
             [Required]
-            public Guid VaultId { get; set; }
+            public string VaultId { get; set; } = string.Empty;
 
             [Required]
             public string BankAccountId { get; set; } = string.Empty;
