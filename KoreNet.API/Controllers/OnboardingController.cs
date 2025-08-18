@@ -624,8 +624,8 @@ namespace KoreNet.API.Controllers
 
     public class SovereignSuretyBond
     {
-        public Guid BondId { get; set; }
-        public Guid VaultId { get; set; }
+        public string BondId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
         public string CustodianId { get; set; } = string.Empty;
         public decimal BondAmount { get; set; }
         public string BondType { get; set; } = string.Empty;
@@ -637,8 +637,8 @@ namespace KoreNet.API.Controllers
 
     public class VaultInsurancePolicy
     {
-        public Guid PolicyId { get; set; }
-        public Guid VaultId { get; set; }
+        public string PolicyId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
         public decimal CoverageAmount { get; set; }
         public string PolicyType { get; set; } = string.Empty;
         public DateTime IssuedAt { get; set; }
@@ -649,14 +649,14 @@ namespace KoreNet.API.Controllers
 
     public class CallableVault
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string OwnerId { get; set; } = string.Empty;
         public string CustodianId { get; set; } = string.Empty;
         public string VaultType { get; set; } = string.Empty;
         public decimal InitialAmount { get; set; }
         public string CallableStatus { get; set; } = string.Empty;
-        public Guid InsurancePolicyId { get; set; }
-        public Guid SuretyBondId { get; set; }
+        public string InsurancePolicyId { get; set; } = string.Empty;
+        public string SuretyBondId { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public bool IsActive { get; set; }
     }
