@@ -5,8 +5,10 @@ metadata:
   name: {{ include "stripe-webhook.fullname" . }}
   labels:
     {{- include "stripe-webhook.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
   annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   tls:

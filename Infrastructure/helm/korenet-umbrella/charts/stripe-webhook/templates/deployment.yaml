@@ -6,6 +6,8 @@ metadata:
     {{- include "stripe-webhook.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
+
   selector:
     matchLabels:
       {{- include "stripe-webhook.selectorLabels" . | nindent 6 }}
@@ -37,13 +39,17 @@ spec:
               protocol: TCP
           {{- if .Values.env }}
           env:
-            - name: {{ (index .Values.env 0).name }}
+            {{- range .Values.env }}
+            - name: {{ .name | default .Name | default . }}
+              {{- if .value }}
+              value: {{ .value | quote }}
+              {{- else if .secretName }}
               valueFrom:
                 secretKeyRef:
-                  name: {{ (index .Values.env 0).secretName }}
-                  key: {{ (index .Values.env 0).secretKey }}
-          {{- end }}
-          {{- if or .Values.configMapRefs .Values.secretRefs }}
+                  name: {{ .secretName }}
+                  key: {{ .secretKey }}
+              {{- end }}
+            {{- end }}
           envFrom:
             {{- range .Values.configMapRefs }}
             - configMapRef:
