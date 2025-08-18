@@ -12,7 +12,7 @@ TLS_SECRET_NAME="korenet-api-tls"
 PAYLOCKX_TLS_SECRET="paylockx-monitor-tls"
 SUBSCRIPTION_ID="5ebb02ce-71f3-409b-91d3-e33bd7352b03"
 
-AZURE_KEYVAULT="korenet-kv"
+AZURE_KEYVAULT="koreconfigsa"
 WILDCARD_CLOUD_CERT="wildcardcloudcert"
 WILDCARD_VIP_CERT="wildcardvipcert"
 
