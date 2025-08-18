@@ -1,0 +1,19 @@
+{
+  "PMT20250815_0008_payment": {
+    "transfer_id": "OFFLINE-PMT20250815-0008-20250815091519",
+    "kore_id": "KORE-TXN-PMT202508150008-20250815091519",
+    "timestamp": "2025-08-15T09:15:19.540036+00:00Z",
+    "message_id": "PMT20250815-0008",
+    "amount": 2500000.0,
+    "currency": "ZAR",
+    "beneficiary_name": "MARIE VICTOR ATTORNEYS & CONVEYANCERS",
+    "account_number": "62299554420",
+    "bank_name": "First National Bank",
+    "swift_code": "FIRNZAJJ",
+    "country": "SOUTH AFRICA",
+    "transfer_type": "DOMESTIC",
+    "status": "pending_api_connection",
+    "api_success": false,
+    "offline_mode": true
+  }
+}

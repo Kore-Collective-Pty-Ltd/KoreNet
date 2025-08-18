@@ -7,7 +7,6 @@ metadata:
     app.kubernetes.io/name: qhs
     app.kubernetes.io/component: ingress
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "false"
     nginx.ingress.kubernetes.io/rate-limit: "10000"
@@ -27,7 +26,7 @@ spec:
     - qhs.korenet.cloud
     - api.qhs.korenet.cloud
     - freedom.qhs.korenet.cloud
-    secretName: qhs-tls
+    secretName: korenet-api-tls
   rules:
   - host: api.qhs.korenet.cloud
     http:
@@ -80,19 +79,3 @@ spec:
             name: qhs-api
             port:
               number: 80
-
----
-apiVersion: cert-manager.io/v1
-kind: ClusterIssuer
-metadata:
-  name: letsencrypt-prod
-spec:
-  acme:
-    server: https://acme-v02.api.letsencrypt.org/directory
-    email: admin@korenet.tech
-    privateKeySecretRef:
-      name: letsencrypt-prod
-    solvers:
-    - http01:
-        ingress:
-          class: nginx

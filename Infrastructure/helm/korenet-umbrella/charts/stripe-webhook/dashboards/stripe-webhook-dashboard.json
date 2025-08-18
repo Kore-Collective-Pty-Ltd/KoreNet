@@ -1,0 +1,51 @@
+{
+  "title": "Stripe Webhook Metrics",
+  "panels": [
+    {
+      "title": "Request Rate",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "rate(http_requests_total{path='/api/v1/webhooks/stripe-vault'}[1m])",
+          "legendFormat": "{{status_code}}"
+        }
+      ]
+    },
+    {
+      "title": "Error Rate",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{path='/api/v1/webhooks/stripe-vault',status_code=~'5..'}[5m])) / sum(rate(http_requests_total{path='/api/v1/webhooks/stripe-vault'}[5m]))"
+        }
+      ],
+      "thresholds": "0.01,0.05"
+    },
+    {
+      "title": "Response Time (p95)",
+      "type": "heatmap",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{path='/api/v1/webhooks/stripe-vault'}[5m])) by (le))"
+        }
+      ]
+    },
+    {
+      "title": "Stripe Event Types",
+      "type": "piechart",
+      "targets": [
+        {
+          "expr": "sum(stripe_webhook_events_total) by (event_type)"
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "environment",
+        "query": "label_values(environment)"
+      }
+    ]
+  }
+}

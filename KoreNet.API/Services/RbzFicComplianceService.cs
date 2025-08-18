@@ -1,6 +1,7 @@
 using KoreNet.API.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -9,15 +10,18 @@ namespace KoreNet.API.Services
     {
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<RbzFicComplianceService> _logger;
 
         public RbzFicComplianceService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
+            IKoreIdService koreIdService,
             ILogger<RbzFicComplianceService> logger)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -127,7 +131,7 @@ namespace KoreNet.API.Services
             await Task.Delay(50);
 
             var isValid = request.TotalAmount <= 10000000000; // 10B limit
-            var authCode = isValid ? $"RBZ_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}" : string.Empty;
+            var authCode = isValid ? $"RBZ_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..8]}" : string.Empty;
             var reason = isValid ? "Approved" : "Exceeds RBZ transaction limits";
 
             return (isValid, authCode, reason);
@@ -138,7 +142,7 @@ namespace KoreNet.API.Services
             await Task.Delay(50);
 
             var isValid = !request.OriginCountry.Equals("SANCTIONED_COUNTRY");
-            var clearanceCode = isValid ? $"FIC_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}" : string.Empty;
+            var clearanceCode = isValid ? $"FIC_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..8]}" : string.Empty;
             var reason = isValid ? "Cleared" : "Failed sanctions screening";
 
             return (isValid, clearanceCode, reason);

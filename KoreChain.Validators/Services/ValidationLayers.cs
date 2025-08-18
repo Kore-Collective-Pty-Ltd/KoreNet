@@ -81,6 +81,15 @@ namespace KoreChain.Validators.Services
             result.IsValid = result.Errors.Count == 0;
             return await Task.FromResult(result);
         }
+
+        private bool IsValidPdfKoreIdFormat(string koreId)
+        {
+            if (string.IsNullOrWhiteSpace(koreId))
+                return false;
+
+            var pdfPattern = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+            return System.Text.RegularExpressions.Regex.IsMatch(koreId, pdfPattern);
+        }
     }
 
     public class SemanticValidationLayer : IValidationLayer
@@ -305,14 +314,6 @@ namespace KoreChain.Validators.Services
         {
             var result = new ValidationResult { Success = true };
             return await Task.FromResult(result);
-        }
-        private bool IsValidPdfKoreIdFormat(string koreId)
-        {
-            if (string.IsNullOrWhiteSpace(koreId))
-                return false;
-
-            var pdfPattern = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
-            return System.Text.RegularExpressions.Regex.IsMatch(koreId, pdfPattern);
         }
     }
 }
