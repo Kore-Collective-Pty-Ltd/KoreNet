@@ -33,7 +33,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 8080
+  targetPort: 8081
 
 ingress:
   enabled: true
@@ -98,7 +98,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://0.0.0.0:8080"
+    value: "http://0.0.0.0:8081"
   - name: JWT__Issuer
     value: "korenet.cloud"
   - name: JWT__Audience
@@ -111,7 +111,7 @@ secretRefs:
 livenessProbe:
   httpGet:
     path: /health/live
-    port: 8080
+    port: 8081
   initialDelaySeconds: 15
   periodSeconds: 10
   timeoutSeconds: 5
@@ -120,7 +120,7 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /health/ready
-    port: 8080
+    port: 8081
   initialDelaySeconds: 3
   periodSeconds: 5
   timeoutSeconds: 3
@@ -141,7 +141,7 @@ networkPolicy:
               name: ingress-nginx
       ports:
         - protocol: TCP
-          port: 8080
+          port: 8081
   egress:
     - to:
         - namespaceSelector:
@@ -156,3 +156,6 @@ networkPolicy:
           port: 6379
         - protocol: TCP
           port: 5672
+
+sentinel:
+  enabled: false
