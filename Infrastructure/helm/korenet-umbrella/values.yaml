@@ -417,8 +417,8 @@ fabric-data:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    repository: korenetsacr.azurecr.io/fabric-data
+    tag: "latest"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -566,7 +566,7 @@ controlcenter:
       memory: 64Mi
 
 common-fabric:
-  enabled: true
+  enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/common-fabric
