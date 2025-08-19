@@ -89,6 +89,7 @@ extract_certificate_files() {
     local pfx_file="$1"
     local cert_file="$2"
     local key_file="$3"
+    local pfx_password="B0zzwell"
     
     log "Extracting certificate and key from PFX file"
     
@@ -97,18 +98,30 @@ extract_certificate_files() {
         return 0
     fi
     
-    if ! openssl pkcs12 -in "$pfx_file" -clcerts -nokeys -out "$cert_file" -nodes >/dev/null 2>&1; then
-        error "Failed to extract certificate from PFX"
+    local binary_pfx="${pfx_file}.binary"
+    if ! base64 -d "$pfx_file" > "$binary_pfx" 2>/dev/null; then
+        error "Failed to decode base64 PFX file"
         return 1
     fi
     
-    if ! openssl pkcs12 -in "$pfx_file" -nocerts -nodes -out "$key_file" >/dev/null 2>&1; then
-        error "Failed to extract private key from PFX"
-        return 1
+    if openssl pkcs12 -in "$binary_pfx" -clcerts -nokeys -out "$cert_file" -nodes -passin "pass:$pfx_password" >/dev/null 2>&1 && \
+       openssl pkcs12 -in "$binary_pfx" -nocerts -nodes -out "$key_file" -passin "pass:$pfx_password" >/dev/null 2>&1; then
+        rm -f "$binary_pfx"
+        log "Successfully extracted certificate and key files with password"
+        return 0
     fi
     
-    log "Successfully extracted certificate and key files"
-    return 0
+    if openssl pkcs12 -in "$binary_pfx" -clcerts -nokeys -out "$cert_file" -nodes >/dev/null 2>&1 && \
+       openssl pkcs12 -in "$binary_pfx" -nocerts -nodes -out "$key_file" >/dev/null 2>&1; then
+        rm -f "$binary_pfx"
+        log "Successfully extracted certificate and key files without password"
+        return 0
+    fi
+    
+    rm -f "$binary_pfx"
+    
+    error "Failed to extract certificate from PFX (tried with and without password)"
+    return 1
 }
 
 create_tls_secret() {
@@ -224,23 +237,25 @@ process_certificate() {
     
     log "Processing certificate '$cert_name' -> secret '$secret_name'"
     
-    local temp_dir
-    temp_dir=$(mktemp -d)
-    trap "rm -rf '$temp_dir'" EXIT
+    local temp_dir="/tmp/korenet-certs-$$"
+    mkdir -p "$temp_dir"
     
     local pfx_file="$temp_dir/${cert_name}.pfx"
     local cert_file="$temp_dir/${cert_name}.crt"
     local key_file="$temp_dir/${cert_name}.key"
     
     if ! download_certificate "$cert_name" "$pfx_file"; then
+        rm -rf "$temp_dir"
         return 1
     fi
     
     if ! extract_certificate_files "$pfx_file" "$cert_file" "$key_file"; then
+        rm -rf "$temp_dir"
         return 1
     fi
     
     if ! create_tls_secret "$secret_name" "$cert_file" "$key_file"; then
+        rm -rf "$temp_dir"
         return 1
     fi
     
@@ -249,6 +264,7 @@ process_certificate() {
     
     update_ingresses "$secret_name" "$domains"
     
+    rm -rf "$temp_dir"
     log "Successfully processed certificate '$cert_name'"
 }
 
@@ -264,8 +280,8 @@ main() {
     fi
     
     local certificates=(
-        "korenetcloud:korenet-api-tls"
-        "korenetvip:paylockx-monitor-tls"
+        "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94:korenet-api-tls"
+        "korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c:paylockx-monitor-tls"
     )
     
     local success=true

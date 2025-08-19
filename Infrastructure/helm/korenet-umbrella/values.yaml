@@ -1,5 +1,5 @@
 saharaIngress:
-  enabled: false
+  enabled: true
 
 
 global:
@@ -220,10 +220,6 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
-      - host: ledger.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
       - host: verify.korenet.cloud
         paths:
           - path: /
@@ -308,10 +304,6 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
-      - host: korenow.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
       - host: koredex.korenet.cloud
         paths:
           - path: /
@@ -379,7 +371,6 @@ globalmeshDashboard:
           - api.korecollective.co.za
           - watchdog.korenet.cloud
           - doctor.korenet.cloud
-          - ledger.korenet.cloud
           - verify.korenet.cloud
           - sentinel.korenet.cloud
           - sentinelapi.korenet.cloud
@@ -401,7 +392,6 @@ globalmeshDashboard:
           - charts.korenet.cloud
           - service.korenet.cloud
           - oracle.korenet.cloud
-          - korenow.korenet.cloud
           - koredex.korenet.cloud
           - exchange.korenet.cloud
           - treasury.korenet.cloud
@@ -604,8 +594,8 @@ postgresql:
   primary:
     persistence:
       enabled: true
-      storageClass: managed-csi
-      size: 20Gi
+      storageClass: managed-csi-premium
+      size: 100Gi
     resources:
       limits:
         cpu: 500m
@@ -622,14 +612,15 @@ redis:
   master:
     persistence:
       enabled: true
-      size: 8Gi
+      size: 32Gi
+      storageClass: managed-csi-premium
     resources:
       limits:
-        cpu: 500m
-        memory: 512Mi
+        cpu: 1000m
+        memory: 2Gi
       requests:
-        cpu: 250m
-        memory: 256Mi
+        cpu: 500m
+        memory: 1Gi
 
 rabbitmq:
   enabled: true
@@ -680,11 +671,11 @@ bitcoin-node:
     server: true
   resources:
     limits:
-      cpu: 200m
-      memory: 512Mi
+      cpu: 500m
+      memory: 4Gi
     requests:
-      cpu: 50m
-      memory: 256Mi
+      cpu: 100m
+      memory: 2Gi
 
 paylockx-monitor:
   enabled: true
@@ -802,11 +793,11 @@ koreoracle-module:
       value: "PRODUCTION"
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 500m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 100m
+      memory: 512Mi
 
 korebridge-module:
   enabled: true
@@ -832,11 +823,11 @@ korebridge-module:
       value: "PRODUCTION"
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 500m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 100m
+      memory: 512Mi
 
 korerouter-module:
   enabled: true
@@ -860,11 +851,11 @@ korerouter-module:
       value: "PRODUCTION"
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 500m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 100m
+      memory: 512Mi
 koretunnel-module:
   enabled: true
   replicaCount: 2
