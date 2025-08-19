@@ -190,7 +190,7 @@ namespace KoreNet.API.Controllers
             foreach (var vault in syncedVaults)
             {
                 var vaultType = GetVaultType(vault.VaultName);
-                var koreCertLevel = GetKoreCertLevel(vault.ComplianceScore);
+                var koreCertLevel = GetKoreCertLevel((decimal)vault.ComplianceScore);
                 var vaultId = vault.KoreId ?? string.Join(", ", vault.LocalIds);
                 
                 text += $@"
