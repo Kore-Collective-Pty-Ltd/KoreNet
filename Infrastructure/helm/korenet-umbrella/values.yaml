@@ -1063,7 +1063,7 @@ korevault-master-module:
       cpu: 200m
       memory: 512Mi
 korevault-module:
-  enabled: true
+  enabled: false
   api:
     enabled: true
     replicaCount: 2
@@ -1208,7 +1208,7 @@ korenow-module:
       memory: 256Mi
 
 stripe-webhook:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/stripe-webhook
