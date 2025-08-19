@@ -11,6 +11,7 @@ global:
   domains:
     api: "api.korenet.cloud"
     hooks: "hooks.korenet.cloud"
+    benjii: "benjii.korenet.cloud"
     openbanking: "openbanking.korenet.cloud"
     settlement: "settlement.korenet.cloud"
     onboarding: "onboarding.korenet.cloud"
@@ -144,6 +145,10 @@ korenet-api:
           - path: /
             pathType: Prefix
       - host: hooks.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: benjii.korenet.cloud
         paths:
           - path: /
             pathType: Prefix
@@ -324,6 +329,7 @@ korenet-api:
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
+          - benjii.korenet.cloud
           - openbanking.korenet.cloud
           - settlement.korenet.cloud
           - lick.korenet.cloud
@@ -1069,7 +1075,7 @@ korevault-module:
     enabled: true
     replicaCount: 2
     image:
-      repository: korenetsacr.azurecr.io/korevault-api
+      repository: korenetsacr.azurecr.io/korevault-services
       tag: "latest"
       pullPolicy: Always
     service:
@@ -1087,7 +1093,7 @@ korevault-module:
     enabled: true
     replicaCount: 1
     image:
-      repository: korenetsacr.azurecr.io/korevault-worker
+      repository: korenetsacr.azurecr.io/korevault-services
       tag: "latest"
       pullPolicy: Always
     service:

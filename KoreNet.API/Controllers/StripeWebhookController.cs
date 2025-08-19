@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Services;
+using KoreNet.API.Models;
+using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
 using Stripe;
 using System.Text.Json;
 
@@ -12,15 +15,21 @@ namespace KoreNet.API.Controllers
         private readonly IStripeWebhookService _stripeWebhookService;
         private readonly ILogger<StripeWebhookController> _logger;
         private readonly IConfiguration _configuration;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IMessageBus _messageBus;
 
         public StripeWebhookController(
             IStripeWebhookService stripeWebhookService,
             ILogger<StripeWebhookController> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IAuditTrail auditTrail,
+            IMessageBus messageBus)
         {
             _stripeWebhookService = stripeWebhookService;
             _logger = logger;
             _configuration = configuration;
+            _auditTrail = auditTrail;
+            _messageBus = messageBus;
         }
 
         [HttpPost("stripe-vault")]
@@ -134,6 +143,90 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogError(ex, "Error getting payment status for {PaymentIntentId}", paymentIntentId);
                 return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpPost("benjii-ledger")]
+        public async Task<IActionResult> HandleBenjiiLedgerWebhook([FromBody] BenjiiLedgerWebhookRequest payload)
+        {
+            try
+            {
+                _logger.LogInformation("Processing Benjii ledger webhook for vault: {VaultName} with status: {Status}", 
+                    payload.VaultName, payload.NewStatus);
+
+                await _auditTrail.LogVaultOperationAsync(payload.VaultName, "LEDGER_UPDATE", payload);
+                
+                await _messageBus.PublishVaultOperationAsync(payload.VaultName, "PENDING_BANK_ID", payload);
+                
+                _logger.LogInformation("Successfully processed Benjii ledger webhook for vault: {VaultName}", payload.VaultName);
+                
+                return Ok(new BenjiiWebhookResponse 
+                { 
+                    VaultName = payload.VaultName, 
+                    Status = payload.NewStatus,
+                    Message = "Ledger webhook processed successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing Benjii ledger webhook for vault: {VaultName}", payload.VaultName);
+                return StatusCode(500, $"Webhook processing failed: {ex.Message}");
+            }
+        }
+
+        [HttpPost("benjii-bank")]
+        public async Task<IActionResult> HandleBenjiiBankWebhook([FromBody] BenjiiBankWebhookRequest payload)
+        {
+            try
+            {
+                _logger.LogInformation("Processing Benjii bank webhook for vault: {VaultName} with bank ID issued: {BankIdIssued}", 
+                    payload.VaultName, payload.BankIdIssued);
+
+                await _auditTrail.LogVaultOperationAsync(payload.VaultName, "BANK_ID_ISSUED", payload);
+                
+                await _messageBus.PublishVaultOperationAsync(payload.VaultName, "BANK_ID_CONFIRMED", payload);
+                
+                _logger.LogInformation("Successfully processed Benjii bank webhook for vault: {VaultName}", payload.VaultName);
+                
+                return Ok(new BenjiiWebhookResponse 
+                { 
+                    VaultName = payload.VaultName, 
+                    Status = payload.BankIdIssued ? "BANK_ID_CONFIRMED" : "BANK_ID_PENDING",
+                    Message = "Bank webhook processed successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing Benjii bank webhook for vault: {VaultName}", payload.VaultName);
+                return StatusCode(500, $"Webhook processing failed: {ex.Message}");
+            }
+        }
+
+        [HttpPost("benjii-signature")]
+        public async Task<IActionResult> HandleBenjiiSignatureWebhook([FromBody] BenjiiSignatureWebhookRequest payload)
+        {
+            try
+            {
+                _logger.LogInformation("Processing Benjii signature webhook for vault: {VaultName} with signature confirmed: {SignatureConfirmed}", 
+                    payload.VaultName, payload.SignatureConfirmed);
+
+                await _auditTrail.LogVaultOperationAsync(payload.VaultName, "SIGNATURE_CONFIRMED", payload);
+                
+                await _messageBus.PublishVaultOperationAsync(payload.VaultName, "SIGNATURE_COMPLETE", payload);
+                
+                _logger.LogInformation("Successfully processed Benjii signature webhook for vault: {VaultName}", payload.VaultName);
+                
+                return Ok(new BenjiiWebhookResponse 
+                { 
+                    VaultName = payload.VaultName, 
+                    Status = payload.SignatureConfirmed ? "SIGNATURE_COMPLETE" : "SIGNATURE_PENDING",
+                    Message = "Signature webhook processed successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing Benjii signature webhook for vault: {VaultName}", payload.VaultName);
+                return StatusCode(500, $"Webhook processing failed: {ex.Message}");
             }
         }
     }
