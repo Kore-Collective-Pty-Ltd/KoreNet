@@ -31,6 +31,8 @@ namespace Common.Fabric
             services.AddScoped<IReportingService, ReportingService>();
             services.AddScoped<ICardZoneService, CardZoneService>();
             services.AddScoped<IEscrowEngineService, EscrowEngineService>();
+            services.AddScoped<IConfigMapVaultService, ConfigMapVaultService>();
+            services.AddScoped<IConfigMapUpdateService, ConfigMapUpdateService>();
 
             return services;
         }
