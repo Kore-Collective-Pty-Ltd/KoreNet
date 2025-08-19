@@ -1,0 +1,60 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cert-updater
+  namespace: korenet
+spec:
+  schedule: "0 2 * * *"   # Daily at 2 AM UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: cert-updater-sa
+          restartPolicy: OnFailure
+          containers:
+          - name: cert-updater
+            image: mcr.microsoft.com/azure-cli:latest
+            command: ["/bin/bash", "/scripts/apply-kv-certs-helm.sh"]
+            env:
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: azure-credentials
+                  key: tenantId
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: azure-credentials
+                  key: clientId
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: azure-credentials
+                  key: clientSecret
+            - name: NAMESPACE
+              value: "korenet"
+            - name: KEYVAULT_NAME
+              value: "korenet-kv"
+            - name: HELM_CHART_DIR
+              value: "charts"
+            - name: PROD_OVERRIDE_DIR
+              value: "helm-prod"
+            volumeMounts:
+            - name: script-volume
+              mountPath: /scripts
+            - name: helm-cache
+              mountPath: /root/.cache/helm
+            - name: kubectl-cache
+              mountPath: /root/.kube
+          volumes:
+          - name: script-volume
+            configMap:
+              name: cert-updater-scripts
+              defaultMode: 0755
+          - name: helm-cache
+            emptyDir: {}
+          - name: kubectl-cache
+            emptyDir: {}
