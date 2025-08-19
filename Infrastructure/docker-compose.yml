@@ -23,7 +23,7 @@ services:
       context: ..
       dockerfile: Fabric.Data/Dockerfile
     ports:
-      - "5002:80"
+      - "5001:5001"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
