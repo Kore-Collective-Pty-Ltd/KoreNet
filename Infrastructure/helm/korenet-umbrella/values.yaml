@@ -1,5 +1,5 @@
 saharaIngress:
-  enabled: false
+  enabled: true
 
 
 global:
@@ -215,10 +215,6 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
-      - host: ledger.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
       - host: verify.korenet.cloud
         paths:
           - path: /
@@ -303,10 +299,6 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
-      - host: korenow.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
       - host: koredex.korenet.cloud
         paths:
           - path: /
@@ -373,7 +365,6 @@ globalmeshDashboard:
           - api.korecollective.co.za
           - watchdog.korenet.cloud
           - doctor.korenet.cloud
-          - ledger.korenet.cloud
           - verify.korenet.cloud
           - sentinel.korenet.cloud
           - sentinelapi.korenet.cloud
@@ -395,7 +386,6 @@ globalmeshDashboard:
           - charts.korenet.cloud
           - service.korenet.cloud
           - oracle.korenet.cloud
-          - korenow.korenet.cloud
           - koredex.korenet.cloud
           - exchange.korenet.cloud
           - treasury.korenet.cloud
