@@ -336,7 +336,7 @@ korenet-api:
           - pulse.korenet.cloud
           - ids.korenet.cloud
 globalmeshDashboard:
-  enabled: true
+  enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
     tag: "1.0.0"
@@ -800,7 +800,7 @@ koreoracle-module:
       memory: 512Mi
 
 korebridge-module:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -1070,7 +1070,7 @@ korevault-master-module:
       cpu: 200m
       memory: 512Mi
 korevault-module:
-  enabled: true
+  enabled: false
   api:
     enabled: true
     replicaCount: 2

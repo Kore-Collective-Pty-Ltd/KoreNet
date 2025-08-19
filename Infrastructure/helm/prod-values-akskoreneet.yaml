@@ -171,7 +171,7 @@ mesh-module:
   enabled: true
 
 globalmeshDashboard:
-  enabled: true
+  enabled: false
 
 monitoring:
   enabled: true
