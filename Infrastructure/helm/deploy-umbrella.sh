@@ -91,6 +91,19 @@ if [ -z "$RABBITMQ_PASSWORD" ]; then
     RABBITMQ_PASSWORD="korenet-rabbitmq-password"
 fi
 
+if [ -z "$SLACK_WEBHOOK_URL" ]; then
+    SLACK_WEBHOOK_URL="https://hooks.slack.com/services/XXXXX/YYYYY/ZZZZZ"
+fi
+if [ -z "$LEDGER_API_KEY" ]; then
+    LEDGER_API_KEY="your-ledger-api-key"
+fi
+if [ -z "$BANK_API_KEY" ]; then
+    BANK_API_KEY="your-bank-api-key"
+fi
+if [ -z "$SIGNATURE_API_KEY" ]; then
+    SIGNATURE_API_KEY="your-signature-api-key"
+fi
+
 if [ -z "$CONTROLCENTER_ENABLED" ]; then
     CONTROLCENTER_ENABLED="true"
 fi
