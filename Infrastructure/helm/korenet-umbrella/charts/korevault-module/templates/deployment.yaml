@@ -59,6 +59,12 @@ spec:
               value: "http://+:{{ .Values.api.service.targetPort }}"
             - name: SERVICE_TYPE
               value: "API"
+            - name: KOREVAULT_CONFIGMAP_PATH
+              value: "/etc/korevault/vaults"
+          volumeMounts:
+            - name: korevault-config
+              mountPath: /etc/korevault
+              readOnly: true
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -71,4 +77,8 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      volumes:
+        - name: korevault-config
+          configMap:
+            name: korevault-configmap
 {{- end }}
