@@ -17,7 +17,7 @@ rules:
   verbs: ["get", "list", "patch", "update"]
 - apiGroups: [""]
   resources: ["namespaces"]
-  verbs: ["get", "list", "create"]
+  verbs: ["get", "list", "create", "patch", "update"]
 - apiGroups: [""]
   resources: ["configmaps", "services", "pods"]
   verbs: ["get", "list"]
