@@ -606,12 +606,11 @@ treasury-module:
     targetPort: 5001
   resources:
     limits:
-      cpu: 1000m
-      memory: 1Gi
+      cpu: 200m
+      memory: 256Mi
     requests:
-      cpu: 500m
-      memory: 512Mi
-
+      cpu: 50m
+      memory: 64Mi
 treasury-module:
   enabled: true
   replicaCount: 1
@@ -996,6 +995,207 @@ isdo-module:
       cpu: 125m
       memory: 128Mi
 >>>>>>> origin/main
+
+koredoctor-module:
+  enabled: true
+
+keymanager-module:
+  enabled: true
+  
+korebridge-module:
+  enabled: true
+  
+atomicswap-module:
+  enabled: true
+
+vale-module:
+  enabled: true
+
+korevault-module:
+  enabled: true
+  
+korevault-master-module:
+  enabled: true
+
+bitcoin-node:
+  enabled: true
+  
+bitcoin-service:
+  enabled: true
+  
+cryptohost-service:
+  enabled: true
+
+payblockx-module:
+  enabled: true
+  
+koretreasurey-module:
+  enabled: true
+  
+watchdog-module:
+  enabled: true
+
+stripe-webhook:
+  enabled: true
+  
+korenow-module:
+  enabled: true
+  
+koreledger-module:
+  enabled: true
+  
+koreoracle-module:
+  enabled: true
+  
+korerouter-module:
+  enabled: true
+  
+mesh-module:
+  enabled: true
+  
+smartcontract-module:
+  enabled: true
+  
+quest-module:
+  enabled: true
+  
+unify-module:
+  enabled: true
+  
+korehq-module:
+  enabled: true
+  
+docs-module:
+  enabled: true
+  
+charts-module:
+  enabled: true
+  
+flashloan-module:
+  enabled: true
+  
+flashmint-module:
+  enabled: true
+  
+koretunnel-module:
+  enabled: true
+  
+paylockx-monitor:
+  enabled: true
+  
+governance-module:
+  enabled: true
+  
+compliance-module:
+  enabled: true
+  
+security-module:
+  enabled: true
+  
+isdo-module:
+  enabled: true
+      cpu: 125m
+      memory: 128Mi
+
+koredoctor-module:
+  enabled: true
+
+keymanager-module:
+  enabled: true
+  
+korebridge-module:
+  enabled: true
+  
+atomicswap-module:
+  enabled: true
+
+vale-module:
+  enabled: true
+
+korevault-module:
+  enabled: true
+  
+korevault-master-module:
+  enabled: true
+
+bitcoin-node:
+  enabled: true
+  
+bitcoin-service:
+  enabled: true
+  
+cryptohost-service:
+  enabled: true
+
+payblockx-module:
+  enabled: true
+  
+koretreasurey-module:
+  enabled: true
+  
+watchdog-module:
+  enabled: true
+
+stripe-webhook:
+  enabled: true
+  
+korenow-module:
+  enabled: true
+  
+koreledger-module:
+  enabled: true
+  
+koreoracle-module:
+  enabled: true
+  
+korerouter-module:
+  enabled: true
+  
+mesh-module:
+  enabled: true
+  
+smartcontract-module:
+  enabled: true
+  
+quest-module:
+  enabled: true
+  
+unify-module:
+  enabled: true
+  
+korehq-module:
+  enabled: true
+  
+docs-module:
+  enabled: true
+  
+charts-module:
+  enabled: true
+  
+flashloan-module:
+  enabled: true
+  
+flashmint-module:
+  enabled: true
+  
+koretunnel-module:
+  enabled: true
+  
+paylockx-monitor:
+  enabled: true
+  
+governance-module:
+  enabled: true
+  
+compliance-module:
+  enabled: true
+  
+security-module:
+  enabled: true
+  
+isdo-module:
+  enabled: true
+>>>>>>> e6bd729c (Fix Helm values image references)
 
 postgresql:
   enabled: true
