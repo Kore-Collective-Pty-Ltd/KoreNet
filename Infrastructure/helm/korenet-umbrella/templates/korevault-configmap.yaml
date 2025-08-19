@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korevault-configmap
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: korevault
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+data:
+  vaults: |
+    NBD=SYNCED:NBD-VAULT-0097745-SA
+    Sasfin=SYNCED:SASF-VAULT-001,SASF-VAULT-002
+    Millennium_BIM=SYNCED:MBIM-RES-060B,MBIM-CALL-050B
+    Capitec=PENDING_BANK_ID:CAP-VAULT-004
+    Investec=PENDING_BANK_ID:INV-VAULT-007
+    BNYM=BLOCKED_SIGNATURES:BNYM-ESC-002
+    Garland_Holdings=BLOCKED_SIGNATURES:GAR-VAULT-003
