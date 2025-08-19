@@ -1215,7 +1215,7 @@ korenow-module:
       memory: 256Mi
 
 stripe-webhook:
-  enabled: true
+  enabled: false
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/stripe-webhook
