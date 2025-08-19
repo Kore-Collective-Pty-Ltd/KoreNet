@@ -1078,7 +1078,7 @@ korevault-module:
     enabled: true
     replicaCount: 2
     image:
-      repository: korenetsacr.azurecr.io/korevault-api
+      repository: korenetsacr.azurecr.io/korevault-services
       tag: "latest"
       pullPolicy: Always
     service:
@@ -1096,7 +1096,7 @@ korevault-module:
     enabled: true
     replicaCount: 1
     image:
-      repository: korenetsacr.azurecr.io/korevault-worker
+      repository: korenetsacr.azurecr.io/korevault-services
       tag: "latest"
       pullPolicy: Always
     service:

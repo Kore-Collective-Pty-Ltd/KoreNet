@@ -6,7 +6,6 @@ metadata:
     {{- include "stripe-webhook.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
-  {{- end }}
 
   selector:
     matchLabels:
