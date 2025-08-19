@@ -72,10 +72,11 @@ download_certificate() {
         return 0
     fi
     
-    if ! az keyvault secret download \
+    if ! az keyvault certificate download \
         --vault-name "$KEYVAULT_NAME" \
         --name "$cert_name" \
-        --file "$output_file" >/dev/null 2>&1; then
+        --file "$output_file" \
+        --encoding PFX >/dev/null 2>&1; then
         error "Failed to download certificate '$cert_name'"
         return 1
     fi
@@ -89,7 +90,6 @@ extract_certificate_files() {
     local cert_file="$2"
     local key_file="$3"
     local pfx_password="B0zzwell"
-    local binary_pfx="${pfx_file}.binary"
     
     log "Extracting certificate and key from PFX file"
     
@@ -98,26 +98,18 @@ extract_certificate_files() {
         return 0
     fi
     
-    if ! base64 -d "$pfx_file" > "$binary_pfx" 2>/dev/null; then
-        error "Failed to decode base64 PFX file"
-        return 1
-    fi
-    
-    if openssl pkcs12 -in "$binary_pfx" -clcerts -nokeys -out "$cert_file" -nodes -passin "pass:$pfx_password" >/dev/null 2>&1 && \
-       openssl pkcs12 -in "$binary_pfx" -nocerts -nodes -out "$key_file" -passin "pass:$pfx_password" >/dev/null 2>&1; then
-        rm -f "$binary_pfx"
+    if openssl pkcs12 -in "$pfx_file" -clcerts -nokeys -out "$cert_file" -nodes -passin "pass:$pfx_password" >/dev/null 2>&1 && \
+       openssl pkcs12 -in "$pfx_file" -nocerts -nodes -out "$key_file" -passin "pass:$pfx_password" >/dev/null 2>&1; then
         log "Successfully extracted certificate and key files with password"
         return 0
     fi
     
-    if openssl pkcs12 -in "$binary_pfx" -clcerts -nokeys -out "$cert_file" -nodes >/dev/null 2>&1 && \
-       openssl pkcs12 -in "$binary_pfx" -nocerts -nodes -out "$key_file" >/dev/null 2>&1; then
-        rm -f "$binary_pfx"
+    if openssl pkcs12 -in "$pfx_file" -clcerts -nokeys -out "$cert_file" -nodes >/dev/null 2>&1 && \
+       openssl pkcs12 -in "$pfx_file" -nocerts -nodes -out "$key_file" >/dev/null 2>&1; then
         log "Successfully extracted certificate and key files without password"
         return 0
     fi
     
-    rm -f "$binary_pfx"
     error "Failed to extract certificate from PFX (tried with and without password)"
     return 1
 }
