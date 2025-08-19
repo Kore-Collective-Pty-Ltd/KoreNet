@@ -10,7 +10,7 @@ keywords:
   - dashboard
 home: https://admin.korenet.cloud
 sources:
-  - https://github.com/Kore-Collective-Pty-Ltd/ConotrolCenter
+  - https://github.com/Kore-Collective-Pty-Ltd/ControlCenter
 maintainers:
   - name: KoreNet Team
     email: support@korenet.cloud

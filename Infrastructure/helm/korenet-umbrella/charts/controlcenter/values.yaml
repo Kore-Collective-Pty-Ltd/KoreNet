@@ -33,7 +33,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 8000
+  targetPort: 8001
 
 ingress:
   enabled: true
@@ -98,13 +98,13 @@ env:
 livenessProbe:
   httpGet:
     path: /health
-    port: 8000
+    port: 8001
   initialDelaySeconds: 30
   periodSeconds: 10
 
 readinessProbe:
   httpGet:
     path: /health
-    port: 8000
+    port: 8001
   initialDelaySeconds: 5
   periodSeconds: 5

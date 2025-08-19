@@ -30,7 +30,7 @@ PULSE_PID=$!
 docker build -t korenet/stablecoin-module:1.0.0 -f ../../Stablecoin.Module/Dockerfile ../../ &
 STABLE_PID=$!
 
-docker build -t korenet/controlcenter:1.0.0 -f /home/ubuntu/repos/ConotrolCenter/backend/Dockerfile /home/ubuntu/repos/ConotrolCenter/backend &
+docker build -t korenet/controlcenter:1.0.0 -f /home/ubuntu/repos/ControlCenter/backend/Dockerfile /home/ubuntu/repos/ControlCenter/backend &
 CONTROLCENTER_PID=$!
 
 echo -e "${YELLOW}⏳ Waiting for builds to complete${NC}"
