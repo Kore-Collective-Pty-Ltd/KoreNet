@@ -24,79 +24,23 @@ namespace KoreNet.API.Services
         private readonly IKoreIdService _koreIdService;
         private readonly IKoreVaultMasterService _masterService;
         private readonly VaultGrpcService _vaultGrpcService;
+        private readonly IConfigMapVaultService _configMapVaultService;
 
-        private readonly Dictionary<string, InstitutionalVaultMapping> _vaultMappings = new()
-        {
-            ["NBD"] = new InstitutionalVaultMapping
-            {
-                BankName = "Emirates NBD",
-                SwiftCode = "EBILAEAD",
-                LocalIdPrefix = "NBD-VAULT",
-                Jurisdiction = "AE",
-                ExpectedStatus = "SYNCED"
-            },
-            ["Sasfin"] = new InstitutionalVaultMapping
-            {
-                BankName = "Sasfin Bank",
-                SwiftCode = "SAFNZAJJ",
-                LocalIdPrefix = "SASF-VAULT",
-                Jurisdiction = "ZA",
-                ExpectedStatus = "SYNCED"
-            },
-            ["Millennium_BIM"] = new InstitutionalVaultMapping
-            {
-                BankName = "Millennium BIM",
-                SwiftCode = "BMILMZMX",
-                LocalIdPrefix = "MBIM",
-                Jurisdiction = "MZ",
-                ExpectedStatus = "SYNCED"
-            },
-            ["Capitec"] = new InstitutionalVaultMapping
-            {
-                BankName = "Capitec Bank",
-                SwiftCode = "CABLZAJJ",
-                LocalIdPrefix = "CAP-VAULT",
-                Jurisdiction = "ZA",
-                ExpectedStatus = "PENDING_BANK_ID"
-            },
-            ["Investec"] = new InstitutionalVaultMapping
-            {
-                BankName = "Investec Bank",
-                SwiftCode = "IVESZAJJ",
-                LocalIdPrefix = "INV-VAULT",
-                Jurisdiction = "ZA",
-                ExpectedStatus = "PENDING_BANK_ID"
-            },
-            ["BNYM"] = new InstitutionalVaultMapping
-            {
-                BankName = "Bank of New York Mellon",
-                SwiftCode = "IRVTUS3N",
-                LocalIdPrefix = "BNYM-ESC",
-                Jurisdiction = "US",
-                ExpectedStatus = "BLOCKED_SIGNATURES"
-            },
-            ["Garland_Holdings"] = new InstitutionalVaultMapping
-            {
-                BankName = "Garland Holdings Trust",
-                SwiftCode = "FIRNZAJJ",
-                LocalIdPrefix = "GAR-VAULT",
-                Jurisdiction = "ZA",
-                ExpectedStatus = "BLOCKED_SIGNATURES"
-            }
-        };
 
         public ComplianceDigestService(
             ILogger<ComplianceDigestService> logger,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
             IKoreVaultMasterService masterService,
-            VaultGrpcService vaultGrpcService)
+            VaultGrpcService vaultGrpcService,
+            IConfigMapVaultService configMapVaultService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _masterService = masterService;
             _vaultGrpcService = vaultGrpcService;
+            _configMapVaultService = configMapVaultService;
         }
 
         public async Task<ComplianceDigestResult> GenerateComplianceDigestAsync()
@@ -104,17 +48,20 @@ namespace KoreNet.API.Services
             var digestId = _koreIdService.GenerateEntityKoreId();
             var timestamp = DateTime.UtcNow;
 
+            var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
+            var institutionalMappings = await ConvertToInstitutionalMappingsAsync(vaultMappings);
+
             await _auditTrail.LogAsync("ComplianceDigestGeneration", new
             {
                 digestId,
                 timestamp,
-                vaultCount = _vaultMappings.Count
+                vaultCount = institutionalMappings.Count
             });
 
             var systemStatus = await _masterService.GetSystemStatusAsync();
             var vaultStatuses = new List<VaultComplianceEntry>();
 
-            foreach (var mapping in _vaultMappings)
+            foreach (var mapping in institutionalMappings)
             {
                 var vaultStatus = await GetVaultComplianceStatusAsync(mapping.Key);
                 var bankPairingStatus = await GetBankPairingStatusAsync(mapping.Key);
@@ -169,11 +116,14 @@ namespace KoreNet.API.Services
         {
             try
             {
+                var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
+                var institutionalMappings = await ConvertToInstitutionalMappingsAsync(vaultMappings);
+                
                 var complianceRequest = new KoreVault.Master.Models.ComplianceRequest
                 {
                     TransactionId = _koreIdService.GenerateTransactionKoreId(),
                     Amount = 1000000, // Standard compliance check amount
-                    Jurisdiction = _vaultMappings.ContainsKey(vaultId) ? _vaultMappings[vaultId].Jurisdiction : "ZA"
+                    Jurisdiction = institutionalMappings.ContainsKey(vaultId) ? institutionalMappings[vaultId].Jurisdiction : "ZA"
                 };
 
                 var complianceResult = await _masterService.ValidateComplianceAsync(complianceRequest);
@@ -205,10 +155,13 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_vaultMappings.ContainsKey(vaultId))
+                var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
+                var institutionalMappings = await ConvertToInstitutionalMappingsAsync(vaultMappings);
+                
+                if (!institutionalMappings.ContainsKey(vaultId))
                     return null;
 
-                var mapping = _vaultMappings[vaultId];
+                var mapping = institutionalMappings[vaultId];
                 var pairingId = _koreIdService.GenerateEntityKoreId();
 
                 await Task.Delay(50);
@@ -338,6 +291,114 @@ namespace KoreNet.API.Services
             }
 
             return actions.ToArray();
+        }
+
+        private async Task<Dictionary<string, InstitutionalVaultMapping>> ConvertToInstitutionalMappingsAsync(Dictionary<string, VaultConfigEntry> vaultMappings)
+        {
+            var institutionalMappings = new Dictionary<string, InstitutionalVaultMapping>();
+            
+            foreach (var kvp in vaultMappings)
+            {
+                var vaultName = kvp.Key;
+                var configEntry = kvp.Value;
+                
+                institutionalMappings[vaultName] = new InstitutionalVaultMapping
+                {
+                    BankName = GetBankNameFromVaultName(vaultName),
+                    SwiftCode = GetSwiftCodeFromVaultName(vaultName),
+                    LocalIdPrefix = GetLocalIdPrefixFromVaultName(vaultName),
+                    Jurisdiction = GetJurisdictionFromVaultName(vaultName),
+                    ExpectedStatus = configEntry.Status
+                };
+            }
+            
+            return institutionalMappings;
+        }
+
+        private string GetBankNameFromVaultName(string vaultName)
+        {
+            return vaultName switch
+            {
+                "NBD" => "Emirates NBD",
+                "Sasfin" => "Sasfin Bank",
+                "Millennium_BIM" => "Millennium BIM",
+                "Capitec" => "Capitec Bank",
+                "Investec" => "Investec Bank",
+                "BNYM" => "Bank of New York Mellon",
+                "Garland_Holdings" => "Garland Holdings Trust",
+                "ABSA" => "ABSA Bank",
+                "FNB" => "First National Bank",
+                "Nedbank" => "Nedbank",
+                "Standard_Bank" => "Standard Bank",
+                "Discovery_Bank" => "Discovery Bank",
+                "TymeBank" => "TymeBank",
+                "African_Bank" => "African Bank",
+                "Bidvest_Bank" => "Bidvest Bank",
+                "Mercantile_Bank" => "Mercantile Bank",
+                "Grindrod_Bank" => "Grindrod Bank",
+                _ => vaultName
+            };
+        }
+
+        private string GetSwiftCodeFromVaultName(string vaultName)
+        {
+            return vaultName switch
+            {
+                "NBD" => "EBILAEAD",
+                "Sasfin" => "SAFNZAJJ",
+                "Millennium_BIM" => "BMILMZMX",
+                "Capitec" => "CABLZAJJ",
+                "Investec" => "IVESZAJJ",
+                "BNYM" => "IRVTUS3N",
+                "Garland_Holdings" => "FIRNZAJJ",
+                "ABSA" => "ABSA ZAJJ",
+                "FNB" => "FIRNZAJJ",
+                "Nedbank" => "NEDSZAJJ",
+                "Standard_Bank" => "SBZAZAJJ",
+                "Discovery_Bank" => "DISCZA22",
+                "TymeBank" => "TYMEZAJJ",
+                "African_Bank" => "AFRCZAJJ",
+                "Bidvest_Bank" => "BIDVZAJJ",
+                "Mercantile_Bank" => "MERCZA22",
+                "Grindrod_Bank" => "GRINZAJJ",
+                _ => "UNKNOWN"
+            };
+        }
+
+        private string GetLocalIdPrefixFromVaultName(string vaultName)
+        {
+            return vaultName switch
+            {
+                "NBD" => "NBD-VAULT",
+                "Sasfin" => "SASF-VAULT",
+                "Millennium_BIM" => "MBIM",
+                "Capitec" => "CAP-VAULT",
+                "Investec" => "INV-VAULT",
+                "BNYM" => "BNYM-ESC",
+                "Garland_Holdings" => "GAR-VAULT",
+                "ABSA" => "ABSA-VAULT",
+                "FNB" => "FNB-VAULT",
+                "Nedbank" => "NED-VAULT",
+                "Standard_Bank" => "STD-VAULT",
+                "Discovery_Bank" => "DISC-VAULT",
+                "TymeBank" => "TYME-VAULT",
+                "African_Bank" => "AFB-VAULT",
+                "Bidvest_Bank" => "BID-VAULT",
+                "Mercantile_Bank" => "MERC-VAULT",
+                "Grindrod_Bank" => "GRIN-VAULT",
+                _ => $"{vaultName}-VAULT"
+            };
+        }
+
+        private string GetJurisdictionFromVaultName(string vaultName)
+        {
+            return vaultName switch
+            {
+                "NBD" => "AE",
+                "Millennium_BIM" => "MZ",
+                "BNYM" => "US",
+                _ => "ZA"
+            };
         }
     }
 
