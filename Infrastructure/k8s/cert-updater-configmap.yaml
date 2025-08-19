@@ -19,27 +19,49 @@ data:
     mkdir -p /tmp/certs
     az login --service-principal -u "$AZURE_CLIENT_ID" -p "$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID"
 
-    CERTS=("wildcardcloudcert" "wildcardvipcert")
-    SECRETS=("korenet-api-tls" "paylockx-monitor-tls")
+    CLOUD_CERT_NAME="korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+    VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
+    PFX_PASSWORD=""
+    API_TLS_SECRET="korenet-api-tls"
+    MONITOR_TLS_SECRET="paylockx-monitor-tls"
+
+    download_pfx() {
+      local name="$1"
+      local outfile="$2"
+      set +e
+      az keyvault secret show --vault-name "$KEYVAULT_NAME" -n "$name" --query "value" -o tsv | base64 -d > "$outfile"
+      rc=$?
+      set -e
+      if [ $rc -ne 0 ]; then
+        echo "Failed to download PFX as a secret from Key Vault for '$name'. Ensure the certificate was imported with private key and that this principal has secrets get permission." >&2
+      fi
+      return $rc
+    }
+
+    echo "Processing cloud certificate: $CLOUD_CERT_NAME -> $API_TLS_SECRET"
+    download_pfx "$CLOUD_CERT_NAME" "/tmp/cloud.pfx"
+    openssl pkcs12 -in "/tmp/cloud.pfx" -clcerts -nokeys -out "/tmp/cloud.crt" -passin pass:"$PFX_PASSWORD" -nodes
+    openssl pkcs12 -in "/tmp/cloud.pfx" -nocerts -nodes -out "/tmp/cloud.key" -passin pass:"$PFX_PASSWORD"
     
-    for i in "${!CERTS[@]}"; do
-      CERT="${CERTS[$i]}"
-      SECRET="${SECRETS[$i]}"
-      PFX="/tmp/$CERT.pfx"
-      CRT="/tmp/$CERT.crt"
-      KEY="/tmp/$CERT.key"
+    kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+    kubectl delete secret "$API_TLS_SECRET" -n "$NAMESPACE" 2>/dev/null || true
+    kubectl create secret tls "$API_TLS_SECRET" --cert="/tmp/cloud.crt" --key="/tmp/cloud.key" -n "$NAMESPACE"
 
-      echo "Processing certificate: $CERT -> $SECRET"
-      
-      az keyvault certificate download --vault-name "$KEYVAULT_NAME" --name "$CERT" --file "$PFX" --encoding PFX
-      
-      openssl pkcs12 -in "$PFX" -clcerts -nokeys -out "$CRT" -nodes
-      openssl pkcs12 -in "$PFX" -nocerts -nodes -out "$KEY"
-      
-      kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
-      kubectl delete secret "$SECRET" -n "$NAMESPACE" 2>/dev/null || true
-      kubectl create secret tls "$SECRET" --cert="$CRT" --key="$KEY" -n "$NAMESPACE"
+    echo "Processing VIP certificate: $VIP_CERT_NAME -> $MONITOR_TLS_SECRET"
+    download_pfx "$VIP_CERT_NAME" "/tmp/vip.pfx"
+    openssl pkcs12 -in "/tmp/vip.pfx" -clcerts -nokeys -out "/tmp/vip.crt" -passin pass:"$PFX_PASSWORD" -nodes
+    openssl pkcs12 -in "/tmp/vip.pfx" -nocerts -nodes -out "/tmp/vip.key" -passin pass:"$PFX_PASSWORD"
+    
+    kubectl delete secret "$MONITOR_TLS_SECRET" -n "$NAMESPACE" 2>/dev/null || true
+    kubectl create secret tls "$MONITOR_TLS_SECRET" --cert="/tmp/vip.crt" --key="/tmp/vip.key" -n "$NAMESPACE"
 
+    for SECRET in "$API_TLS_SECRET" "$MONITOR_TLS_SECRET"; do
+      if [ "$SECRET" = "$API_TLS_SECRET" ]; then
+        CRT="/tmp/cloud.crt"
+      else
+        CRT="/tmp/vip.crt"
+      fi
+      
       DOMAINS=$(openssl x509 -in "$CRT" -noout -text | grep -E "DNS:" | sed 's/ //g' | sed 's/DNS://g' | tr ',' '\n')
       for DOMAIN in $DOMAINS; do
         for ingress in $(kubectl get ingress -n "$NAMESPACE" -o jsonpath='{.items[*].metadata.name}' 2>/dev/null || echo ""); do
