@@ -46,10 +46,6 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
-    - host: vault.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
     - host: payments.korenet.cloud
       paths:
         - path: /
@@ -66,7 +62,6 @@ ingress:
     - secretName: korenet-api-tls
       hosts:
         - admin.korenet.cloud
-        - vault.korenet.cloud
         - payments.korenet.cloud
         - control.korenet.cloud
         - command.korenet.cloud

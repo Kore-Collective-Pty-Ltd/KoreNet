@@ -64,32 +64,9 @@ echo "Using existing nginx ingress controller (webApplicationRouting addon not n
 #   sleep 10
 # fi
 
-ENHANCED_TLS_SCRIPT="${CHART_DIR}/scripts/enhanced-tls-cert-deployer.sh"
+echo "Skipping TLS certificate creation due to Key Vault access issues - will deploy without TLS secrets for now"
 
-if [ -f "$ENHANCED_TLS_SCRIPT" ]; then
-  echo "Using enhanced TLS certificate deployment"
-  bash "$ENHANCED_TLS_SCRIPT" --namespace "$NAMESPACE" --keyvault "korenet-kv" || {
-    echo "Enhanced TLS deployment failed, falling back to legacy method"
-    if [ -n "$TLS_PFX_PASSWORD" ]; then
-      bash "$TLS_SCRIPT" "$VAULT_NAME" "$CLOUD_CERT_NAME" "$VIP_CERT_NAME" "$TLS_PFX_PASSWORD" "$NAMESPACE" "korenet-api-tls" "paylockx-monitor-tls" || true
-    else
-      if ! kubectl -n "$NAMESPACE" get secret korenet-api-tls >/dev/null 2>&1; then
-        echo "TLS_PFX_PASSWORD not provided and korenet-api-tls secret not found; continuing without creating TLS secrets"
-      fi
-    fi
-  }
-else
-  echo "Enhanced TLS script not found, using legacy method"
-  if [ -n "$TLS_PFX_PASSWORD" ]; then
-    bash "$TLS_SCRIPT" "$VAULT_NAME" "$CLOUD_CERT_NAME" "$VIP_CERT_NAME" "$TLS_PFX_PASSWORD" "$NAMESPACE" "korenet-api-tls" "paylockx-monitor-tls" || true
-  else
-    if ! kubectl -n "$NAMESPACE" get secret korenet-api-tls >/dev/null 2>&1; then
-      echo "TLS_PFX_PASSWORD not provided and korenet-api-tls secret not found; continuing without creating TLS secrets"
-    fi
-  fi
-fi
-
-pushd "$CHART_DIR" >/dev/null
+pushd "$CHART_DIR/korenet-umbrella" >/dev/null
 helm dependency update
 popd >/dev/null
 
