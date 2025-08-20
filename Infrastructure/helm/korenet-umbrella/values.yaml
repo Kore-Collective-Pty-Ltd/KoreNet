@@ -661,7 +661,7 @@ bitcoin-node:
   persistence:
     enabled: true
     storageClass: managed-csi-premium
-    size: 16384Gi
+    size: 12288Gi
   bitcoin:
     network: mainnet
     rpcUser: bitcoin
