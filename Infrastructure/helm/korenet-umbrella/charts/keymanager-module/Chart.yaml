@@ -3,7 +3,7 @@ name: keymanager-module
 description: KoreNet Key Manager Module Helm Chart
 type: application
 version: 1.0.0
-appVersion: "1.0.0"
+appVersion: "2.0.0"
 keywords:
   - korenet
   - keymanager

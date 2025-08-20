@@ -358,7 +358,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     timestamp = DateTime.UtcNow,
-    version = "1.0.0",
+    version = "2.0.0",
     environment = app.Environment.EnvironmentName
 }));
 
@@ -377,7 +377,7 @@ app.MapGet("/health/live", () => Results.Ok(new
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-    version = "1.0.0",
+    version = "2.0.0",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));

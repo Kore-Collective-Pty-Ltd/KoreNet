@@ -36,18 +36,18 @@ def deploy_onboarding_system():
     print("\n📦 Building Updated Docker Images")
     
     api_build = run_command(
-        "docker build -t korenet/api:1.0.11 -f KoreNet.API/Dockerfile .",
-        "Building KoreNet API with Onboarding Controller"
+        "docker build -t korenet/api:2.0.0 -f KoreNet.API/Dockerfile .",
+        "Building KoreNet API 2.0.0 with Onboarding Controller"
     )
     
     fabric_build = run_command(
-        "docker build -t korenet/fabric-data:1.0.2 -f Fabric.Data/Dockerfile .",
-        "Building Fabric Data with GetUserByUsername service"
+        "docker build -t korenet/fabric-data:2.0.0 -f Fabric.Data/Dockerfile .",
+        "Building Fabric Data 2.0.0 with GetUserByUsername service"
     )
     
     common_build = run_command(
-        "docker build -t korenet/common-fabric:1.0.1 -f Common.Fabric/Dockerfile .",
-        "Building Common Fabric with enhanced signature validation"
+        "docker build -t korenet/common-fabric:2.0.0 -f Common.Fabric/Dockerfile .",
+        "Building Common Fabric 2.0.0 with enhanced signature validation"
     )
     
     if not all([api_build, fabric_build, common_build]):
@@ -59,8 +59,8 @@ def deploy_onboarding_system():
     helm_update = run_command(
         """
         cd Infrastructure/helm/korenet-umbrella && \
-        sed -i 's/tag: "1.0.1"/tag: "1.0.11"/g' values.yaml && \
-        sed -i 's/fabric-data.*tag: "1.0.1"/fabric-data\n    tag: "1.0.2"/g' values.yaml
+        sed -i 's/tag: "1.0.1"/tag: "2.0.0"/g' values.yaml && \
+        sed -i 's/fabric-data.*tag: "1.0.1"/fabric-data\n    tag: "2.0.0"/g' values.yaml
         """,
         "Updating Helm values with new image tags"
     )

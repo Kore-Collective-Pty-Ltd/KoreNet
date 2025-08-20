@@ -3,7 +3,7 @@ namespace KoreNet.API.Models
     public class ForcedCreditRequest
     {
         public string RequestId { get; set; } = string.Empty;
-        public double TotalAmount { get; set; }
+        public decimal TotalAmount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string Priority { get; set; } = string.Empty;
         public string SettlementMode { get; set; } = string.Empty;
@@ -17,7 +17,7 @@ namespace KoreNet.API.Models
         public bool Success { get; set; }
         public string? Error { get; set; }
         public string RequestId { get; set; } = string.Empty;
-        public double ExecutedAmount { get; set; }
+        public decimal ExecutedAmount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string SettlementMode { get; set; } = string.Empty;
         public string ExecutionReference { get; set; } = string.Empty;
@@ -28,7 +28,7 @@ namespace KoreNet.API.Models
     {
         public string OverrideId { get; set; } = string.Empty;
         public string Reason { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string InitiatorKoreId { get; set; } = string.Empty;
         public string RegulatoryAuthorizationCode { get; set; } = string.Empty;
@@ -40,7 +40,7 @@ namespace KoreNet.API.Models
         public bool Success { get; set; }
         public string? Error { get; set; }
         public string OverrideId { get; set; } = string.Empty;
-        public double ExecutedAmount { get; set; }
+        public decimal ExecutedAmount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string Reason { get; set; } = string.Empty;
         public string RegulatoryAuthCode { get; set; } = string.Empty;
