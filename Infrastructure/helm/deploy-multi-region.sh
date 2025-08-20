@@ -5,9 +5,16 @@ set -euo pipefail
 
 REGIONS=("eastus" "eastus2" "westeurope" "southafricanorth" "westus")
 NODE_COUNT=19
-VM_SIZE_PRIMARY="Standard_D4s_v3"
-VM_SIZE_FALLBACK="Standard_B4ms"
-VM_SIZE_TERTIARY="Standard_D2s_v3"
+VM_SIZE_PRIMARY="Standard_B2s"      # 2 vCPUs, fits in quota constraints
+VM_SIZE_FALLBACK="Standard_D2s_v3"  # 2 vCPUs, alternative option
+VM_SIZE_TERTIARY="Standard_DS2_v2"  # 2 vCPUs, legacy option
+
+declare -A REGION_NODE_TARGETS
+REGION_NODE_TARGETS["eastus"]=23        # Current 15 + 8 more B2s (16 vCPUs available in BS family)
+REGION_NODE_TARGETS["eastus2"]=5        # 10 vCPU limit ÷ 2 vCPUs = 5 nodes max
+REGION_NODE_TARGETS["westeurope"]=5     # 10 vCPU limit ÷ 2 vCPUs = 5 nodes max  
+REGION_NODE_TARGETS["southafricanorth"]=5  # Current 2 + 3 more (6 vCPUs available in BS family)
+REGION_NODE_TARGETS["westus"]=5         # 10 vCPU limit ÷ 2 vCPUs = 5 nodes max
 BITCOIN_STORAGE_SIZE="16384Gi"
 IMAGE_VERSION="2.0.0"
 
@@ -107,6 +114,22 @@ create_aks_cluster() {
     local rg_name="korenetprod-$region"
     local cluster_name="akskoreneet-$region"
     local vm_size
+    local target_nodes=${REGION_NODE_TARGETS[$region]}
+    
+    case $region in
+        "eastus") 
+            cluster_name="akskoreneet"
+            rg_name="korenetprod"
+            ;;
+        "southafricanorth") 
+            cluster_name="akskoreneet-southafrica"
+            rg_name="korenetprod-southafrica"
+            ;;
+        "westus") 
+            cluster_name="akskoreneet-westus"
+            rg_name="korenetprod-westus"
+            ;;
+    esac
     
     vm_size=$(get_optimal_vm_size "$region")
     if [ $? -ne 0 ]; then
@@ -114,21 +137,90 @@ create_aks_cluster() {
         return 1
     fi
     
-    log "Creating AKS cluster $cluster_name in $region with $NODE_COUNT nodes ($vm_size)..."
+    log "Creating/scaling AKS cluster $cluster_name in $region with $target_nodes nodes ($vm_size)..."
     
     if az aks show --resource-group "$rg_name" --name "$cluster_name" >/dev/null 2>&1; then
-        log "Cluster $cluster_name already exists, scaling to $NODE_COUNT nodes..."
-        retry_with_backoff az aks scale \
-            --resource-group "$rg_name" \
-            --name "$cluster_name" \
-            --node-count "$NODE_COUNT" \
-            --nodepool-name nodepool1
+        log "Cluster $cluster_name already exists, attempting to scale to $target_nodes nodes..."
+        
+        current_nodes=$(az aks show --resource-group "$rg_name" --name "$cluster_name" --query "agentPoolProfiles[0].count" -o tsv)
+        log "Current node count: $current_nodes, target: $target_nodes"
+        
+        if [ "$current_nodes" -lt "$target_nodes" ]; then
+            additional_nodes=$((target_nodes - current_nodes))
+            log "Need to add $additional_nodes more nodes to reach target of $target_nodes"
+            
+            if [ "$region" = "eastus" ]; then
+                log "Adding B2s nodepool to utilize available BS family quota (16 vCPUs available)..."
+                
+                if az aks nodepool show --resource-group "$rg_name" --cluster-name "$cluster_name" --name nodepool2 >/dev/null 2>&1; then
+                    log "nodepool2 already exists, checking if it needs scaling..."
+                    current_nodepool2_count=$(az aks nodepool show --resource-group "$rg_name" --cluster-name "$cluster_name" --name nodepool2 --query "count" -o tsv)
+                    if [ "$current_nodepool2_count" -lt "$additional_nodes" ]; then
+                        log "Scaling existing nodepool2 from $current_nodepool2_count to $additional_nodes nodes..."
+                        az aks nodepool scale \
+                            --resource-group "$rg_name" \
+                            --cluster-name "$cluster_name" \
+                            --name nodepool2 \
+                            --node-count "$additional_nodes" || true
+                    else
+                        log "nodepool2 already has $current_nodepool2_count nodes (>= $additional_nodes needed)"
+                    fi
+                else
+                    if az aks nodepool add \
+                        --resource-group "$rg_name" \
+                        --cluster-name "$cluster_name" \
+                        --name nodepool2 \
+                        --node-count "$additional_nodes" \
+                        --node-vm-size "Standard_B2s" \
+                        --enable-cluster-autoscaler \
+                        --min-count "$additional_nodes" \
+                        --max-count "$((additional_nodes + 1))"; then
+                        success "Added B2s nodepool with $additional_nodes nodes"
+                    else
+                        warning "Failed to add B2s nodepool, trying with fewer nodes..."
+                        max_b2s_nodes=8
+                        if [ "$additional_nodes" -gt "$max_b2s_nodes" ]; then
+                            additional_nodes=$max_b2s_nodes
+                        fi
+                        az aks nodepool add \
+                            --resource-group "$rg_name" \
+                            --cluster-name "$cluster_name" \
+                            --name nodepool2 \
+                            --node-count "$additional_nodes" \
+                            --node-vm-size "Standard_B2s" \
+                            --enable-cluster-autoscaler \
+                            --min-count "$additional_nodes" \
+                            --max-count "$((additional_nodes + 1))" || true
+                    fi
+                fi
+            else
+                if ! az aks scale \
+                    --resource-group "$rg_name" \
+                    --name "$cluster_name" \
+                    --node-count "$target_nodes" \
+                    --nodepool-name nodepool1; then
+                    
+                    warning "Direct scaling failed, adding new nodepool with B2s VMs..."
+                    az aks nodepool add \
+                        --resource-group "$rg_name" \
+                        --cluster-name "$cluster_name" \
+                        --name nodepool2 \
+                        --node-count "$additional_nodes" \
+                        --node-vm-size "Standard_B2s" \
+                        --enable-cluster-autoscaler \
+                        --min-count "$additional_nodes" \
+                        --max-count "$((additional_nodes + 1))" || true
+                fi
+            fi
+        else
+            log "Cluster already has $current_nodes nodes (>= target $target_nodes)"
+        fi
     else
         log "Creating new cluster $cluster_name..."
         retry_with_backoff az aks create \
             --resource-group "$rg_name" \
             --name "$cluster_name" \
-            --node-count "$NODE_COUNT" \
+            --node-count "$target_nodes" \
             --node-vm-size "$vm_size" \
             --enable-addons monitoring \
             --enable-managed-identity \
@@ -138,6 +230,9 @@ create_aks_cluster() {
             --load-balancer-sku standard \
             --vm-set-type VirtualMachineScaleSets \
             --kubernetes-version "1.28" \
+            --enable-cluster-autoscaler \
+            --min-count "$target_nodes" \
+            --max-count "$((target_nodes + 2))" \
             --tags "Environment=Production" "Project=KoreNet" "Region=$region"
     fi
     
@@ -147,13 +242,28 @@ create_aks_cluster() {
         --context "$cluster_name" \
         --overwrite-existing
     
-    success "AKS cluster $cluster_name ready with $NODE_COUNT nodes"
+    success "AKS cluster $cluster_name ready with $target_nodes nodes"
 }
 
 deploy_koredoctor() {
     local region=$1
-    local cluster_name="akskoreneet-$region"
+    local cluster_name
     local namespace="korenet"
+    
+    case $region in
+        "eastus") 
+            cluster_name="akskoreneet"
+            ;;
+        "southafricanorth") 
+            cluster_name="akskoreneet-southafrica"
+            ;;
+        "westus") 
+            cluster_name="akskoreneet-westus"
+            ;;
+        *)
+            cluster_name="akskoreneet-$region"
+            ;;
+    esac
     
     log "Deploying KoreDoctor to $cluster_name..."
     
@@ -179,12 +289,12 @@ spec:
       - name: koredoctor
         image: korenetsacr.azurecr.io/korenet/api:$IMAGE_VERSION
         ports:
-        - containerPort: 8080
+        - containerPort: 8081
         env:
         - name: ASPNETCORE_ENVIRONMENT
           value: "Production"
         - name: ASPNETCORE_URLS
-          value: "http://+:8080"
+          value: "http://+:8081"
         - name: BLOCKCHAIN_MODE
           value: "PRODUCTION"
         - name: REGION
@@ -199,13 +309,13 @@ spec:
         readinessProbe:
           httpGet:
             path: /health
-            port: 8080
+            port: 8081
           initialDelaySeconds: 30
           periodSeconds: 10
         livenessProbe:
           httpGet:
             path: /health
-            port: 8080
+            port: 8081
           initialDelaySeconds: 60
           periodSeconds: 30
 ---
@@ -219,7 +329,7 @@ spec:
     app: koredoctor-$region
   ports:
   - port: 80
-    targetPort: 8080
+    targetPort: 8081
   type: ClusterIP
 EOF
     
@@ -231,39 +341,92 @@ EOF
 
 deploy_umbrella_chart() {
     local region=$1
-    local cluster_name="akskoreneet-$region"
+    local cluster_name
     local namespace="korenet"
     local values_file="values-$region.yaml"
+    
+    case $region in
+        "eastus") 
+            cluster_name="akskoreneet"
+            ;;
+        "southafricanorth") 
+            cluster_name="akskoreneet-southafrica"
+            ;;
+        "westus") 
+            cluster_name="akskoreneet-westus"
+            ;;
+        *)
+            cluster_name="akskoreneet-$region"
+            ;;
+    esac
     
     log "Deploying KoreNet umbrella chart to $cluster_name..."
     
     cd /home/ubuntu/repos/KoreNet/Infrastructure/helm/korenet-umbrella
     helm dependency update
     
-    retry_with_backoff helm upgrade --install korenet-umbrella . \
-        --namespace "$namespace" \
-        --kube-context "$cluster_name" \
-        --values values.yaml \
-        --values "$values_file" \
-        --set global.environment="production" \
-        --set global.region="$region" \
-        --set bitcoin-node.enabled=true \
-        --set bitcoin-node.persistence.size="$BITCOIN_STORAGE_SIZE" \
-        --set bitcoin-node.persistence.storageClass="managed-premium" \
-        --set monitoring.enabled=true \
-        --set globalmeshDashboard.enabled=true \
-        --set mesh-module.enabled=true \
-        --set mesh-module.env[2].value="PRODUCTION" \
-        --wait \
+    local rabbitmq_password=""
+    if kubectl get secret --namespace "$namespace" korenet-umbrella-rabbitmq --kube-context "$cluster_name" >/dev/null 2>&1; then
+        rabbitmq_password=$(kubectl get secret --namespace "$namespace" korenet-umbrella-rabbitmq -o jsonpath="{.data.rabbitmq-password}" --kube-context "$cluster_name" | base64 -d)
+        log "Found existing RabbitMQ password, using it for upgrade"
+    fi
+    
+    local helm_args=(
+        --namespace "$namespace"
+        --kube-context "$cluster_name"
+        --values values.yaml
+        --values "$values_file"
+        --set global.environment="production"
+        --set global.region="$region"
+        --set bitcoin-node.enabled=true
+        --set bitcoin-node.persistence.size="$BITCOIN_STORAGE_SIZE"
+        --set bitcoin-node.persistence.storageClass="managed-premium"
+        --set monitoring.enabled=true
+        --set globalmeshDashboard.enabled=true
+        --set mesh-module.enabled=true
+        --set mesh-module.env[2].value="PRODUCTION"
+        --wait
         --timeout 20m
+    )
+    
+    if [ -n "$rabbitmq_password" ]; then
+        helm_args+=(--set rabbitmq.auth.password="$rabbitmq_password")
+    else
+        log "No existing RabbitMQ password found, using fresh installation"
+    fi
+    
+    if helm list -n "$namespace" --kube-context "$cluster_name" | grep -q korenet-umbrella; then
+        log "Existing release found, cleaning up first..."
+        helm uninstall korenet-umbrella -n "$namespace" --kube-context "$cluster_name" || true
+        kubectl delete secret -n "$namespace" --context "$cluster_name" -l owner=helm,name=korenet-umbrella 2>/dev/null || true
+        sleep 10
+    fi
+    
+    log "Installing fresh umbrella chart..."
+    retry_with_backoff helm install korenet-umbrella . "${helm_args[@]}"
     
     success "Umbrella chart deployed successfully in $region"
 }
 
 verify_deployment() {
     local region=$1
-    local cluster_name="akskoreneet-$region"
+    local cluster_name
     local namespace="korenet"
+    
+    case $region in
+        "eastus") 
+            cluster_name="akskoreneet"
+            ;;
+        "southafricanorth") 
+            cluster_name="akskoreneet-southafrica"
+            ;;
+        "westus") 
+            cluster_name="akskoreneet-westus"
+            ;;
+        *)
+            cluster_name="akskoreneet-$region"
+            ;;
+    esac
     
     log "Verifying deployment in $region..."
     
@@ -326,9 +489,15 @@ main() {
     echo ""
     echo "=== DEPLOYMENT STATUS ==="
     for region in "${REGIONS[@]}"; do
-        local cluster_name="akskoreneet-$region"
+        local cluster_name
+        case $region in
+            "eastus") cluster_name="akskoreneet" ;;
+            "southafricanorth") cluster_name="akskoreneet-southafrica" ;;
+            "westus") cluster_name="akskoreneet-westus" ;;
+            *) cluster_name="akskoreneet-$region" ;;
+        esac
         echo "Region: $region"
-        kubectl get nodes --context "$cluster_name" --no-headers | wc -l | xargs echo "  Nodes:"
+        kubectl get nodes --context "$cluster_name" --no-headers 2>/dev/null | wc -l | xargs echo "  Nodes:"
         kubectl get pods -n korenet --context "$cluster_name" --no-headers 2>/dev/null | grep Running | wc -l | xargs echo "  Running pods:"
         echo ""
     done
