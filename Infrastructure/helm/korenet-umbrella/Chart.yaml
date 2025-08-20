@@ -2,8 +2,8 @@ apiVersion: v2
 name: korenet-umbrella
 description: KoreNet Enterprise Umbrella Helm Chart
 type: application
-version: 1.0.0
-appVersion: "1.0.0"
+version: 2.0.0
+appVersion: "2.0.0"
 keywords:
   - korenet
   - enterprise
@@ -19,63 +19,63 @@ maintainers:
 
 dependencies:
   - name: korenet-api
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/korenet-api"
     condition: korenet-api.enabled
   - name: fabric-data
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/fabric-data"
     condition: fabric-data.enabled
   - name: treasury-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/treasury-module"
     condition: treasury-module.enabled
   - name: koreid-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/koreid-module"
     condition: koreid-module.enabled
   - name: korevalues-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/korevalues-module"
     condition: korevalues-module.enabled
   - name: lick-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/lick-module"
     condition: lick-module.enabled
   - name: korepulse-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/korepulse-module"
     condition: korepulse-module.enabled
   - name: stablecoin-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/stablecoin-module"
     condition: stablecoin-module.enabled
   - name: controlcenter
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/controlcenter"
     condition: controlcenter.enabled
   - name: common-fabric
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/common-fabric"
     condition: common-fabric.enabled
   - name: koredoctor-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/koredoctor-module"
     condition: koredoctor-module.enabled
   - name: koreoracle-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/koreoracle-module"
     condition: koreoracle-module.enabled
   - name: korebridge-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/korebridge-module"
     condition: korebridge-module.enabled
   - name: korerouter-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/korerouter-module"
     condition: korerouter-module.enabled
   - name: korevault-module
-    version: "1.0.0"
+    version: "2.0.0"
     repository: "file://./charts/korevault-module"
     condition: korevault-module.enabled
   - name: postgresql
