@@ -190,7 +190,7 @@ namespace KoreNet.API.Controllers
             foreach (var vault in syncedVaults)
             {
                 var vaultType = GetVaultType(vault.VaultName);
-                var koreCertLevel = GetKoreCertLevel(vault.ComplianceScore);
+                var koreCertLevel = GetKoreCertLevel((double)vault.ComplianceScore);
                 var vaultId = vault.KoreId ?? string.Join(", ", vault.LocalIds);
                 
                 text += $@"
@@ -260,15 +260,15 @@ graph TD";
             };
         }
 
-        private string GetKoreCertLevel(decimal complianceScore)
+        private string GetKoreCertLevel(double complianceScore)
         {
             return complianceScore switch
             {
-                >= 95.0m => "A1 (Verified)",
-                >= 90.0m => "A2",
-                >= 85.0m => "B1",
-                >= 80.0m => "B2",
-                >= 75.0m => "C1",
+                >= 95.0 => "A1 (Verified)",
+                >= 90.0 => "A2",
+                >= 85.0 => "B1",
+                >= 80.0 => "B2",
+                >= 75.0 => "C1",
                 _ => "C2 (Review)"
             };
         }

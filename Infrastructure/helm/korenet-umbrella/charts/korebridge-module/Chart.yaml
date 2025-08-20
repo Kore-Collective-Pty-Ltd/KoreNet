@@ -3,4 +3,4 @@ name: korebridge-module
 description: A Helm chart for KoreBridge Module - Cross-chain bridge service
 type: application
 version: 1.0.0
-appVersion: "1.0.0"
+appVersion: "2.0.0"

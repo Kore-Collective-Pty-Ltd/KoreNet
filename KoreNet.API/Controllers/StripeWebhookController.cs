@@ -95,7 +95,7 @@ namespace KoreNet.API.Controllers
                 status = "healthy",
                 service = "stripe-webhook",
                 timestamp = DateTime.UtcNow,
-                version = "1.0.0"
+                version = "2.0.0"
             });
         }
 
