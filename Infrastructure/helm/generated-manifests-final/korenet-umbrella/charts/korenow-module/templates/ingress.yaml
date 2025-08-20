@@ -1,0 +1,32 @@
+---
+# Source: korenet-umbrella/charts/korenow-module/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-enterprise-korenow-module
+  labels:
+    helm.sh/chart: korenow-module-1.0.0
+    app.kubernetes.io/name: korenow-module
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "korenow.korenet.cloud"
+      secretName: korenet-api-tls
+  rules:
+    - host: "korenow.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenow-module
+                port:
+                  number: 80

@@ -1,0 +1,22 @@
+---
+# Source: korenet-umbrella/charts/korepulse-module/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-enterprise-korepulse-module
+  labels:
+    helm.sh/chart: korepulse-module-1.0.0
+    app.kubernetes.io/name: korepulse-module
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5005
+      targetPort: 5005
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: korepulse-module
+    app.kubernetes.io/instance: korenet-enterprise
