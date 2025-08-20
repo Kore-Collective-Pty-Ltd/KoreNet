@@ -290,7 +290,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = request.SourceVaultId,
                     AccountId = request.BeneficiaryAccountId,
-                    Amount = (double)request.BondAmount,
+                    Amount = request.BondAmount,
                     Currency = request.Currency,
                     Reference = $"Callable Bond {bondId} - LW Dixon Att Trust FNB {request.BeneficiaryAccountId} - Kore Collective Ref",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -414,7 +414,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = kcsaVaultId,
                     AccountId = "63021459705",
-                    Amount = 60000000.0,
+                    Amount = 60000000.0M,
                     Currency = "ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Star Fresh Exports Infrastructure Development - KCSA Vault 500B EUR",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -573,7 +573,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = kcsaVaultId,
                     AccountId = "331436965",
-                    Amount = 60000000.0,
+                    Amount = 60000000.0M,
                     Currency = "ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Awan Property Infrastructure Development - KCSA Vault 500B EUR",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -717,7 +717,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = kcsaVaultId,
                     AccountId = "62653962889",
-                    Amount = 150000000.0,
+                    Amount = 150000000.0M,
                     Currency = "ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Muzisat Pty Ltd Infrastructure Development - KCSA Vault 500B EUR",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -861,7 +861,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = kcsaVaultId,
                     AccountId = "4001262282",
-                    Amount = 180000000.0,
+                    Amount = 180000000.0M,
                     Currency = "ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Lance Brogden Tocapitec Infrastructure Development - KCSA Vault 500B EUR",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -1702,7 +1702,7 @@ namespace KoreNet.API.Controllers
 
                 var transferRequest = new
                 {
-                    Amount = 8500000.0,
+                    Amount = 8500000.0M,
                     Currency = "ZAR",
                     SourceVault = "KCSA-500B-EUR",
                     SourceBank = "ABSA",
@@ -1716,7 +1716,7 @@ namespace KoreNet.API.Controllers
                 {
                     Success = true,
                     TransferId = $"KCSA-WH-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Amount = 8500000.0,
+                    Amount = 8500000.0M,
                     Currency = "ZAR",
                     SourceVault = "KCSA 500B EUR Vault",
                     SourceBank = "ABSA",
@@ -1761,7 +1761,7 @@ namespace KoreNet.API.Controllers
                     var transferRequest = new Models.VaultToBankTransferRequest
                     {
                         VaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB", // KCSA vault KoreID
-                        Amount = (double)request.Amount,
+                        Amount = request.Amount,
                         Currency = request.Currency,
                         BankAccountId = request.AccountNumber,
                         Reference = request.Reference
@@ -1856,7 +1856,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "USD",
                     BankAccountId = "INFINITE-POWER-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Infinite Power Solutions Infrastructure Development - KCSA Vault 500B EUR",
@@ -1974,7 +1974,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 5000000000.0,
+                    Amount = 5000000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "BET-EL-BILLIONAIRES-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Bet El Billionaires Infrastructure Development - KCSA Vault 500B EUR",
@@ -2092,7 +2092,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "ADVOCATE-BASSON-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Advocate Basson Infrastructure Development - KCSA Vault 500B EUR",
@@ -2210,7 +2210,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "B-RILEY-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - B. Riley Infrastructure Development - KCSA Vault 500B EUR",
@@ -2328,7 +2328,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "B-MAIDEN-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - B. Maiden Infrastructure Development - KCSA Vault 500B EUR",
@@ -2446,7 +2446,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "USD",
                     BankAccountId = "LUKE-LEE-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Luke Lee Infrastructure Development - KCSA Vault 500B EUR",
@@ -2564,7 +2564,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "USD",
                     BankAccountId = "GENERAL-BENJII-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - General Benjii Infrastructure Development - KCSA Vault 500B EUR",
@@ -2682,7 +2682,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 10000000000.0,
+                    Amount = 10000000000.0M,
                     Currency = "EUR",
                     BankAccountId = "DENZIL-THOMAS-EUR",
                     Reference = $"Sovereign Surety Bond {bondId} - Denzil Thomas Infrastructure Development - KCSA Vault 500B EUR",
@@ -2801,7 +2801,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "USD",
                     BankAccountId = "LATHAM-DIXON-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Latham Dixon Infrastructure Development - KCSA Vault 500B EUR",
@@ -2919,7 +2919,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 500000000.0,
+                    Amount = 500000000.0M,
                     Currency = "USD",
                     BankAccountId = "BRIAN-ESPOSITO-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Brian Esposito Infrastructure Development - KCSA Vault 500B EUR",
@@ -3039,7 +3039,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 150000000.0,
+                    Amount = 150000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "S-MOYO-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - S. Moyo Infrastructure Development - KCSA Vault 500B EUR",
@@ -3140,7 +3140,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "USD",
                     BankAccountId = "JESSE-BROOKES-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Jesse Brookes - Kore Collective",
@@ -3288,7 +3288,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 5000000000.0,
+                    Amount = 5000000000.0M,
                     Currency = "USD",
                     BankAccountId = "MANNY-POTES-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Manny Potes - Kore Collective",
@@ -3418,7 +3418,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "USD",
                     BankAccountId = "MENSAH-TOGO-ECOBANK-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Mensah - Togo Ecobank - Kore Collective",
@@ -3534,7 +3534,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "USD",
                     BankAccountId = "MEDIA-LAW-GROUP-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Media Law Group - Kore Collective",
@@ -3664,7 +3664,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 50000000000.0,
+                    Amount = 50000000000.0M,
                     Currency = "USD",
                     BankAccountId = "AMBIENT-MORRISON-CONNECT-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Ambient Morrison Connect - Lloyd's Wrapped - Kore Collective",
@@ -3784,7 +3784,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = (double)(request.Amount),
+                    Amount = request.Amount,
                     Currency = request.Currency,
                     BankAccountId = request.AccountNumber,
                     Reference = $"10M Callable Bond {bondId} - {request.BeneficiaryName}",
@@ -3905,7 +3905,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "USD",
                     BankAccountId = "MFUNDO-NELA-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Mfundo Nela - Kore Collective",
@@ -4054,7 +4054,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB", // KCSA vault KoreID
-                    Amount = (double)request.CallAmount,
+                    Amount = request.CallAmount,
                     Currency = "ZAR",
                     BankAccountId = request.AccountNumber,
                     Reference = $"Bond Call {callKoreID} - {request.BeneficiaryName}",
