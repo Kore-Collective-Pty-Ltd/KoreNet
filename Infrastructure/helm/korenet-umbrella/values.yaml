@@ -402,11 +402,11 @@ globalmeshDashboard:
           - flashmint.korenet.cloud
   resources:
     limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
       cpu: 1000m
       memory: 1Gi
-    requests:
-      cpu: 500m
-      memory: 512Mi
   autoscaling:
     enabled: true
     minReplicas: 3
@@ -426,11 +426,11 @@ fabric-data:
     targetPort: 5001
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 treasury-module:
   enabled: true
@@ -445,11 +445,11 @@ treasury-module:
     targetPort: 3000
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 koreid-module:
   enabled: true
@@ -464,11 +464,11 @@ koreid-module:
     targetPort: 5002
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 korevalues-module:
   enabled: true
@@ -483,11 +483,11 @@ korevalues-module:
     targetPort: 5003
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 lick-module:
   enabled: true
@@ -502,11 +502,11 @@ lick-module:
     targetPort: 5004
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 korepulse-module:
   enabled: true
@@ -521,11 +521,11 @@ korepulse-module:
     targetPort: 5005
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 stablecoin-module:
   enabled: true
@@ -540,11 +540,11 @@ stablecoin-module:
     targetPort: 5006
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 controlcenter:
   enabled: true
@@ -559,11 +559,11 @@ controlcenter:
     targetPort: 8001
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 common-fabric:
   enabled: false
@@ -632,11 +632,11 @@ rabbitmq:
     size: 8Gi
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 monitoring:
   enabled: true
@@ -671,11 +671,11 @@ bitcoin-node:
     server: true
   resources:
     limits:
-      cpu: 500m
-      memory: 4Gi
+      cpu: 2000m
+      memory: 8Gi
     requests:
-      cpu: 100m
-      memory: 2Gi
+      cpu: 1000m
+      memory: 4Gi
 
 paylockx-monitor:
   enabled: true
@@ -710,11 +710,11 @@ paylockx-monitor:
           - monitor.korenet.cloud
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
   env:
     - name: ENVIRONMENT
       value: "production"
@@ -760,11 +760,11 @@ koredoctor-module:
     targetPort: 5008
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
