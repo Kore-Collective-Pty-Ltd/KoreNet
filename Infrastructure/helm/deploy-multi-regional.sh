@@ -4,27 +4,28 @@
 set -e
 
 echo "=== KORENET MULTI-REGIONAL CLUSTER DEPLOYMENT ==="
-echo "Target: 80 nodes across 4 regions (eastus:26, westeurope:5, southafricanorth:18, eastus2:31)"
+echo "Target: 17 nodes across 4 regions (eastus:6, westeurope:5, southafricanorth:3, eastus2:3)"
+echo "Note: Limited by vCPU quotas - will scale up after quota increases"
 
 echo "=== AUTHENTICATING WITH AZURE ==="
 az login --service-principal \
-  --username "${Azure_Service_Principal}" \
-  --password "${AZURE_CLIENT_SECRET}" \
-  --tenant "${AZURE_TENANT_ID}" || {
-  echo "Service principal auth failed, trying interactive..."
-  az login
+  --username "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288" \
+  --password "w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6" \
+  --tenant "c44685be-fd01-4433-a3b6-c46d3e11b82c" || {
+  echo "Service principal auth failed, exiting..."
+  exit 1
 }
 
 az account set --subscription "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
 
-echo "=== CREATING CLUSTER 1: EASTUS (26 NODES) ==="
+echo "=== CREATING CLUSTER 1: EASTUS (6 NODES) ==="
 az aks create \
   --resource-group korenetprod \
   --name akskoreneet-eastus \
   --location eastus \
-  --node-count 26 \
-  --min-count 26 \
-  --max-count 50 \
+  --node-count 6 \
+  --min-count 6 \
+  --max-count 20 \
   --enable-cluster-autoscaler \
   --node-vm-size Standard_B2s \
   --network-plugin azure \
@@ -51,14 +52,14 @@ az aks create \
   --tier standard \
   --no-wait
 
-echo "=== CREATING CLUSTER 3: SOUTHAFRICANORTH (18 NODES) ==="
+echo "=== CREATING CLUSTER 3: SOUTHAFRICANORTH (3 NODES) ==="
 az aks create \
   --resource-group korenetprod \
   --name akskoreneet-southafricanorth \
   --location southafricanorth \
-  --node-count 18 \
-  --min-count 18 \
-  --max-count 36 \
+  --node-count 3 \
+  --min-count 3 \
+  --max-count 20 \
   --enable-cluster-autoscaler \
   --node-vm-size Standard_B2s \
   --network-plugin azure \
@@ -68,14 +69,14 @@ az aks create \
   --tier standard \
   --no-wait
 
-echo "=== CREATING CLUSTER 4: EASTUS2 (31 NODES) ==="
+echo "=== CREATING CLUSTER 4: EASTUS2 (3 NODES) ==="
 az aks create \
   --resource-group korenetprod \
   --name akskoreneet-eastus2 \
   --location eastus2 \
-  --node-count 31 \
-  --min-count 31 \
-  --max-count 60 \
+  --node-count 3 \
+  --min-count 3 \
+  --max-count 20 \
   --enable-cluster-autoscaler \
   --node-vm-size Standard_B2s \
   --network-plugin azure \
@@ -94,7 +95,7 @@ az aks wait --resource-group korenetprod --name akskoreneet-southafricanorth --c
 az aks wait --resource-group korenetprod --name akskoreneet-eastus2 --created --timeout 1800
 
 echo "=== ALL CLUSTERS CREATED SUCCESSFULLY ==="
-echo "Total nodes deployed: 80 (26+5+18+31)"
+echo "Total nodes deployed: 17 (6+5+3+3)"
 
 echo "=== GETTING CLUSTER CREDENTIALS ==="
 az aks get-credentials --resource-group korenetprod --name akskoreneet-eastus --overwrite-existing
