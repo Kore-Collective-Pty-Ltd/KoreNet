@@ -1,0 +1,133 @@
+
+global:
+  environment: "production"
+  region: "eastus2"
+  imageTag: "2.0.0"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    api: "api-eastus2.korenet.cloud"
+    command: "command-eastus2.korenet.cloud"
+    treasury: "treasury-eastus2.korenet.cloud"
+    vault: "vault-eastus2.korenet.cloud"
+    settlement: "settlement-eastus2.korenet.cloud"
+    openbanking: "openbanking-eastus2.korenet.cloud"
+    bond: "bond-eastus2.korenet.cloud"
+    crypto: "crypto-eastus2.korenet.cloud"
+    one: "one-eastus2.korenet.cloud"
+    globalmesh: "globalmesh-eastus2.korenet.cloud"
+    governance: "governance-eastus2.korenet.cloud"
+    compliance: "compliance-eastus2.korenet.cloud"
+    security: "security-eastus2.korenet.cloud"
+
+bitcoin-node:
+  enabled: true
+  image:
+    repository: bitcoin/bitcoin
+    tag: "25.0"
+  persistence:
+    enabled: true
+    size: "16384Gi"
+    storageClass: "managed-premium"
+    accessMode: ReadWriteOnce
+  resources:
+    requests:
+      cpu: "2"
+      memory: "8Gi"
+    limits:
+      cpu: "4"
+      memory: "16Gi"
+  config:
+    network: "mainnet"
+    rpcuser: "korenet"
+    rpcpassword: "korenet-btc-rpc-prod"
+    maxconnections: 125
+    dbcache: 8192
+
+globalmeshDashboard:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "2.0.0"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: nginx
+    hosts:
+      - host: "globalmesh-eastus2.korenet.cloud"
+        paths:
+          - path: /
+            pathType: Prefix
+
+mesh-module:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+  env:
+    - name: MESH_ENABLED
+      value: "true"
+    - name: GLOBAL_MESH_DASHBOARD
+      value: "true"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: REGION
+      value: "eastus2"
+    - name: INVESTEC_HUB_ENABLED
+      value: "true"
+
+monitoring:
+  enabled: true
+  prometheus:
+    enabled: true
+  grafana:
+    enabled: true
+  alertmanager:
+    enabled: true
+
+resources:
+  korenet-api:
+    requests:
+      cpu: "1"
+      memory: "2Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+  
+  postgresql:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "1"
+      memory: "2Gi"
+  
+  redis:
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
+
+storageClasses:
+  premium: "managed-premium"
+  standard: "managed"
+
+networking:
+  loadBalancerIP: ""
+  serviceType: "LoadBalancer"
+  
+replication:
+  enabled: true
+  regions:
+    - "eastus"
+    - "westeurope" 
+    - "southafricanorth"
+    - "westus"

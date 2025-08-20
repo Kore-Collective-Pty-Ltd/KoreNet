@@ -340,7 +340,7 @@ globalmeshDashboard:
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
     tag: "2.0.0"
-    pullPolicy: IfNotPresent
+    pullPolicy: Always
   service:
     type: ClusterIP
     port: 80

@@ -42,6 +42,12 @@ env:
     value: "true"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
+  - name: GLOBAL_MESH_ENABLED
+    value: "true"
+  - name: INVESTEC_HUB_ENABLED
+    value: "true"
+  - name: VAELE_BRIDGE_ENABLED
+    value: "true"
 
 livenessProbe:
   httpGet:
