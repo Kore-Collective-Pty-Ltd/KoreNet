@@ -1,7 +1,6 @@
-
 global:
   region: "southafricanorth"
-  nodeCount: 3
+  nodeCount: 18
   vmSize: "Standard_B2s"
 
 bitcoin-node:
