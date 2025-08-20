@@ -1,0 +1,525 @@
+---
+# Source: korenet-umbrella/charts/korenet-api/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-enterprise-korenet-api
+  labels:
+    helm.sh/chart: korenet-api-1.0.0
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "1000"
+    nginx.ingress.kubernetes.io/rate-limit-window: 1m
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "api.korenet.cloud"
+        - "hooks.korenet.cloud"
+        - "openbanking.korenet.cloud"
+        - "settlement.korenet.cloud"
+        - "lick.korenet.cloud"
+        - "pulse.korenet.cloud"
+        - "ids.korenet.cloud"
+        - "id.korenet.cloud"
+        - "values.korenet.cloud"
+        - "rrr.korenet.cloud"
+        - "sahara.korenet.cloud"
+        - "control.korenet.cloud"
+        - "onboarding.korenet.cloud"
+        - "auth.korenet.cloud"
+        - "chain.korenet.cloud"
+        - "benjii.korenet.cloud"
+        - "api.korecollective.co.za"
+        - "watchdog.korenet.cloud"
+        - "doctor.korenet.cloud"
+        - "ledger.korenet.cloud"
+        - "verify.korenet.cloud"
+        - "sentinel.korenet.cloud"
+        - "sentinelapi.korenet.cloud"
+        - "sentinelmobile.korenet.cloud"
+        - "explorer.korenet.cloud"
+        - "audit.korenet.cloud"
+        - "bond.korenet.cloud"
+        - "crypto.korenet.cloud"
+        - "one.korenet.cloud"
+        - "governance.korenet.cloud"
+        - "compliance.korenet.cloud"
+        - "security.korenet.cloud"
+        - "quest.korenet.cloud"
+        - "keymanager.korenet.cloud"
+        - "unify.korenet.cloud"
+        - "korehq.korenet.cloud"
+        - "docs.korenet.cloud"
+        - "charts.korenet.cloud"
+        - "isdo.korenet.cloud"
+        - "flashloan.korenet.cloud"
+        - "flashmint.korenet.cloud"
+      secretName: korenet-api-tls
+  rules:
+    - host: "api.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "hooks.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "benjii.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "openbanking.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "settlement.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "lick.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "pulse.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "ids.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "id.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "values.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "rrr.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "sahara.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "control.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "onboarding.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "auth.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "chain.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "benjii.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "api.korecollective.co.za"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "watchdog.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "doctor.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "verify.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "sentinel.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "sentinelapi.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "sentinelmobile.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "sentinelweb.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "explorer.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "audit.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "bond.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "crypto.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "one.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "governance.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "compliance.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "security.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "quest.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "keymanager.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "unify.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "korehq.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "docs.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "charts.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "service.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "oracle.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "koredex.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "exchange.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "isdo.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "flashloan.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
+    - host: "flashmint.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korenet-api
+                port:
+                  number: 80
