@@ -2,7 +2,7 @@
   "info": {
     "name": "KoreNet Transfer Endpoints",
     "description": "Comprehensive collection for KoreNet crypto/fiat transfer operations including USDT transfers, vault operations, and LICK liquidity extraction",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
