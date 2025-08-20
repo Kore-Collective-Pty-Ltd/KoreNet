@@ -1296,7 +1296,7 @@ koreoracle-module:
       memory: 512Mi
 
 korebridge-module:
-  enabled: false
+  enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -1566,7 +1566,7 @@ korevault-master-module:
       cpu: 200m
       memory: 512Mi
 korevault-module:
-  enabled: false
+  enabled: true
   api:
     enabled: true
     replicaCount: 2
