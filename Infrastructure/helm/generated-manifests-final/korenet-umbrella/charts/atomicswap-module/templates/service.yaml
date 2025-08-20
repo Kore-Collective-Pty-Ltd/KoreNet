@@ -1,0 +1,22 @@
+---
+# Source: korenet-umbrella/charts/atomicswap-module/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-enterprise-atomicswap-module
+  labels:
+    helm.sh/chart: atomicswap-module-1.0.0
+    app.kubernetes.io/name: atomicswap-module
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 5021
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: atomicswap-module
+    app.kubernetes.io/instance: korenet-enterprise
