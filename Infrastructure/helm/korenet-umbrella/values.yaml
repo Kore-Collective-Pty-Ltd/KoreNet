@@ -566,7 +566,7 @@ controlcenter:
       memory: 512Mi
 
 common-fabric:
-  enabled: false
+  enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/common-fabric
@@ -800,7 +800,7 @@ koreoracle-module:
       memory: 512Mi
 
 korebridge-module:
-  enabled: false
+  enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
@@ -1070,7 +1070,7 @@ korevault-master-module:
       cpu: 200m
       memory: 512Mi
 korevault-module:
-  enabled: false
+  enabled: true
   api:
     enabled: true
     replicaCount: 2
@@ -1215,7 +1215,7 @@ korenow-module:
       memory: 256Mi
 
 stripe-webhook:
-  enabled: false
+  enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/stripe-webhook
