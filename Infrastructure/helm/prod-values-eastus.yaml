@@ -1,7 +1,6 @@
-
 global:
   region: "eastus"
-  nodeCount: 6
+  nodeCount: 26
   vmSize: "Standard_B2s"
 
 bitcoin-node:
