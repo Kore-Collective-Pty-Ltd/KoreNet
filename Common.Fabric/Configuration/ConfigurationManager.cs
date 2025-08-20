@@ -80,7 +80,7 @@ namespace Common.Fabric.Configuration
 
         public async Task<string> GetVersionAsync()
         {
-            return await GetAsync<string>("Application:Version") ?? "1.0.0";
+            return await GetAsync<string>("Application:Version") ?? "2.0.0";
         }
     }
 }

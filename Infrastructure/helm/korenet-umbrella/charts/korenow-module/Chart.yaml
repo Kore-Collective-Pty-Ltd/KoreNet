@@ -3,7 +3,7 @@ name: korenow-module
 description: KoreNet Now Module
 type: application
 version: 1.0.0
-appVersion: "1.0.8"
+appVersion: "2.0.0"
 keywords:
   - korenet
   - now

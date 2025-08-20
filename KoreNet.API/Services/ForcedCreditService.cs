@@ -153,7 +153,7 @@ namespace KoreNet.API.Services
             var dailyTotal = await GetDailyForcedCreditTotalAsync(request.Currency);
             var dailyLimit = request.Currency == "ZAR" ? 10000000000 : 2000000000;
 
-            if (dailyTotal + request.TotalAmount > dailyLimit)
+            if ((decimal)dailyTotal + request.TotalAmount > dailyLimit)
             {
                 return (false, $"Transaction would exceed daily {request.Currency} limit");
             }

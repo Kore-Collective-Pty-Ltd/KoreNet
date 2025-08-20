@@ -25,7 +25,7 @@ echo "🔧 Creating package.json for Treasury Dashboard..."
 cat > package.json << 'EOF'
 {
   "name": "korenet-treasury-dashboard",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "KoreNet Treasury Dashboard",
   "main": "server.js",
   "scripts": {
