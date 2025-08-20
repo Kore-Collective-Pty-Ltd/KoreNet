@@ -112,7 +112,7 @@ namespace KoreNet.API.Handlers
                 {
                     VaultId = "investec-nostro-sovereign-vault",
                     VaultName = "Investec Nostro Sovereign Vault",
-                    Balance = double.MaxValue,
+                    Balance = (double)decimal.MaxValue,
                     Currency = "ZAR",
                     Owner = "investec-nostro-custodian",
                     IssuedCards = new[] { "Sovereign Gold Certificate", "Infinity Account Card" },
@@ -892,7 +892,7 @@ namespace KoreNet.API.Handlers
                     InitialBalance = (double)vaultAmount,
                     Jurisdiction = "SOUTH_AFRICA",
                     MultiSigThreshold = multiSignatureThreshold,
-                    WeeklyLimit = enableInfinityFeatures ? double.MaxValue : (double)vaultAmount,
+                    WeeklyLimit = enableInfinityFeatures ? (double)decimal.MaxValue : (double)vaultAmount,
                     GenerateCallableBond = true
                 };
                 createSovereignRequest.AuthorizedSigners.AddRange(authorizedSigners);
@@ -1121,12 +1121,12 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await GetBalanceAsync(vaultKoreId);
-                if (balance < request.Amount)
+                if ((decimal)balance < request.Amount)
                 {
                     throw new InvalidOperationException("Insufficient vault balance for card transaction");
                 }
 
-                await UpdateBalanceAsync(vaultKoreId, -request.Amount);
+                await UpdateBalanceAsync(vaultKoreId, -(double)request.Amount);
 
                 var transactionId = _koreIdService.GenerateTransactionKoreId();
                 
@@ -1145,7 +1145,7 @@ namespace KoreNet.API.Handlers
                     Success = true,
                     TransactionId = transactionId,
                     Amount = request.Amount,
-                    RemainingBalance = balance - request.Amount,
+                    RemainingBalance = (decimal)(balance - (double)request.Amount),
                     Status = "approved"
                 };
             }
