@@ -886,12 +886,12 @@ koretunnel-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5012
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5012"
+      value: "http://0.0.0.0:8081"
     - name: KORETUNNEL_MODE
       value: "production"
     - name: ZK_PROOF_ENABLED
@@ -918,12 +918,12 @@ web3-vault-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5013
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5013"
+      value: "http://0.0.0.0:8081"
     - name: TWO_PHASE_COMMIT_ENABLED
       value: "true"
     - name: DISTRIBUTED_LEDGER_SYNC
@@ -952,12 +952,12 @@ enhanced-compliance-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5014
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5014"
+      value: "http://0.0.0.0:8081"
     - name: FATF_X_ENABLED
       value: "true"
     - name: BASEL_IV_ENABLED
