@@ -650,4 +650,34 @@ namespace KoreNet.API.Models
         public string Status { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+
+    public class NostroTransferRequest
+    {
+        public string SourceVaultId { get; set; } = string.Empty;
+        public string DestinationVaultId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "EUR";
+        public string TransferType { get; set; } = "nostro_to_nostro";
+        public string Priority { get; set; } = "IMMEDIATE";
+        public string SettlementMode { get; set; } = "T0_REAL_TIME";
+        public string Reference { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public bool GenerateSwiftMT103 { get; set; } = true;
+        public bool EnableAuditTrail { get; set; } = true;
+        public string ComplianceLevel { get; set; } = "ENHANCED";
+    }
+
+    public class NostroTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string SwiftMT103Reference { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
 }
