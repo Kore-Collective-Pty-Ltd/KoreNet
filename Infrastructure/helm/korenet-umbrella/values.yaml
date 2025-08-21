@@ -669,13 +669,21 @@ bitcoin-node:
     walletName: kcsa-vault
     txIndex: true
     server: true
+    dbcache: 8192
+    maxmempool: 2048
+    maxconnections: 125
+    maxuploadtarget: 0
+    prune: 0
+    assumevalid: 1
+    checkblocks: 6
+    checklevel: 3
   resources:
     limits:
-      cpu: 500m
-      memory: 4Gi
+      cpu: 2000m
+      memory: 12Gi
     requests:
-      cpu: 100m
-      memory: 2Gi
+      cpu: 500m
+      memory: 8Gi
 
 paylockx-monitor:
   enabled: true
