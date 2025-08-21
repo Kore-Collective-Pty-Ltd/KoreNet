@@ -2,5 +2,5 @@ apiVersion: v2
 name: koredoctor-module
 description: A Helm chart for KoreDoctor Module - Blockchain diagnostic and treatment service
 type: application
-version: 1.0.0
+version: 2.0.0
 appVersion: "2.0.0"
