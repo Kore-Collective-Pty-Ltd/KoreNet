@@ -52,11 +52,11 @@ ingress:
   hosts:
     - host: stripe.korenet.cloud
       paths:
-        - path: /api/v1/webhooks/stripe-vault
+        - path: /api/v1/webhooks/stripe-payment-webhook
           pathType: Prefix
     - host: hooks.korenet.cloud
       paths:
-        - path: /api/v1/webhooks/stripe-vault
+        - path: /api/v1/webhooks/stripe-payment-webhook
           pathType: Prefix
   tls:
     - secretName: korenet-api-tls
