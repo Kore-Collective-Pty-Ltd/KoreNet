@@ -1101,7 +1101,7 @@ korevault-module:
     service:
       type: ClusterIP
       port: 80
-      targetPort: 5021
+      targetPort: 8081
     resources:
       limits:
         cpu: 500m
@@ -1119,7 +1119,7 @@ korevault-module:
     service:
       type: ClusterIP
       port: 80
-      targetPort: 5022
+      targetPort: 8081
     resources:
       limits:
         cpu: 300m
@@ -1218,12 +1218,12 @@ korenow-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5020
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5020"
+      value: "http://+:8081"
     - name: KORENOW_MODE
       value: "production"
     - name: BLOCKCHAIN_MODE
@@ -1760,12 +1760,12 @@ isdo-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5027
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5027"
+      value: "http://+:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: ISDO_ENABLED
@@ -1792,12 +1792,12 @@ korenow-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5028
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5028"
+      value: "http://+:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: KORENOW_ENABLED
@@ -1824,12 +1824,12 @@ omega-insurance-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5029
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5029"
+      value: "http://+:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: OMEGA_INSURANCE_ENABLED

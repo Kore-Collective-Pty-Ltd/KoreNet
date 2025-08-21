@@ -29,13 +29,13 @@ securityContext:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 5026
+  targetPort: 8081
 
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://+:5026"
+    value: "http://+:8081"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
   - name: FLASHMINT_ENABLED

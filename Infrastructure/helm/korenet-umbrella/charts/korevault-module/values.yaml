@@ -8,7 +8,7 @@ api:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5021
+    targetPort: 8081
   resources:
     limits:
       cpu: 500m
@@ -27,7 +27,7 @@ worker:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5022
+    targetPort: 8081
   resources:
     limits:
       cpu: 300m
@@ -116,7 +116,7 @@ env:
 livenessProbe:
   httpGet:
     path: /health
-    port: 5021
+    port: 8081
   initialDelaySeconds: 60
   periodSeconds: 30
   failureThreshold: 5
@@ -124,7 +124,7 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /ready
-    port: 5021
+    port: 8081
   initialDelaySeconds: 30
   periodSeconds: 10
   failureThreshold: 3

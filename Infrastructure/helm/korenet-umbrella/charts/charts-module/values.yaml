@@ -33,7 +33,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 5020
-  targetPort: 5020
+  targetPort: 8081
 
 resources:
   limits:
@@ -51,7 +51,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://+:5020"
+    value: "http://+:8081"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
 
