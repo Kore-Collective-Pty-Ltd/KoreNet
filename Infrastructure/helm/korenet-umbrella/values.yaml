@@ -1130,8 +1130,8 @@ korevault-module:
   migration:
     enabled: true
     image:
-      repository: korenetsacr.azurecr.io/korevault-migrate
-      tag: "latest"
+      repository: korenetsacr.azurecr.io/korevault-services
+      tag: "2.0.0"
       pullPolicy: Always
   ingress:
     enabled: true
