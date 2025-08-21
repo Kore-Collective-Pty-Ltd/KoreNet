@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/webhooks")]
-    public class StripeWebhookController : ControllerBase
+    public class StripeWebhookController_DISABLED : ControllerBase
     {
         private readonly IStripeWebhookService _stripeWebhookService;
         private readonly ILogger<StripeWebhookController> _logger;
