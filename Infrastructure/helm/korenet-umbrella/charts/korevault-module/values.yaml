@@ -37,9 +37,9 @@ worker:
       memory: 192Mi
 
 migration:
-  enabled: true
+  enabled: false
   image:
-    repository: korenetsacr.azurecr.io/korevault-migrate
+    repository: mcr.microsoft.com/mssql-tools
     pullPolicy: Always
     tag: "latest"
 

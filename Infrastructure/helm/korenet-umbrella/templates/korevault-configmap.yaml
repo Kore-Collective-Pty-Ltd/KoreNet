@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: korevault-configmap
+  name: korevault-umbrella-configmap
   namespace: {{ .Release.Namespace }}
   labels:
     app.kubernetes.io/name: korevault
