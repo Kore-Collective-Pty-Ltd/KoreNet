@@ -32,7 +32,7 @@ namespace KoreNet.API.Controllers
             _messageBus = messageBus;
         }
 
-        [HttpPost("stripe-vault")]
+        [HttpPost("stripe-webhook")]
         public async Task<IActionResult> HandleStripeWebhook()
         {
             var signature = Request.Headers["Stripe-Signature"].FirstOrDefault();
@@ -87,7 +87,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpGet("stripe-vault/health")]
+        [HttpGet("stripe-webhook/health")]
         public IActionResult Health()
         {
             return Ok(new
@@ -99,7 +99,7 @@ namespace KoreNet.API.Controllers
             });
         }
 
-        [HttpGet("stripe-vault/ready")]
+        [HttpGet("stripe-webhook/ready")]
         public IActionResult Ready()
         {
             return Ok(new
@@ -110,7 +110,7 @@ namespace KoreNet.API.Controllers
             });
         }
 
-        [HttpPost("stripe-vault/test")]
+        [HttpPost("stripe-webhook/test")]
         public async Task<IActionResult> TestWebhook([FromBody] JsonElement testPayload)
         {
             try
@@ -131,7 +131,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpGet("stripe-vault/status/{paymentIntentId}")]
+        [HttpGet("stripe-webhook/status/{paymentIntentId}")]
         public async Task<IActionResult> GetPaymentStatus(string paymentIntentId)
         {
             try
