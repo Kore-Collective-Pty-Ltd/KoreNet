@@ -519,6 +519,61 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("nostro-transfer")]
+        public async Task<IActionResult> ProcessNostroTransfer([FromBody] Models.NostroTransferRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("NostroTransferInitiated", new
+                {
+                    sourceVaultId = request.SourceVaultId,
+                    destinationVaultId = request.DestinationVaultId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    transferType = request.TransferType,
+                    priority = request.Priority
+                });
+
+                if (request.Amount >= 50000000)
+                {
+                    var requiredSigners = new[] { "Bryan Maiden", "General Benjii" };
+                    var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                        request.SourceVaultId,
+                        requiredSigners,
+                        2
+                    );
+
+                    if (!isValidSignature)
+                    {
+                        return BadRequest(new { success = false, error = "High-value nostro transfer requires signatures from Bryan Maiden and General Benjii" });
+                    }
+                }
+
+                var result = await _transferHandler.ProcessNostroTransferAsync(request);
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        status = result.Status,
+                        swiftMT103Reference = result.SwiftMT103Reference,
+                        koreId = result.KoreId,
+                        message = result.Message
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpPost("create-sovereign-surety-bond-awan-property")]
         public async Task<IActionResult> CreateSovereignSuretyBondAwanProperty()
         {
@@ -1691,6 +1746,40 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("nostro-transfer")]
+        public async Task<IActionResult> ProcessNostroTransfer([FromBody] Models.NostroTransferRequest request)
+        {
+            try
+            {
+                var result = await _transferHandler.ProcessNostroTransferAsync(request);
+                
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        amount = result.Amount,
+                        currency = result.Currency,
+                        status = result.Status,
+                        swiftMT103Reference = result.SwiftMT103Reference,
+                        koreId = result.KoreId,
+                        message = result.Message,
+                        timestamp = result.Timestamp
+                    });
+                }
+                else
+                {
+                    return BadRequest(new { success = false, error = result.Error });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error processing nostro transfer");
+                return StatusCode(500, new { success = false, error = "Internal server error during nostro transfer" });
             }
         }
         [HttpPost("pay-williams-hunt-8500000-zar")]
