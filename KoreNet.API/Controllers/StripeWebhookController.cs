@@ -32,7 +32,7 @@ namespace KoreNet.API.Controllers
             _messageBus = messageBus;
         }
 
-        [HttpPost("stripe-webhook")]
+        [HttpPost("stripe-payment-webhook")]
         public async Task<IActionResult> HandleStripeWebhook()
         {
             var signature = Request.Headers["Stripe-Signature"].FirstOrDefault();
