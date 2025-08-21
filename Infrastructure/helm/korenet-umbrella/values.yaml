@@ -2291,3 +2291,43 @@ fraud-security-module:
     requests:
       cpu: 500m
       memory: 1Gi
+
+isdo-bureau-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5040
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5040"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: ISDO_BUREAU_ENABLED
+      value: "true"
+    - name: BUREAU_SERVICES_ENABLED
+      value: "true"
+    - name: COMPLIANCE_MONITORING
+      value: "true"
+    - name: REGULATORY_REPORTING
+      value: "true"
+    - name: AUDIT_TRAIL_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
