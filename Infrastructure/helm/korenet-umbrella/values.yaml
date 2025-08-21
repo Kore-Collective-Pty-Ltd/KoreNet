@@ -2155,3 +2155,139 @@ liquidity-bridge-module:
     requests:
       cpu: 500m
       memory: 1Gi
+
+vale-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5037
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5037"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: VALE_ENABLED
+      value: "true"
+    - name: MULTI_BANK_BRIDGE
+      value: "true"
+    - name: CITIBANK_VALE_BRIDGE
+      value: "true"
+    - name: CAPITEC_VALE_BRIDGE
+      value: "true"
+    - name: JPMORGAN_VALE_BRIDGE
+      value: "true"
+    - name: BOC_VALE_BRIDGE
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+treaties-intelligence-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5038
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5038"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: TREATIES_INTELLIGENCE_ENABLED
+      value: "true"
+    - name: SOVEREIGN_ASSET_REGISTRY
+      value: "true"
+    - name: TREATY_RECOGNITION_ENABLED
+      value: "true"
+    - name: FATF_COMPLIANCE
+      value: "true"
+    - name: BASEL_III_COMPLIANCE
+      value: "true"
+    - name: MIFID_II_COMPLIANCE
+      value: "true"
+    - name: DODD_FRANK_COMPLIANCE
+      value: "true"
+    - name: MULTI_JURISDICTIONAL_PROCESSING
+      value: "true"
+    - name: LEGAL_HARMONIZATION
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+fraud-security-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5039
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5039"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: FRAUD_SECURITY_ENABLED
+      value: "true"
+    - name: THREAT_INTELLIGENCE_ENABLED
+      value: "true"
+    - name: AI_FRAUD_DETECTION
+      value: "true"
+    - name: TRANSACTION_ANALYSIS
+      value: "true"
+    - name: ANOMALY_DETECTION
+      value: "true"
+    - name: KOREGUARD_INTEGRATION
+      value: "true"
+    - name: MALICIOUS_IP_DETECTION
+      value: "true"
+    - name: COUNTRY_RISK_ASSESSMENT
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
