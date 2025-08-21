@@ -799,6 +799,10 @@ koreoracle-module:
       value: "production"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 500m
@@ -829,6 +833,10 @@ korebridge-module:
       value: "production"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 500m
@@ -857,6 +865,10 @@ korerouter-module:
       value: "production"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 500m
@@ -1154,6 +1166,10 @@ korehq-module:
       value: "http://+:5018"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 500m
@@ -1213,6 +1229,10 @@ korenow-module:
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: REAL_TIME_PROCESSING
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
       value: "true"
   resources:
     limits:
@@ -1277,3 +1297,861 @@ stripe-webhook:
       value: "https://api.korenet.cloud/api/v1"
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
+
+atomicswap-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5021
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5021"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: ATOMIC_SWAP_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+smartcontract-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5022
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5022"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: SMART_CONTRACT_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+flashloan-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5025
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5025"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: FLASHLOAN_ENABLED
+      value: "true"
+    - name: LICK_INTEGRATION
+      value: "true"
+    - name: OVEX_INTEGRATION
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+flashmint-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5026
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5026"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: FLASHMINT_ENABLED
+      value: "true"
+    - name: STABLECOIN_MINTING
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+quest-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:8080"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: QUEST_MODE
+      value: "PRODUCTION"
+    - name: QUANTUM_SECURITY
+      value: "ENABLED"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+mesh-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5023
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5023"
+    - name: MESH_ENABLED
+      value: "true"
+    - name: GLOBAL_MESH_DASHBOARD
+      value: "true"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+governance-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5012
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5012"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+compliance-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5013
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5013"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+security-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5014
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5014"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+keymanager-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5015
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5015"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: KEY_MANAGER_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+unify-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5016
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5016"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: UNIFY_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+korehq-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5017
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5017"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: KOREHQ_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+docs-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5018
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5018"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: DOCS_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+charts-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5019
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5019"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CHARTS_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+isdo-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5027
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5027"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: ISDO_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+korenow-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5028
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5028"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: KORENOW_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+omega-insurance-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5029
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5029"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: OMEGA_INSURANCE_ENABLED
+      value: "true"
+    - name: VAULT_INSURANCE_COVERAGE
+      value: "200"
+    - name: SWISS_RE_REINSURANCE
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+tradex-qfs-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5030
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5030"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: TRADEX_QFS_ENABLED
+      value: "true"
+    - name: QUANTUM_FINANCIAL_SYSTEM
+      value: "true"
+    - name: ISLAMIC_COMPLIANCE
+      value: "true"
+    - name: SUKUK_ISSUANCE
+      value: "true"
+    - name: CRYSTALS_KYBER_SECURITY
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+sniffsniff-ai-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5031
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5031"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: SNIFFSNIFF_AI_ENABLED
+      value: "true"
+    - name: FRAUD_DETECTION_ENABLED
+      value: "true"
+    - name: SANCTIONS_SCREENING
+      value: "true"
+    - name: ANOMALY_DETECTION
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+banking-integration-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5032
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5032"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CAPITEC_API_ENABLED
+      value: "true"
+    - name: NEDBANK_API_ENABLED
+      value: "true"
+    - name: FNB_API_ENABLED
+      value: "true"
+    - name: ITHALA_API_ENABLED
+      value: "true"
+    - name: JPMORGAN_API_ENABLED
+      value: "true"
+    - name: METRO_BANK_API_ENABLED
+      value: "true"
+    - name: DBS_API_ENABLED
+      value: "true"
+    - name: BOC_API_ENABLED
+      value: "true"
+    - name: OPEN_BANKING_ENABLED
+      value: "true"
+    - name: PSD2_COMPLIANCE
+      value: "true"
+    - name: CMA9_COMPLIANCE
+      value: "true"
+    - name: CDR_COMPLIANCE
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+fabric-integration-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5033
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5033"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: COMMON_FABRIC_ENABLED
+      value: "true"
+    - name: FABRIC_DATA_ENABLED
+      value: "true"
+    - name: FABRIC_SECURITY_ENABLED
+      value: "true"
+    - name: FABRIC_AUDIT_ENABLED
+      value: "true"
+    - name: FABRIC_GRPC_ENABLED
+      value: "true"
+    - name: POLICY_ENGINE_ENABLED
+      value: "true"
+    - name: RECONCILIATION_ENABLED
+      value: "true"
+    - name: REPORTING_ENABLED
+      value: "true"
+    - name: ESCROW_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+lick-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5034
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5034"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LICK_ENABLED
+      value: "true"
+    - name: LIQUIDITY_SERVICE_ENABLED
+      value: "true"
+    - name: KRPT_PAYLOAD_PROCESSING
+      value: "true"
+    - name: VAULT_LIQUIDITY_EXTRACTION
+      value: "true"
+    - name: ENCRYPTION_ENABLED
+      value: "true"
+    - name: AUDIT_TRAIL_ENABLED
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+liquidity-pools-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5035
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5035"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LIQUIDITY_POOLS_ENABLED
+      value: "true"
+    - name: DYNAMIC_LIQUIDITY_ENGINE
+      value: "true"
+    - name: QUANTUM_LIQUIDITY_ENGINE
+      value: "true"
+    - name: REBALANCING_CONTRACTS
+      value: "true"
+    - name: PLATFORM_PAIR_TRADING
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+liquidity-bridge-module:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "2.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5036
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5036"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: LIQUIDITY_BRIDGE_ENABLED
+      value: "true"
+    - name: VALE_BRIDGE_ENABLED
+      value: "true"
+    - name: CITIBANK_INTEGRATION
+      value: "true"
+    - name: CAPITEC_INTEGRATION
+      value: "true"
+    - name: JPMORGAN_INTEGRATION
+      value: "true"
+    - name: BOC_PAYOUT_ROUTING
+      value: "true"
+    - name: MULTI_BANK_BRIDGE
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 3Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
