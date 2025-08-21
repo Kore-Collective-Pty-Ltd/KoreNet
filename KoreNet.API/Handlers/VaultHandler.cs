@@ -46,6 +46,7 @@ namespace KoreNet.API.Handlers
         Task<VaultCreationResult> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, double weeklyLimit, string[] authorizedSigners, int multiSigThreshold, string regulatoryComplianceLevel);
         Task<string> PairBankAccountAsync(string vaultKoreId, BankAccountPairingRequest request);
         Task<KoreNet.API.Models.CardTransactionResult> ProcessCardTransactionAsync(string vaultKoreId, CardTransactionRequest request);
+        Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
     }
 
     public class VaultHandler : IVaultHandler
