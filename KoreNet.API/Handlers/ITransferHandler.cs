@@ -29,6 +29,7 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ProcessBitcoinTransferAsync(Models.BitcoinTransferRequest request);
         Task<TransferResult> ExecuteBitcoinTransferAsync(double amount, string destination, string sourceVault);
         Task<TransferResult> ExecuteEthereumTransferAsync(double amount, string destination, string sourceVault);
+        Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
     }
 
     public class HandlerCryptoTransferRequest
