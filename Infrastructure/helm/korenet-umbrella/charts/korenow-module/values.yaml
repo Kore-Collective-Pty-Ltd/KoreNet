@@ -22,7 +22,7 @@ securityContext: {}
 service:
   type: ClusterIP
   port: 80
-  targetPort: 5020
+  targetPort: 8081
 
 ingress:
   enabled: true
@@ -63,7 +63,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://+:5020"
+    value: "http://+:8081"
   - name: KORENOW_MODE
     value: "production"
   - name: BLOCKCHAIN_MODE
@@ -74,7 +74,7 @@ env:
 livenessProbe:
   httpGet:
     path: /health
-    port: 5020
+    port: 8081
   initialDelaySeconds: 30
   periodSeconds: 10
   timeoutSeconds: 5
@@ -83,7 +83,7 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /health
-    port: 5020
+    port: 8081
   initialDelaySeconds: 5
   periodSeconds: 5
   timeoutSeconds: 3
