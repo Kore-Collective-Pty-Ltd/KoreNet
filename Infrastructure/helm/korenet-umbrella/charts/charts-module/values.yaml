@@ -58,13 +58,13 @@ env:
 livenessProbe:
   httpGet:
     path: /health
-    port: 5020
+    port: 8081
   initialDelaySeconds: 15
   periodSeconds: 10
 
 readinessProbe:
   httpGet:
     path: /health
-    port: 5020
+    port: 8081
   initialDelaySeconds: 3
   periodSeconds: 5
