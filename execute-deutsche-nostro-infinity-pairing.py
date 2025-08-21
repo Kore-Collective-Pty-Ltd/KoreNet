@@ -6,16 +6,17 @@ import os
 from datetime import datetime
 from requests.exceptions import RequestException
 
-BASE_URL = os.getenv("KORENET_API_URL", "http://localhost:8081")
+BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 PRODUCTION_URL = "https://api.korenet.cloud"
 DIRECT_IP_URL = "http://4.236.240.87"
+DIRECT_IP_HTTPS_URL = "https://4.236.240.87"
 
 def get_auth_token():
     """Get authentication token for KoreNet API"""
     global BASE_URL
     print("🔐 Obtaining authentication token...")
     
-    for url in [BASE_URL, PRODUCTION_URL, DIRECT_IP_URL]:
+    for url in [BASE_URL, PRODUCTION_URL, DIRECT_IP_URL, DIRECT_IP_HTTPS_URL]:
         try:
             login_data = {
                 "email": os.getenv("KORENET_EMAIL", "eddy@korenet.vip"), 
