@@ -679,11 +679,11 @@ bitcoin-node:
     checklevel: 3
   resources:
     limits:
-      cpu: 2000m
-      memory: 12Gi
+      cpu: 1000m
+      memory: 4Gi
     requests:
       cpu: 500m
-      memory: 8Gi
+      memory: 2Gi
 
 paylockx-monitor:
   enabled: true
