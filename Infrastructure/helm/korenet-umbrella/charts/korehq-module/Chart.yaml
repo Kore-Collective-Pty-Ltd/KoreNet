@@ -2,7 +2,7 @@ apiVersion: v2
 name: korehq-module
 description: KoreNet HQ Module Helm Chart
 type: application
-version: 1.0.0
+version: 2.0.0
 appVersion: "2.0.0"
 keywords:
   - korenet
