@@ -70,6 +70,8 @@ builder.Services.AddSwaggerGen(c =>
         }
     });
 
+    c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
+    
     c.TagActionsBy(api =>
     {
         if (api.ActionDescriptor.RouteValues["controller"] == "OpenBanking")
