@@ -1308,12 +1308,12 @@ atomicswap-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5021
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5021"
+      value: "http://0.0.0.0:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: ATOMIC_SWAP_ENABLED
@@ -1340,12 +1340,12 @@ smartcontract-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5022
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5022"
+      value: "http://0.0.0.0:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: SMART_CONTRACT_ENABLED
@@ -1372,12 +1372,12 @@ flashloan-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5025
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5025"
+      value: "http://0.0.0.0:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: FLASHLOAN_ENABLED
@@ -1408,12 +1408,12 @@ flashmint-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5026
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5026"
+      value: "http://0.0.0.0:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: FLASHMINT_ENABLED
@@ -1476,12 +1476,12 @@ mesh-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5023
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5023"
+      value: "http://0.0.0.0:8081"
     - name: MESH_ENABLED
       value: "true"
     - name: GLOBAL_MESH_DASHBOARD
@@ -1510,12 +1510,12 @@ governance-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5012
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5012"
+      value: "http://0.0.0.0:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: CACHE_SIZE_MB
@@ -1540,12 +1540,12 @@ compliance-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5013
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5013"
+      value: "http://0.0.0.0:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: CACHE_SIZE_MB
@@ -1570,12 +1570,12 @@ security-module:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5014
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5014"
+      value: "http://0.0.0.0:8081"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: CACHE_SIZE_MB
