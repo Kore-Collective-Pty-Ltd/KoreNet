@@ -114,7 +114,8 @@ bitcoin-node:
   enabled: true
   persistence:
     enabled: true
-    size: 4096Gi
+    storageClass: managed-csi-premium
+    size: 16384Gi
 
 watchdog:
   enabled: true
