@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: korenetsacr.azurecr.io/korenet/api
-  tag: "2.0.0"
+  tag: "2.0.1"
   pullPolicy: Always
 
 nameOverride: ""

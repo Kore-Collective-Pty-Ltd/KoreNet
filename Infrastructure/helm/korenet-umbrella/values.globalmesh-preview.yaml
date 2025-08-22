@@ -2,7 +2,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "2.0.0"
+    tag: "2.0.1"
     pullPolicy: Always
   service:
     type: ClusterIP
