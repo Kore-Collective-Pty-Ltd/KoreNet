@@ -4,7 +4,7 @@ api:
   image:
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "latest"
+    tag: "2.0.1"
   service:
     type: ClusterIP
     port: 80
@@ -23,7 +23,7 @@ worker:
   image:
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "latest"
+    tag: "2.0.1"
   service:
     type: ClusterIP
     port: 80
@@ -41,7 +41,7 @@ migration:
   image:
     repository: korenetsacr.azurecr.io/korevault-migrate
     pullPolicy: Always
-    tag: "latest"
+    tag: "2.0.1"
 
 nameOverride: ""
 fullnameOverride: ""
