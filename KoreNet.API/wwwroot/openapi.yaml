@@ -930,6 +930,118 @@ paths:
           content:
             application/json:
               schema:
+  /api/transfer/nostro-transfer:
+    post:
+      summary: Execute Nostro-to-Nostro transfer
+      description: Initiates a Nostro transfer, generates SWIFT MT103, and automatically produces a confirmation PDF. The response includes pdfPath when available.
+      operationId: processNostroTransfer
+      security:
+        - Jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - sourceVaultId
+                - destinationVaultId
+                - amount
+                - currency
+              properties:
+                sourceVaultId:
+                  type: string
+                  description: KoreID of source Nostro vault
+                destinationVaultId:
+                  type: string
+                  description: KoreID of destination Nostro vault
+                amount:
+                  type: number
+                  format: double
+                  minimum: 0.01
+                currency:
+                  type: string
+                  example: EUR
+                transferType:
+                  type: string
+                  example: nostro_to_nostro
+                priority:
+                  type: string
+                  example: IMMEDIATE
+                settlementMode:
+                  type: string
+                  example: T0_REAL_TIME
+                reference:
+                  type: string
+                  description: Remittance information; KoreID is automatically appended to SWIFT Field 70
+                authorizedSigners:
+                  type: array
+                  items:
+                    type: string
+                generateSwiftMT103:
+                  type: boolean
+                  default: true
+                enableAuditTrail:
+                  type: boolean
+                  default: true
+                complianceLevel:
+                  type: string
+                  example: ENHANCED
+      responses:
+        '200':
+          description: Nostro transfer processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  transferId:
+                    type: string
+                    description: KoreID of the transfer
+                  amount:
+                    type: number
+                    format: double
+                    example: 100000000.00
+                  currency:
+                    type: string
+                    example: EUR
+                  status:
+                    type: string
+                    example: COMPLETED
+                  swiftMT103Reference:
+                    type: string
+                    description: Reference20 for the SWIFT MT103
+                  koreId:
+                    type: string
+                    description: KoreID associated with the message and transfer
+                  message:
+                    type: string
+                  error:
+                    type: string
+                    nullable: true
+                  timestamp:
+                    type: string
+                    format: date-time
+                  pdfPath:
+                    type: string
+                    nullable: true
+                    description: Absolute or server-local path to the generated SWIFT MT103 confirmation PDF
+        '400':
+          description: Validation or business rule failure
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+
                 $ref: '#/components/schemas/Error'
 
   /events/webhook:
