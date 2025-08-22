@@ -6,6 +6,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using KoreNet.API.Models;
+using KoreNet.API.Services;
 using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
@@ -55,13 +56,15 @@ namespace KoreNet.API.Handlers
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly IPdfConfirmationService _pdf;
 
-        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService)
+        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IPdfConfirmationService pdf)
         {
             _client = client;
             _encryption = encryption;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
+            _pdf = pdf;
         }
 
         public async Task<List<VaultSummary>> GetAllVaultsAsync()
@@ -1240,7 +1243,7 @@ namespace KoreNet.API.Handlers
                 {
                     var isDomestic = false;
                     var mtService = new KoreNet.API.Services.SwiftMt103Service();
-                    var (reference, mt103) = mtService.GenerateMt103(
+                    var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
                         request.Currency,
                         request.Amount,
                         koreId,
@@ -1253,14 +1256,25 @@ namespace KoreNet.API.Handlers
                     );
                     swiftMT103Reference = reference;
 
-                    var fileName = $"SWIFT_MT103_CONFIRMATION_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
-                    await System.IO.File.WriteAllTextAsync(fileName, mt103);
+                    var txtFile = $"SWIFT_MT103_CONFIRMATION_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
+                    await System.IO.File.WriteAllTextAsync(txtFile, mt103);
+
+                    var pdfPath = await _pdf.GenerateMt103PdfAsync(doc, reference, utcNow);
+                    await _auditTrail.LogAsync("SwiftMT103PdfGenerated", new
+                    {
+                        transferId,
+                        koreId,
+                        reference,
+                        pdfPath,
+                        timestamp = utcNow
+                    });
+
                     await _auditTrail.LogAsync("SwiftMT103Generated", new
                     {
                         transferId,
                         koreId,
-                        swiftMT103Reference,
-                        fileName,
+                        swiftMT103Reference = reference,
+                        textFile = txtFile,
                         timestamp = utcNow
                     });
                 }
