@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/fabric-data
   pullPolicy: IfNotPresent
-  tag: "latest"
+  tag: "2.0.1"
 
 imagePullSecrets: []
 nameOverride: ""
