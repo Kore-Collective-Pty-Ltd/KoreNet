@@ -562,7 +562,8 @@ namespace KoreNet.API.Controllers
                         status = result.Status,
                         swiftMT103Reference = result.SwiftMT103Reference,
                         koreId = result.KoreId,
-                        message = result.Message
+                        message = result.Message,
+                        pdfPath = result.PdfPath
                     });
                 }
 
