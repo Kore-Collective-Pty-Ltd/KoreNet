@@ -19,17 +19,20 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
         private readonly HttpClient _httpClient;
+        private readonly KoreNet.API.Services.IProductionBlockchainService _blockchainService;
 
         public BitcoinController(
             IBitcoinValidatorService bitcoinValidator,
             IAuditTrail auditTrail,
             IConfiguration configuration,
-            HttpClient httpClient)
+            HttpClient httpClient,
+            KoreNet.API.Services.IProductionBlockchainService blockchainService)
         {
             _bitcoinValidator = bitcoinValidator;
             _auditTrail = auditTrail;
             _configuration = configuration;
             _httpClient = httpClient;
+            _blockchainService = blockchainService;
         }
 
         [HttpGet("node/status")]
@@ -175,9 +178,138 @@ namespace KoreNet.API.Controllers
                     }
                 }
 
+                await _auditTrail.LogAsync("BitcoinNodeUnavailableFallback", new
+                {
+                    nodeStatus = nodeStatus.Status,
+                    toAddress = request.ToAddress,
+                    amountBTC = request.AmountBTC,
+                    priority = request.Priority,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var valrResult = await _blockchainService.CreateVALRBitcoinTransferAsync("BTC", request.AmountBTC, request.ToAddress);
+                if (valrResult.Success)
+                {
+                    await _auditTrail.LogAsync("BitcoinSendSuccess", new
+                    {
+                        toAddress = request.ToAddress,
+                        amountBTC = request.AmountBTC,
+                        txId = valrResult.TransactionId,
+                        mode = "valr_api",
+                        priority = request.Priority,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return Ok(new
+                    {
+                        txid = valrResult.TransactionId,
+                        status = "broadcasted",
+                        mode = "valr_api"
+                    });
+                }
+
+                await _auditTrail.LogAsync("BitcoinVALRFailed", new
+                {
+                    valrError = valrResult.Error,
+                    attemptingBinanceFallback = true,
+                    toAddress = request.ToAddress,
+                    amountBTC = request.AmountBTC
+                });
+
+                var binanceResult = await _blockchainService.CreateBinanceBitcoinTransferAsync("BTC", request.AmountBTC, request.ToAddress);
+                if (binanceResult.Success)
+                {
+                    await _auditTrail.LogAsync("BitcoinSendSuccess", new
+                    {
+                        toAddress = request.ToAddress,
+                        amountBTC = request.AmountBTC,
+                        txId = binanceResult.TransactionId,
+                        mode = "binance_api",
+                        priority = request.Priority,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return Ok(new
+                    {
+                        txid = binanceResult.TransactionId,
+                        status = "broadcasted",
+                        mode = "binance_api"
+                    });
+                }
+
+                await _auditTrail.LogAsync("BitcoinBinanceFailed", new
+                {
+                    binanceError = binanceResult.Error,
+                    attemptingOKXFallback = true,
+                    toAddress = request.ToAddress,
+                    amountBTC = request.AmountBTC
+                });
+
+                var okxResult = await _blockchainService.CreateOKXBitcoinTransferAsync("BTC", request.AmountBTC, request.ToAddress);
+                if (okxResult.Success)
+                {
+                    await _auditTrail.LogAsync("BitcoinSendSuccess", new
+                    {
+                        toAddress = request.ToAddress,
+                        amountBTC = request.AmountBTC,
+                        txId = okxResult.TransactionId,
+                        mode = "okx_api",
+                        priority = request.Priority,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return Ok(new
+                    {
+                        txid = okxResult.TransactionId,
+                        status = "broadcasted",
+                        mode = "okx_api"
+                    });
+                }
+
+                await _auditTrail.LogAsync("BitcoinOKXFailed", new
+                {
+                    okxError = okxResult.Error,
+                    attemptingOVEXFallback = true,
+                    toAddress = request.ToAddress,
+                    amountBTC = request.AmountBTC
+                });
+
+                var ovexResult = await _blockchainService.CreateOvexBitcoinTransferAsync("BTC", request.AmountBTC, request.ToAddress);
+                if (ovexResult.Success)
+                {
+                    await _auditTrail.LogAsync("BitcoinSendSuccess", new
+                    {
+                        toAddress = request.ToAddress,
+                        amountBTC = request.AmountBTC,
+                        txId = ovexResult.TransactionId,
+                        mode = "ovex_api",
+                        priority = request.Priority,
+                        timestamp = DateTime.UtcNow,
+                        fallbackProvider = true
+                    });
+
+                    return Ok(new
+                    {
+                        txid = ovexResult.TransactionId,
+                        status = "broadcasted",
+                        mode = "ovex_api"
+                    });
+                }
+
+                await _auditTrail.LogAsync("BitcoinAllProvidersFailed", new
+                {
+                    valrError = valrResult.Error,
+                    binanceError = binanceResult.Error,
+                    okxError = okxResult.Error,
+                    ovexError = ovexResult.Error,
+                    toAddress = request.ToAddress,
+                    amountBTC = request.AmountBTC,
+                    timestamp = DateTime.UtcNow
+                });
+
                 return StatusCode(503, new
                 {
-                    error = "Bitcoin node not available, external API fallback not implemented in this endpoint",
+                    error = $"All Bitcoin providers failed. Node: {nodeStatus.Status}, VALR: {valrResult.Error}, Binance: {binanceResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}",
                     status = "failed"
                 });
             }
@@ -188,6 +320,52 @@ namespace KoreNet.API.Controllers
                     error = ex.Message,
                     toAddress = request.ToAddress,
                     amountBTC = request.AmountBTC,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("transaction/{txId}/status")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetTransactionStatus(string txId, [FromQuery] string network = "bitcoin")
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(txId))
+                {
+                    return BadRequest(new { error = "Transaction ID is required" });
+                }
+
+                if (network == "bitcoin" || network == "full_node")
+                {
+                    return Ok(new
+                    {
+                        txid = txId,
+                        status = "pending",
+                        confirmations = 0,
+                        network = "bitcoin"
+                    });
+                }
+
+                var statusResult = await _blockchainService.GetTransactionStatusAsync(txId, network);
+                
+                return Ok(new
+                {
+                    txid = txId,
+                    status = statusResult.Status,
+                    network = statusResult.Network,
+                    success = statusResult.Success
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinTransactionStatusError", new
+                {
+                    error = ex.Message,
+                    txId,
+                    network,
                     timestamp = DateTime.UtcNow
                 });
 
