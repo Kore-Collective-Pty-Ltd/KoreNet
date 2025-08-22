@@ -1168,23 +1168,139 @@ namespace KoreNet.API.Handlers
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
         {
             var transferId = _koreIdService.GenerateTransactionKoreId();
+            var koreId = _koreIdService.GenerateTransactionKoreId();
+            var utcNow = DateTime.UtcNow;
 
-            await _auditTrail.LogAsync("NostroTransfer", new
+            try
             {
-                transferId,
-                sourceVaultId = request.SourceVaultId,
-                destinationVaultId = request.DestinationVaultId,
-                amount = request.Amount,
-                currency = request.Currency,
-                complianceLevel = request.ComplianceLevel,
-                initiatedAt = DateTime.UtcNow
-            });
+                if (request.Amount <= 0)
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Amount must be greater than zero",
+                        TransferId = transferId
+                    };
+                }
+                if (string.IsNullOrWhiteSpace(request.Currency))
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Currency is required",
+                        TransferId = transferId
+                    };
+                }
 
-            return new KoreNet.API.Models.NostroTransferResult
+                await _auditTrail.LogAsync("NostroTransferInit", new
+                {
+                    transferId,
+                    sourceVaultId = request.SourceVaultId,
+                    destinationVaultId = request.DestinationVaultId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    transferType = request.TransferType,
+                    priority = request.Priority,
+                    utcNow
+                });
+
+                var threshold = 2;
+                var isValidSig = await ValidateMultiSignatureAsync(
+                    request.SourceVaultId,
+                    request.AuthorizedSigners,
+                    threshold
+                );
+
+                if (!isValidSig)
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Invalid signatures for nostro transfer",
+                        TransferId = transferId
+                    };
+                }
+
+                var sourceBalance = await GetBalanceAsync(request.SourceVaultId);
+                if (sourceBalance < (double)request.Amount)
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Insufficient balance in source nostro vault",
+                        TransferId = transferId
+                    };
+                }
+
+                await UpdateBalanceAsync(request.SourceVaultId, -(double)request.Amount);
+                await UpdateBalanceAsync(request.DestinationVaultId, (double)request.Amount);
+
+                string swiftMT103Reference = "";
+                if (request.GenerateSwiftMT103)
+                {
+                    var isDomestic = false;
+                    var mtService = new KoreNet.API.Services.SwiftMt103Service();
+                    var (reference, mt103) = mtService.GenerateMt103(
+                        request.Currency,
+                        request.Amount,
+                        koreId,
+                        request.DestinationVaultId,
+                        "DESTINATION-NOSTRO",
+                        null,
+                        utcNow,
+                        string.IsNullOrWhiteSpace(request.Reference) ? "Nostro Transfer" : request.Reference,
+                        isDomestic
+                    );
+                    swiftMT103Reference = reference;
+
+                    var fileName = $"SWIFT_MT103_CONFIRMATION_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
+                    await System.IO.File.WriteAllTextAsync(fileName, mt103);
+                    await _auditTrail.LogAsync("SwiftMT103Generated", new
+                    {
+                        transferId,
+                        koreId,
+                        swiftMT103Reference,
+                        fileName,
+                        timestamp = utcNow
+                    });
+                }
+
+                await _auditTrail.LogAsync("NostroTransferCompleted", new
+                {
+                    transferId,
+                    koreId,
+                    sourceVaultId = request.SourceVaultId,
+                    destinationVaultId = request.DestinationVaultId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    swiftMT103Reference,
+                    authorizedSigners = request.AuthorizedSigners,
+                    timestamp = utcNow
+                });
+
+                return new Models.NostroTransferResult
+                {
+                    Success = true,
+                    TransferId = transferId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Status = "COMPLETED",
+                    SwiftMT103Reference = swiftMT103Reference,
+                    KoreId = koreId,
+                    Message = $"Nostro transfer of {request.Amount:F2} {request.Currency} completed successfully",
+                    Timestamp = utcNow
+                };
+            }
+            catch (Exception ex)
             {
-                Success = true,
-                TransferId = transferId
-            };
+                await _auditTrail.LogAsync("NostroTransferError", new { transferId, error = ex.Message });
+                return new Models.NostroTransferResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransferId = transferId
+                };
+            }
         }
 
     }
