@@ -179,6 +179,9 @@ builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.AP
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
 
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
+builder.Services.AddHttpClient<KoreChain.Validators.Services.BitcoinValidatorService>();
+
 builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
 builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
 builder.Services.AddScoped<Common.Fabric.Services.IReportingService, Common.Fabric.Services.ReportingService>();
