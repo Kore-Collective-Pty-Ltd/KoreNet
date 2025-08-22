@@ -1,0 +1,116 @@
+name: Deploy to Azure App Service
+
+on:
+  workflow_run:
+    workflows: ["Build and Push KoreNet Containers"]
+    types:
+      - completed
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Container image tag to deploy'
+        required: false
+        default: 'latest'
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  RESOURCE_GROUP: korenetprod
+  LOCATION: eastus
+
+jobs:
+  deploy-app-service:
+    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - app_name: korenet-api
+            domains: '["api.korenet.cloud", "hooks.korenet.cloud"]'
+            image: korenet/api
+          - app_name: korenet-benjii
+            domains: '["benjii.korenet.cloud"]'
+            image: korenet/api
+          - app_name: korenet-admin
+            domains: '["admin.korenet.cloud", "control.korenet.cloud"]'
+            image: korenet/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy App Service Infrastructure
+        uses: azure/arm-deploy@v1
+        with:
+          resourceGroupName: ${{ env.RESOURCE_GROUP }}
+          template: Infrastructure/bicep/app-service.bicep
+          parameters: |
+            location=${{ env.LOCATION }}
+            appServicePlanName=KoreNet-ASP-${{ matrix.app_name }}
+            appServiceName=${{ matrix.app_name }}
+            customDomains=${{ matrix.domains }}
+
+      - name: Configure Container Settings
+        run: |
+          IMAGE_TAG=${{ github.event.inputs.image_tag || 'latest' }}
+          az webapp config container set \
+            --resource-group ${{ env.RESOURCE_GROUP }} \
+            --name ${{ matrix.app_name }} \
+            --docker-custom-image-name ${{ env.REGISTRY }}/${{ matrix.image }}:${IMAGE_TAG} \
+            --docker-registry-server-url https://${{ env.REGISTRY }} \
+            --docker-registry-server-user ${{ secrets.ACR_USERNAME }} \
+            --docker-registry-server-password ${{ secrets.ACR_PASSWORD }}
+
+      - name: Configure App Settings
+        run: |
+          az webapp config appsettings set \
+            --resource-group ${{ env.RESOURCE_GROUP }} \
+            --name ${{ matrix.app_name }} \
+            --settings \
+              ASPNETCORE_ENVIRONMENT=Production \
+              WEBSITES_ENABLE_APP_SERVICE_STORAGE=false \
+              WEBSITES_PORT=8080 \
+              JWT__Issuer=korenet.cloud \
+              JWT__Audience=api.korenet.cloud
+
+      - name: Restart App Service
+        run: |
+          az webapp restart \
+            --resource-group ${{ env.RESOURCE_GROUP }} \
+            --name ${{ matrix.app_name }}
+
+      - name: Health Check
+        run: |
+          sleep 60
+          DOMAIN=$(echo '${{ matrix.domains }}' | jq -r '.[0]')
+          HEALTH_URL="https://${DOMAIN}/health"
+          echo "Testing health endpoint: $HEALTH_URL"
+          
+          for i in {1..5}; do
+            if curl -f -s "$HEALTH_URL" > /dev/null; then
+              echo "✅ Health check passed for ${{ matrix.app_name }}"
+              break
+            else
+              echo "⏳ Health check attempt $i/5 failed, retrying..."
+              sleep 30
+            fi
+          done
+
+      - name: Slack notification
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          channel: '#deployments'
+          webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          fields: repo,message,commit,author,action,eventName,ref,workflow
