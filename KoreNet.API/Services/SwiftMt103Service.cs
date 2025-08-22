@@ -16,23 +16,56 @@ namespace KoreNet.API.Services
             string referenceText,
             bool isDomestic)
         {
+            var (reference, message, _) = GenerateMt103WithDoc(currency, amount, koreId, beneficiaryAccount, beneficiaryName, beneficiaryBankBic, utcNow, referenceText, isDomestic);
+            return (reference, message);
+        }
+
+        public (string Reference, string Message, Mt103Document Doc) GenerateMt103WithDoc(
+            string currency,
+            decimal amount,
+            string koreId,
+            string beneficiaryAccount,
+            string beneficiaryName,
+            string beneficiaryBankBic,
+            DateTime utcNow,
+            string referenceText,
+            bool isDomestic)
+        {
             var refId = $"PAY-{utcNow:yyyyMMdd}-{SanitizeRef(koreId)}";
             var valueDate = utcNow.ToString("yyMMdd");
             var amt = amount.ToString("F2", CultureInfo.InvariantCulture);
-
-            var field20 = $":20:{refId}";
-            var field23B = ":23B:CRED";
-            var field32A = $":32A:{valueDate}{currency}{amt}";
-            var field50K = ":50K:KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node";
-            var field52A = ":52A:KORENETVXXX";
             var bic = string.IsNullOrWhiteSpace(beneficiaryBankBic) ? "BENEFBANKXXXX" : beneficiaryBankBic;
-            var field57A = $":57A:{bic}";
             var acct = string.IsNullOrWhiteSpace(beneficiaryAccount) ? "BENEFICIARY-ACCOUNT" : beneficiaryAccount;
             var name = string.IsNullOrWhiteSpace(beneficiaryName) ? "BENEFICIARY" : beneficiaryName;
-            var field59 = $":59:/{acct}\n{name}";
             var refLine = string.IsNullOrWhiteSpace(referenceText) ? "Nostro Transfer" : referenceText;
-            var classification = isDomestic ? "DOMESTIC" : "INTERNATIONAL";
-            var field70 = $":70:{refLine}\nKoreID: {koreId}\n{classification}";
+
+            var doc = new Mt103Document
+            {
+                Reference20 = refId,
+                Field23B = "CRED",
+                ValueDate32A = valueDate,
+                Currency = currency,
+                Amount = amount,
+                Field50K_Line1 = "KoreNet INF-01-SOV Vault Custody",
+                Field50K_Line2 = "KoreNet Primary Settlement Node",
+                Field52A = "KORENETVXXX",
+                Field57A = bic,
+                BeneficiaryAccount = acct,
+                BeneficiaryName = name,
+                ReferenceText = refLine,
+                KoreId = koreId,
+                IsDomestic = isDomestic
+            };
+
+            var field20 = $":20:{doc.Reference20}";
+            var field23B = ":23B:CRED";
+            var field32A = $":32A:{doc.ValueDate32A}{doc.Currency}{amt}";
+            var field50K = $":50K:{doc.Field50K_Line1}\n{doc.Field50K_Line2}";
+            var field52A = $":52A:{doc.Field52A}";
+            var field57A = $":57A:{doc.Field57A}";
+            var field59 = $":59:/{doc.BeneficiaryAccount}\n{doc.BeneficiaryName}";
+            var classification = doc.IsDomestic ? "DOMESTIC" : "INTERNATIONAL";
+            var field70 = $":70:{doc.ReferenceText}\nKoreID: {doc.KoreId}\n{classification}";
             var field71A = ":71A:OUR";
 
             var message = string.Join("\n",
@@ -47,7 +80,7 @@ namespace KoreNet.API.Services
                 field71A
             );
 
-            return (refId, message);
+            return (refId, message, doc);
         }
 
         private static string SanitizeRef(string koreId)

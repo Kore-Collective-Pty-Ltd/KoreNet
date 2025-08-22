@@ -1,0 +1,55 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Threading.Tasks;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
+
+namespace KoreNet.API.Services
+{
+    public sealed class PdfConfirmationService : IPdfConfirmationService
+    {
+        public async Task<string> GenerateMt103PdfAsync(Mt103Document doc, string refId, DateTime utcNow)
+        {
+            var baseDir = AppContext.BaseDirectory;
+            var outDir = Path.Combine(baseDir, "payment_confirmations");
+            Directory.CreateDirectory(outDir);
+            var fileName = $"SWIFT_MT103_CONFIRMATION_{refId}_{utcNow:yyyyMMdd_HHmmss}.pdf";
+            var filePath = Path.Combine(outDir, fileName);
+
+            var amountStr = doc.Amount.ToString("N2", CultureInfo.InvariantCulture);
+            var classification = doc.IsDomestic ? "DOMESTIC" : "INTERNATIONAL";
+
+            var document = Document.Create(container =>
+            {
+                container.Page(page =>
+                {
+                    page.Margin(20);
+                    page.Header().Text("SWIFT MT103 Confirmation").SemiBold().FontSize(20).FontColor(Colors.Blue.Medium);
+                    page.Content().Column(col =>
+                    {
+                        col.Item().Text($"Reference (Field 20): {doc.Reference20}");
+                        col.Item().Text($"23B: {doc.Field23B}");
+                        col.Item().Text($"32A: {doc.ValueDate32A} {doc.Currency} {amountStr}");
+                        col.Item().Text($"50K: {doc.Field50K_Line1} / {doc.Field50K_Line2}");
+                        col.Item().Text($"52A: {doc.Field52A}");
+                        col.Item().Text($"57A: {doc.Field57A}");
+                        col.Item().Text($":59: /{doc.BeneficiaryAccount} {doc.BeneficiaryName}");
+                        col.Item().Text($":70: {doc.ReferenceText}");
+                        col.Item().Text($"KoreID: {doc.KoreId}");
+                        col.Item().Text($"Classification: {classification}");
+                        col.Item().Text("71A: OUR");
+                        col.Item().PaddingTop(10).Text($"Generated at (UTC): {utcNow:O}");
+                    });
+                    page.Footer().AlignRight().Text("KoreNet • Automated PDF");
+                });
+            });
+
+            using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
+            document.GeneratePdf(stream);
+            await stream.FlushAsync();
+            return filePath;
+        }
+    }
+}
