@@ -393,5 +393,7 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
         secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
     }
 }));
+app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
+app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
 
 app.Run();
