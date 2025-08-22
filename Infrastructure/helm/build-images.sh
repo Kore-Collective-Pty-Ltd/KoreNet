@@ -12,25 +12,25 @@ echo "=================================================="
 
 echo -e "${YELLOW}🚀 Starting parallel Docker builds${NC}"
 
-docker build -t korenet/api:2.0.0 -f ../../KoreNet.API/Dockerfile ../../ &
+docker build -t korenet/api:2.0.1 -f ../../KoreNet.API/Dockerfile ../../ &
 API_PID=$!
 
-docker build -t korenet/fabric-data:2.0.0 -f ../../Fabric.Data/Dockerfile ../../ &
+docker build -t korenet/fabric-data:2.0.1 -f ../../Fabric.Data/Dockerfile ../../ &
 DATA_PID=$!
 
-docker build -t korenet/koreid-module:2.0.0 -f ../../KoreID.Module/Dockerfile ../../ &
+docker build -t korenet/koreid-module:2.0.1 -f ../../KoreID.Module/Dockerfile ../../ &
 KOREID_PID=$!
 
-docker build -t korenet/lick-module:2.0.0 -f ../../LICK.Module/Dockerfile ../../ &
+docker build -t korenet/lick-module:2.0.1 -f ../../LICK.Module/Dockerfile ../../ &
 LICK_PID=$!
 
-docker build -t korenet/korepulse-module:2.0.0 -f ../../KorePulse.Module/Dockerfile ../../ &
+docker build -t korenet/korepulse-module:2.0.1 -f ../../KorePulse.Module/Dockerfile ../../ &
 PULSE_PID=$!
 
-docker build -t korenet/stablecoin-module:2.0.0 -f ../../Stablecoin.Module/Dockerfile ../../ &
+docker build -t korenet/stablecoin-module:2.0.1 -f ../../Stablecoin.Module/Dockerfile ../../ &
 STABLE_PID=$!
 
-docker build -t korenet/controlcenter:2.0.0 -f /home/ubuntu/repos/ControlCenter/backend/Dockerfile /home/ubuntu/repos/ControlCenter/backend &
+docker build -t korenet/controlcenter:2.0.1 -f /home/ubuntu/repos/ControlCenter/backend/Dockerfile /home/ubuntu/repos/ControlCenter/backend &
 CONTROLCENTER_PID=$!
 
 echo -e "${YELLOW}⏳ Waiting for builds to complete${NC}"
