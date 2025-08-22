@@ -2051,6 +2051,7 @@ namespace KoreNet.API.Handlers
                 await _vaultHandler.UpdateBalanceAsync(request.DestinationVaultId, (double)request.Amount);
 
                 string swiftMT103Reference = "";
+                string? pdfPath = null;
                 if (request.GenerateSwiftMT103)
                 {
                     var isDomestic = false;
@@ -2074,7 +2075,7 @@ namespace KoreNet.API.Handlers
                     var pdfService = _serviceProvider.GetService<KoreNet.API.Services.IPdfConfirmationService>();
                     if (pdfService is not null)
                     {
-                        var pdfPath = await pdfService.GenerateMt103PdfAsync(doc, reference, utcNow);
+                        pdfPath = await pdfService.GenerateMt103PdfAsync(doc, reference, utcNow);
                         await _auditTrail.LogAsync("SwiftMT103PdfGenerated", new
                         {
                             transferId,
@@ -2118,7 +2119,8 @@ namespace KoreNet.API.Handlers
                     SwiftMT103Reference = swiftMT103Reference,
                     KoreId = koreId,
                     Message = $"Nostro transfer of {request.Amount:F2} {request.Currency} completed successfully",
-                    Timestamp = utcNow
+                    Timestamp = utcNow,
+                    PdfPath = pdfPath
                 };
             }
             catch (Exception ex)
