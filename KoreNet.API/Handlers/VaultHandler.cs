@@ -419,6 +419,7 @@ namespace KoreNet.API.Handlers
                 reserveAmount,
                 perpetualAmount,
                 vaultType,
+
                 bankName = "Sohar International Bank",
                 country = "Oman",
                 currency = "OMR",
@@ -454,6 +455,7 @@ namespace KoreNet.API.Handlers
                 bankName = "ABSA Bank Limited",
                 swiftCode = "ABSAZAJJ"
             });
+
 
             var suretyBondId = _koreIdService.GenerateEntityKoreId();
             var suretyBond = new Models.SovereignSuretyBond
@@ -521,6 +523,7 @@ namespace KoreNet.API.Handlers
                     vaultId = v.VaultId,
                     balance = v.Balance,
                     vaultType = v.VaultType,
+
                     multiSigThreshold = v.MultiSigThreshold,
                     authorizedSigners = v.AuthorizedSigners.ToArray(),
                     jurisdiction = v.Jurisdiction,
@@ -554,6 +557,7 @@ namespace KoreNet.API.Handlers
                 };
             }
             catch (Exception ex)
+
             {
                 return new VaultCreationResult
                 {
@@ -1161,6 +1165,28 @@ namespace KoreNet.API.Handlers
             }
         }
 
+        public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
+        {
+            var transferId = _koreIdService.GenerateTransactionKoreId();
+
+            await _auditTrail.LogAsync("NostroTransfer", new
+            {
+                transferId,
+                sourceVaultId = request.SourceVaultId,
+                destinationVaultId = request.DestinationVaultId,
+                amount = request.Amount,
+                currency = request.Currency,
+                complianceLevel = request.ComplianceLevel,
+                initiatedAt = DateTime.UtcNow
+            });
+
+            return new KoreNet.API.Models.NostroTransferResult
+            {
+                Success = true,
+                TransferId = transferId
+            };
+        }
+
     }
 
     public class VaultSummary
@@ -1172,6 +1198,7 @@ namespace KoreNet.API.Handlers
         public string Owner { get; set; } = string.Empty;
         public string[] IssuedCards { get; set; } = Array.Empty<string>();
         public string[] PairedWallets { get; set; } = Array.Empty<string>();
+
         public DateTime CreatedAt { get; set; }
     }
 
