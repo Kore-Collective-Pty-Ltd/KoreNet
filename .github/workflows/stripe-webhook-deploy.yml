@@ -104,7 +104,6 @@ jobs:
         curl -f http://localhost:8080/health || exit 1
         
         echo "Stripe webhook service deployed successfully!"
-
     - name: Slack notification
       if: always()
       uses: 8398a7/action-slack@v3
@@ -113,7 +112,6 @@ jobs:
         channel: '#deployments'
         webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
         fields: repo,message,commit,author,action,eventName,ref,workflow
-
       - 'Infrastructure/helm/korenet-umbrella/**'
       - '.github/workflows/stripe-webhook-deploy.yml'
   pull_request:
