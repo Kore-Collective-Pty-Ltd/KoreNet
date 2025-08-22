@@ -1983,10 +1983,30 @@ namespace KoreNet.API.Handlers
         {
             var transferId = _koreIdService.GenerateTransactionKoreId();
             var koreId = _koreIdService.GenerateTransactionKoreId();
+            var utcNow = DateTime.UtcNow;
 
             try
             {
-                await _auditTrail.LogAsync("NostroTransferProcessing", new
+                if (request.Amount <= 0)
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Amount must be greater than zero",
+                        TransferId = transferId
+                    };
+                }
+                if (string.IsNullOrWhiteSpace(request.Currency))
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Currency is required",
+                        TransferId = transferId
+                    };
+                }
+
+                await _auditTrail.LogAsync("NostroTransferInit", new
                 {
                     transferId,
                     sourceVaultId = request.SourceVaultId,
@@ -1994,13 +2014,15 @@ namespace KoreNet.API.Handlers
                     amount = request.Amount,
                     currency = request.Currency,
                     transferType = request.TransferType,
-                    priority = request.Priority
+                    priority = request.Priority,
+                    utcNow
                 });
 
+                var threshold = 2;
                 var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(
                     request.SourceVaultId,
                     request.AuthorizedSigners,
-                    2
+                    threshold
                 );
 
                 if (!isValidSig)
@@ -2030,7 +2052,31 @@ namespace KoreNet.API.Handlers
                 string swiftMT103Reference = "";
                 if (request.GenerateSwiftMT103)
                 {
-                    swiftMT103Reference = $"PAY-{DateTime.UtcNow:yyyyMMdd}-{transferId[..8].ToUpper()}";
+                    var isDomestic = false;
+                    var mtService = new KoreNet.API.Services.SwiftMt103Service();
+                    var (reference, mt103) = mtService.GenerateMt103(
+                        request.Currency,
+                        request.Amount,
+                        koreId,
+                        request.DestinationVaultId,
+                        "DESTINATION-NOSTRO",
+                        null,
+                        utcNow,
+                        string.IsNullOrWhiteSpace(request.Reference) ? "Nostro Transfer" : request.Reference,
+                        isDomestic
+                    );
+                    swiftMT103Reference = reference;
+
+                    var fileName = $"SWIFT_MT103_CONFIRMATION_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
+                    await System.IO.File.WriteAllTextAsync(fileName, mt103);
+                    await _auditTrail.LogAsync("SwiftMT103Generated", new
+                    {
+                        transferId,
+                        koreId,
+                        swiftMT103Reference,
+                        fileName,
+                        timestamp = utcNow
+                    });
                 }
 
                 await _auditTrail.LogAsync("NostroTransferCompleted", new
@@ -2043,7 +2089,7 @@ namespace KoreNet.API.Handlers
                     currency = request.Currency,
                     swiftMT103Reference,
                     authorizedSigners = request.AuthorizedSigners,
-                    timestamp = DateTime.UtcNow
+                    timestamp = utcNow
                 });
 
                 return new Models.NostroTransferResult
@@ -2055,8 +2101,8 @@ namespace KoreNet.API.Handlers
                     Status = "COMPLETED",
                     SwiftMT103Reference = swiftMT103Reference,
                     KoreId = koreId,
-                    Message = $"Nostro transfer of {request.Amount:C} {request.Currency} completed successfully",
-                    Timestamp = DateTime.UtcNow
+                    Message = $"Nostro transfer of {request.Amount:F2} {request.Currency} completed successfully",
+                    Timestamp = utcNow
                 };
             }
             catch (Exception ex)
