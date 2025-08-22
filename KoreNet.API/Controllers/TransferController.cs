@@ -1749,39 +1749,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpPost("nostro-transfer")]
-        public async Task<IActionResult> ProcessNostroTransfer([FromBody] Models.NostroTransferRequest request)
-        {
-            try
-            {
-                var result = await _transferHandler.ProcessNostroTransferAsync(request);
-                
-                if (result.Success)
-                {
-                    return Ok(new
-                    {
-                        success = true,
-                        transferId = result.TransferId,
-                        amount = result.Amount,
-                        currency = result.Currency,
-                        status = result.Status,
-                        swiftMT103Reference = result.SwiftMT103Reference,
-                        koreId = result.KoreId,
-                        message = result.Message,
-                        timestamp = result.Timestamp
-                    });
-                }
-                else
-                {
-                    return BadRequest(new { success = false, error = result.Error });
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing nostro transfer");
-                return StatusCode(500, new { success = false, error = "Internal server error during nostro transfer" });
-            }
-        }
         [HttpPost("pay-williams-hunt-8500000-zar")]
         public async Task<IActionResult> PayWilliamsHunt8500000ZAR()
         {
