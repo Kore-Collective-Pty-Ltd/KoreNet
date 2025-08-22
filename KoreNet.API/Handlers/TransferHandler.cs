@@ -13,6 +13,7 @@ using KoreNet.API.Controllers;
 using LICK.Module.Services;
 using Stablecoin.Module.Services;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreNet.API.Handlers
 {
@@ -2054,7 +2055,7 @@ namespace KoreNet.API.Handlers
                 {
                     var isDomestic = false;
                     var mtService = new KoreNet.API.Services.SwiftMt103Service();
-                    var (reference, mt103) = mtService.GenerateMt103(
+                    var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
                         request.Currency,
                         request.Amount,
                         koreId,
@@ -2067,14 +2068,29 @@ namespace KoreNet.API.Handlers
                     );
                     swiftMT103Reference = reference;
 
-                    var fileName = $"SWIFT_MT103_CONFIRMATION_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
-                    await System.IO.File.WriteAllTextAsync(fileName, mt103);
+                    var txtFile = $"SWIFT_MT103_CONFIRMATION_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
+                    await System.IO.File.WriteAllTextAsync(txtFile, mt103);
+
+                    var pdfService = _serviceProvider.GetService<KoreNet.API.Services.IPdfConfirmationService>();
+                    if (pdfService is not null)
+                    {
+                        var pdfPath = await pdfService.GenerateMt103PdfAsync(doc, reference, utcNow);
+                        await _auditTrail.LogAsync("SwiftMT103PdfGenerated", new
+                        {
+                            transferId,
+                            koreId,
+                            reference,
+                            pdfPath,
+                            timestamp = utcNow
+                        });
+                    }
+
                     await _auditTrail.LogAsync("SwiftMT103Generated", new
                     {
                         transferId,
                         koreId,
-                        swiftMT103Reference,
-                        fileName,
+                        swiftMT103Reference = reference,
+                        textFile = txtFile,
                         timestamp = utcNow
                     });
                 }
