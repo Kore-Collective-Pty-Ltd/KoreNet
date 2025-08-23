@@ -551,7 +551,7 @@ controlcenter:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/controlcenter-backend
-    tag: "latest"
+    tag: "2.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -652,7 +652,7 @@ bitcoin-node:
   replicaCount: 1
   image:
     repository: bitcoin/bitcoin
-    tag: "latest"
+    tag: "27.1"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1076,7 +1076,7 @@ korevault-module:
     replicaCount: 2
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "2.0.1"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1094,7 +1094,7 @@ korevault-module:
     replicaCount: 1
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "2.0.1"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1111,7 +1111,7 @@ korevault-module:
     enabled: true
     image:
       repository: korenetsacr.azurecr.io/korevault-migrate
-      tag: "latest"
+      tag: "2.0.1"
       pullPolicy: Always
   ingress:
     enabled: true
@@ -1219,7 +1219,7 @@ stripe-webhook:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/stripe-webhook
-    tag: "latest"
+    tag: "2.0.1"
     pullPolicy: Always
   service:
     type: ClusterIP
