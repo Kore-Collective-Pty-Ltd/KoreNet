@@ -269,7 +269,15 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-builder.WebHost.UseUrls("http://0.0.0.0:8081");
+var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
+if (!string.IsNullOrEmpty(urls))
+{
+    builder.WebHost.UseUrls(urls);
+}
+else
+{
+    builder.WebHost.UseUrls("http://0.0.0.0:80");
+}
 
 var app = builder.Build();
 
