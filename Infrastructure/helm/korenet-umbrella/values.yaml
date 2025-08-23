@@ -551,7 +551,7 @@ controlcenter:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/controlcenter-backend
-    tag: "latest"
+    tag: "2.0.1"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -652,7 +652,7 @@ bitcoin-node:
   replicaCount: 1
   image:
     repository: bitcoin/bitcoin
-    tag: "latest"
+    tag: "27.1"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1076,7 +1076,7 @@ korevault-module:
     replicaCount: 2
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "2.0.1"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1094,7 +1094,7 @@ korevault-module:
     replicaCount: 1
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "2.0.1"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1111,7 +1111,7 @@ korevault-module:
     enabled: true
     image:
       repository: korenetsacr.azurecr.io/korevault-migrate
-      tag: "latest"
+      tag: "2.0.1"
       pullPolicy: Always
   ingress:
     enabled: true
@@ -1219,7 +1219,7 @@ stripe-webhook:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/stripe-webhook
-    tag: "latest"
+    tag: "2.0.1"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1269,3 +1269,114 @@ stripe-webhook:
       value: "https://api.korenet.cloud/api/v1"
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
+
+bitcoin-service:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/bitcoin-service
+    tag: "1.0.0"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "korenet-cluster-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/rate-limit: "1000"
+      nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+      nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    hosts:
+      - host: btc.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: bitcoin-service-tls
+        hosts:
+          - btc.korenet.cloud
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  env:
+    - name: NODE_ENV
+      value: "production"
+    - name: PORT
+      value: "8080"
+    - name: LOG_LEVEL
+      value: "info"
+    - name: BITCOIN_NODE_HOST
+      value: "korenet-bitcoin-node"
+    - name: BITCOIN_NODE_PORT
+      value: "8332"
+    - name: BITCOIN_RPC_USER
+      valueFrom:
+        secretKeyRef:
+          name: bitcoin-credentials
+          key: rpc-user
+    - name: BITCOIN_RPC_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: bitcoin-credentials
+          key: rpc-password
+    - name: DATABASE_URL
+      valueFrom:
+        secretKeyRef:
+          name: postgresql-credentials
+          key: connection-string
+    - name: JWT_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: bitcoin-service-secrets
+          key: jwt-secret
+    - name: ALLOWED_ORIGINS
+      value: "https://api.korenet.cloud,https://vault.korenet.cloud,https://btc.korenet.cloud"
+    - name: RATE_LIMIT_MAX
+      value: "1000"
+    - name: CHAINALYSIS_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: compliance-secrets
+          key: chainalysis-api-key
+          optional: true
+    - name: ELLIPTIC_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: compliance-secrets
+          key: elliptic-api-key
+          optional: true
+    - name: BITGO_ACCESS_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: external-api-secrets
+          key: bitgo-token
+          optional: true
+    - name: BLOCKCYPHER_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: external-api-secrets
+          key: blockcypher-token
+          optional: true
+    - name: FIREBLOCKS_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: external-api-secrets
+          key: fireblocks-api-key
+          optional: true
