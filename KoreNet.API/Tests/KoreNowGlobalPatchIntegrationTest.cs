@@ -12,7 +12,7 @@ namespace KoreNet.API.Tests
         private readonly WebApplicationFactory<Program> _factory;
         private readonly HttpClient _client;
 
-        internal KoreNowGlobalPatchIntegrationTest(WebApplicationFactory<Program> factory)
+        public KoreNowGlobalPatchIntegrationTest(WebApplicationFactory<Program> factory)
         {
             _factory = factory;
             _client = _factory.CreateClient();
