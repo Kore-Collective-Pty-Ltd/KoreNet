@@ -31,6 +31,9 @@ jobs:
         with:
           dotnet-version: '9.0.x'
 
+      - name: Dotnet info
+        run: dotnet --info
+
       - name: Restore
         run: dotnet restore KoreNet.Solution.sln
 
@@ -38,7 +41,7 @@ jobs:
         run: dotnet build KoreNet.Solution.sln -c Release --no-restore
 
       - name: Test
-        run: dotnet test KoreNet.Solution.sln -c Release --no-build --verbosity normal
+        run: dotnet test KoreNet.Solution.sln -c Release --no-build -p:TreatWarningsAsErrors=false --verbosity normal
 
       - name: Azure Login
         uses: azure/login@v2
