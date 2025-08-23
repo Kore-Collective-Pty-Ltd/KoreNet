@@ -261,25 +261,3 @@ jobs:
           echo ""
           echo "✅ Full Production Blockchain Mode: ENABLED"
           echo "✅ All modules configured with BLOCKCHAIN_MODE=PRODUCTION"
-
-      - name: Slack notification
-        if: always()
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          channel: '#blockchain-deployments'
-          webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
-          fields: repo,message,commit,author,action,eventName,ref,workflow
-          text: |
-            🚀 Full Blockchain Production Deployment ${{ job.status }}
-            
-            Deployed Components:
-            • All 42+ blockchain modules enabled
-            • Bitcoin full node with 16TB storage  
-            • Oracle, Bridge, Router, Ledger modules
-            • Atomic Swap & Smart Contract modules
-            • KoreVault & compliance modules
-            • 48+ blockchain service endpoints
-            
-            Status: ${{ job.status }}
-            Namespace: ${{ github.event.inputs.namespace || 'korenet' }}
