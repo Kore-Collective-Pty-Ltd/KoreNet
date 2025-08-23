@@ -1,0 +1,19 @@
+apiVersion: v2
+name: bitcoin-service
+description: Comprehensive Bitcoin Service API for KoreNet
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - bitcoin
+  - cryptocurrency
+  - compliance
+  - bridge
+  - api
+home: https://btc.korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: support@korenet.cloud
+dependencies: []

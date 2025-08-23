@@ -193,6 +193,31 @@ services:
     networks:
       - korenet-network
 
+  bitcoin-service:
+    build:
+      context: ../BitcoinService.Module
+      dockerfile: Dockerfile
+    container_name: bitcoin-service
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    environment:
+      - NODE_ENV=development
+      - PORT=8080
+      - LOG_LEVEL=debug
+      - BITCOIN_NODE_HOST=korenet-bitcoin-node
+      - BITCOIN_NODE_PORT=8332
+      - BITCOIN_RPC_USER=${BITCOIN_RPC_USER:-bitcoin}
+      - BITCOIN_RPC_PASSWORD=${BITCOIN_RPC_PASSWORD:-bitcoin123}
+      - DATABASE_URL=postgresql://postgres:password@postgresql:5432/korenet
+      - JWT_SECRET=${JWT_SECRET:-korenet-bitcoin-service-secret}
+      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8081
+      - RATE_LIMIT_MAX=1000
+    depends_on:
+      - bitcoin-node
+    networks:
+      - korenet-network
+
 volumes:
   sqlserver_data:
   rabbitmq_data:
