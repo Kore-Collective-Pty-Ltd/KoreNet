@@ -1,3 +1,7 @@
+permissions:
+  id-token: write
+  contents: read
+  
 name: Build and Deploy KoreNet.API to Azure App Service
 
 on:
@@ -46,7 +50,8 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
+          auth-type: federated
+          
       - name: Login to ACR
         uses: docker/login-action@v3
         with:
@@ -80,7 +85,8 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
+          auth-type: federated
+ 
       - name: Provision App Service (if missing)
         uses: azure/cli@v2
         with:
