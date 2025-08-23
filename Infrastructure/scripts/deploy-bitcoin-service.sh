@@ -43,15 +43,23 @@ echo "✅ Bitcoin service image built and pushed"
 cd ..
 
 echo "🔑 Creating Kubernetes secrets..."
+export NAMESPACE=$NAMESPACE
 ./Infrastructure/scripts/create-bitcoin-secrets.sh
 
+echo "🗄️  Initializing Bitcoin service database..."
+cd BitcoinService.Module
+npm run init-db
+cd ..
+
 echo "⚙️  Deploying Bitcoin service via Helm..."
+helm dependency update ./Infrastructure/helm/korenet-umbrella
 helm upgrade --install korenet-umbrella ./Infrastructure/helm/korenet-umbrella \
   --namespace $NAMESPACE \
+  --values ./Infrastructure/helm/prod-values-akskoreneet.yaml \
   --set bitcoin-service.enabled=true \
   --set bitcoin-service.image.tag=$IMAGE_TAG \
   --set bitcoin-service.replicaCount=2 \
-  --timeout 10m \
+  --timeout 15m \
   --wait
 
 echo "✅ Bitcoin service deployed successfully"

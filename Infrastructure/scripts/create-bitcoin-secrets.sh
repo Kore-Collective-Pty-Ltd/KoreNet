@@ -19,6 +19,12 @@ kubectl create secret generic bitcoin-credentials \
   --namespace=$NAMESPACE \
   --dry-run=client -o yaml | kubectl apply -f -
 
+echo "Creating postgresql-credentials secret..."
+kubectl create secret generic postgresql-credentials \
+  --from-literal=connection-string="${DATABASE_URL:-postgresql://korenet:$(openssl rand -base64 16)@postgresql:5432/korenet}" \
+  --namespace=$NAMESPACE \
+  --dry-run=client -o yaml | kubectl apply -f -
+
 echo "Creating compliance-secrets secret..."
 kubectl create secret generic compliance-secrets \
   --from-literal=chainalysis-api-key="${CHAINALYSIS_API_KEY:-}" \
