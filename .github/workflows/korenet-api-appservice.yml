@@ -1,0 +1,118 @@
+name: Build and Deploy KoreNet.API to Azure App Service
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "KoreNet.API/**"
+      - ".github/workflows/korenet-api-appservice.yml"
+      - "**/Dockerfile"
+      - "KoreNet.Solution.sln"
+  workflow_dispatch: {}
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  IMAGE_NAME: korenet-api
+  APP_RG: korenet-prod
+  APP_NAME: KoreNetAPI
+  WEBSITE_PORT: 8080
+
+jobs:
+  build_and_push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore KoreNet.Solution.sln
+
+      - name: Build
+        run: dotnet build KoreNet.Solution.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test KoreNet.Solution.sln -c Release --no-build --verbosity normal
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to ACR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and Push Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: KoreNet.API/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+
+  deploy_appservice:
+    needs: build_and_push
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Configure App Service to use image
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp config container set \
+              --resource-group $APP_RG \
+              --name $APP_NAME \
+              --docker-custom-image-name $REGISTRY/$IMAGE_NAME:${{ github.sha }} \
+              --docker-registry-server-url https://$REGISTRY \
+              --docker-registry-server-user ${{ secrets.ACR_USERNAME }} \
+              --docker-registry-server-password ${{ secrets.ACR_PASSWORD }}
+
+      - name: Set App Settings
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp config appsettings set \
+              --resource-group $APP_RG \
+              --name $APP_NAME \
+              --settings WEBSITES_PORT=$WEBSITE_PORT ASPNETCORE_URLS=http://+:$WEBSITE_PORT DOTNET_RUNNING_IN_CONTAINER=true
+
+      - name: Restart App
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp restart -g $APP_RG -n $APP_NAME
+
+      - name: Notify Slack
+        if: always()
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "KoreNet.API deploy to ${APP_NAME}.azurewebsites.net: ${{ job.status }} (image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }})"
+            }
+        env:
+          SLACK_WEBHOOK_URL: https://hooks.slack.com/triggers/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
