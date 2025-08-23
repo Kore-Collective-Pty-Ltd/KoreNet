@@ -1,3 +1,5 @@
+using KoreNet.API.Services;
+
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
 using Common.Fabric;
@@ -140,6 +142,7 @@ builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
+builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
@@ -177,6 +180,9 @@ builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>();
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
+
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
+builder.Services.AddHttpClient<KoreChain.Validators.Services.BitcoinValidatorService>();
 
 builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
 builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
@@ -276,7 +282,15 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-builder.WebHost.UseUrls("http://0.0.0.0:8081");
+var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
+if (!string.IsNullOrEmpty(urls))
+{
+    builder.WebHost.UseUrls(urls);
+}
+else
+{
+    builder.WebHost.UseUrls("http://0.0.0.0:80");
+}
 
 var app = builder.Build();
 
@@ -368,7 +382,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     timestamp = DateTime.UtcNow,
-    version = "1.0.0",
+    version = "2.0.1",
     environment = app.Environment.EnvironmentName
 }));
 
@@ -387,7 +401,7 @@ app.MapGet("/health/live", () => Results.Ok(new
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-    version = "1.0.0",
+    version = "2.0.1",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));
@@ -403,6 +417,8 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
         secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
     }
 }));
+app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
+app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
 
 app.Run();
 

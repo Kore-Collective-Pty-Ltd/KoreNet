@@ -8,7 +8,7 @@ namespace KoreNet.API.Models
         [Key] public string RequestId { get; set; } = string.Empty;
         public string PaymentId { get; set; } = string.Empty;
         public string PaymentType { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string FromVaultId { get; set; } = string.Empty;
         public string ToAddress { get; set; } = string.Empty;
@@ -53,8 +53,8 @@ namespace KoreNet.API.Models
     {
         public string RuleId { get; set; } = string.Empty;
         public string PaymentType { get; set; } = string.Empty;
-        public double MinAmount { get; set; } = 0;
-        public double MaxAmount { get; set; } = double.MaxValue;
+        public decimal MinAmount { get; set; } = 0;
+        public decimal MaxAmount { get; set; } = decimal.MaxValue;
         public string Currency { get; set; } = string.Empty;
         public string[] RequiredApprovers { get; set; } = Array.Empty<string>();
         public int RequiredApprovalCount { get; set; } = 2;

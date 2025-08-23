@@ -2,5 +2,5 @@ apiVersion: v2
 name: paylockx-monitor
 description: PayLockx Monitoring System for Crypto Transaction Tracking
 type: application
-version: 1.0.0
-appVersion: "1.0.0"
+version: 2.0.0
+appVersion: "2.0.0"

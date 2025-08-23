@@ -200,7 +200,7 @@ if __name__ == "__main__":
         print("   ⚠️  Development environment limitations due to Fabric.Data service unavailable")
         print("   ⚠️  Real transfers require production KoreNet blockchain services")
         print("📋 Next Steps for Real Transfer:")
-        print("   1. Fix .NET version mismatch (requires .NET 8.0, currently 9.0)")
+        print("   1. Fix .NET version mismatch (requires .NET 9.0, currently 8.0)")
         print("   2. Start Fabric.Data gRPC service on korenet-fabric-data:5001")
         print("   3. Re-execute transfer with production blockchain services")
         print("   4. Monitor transfer status via KoreNet dashboard")

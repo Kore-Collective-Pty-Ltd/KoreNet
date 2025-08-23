@@ -61,7 +61,7 @@ def health_check():
     return jsonify({
         "status": "healthy",
         "service": "KoreNet Automated Payment PDF Service",
-        "version": "1.0.0"
+        "version": "2.0.0"
     }), 200
 
 @app.route('/webhook/test-pdf', methods=['POST'])

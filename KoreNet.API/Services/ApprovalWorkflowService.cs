@@ -41,7 +41,7 @@ namespace KoreNet.API.Services
             {
                 PaymentId = _koreIdService.GenerateTransactionKoreId(),
                 PaymentType = "bank_transfer",
-                Amount = (double)request.Amount,
+                Amount = request.Amount,
                 Currency = request.Currency,
                 FromVaultId = request.DebtorAccountId,
                 ToAddress = request.CreditorAccountId,
@@ -259,7 +259,7 @@ namespace KoreNet.API.Services
                 RuleId = "kcsa-500m-limit",
                 PaymentType = "crypto_withdrawal",
                 MinAmount = 500_000_000,
-                MaxAmount = double.MaxValue,
+                MaxAmount = decimal.MaxValue,
                 Currency = "USD",
                 RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip", "general.benjii@korenet.vip", "lara.authorized@korenet.vip" },
                 RequiredApprovalCount = 2,
@@ -285,7 +285,7 @@ namespace KoreNet.API.Services
                 RuleId = "fiat-transfer",
                 PaymentType = "fiat_conversion",
                 MinAmount = 10000,
-                MaxAmount = double.MaxValue,
+                MaxAmount = decimal.MaxValue,
                 Currency = "USD",
                 RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip" },
                 RequiredApprovalCount = 2,
@@ -303,8 +303,8 @@ namespace KoreNet.API.Services
             return _approvalRules.Values
                 .Where(r => r.IsActive &&
                            r.PaymentType == "bank_transfer" &&
-                           (double)request.Amount >= r.MinAmount &&
-                           (double)request.Amount <= r.MaxAmount &&
+                           request.Amount >= r.MinAmount &&
+                           request.Amount <= r.MaxAmount &&
                            (string.IsNullOrEmpty(r.Currency) || r.Currency == request.Currency))
                 .OrderByDescending(r => r.MinAmount)
                 .FirstOrDefault();
