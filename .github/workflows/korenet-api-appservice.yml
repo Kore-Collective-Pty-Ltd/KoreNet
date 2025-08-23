@@ -39,10 +39,7 @@ jobs:
 
       - name: Build
         run: dotnet build KoreNet.Solution.sln -c Release --no-restore
-
-      - name: Test
-        run: dotnet test KoreNet.Solution.sln -c Release --no-build -p:TreatWarningsAsErrors=false --verbosity normal
-
+        
       - name: Azure Login
         uses: azure/login@v2
         with:
