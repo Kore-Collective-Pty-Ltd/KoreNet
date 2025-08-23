@@ -1,3 +1,5 @@
+using System.IO;
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
@@ -27,14 +29,18 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly ILogger<TransferController> _logger;
+        private readonly IPdfConfirmationService _pdfService;
+        private readonly IPdfJobQueue _pdfQueue;
 
-        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, IKoreIdService koreIdService, ILogger<TransferController> logger)
+        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, IKoreIdService koreIdService, ILogger<TransferController> logger, IPdfConfirmationService pdfService, IPdfJobQueue pdfQueue)
         {
             _vaultHandler = vaultHandler;
             _transferHandler = transferHandler;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _logger = logger;
+            _pdfService = pdfService;
+            _pdfQueue = pdfQueue;
         }
 
         [HttpPost("vault-to-vault")]
@@ -177,12 +183,26 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("status/{transferId}")]
+        [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> GetTransferStatus(string transferId)
         {
             try
             {
                 var status = await _transferHandler.GetTransferStatusAsync(transferId);
-                return Ok(status);
+                if (string.IsNullOrWhiteSpace(status?.TransferId))
+                {
+                    return NotFound(new { code = "TRANSFER_NOT_FOUND", message = "Transfer not found" });
+                }
+                var pdfPath = await _pdfService.GetPdfPathForTransferAsync(transferId);
+                return Ok(new
+                {
+                    transferId = status.TransferId,
+                    status = status.Status,
+                    error = status.Error,
+                    createdAt = status.CreatedAt,
+                    completedAt = status.CompletedAt,
+                    pdfPath = pdfPath
+                });
             }
             catch (Exception ex)
             {
@@ -190,6 +210,40 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpGet("nostro/{transferId}/mt103-pdf")]
+        [Authorize(Policy = "PdfView")]
+        public async Task<IActionResult> DownloadMt103Pdf([FromRoute] string transferId, CancellationToken ct)
+        {
+            var pdfPath = await _pdfService.GetPdfPathForTransferAsync(transferId);
+            if (string.IsNullOrWhiteSpace(pdfPath))
+            {
+                if (await _pdfService.IsGenerationInProgressAsync(transferId))
+                {
+                    Response.Headers["Retry-After"] = "10";
+                    return StatusCode(StatusCodes.Status202Accepted, new { status = "processing" });
+                }
+                return NotFound(new { code = "PDF_NOT_FOUND", message = "MT103 PDF not available" });
+            }
+            await _auditTrail.LogAsync("SwiftMt103PdfDownloaded", new { transferId, user = User.Identity?.Name ?? "unknown", timestamp = DateTime.UtcNow });
+            var stream = System.IO.File.OpenRead(pdfPath);
+            var fileName = Path.GetFileName(pdfPath);
+            return File(stream, "application/pdf", fileName);
+        }
+
+        [HttpPost("nostro/{transferId}/mt103-pdf")]
+        [Authorize(Policy = "TransfersWrite")]
+        public async Task<IActionResult> RegenerateMt103Pdf([FromRoute] string transferId)
+        {
+            var res = await _pdfService.EnqueueRegenerationAsync(transferId);
+            if (!res.enqueued)
+            {
+                return BadRequest(new { code = "PDF_REGENERATION_FAILED", message = res.message });
+            }
+            _pdfQueue.Enqueue(transferId);
+            Response.Headers["Retry-After"] = "10";
+            return Accepted(new { status = "queued", message = res.message });
+        }
+ 
         [HttpGet("test-auth")]
         public async Task<IActionResult> TestAuth()
         {
