@@ -20,6 +20,7 @@ using System.Net.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
 builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddCommonFabric(builder.Configuration);
@@ -105,6 +106,13 @@ builder.Services.AddSwaggerGen(c =>
     });
 
 });
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
+    options.AddPolicy("TransfersWrite", p => p.RequireClaim("roles", "transfers.write"));
+    options.AddPolicy("PdfView", p => p.RequireClaim("roles", "pdf.view"));
+});
+
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
@@ -136,6 +144,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
+builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdService>();
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
@@ -143,6 +152,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, K
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
+builder.Services.AddSingleton<KoreNet.API.Services.IPdfJobQueue, KoreNet.API.Services.InMemoryPdfJobQueue>();
+builder.Services.AddHostedService<KoreNet.API.Services.PdfJobWorker>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
@@ -225,6 +236,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         try
         {
             var decodedSecret = Convert.FromBase64String(jwtSecret);
+
             var secretString = Encoding.UTF8.GetString(decodedSecret);
             Console.WriteLine($"JWT: Decoded K8s secret: {secretString}");
 
@@ -312,13 +324,20 @@ app.UseSwaggerUI(c =>
 
 app.UseHttpsRedirection();
 
-app.UseStaticFiles(new StaticFileOptions
+if (Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")))
 {
-    FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")),
-    RequestPath = "",
-    ServeUnknownFileTypes = true,
-    DefaultContentType = "application/octet-stream"
-});
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")),
+        RequestPath = "",
+        ServeUnknownFileTypes = true,
+        DefaultContentType = "application/octet-stream"
+    });
+}
+else
+{
+    app.UseStaticFiles();
+}
 
 app.UseRateLimiter();
 app.UseAuthentication();
