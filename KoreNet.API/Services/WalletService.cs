@@ -15,7 +15,9 @@ namespace KoreNet.API.Services
         private readonly ConcurrentDictionary<string, Guid> _idem = new();
 
         private static readonly Regex EthRegex = new Regex("^0x[a-fA-F0-9]{40}$", RegexOptions.Compiled);
-        private static readonly Regex BtcRegex = new Regex("^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$", RegexOptions.Compiled);
+        private static readonly Regex BtcRegex = new Regex("^((bc1|BC1)[a-zA-HJ-NP-Z0-9]{25,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$", RegexOptions.Compiled);
+        private static readonly Regex SolRegex = new Regex("^[1-9A-HJ-NP-Za-km-z]{32,44}$", RegexOptions.Compiled);
+        private static readonly Regex AvaxXRegex = new Regex("^(X|P)-[a-zA-HJ-NP-Z0-9]{35,}$", RegexOptions.Compiled);
 
         public Task<WalletResponse> CreateAsync(WalletCreateRequest req, string? idempotencyKey, CancellationToken ct)
         {
@@ -142,9 +144,13 @@ namespace KoreNet.API.Services
                         throw new ArgumentException("Invalid Bitcoin address");
                     break;
                 case WalletChain.solana:
+                    if (!SolRegex.IsMatch(address))
+                        throw new ArgumentException("Invalid Solana address");
+                    break;
                 case WalletChain.avalanche:
-                    if (string.IsNullOrWhiteSpace(address) || address.Length < 32)
-                        throw new ArgumentException("Invalid address");
+                    var okAvax = AvaxXRegex.IsMatch(address) || EthRegex.IsMatch(address);
+                    if (!okAvax)
+                        throw new ArgumentException("Invalid Avalanche address");
                     break;
                 default:
                     throw new ArgumentException("Unsupported chain");
