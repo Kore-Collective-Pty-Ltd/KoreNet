@@ -4277,20 +4277,6 @@ namespace KoreNet.API.Controllers
             public string? Reference { get; set; }
         }
 
-        public class BankAccountPairingRequest
-        {
-            [Required]
-            public string VaultId { get; set; } = string.Empty;
-
-            [Required]
-            public string BankAccountId { get; set; } = string.Empty;
-
-            [Required]
-            public string BankName { get; set; } = string.Empty;
-
-            [Required]
-            public string SwiftCode { get; set; } = string.Empty;
-        }
 
         public class LegacyCryptoTransferRequest
         {
