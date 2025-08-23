@@ -13,9 +13,14 @@ namespace KoreNet.API.Services
 {
     public sealed class PdfConfirmationService : IPdfConfirmationService
     {
+        private readonly IBlobStorageService _blob;
         private readonly ConcurrentDictionary<string, string> _paths = new ConcurrentDictionary<string, string>();
         private readonly ConcurrentDictionary<string, byte> _inProgress = new ConcurrentDictionary<string, byte>();
 
+        public PdfConfirmationService(IBlobStorageService blob)
+        {
+            _blob = blob;
+        }
         public async Task<string> GenerateMt103PdfAsync(Mt103Document doc, string refId, DateTime utcNow)
         {
             var baseDir = AppContext.BaseDirectory;
@@ -52,9 +57,19 @@ namespace KoreNet.API.Services
                 });
             });
 
-            using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
-            document.GeneratePdf(stream);
-            await stream.FlushAsync();
+            using (var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                document.GeneratePdf(fs);
+                await fs.FlushAsync();
+            }
+
+            if (_blob.IsConfigured)
+            {
+                await using var read = File.OpenRead(filePath);
+                var url = await _blob.UploadAsync(_blob.GetContainer(), Path.GetFileName(filePath), read, "application/pdf", CancellationToken.None);
+                return string.IsNullOrWhiteSpace(url) ? filePath : url;
+            }
+
             return filePath;
         }
 
@@ -66,8 +81,13 @@ namespace KoreNet.API.Services
 
         public Task<string?> GetPdfPathForTransferAsync(string transferId)
         {
-            if (_paths.TryGetValue(transferId, out var path) && File.Exists(path))
-                return Task.FromResult<string?>(path);
+            if (_paths.TryGetValue(transferId, out var path))
+            {
+                if (Uri.IsWellFormedUriString(path, UriKind.Absolute))
+                    return Task.FromResult<string?>(path);
+                if (File.Exists(path))
+                    return Task.FromResult<string?>(path);
+            }
 
             var baseDir = AppContext.BaseDirectory;
             var outDir = Path.Combine(baseDir, "payment_confirmations");
