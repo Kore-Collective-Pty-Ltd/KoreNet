@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+
 using System.IO;
 
 using Microsoft.AspNetCore.Mvc;
@@ -225,6 +227,10 @@ namespace KoreNet.API.Controllers
                 return NotFound(new { code = "PDF_NOT_FOUND", message = "MT103 PDF not available" });
             }
             await _auditTrail.LogAsync("SwiftMt103PdfDownloaded", new { transferId, user = User.Identity?.Name ?? "unknown", timestamp = DateTime.UtcNow });
+            if (Uri.IsWellFormedUriString(pdfPath, UriKind.Absolute))
+            {
+                return Redirect(pdfPath);
+            }
             var stream = System.IO.File.OpenRead(pdfPath);
             var fileName = Path.GetFileName(pdfPath);
             return File(stream, "application/pdf", fileName);
@@ -234,6 +240,19 @@ namespace KoreNet.API.Controllers
         [Authorize(Policy = "TransfersWrite")]
         public async Task<IActionResult> RegenerateMt103Pdf([FromRoute] string transferId)
         {
+            var idem = Request.Headers["x-idempotency-key"].ToString();
+            if (!string.IsNullOrWhiteSpace(idem))
+            {
+                var scope = $"mt103-regenerate:{transferId}";
+                var store = HttpContext.RequestServices.GetRequiredService<IIdempotencyStore>();
+                if (await store.ExistsAsync(scope, idem))
+                {
+                    Response.Headers["Retry-After"] = "10";
+                    return Accepted(new { status = "queued", message = "Already queued" });
+                }
+                await store.TryRegisterAsync(scope, idem, 86400);
+            }
+
             var res = await _pdfService.EnqueueRegenerationAsync(transferId);
             if (!res.enqueued)
             {
