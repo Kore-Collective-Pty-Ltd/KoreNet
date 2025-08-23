@@ -1045,6 +1045,124 @@ paths:
                 $ref: '#/components/schemas/Error'
 
   /events/webhook:
+  /api/transfer/status/{transferId}:
+    get:
+      summary: Get transfer status with pdfPath
+      tags: [Transfers]
+      security:
+        - Jwt: []
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema:
+            type: string
+            description: KoreID of the transfer
+      responses:
+        "200":
+          description: Transfer status with pdfPath
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transferId:
+                    type: string
+                  status:
+                    type: string
+                    enum: [Processing, Completed, Failed, Invalid]
+                  error:
+                    type: string
+                    nullable: true
+                  createdAt:
+                    type: string
+                    format: date-time
+                  completedAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                  pdfPath:
+                    type: string
+                    nullable: true
+              examples:
+                completed:
+                  value:
+                    transferId: "13082502/01140001-840c-0a1b-03e8-00010da94eae"
+                    status: "Completed"
+                    createdAt: "2025-08-22T09:30:00Z"
+                    completedAt: "2025-08-22T09:31:04Z"
+                    pdfPath: "/payment_confirmations/SWIFT_MT103_CONFIRMATION_13082502-01140001-840c-0a1b-03e8-00010da94eae_20250822_093104.pdf"
+
+  /api/transfer/nostro/{transferId}/mt103-pdf:
+    get:
+      summary: Download SWIFT MT103 confirmation PDF
+      tags: [Transfers]
+      security:
+        - Jwt: []
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema:
+            type: string
+            description: KoreID of the transfer
+      responses:
+        "200":
+          description: MT103 PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "202":
+          description: PDF generation in progress
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              examples:
+                processing:
+                  value:
+                    status: processing
+        "403":
+          description: Forbidden
+        "404":
+          description: PDF not found
+    post:
+      summary: Regenerate SWIFT MT103 confirmation PDF
+      tags: [Transfers]
+      security:
+        - Jwt: []
+      parameters:
+        - name: transferId
+          in: path
+          required: true
+          schema:
+            type: string
+            description: KoreID of the transfer
+      responses:
+        "202":
+          description: Regeneration enqueued
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              examples:
+                queued:
+                  value:
+                    status: queued
+                    message: Regeneration queued
+        "400":
+          description: Regeneration failed
+        "403":
+          description: Forbidden
+
     post:
       summary: Receive external webhooks (e.g., payment network callbacks)
       description: Endpoint for receiving external webhook notifications

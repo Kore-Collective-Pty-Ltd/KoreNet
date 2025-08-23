@@ -83,10 +83,6 @@ namespace KoreNet.API.Services
             if (systemsConfig.SuperSonik) systems.Add("SuperSonik");
             if (systemsConfig.LICK_AI) systems.Add("LICK_AI");
             if (systemsConfig.InvisibleHandSystem) systems.Add("InvisibleHandSystem");
-            systems.Add("SaharaSandsSystem");
-            systems.Add("UBWEngine");
-            systems.Add("LegalOracle");
-            systems.Add("GIRCGovernance");
 
             return await Task.FromResult(systems);
         }
@@ -274,7 +270,7 @@ namespace KoreNet.API.Services
                 KoreIdBinding = new KoreIdBinding
                 {
                     Entity = "Bank of Commonwealth",
-                    KoreId = "150825a1/b231f4e5-826c-0a1b-03e8-001540009abc",
+                    KoreId = "250125a1/b231f4e5-840c-0a1b-03e8-001540009abc",
                     VaultId = "KOREVAULT-MT-13"
                 },
                 SystemsActivated = new SystemsActivated
