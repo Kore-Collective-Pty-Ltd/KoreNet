@@ -178,3 +178,7 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/korevault-master-module"
     condition: korevault-master-module.enabled
+  - name: bitcoin-service
+    version: "1.0.0"
+    repository: "file://./charts/bitcoin-service"
+    condition: bitcoin-service.enabled
