@@ -2,7 +2,7 @@
   "info": {
     "name": "KoreNet Open Banking API",
     "description": "Comprehensive Open Banking API with regional compliance and settlement relay",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   "auth": {
     "type": "bearer",

@@ -6,6 +6,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using KoreNet.API.Models;
+using KoreNet.API.Services;
 using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
@@ -46,6 +47,7 @@ namespace KoreNet.API.Handlers
         Task<VaultCreationResult> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, double weeklyLimit, string[] authorizedSigners, int multiSigThreshold, string regulatoryComplianceLevel);
         Task<string> PairBankAccountAsync(string vaultKoreId, BankAccountPairingRequest request);
         Task<KoreNet.API.Models.CardTransactionResult> ProcessCardTransactionAsync(string vaultKoreId, CardTransactionRequest request);
+        Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
     }
 
     public class VaultHandler : IVaultHandler
@@ -54,13 +56,15 @@ namespace KoreNet.API.Handlers
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly IPdfConfirmationService _pdf;
 
-        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService)
+        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IPdfConfirmationService pdf)
         {
             _client = client;
             _encryption = encryption;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
+            _pdf = pdf;
         }
 
         public async Task<List<VaultSummary>> GetAllVaultsAsync()
@@ -112,7 +116,7 @@ namespace KoreNet.API.Handlers
                 {
                     VaultId = "investec-nostro-sovereign-vault",
                     VaultName = "Investec Nostro Sovereign Vault",
-                    Balance = double.MaxValue,
+                    Balance = (double)decimal.MaxValue,
                     Currency = "ZAR",
                     Owner = "investec-nostro-custodian",
                     IssuedCards = new[] { "Sovereign Gold Certificate", "Infinity Account Card" },
@@ -418,6 +422,7 @@ namespace KoreNet.API.Handlers
                 reserveAmount,
                 perpetualAmount,
                 vaultType,
+
                 bankName = "Sohar International Bank",
                 country = "Oman",
                 currency = "OMR",
@@ -453,6 +458,7 @@ namespace KoreNet.API.Handlers
                 bankName = "ABSA Bank Limited",
                 swiftCode = "ABSAZAJJ"
             });
+
 
             var suretyBondId = _koreIdService.GenerateEntityKoreId();
             var suretyBond = new Models.SovereignSuretyBond
@@ -520,6 +526,7 @@ namespace KoreNet.API.Handlers
                     vaultId = v.VaultId,
                     balance = v.Balance,
                     vaultType = v.VaultType,
+
                     multiSigThreshold = v.MultiSigThreshold,
                     authorizedSigners = v.AuthorizedSigners.ToArray(),
                     jurisdiction = v.Jurisdiction,
@@ -553,6 +560,7 @@ namespace KoreNet.API.Handlers
                 };
             }
             catch (Exception ex)
+
             {
                 return new VaultCreationResult
                 {
@@ -892,7 +900,7 @@ namespace KoreNet.API.Handlers
                     InitialBalance = (double)vaultAmount,
                     Jurisdiction = "SOUTH_AFRICA",
                     MultiSigThreshold = multiSignatureThreshold,
-                    WeeklyLimit = enableInfinityFeatures ? double.MaxValue : (double)vaultAmount,
+                    WeeklyLimit = enableInfinityFeatures ? (double)decimal.MaxValue : (double)vaultAmount,
                     GenerateCallableBond = true
                 };
                 createSovereignRequest.AuthorizedSigners.AddRange(authorizedSigners);
@@ -1121,12 +1129,12 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await GetBalanceAsync(vaultKoreId);
-                if (balance < request.Amount)
+                if ((decimal)balance < request.Amount)
                 {
                     throw new InvalidOperationException("Insufficient vault balance for card transaction");
                 }
 
-                await UpdateBalanceAsync(vaultKoreId, -request.Amount);
+                await UpdateBalanceAsync(vaultKoreId, -(double)request.Amount);
 
                 var transactionId = _koreIdService.GenerateTransactionKoreId();
                 
@@ -1145,7 +1153,7 @@ namespace KoreNet.API.Handlers
                     Success = true,
                     TransactionId = transactionId,
                     Amount = request.Amount,
-                    RemainingBalance = balance - request.Amount,
+                    RemainingBalance = (decimal)(balance - (double)request.Amount),
                     Status = "approved"
                 };
             }
@@ -1156,6 +1164,157 @@ namespace KoreNet.API.Handlers
                 {
                     Success = false,
                     Error = ex.Message
+                };
+            }
+        }
+
+        public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
+        {
+            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var koreId = _koreIdService.GenerateTransactionKoreId();
+            var utcNow = DateTime.UtcNow;
+
+            try
+            {
+                if (request.Amount <= 0)
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Amount must be greater than zero",
+                        TransferId = transferId
+                    };
+                }
+                if (string.IsNullOrWhiteSpace(request.Currency))
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Currency is required",
+                        TransferId = transferId
+                    };
+                }
+
+                await _auditTrail.LogAsync("NostroTransferInit", new
+                {
+                    transferId,
+                    sourceVaultId = request.SourceVaultId,
+                    destinationVaultId = request.DestinationVaultId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    transferType = request.TransferType,
+                    priority = request.Priority,
+                    utcNow
+                });
+
+                var threshold = 2;
+                var isValidSig = await ValidateMultiSignatureAsync(
+                    request.SourceVaultId,
+                    request.AuthorizedSigners,
+                    threshold
+                );
+
+                if (!isValidSig)
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Invalid signatures for nostro transfer",
+                        TransferId = transferId
+                    };
+                }
+
+                var sourceBalance = await GetBalanceAsync(request.SourceVaultId);
+                if (sourceBalance < (double)request.Amount)
+                {
+                    return new Models.NostroTransferResult
+                    {
+                        Success = false,
+                        Error = "Insufficient balance in source nostro vault",
+                        TransferId = transferId
+                    };
+                }
+
+                await UpdateBalanceAsync(request.SourceVaultId, -(double)request.Amount);
+                await UpdateBalanceAsync(request.DestinationVaultId, (double)request.Amount);
+
+                string swiftMT103Reference = "";
+                string? pdfPath = null;
+                if (request.GenerateSwiftMT103)
+                {
+                    var isDomestic = false;
+                    var mtService = new KoreNet.API.Services.SwiftMt103Service();
+                    var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
+                        request.Currency,
+                        request.Amount,
+                        koreId,
+                        request.DestinationVaultId,
+                        "DESTINATION-NOSTRO",
+                        null,
+                        utcNow,
+                        string.IsNullOrWhiteSpace(request.Reference) ? "Nostro Transfer" : request.Reference,
+                        isDomestic
+                    );
+                    swiftMT103Reference = reference;
+
+                    var txtFile = $"SWIFT_MT103_CONFIRMATION_{reference}_{utcNow:yyyyMMdd_HHmmss}.txt";
+                    await System.IO.File.WriteAllTextAsync(txtFile, mt103);
+
+                    pdfPath = await _pdf.GenerateMt103PdfAsync(doc, reference, utcNow);
+                    await _auditTrail.LogAsync("SwiftMT103PdfGenerated", new
+                    {
+                        transferId,
+                        koreId,
+                        reference,
+                        pdfPath,
+                        timestamp = utcNow
+                    });
+
+                    await _auditTrail.LogAsync("SwiftMT103Generated", new
+                    {
+                        transferId,
+                        koreId,
+                        swiftMT103Reference = reference,
+                        textFile = txtFile,
+                        timestamp = utcNow
+                    });
+                }
+
+                await _auditTrail.LogAsync("NostroTransferCompleted", new
+                {
+                    transferId,
+                    koreId,
+                    sourceVaultId = request.SourceVaultId,
+                    destinationVaultId = request.DestinationVaultId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    swiftMT103Reference,
+                    authorizedSigners = request.AuthorizedSigners,
+                    timestamp = utcNow
+                });
+
+                return new Models.NostroTransferResult
+                {
+                    Success = true,
+                    TransferId = transferId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Status = "COMPLETED",
+                    SwiftMT103Reference = swiftMT103Reference,
+                    KoreId = koreId,
+                    Message = $"Nostro transfer of {request.Amount:F2} {request.Currency} completed successfully",
+                    Timestamp = utcNow,
+                    PdfPath = pdfPath
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("NostroTransferError", new { transferId, error = ex.Message });
+                return new Models.NostroTransferResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransferId = transferId
                 };
             }
         }
@@ -1171,6 +1330,7 @@ namespace KoreNet.API.Handlers
         public string Owner { get; set; } = string.Empty;
         public string[] IssuedCards { get; set; } = Array.Empty<string>();
         public string[] PairedWallets { get; set; } = Array.Empty<string>();
+
         public DateTime CreatedAt { get; set; }
     }
 

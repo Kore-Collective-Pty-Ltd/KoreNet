@@ -39,7 +39,7 @@ resource "azurerm_windows_web_app" "webhooks_api" {
     http2_enabled                    = true
     
     application_stack {
-      dotnet_version = "v8.0"
+      dotnet_version = "v9.0"
     }
   }
 

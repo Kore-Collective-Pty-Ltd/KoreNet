@@ -24,7 +24,7 @@ namespace KoreNet.API.Models
         public string CreditorAccountId { get; set; } = string.Empty;
 
         [Required]
-        [Range(0.01, double.MaxValue)]
+        [Range(0.01, (double)decimal.MaxValue)]
         public decimal Amount { get; set; }
 
         [Required]
@@ -174,7 +174,7 @@ namespace KoreNet.API.Models
         public string CustodianId { get; set; } = string.Empty;
 
         [Required]
-        [Range(1000, double.MaxValue)]
+        [Range(1000, (double)decimal.MaxValue)]
         public decimal VaultAmount { get; set; }
 
         public string? VaultPurpose { get; set; }

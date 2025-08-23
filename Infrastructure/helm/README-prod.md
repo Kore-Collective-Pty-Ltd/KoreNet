@@ -57,7 +57,7 @@ Deploy steps (CI-friendly)
 Scaling and resources
 - If pods are Pending or upgrades time out, scale nodepool:
   az aks scale --resource-group korenetprod --name akskoreneet --node-count 10 --nodepool-name nodepool1
-- Bitcoin Core node (mainnet) requires ~4TB Premium SSD PVC (configured via prod values as 4096Gi).
+- Bitcoin Core node (mainnet) requires ~16TB Premium SSD PVC (configured via prod values as 16384Gi).
 
 Security
 - Prefer application-level rate limiting and signature verification for webhooks (no ingress IP allowlists required for Stripe).

@@ -64,7 +64,7 @@ namespace KoreNet.API.Controllers
             var analysisRequest = new TransactionAnalysisRequest
             {
                 TransactionKoreId = request.RequestId,
-                Amount = request.TotalAmount,
+                Amount = (double)request.TotalAmount,
                 Currency = request.Currency,
                 UserKoreId = request.InitiatorKoreId,
                 CountryCode = request.OriginCountry,
