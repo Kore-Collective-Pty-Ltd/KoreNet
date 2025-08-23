@@ -120,6 +120,30 @@ jobs:
           inlineScript: |
             az webapp restart -g $APP_RG -n $APP_NAME
 
+      - name: Show Web App Info
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp show -g $APP_RG -n $APP_NAME --query "{host:defaultHostName,state:state}" -o json
+
+      - name: Show Container Deployment Logs
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp log deployment show -g $APP_RG -n $APP_NAME || true
+
+      - name: Probe app endpoint
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -e
+            HOST=$(az webapp show -g $APP_RG -n $APP_NAME --query "defaultHostName" -o tsv)
+            echo "Probing https://$HOST ..."
+            for path in "/" "/swagger" "/health" "/api/status"; do
+              echo "GET https://$HOST$path"
+              curl -I --max-time 10 -k "https://$HOST$path" || true
+            done
+
       - name: Notify Slack
         if: always()
         uses: slackapi/slack-github-action@v1.24.0
