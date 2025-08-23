@@ -10,7 +10,7 @@ namespace KoreNet.API.Models
         public string Error { get; set; } = string.Empty;
         public string BlockchainTxId { get; set; } = string.Empty;
         public string ExternalAddress { get; set; } = string.Empty;
-        public double ConvertedAmount { get; set; }
+        public decimal ConvertedAmount { get; set; }
         public string ExtractionResult { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
     }
@@ -28,7 +28,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string BankAccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -39,7 +39,7 @@ namespace KoreNet.API.Models
     public class HighValueTransferRequest
     {
         public string VaultId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string Purpose { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -49,7 +49,7 @@ namespace KoreNet.API.Models
     public class ABSASettlementRequest
     {
         public string VaultId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string SettlementType { get; set; } = string.Empty;
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
@@ -75,7 +75,7 @@ namespace KoreNet.API.Models
     public class CapitecTransferRequest
     {
         public string VaultId { get; set; } = string.Empty;
-        public double Amount { get; set; } = 15000000;
+        public decimal Amount { get; set; } = 15000000;
         public string Currency { get; set; } = "ZAR";
         public string Purpose { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -86,7 +86,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string ToAddress { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "BTC";
         public string Purpose { get; set; } = string.Empty;
         public string Priority { get; set; } = "Normal";
@@ -103,7 +103,7 @@ namespace KoreNet.API.Models
         public string BankAccountId { get; set; } = string.Empty;
 
         [Required]
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
 
         [Required]
         public string Currency { get; set; } = string.Empty;
@@ -122,7 +122,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -132,7 +132,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
     }
@@ -149,7 +149,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -159,7 +159,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
     }
@@ -176,7 +176,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -186,7 +186,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
     }
@@ -203,7 +203,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -213,7 +213,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
     }
@@ -230,7 +230,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -240,7 +240,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
     }
@@ -257,7 +257,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -267,7 +267,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
     }
@@ -284,7 +284,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -294,7 +294,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
     }
@@ -311,7 +311,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
@@ -321,7 +321,7 @@ namespace KoreNet.API.Models
     {
         public string VaultId { get; set; } = string.Empty;
         public string AccountId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
     }
@@ -634,7 +634,7 @@ namespace KoreNet.API.Models
     public class CardTransactionRequest
     {
         public string CardId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string MerchantName { get; set; } = string.Empty;
         public string TransactionType { get; set; } = "purchase";
@@ -645,9 +645,40 @@ namespace KoreNet.API.Models
     {
         public bool Success { get; set; }
         public string TransactionId { get; set; } = string.Empty;
-        public double Amount { get; set; }
-        public double RemainingBalance { get; set; }
+        public decimal Amount { get; set; }
+        public decimal RemainingBalance { get; set; }
         public string Status { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
+    }
+
+    public class NostroTransferRequest
+    {
+        public string SourceVaultId { get; set; } = string.Empty;
+        public string DestinationVaultId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "EUR";
+        public string TransferType { get; set; } = "nostro_to_nostro";
+        public string Priority { get; set; } = "IMMEDIATE";
+        public string SettlementMode { get; set; } = "T0_REAL_TIME";
+        public string Reference { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public bool GenerateSwiftMT103 { get; set; } = true;
+        public bool EnableAuditTrail { get; set; } = true;
+        public string ComplianceLevel { get; set; } = "ENHANCED";
+    }
+
+    public class NostroTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string SwiftMT103Reference { get; set; } = string.Empty;
+        public string KoreId { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+        public string? PdfPath { get; set; }
     }
 }

@@ -48,7 +48,7 @@ The exposed public URLs contain authentication credentials that browsers reject:
 6. **Comprehensive Swagger documentation** for both APIs
 
 ### 🔧 Infrastructure Status
-- ✅ .NET SDK 8.0.411 installed and working
+- ✅ .NET SDK 9.0.x installed and working
 - ✅ KoreNet.API builds successfully (667 warnings, 0 errors)
 - ✅ API server running on localhost:8081
 - ✅ Nginx reverse proxy configured and running

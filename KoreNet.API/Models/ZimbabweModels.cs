@@ -3,7 +3,7 @@ namespace KoreNet.API.Models
     public class ZimbabweTransferRequest
     {
         public string TransferId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string CorrespondentBank { get; set; } = string.Empty;
         public bool SanctionsCheck { get; set; } = true;
@@ -16,7 +16,7 @@ namespace KoreNet.API.Models
         public bool Success { get; set; }
         public string? Error { get; set; }
         public string TransferId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string SettlementReference { get; set; } = string.Empty;
         public string CorrespondentBank { get; set; } = string.Empty;
@@ -27,7 +27,7 @@ namespace KoreNet.API.Models
     {
         public string OperationId { get; set; } = string.Empty;
         public string OperationType { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string InitiatorKoreId { get; set; } = string.Empty;
     }
@@ -38,7 +38,7 @@ namespace KoreNet.API.Models
         public string? Error { get; set; }
         public string OperationId { get; set; } = string.Empty;
         public string OperationType { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string NostroAccountNumber { get; set; } = string.Empty;
         public string SadcReference { get; set; } = string.Empty;
