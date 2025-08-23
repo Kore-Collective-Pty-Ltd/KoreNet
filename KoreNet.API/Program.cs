@@ -111,6 +111,8 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
     options.AddPolicy("TransfersWrite", p => p.RequireClaim("roles", "transfers.write"));
     options.AddPolicy("PdfView", p => p.RequireClaim("roles", "pdf.view"));
+    options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
+    options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
 });
 
 
@@ -154,6 +156,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfJobQueue, KoreNet.API.Services.InMemoryPdfJobQueue>();
 builder.Services.AddHostedService<KoreNet.API.Services.PdfJobWorker>();
+builder.Services.AddSingleton<KoreNet.API.Services.IWalletService, KoreNet.API.Services.WalletService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
