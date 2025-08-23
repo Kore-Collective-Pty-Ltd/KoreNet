@@ -32,7 +32,7 @@ namespace KoreNet.API.Controllers
             }
             catch (ArgumentException ex)
             {
-                return BadRequest(new { code = "VALIDATION_ERROR", message = ex.Message });
+                return UnprocessableEntity(new { code = "VALIDATION_ERROR", message = ex.Message, errors = new[] { new { field = "addressOrLabel", message = ex.Message, code = "invalid" } } });
             }
         }
 
@@ -65,7 +65,7 @@ namespace KoreNet.API.Controllers
             }
             catch (ArgumentException ex)
             {
-                return BadRequest(new { code = "VALIDATION_ERROR", message = ex.Message });
+                return UnprocessableEntity(new { code = "VALIDATION_ERROR", message = ex.Message, errors = new[] { new { field = "addressOrLabel", message = ex.Message, code = "invalid" } } });
             }
         }
     }

@@ -1114,6 +1114,14 @@ paths:
               schema:
                 type: string
                 format: binary
+        "302":
+          description: Redirect to blob URL for the PDF
+          headers:
+            Location:
+              description: URL to the PDF in blob storage
+              schema:
+                type: string
+                format: uri
         "202":
           description: PDF generation in progress
           headers:
@@ -1143,6 +1151,13 @@ paths:
           schema:
             type: string
             description: KoreID of the transfer
+        - name: x-idempotency-key
+          in: header
+          required: false
+          description: Ensures a single regeneration within 24 hours
+          schema:
+            type: string
+            format: uuid
       responses:
         "202":
           description: Regeneration enqueued
@@ -1157,7 +1172,7 @@ paths:
                 queued:
                   value:
                     status: queued
-                    message: Regeneration queued
+                    message: Regeneration queued or already queued
         "400":
           description: Regeneration failed
         "403":
