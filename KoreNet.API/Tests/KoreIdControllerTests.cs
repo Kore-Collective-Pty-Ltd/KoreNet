@@ -9,7 +9,7 @@ namespace KoreNet.API.Tests
     {
         private readonly HttpClient _client;
 
-        internal KoreIdControllerTests(WebApplicationFactory<Program> factory)
+        public KoreIdControllerTests(WebApplicationFactory<Program> factory)
         {
             _client = factory.CreateClient();
         }
