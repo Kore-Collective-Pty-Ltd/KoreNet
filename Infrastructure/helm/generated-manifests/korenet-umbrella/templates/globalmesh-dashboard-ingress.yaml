@@ -1,0 +1,65 @@
+---
+# Source: korenet-umbrella/templates/globalmesh-dashboard-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: globalmesh-dashboard
+  annotations:
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: globalmesh.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: globalmesh-dashboard
+                port:
+                  number: 80
+  tls:
+    - secretName: korenet-api-tls
+      hosts:
+        - globalmesh.korenet.cloud
+        - id.korenet.cloud
+        - values.korenet.cloud
+        - rrr.korenet.cloud
+        - sahara.korenet.cloud
+        - control.korenet.cloud
+        - onboarding.korenet.cloud
+        - auth.korenet.cloud
+        - chain.korenet.cloud
+        - benjii.korenet.cloud
+        - api.korecollective.co.za
+        - watchdog.korenet.cloud
+        - doctor.korenet.cloud
+        - verify.korenet.cloud
+        - sentinel.korenet.cloud
+        - sentinelapi.korenet.cloud
+        - sentinelmobile.korenet.cloud
+        - sentinelweb.korenet.cloud
+        - explorer.korenet.cloud
+        - audit.korenet.cloud
+        - bond.korenet.cloud
+        - crypto.korenet.cloud
+        - one.korenet.cloud
+        - governance.korenet.cloud
+        - compliance.korenet.cloud
+        - security.korenet.cloud
+        - quest.korenet.cloud
+        - keymanager.korenet.cloud
+        - unify.korenet.cloud
+        - korehq.korenet.cloud
+        - docs.korenet.cloud
+        - charts.korenet.cloud
+        - service.korenet.cloud
+        - oracle.korenet.cloud
+        - koredex.korenet.cloud
+        - exchange.korenet.cloud
+        - treasury.korenet.cloud
+        - governance.korenet.cloud
+        - compliance.korenet.cloud
+        - isdo.korenet.cloud
+        - flashloan.korenet.cloud
+        - flashmint.korenet.cloud
