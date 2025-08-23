@@ -14,7 +14,7 @@ env:
   REGISTRY: korenetsacr.azurecr.io
   IMAGE_NAME: korenet-api
   APP_RG: korenet-prod
-  APP_NAME: KoreNetAPI
+  APP_NAME: korenetapi-prod
   APP_PLAN: KoreNetPlan
   APP_LOCATION: southafricanorth
   WEBSITE_PORT: 80
