@@ -16,7 +16,7 @@ env:
   APP_RG: korenet-prod
   APP_NAME: KoreNetAPI
   APP_PLAN: KoreNetPlan
-  APP_LOCATION: South Africa North
+  APP_LOCATION: southafricanorth
   WEBSITE_PORT: 80
 
 jobs:
