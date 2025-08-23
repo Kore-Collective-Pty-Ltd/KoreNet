@@ -15,7 +15,9 @@ env:
   IMAGE_NAME: korenet-api
   APP_RG: korenet-prod
   APP_NAME: KoreNetAPI
-  WEBSITE_PORT: 8080
+  APP_PLAN: KoreNetPlan
+  APP_LOCATION: South Africa North
+  WEBSITE_PORT: 80
 
 jobs:
   build_and_push:
@@ -78,6 +80,18 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Provision App Service (if missing)
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -e
+            if ! az appservice plan show -g "$APP_RG" -n "$APP_PLAN" >/dev/null 2>&1; then
+              az appservice plan create -g "$APP_RG" -n "$APP_PLAN" --is-linux --sku B1 --location "$APP_LOCATION"
+            fi
+            if ! az webapp show -g "$APP_RG" -n "$APP_NAME" >/dev/null 2>&1; then
+              az webapp create -g "$APP_RG" -n "$APP_NAME" -p "$APP_PLAN" --deployment-container-image-name mcr.microsoft.com/azuredocs/containerapps-helloworld:latest
+            fi
 
       - name: Configure App Service to use image
         uses: azure/cli@v2
