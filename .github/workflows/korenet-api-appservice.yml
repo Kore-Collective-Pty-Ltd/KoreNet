@@ -146,9 +146,13 @@ jobs:
             HOST=$(az webapp show -g $APP_RG -n $APP_NAME --query "defaultHostName" -o tsv)
             echo "Probing https://$HOST ..."
             for path in "/" "/swagger" "/health" "/api/status"; do
-              echo "GET https://$HOST$path"
+              echo "HEAD https://$HOST$path"
               curl -I --max-time 10 -k "https://$HOST$path" || true
             done
+            echo "GET Swagger UI (index)"
+            curl -sS -o /dev/null -w "%{http_code}\n" "https://$HOST/swagger/index.html" || true
+            echo "GET Swagger JSON"
+            curl -sS -o /dev/null -w "%{http_code}\n" "https://$HOST/swagger/v1/swagger.json" || true
 
       - name: Notify Slack
         if: always()
