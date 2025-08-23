@@ -15,7 +15,7 @@ env:
   IMAGE_NAME: korenet-api
   APP_RG: korenet-prod
   APP_NAME: KoreNetAPI
-  WEBSITE_PORT: 8080
+  WEBSITE_PORT: 80
 
 jobs:
   build_and_push:
