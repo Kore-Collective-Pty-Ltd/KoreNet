@@ -12,7 +12,7 @@ import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "http://localhost:8081"
+LOCAL_API_URL = "https://api.korenet.cloud/api"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # KCSA vault used as 4one7 Movement vault
 
 def check_api_connectivity():
@@ -327,7 +327,7 @@ if __name__ == "__main__":
     else:
         print("❌ KoreNet API: OFFLINE")
         print("⚠️  Cannot check vault status - infrastructure services not running")
-        print("💡 Start KoreNet API server on localhost:8081 to check vault status")
+        print("💡 Start KoreNet API server on https://api.korenet.cloud/api to check vault status")
     
     print(f"📄 Detailed report: {report_file}")
     

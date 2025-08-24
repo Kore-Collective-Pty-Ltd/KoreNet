@@ -14,7 +14,7 @@ def execute_real_usdc_transfer():
     print(f"Timestamp: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
 
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     
     transfer_request = {
         "fromVaultId": "12345678-1234-5678-9abc-123456789012",

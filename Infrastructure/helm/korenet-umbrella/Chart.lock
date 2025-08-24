@@ -119,5 +119,8 @@ dependencies:
 - name: korevault-master-module
   repository: file://./charts/korevault-master-module
   version: 2.0.0
-digest: sha256:14280ee8add35f6191600dcd576b807144508f8e924742f829d799f06d5321ed
-generated: "2025-08-23T21:41:17.227014708Z"
+- name: bitcoin-service
+  repository: file://./charts/bitcoin-service
+  version: 1.0.0
+digest: sha256:2db08a8b2fc64b4410fe6cb41087a8b4008d4e89952ae6363f8dd380c289473e
+generated: "2025-08-23T22:05:32.402677667Z"

@@ -13,7 +13,7 @@ import time
 import hashlib
 from decimal import Decimal
 
-KORENET_API_BASE = "http://localhost:8081"
+KORENET_API_BASE = "https://api.korenet.cloud/api"
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
 
 JWT_SECRET_KEY = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"

@@ -111,7 +111,7 @@ Content-Type: application/json
 
 ### Step 1: Register Bryan Maiden
 ```bash
-curl -X POST "http://localhost:8081/api/onboarding/register" \
+curl -X POST "https://api.korenet.cloud/api/onboarding/register" \
   -H "Content-Type: application/json" \
   -d '{
     "preferredName": "Bryan Maiden",
@@ -123,7 +123,7 @@ curl -X POST "http://localhost:8081/api/onboarding/register" \
 
 ### Step 2: Admin Approval
 ```bash
-curl -X POST "http://localhost:8081/api/onboarding/approve-user" \
+curl -X POST "https://api.korenet.cloud/api/onboarding/approve-user" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer {admin-jwt}" \
   -d '{
@@ -134,7 +134,7 @@ curl -X POST "http://localhost:8081/api/onboarding/approve-user" \
 
 ### Step 3: Generate Signing Certificate
 ```bash
-curl -X POST "http://localhost:8081/api/onboarding/generate-signing-certificate" \
+curl -X POST "https://api.korenet.cloud/api/onboarding/generate-signing-certificate" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer {bryan-jwt}" \
   -d '{
@@ -145,7 +145,7 @@ curl -X POST "http://localhost:8081/api/onboarding/generate-signing-certificate"
 
 ### Step 4: Sign USDT Transfer Payload
 ```bash
-curl -X POST "http://localhost:8081/api/onboarding/sign-payload" \
+curl -X POST "https://api.korenet.cloud/api/onboarding/sign-payload" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer {bryan-jwt}" \
   -d '{
@@ -156,7 +156,7 @@ curl -X POST "http://localhost:8081/api/onboarding/sign-payload" \
 
 ### Step 5: Execute USDT Transfer with Real Signatures
 ```bash
-curl -X POST "http://localhost:8081/api/transfer/crypto-transfer" \
+curl -X POST "https://api.korenet.cloud/api/transfer/crypto-transfer" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer {bryan-jwt}" \
   -d '{

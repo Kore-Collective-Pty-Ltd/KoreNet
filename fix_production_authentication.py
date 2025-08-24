@@ -42,10 +42,11 @@ def generate_production_jwt_token() -> str:
         'username': 'bryan@korenet.cloud',
         'email': 'bryan@korenet.cloud',
         'vault_access': ['KORE-KCSA-EUR500B'],
-        'blockchain_mode': 'PRODUCTION'
+        'blockchain_mode': 'PRODUCTION',
+        'test_mode': False
     }
     
-    token = jwt.encode(payload, secret_bytes, algorithm='HS256')
+    token = jwt.encode(payload, secret_bytes.decode('utf-8'), algorithm='HS256')
     return token
 
 def test_korenet_authentication():
@@ -62,10 +63,10 @@ def test_korenet_authentication():
     }
     
     test_endpoints = [
-        ("Health Check", "GET", "http://localhost:8081/health", {}),
-        ("API Status", "GET", "http://localhost:8081/api/status", {}),
-        ("Vault Status", "GET", "http://localhost:8081/api/BunkerVault/status", {}),
-        ("Auth Test", "GET", "http://localhost:8081/api/test-auth", {}),
+        ("Health Check", "GET", "https://api.korenet.cloud/api/health", {}),
+        ("API Status", "GET", "https://api.korenet.cloud/api/status", {}),
+        ("Vault Status", "GET", "https://api.korenet.cloud/api/BunkerVault/status", {}),
+        ("Auth Test", "GET", "https://api.korenet.cloud/api/test-auth", {}),
     ]
     
     for name, method, url, payload in test_endpoints:
@@ -145,10 +146,10 @@ def test_transfer_payload_formats():
     ]
     
     transfer_endpoints = [
-        "http://localhost:8081/api/vault/transfer-to-wallet",
-        "http://localhost:8081/api/transfer/bitcoin-from-vault",
-        "http://localhost:8081/api/BunkerVault/transfer",
-        "http://localhost:8081/api/vault/paylockx"
+        "https://api.korenet.cloud/api/vault/transfer-to-wallet",
+        "https://api.korenet.cloud/api/transfer/bitcoin-from-vault",
+        "https://api.korenet.cloud/api/BunkerVault/transfer",
+        "https://api.korenet.cloud/api/vault/paylockx"
     ]
     
     for endpoint in transfer_endpoints:
@@ -232,7 +233,7 @@ def restart_korenet_production():
         time.sleep(8)
         
         try:
-            response = requests.get("http://localhost:8081/health", timeout=10)
+            response = requests.get("https://api.korenet.cloud/api/health", timeout=10)
             if response.status_code == 200:
                 print("  ✅ KoreNet API started successfully in production mode")
                 return True
@@ -252,7 +253,7 @@ def verify_production_configuration():
     print("\n🔍 Verifying Production Configuration...")
     
     try:
-        response = requests.get("http://localhost:8081/api/BunkerVault/status", timeout=10)
+        response = requests.get("https://api.korenet.cloud/api/BunkerVault/status", timeout=10)
         if response.status_code == 200:
             print("   ✅ KoreNet API responding")
         else:
@@ -280,7 +281,7 @@ def test_production_transfer_capability():
         "amount": 0.001,
         "currency": "BTC",
         "wallet_address": "bc1qv0f939mswqf332gy565wqs3ftsahsghmw3knyd",
-        "test_mode": True
+        "test_mode": False
     }
     
     try:

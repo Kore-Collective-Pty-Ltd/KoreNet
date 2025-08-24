@@ -183,7 +183,7 @@ kubectl apply -f Infrastructure/k8s/
 
 ### Health Checks
 - API Gateway: `https://api.korenet.cloud/health`
-- Data Layer: `https://korenet-fabric-data:5001/health`
+- Data Layer: `http://korenet-fabric-data:5001/health`
 - Business Modules: Individual health endpoints
 
 ### Metrics

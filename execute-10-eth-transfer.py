@@ -24,7 +24,7 @@ def execute_eth_transfer():
     print(f"   To Address: {transfer_payload['ToAddress']}")
     print(f"   Blockchain: Ethereum")
     
-    api_url = "http://localhost:8081/api/validator/ethereum/transfer"
+    api_url = "https://api.korenet.cloud/api/validator/ethereum/transfer"
     
     try:
         print(f"\n🚀 Sending transfer request to {api_url}...")
@@ -88,7 +88,7 @@ def check_validator_health():
     print("\n🏥 Checking validator service health...")
     
     try:
-        health_url = "http://localhost:8081/api/validator/health"
+        health_url = "https://api.korenet.cloud/api/validator/health"
         response = requests.get(health_url, timeout=10)
         
         if response.status_code == 200:
