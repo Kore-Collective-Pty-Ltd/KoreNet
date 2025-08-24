@@ -12,7 +12,7 @@ def test_bitcoin_endpoints():
     
     api_urls = [
         "http://localhost:5000",
-        "http://localhost:8081", 
+        "https://api.korenet.cloud/api", 
         "https://api.korenet.cloud"
     ]
     

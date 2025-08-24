@@ -8,7 +8,7 @@ from datetime import datetime
 def test_api_connectivity():
     """Test basic API connectivity"""
     try:
-        response = requests.get('http://localhost:8081/health', timeout=10)
+        response = requests.get('https://api.korenet.cloud/api/health', timeout=10)
         print(f"API Health Check: {response.status_code}")
         return response.status_code == 200
     except Exception as e:
@@ -90,7 +90,7 @@ def execute_1m_zar_settlement():
         print(f"Transaction ID: {settlement_request['transactionId']}")
         
         response = requests.post(
-            'http://localhost:8081/api/pacs/webhook',
+            'https://api.korenet.cloud/api/pacs/webhook',
             json=settlement_request,
             headers=headers,
             timeout=30

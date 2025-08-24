@@ -115,7 +115,7 @@ def test_corrected_bitcoin_transfer():
         }
     ]
     
-    endpoint_url = "http://localhost:8081/api/Transfer/bitcoin-transfer"
+    endpoint_url = "https://api.korenet.cloud/api/Transfer/bitcoin-transfer"
     
     for test_case in corrected_payloads:
         print(f"\n🔧 Testing: {test_case['name']}")
@@ -198,7 +198,7 @@ def execute_27_btc_real_transfer(working_payload_format):
     
     try:
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120

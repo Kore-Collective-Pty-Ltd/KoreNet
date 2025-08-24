@@ -38,7 +38,7 @@ def wait_for_korenet_api():
     
     for attempt in range(30):  # Wait up to 30 seconds
         try:
-            response = requests.get("http://localhost:8081/health", timeout=5)
+            response = requests.get("https://api.korenet.cloud/api/health", timeout=5)
             if response.status_code == 200:
                 print("✅ KoreNet API is ready")
                 return True
@@ -89,7 +89,7 @@ def execute_27btc_transfer():
     try:
         print(f"\n🚀 Sending transfer request...")
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120  # Longer timeout for blockchain operations

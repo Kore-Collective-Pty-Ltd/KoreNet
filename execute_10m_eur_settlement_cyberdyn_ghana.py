@@ -106,7 +106,7 @@ def execute_10m_eur_settlement():
     print(f"📧 Account: {settlement_data['creditorAccount']}")
     
     try:
-        webhook_url = "http://localhost:8081/api/pacs/webhook"
+        webhook_url = "https://api.korenet.cloud/api/pacs/webhook"
         
         headers = {
             'Content-Type': 'application/json',
