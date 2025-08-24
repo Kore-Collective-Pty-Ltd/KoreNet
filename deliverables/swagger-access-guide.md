@@ -50,7 +50,7 @@ The exposed public URLs contain authentication credentials that browsers reject:
 ### 🔧 Infrastructure Status
 - ✅ .NET SDK 9.0.x installed and working
 - ✅ KoreNet.API builds successfully (667 warnings, 0 errors)
-- ✅ API server running on localhost:8081
+- ✅ API server running on https://api.korenet.cloud/api
 - ✅ Nginx reverse proxy configured and running
 - ✅ Both OpenAPI specifications exported successfully
 

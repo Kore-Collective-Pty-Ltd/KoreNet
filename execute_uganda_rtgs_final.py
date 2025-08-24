@@ -163,7 +163,7 @@ def generate_transfer_confirmation(result, request, vault_id):
                 "aml_status": "COMPLIANT",
                 "organization": "The 4one7 Movement NPO",
                 "custodian": "Julius Divinigracia",
-                "test_mode": True,
+                "test_mode": False,
                 "fabric_data_service_status": "UNAVAILABLE_NET_VERSION_MISMATCH"
             }
         }

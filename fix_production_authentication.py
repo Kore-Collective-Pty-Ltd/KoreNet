@@ -42,10 +42,11 @@ def generate_production_jwt_token() -> str:
         'username': 'bryan@korenet.cloud',
         'email': 'bryan@korenet.cloud',
         'vault_access': ['KORE-KCSA-EUR500B'],
-        'blockchain_mode': 'PRODUCTION'
+        'blockchain_mode': 'PRODUCTION',
+        'test_mode': False
     }
     
-    token = jwt.encode(payload, secret_bytes, algorithm='HS256')
+    token = jwt.encode(payload, secret_bytes.decode('utf-8'), algorithm='HS256')
     return token
 
 def test_korenet_authentication():
@@ -280,7 +281,7 @@ def test_production_transfer_capability():
         "amount": 0.001,
         "currency": "BTC",
         "wallet_address": "bc1qv0f939mswqf332gy565wqs3ftsahsghmw3knyd",
-        "test_mode": True
+        "test_mode": False
     }
     
     try:
