@@ -1,8 +1,8 @@
 using KoreNet.API.Services;
-
 using KoreNet.API.Handlers;
-using KoreNet.API.Services;
 using Common.Fabric;
+using Common.Fabric.Configuration;
+using Common.Fabric.HealthChecks;
 using Fabric.Data;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
@@ -12,8 +12,10 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
-using Microsoft.OpenApi.Models;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using KoreVault.Master.Extensions;
 using System.Net;
 using System.Net.Http;
@@ -28,6 +30,18 @@ builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddKoreVaultMasterServices();
+
+builder.Services.AddHealthChecks()
+    .AddCheck<KoreNetHealthCheck>("korenet")
+    .AddSqlServer(builder.Configuration.GetConnectionString("FabricDb") ?? "", name: "database")
+    .AddRedis(builder.Configuration.GetConnectionString("Redis") ?? "", name: "redis")
+    .AddRabbitMQ(builder.Configuration.GetConnectionString("RabbitMQ") ?? "", name: "rabbitmq");
+
+builder.Services.Configure<BankingOptions>(
+    builder.Configuration.GetSection(BankingOptions.SectionName));
+
+builder.Services.Configure<GovernanceOptions>(
+    builder.Configuration.GetSection(GovernanceOptions.SectionName));
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -414,7 +428,25 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
 app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/swagger", () => Results.Redirect("/swagger/index.html"));
-app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/index.html")); 
+app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/index.html"));
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
+app.MapHealthChecks("/health/startup", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("startup")
+});
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
+
 app.Run();
 
 public partial class Program { }
