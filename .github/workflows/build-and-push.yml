@@ -49,7 +49,7 @@ jobs:
     # --- Retrieve build secrets from koreconfigsa Key Vault ---
     - name: Retrieve build secrets
       id: build-secrets
-      uses: Azure/keyvault@v4
+      uses: azure/actions/keyvault-secrets@v1
       with:
         keyvault: koreconfigsa
         secrets: |
@@ -158,7 +158,7 @@ jobs:
     # --- Retrieve wildcard certificates from korenet-kv for umbrella only ---
     - name: Retrieve umbrella TLS certs
       id: umbrella-certs
-      uses: Azure/keyvault@v4
+      uses: azure/actions/keyvault-secrets@v1
       with:
         keyvault: korenet-kv
         secrets: |
