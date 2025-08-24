@@ -10,7 +10,7 @@ import json
 import datetime
 from decimal import Decimal
 
-KORENET_API_BASE = "http://localhost:8081"
+KORENET_API_BASE = "https://api.korenet.cloud/api"
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/api/pacs/webhook"
 
 SETTLEMENT_DATA = {

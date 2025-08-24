@@ -46,7 +46,7 @@ def check_okx_account_balance():
         print("🔍 Fetching OKX account balance...")
         
         response = requests.get(
-            "http://localhost:8081/api/Blockchain/balance",
+            "https://api.korenet.cloud/api/Blockchain/balance",
             headers=headers,
             timeout=30
         )

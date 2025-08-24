@@ -60,7 +60,7 @@ def test_okx_internal_transfer():
     try:
         print(f"\n🚀 Executing OKX internal account transfer...")
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120

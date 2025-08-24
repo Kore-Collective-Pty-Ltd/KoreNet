@@ -4,7 +4,7 @@ import requests
 import json
 import sys
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def approve_vip_user(user_id):
     """Approve VIP user for vault access"""

@@ -11,7 +11,7 @@ from datetime import datetime
 def execute_1000_usdt_transfer():
     """Execute 1000 USDT transfer with forced multi-signature authorization"""
     
-    base_url = "http://localhost:8081/api/transfer"
+    base_url = "https://api.korenet.cloud/api/transfer"
     
     operational_vault_id = "12345678-1234-5678-9abc-123456789012"
     
@@ -80,7 +80,7 @@ def execute_1000_usdt_transfer():
 def verify_transfer_status(transfer_id):
     """Verify transfer status"""
     try:
-        response = requests.get(f"http://localhost:8081/api/transfer/status/{transfer_id}")
+        response = requests.get(f"https://api.korenet.cloud/api/transfer/status/{transfer_id}")
         if response.status_code == 200:
             status = response.json()
             print(f"\n📊 Transfer Status: {status}")
