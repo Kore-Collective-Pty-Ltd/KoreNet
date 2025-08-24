@@ -240,7 +240,7 @@ X-PACS-Message-Type: pacs.008.001.08
 
 ### Service Endpoints
 - **KoreNet API**: https://api.korenet.cloud/api
-- **Fabric.Data gRPC**: http://localhost:5001
+- **Fabric.Data gRPC**: http://korenet-fabric-data:5001
 - **Protocol**: HTTP/2 enforced
 - **Authentication**: JWT Bearer tokens
 
