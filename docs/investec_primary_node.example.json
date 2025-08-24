@@ -25,8 +25,8 @@
     "custodianId": "TBD",
     "signers": ["TBD"],
     "multiSigThreshold": 2,
-    "weeklyLimit": 0,
-    "dailyLimit": 0,
+    "weeklyLimit": 1000000,
+    "dailyLimit": 100000,
     "balance": 0,
     "reference": "TBD"
   },
@@ -40,8 +40,8 @@
     "custodianId": "TBD",
     "signers": ["TBD"],
     "multiSigThreshold": 2,
-    "weeklyLimit": 0,
-    "dailyLimit": 0,
+    "weeklyLimit": 1000000,
+    "dailyLimit": 100000,
     "balance": 0,
     "reference": "TBD"
   },
@@ -56,8 +56,8 @@
     "custodianId": "TBD",
     "signers": ["TBD"],
     "multiSigThreshold": 2,
-    "weeklyLimit": 0,
-    "dailyLimit": 0,
+    "weeklyLimit": 1000000,
+    "dailyLimit": 100000,
     "balance": 0
   },
   "compliance": {
@@ -91,7 +91,7 @@
       "COMPLIANCE_CHECK"
     ],
     "escrowThreshold": 100000.0,
-    "autoReleaseEnabled": false,
+    "autoReleaseEnabled": true,
     "timeoutHours": 72
   },
   "flashline": {
@@ -104,19 +104,19 @@
     "timelineEnabled": true
   },
   "governance": {
-    "killSwitchEnabled": false,
-    "quarantineEnabled": false,
+    "killSwitchEnabled": true,
+    "quarantineEnabled": true,
     "amountCeilings": [
-      { "currency": "USD", "daily": 0, "perTx": 0 },
-      { "currency": "ZAR", "daily": 0, "perTx": 0 }
+      { "currency": "USD", "daily": 1000000, "perTx": 100000 },
+      { "currency": "ZAR", "daily": 15000000, "perTx": 1500000 }
     ],
     "velocityRules": [],
     "geofencing": [],
-    "aiRiskGates": false
+    "aiRiskGates": true
   },
   "optionalFeatures": {
-    "esgEnabled": false,
-    "tokenizedAssetsEnabled": false,
-    "aiDashboardsEnabled": false
+    "esgEnabled": true,
+    "tokenizedAssetsEnabled": true,
+    "aiDashboardsEnabled": true
   }
 }
