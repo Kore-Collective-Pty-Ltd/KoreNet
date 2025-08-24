@@ -25,34 +25,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install yq
-        run: |
-          sudo snap install yq
-
-      - name: Generate container matrix from Helm umbrella
+      - name: Generate container matrix from folders
         id: set-matrix
         run: |
-          UMBRELLA_DIR="Infrastructure/helm/korenet-umbrella"
+          UMBRELLA_DIR="$CHART_DIR"
           SERVICES=()
 
-          extract_images() {
-            local chart_dir="$1"
-            if [ -f "$chart_dir/values.yaml" ]; then
-              while IFS= read -r image; do
-                SERVICE_NAME=$(basename "$chart_dir")  # Only last folder name
-                SERVICES+=("$SERVICE_NAME")
-              done < <(yq e '.. | select(has("image")) | .image.repository' "$chart_dir/values.yaml")
-            fi
-          }
+          # Add umbrella chart itself
+          SERVICES+=("$(basename "$UMBRELLA_DIR")")
 
-          # Umbrella chart
-          extract_images "$UMBRELLA_DIR"
-
-          # Subcharts
+          # Add all subcharts
           if [ -d "$UMBRELLA_DIR/charts" ]; then
-            for subchart in "$UMBRELLA_DIR"/charts/*; do
+            for subchart in "$UMBRELLA_DIR/charts/"*; do
               if [ -d "$subchart" ]; then
-                extract_images "$subchart"
+                SERVICES+=("$(basename "$subchart")")
               fi
             done
           fi
@@ -86,14 +72,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Cache Azure CLI credentials
-        uses: actions/cache@v4
-        with:
-          path: ~/.azure
-          key: azure-${{ runner.os }}-${{ github.ref_name }}
-          restore-keys: |
-            azure-${{ runner.os }}-
 
       - name: Azure login
         uses: azure/login@v2
