@@ -53,7 +53,7 @@ def purchase_btc_on_okx(amount_btc: float):
     try:
         print(f"🚀 Executing vault BTC purchase...")
         response = requests.post(
-            "http://localhost:8081/api/Vault/btc-purchase",
+            "https://api.korenet.cloud/api/Vault/btc-purchase",
             json=purchase_payload,
             headers=headers,
             timeout=120
@@ -102,7 +102,7 @@ def execute_internal_transfer(amount_btc: float):
     try:
         print(f"🚀 Executing OKX internal account transfer...")
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120

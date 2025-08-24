@@ -101,5 +101,5 @@ if __name__ == '__main__':
     print("   - Bitcoin: http://localhost:8332") 
     print("   - Tron: http://localhost:8090")
     print("💰 KCSA Vault ready for transfers")
-    print("🌐 API running on http://localhost:8081")
+    print("🌐 API running on https://api.korenet.cloud/api")
     app.run(host='0.0.0.0', port=8081, debug=True)

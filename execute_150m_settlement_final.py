@@ -13,7 +13,7 @@ import time
 import hashlib
 from decimal import Decimal
 
-KORENET_API_BASE = "http://localhost:8081"
+KORENET_API_BASE = "https://api.korenet.cloud/api"
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
 WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/open-banking/webhooks/settlement"
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/api/pacs/webhook"

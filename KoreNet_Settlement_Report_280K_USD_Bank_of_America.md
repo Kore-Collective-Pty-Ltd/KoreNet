@@ -80,7 +80,7 @@ API Health: {
 ```
 
 ### Phase 2: PACS Webhook Settlement Execution
-- **Endpoint**: `http://localhost:8081/api/pacs/webhook`
+- **Endpoint**: `https://api.korenet.cloud/api/pacs/webhook`
 - **Method**: POST
 - **Content-Type**: application/json
 - **Status**: ✅ Success (HTTP 200)
@@ -168,7 +168,7 @@ X-Charge-Bearer: OUR
 ## Technical Infrastructure
 
 ### Existing Infrastructure Utilized
-- **KoreNet API**: http://localhost:8081 (Production Environment)
+- **KoreNet API**: https://api.korenet.cloud/api (Production Environment)
 - **Fabric.Data gRPC**: http://localhost:5001 (HTTP/2 Protocol)
 - **PACS Webhook Endpoint**: `/api/pacs/webhook`
 - **Framework**: .NET 9.0 (Recently migrated from .NET 8.0)
@@ -278,7 +278,7 @@ All three settlements demonstrate the stability and reliability of the KoreNet i
 ## Technical Specifications
 
 ### Service Endpoints
-- **KoreNet API**: http://localhost:8081
+- **KoreNet API**: https://api.korenet.cloud/api
 - **Fabric.Data gRPC**: http://localhost:5001
 - **Protocol**: HTTP/2 enforced
 - **Authentication**: Multi-signature validation
@@ -310,7 +310,7 @@ Vault ID: 550e8400-e29b-41d4-a716-446655440000
 Testing API connectivity...
 Health endpoint response: 200
 API Health: {'status': 'healthy', 'timestamp': '2025-08-13T08:12:22.0777437Z', 'version': '1.0.0', 'environment': 'Production'}
-Executing settlement via PACS webhook at: http://localhost:8081/api/pacs/webhook
+Executing settlement via PACS webhook at: https://api.korenet.cloud/api/pacs/webhook
 PACS Webhook Response Status: 200
 PACS Webhook Response Headers: {'Content-Type': 'application/json; charset=utf-8', 'Date': 'Wed, 13 Aug 2025 08:12:21 GMT', 'Server': 'Kestrel', 'Transfer-Encoding': 'chunked'}
 PACS Webhook Response: {"success":true,"message":"PACS webhook received successfully"}

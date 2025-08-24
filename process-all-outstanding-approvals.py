@@ -9,7 +9,7 @@ import json
 import time
 from datetime import datetime
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def get_pending_approvals_summary():
     """Get summary of all pending approvals for Bryan and Benjii"""

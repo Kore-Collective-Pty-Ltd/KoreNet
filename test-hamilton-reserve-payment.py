@@ -70,7 +70,7 @@ def test_api_endpoint_availability():
     print("\n🔗 Testing Hamilton Reserve API Endpoint Availability")
     print("=" * 70)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     endpoint = f"{base_url}/api/transfer/hamilton-reserve"
     
     try:

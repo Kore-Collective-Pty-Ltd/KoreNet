@@ -12,7 +12,7 @@ import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "http://localhost:8081"
+LOCAL_API_URL = "https://api.korenet.cloud/api"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # KCSA vault used as 4one7 Movement vault
 
 def check_api_connectivity():

@@ -4,7 +4,7 @@ import json
 import time
 
 BASE_URL = "https://api.korenet.cloud"
-LOCAL_URL = "http://localhost:8082"
+LOCAL_URL = "https://api.korenet.cloud/api"
 
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""

@@ -4,7 +4,7 @@ import json
 
 def test_validator_health():
     try:
-        response = requests.get("http://localhost:8081/api/validator/health", timeout=10)
+        response = requests.get("https://api.korenet.cloud/api/validator/health", timeout=10)
         if response.status_code == 200:
             print("✅ Validator coordination healthy")
             return True
