@@ -24,12 +24,12 @@
     { "name": "Bybit", "type": "Exchange", "endpoint": "https://api.bybit.com", "authMode": "APIKey", "apiKeyReference": "BYBIT-PROD-001", "enabled": true },
     { "name": "VALR", "type": "Exchange", "endpoint": "https://api.valr.com", "authMode": "APIKey", "apiKeyReference": "VALR-PROD-001", "enabled": true },
     { "name": "Upstream", "type": "Exchange", "endpoint": "https://api.upstream.exchange", "authMode": "APIKey", "apiKeyReference": "UPSTREAM-PROD-001", "enabled": true },
-    { "name": "Binance", "type": "Exchange", "endpoint": "https://api.binance.com", "authMode": "APIKey", "enabled": false },
-    { "name": "Kraken", "type": "Exchange", "endpoint": "https://api.kraken.com", "authMode": "APIKey", "enabled": false },
-    { "name": "OKX", "type": "Exchange", "endpoint": "https://www.okx.com", "authMode": "APIKey", "enabled": false },
-    { "name": "Luno", "type": "Exchange", "endpoint": "https://api.luno.com", "authMode": "APIKey", "enabled": false },
-    { "name": "Bitstamp", "type": "Exchange", "endpoint": "https://www.bitstamp.net/api", "authMode": "APIKey", "enabled": false },
-    { "name": "Coinbase", "type": "Exchange", "endpoint": "https://api.coinbase.com", "authMode": "APIKey", "enabled": false }
+    { "name": "Binance", "type": "Exchange", "endpoint": "https://api.binance.com", "authMode": "APIKey", "enabled": true },
+    { "name": "Kraken", "type": "Exchange", "endpoint": "https://api.kraken.com", "authMode": "APIKey", "enabled": true },
+    { "name": "OKX", "type": "Exchange", "endpoint": "https://www.okx.com", "authMode": "APIKey", "enabled": true },
+    { "name": "Luno", "type": "Exchange", "endpoint": "https://api.luno.com", "authMode": "APIKey", "enabled": true },
+    { "name": "Bitstamp", "type": "Exchange", "endpoint": "https://www.bitstamp.net/api", "authMode": "APIKey", "enabled": true },
+    { "name": "Coinbase", "type": "Exchange", "endpoint": "https://api.coinbase.com", "authMode": "APIKey", "enabled": true }
   ],
   "valeBridge": {
     "name": "Vale",
