@@ -39,12 +39,13 @@ jobs:
             if [ -f "$chart_dir/values.yaml" ]; then
               IMAGE_COUNT=$(yq e '.. | select(has("image")) | .image.repository' "$chart_dir/values.yaml" | wc -l)
               if [ "$IMAGE_COUNT" -gt 0 ]; then
+                # Only the last folder name
                 SERVICES+=("$(basename "$chart_dir")")
               fi
             fi
           }
 
-          # Umbrella chart
+          # Umbrella chart itself
           check_values "$UMBRELLA_DIR"
 
           # Subcharts
