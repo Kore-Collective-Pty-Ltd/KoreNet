@@ -1,4 +1,4 @@
-name: Build, Push & Sync Korenet Containers
+name: Build, Push & Deploy Korenet Umbrella
 
 on:
   push:
@@ -10,7 +10,7 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     env:
-      REGISTRY: ghcr.io/your-org      # Change to your registry
+      REGISTRY: ghcr.io/your-org
       VERSION: 2.0.5
 
     steps:
@@ -20,8 +20,11 @@ jobs:
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
 
-    - name: Install yq
-      run: sudo apt-get update && sudo apt-get install -y yq
+    - name: Install yq and Helm
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y yq
+        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
     - name: Log in to registry
       uses: docker/login-action@v3
@@ -33,39 +36,58 @@ jobs:
     - name: List all container projects
       id: all-projects
       run: |
-        # Assume every service/container has a Dockerfile in ./services/<name>
         PROJECTS=$(find ./services -maxdepth 1 -mindepth 1 -type d -exec basename {} \; | tr '\n' ' ')
         echo "projects=$PROJECTS" >> $GITHUB_OUTPUT
 
-    - name: List Helm umbrella services
-      id: umbrella-services
+    - name: Build and push all containers in parallel with cache
       run: |
-        SERVICES=$(yq e '.dependencies[].name' helm/korenet-umbrella/Chart.yaml | tr '\n' ' ')
-        echo "services=$SERVICES" >> $GITHUB_OUTPUT
+        echo "Starting parallel build for all projects..."
+        echo "${{ steps.all-projects.outputs.projects }}" | tr ' ' '\n' | xargs -P 4 -I {} bash -c '
+          echo "Building and pushing {}:$VERSION"
+          docker buildx build \
+            --tag $REGISTRY/{}:$VERSION \
+            --cache-from=type=registry,ref=$REGISTRY/{}:$VERSION \
+            --push \
+            ./services/{}
+        '
 
-    - name: Build and push all containers
+    - name: Update umbrella Chart.yaml and values.yaml
       run: |
         for project in ${{ steps.all-projects.outputs.projects }}; do
-          echo "Building and pushing $project:$VERSION..."
-          docker build -t $REGISTRY/$project:$VERSION ./services/$project
-          docker push $REGISTRY/$project:$VERSION
-        done
-
-    - name: Update umbrella values.yaml for matching services
-      run: |
-        for service in ${{ steps.umbrella-services.outputs.services }}; do
-          if [ -d "./services/$service" ]; then
-            echo "Updating values.yaml for $service..."
-            yq e -i ".${service}.image.tag = \"$VERSION\"" helm/korenet-umbrella/values.yaml
+          if ! yq e ".dependencies[] | select(.name == \"$project\")" helm/korenet-umbrella/Chart.yaml > /dev/null 2>&1; then
+            echo "Adding $project to umbrella Chart.yaml..."
+            yq e -i ".dependencies += [{\"name\": \"$project\", \"version\": \"$VERSION\", \"repository\": \"$REGISTRY/$project\"}]" helm/korenet-umbrella/Chart.yaml
           fi
+          echo "Setting values.yaml tag for $project..."
+          yq e -i ".${project}.image.tag = \"$VERSION\"" helm/korenet-umbrella/values.yaml
         done
 
-    - name: Commit updated values.yaml
+    - name: Commit updated Chart.yaml and values.yaml
       run: |
         git config user.name "github-actions"
         git config user.email "github-actions@users.noreply.github.com"
-        git add helm/korenet-umbrella/values.yaml
-        git commit -m "Update umbrella images to $VERSION" || echo "No changes to commit"
+        git add helm/korenet-umbrella/Chart.yaml helm/korenet-umbrella/values.yaml
+        git commit -m "Update umbrella images and add missing services to version $VERSION" || echo "No changes to commit"
         git push
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Set up Helm
+      run: curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+    - name: Deploy Umbrella Chart with dynamic image tags
+      run: |
+        SET_ARGS=""
+        for project in $(find ./services -maxdepth 1 -mindepth 1 -type d -exec basename {} \;); do
+          SET_ARGS="$SET_ARGS --set ${project}.image.tag=$VERSION"
+        done
+
+        helm upgrade --install korenet-umbrella helm/korenet-umbrella \
+          --namespace korenet --create-namespace $SET_ARGS
