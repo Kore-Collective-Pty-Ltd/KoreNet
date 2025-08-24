@@ -60,7 +60,7 @@ jobs:
           # Remove duplicates
           UNIQUE_SERVICES=($(printf "%s\n" "${SERVICES[@]}" | sort -u))
 
-          # Build JSON array
+          # Build proper JSON array for GitHub matrix
           MATRIX="{\"service\":["
           for i in "${!UNIQUE_SERVICES[@]}"; do
             MATRIX+="\"${UNIQUE_SERVICES[$i]}\""
