@@ -154,7 +154,7 @@ namespace KoreNet.API.Controllers
                 status = "Active",
                 provider = "Ultra Virtual Cards (Test)",
                 supportedCardTypes = new[] { "kore_black", "ambient_black", "tyme_card" },
-                testMode = true,
+                testMode = false,
                 timestamp = DateTime.UtcNow
             });
         }
