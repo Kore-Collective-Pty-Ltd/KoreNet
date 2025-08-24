@@ -28,7 +28,7 @@ def generate_jwt_token():
 def test_auth_endpoint():
     """Test the no-auth endpoint first"""
     try:
-        response = requests.get("http://localhost:8081/api/test-auth", timeout=5)
+        response = requests.get("https://api.korenet.cloud/api/test-auth", timeout=5)
         print(f"Test auth endpoint - Status: {response.status_code}")
         print(f"Response: {response.text}")
         return response.status_code == 200
@@ -55,7 +55,7 @@ def create_kcsa_vault_with_jwt(token):
     
     try:
         response = requests.post(
-            "http://localhost:8081/api/vault/paylockx",
+            "https://api.korenet.cloud/api/vault/paylockx",
             json=vault_data,
             headers=headers,
             timeout=10

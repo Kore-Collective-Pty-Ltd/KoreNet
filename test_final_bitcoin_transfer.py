@@ -97,7 +97,7 @@ def test_correct_bitcoin_transfer_format():
         }
     ]
     
-    endpoint_url = "http://localhost:8081/api/Transfer/bitcoin-transfer"
+    endpoint_url = "https://api.korenet.cloud/api/Transfer/bitcoin-transfer"
     
     for test_case in test_payloads:
         print(f"\n🔧 Testing: {test_case['name']}")
@@ -184,7 +184,7 @@ def execute_real_27_btc_transfer(working_payload_format):
     
     try:
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120  # Longer timeout for real blockchain operations

@@ -15,7 +15,7 @@ import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "http://localhost:8081"
+LOCAL_API_URL = "https://api.korenet.cloud/api"
 
 def create_vault_for_uganda_transfer():
     """Create a new PayLockX vault for the Uganda transfer"""

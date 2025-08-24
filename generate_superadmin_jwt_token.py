@@ -62,7 +62,7 @@ def test_token_authentication(token: str, api_base_url: str = "https://api.koren
     
     test_configs = [
         ("Production", api_base_url, True),  # verify=True for production
-        ("Localhost", "http://localhost:8081", False)  # no SSL for localhost
+        ("Production API", "https://api.korenet.cloud/api", True)  # production endpoint
     ]
     
     overall_success = False

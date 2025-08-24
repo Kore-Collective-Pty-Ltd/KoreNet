@@ -9,7 +9,7 @@ def check_validator_health():
     """Check if the validator service is healthy and in production mode"""
     try:
         print("🏥 Checking production validator service health...")
-        response = requests.get("http://localhost:8082/api/validator/health", timeout=10)
+        response = requests.get("https://api.korenet.cloud/api/validator/health", timeout=10)
         
         if response.status_code == 200:
             health_data = response.json()
@@ -64,10 +64,10 @@ def execute_eth_transfer():
     print()
     
     try:
-        print("🚀 Sending PRODUCTION transfer request to http://localhost:8082/api/validator/ethereum/transfer...")
+        print("🚀 Sending PRODUCTION transfer request to https://api.korenet.cloud/api/validator/ethereum/transfer...")
         
         response = requests.post(
-            "http://localhost:8082/api/validator/ethereum/transfer",
+            "https://api.korenet.cloud/api/validator/ethereum/transfer",
             json=transfer_payload,
             headers={"Content-Type": "application/json"},
             timeout=30

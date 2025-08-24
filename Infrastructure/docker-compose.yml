@@ -211,7 +211,7 @@ services:
       - BITCOIN_RPC_PASSWORD=${BITCOIN_RPC_PASSWORD:-bitcoin123}
       - DATABASE_URL=postgresql://postgres:password@postgresql:5432/korenet
       - JWT_SECRET=${JWT_SECRET:-korenet-bitcoin-service-secret}
-      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8081
+      - ALLOWED_ORIGINS=http://localhost:3000,https://api.korenet.cloud/api
       - RATE_LIMIT_MAX=1000
     depends_on:
       - bitcoin-node

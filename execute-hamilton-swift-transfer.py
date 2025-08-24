@@ -11,7 +11,7 @@ def execute_hamilton_swift_transfer():
     Using the specific MT103 details provided by the user
     """
     
-    api_base = "http://localhost:8081"
+    api_base = "https://api.korenet.cloud/api"
     
     transfer_request = {
         "vaultId": "hamilton_vault_1751987994",  # From :20: field
@@ -73,9 +73,8 @@ def execute_hamilton_swift_transfer():
             return False
             
     except requests.exceptions.ConnectionError:
-        print("❌ Connection Error: KoreNet API server not running on localhost:8081")
-        print("💡 Please start the KoreNet API server first:")
-        print("   cd KoreNet.API && dotnet run")
+        print("❌ Connection Error: KoreNet API server not accessible at https://api.korenet.cloud/api")
+        print("💡 Please verify the KoreNet API server is running in production mode")
         return False
         
     except Exception as e:

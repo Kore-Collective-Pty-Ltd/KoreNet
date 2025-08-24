@@ -60,7 +60,7 @@ The settlement required validation from three authorized signers:
 
 #### PACS Webhook Request
 ```
-Endpoint: http://localhost:8081/api/pacs/webhook
+Endpoint: https://api.korenet.cloud/api/pacs/webhook
 Method: POST
 Content-Type: application/json
 ```

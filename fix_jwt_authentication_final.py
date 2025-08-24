@@ -97,7 +97,7 @@ def test_all_configuration_sources():
                 'Accept': 'application/json'
             }
             
-            response = requests.get("http://localhost:8081/api/BunkerVault/status", headers=headers, timeout=10)
+            response = requests.get("https://api.korenet.cloud/api/BunkerVault/status", headers=headers, timeout=10)
             print(f"   Auth test: {response.status_code}")
             
             if response.status_code == 200:
@@ -154,7 +154,7 @@ def test_alternative_user_claims():
                 'Content-Type': 'application/json'
             }
             
-            response = requests.get("http://localhost:8081/api/BunkerVault/status", headers=headers, timeout=10)
+            response = requests.get("https://api.korenet.cloud/api/BunkerVault/status", headers=headers, timeout=10)
             print(f"    Status: {response.status_code}")
             
             if response.status_code == 200:

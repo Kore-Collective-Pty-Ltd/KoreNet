@@ -30,7 +30,7 @@ TRANSFERS = [
     }
 ]
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def execute_tron_validator_transfer(transfer):
     """Execute TRC20 USDT transfer using TronValidatorService"""

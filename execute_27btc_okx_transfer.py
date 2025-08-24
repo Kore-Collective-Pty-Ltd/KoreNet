@@ -62,7 +62,7 @@ def execute_27btc_okx_transfer():
     try:
         print(f"\n🚀 EXECUTING REAL 27 BTC TRANSFER...")
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120
