@@ -4,7 +4,7 @@ global:
   storageClass: "standard"
   
   certManager:
-    enabled: false
+    enabled: true
   
   domains:
     api: "api.korenet.local"
@@ -36,7 +36,7 @@ postgresql:
 redis:
   enabled: true
   auth:
-    enabled: false
+    enabled: true
   master:
     persistence:
       enabled: true
