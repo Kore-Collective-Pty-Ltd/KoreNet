@@ -327,7 +327,7 @@ if __name__ == "__main__":
     else:
         print("❌ KoreNet API: OFFLINE")
         print("⚠️  Cannot check vault status - infrastructure services not running")
-        print("💡 Start KoreNet API server on localhost:8081 to check vault status")
+        print("💡 Start KoreNet API server on https://api.korenet.cloud/api to check vault status")
     
     print(f"📄 Detailed report: {report_file}")
     
