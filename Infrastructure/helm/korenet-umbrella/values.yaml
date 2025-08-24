@@ -1348,6 +1348,20 @@ bitcoin-service:
           key: jwt-secret
     - name: ALLOWED_ORIGINS
       value: "https://api.korenet.cloud,https://vault.korenet.cloud,https://btc.korenet.cloud"
+
+cryptohost-service:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/cryptohost-service
+    tag: "1.0.0"
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
     - name: RATE_LIMIT_MAX
       value: "1000"
     - name: CHAINALYSIS_API_KEY

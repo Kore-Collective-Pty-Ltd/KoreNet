@@ -182,3 +182,7 @@ dependencies:
     version: "1.0.0"
     repository: "file://./charts/bitcoin-service"
     condition: bitcoin-service.enabled
+  - name: cryptohost-service
+    version: "1.0.0"
+    repository: "file://./charts/cryptohost-service"
+    condition: cryptohost-service.enabled
