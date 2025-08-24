@@ -29,6 +29,7 @@ jobs:
         id: set-matrix
         run: |
           SERVICES=$(find . -name Dockerfile -exec dirname {} \; | jq -R . | jq -s .)
+          echo "$SERVICES"
           echo "matrix={\"service\": $SERVICES}" >> $GITHUB_OUTPUT
 
   # --- Build images in parallel ---
