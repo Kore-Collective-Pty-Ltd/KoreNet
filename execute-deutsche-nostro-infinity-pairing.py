@@ -6,7 +6,7 @@ import os
 from datetime import datetime
 from requests.exceptions import RequestException
 
-BASE_URL = os.getenv("KORENET_API_URL", "http://localhost:8081")
+BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 PRODUCTION_URL = "https://api.korenet.cloud"
 
 def get_auth_token():

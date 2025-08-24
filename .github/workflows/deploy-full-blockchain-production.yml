@@ -98,6 +98,38 @@ jobs:
             --from-literal=bitcoin-rpc-user="${{ secrets.BITCOIN_RPC_USER }}" \
             --from-literal=bitcoin-rpc-password="${{ secrets.BITCOIN_RPC_PASSWORD }}" \
             --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl -n "${NS}" create secret generic bitcoin-credentials \
+            --from-literal=rpc-user="${{ secrets.BITCOIN_RPC_USER }}" \
+            --from-literal=rpc-password="${{ secrets.BITCOIN_RPC_PASSWORD }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl -n "${NS}" create secret generic compliance-secrets \
+            --from-literal=chainalysis-api-key="${{ secrets.CHAINALYSIS_API_KEY }}" \
+            --from-literal=elliptic-api-key="${{ secrets.ELLIPTIC_API_KEY }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl -n "${NS}" create secret generic external-api-secrets \
+            --from-literal=bitgo-token="${{ secrets.BITGO_ACCESS_TOKEN }}" \
+            --from-literal=blockcypher-token="${{ secrets.BLOCKCYPHER_TOKEN }}" \
+            --from-literal=fireblocks-api-key="${{ secrets.FIREBLOCKS_API_KEY }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl -n "${NS}" create secret generic bitcoin-service-secrets \
+            --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl -n "${NS}" create secret generic postgresql-credentials \
+            --from-literal=connection-string="postgresql://${{ secrets.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@postgresql:5432/korenet" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          echo "Creating CryptoHost service secrets..."
+          CRYPTOHOST_PASSWORD_HASH=$(echo -n "H@ppy123cryptohost_salt_korenet_2025" | openssl dgst -sha256 -binary | base64)
+          RSA_PRIVATE_KEY=$(openssl genrsa 2048 | base64 -w 0)
+          kubectl -n "${NS}" create secret generic cryptohost-service-secrets \
+            --from-literal=superadmin-password-hash="${CRYPTOHOST_PASSWORD_HASH}" \
+            --from-literal=rsa-private-key="${RSA_PRIVATE_KEY}" \
+            --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Helm dependency update
         working-directory: ${{ env.CHART_DIR }}
@@ -126,6 +158,12 @@ jobs:
             --set bitcoin-node.enabled=true \
             --set bitcoin-node.persistence.enabled=true \
             --set bitcoin-node.persistence.size=16384Gi \
+            --set bitcoin-service.enabled=true \
+            --set bitcoin-service.image.repository="${REGISTRY}/bitcoin-service" \
+            --set bitcoin-service.image.tag="${IMAGE_TAG}" \
+            --set cryptohost-service.enabled=true \
+            --set cryptohost-service.image.repository="${REGISTRY}/cryptohost-service" \
+            --set cryptohost-service.image.tag="${IMAGE_TAG}" \
             --set koreoracle-module.enabled=true \
             --set korebridge-module.enabled=true \
             --set korerouter-module.enabled=true \
@@ -179,6 +217,8 @@ jobs:
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=atomicswap-module
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=smartcontract-module
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=bitcoin-node
+          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=bitcoin-service
+          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=cryptohost-service
           
           echo "Checking blockchain services..."
           kubectl -n "${NS}" get services
@@ -192,6 +232,8 @@ jobs:
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/korebridge-module || true
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/atomicswap-module || true
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/smartcontract-module || true
+          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/bitcoin-service || true
+          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/cryptohost-service || true
 
       - name: Test blockchain endpoints
         run: |
@@ -214,7 +256,8 @@ jobs:
             "compliance.korenet.cloud"
             "security.korenet.cloud"
             "quest.korenet.cloud"
-            "crypto.korenet.cloud"
+            "cryptohost.korenet.cloud"
+            "btc.korenet.cloud"
           )
           
           for domain in "${blockchain_domains[@]}"; do

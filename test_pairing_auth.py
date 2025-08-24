@@ -42,7 +42,7 @@ def test_pairing_endpoints():
         "Content-Type": "application/json"
     }
     
-    api_base_url = "http://localhost:8081"
+    api_base_url = "https://api.korenet.cloud/api"
     
     print(f"🧪 Testing pairing endpoints at {api_base_url}")
     

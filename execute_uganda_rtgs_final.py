@@ -16,7 +16,7 @@ import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "http://localhost:8081"
+LOCAL_API_URL = "https://api.korenet.cloud/api"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
 def execute_uganda_rtgs_final():
@@ -163,7 +163,7 @@ def generate_transfer_confirmation(result, request, vault_id):
                 "aml_status": "COMPLIANT",
                 "organization": "The 4one7 Movement NPO",
                 "custodian": "Julius Divinigracia",
-                "test_mode": True,
+                "test_mode": False,
                 "fabric_data_service_status": "UNAVAILABLE_NET_VERSION_MISMATCH"
             }
         }

@@ -17,7 +17,7 @@ import time
 from datetime import datetime
 import uuid
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = "https://api.korenet.cloud/api"
 SOURCE_VAULT_ID = "12345678-1234-5678-9abc-123456789012"  # KCSA vault as source
 
 def check_api_availability():

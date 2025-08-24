@@ -3,7 +3,7 @@ import requests
 import json
 import time
 
-BASE_URL = "http://localhost:8082"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def execute_3_btc_transfer():
     """Execute 3 BTC transfer to Bryan's wallet"""

@@ -9,7 +9,7 @@ import json
 import datetime
 from decimal import Decimal
 
-KORENET_API_BASE = "http://localhost:8081"
+KORENET_API_BASE = "https://api.korenet.cloud/api"
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
 
 SETTLEMENT_DATA = {
