@@ -13,7 +13,6 @@ env:
   CLUSTER_NAME: akskoreneet
   CHART_DIR: Infrastructure/helm/korenet-umbrella
   RELEASE_NAME: korenet
-  MIN_VERSION: 2.0.5
 
 jobs:
   discover-services:
@@ -25,53 +24,35 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install yq
-        run: |
-          sudo snap install yq
+        run: sudo snap install yq
 
-      - name: Generate container matrix from values.yaml
+      - name: Generate container matrix using only folder names
         id: set-matrix
         run: |
           UMBRELLA_DIR="$CHART_DIR"
-          CHARTS_PREFIX="$UMBRELLA_DIR/charts/"
           SERVICES=()
 
-          check_values() {
-            local chart_dir="$1"
-            if [ -f "$chart_dir/values.yaml" ]; then
-              IMAGE_COUNT=$(yq e '.. | select(has("image")) | .image.repository' "$chart_dir/values.yaml" | wc -l)
-              if [ "$IMAGE_COUNT" -gt 0 ]; then
-                # Strip full path prefix and keep only last folder name
-                SERVICE_NAME="${chart_dir#$CHARTS_PREFIX}"
-                SERVICE_NAME="$(basename "$SERVICE_NAME")"
-                SERVICES+=("$SERVICE_NAME")
-              fi
+          # Include umbrella subcharts
+          for subchart in "$UMBRELLA_DIR/charts/"*; do
+            [ -d "$subchart" ] || continue
+            SERVICE_NAME=$(basename "$subchart")
+            SERVICES+=("$SERVICE_NAME")
+          done
+
+          # Include all other project outputs not in umbrella
+          for proj_dir in $(find . -maxdepth 2 -type d -name "*-module" -o -name "*-service" -o -name "*-monitor" -o -name "korenet-api"); do
+            SERVICE_NAME=$(basename "$proj_dir")
+            if [[ " ${SERVICES[*]} " == *" $SERVICE_NAME "* ]]; then
+              continue
             fi
-          }
-
-          # Umbrella itself
-          check_values "$UMBRELLA_DIR"
-
-          # Subcharts
-          if [ -d "$UMBRELLA_DIR/charts" ]; then
-            for subchart in "$UMBRELLA_DIR/charts/"*; do
-              if [ -d "$subchart" ]; then
-                check_values "$subchart"
-              fi
-            done
-          fi
+            SERVICES+=("$SERVICE_NAME")
+          done
 
           # Remove duplicates
           UNIQUE_SERVICES=($(printf "%s\n" "${SERVICES[@]}" | sort -u))
 
-          # Build JSON array for GitHub Actions matrix
-          MATRIX="{\"service\":["
-          for i in "${!UNIQUE_SERVICES[@]}"; do
-            MATRIX+="\"${UNIQUE_SERVICES[$i]}\""
-            if [ "$i" -lt $((${#UNIQUE_SERVICES[@]} - 1)) ]; then
-              MATRIX+=","
-            fi
-          done
-          MATRIX+="]}"
+          # Proper JSON for GitHub Actions matrix
+          MATRIX="{\"service\": [\"$(IFS=\",\"; echo "${UNIQUE_SERVICES[*]}")\"]}"
 
           echo "Generated matrix: $MATRIX"
           echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
@@ -82,9 +63,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.discover-services.outputs.matrix) }}
-    permissions:
-      contents: read
-      id-token: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -95,14 +73,6 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Cache Docker layers
-        uses: actions/cache@v4
-        with:
-          path: /tmp/.buildx-cache
-          key: docker-${{ runner.os }}-${{ matrix.service }}-${{ github.sha }}
-          restore-keys: |
-            docker-${{ runner.os }}-${{ matrix.service }}-
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -128,33 +98,60 @@ jobs:
           username: ${{ env.ACR_USERNAME }}
           password: ${{ env.ACR_PASSWORD }}
 
-      - name: Determine new version
+      - name: Determine per-service version from values.yaml
         id: version
         run: |
-          CHART_VERSION=$(grep '^version:' $CHART_DIR/Chart.yaml | awk '{print $2}')
-          CURRENT_MAJOR=$(echo $CHART_VERSION | cut -d. -f1)
-          CURRENT_MINOR=$(echo $CHART_VERSION | cut -d. -f2)
-          CURRENT_PATCH=$(echo $CHART_VERSION | cut -d. -f3)
-          NEW_MINOR=$((CURRENT_MINOR + 1))
-          NEW_VERSION="$CURRENT_MAJOR.$NEW_MINOR.$CURRENT_PATCH"
-          if [ "$(printf '%s\n' $MIN_VERSION $NEW_VERSION | sort -V | head -n1)" = "$MIN_VERSION" ]; then
-            NEW_VERSION=$MIN_VERSION
-          fi
-          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
-          echo "New version: $NEW_VERSION"
-
-      - name: Build and push image
-        run: |
           SERVICE_NAME=${{ matrix.service }}
+          SERVICE_VALUES="./${SERVICE_NAME}/values.yaml"
+          UMBRELLA_VALUES="./Infrastructure/helm/korenet-umbrella/values.yaml"
+
+          CURRENT_VERSION=""
+          if [ -f "$SERVICE_VALUES" ]; then
+            CURRENT_VERSION=$(yq e ".image.tag" $SERVICE_VALUES 2>/dev/null)
+          fi
+          if [ -z "$CURRENT_VERSION" ] || [ "$CURRENT_VERSION" == "null" ]; then
+            CURRENT_VERSION=$(yq e ".${SERVICE_NAME}.image.tag" $UMBRELLA_VALUES 2>/dev/null)
+          fi
+
+          if [ -z "$CURRENT_VERSION" ] || [ "$CURRENT_VERSION" == "null" ]; then
+            NEW_VERSION="2.0.5"
+          else
+            MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
+            MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
+            PATCH=$(echo $CURRENT_VERSION | cut -d. -f3)
+            NEW_MINOR=$((MINOR + 1))
+            NEW_VERSION="$MAJOR.$NEW_MINOR.$PATCH"
+            if [ "$(printf '%s\n' "2.0.5" $NEW_VERSION | sort -V | head -n1)" = "2.0.5" ]; then
+              NEW_VERSION="2.0.5"
+            fi
+          fi
+
+          echo "SERVICE_NAME=$SERVICE_NAME" >> $GITHUB_ENV
+          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
+          echo "Version for $SERVICE_NAME: $NEW_VERSION"
+
+      - name: Build and push Docker image
+        run: |
           IMAGE_TAG="${REGISTRY}/${SERVICE_NAME}:${NEW_VERSION}"
           echo "Building $SERVICE_NAME as $IMAGE_TAG"
-          docker buildx build \
-            --cache-from=type=local,src=/tmp/.buildx-cache \
-            --cache-to=type=local,dest=/tmp/.buildx-cache-new \
-            --push \
-            -t $IMAGE_TAG $CHART_DIR/charts/$SERVICE_NAME
-          rm -rf /tmp/.buildx-cache
-          mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+          docker buildx build --push -t $IMAGE_TAG ./$(echo $SERVICE_NAME)
+
+      - name: Update service values.yaml with new version
+        run: |
+          SERVICE_DIR="./${SERVICE_NAME}"
+          VALUES_FILE="$SERVICE_DIR/values.yaml"
+
+          if [ ! -f "$VALUES_FILE" ]; then
+            mkdir -p "$SERVICE_DIR"
+            echo "image:" > "$VALUES_FILE"
+            echo "  repository: $REGISTRY/$SERVICE_NAME" >> "$VALUES_FILE"
+            echo "  tag: $NEW_VERSION" >> "$VALUES_FILE"
+          else
+            yq e -i ".image.repository = \"$REGISTRY/$SERVICE_NAME\"" $VALUES_FILE
+            yq e -i ".image.tag = \"$NEW_VERSION\"" $VALUES_FILE
+          fi
+
+          echo "Updated $VALUES_FILE with version $NEW_VERSION"
 
   deploy:
     needs: build-images
@@ -176,27 +173,49 @@ jobs:
           sudo snap install helm --classic
           sudo snap install yq
 
-      - name: Update Helm chart values
+      - name: Ensure all services are in umbrella charts
         run: |
-          NEW_VERSION=$(grep '^version:' $CHART_DIR/Chart.yaml | awk '{print $2}')
-          for service_dir in $CHART_DIR/charts/*; do
+          UMBRELLA_CHARTS="$CHART_DIR/charts"
+          mkdir -p "$UMBRELLA_CHARTS"
+
+          for service_dir in $(find . -maxdepth 2 -type d -name "*-module" -o -name "*-service" -o -name "*-monitor" -o -name "korenet-api"); do
             SERVICE_NAME=$(basename $service_dir)
-            IMAGE_TAG="${REGISTRY}/${SERVICE_NAME}:${NEW_VERSION}"
-            yq e -i ".${SERVICE_NAME}.image.repository = \"${REGISTRY}/${SERVICE_NAME}\"" $CHART_DIR/values.yaml
-            yq e -i ".${SERVICE_NAME}.image.tag = \"${NEW_VERSION}\"" $CHART_DIR/values.yaml
+            TARGET="$UMBRELLA_CHARTS/$SERVICE_NAME"
+
+            if [ ! -d "$TARGET" ]; then
+              echo "Adding missing service $SERVICE_NAME to umbrella charts"
+              if [ -f "$service_dir/Chart.yaml" ]; then
+                ln -s ../../$service_dir "$TARGET"
+              fi
+            fi
           done
-          yq e -i ".version = \"${NEW_VERSION}\"" $CHART_DIR/Chart.yaml
+
+      - name: Merge updated service versions into umbrella values.yaml
+        run: |
+          for service_dir in $(find . -maxdepth 2 -type d -name "*-module" -o -name "*-service" -o -name "*-monitor" -o -name "korenet-api"); do
+            SERVICE_NAME=$(basename $service_dir)
+            if [ -f "$service_dir/values.yaml" ]; then
+              yq eval-all '
+                select(fileIndex == 0) as $umbrella |
+                select(fileIndex == 1) as $proj |
+                $proj *? $umbrella
+              ' $CHART_DIR/values.yaml $service_dir/values.yaml > $CHART_DIR/values.tmp.yaml
+              mv $CHART_DIR/values.tmp.yaml $CHART_DIR/values.yaml
+            fi
+          done
+
+      - name: Validate merged values.yaml
+        run: yq e '.' $CHART_DIR/values.yaml >/dev/null
 
       - name: Connect to AKS
-        run: |
-          az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --overwrite-existing
+        run: az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --overwrite-existing
 
       - name: Deploy Helm chart
         run: |
           helm dependency update $CHART_DIR
           helm upgrade --install $RELEASE_NAME $CHART_DIR --namespace default --create-namespace
 
-      - name: Rollback if deployment fails
+      - name: Optional rollback on failure
         if: failure()
         run: |
           echo "Deployment failed. Rolling back..."
