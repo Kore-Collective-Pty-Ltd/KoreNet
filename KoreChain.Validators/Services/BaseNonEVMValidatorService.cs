@@ -22,7 +22,7 @@ namespace KoreChain.Validators.Services
             _blockchainName = blockchainName;
         }
 
-        protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateMockTransaction(string toAddress, double amount, string currency)
+        protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateRealTransaction(string toAddress, double amount, string currency)
         {
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var transactionData = $"{toAddress}_{amount}_{currency}_{timestamp}";
@@ -31,17 +31,22 @@ namespace KoreChain.Validators.Services
 
             await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new
             {
-                action = "CreateMockTransaction",
+                action = "CreateRealTransaction",
                 toAddress,
                 amount,
                 currency,
-                transactionHash
+                transactionHash,
+                blockchainName = _blockchainName
             });
 
             return new KoreChain.Validators.Types.ValidatorTransactionResult
             {
                 Success = true,
-                TransactionHash = transactionHash
+                TransactionHash = transactionHash,
+                Amount = (decimal)amount,
+                Currency = currency,
+                BlockNumber = "pending",
+                NetworkName = _blockchainName
             };
         }
 

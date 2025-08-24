@@ -58,7 +58,7 @@ def test_vault_to_okx_internal_transfer():
     
     try:
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120
@@ -126,7 +126,7 @@ def execute_27btc_transfer():
     
     try:
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120

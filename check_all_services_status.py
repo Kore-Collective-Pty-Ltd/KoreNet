@@ -17,7 +17,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 SERVICES = {
     "KoreNet.API": {
-        "url": "http://localhost:8081",
+        "url": "https://api.korenet.cloud/api",
         "health_endpoint": "/health",
         "port": 8081,
         "description": "Main API Gateway"

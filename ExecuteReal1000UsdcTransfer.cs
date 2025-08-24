@@ -40,7 +40,7 @@ namespace KoreNet.RealTransfer
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
                 Console.WriteLine("Executing transfer through KoreNet API...");
-                var response = await httpClient.PostAsync("http://localhost:8081/api/transfer/execute", content);
+                var response = await httpClient.PostAsync("https://api.korenet.cloud/api/transfer/execute", content);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -106,7 +106,7 @@ namespace KoreNet.RealTransfer
                 
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-                var response = await httpClient.PostAsync("http://localhost:8081/api/validator/ethereum/transfer", content);
+                var response = await httpClient.PostAsync("https://api.korenet.cloud/api/validator/ethereum/transfer", content);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -145,7 +145,7 @@ namespace KoreNet.RealTransfer
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
                 Console.WriteLine("Attempting bunker vault withdrawal...");
-                var response = await httpClient.PostAsync("http://localhost:8081/api/bunkervault/command", content);
+                var response = await httpClient.PostAsync("https://api.korenet.cloud/api/bunkervault/command", content);
                 
                 if (response.IsSuccessStatusCode)
                 {
