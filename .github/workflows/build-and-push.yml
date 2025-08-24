@@ -1,83 +1,71 @@
-name: Build and Push KoreNet Containers
+name: Build, Push & Sync Korenet Containers
 
 on:
   push:
-    branches: [ main ]
-    paths:
-      - 'KoreNet.API/**'
-      - 'Common.Fabric/**'
-      - 'Fabric.Data/**'
-      - 'GlobalMesh.Dashboard/**'
-      - '.github/workflows/build-and-push.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'KoreNet.API/**'
-      - 'Common.Fabric/**'
-      - 'Fabric.Data/**'
-      - 'GlobalMesh.Dashboard/**'
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  packages: write
-  id-token: write
-
-env:
-  REGISTRY: korenetsacr.azurecr.io
-  IMAGE_NAME: korenet/api
-  
-concurrency:
-  group: build-push-${{ github.ref }}
-  cancel-in-progress: false
+    branches:
+      - main
+      - release/*
 
 jobs:
   build-and-push:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    env:
+      REGISTRY: ghcr.io/your-org      # Change to your registry
+      VERSION: 2.0.5
+
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    - name: Checkout repository
+      uses: actions/checkout@v3
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '9.0.x'
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
 
-      - name: Azure Login
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+    - name: Install yq
+      run: sudo apt-get update && sudo apt-get install -y yq
 
-      - name: Login to Azure Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.AZURE_CLIENT_ID }}
-          password: ${{ secrets.AZURE_CLIENT_SECRET }}
+    - name: Log in to registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ secrets.REGISTRY_USER }}
+        password: ${{ secrets.REGISTRY_TOKEN }}
 
-      - name: Build and test
-        continue-on-error: true
-        run: |
-          dotnet restore KoreNet.Solution.sln
-          dotnet build KoreNet.Solution.sln -c Release --no-restore --verbosity quiet
-          dotnet test KoreNet.Solution.sln --no-restore --verbosity quiet --logger "console;verbosity=minimal"
+    - name: List all container projects
+      id: all-projects
+      run: |
+        # Assume every service/container has a Dockerfile in ./services/<name>
+        PROJECTS=$(find ./services -maxdepth 1 -mindepth 1 -type d -exec basename {} \; | tr '\n' ' ')
+        echo "projects=$PROJECTS" >> $GITHUB_OUTPUT
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+    - name: List Helm umbrella services
+      id: umbrella-services
+      run: |
+        SERVICES=$(yq e '.dependencies[].name' helm/korenet-umbrella/Chart.yaml | tr '\n' ' ')
+        echo "services=$SERVICES" >> $GITHUB_OUTPUT
 
-    
-      - name: Build and push GlobalMesh Dashboard
-        uses: docker/build-push-action@v5
-        with:
-          context: GlobalMesh.Dashboard
-          file: GlobalMesh.Dashboard/Dockerfile
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:${{ github.sha }}
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:latest
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:2.0.1
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+    - name: Build and push all containers
+      run: |
+        for project in ${{ steps.all-projects.outputs.projects }}; do
+          echo "Building and pushing $project:$VERSION..."
+          docker build -t $REGISTRY/$project:$VERSION ./services/$project
+          docker push $REGISTRY/$project:$VERSION
+        done
+
+    - name: Update umbrella values.yaml for matching services
+      run: |
+        for service in ${{ steps.umbrella-services.outputs.services }}; do
+          if [ -d "./services/$service" ]; then
+            echo "Updating values.yaml for $service..."
+            yq e -i ".${service}.image.tag = \"$VERSION\"" helm/korenet-umbrella/values.yaml
+          fi
+        done
+
+    - name: Commit updated values.yaml
+      run: |
+        git config user.name "github-actions"
+        git config user.email "github-actions@users.noreply.github.com"
+        git add helm/korenet-umbrella/values.yaml
+        git commit -m "Update umbrella images to $VERSION" || echo "No changes to commit"
+        git push
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
