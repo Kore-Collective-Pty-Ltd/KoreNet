@@ -8,7 +8,7 @@ import secrets
 import base64
 from datetime import datetime, timedelta
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def generate_secure_api_key():
     """Generate a secure API key using the same format as KoreNet"""

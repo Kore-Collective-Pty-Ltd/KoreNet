@@ -11,7 +11,7 @@ import jwt
 import time
 from decimal import Decimal
 
-KORENET_API_BASE = "http://localhost:8081"
+KORENET_API_BASE = "https://api.korenet.cloud/api"
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
 
 MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEBrb3JlbmV0LnZpcCIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTc1MTQyNzM3NiwiaWF0IjoxNzUxNDIwMTc2LCJuYW1lIjoiY2ZvLmF1dGhvcml6ZWRAa29yZW5ldC52aXAiLCJyb2xlIjoidmF1bHRfYWRtaW4iLCJ2YXVsdF9hY2Nlc3MiOlsia2NzYSJdfQ.example'

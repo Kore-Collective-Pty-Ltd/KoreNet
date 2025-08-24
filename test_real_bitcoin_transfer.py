@@ -60,7 +60,7 @@ def execute_real_bitcoin_transfer():
     
     try:
         response = requests.post(
-            "http://localhost:8081/api/vault/transfer-to-wallet",
+            "https://api.korenet.cloud/api/vault/transfer-to-wallet",
             json=transfer_payload,
             headers=headers,
             timeout=60
