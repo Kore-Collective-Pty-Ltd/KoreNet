@@ -32,6 +32,7 @@ jobs:
         id: set-matrix
         run: |
           UMBRELLA_DIR="$CHART_DIR"
+          CHARTS_PREFIX="$UMBRELLA_DIR/charts/"
           SERVICES=()
 
           check_values() {
@@ -39,13 +40,15 @@ jobs:
             if [ -f "$chart_dir/values.yaml" ]; then
               IMAGE_COUNT=$(yq e '.. | select(has("image")) | .image.repository' "$chart_dir/values.yaml" | wc -l)
               if [ "$IMAGE_COUNT" -gt 0 ]; then
-                # Only the last folder name
-                SERVICES+=("$(basename "$chart_dir")")
+                # Strip full path prefix and keep only last folder name
+                SERVICE_NAME="${chart_dir#$CHARTS_PREFIX}"
+                SERVICE_NAME="$(basename "$SERVICE_NAME")"
+                SERVICES+=("$SERVICE_NAME")
               fi
             fi
           }
 
-          # Umbrella chart itself
+          # Umbrella itself
           check_values "$UMBRELLA_DIR"
 
           # Subcharts
@@ -60,7 +63,7 @@ jobs:
           # Remove duplicates
           UNIQUE_SERVICES=($(printf "%s\n" "${SERVICES[@]}" | sort -u))
 
-          # Build proper JSON array for GitHub matrix
+          # Build JSON array for GitHub Actions matrix
           MATRIX="{\"service\":["
           for i in "${!UNIQUE_SERVICES[@]}"; do
             MATRIX+="\"${UNIQUE_SERVICES[$i]}\""
