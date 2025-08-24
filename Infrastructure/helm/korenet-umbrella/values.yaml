@@ -16,7 +16,6 @@ env:
   MIN_VERSION: 2.0.5
 
 jobs:
-  # --- Discover all containers dynamically ---
   discover-services:
     runs-on: ubuntu-latest
     outputs:
@@ -25,20 +24,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate container matrix from folders
+      - name: Install yq
+        run: |
+          sudo snap install yq
+
+      - name: Generate container matrix from values.yaml
         id: set-matrix
         run: |
           UMBRELLA_DIR="$CHART_DIR"
           SERVICES=()
 
-          # Add umbrella chart itself
-          SERVICES+=("$(basename "$UMBRELLA_DIR")")
+          check_values() {
+            local chart_dir="$1"
+            if [ -f "$chart_dir/values.yaml" ]; then
+              IMAGE_COUNT=$(yq e '.. | select(has("image")) | .image.repository' "$chart_dir/values.yaml" | wc -l)
+              if [ "$IMAGE_COUNT" -gt 0 ]; then
+                SERVICES+=("$(basename "$chart_dir")")
+              fi
+            fi
+          }
 
-          # Add all subcharts
+          # Umbrella chart
+          check_values "$UMBRELLA_DIR"
+
+          # Subcharts
           if [ -d "$UMBRELLA_DIR/charts" ]; then
             for subchart in "$UMBRELLA_DIR/charts/"*; do
               if [ -d "$subchart" ]; then
-                SERVICES+=("$(basename "$subchart")")
+                check_values "$subchart"
               fi
             done
           fi
@@ -59,7 +72,6 @@ jobs:
           echo "Generated matrix: $MATRIX"
           echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
 
-  # --- Build images in parallel ---
   build-images:
     needs: discover-services
     runs-on: ubuntu-latest
@@ -136,11 +148,10 @@ jobs:
             --cache-from=type=local,src=/tmp/.buildx-cache \
             --cache-to=type=local,dest=/tmp/.buildx-cache-new \
             --push \
-            -t $IMAGE_TAG ./charts/$SERVICE_NAME
+            -t $IMAGE_TAG $CHART_DIR/charts/$SERVICE_NAME
           rm -rf /tmp/.buildx-cache
           mv /tmp/.buildx-cache-new /tmp/.buildx-cache
 
-  # --- Deploy all services ---
   deploy:
     needs: build-images
     if: ${{ success() && github.ref == 'refs/heads/main' }}
@@ -163,9 +174,8 @@ jobs:
 
       - name: Update Helm chart values
         run: |
-          echo "Updating Helm values..."
           NEW_VERSION=$(grep '^version:' $CHART_DIR/Chart.yaml | awk '{print $2}')
-          for service_dir in $(find . -name Dockerfile -exec dirname {} \;); do
+          for service_dir in $CHART_DIR/charts/*; do
             SERVICE_NAME=$(basename $service_dir)
             IMAGE_TAG="${REGISTRY}/${SERVICE_NAME}:${NEW_VERSION}"
             yq e -i ".${SERVICE_NAME}.image.repository = \"${REGISTRY}/${SERVICE_NAME}\"" $CHART_DIR/values.yaml
