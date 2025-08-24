@@ -413,8 +413,8 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
 }));
 app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
-app.MapGet("/swagger", () =&gt; Results.Redirect("/swagger/index.html"));
-app.MapMethods("/swagger", new[] { "HEAD" }, () =&gt; Results.Redirect("/swagger/index.html")); 
+app.MapGet("/swagger", () => Results.Redirect("/swagger/index.html"));
+app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/index.html")); 
 app.Run();
 
 public partial class Program { }
