@@ -123,6 +123,24 @@ jobs:
             --from-literal=connection-string="postgresql://${{ secrets.POSTGRES_USER }}:${{ secrets.POSTGRES_PASSWORD }}@postgresql:5432/korenet" \
             --dry-run=client -o yaml | kubectl apply -f -
           
+          kubectl -n "${NS}" create secret generic governance-config \
+            --from-file=governance-policy.json=./configs/governance-policy.prod.json \
+            --from-literal=escrow.timeoutHours="24" \
+            --from-literal=killSwitch.enabled="true" \
+            --from-literal=quarantine.enabled="true" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl -n "${NS}" create secret generic redis-auth \
+            --from-literal=redis-password="$(openssl rand -base64 32)" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl -n "${NS}" create secret generic banking-config \
+            --from-literal=escrow.autoRelease="true" \
+            --from-literal=banking.features.escrowEnabled="true" \
+            --from-literal=banking.features.stpEnabled="true" \
+            --from-literal=banking.features.ledgerSyncEnabled="true" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
           echo "Creating CryptoHost service secrets..."
           CRYPTOHOST_PASSWORD_HASH=$(echo -n "H@ppy123cryptohost_salt_korenet_2025" | openssl dgst -sha256 -binary | base64)
           RSA_PRIVATE_KEY=$(openssl genrsa 2048 | base64 -w 0)
