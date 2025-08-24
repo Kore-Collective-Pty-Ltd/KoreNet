@@ -93,7 +93,7 @@ namespace KoreNet.API.Handlers
                 ExpiryDate = expiryDate,
                 CVV = cvv,
                 Provider = "Ultra Virtual Cards",
-                TestMode = true
+                TestMode = false
             };
 
             await _auditTrail.LogAsync("MorrisonUltraCardRequest", new
