@@ -1,7 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
-
 using System.IO;
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
@@ -9,7 +7,6 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreSettlement.Module.Services;
 using KoreSettlement.Module.Protos;
-
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -17,7 +14,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
-using KoreSettlement.Module.Protos;
 
 namespace KoreNet.API.Controllers
 {
@@ -144,6 +140,73 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("liquidity-bridge-crypto-transfer")]
+        public async Task<IActionResult> LiquidityBridgeCryptoTransfer([FromBody] LiquidityBridgeCryptoTransferRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new { success = false, error = "Invalid request" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.Currency) || request.Currency.ToUpper() != "USDT")
+                {
+                    return BadRequest(new { success = false, error = "Currency must be USDT" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.Network) || request.Network.ToUpper() != "ERC20")
+                {
+                    return BadRequest(new { success = false, error = "Network must be ERC20" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.ToAddress) || !request.ToAddress.StartsWith("0x") || request.ToAddress.Length != 42)
+                {
+                    return BadRequest(new { success = false, error = "Invalid destination address" });
+                }
+
+                if (!request.ApprovedExecution || request.Signers == null || !request.Signers.Contains("bryan-maiden") || !request.Signers.Contains("general-benjii"))
+                {
+                    return BadRequest(new { success = false, error = "Approved execution with required signers is mandatory" });
+                }
+
+                var result = await _transferHandler.ProcessLiquidityBridgeCryptoTransferAsync(
+                    request.SourceBridge,
+                    request.ToAddress,
+                    request.Amount,
+                    request.Currency,
+                    request.Network,
+                    request.Signers,
+                    request.ApprovedExecution
+                );
+
+                if (result.Success)
+                {
+                    var regen = await _pdfService.EnqueueRegenerationAsync(result.TransferId);
+                    if (regen.enqueued)
+                    {
+                        _pdfQueue.Enqueue(result.TransferId);
+                    }
+
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        blockchainTxId = result.BlockchainTxId,
+                        sourceBridge = request.SourceBridge,
+                        message = result.Message,
+                        pdfEnqueued = regen.enqueued
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
             }
         }
 
@@ -4378,5 +4441,15 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
             }
         }
+    }
+    public class LiquidityBridgeCryptoTransferRequest
+    {
+        public string SourceBridge { get; set; }
+        public string Currency { get; set; }
+        public string Network { get; set; }
+        public double Amount { get; set; }
+        public string ToAddress { get; set; }
+        public bool ApprovedExecution { get; set; }
+        public string[] Signers { get; set; }
     }
 }
