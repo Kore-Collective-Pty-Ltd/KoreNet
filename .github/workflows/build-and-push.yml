@@ -10,8 +10,11 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     env:
-      REGISTRY: ghcr.io/your-org
-      VERSION: 2.0.5
+      REGISTRY: korenetsacr.azurecr.io
+      RESOURCE_GROUP: korenetprod
+      CLUSTER_NAME: akskoreneet
+      CHART_DIR: Infrastructure/helm/korenet-umbrella
+      RELEASE_NAME: korenet
 
     steps:
     - name: Checkout repository
@@ -26,47 +29,117 @@ jobs:
         sudo apt-get install -y yq
         curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
-    - name: Log in to registry
+    - name: Azure login using Service Principal
+      uses: azure/login@v1
+      with:
+        creds: |
+          {
+            "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+            "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+            "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+            "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+          }
+
+    - name: Set AKS context
+      uses: azure/aks-set-context@v2
+      with:
+        resource-group: ${{ env.RESOURCE_GROUP }}
+        cluster-name: ${{ env.CLUSTER_NAME }}
+
+    # --- Retrieve build secrets from koreconfigsa Key Vault ---
+    - name: Retrieve build secrets
+      id: build-secrets
+      uses: azure/kv@v1
+      with:
+        keyvault: koreconfigsa
+        secrets: |
+          ACR_USERNAME
+          ACR_PASSWORD
+
+    - name: Set env for Docker login
+      run: |
+        echo "ACR_USERNAME=${{ steps.build-secrets.outputs.ACR_USERNAME }}" >> $GITHUB_ENV
+        echo "ACR_PASSWORD=${{ steps.build-secrets.outputs.ACR_PASSWORD }}" >> $GITHUB_ENV
+
+    - name: Login to Azure Container Registry
       uses: docker/login-action@v3
       with:
         registry: ${{ env.REGISTRY }}
-        username: ${{ secrets.REGISTRY_USER }}
-        password: ${{ secrets.REGISTRY_TOKEN }}
+        username: ${{ env.ACR_USERNAME }}
+        password: ${{ env.ACR_PASSWORD }}
 
+    # --- List all container projects ---
     - name: List all container projects
       id: all-projects
       run: |
         PROJECTS=$(find ./services -maxdepth 1 -mindepth 1 -type d -exec basename {} \; | tr '\n' ' ')
         echo "projects=$PROJECTS" >> $GITHUB_OUTPUT
 
-    - name: Build and push all containers in parallel with cache
+    # --- Detect changed projects ---
+    - name: Detect changed projects
+      id: changed-projects
       run: |
-        echo "Starting parallel build for all projects..."
-        echo "${{ steps.all-projects.outputs.projects }}" | tr ' ' '\n' | xargs -P 4 -I {} bash -c '
-          echo "Building and pushing {}:$VERSION"
-          docker buildx build \
-            --tag $REGISTRY/{}:$VERSION \
-            --cache-from=type=registry,ref=$REGISTRY/{}:$VERSION \
-            --push \
-            ./services/{}
-        '
+        CHANGED=""
+        for project in ${{ steps.all-projects.outputs.projects }}; do
+          if git diff --quiet HEAD~1 HEAD -- ./services/$project; then
+            echo "$project has no changes, skipping."
+          else
+            CHANGED="$CHANGED $project"
+          fi
+        done
+        echo "changed=$CHANGED" >> $GITHUB_OUTPUT
 
-    - name: Update umbrella Chart.yaml and values.yaml
+    # --- Compute next container version dynamically ---
+    - name: Compute next container version
+      id: compute-version
+      run: |
+        TAGS=$(yq e '.*.image.tag' ${{ env.CHART_DIR }}/values.yaml | tr '\n' ' ')
+        MIN_VERSION="2.0.5"
+        NEW_VERSION="$MIN_VERSION"
+        for tag in $TAGS; do
+          if [[ $tag =~ ^2\.0\.([0-9]+)$ ]]; then
+            minor=${BASH_REMATCH[1]}
+            if [ $minor -ge ${NEW_VERSION##*.} ]; then
+              NEW_VERSION="2.0.$((minor+1))"
+            fi
+          fi
+        done
+        echo "Computed version: $NEW_VERSION"
+        echo "VERSION=$NEW_VERSION" >> $GITHUB_ENV
+
+    # --- Build and push changed containers in parallel with cache ---
+    - name: Build and push changed containers
+      run: |
+        if [ -z "${{ steps.changed-projects.outputs.changed }}" ]; then
+          echo "No projects changed, skipping build."
+        else
+          echo "${{ steps.changed-projects.outputs.changed }}" | tr ' ' '\n' | xargs -P 4 -I {} bash -c '
+            echo "Building and pushing {}:$VERSION"
+            docker buildx build \
+              --tag $REGISTRY/{}:$VERSION \
+              --cache-from=type=registry,ref=$REGISTRY/{}:$VERSION \
+              --push \
+              ./services/{}
+          '
+        fi
+
+    # --- Update umbrella Chart.yaml and values.yaml ---
+    - name: Update umbrella chart
       run: |
         for project in ${{ steps.all-projects.outputs.projects }}; do
-          if ! yq e ".dependencies[] | select(.name == \"$project\")" helm/korenet-umbrella/Chart.yaml > /dev/null 2>&1; then
+          if ! yq e ".dependencies[] | select(.name == \"$project\")" $CHART_DIR/Chart.yaml > /dev/null 2>&1; then
             echo "Adding $project to umbrella Chart.yaml..."
-            yq e -i ".dependencies += [{\"name\": \"$project\", \"version\": \"$VERSION\", \"repository\": \"$REGISTRY/$project\"}]" helm/korenet-umbrella/Chart.yaml
+            yq e -i ".dependencies += [{\"name\": \"$project\", \"version\": \"$VERSION\", \"repository\": \"$REGISTRY/$project\"}]" $CHART_DIR/Chart.yaml
           fi
           echo "Setting values.yaml tag for $project..."
-          yq e -i ".${project}.image.tag = \"$VERSION\"" helm/korenet-umbrella/values.yaml
+          yq e -i ".${project}.image.tag = \"$VERSION\"" $CHART_DIR/values.yaml
         done
 
     - name: Commit updated Chart.yaml and values.yaml
       run: |
         git config user.name "github-actions"
         git config user.email "github-actions@users.noreply.github.com"
-        git add helm/korenet-umbrella/Chart.yaml helm/korenet-umbrella/values.yaml
+        git add $CHART_DIR/Chart.yaml $CHART_DIR/values.yaml
         git commit -m "Update umbrella images and add missing services to version $VERSION" || echo "No changes to commit"
         git push
       env:
@@ -82,12 +155,32 @@ jobs:
     - name: Set up Helm
       run: curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
-    - name: Deploy Umbrella Chart with dynamic image tags
+    # --- Retrieve wildcard certificates from korenet-kv for umbrella only ---
+    - name: Retrieve umbrella TLS certs
+      id: umbrella-certs
+      uses: azure/kv@v1
+      with:
+        keyvault: korenet-kv
+        secrets: |
+          WILDCARD_CERT
+          WILDCARD_KEY
+
+    - name: Set env for Helm deploy
+      run: |
+        echo "WILDCARD_CERT=${{ steps.umbrella-certs.outputs.WILDCARD_CERT }}" >> $GITHUB_ENV
+        echo "WILDCARD_KEY=${{ steps.umbrella-certs.outputs.WILDCARD_KEY }}" >> $GITHUB_ENV
+
+    # --- Deploy umbrella chart with optional rollback ---
+    - name: Deploy Umbrella Chart
       run: |
         SET_ARGS=""
         for project in $(find ./services -maxdepth 1 -mindepth 1 -type d -exec basename {} \;); do
           SET_ARGS="$SET_ARGS --set ${project}.image.tag=$VERSION"
         done
 
-        helm upgrade --install korenet-umbrella helm/korenet-umbrella \
-          --namespace korenet --create-namespace $SET_ARGS
+        helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
+          --namespace korenet --create-namespace \
+          --set umbrella.tls.cert=$WILDCARD_CERT \
+          --set umbrella.tls.key=$WILDCARD_KEY \
+          $SET_ARGS \
+          --atomic
