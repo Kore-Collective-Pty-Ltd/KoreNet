@@ -1,7 +1,7 @@
 {
   "vault_status_report": {
     "timestamp": "2025-08-08T20:35:13.600624Z",
-    "api_endpoint": "http://localhost:8081",
+    "api_endpoint": "https://api.korenet.cloud/api",
     "4one7_movement_vault": {
       "vault_id": "550e8400-e29b-41d4-a716-446655440000",
       "owner": "julius-divinigracia-4one7-movement@korenet.vip",

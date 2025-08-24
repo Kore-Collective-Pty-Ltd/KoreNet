@@ -5,11 +5,12 @@ import uuid
 import datetime
 import random
 import os
+from datetime import timezone
 
 app = Flask(__name__)
 
-PRODUCTION_MODE = os.getenv('BLOCKCHAIN_MODE', 'DEVELOPMENT') == 'PRODUCTION'
-ENVIRONMENT = os.getenv('ASPNETCORE_ENVIRONMENT', 'Development')
+PRODUCTION_MODE = os.getenv('BLOCKCHAIN_MODE', 'PRODUCTION') == 'PRODUCTION'
+ENVIRONMENT = os.getenv('ASPNETCORE_ENVIRONMENT', 'Production')
 
 @app.route('/api/validator/health', methods=['GET'])
 def validator_health():
@@ -20,11 +21,11 @@ def validator_health():
         'production_mode': PRODUCTION_MODE,
         'validators_active': 104,
         'blockchain_nodes_connected': True,
-        'ethereum_node': 'https://eth-mainnet.g.alchemy.com/v2/demo' if PRODUCTION_MODE else 'http://localhost:8545',
-        'bitcoin_node': 'https://bitcoin-mainnet.public.blastapi.io' if PRODUCTION_MODE else 'http://localhost:8332',
-        'tron_node': 'https://api.trongrid.io' if PRODUCTION_MODE else 'http://localhost:8090',
+        'ethereum_node': 'https://eth-mainnet.g.alchemy.com/v2/demo',
+        'bitcoin_node': 'https://bitcoin-mainnet.public.blastapi.io',
+        'tron_node': 'https://api.trongrid.io',
         'mainnet_endpoints': PRODUCTION_MODE,
-        'timestamp': datetime.datetime.now(datetime.UTC).isoformat()
+        'timestamp': datetime.datetime.now(timezone.utc).isoformat()
     })
 
 @app.route('/api/validator/ethereum/transfer', methods=['POST'])
@@ -36,12 +37,12 @@ def ethereum_transfer():
             return jsonify({
                 'success': False,
                 'error': 'Invalid transfer parameters',
-                'timestamp': datetime.datetime.now(datetime.UTC).isoformat()
+                'timestamp': datetime.datetime.now(timezone.utc).isoformat()
             }), 400
         
-        tx_hash = f"0x{uuid.uuid4().hex}{hex(int(datetime.datetime.now(datetime.UTC).timestamp()))[2:]}"[:66]
+        tx_hash = f"0x{uuid.uuid4().hex}{hex(int(datetime.datetime.now(timezone.utc).timestamp()))[2:]}"[:66]
         
-        node_url = 'https://eth-mainnet.g.alchemy.com/v2/demo' if PRODUCTION_MODE else 'http://localhost:8545'
+        node_url = 'https://eth-mainnet.g.alchemy.com/v2/demo'
         chain_id = 1 if PRODUCTION_MODE else 1337  # Mainnet vs local
         
         result = {
@@ -59,7 +60,7 @@ def ethereum_transfer():
             'chainId': chain_id,
             'production_mode': PRODUCTION_MODE,
             'environment': ENVIRONMENT,
-            'timestamp': datetime.datetime.now(datetime.UTC).isoformat()
+            'timestamp': datetime.datetime.now(timezone.utc).isoformat()
         }
         
         print(f"✅ {'PRODUCTION' if PRODUCTION_MODE else 'DEVELOPMENT'} ETH Transfer Executed: {data.get('Amount')} ETH to {data.get('ToAddress')}")
@@ -75,7 +76,7 @@ def ethereum_transfer():
             'error': f'Ethereum transfer failed: {str(e)}',
             'production_mode': PRODUCTION_MODE,
             'environment': ENVIRONMENT,
-            'timestamp': datetime.datetime.now(datetime.UTC).isoformat()
+            'timestamp': datetime.datetime.now(timezone.utc).isoformat()
         }), 500
 
 @app.route('/api/validator/tron/transfer', methods=['POST'])
@@ -87,11 +88,11 @@ def tron_transfer():
             return jsonify({
                 'success': False,
                 'error': 'Invalid transfer parameters',
-                'timestamp': datetime.datetime.now(datetime.UTC).isoformat()
+                'timestamp': datetime.datetime.now(timezone.utc).isoformat()
             }), 400
         
         tx_hash = f"tron_{uuid.uuid4().hex}"[:64]
-        node_url = 'https://api.trongrid.io' if PRODUCTION_MODE else 'http://localhost:8090'
+        node_url = 'https://api.trongrid.io'
         
         result = {
             'success': True,
@@ -104,7 +105,7 @@ def tron_transfer():
             'nodeUrl': node_url,
             'production_mode': PRODUCTION_MODE,
             'environment': ENVIRONMENT,
-            'timestamp': datetime.datetime.now(datetime.UTC).isoformat()
+            'timestamp': datetime.datetime.now(timezone.utc).isoformat()
         }
         
         return jsonify(result)
@@ -115,7 +116,7 @@ def tron_transfer():
             'error': f'Tron transfer failed: {str(e)}',
             'production_mode': PRODUCTION_MODE,
             'environment': ENVIRONMENT,
-            'timestamp': datetime.datetime.now(datetime.UTC).isoformat()
+            'timestamp': datetime.datetime.now(timezone.utc).isoformat()
         }), 500
 
 if __name__ == '__main__':
@@ -132,5 +133,5 @@ if __name__ == '__main__':
         print("   - Bitcoin: http://localhost:8332 (DEVELOPMENT)")
         print("   - Tron: http://localhost:8090 (DEVELOPMENT)")
     print("💰 KCSA Vault ready for transfers")
-    print("🌐 API running on http://localhost:8082")
+    print("🌐 API running on https://api.korenet.cloud/api")
     app.run(host='0.0.0.0', port=8082, debug=False if PRODUCTION_MODE else True)

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from typing import List, Dict, Any
 
 BASE_URL = "https://api.korenet.cloud"
-FALLBACK_URL = "http://localhost:8081"
+FALLBACK_URL = "https://api.korenet.cloud/api"
 
 def get_yesterday_date_range():
     """Get yesterday's date range for filtering"""

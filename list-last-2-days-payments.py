@@ -14,7 +14,7 @@ os.environ["BLOCKCHAIN_MODE"] = "PRODUCTION"
 print("✅ BLOCKCHAIN_MODE set to PRODUCTION")
 
 BASE_URL = "https://api.korenet.cloud"
-FALLBACK_URL = "http://localhost:8081"
+FALLBACK_URL = "https://api.korenet.cloud/api"
 
 def get_last_2_days_range():
     """Get last 2 days date range (July 7-8, 2025)"""

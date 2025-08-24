@@ -5,7 +5,7 @@ import json
 import time
 import sys
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def test_validator_health():
     """Test validator health endpoints"""

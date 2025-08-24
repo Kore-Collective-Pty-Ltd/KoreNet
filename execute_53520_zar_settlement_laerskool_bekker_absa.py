@@ -25,7 +25,7 @@ def generate_jwt_token():
 def test_api_connectivity():
     """Test basic API connectivity"""
     try:
-        response = requests.get('http://localhost:8081/health', timeout=5)
+        response = requests.get('https://api.korenet.cloud/api/health', timeout=5)
         print(f"✅ API Health Check: {response.status_code}")
         return True
     except requests.exceptions.RequestException as e:
@@ -85,7 +85,7 @@ def execute_settlement():
     try:
         print("📡 Sending settlement request to KoreNet API...")
         response = requests.post(
-            'http://localhost:8081/api/settlement/execute',
+            'https://api.korenet.cloud/api/settlement/execute',
             json=settlement_payload,
             headers=headers,
             timeout=30

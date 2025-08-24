@@ -39,7 +39,7 @@ def test_dao_approval_workflow():
     print("🏛️ Testing DAO-Style Approval Workflow")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     
     print("\n📝 Step 1: Initiate Payment Approval Request")
     initiator_jwt = generate_jwt("bryan.maiden@korenet.vip", "bryan.maiden@korenet.vip", "vault_operator")
@@ -189,7 +189,7 @@ def test_approval_rules():
     print("\n🔧 Testing Approval Rules Management")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     admin_jwt = generate_jwt("admin@korenet.vip", "admin@korenet.vip", "admin")
     
     print("\n📋 Step 1: Get Current Approval Rules")
@@ -215,7 +215,7 @@ def test_notifications():
     print("\n🔔 Testing Notification System")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     approver_jwt = generate_jwt("cfo.authorized@korenet.vip", "cfo.authorized@korenet.vip", "vault_admin")
     
     print("\n📬 Step 1: Get Notifications for Approver")

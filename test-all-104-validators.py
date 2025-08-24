@@ -8,7 +8,7 @@ import requests
 import json
 import time
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def test_bitcoin_validators():
     """Test the 21 Bitcoin validators specifically"""

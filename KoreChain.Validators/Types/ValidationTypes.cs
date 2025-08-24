@@ -147,7 +147,7 @@ namespace KoreChain.Validators.Types
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption));
             _networkId = networkId ?? throw new ArgumentNullException(nameof(networkId));
-            _nodeEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"] ?? "http://localhost:8545";
+            _nodeEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"] ?? "https://api.korenet.cloud/api";
         }
 
         public virtual async Task<bool> ValidateTransactionAsync(string transactionHash)
