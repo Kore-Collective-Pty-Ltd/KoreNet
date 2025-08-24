@@ -1,0 +1,19 @@
+apiVersion: v2
+name: cryptohost-service
+description: CryptoHost Service - SSH CRYPTOHOST with file processing, escrow, and compliance
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - cryptohost
+  - korenet
+  - blockchain
+  - file-processing
+  - escrow
+  - compliance
+home: https://cryptohost.korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Development Team
+    email: dev@korenet.cloud
