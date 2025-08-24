@@ -39,7 +39,8 @@ jobs:
             local chart_dir="$1"
             if [ -f "$chart_dir/values.yaml" ]; then
               while IFS= read -r image; do
-                SERVICES+=("$chart_dir")
+                SERVICE_NAME=$(basename "$chart_dir")  # Only last folder name
+                SERVICES+=("$SERVICE_NAME")
               done < <(yq e '.. | select(has("image")) | .image.repository' "$chart_dir/values.yaml")
             fi
           }
@@ -59,11 +60,10 @@ jobs:
           # Remove duplicates
           UNIQUE_SERVICES=($(printf "%s\n" "${SERVICES[@]}" | sort -u))
 
-          # Build JSON array using only last folder name
+          # Build JSON array
           MATRIX="{\"service\":["
           for i in "${!UNIQUE_SERVICES[@]}"; do
-            SERVICE_NAME=$(basename "${UNIQUE_SERVICES[$i]}")
-            MATRIX+="\"$SERVICE_NAME\""
+            MATRIX+="\"${UNIQUE_SERVICES[$i]}\""
             if [ "$i" -lt $((${#UNIQUE_SERVICES[@]} - 1)) ]; then
               MATRIX+=","
             fi
