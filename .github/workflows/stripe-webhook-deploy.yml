@@ -93,17 +93,14 @@ jobs:
         kubectl get pods -l app.kubernetes.io/name=stripe-webhook -n ${{ env.NAMESPACE }}
         kubectl get services -l app.kubernetes.io/name=stripe-webhook -n ${{ env.NAMESPACE }}
         kubectl get ingress -l app.kubernetes.io/name=stripe-webhook -n ${{ env.NAMESPACE }}
-
     - name: Run health check
       run: |
         # Wait for deployment to be ready
         kubectl wait --for=condition=available --timeout=300s deployment/stripe-webhook -n ${{ env.NAMESPACE }}
-        
         # Test health endpoint
         kubectl port-forward service/stripe-webhook 8080:80 -n ${{ env.NAMESPACE }} &
         sleep 10
         curl -f http://localhost:8080/health || exit 1
-        
         echo "Stripe webhook service deployed successfully!"
       - 'Infrastructure/helm/korenet-umbrella/**'
       - '.github/workflows/stripe-webhook-deploy.yml'
