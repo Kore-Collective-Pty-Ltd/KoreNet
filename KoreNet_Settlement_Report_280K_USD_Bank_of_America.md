@@ -169,7 +169,7 @@ X-Charge-Bearer: OUR
 
 ### Existing Infrastructure Utilized
 - **KoreNet API**: https://api.korenet.cloud/api (Production Environment)
-- **Fabric.Data gRPC**: http://localhost:5001 (HTTP/2 Protocol)
+- **Fabric.Data gRPC**: http://korenet-fabric-data:5001 (HTTP/2 Protocol)
 - **PACS Webhook Endpoint**: `/api/pacs/webhook`
 - **Framework**: .NET 9.0 (Recently migrated from .NET 8.0)
 - **Protocol**: HTTP/2 enforced for gRPC communication
@@ -279,7 +279,7 @@ All three settlements demonstrate the stability and reliability of the KoreNet i
 
 ### Service Endpoints
 - **KoreNet API**: https://api.korenet.cloud/api
-- **Fabric.Data gRPC**: http://localhost:5001
+- **Fabric.Data gRPC**: http://korenet-fabric-data:5001
 - **Protocol**: HTTP/2 enforced
 - **Authentication**: Multi-signature validation
 
