@@ -300,7 +300,109 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
             }
         }
+        public async Task<TransferResult> ProcessLiquidityBridgeCryptoTransferAsync(string sourceBridge, string toAddress, double amount, string currency, string network, string[] signers, bool approvedExecution)
+        {
+            var transferId = _koreIdService.GenerateTransactionKoreId();
 
+            if (!approvedExecution || !signers.Contains("bryan-maiden") || !signers.Contains("general-benjii"))
+            {
+                await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferRejected", new
+                {
+                    transferId,
+                    sourceBridge,
+                    toAddress,
+                    amount,
+                    currency,
+                    network,
+                    reason = "Approved execution and required signers not satisfied",
+                    signers,
+                    timestamp = DateTime.UtcNow
+                });
+                return new TransferResult { Success = false, Error = "Approved execution with required signers is mandatory", TransferId = transferId };
+            }
+
+            if (!IsValidCryptoAddress(toAddress, "USDT"))
+            {
+                await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferInvalidAddress", new
+                {
+                    transferId,
+                    sourceBridge,
+                    toAddress,
+                    amount,
+                    currency,
+                    network,
+                    signers,
+                    timestamp = DateTime.UtcNow
+                });
+                return new TransferResult { Success = false, Error = "Invalid destination address", TransferId = transferId };
+            }
+
+            _transferStatuses[transferId] = new TransferStatus
+            {
+                TransferId = transferId,
+                Status = "Processing",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferInitiated", new
+            {
+                transferId,
+                sourceBridge,
+                toAddress,
+                amount,
+                currency,
+                network,
+                approvedExecution = true,
+                signers,
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = await _blockchainService.CreateOvexErc20TransferAsync("USDT", amount, toAddress);
+
+            if (!result.Success)
+            {
+                _transferStatuses[transferId].Status = "Failed";
+                _transferStatuses[transferId].Error = result.Error;
+                await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferFailed", new
+                {
+                    transferId,
+                    sourceBridge,
+                    toAddress,
+                    amount,
+                    currency,
+                    network,
+                    error = result.Error,
+                    timestamp = DateTime.UtcNow
+                });
+                return new TransferResult { Success = false, Error = result.Error, TransferId = transferId };
+            }
+
+            _transferStatuses[transferId].Status = "Completed";
+            _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+
+            await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferCompleted", new
+            {
+                transferId,
+                sourceBridge,
+                toAddress,
+                amount,
+                currency,
+                network = "ethereum",
+                txId = result.TransactionId,
+                withdrawalId = result.WithdrawalId,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new TransferResult
+            {
+                Success = true,
+                TransferId = transferId,
+                BlockchainTxId = result.TransactionId,
+                ExternalAddress = toAddress,
+                Message = $"USDT ERC20 sent from {sourceBridge}"
+            };
+        }
+ 
         public async Task<TransferResult> ProcessFiatConversionAsync(string vaultId, double amount, string fromCurrency, string toCurrency, string[] signers)
         {
             var transferId = _koreIdService.GenerateTransactionKoreId();
