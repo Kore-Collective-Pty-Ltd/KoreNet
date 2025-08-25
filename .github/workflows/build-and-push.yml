@@ -1,84 +1,73 @@
 name: KoreNet Build, Push, and Deploy
 
 on:
+  workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [ main ]
 
 env:
-  REGISTRY: korenetsacr.azurecr.io
-  RESOURCE_GROUP: korenetprod
-  CLUSTER_NAME: akskoreneet
-  CHART_DIR: Infrastructure/helm/korenet-umbrella
-  RELEASE_NAME: korenet
-  MIN_VERSION: 2.0.5
+  REGISTRY: korenet.azurecr.io
 
 jobs:
   discover-services:
-    name: Discover Services and Set Versions
+    name: Discover Services and Versions
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
+      versions: ${{ steps.set-matrix.outputs.versions }}
     steps:
       - name: Checkout
         uses: actions/checkout@v3
 
-      - name: Install yq
-        run: sudo snap install yq
-
       - name: Set service matrix
         id: set-matrix
         run: |
-          UMBRELLA_DIR="$CHART_DIR/charts"
-          DEFAULT_VERSION="$MIN_VERSION"
-
+          UMBRELLA_DIR="Infrastructure/helm/korenet-umbrella/charts"
+          
+          # Find all services with Dockerfiles
           SERVICES=($(find $UMBRELLA_DIR -type f -name Dockerfile -exec dirname {} \;))
           SERVICES=($(printf "%s\n" "${SERVICES[@]}" | xargs -n1 basename | sort -u))
-
-          declare -A SERVICE_VERSIONS
-
-          for SERVICE in "${SERVICES[@]}"; do
-            VALUES_FILE="$UMBRELLA_DIR/$SERVICE/values.yaml"
-            if [ -f "$VALUES_FILE" ]; then
-              EXISTING_VERSION=$(yq e '.image.tag' "$VALUES_FILE" 2>/dev/null)
-            else
-              EXISTING_VERSION=""
-            fi
-
-            if [[ -z "$EXISTING_VERSION" ]] || [[ "$EXISTING_VERSION" < "$DEFAULT_VERSION" ]]; then
-              NEW_VERSION="$DEFAULT_VERSION"
-            else
-              IFS='.' read -r MAJOR MINOR PATCH <<< "$EXISTING_VERSION"
-              MINOR=$((MINOR + 1))
-              NEW_VERSION="$MAJOR.$MINOR.$PATCH"
-            fi
-
-            SERVICE_VERSIONS["$SERVICE"]="$NEW_VERSION"
-          done
-
-          MATRIX_JSON="{\"service\": {"
+          
+          # Build JSON array for matrix
+          MATRIX_JSON="{\"service\": ["
           FIRST=true
           for SERVICE in "${SERVICES[@]}"; do
-            [[ "$FIRST" = true ]] && FIRST=false || MATRIX_JSON+=","
-            VERSION="${SERVICE_VERSIONS[$SERVICE]}"
-            MATRIX_JSON+="\"$SERVICE\":\"$VERSION\""
+            [[ "$FIRST" = true ]] && FIRST=false || MATRIX_JSON+=", "
+            MATRIX_JSON+="\"$SERVICE\""
           done
-          MATRIX_JSON+="}}"
+          MATRIX_JSON+="]}"
 
           echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
-          echo "Discovered services with versions: $MATRIX_JSON"
+          echo "Matrix: $MATRIX_JSON"
+
+          # Build JSON object for versions
+          VERSION_JSON="{"
+          FIRST=true
+          for SERVICE in "${SERVICES[@]}"; do
+            VERSION="2.0.$(date +%s)" # or a Git SHA / custom version scheme
+            [[ "$FIRST" = true ]] && FIRST=false || VERSION_JSON+=", "
+            VERSION_JSON+="\"$SERVICE\": \"$VERSION\""
+          done
+          VERSION_JSON+="}"
+
+          echo "versions=$VERSION_JSON" >> $GITHUB_OUTPUT
+          echo "Versions: $VERSION_JSON"
 
   build-and-push:
     name: Build and Push Containers
     needs: discover-services
     runs-on: ubuntu-latest
     strategy:
-      matrix:
-        service: ${{ fromJSON(needs.discover-services.outputs.matrix).service }}
+      matrix: ${{ fromJSON(needs.discover-services.outputs.matrix) }}
       fail-fast: true
     steps:
       - name: Checkout
         uses: actions/checkout@v3
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '9.0.x'
 
       - name: Login to ACR
         uses: azure/docker-login@v1
@@ -89,66 +78,32 @@ jobs:
 
       - name: Build and push container
         run: |
-          SERVICE_NAME=${{ matrix.service }}
-          VERSION=$(jq -r ".service[\"$SERVICE_NAME\"]" <<< '${{ needs.discover-services.outputs.matrix }}')
-          IMAGE="${REGISTRY}/${SERVICE_NAME}:${VERSION}"
+          SERVICE=${{ matrix.service }}
+          VERSIONS='${{ needs.discover-services.outputs.versions }}'
+          VERSION=$(echo $VERSIONS | jq -r --arg SERVICE "$SERVICE" '.[$SERVICE]')
 
-          echo "Building $IMAGE"
-          docker build -t "$IMAGE" "Infrastructure/helm/korenet-umbrella/charts/$SERVICE_NAME"
-          docker push "$IMAGE"
+          echo "Building and pushing $SERVICE:$VERSION"
+          docker build -t "${REGISTRY}/${SERVICE}:${VERSION}" \
+                       -t "${REGISTRY}/${SERVICE}:latest" \
+                       "Infrastructure/helm/korenet-umbrella/charts/$SERVICE"
+          docker push "${REGISTRY}/${SERVICE}:${VERSION}"
+          docker push "${REGISTRY}/${SERVICE}:latest"
 
-      - name: Update Helm values.yaml
-        run: |
-          SERVICE_NAME=${{ matrix.service }}
-          VERSION=$(jq -r ".service[\"$SERVICE_NAME\"]" <<< '${{ needs.discover-services.outputs.matrix }}')
-          VALUES_FILE="$CHART_DIR/charts/$SERVICE_NAME/values.yaml"
-          if [ -f "$VALUES_FILE" ]; then
-            yq e -i ".image.tag = \"$VERSION\"" "$VALUES_FILE"
-            echo "Updated $VALUES_FILE with version $VERSION"
-          fi
-
-  helm-deploy:
-    name: Helm Upgrade Umbrella
+  deploy:
+    name: Deploy Services
     needs: build-and-push
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v3
 
-      - name: Install Helm
-        run: |
-          curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-
       - name: Azure Login
         uses: azure/login@v1
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Get AKS credentials
+      - name: Deploy with Helm
         run: |
-          az aks get-credentials --resource-group ${{ env.RESOURCE_GROUP }} --name ${{ env.CLUSTER_NAME }}
-
-      - name: Deploy umbrella chart
-        run: |
-          helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
-            --namespace default \
-            --create-namespace \
-            --wait \
-            --timeout 10m
-
-  rollback:
-    name: Rollback on Failure
-    needs: [build-and-push, helm-deploy]
-    if: failure()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-
-      - name: Restore Helm values.yaml
-        run: |
-          echo "Rolling back values.yaml for all services"
-          git restore $CHART_DIR/charts/*/values.yaml
-      - name: Remove failed Docker images
-        run: |
-          echo "Optionally remove images from ACR if build failed"
+          echo "Deploying all services"
+          helm upgrade --install korenet ./Infrastructure/helm/korenet-umbrella \
+            --namespace korenet --create-namespace
