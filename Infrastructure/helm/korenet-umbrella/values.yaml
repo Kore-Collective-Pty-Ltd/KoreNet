@@ -2,99 +2,70 @@ name: Build and Deploy Korenet
 
 on:
   workflow_dispatch:
-    inputs:
-      environment:
-        description: "Deployment environment"
-        required: true
-        default: "prod"
-        type: choice
-        options:
-          - dev
-          - staging
-          - prod
   push:
     branches:
       - main
-      - staging
-      - '*'  # other branches -> dev
+      - '**'
 
 env:
   REGISTRY: korenetsacr.azurecr.io
-  RESOURCE_GROUP_PROD: korenetprod
-  RESOURCE_GROUP_STAGING: korenetstg
-  RESOURCE_GROUP_DEV: korenetdev
-  CLUSTER_NAME_PROD: akskoreneet
-  CLUSTER_NAME_STAGING: akskorenet-stg
-  CLUSTER_NAME_DEV: akskorenet-dev
+  RESOURCE_GROUP: korenetprod
+  CLUSTER_NAME: akskoreneet
   CHART_DIR: Infrastructure/helm/korenet-umbrella
-  RELEASE_BASE: korenet
+  RELEASE_NAME: korenet
   MIN_VERSION: 2.0.5
-  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
 jobs:
-  # ---------------------------
-  # Discover services
-  # ---------------------------
   discover-services:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Install yq
-        run: |
-          curl -L -o /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
-          chmod +x /usr/local/bin/yq
+        run: sudo snap install yq
 
-      - name: Discover Docker services
+      - name: Generate container matrix using only folder names
         id: set-matrix
         run: |
-          PATHS=($(find . -type f -name Dockerfile -exec dirname {} \; | sort -u))
+          UMB_DIR="$CHART_DIR/charts"
           SERVICES=()
-          for p in "${PATHS[@]}"; do
-            svc=$(basename "$p")
-            SERVICES+=("{\"service_name\":\"${svc}\",\"service_path\":\"${p#./}\"}")
+
+          # Include umbrella subcharts
+          for subchart in "$UMB_DIR"/*; do
+            [ -d "$subchart" ] || continue
+            SERVICE_NAME=$(basename "$subchart")
+            SERVICES+=("$SERVICE_NAME")
           done
-          MATRIX="{\"include\": [$(IFS=,; echo "${SERVICES[*]}")]}"
-          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
 
-  # ---------------------------
-  # Determine version
-  # ---------------------------
-  versioning:
-    runs-on: ubuntu-latest
-    needs: discover-services
-    outputs:
-      new_version: ${{ steps.set-version.outputs.NEW_VERSION }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Compute Version
-        id: set-version
-        run: |
-          CHART="${{ env.CHART_DIR }}/Chart.yaml"
-          CURR=$(grep '^version:' "$CHART" | awk '{print $2}')
-          CURR=${CURR:-0.0.0}
-          IFS='.' read -r MA MI PA <<<"$CURR"
-          PA=$((PA+1))
-          NEW="$MA.$MI.$PA"
-          if [[ "$(printf '%s\n' $NEW ${{ env.MIN_VERSION }} | sort -V | head -n1)" == "${{ env.MIN_VERSION }}" ]]; then
-            NEW="${{ env.MIN_VERSION }}"
-          fi
-          echo "NEW_VERSION=$NEW" | tee -a $GITHUB_ENV
-          echo "NEW_VERSION=$NEW" >> $GITHUB_OUTPUT
+          # Include all other project outputs not in umbrella
+          for proj_dir in $(find . -maxdepth 2 -type d -name "*-module" -o -name "*-service" -o -name "*-monitor" -o -name "korenet-api"); do
+            SERVICE_NAME=$(basename "$proj_dir")
+            if [[ ! " ${SERVICES[*]} " =~ " $SERVICE_NAME " ]]; then
+              SERVICES+=("$SERVICE_NAME")
+            fi
+          done
 
-  # ---------------------------
-  # Build & push images in parallel
-  # ---------------------------
+          # Remove duplicates
+          UNIQUE_SERVICES=($(printf "%s\n" "${SERVICES[@]}" | sort -u))
+
+          # Proper JSON for GitHub Actions matrix
+          MATRIX_JSON=$(printf '{"service":["%s"]}' "$(IFS='","'; echo "${UNIQUE_SERVICES[*]}")")
+
+          echo "Generated matrix: $MATRIX_JSON"
+          echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
+
   build-images:
-    needs: [discover-services, versioning]
+    needs: discover-services
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.discover-services.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Azure login
         uses: azure/login@v2
@@ -103,118 +74,140 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Docker login
-        run: az acr login --name ${{ env.REGISTRY }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Build & Push Docker Image
-        env:
-          NEW_VERSION: ${{ needs.versioning.outputs.new_version }}
-        run: |
-          IMAGE="${{ env.REGISTRY }}/${{ matrix.service_name }}"
-          docker build -t $IMAGE:$NEW_VERSION ${{ matrix.service_path }}
-          docker push $IMAGE:$NEW_VERSION
-          echo "$IMAGE:$NEW_VERSION" >> built-images.txt
-
-      - name: Upload build manifest
-        uses: actions/upload-artifact@v4
+      - name: Retrieve ACR credentials
+        id: build-secrets
+        uses: Azure/get-keyvault-secrets@v1
         with:
-          name: built-images
-          path: built-images.txt
+          keyvault: koreconfigsa
+          secrets: |
+            ACR-Username
+            ACR-Password
 
-  # ---------------------------
-  # Deploy with health check & rollback
-  # ---------------------------
-  deploy:
-    needs: [build-images, versioning]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+      - name: Set env for Docker login
+        run: |
+          echo "ACR_USERNAME=${{ steps.build-secrets.outputs.ACR-Username }}" >> $GITHUB_ENV
+          echo "ACR_PASSWORD=${{ steps.build-secrets.outputs.ACR-Password }}" >> $GITHUB_ENV
 
-      - name: Download build manifest
-        uses: actions/download-artifact@v4
+      - name: Login to ACR
+        uses: docker/login-action@v3
         with:
-          name: built-images
-          path: .
+          registry: ${{ env.REGISTRY }}
+          username: ${{ env.ACR_USERNAME }}
+          password: ${{ env.ACR_PASSWORD }}
 
-      - name: Install Helm & yq
+      - name: Determine per-service version from values.yaml
+        id: version
         run: |
-          sudo apt-get update && sudo apt-get install -y helm
-          curl -L -o /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
-          chmod +x /usr/local/bin/yq
+          SERVICE_NAME=${{ matrix.service }}
+          SERVICE_VALUES="./${SERVICE_NAME}/values.yaml"
+          UMBRELLA_VALUES="$CHART_DIR/values.yaml"
 
-      - name: Set Helm chart version & update image tags
-        env:
-          NEW_VERSION: ${{ needs.versioning.outputs.new_version }}
-        run: |
-          CHART="${{ env.CHART_DIR }}"
-          yq -i ".version = \"$NEW_VERSION\"" "$CHART/Chart.yaml"
-          for line in $(cat built-images.txt); do
-            svc=$(basename "${line%%:*}")
-            yq -i ".${svc}.image.repository = \"${line%%:*}\"" "$CHART/values.yaml"
-            yq -i ".${svc}.image.tag = \"$NEW_VERSION\"" "$CHART/values.yaml"
-          done
-
-      - name: Select environment
-        run: |
-          if [[ "${{ github.event.inputs.environment }}" == "prod" || "${GITHUB_REF##*/}" == "main" ]]; then
-            echo "RESOURCE_GROUP=${{ env.RESOURCE_GROUP_PROD }}" >> $GITHUB_ENV
-            echo "CLUSTER_NAME=${{ env.CLUSTER_NAME_PROD }}" >> $GITHUB_ENV
-            echo "RELEASE_NAME=${{ env.RELEASE_BASE }}" >> $GITHUB_ENV
-            echo "NAMESPACE=default" >> $GITHUB_ENV
-          elif [[ "${{ github.event.inputs.environment }}" == "staging" || "${GITHUB_REF##*/}" == "staging" ]]; then
-            echo "RESOURCE_GROUP=${{ env.RESOURCE_GROUP_STAGING }}" >> $GITHUB_ENV
-            echo "CLUSTER_NAME=${{ env.CLUSTER_NAME_STAGING }}" >> $GITHUB_ENV
-            echo "RELEASE_NAME=${{ env.RELEASE_BASE }}-staging" >> $GITHUB_ENV
-            echo "NAMESPACE=staging" >> $GITHUB_ENV
-          else
-            echo "RESOURCE_GROUP=${{ env.RESOURCE_GROUP_DEV }}" >> $GITHUB_ENV
-            echo "CLUSTER_NAME=${{ env.CLUSTER_NAME_DEV }}" >> $GITHUB_ENV
-            echo "RELEASE_NAME=${{ env.RELEASE_BASE }}-dev" >> $GITHUB_ENV
-            echo "NAMESPACE=dev" >> $GITHUB_ENV
+          CURRENT_VERSION=""
+          if [ -f "$SERVICE_VALUES" ]; then
+            CURRENT_VERSION=$(yq e ".image.tag" $SERVICE_VALUES 2>/dev/null)
+          fi
+          if [ -z "$CURRENT_VERSION" ] || [ "$CURRENT_VERSION" == "null" ]; then
+            CURRENT_VERSION=$(yq e ".${SERVICE_NAME}.image.tag" $UMBRELLA_VALUES 2>/dev/null)
           fi
 
-      - name: Azure login & get AKS credentials
+          if [ -z "$CURRENT_VERSION" ] || [ "$CURRENT_VERSION" == "null" ]; then
+            NEW_VERSION="2.0.5"
+          else
+            MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
+            MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
+            PATCH=$(echo $CURRENT_VERSION | cut -d. -f3)
+            NEW_MINOR=$((MINOR + 1))
+            NEW_VERSION="$MAJOR.$NEW_MINOR.$PATCH"
+            if [ "$(printf '%s\n' "2.0.5" $NEW_VERSION | sort -V | head -n1)" = "2.0.5" ]; then
+              NEW_VERSION="2.0.5"
+            fi
+          fi
+
+          echo "SERVICE_NAME=$SERVICE_NAME" >> $GITHUB_ENV
+          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
+          echo "Version for $SERVICE_NAME: $NEW_VERSION"
+
+      - name: Build and push Docker image
+        run: |
+          IMAGE_TAG="${REGISTRY}/${SERVICE_NAME}:${NEW_VERSION}"
+          echo "Building $SERVICE_NAME as $IMAGE_TAG"
+          docker buildx build --push -t $IMAGE_TAG ./$(echo $SERVICE_NAME)
+
+      - name: Update service values.yaml with new version
+        run: |
+          SERVICE_DIR="./${SERVICE_NAME}"
+          VALUES_FILE="$SERVICE_DIR/values.yaml"
+
+          if [ ! -f "$VALUES_FILE" ]; then
+            mkdir -p "$SERVICE_DIR"
+            echo "image:" > "$VALUES_FILE"
+            echo "  repository: $REGISTRY/$SERVICE_NAME" >> "$VALUES_FILE"
+            echo "  tag: $NEW_VERSION" >> "$VALUES_FILE"
+          else
+            yq e -i ".image.repository = \"$REGISTRY/$SERVICE_NAME\"" $VALUES_FILE
+            yq e -i ".image.tag = \"$NEW_VERSION\"" $VALUES_FILE
+          fi
+
+  deploy:
+    needs: build-images
+    if: ${{ success() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure login
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - run: az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --overwrite-existing
 
-      - name: Deploy Helm chart
+      - name: Install Helm & yq
         run: |
-          set -e
-          helm upgrade --install $RELEASE_NAME $CHART_DIR \
-            --namespace $NAMESPACE --create-namespace \
-            --atomic --wait --timeout 10m
+          sudo snap install helm --classic
+          sudo snap install yq
 
-      - name: Verify deployment & rollback if needed
+      - name: Connect to AKS
+        run: az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --overwrite-existing
+
+      - name: Merge service values into umbrella
         run: |
-          echo "Checking pods in namespace $NAMESPACE..."
-          POD_FAILURE=0
-          for pod in $(kubectl get pods -n $NAMESPACE -o jsonpath='{.items[*].metadata.name}'); do
-            STATUS=$(kubectl get pod $pod -n $NAMESPACE -o jsonpath='{.status.phase}')
-            if [[ "$STATUS" != "Running" && "$STATUS" != "Succeeded" ]]; then
-              echo "Pod $pod is in $STATUS state!"
-              POD_FAILURE=1
+          UMBRELLA_VALUES="$CHART_DIR/values.yaml"
+          
+          for SERVICE_DIR in $CHART_DIR/charts/*; do
+            SERVICE_NAME=$(basename "$SERVICE_DIR")
+            SERVICE_VALUES="$SERVICE_DIR/values.yaml"
+
+            if [ -f "$SERVICE_VALUES" ]; then
+              echo "Merging $SERVICE_NAME values.yaml into umbrella..."
+              yq eval-all 'select(fileIndex == 0) * select(fileIndex == 1)' \
+                "$UMBRELLA_VALUES" "$SERVICE_VALUES" > "$UMBRELLA_VALUES.tmp"
+              mv "$UMBRELLA_VALUES.tmp" "$UMBRELLA_VALUES"
             fi
           done
 
-          if [[ $POD_FAILURE -eq 1 ]]; then
-            echo "Rolling back Helm release due to failed pods..."
-            helm rollback $RELEASE_NAME || echo "No previous release available for rollback."
-            exit 1
-          else
-            echo "All pods running successfully."
-          fi
-
-      - name: Slack Notification
+      - name: Show merged values.yaml diff
         run: |
-          STATUS=":white_check_mark: Deployment Succeeded"
-          if [ "${{ job.status }}" != "success" ]; then
-            STATUS=":x: Deployment Failed"
-          fi
-          IMAGES=$(cat built-images.txt | sed "s/^/- /")
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"$STATUS\n*Release:* $RELEASE_NAME\n*Env:* $NAMESPACE\n*Version:* ${{ needs.versioning.outputs.new_version }}\n*Images:*\n$IMAGES\"}" \
-            ${{ env.SLACK_WEBHOOK_URL }}
+          UMBRELLA_VALUES="$CHART_DIR/values.yaml"
+          TEMP_VALUES="$CHART_DIR/values-prev.yaml"
+
+          # Save current version before merge (from last commit)
+          git show HEAD~1:$CHART_DIR/values.yaml > "$TEMP_VALUES" || echo "{}" > "$TEMP_VALUES"
+
+          echo "===== Diff of merged umbrella values.yaml ====="
+          diff -u "$TEMP_VALUES" "$UMBRELLA_VALUES" || echo "No changes detected."
+
+      - name: Deploy Helm chart
+        run: |
+          helm dependency update $CHART_DIR
+          helm upgrade --install $RELEASE_NAME $CHART_DIR --namespace default --create-namespace
+
+      - name: Optional rollback on failure
+        if: failure()
+        run: |
+          echo "Deployment failed. Rolling back..."
+          helm rollback $RELEASE_NAME || echo "No rollback available."
