@@ -36,20 +36,25 @@ jobs:
           UMB_DIR="$CHART_DIR/charts"
           SERVICES=()
 
-          # Get all charts in the umbrella
+          # Add umbrella charts
           for subchart in "$UMB_DIR"/*; do
             [ -d "$subchart" ] || continue
-            SERVICES+=("$(basename "$subchart")")  # <-- only folder name
+            SERVICES+=("$(basename "$subchart")")   # only folder name
           done
 
-          # Include other project outputs not in umbrella
+          # Add other project outputs not in umbrella
           for proj_dir in $(find . -maxdepth 2 -type d -name "*-module" -o -name "*-service" -o -name "*-monitor" -o -name "korenet-api"); do
-            SERVICE_NAME=$(basename "$proj_dir")  # <-- only folder name
+            SERVICE_NAME=$(basename "$proj_dir")
             [[ ! " ${SERVICES[*]} " =~ " $SERVICE_NAME " ]] && SERVICES+=("$SERVICE_NAME")
           done
 
+          # Remove duplicates
           UNIQUE_SERVICES=($(printf "%s\n" "${SERVICES[@]}" | sort -u))
-          MATRIX_JSON=$(jq -n --argjson arr "$(printf '%s\n' "${UNIQUE_SERVICES[@]}" | jq -R . | jq -s .)" '{service: $arr}')
+
+          # Explicitly wrap each service name in quotes for valid JSON
+          MATRIX_JSON=$(printf '%s\n' "${UNIQUE_SERVICES[@]}" | jq -R . | jq -s '{service: .}')
+
+          echo "Generated matrix: $MATRIX_JSON"
           echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
 
   preview-versions:
