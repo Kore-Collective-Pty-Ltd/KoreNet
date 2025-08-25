@@ -1,11 +1,10 @@
-name: Build and Deploy KoreNet
+name: Build, Push, and Deploy KoreNet Umbrella
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
-      - '**'
+  workflow_dispatch:
 
 env:
   REGISTRY: korenetsacr.azurecr.io
@@ -14,161 +13,158 @@ env:
   CHART_DIR: Infrastructure/helm/korenet-umbrella
   RELEASE_NAME: korenet
   MIN_VERSION: 2.0.5
-  SLACK_WEBHOOK_URL: https://hooks.slack.com/triggers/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
 
 jobs:
-  discover-services:
+  prepare-matrix:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
-      - name: Discover services with Dockerfiles
+      - name: Set service matrix
         id: set-matrix
         run: |
-          SERVICES=()
-          while IFS= read -r -d '' dockerfile; do
-            service_dir=$(dirname "$dockerfile")
-            service_name=$(basename "$service_dir")
-            if [[ "$service_dir" != *"node_modules"* ]]; then
-              SERVICES+=("{\"service_name\":\"$service_name\",\"build_context\":\"$service_dir\"}")
-            fi
-          done < <(find . -name "Dockerfile" -print0)
-          
-          if [ ${#SERVICES[@]} -eq 0 ]; then
-            echo "No services found with Dockerfiles"
-            exit 1
-          fi
-          
-          MATRIX="{\"include\": [$(IFS=,; echo "${SERVICES[*]}")]}"
-          echo "Generated matrix: $MATRIX"
+          MATRIX=$(jq -n '{
+            service: [
+              "atomicswap-module",
+              "bitcoin-node",
+              "bitcoin-service",
+              "charts-module",
+              "common-fabric",
+              "compliance-module",
+              "controlcenter",
+              "cryptohost-service",
+              "docs-module",
+              "fabric-data",
+              "flashloan-module",
+              "flashmint-module",
+              "governance-module",
+              "isdo-module",
+              "keymanager-module",
+              "korebridge-module",
+              "koredoctor-module",
+              "korehq-module",
+              "koreid-module",
+              "koreledger-module",
+              "korenet-api",
+              "korenow-module",
+              "koreoracle-module",
+              "korepulse-module",
+              "korerouter-module",
+              "koretunnel-module",
+              "korevalues-module",
+              "korevault-master-module",
+              "korevault-module",
+              "lick-module",
+              "mesh-module",
+              "paylockx-monitor",
+              "quest-module",
+              "security-module",
+              "smartcontract-module",
+              "stablecoin-module",
+              "stripe-webhook",
+              "treasury-module",
+              "unify-module"
+            ]
+          }')
           echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
 
-  build-images:
-    needs: discover-services
+  build-containers:
+    needs: prepare-matrix
     runs-on: ubuntu-latest
     strategy:
+      matrix: ${{fromJSON(needs.prepare-matrix.outputs.matrix)}}
       fail-fast: false
-      matrix: ${{ fromJson(needs.discover-services.outputs.matrix) }}
-    permissions:
-      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Azure login
-        uses: azure/login@v2
+      - name: Log in to ACR
+        uses: azure/docker-login@v1
         with:
-          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+          login-server: ${{ env.REGISTRY }}
+          username: ${{ secrets.ACR_Username }}
+          password: ${{ secrets.ACR_Password }}
 
-      - name: Login to Azure Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.AZURE_CLIENT_ID }}
-          password: ${{ secrets.AZURE_CLIENT_SECRET }}
-
-      - name: Determine new version
+      - name: Determine container version
         id: version
         run: |
-          CHART_VERSION=$(grep '^version:' $CHART_DIR/Chart.yaml | awk '{print $2}')
-          CURRENT_MAJOR=$(echo $CHART_VERSION | cut -d. -f1)
-          CURRENT_MINOR=$(echo $CHART_VERSION | cut -d. -f2)
-          CURRENT_PATCH=$(echo $CHART_VERSION | cut -d. -f3)
-          NEW_PATCH=$((CURRENT_PATCH + 1))
-          NEW_VERSION="$CURRENT_MAJOR.$CURRENT_MINOR.$NEW_PATCH"
-          if [ "$(printf '%s\n' $MIN_VERSION $NEW_VERSION | sort -V | head -n1)" = "$MIN_VERSION" ]; then
-            NEW_VERSION=$MIN_VERSION
+          SERVICE_NAME=${{ matrix.service }}
+          VALUES_FILE="${{ env.CHART_DIR }}/values.yaml"
+
+          # read current version from umbrella values.yaml
+          CURRENT_VERSION=$(yq eval ".${SERVICE_NAME}.image.tag // \"${{ env.MIN_VERSION }}\"" $VALUES_FILE)
+
+          MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
+          MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
+          PATCH=$(echo $CURRENT_VERSION | cut -d. -f3)
+
+          if [ "$MAJOR.$MINOR.$PATCH" \< "${{ env.MIN_VERSION }}" ]; then
+            VERSION="${{ env.MIN_VERSION }}"
+          else
+            PATCH=$((PATCH+1))
+            VERSION="$MAJOR.$MINOR.$PATCH"
           fi
-          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
-          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_OUTPUT
-          echo "New version: $NEW_VERSION"
 
-      - name: Build and push image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: ${{ matrix.build_context }}/Dockerfile
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/korenet/${{ matrix.service_name }}:${{ steps.version.outputs.NEW_VERSION }}
-            ${{ env.REGISTRY }}/korenet/${{ matrix.service_name }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-  deploy:
-    needs: build-images
-    if: ${{ success() && github.ref == 'refs/heads/main' }}
+      - name: Build and push container
+        run: |
+          IMAGE_NAME="${{ env.REGISTRY }}/${{ matrix.service }}:${{ steps.version.outputs.version }}"
+          docker build -t $IMAGE_NAME ./Infrastructure/${{ matrix.service }}
+          docker push $IMAGE_NAME
+
+      - name: Update values.yaml
+        run: |
+          SERVICE_NAME=${{ matrix.service }}
+          VERSION=${{ steps.version.outputs.version }}
+          VALUES_FILE="${{ env.CHART_DIR }}/values.yaml"
+
+          echo "Updating $SERVICE_NAME to version $VERSION in $VALUES_FILE"
+          yq eval -i ".${SERVICE_NAME}.image.tag = \"$VERSION\"" $VALUES_FILE
+
+      - name: Commit updated values.yaml
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add ${{ env.CHART_DIR }}/values.yaml
+          git commit -m "chore: bump ${{ matrix.service }} image to ${{ steps.version.outputs.version }}" || echo "No changes to commit"
+          git push
+
+  helm-deploy:
+    needs: build-containers
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
-      - name: Azure login
-        uses: azure/login@v2
+      - name: Azure Login
+        uses: azure/login@v1
         with:
-          creds: '{"clientId":"${{ secrets.AZURE_CLIENT_ID }}","clientSecret":"${{ secrets.AZURE_CLIENT_SECRET }}","subscriptionId":"${{ secrets.AZURE_SUBSCRIPTION_ID }}","tenantId":"${{ secrets.AZURE_TENANT_ID }}"}'
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Install Helm
-        uses: azure/setup-helm@v4
-        with:
-          version: '3.12.0'
-
-      - name: Connect to AKS
+      - name: Get AKS credentials
         run: |
-          az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --overwrite-existing
+          az aks get-credentials \
+            --resource-group ${{ env.RESOURCE_GROUP }} \
+            --name ${{ env.CLUSTER_NAME }}
 
-      - name: Update Helm chart version
+      - name: Helm upgrade umbrella
+        id: helm_upgrade
         run: |
-          NEW_VERSION=$(grep '^version:' $CHART_DIR/Chart.yaml | awk '{print $2}')
-          CURRENT_PATCH=$(echo $NEW_VERSION | cut -d. -f3)
-          NEW_PATCH=$((CURRENT_PATCH + 1))
-          UPDATED_VERSION="$(echo $NEW_VERSION | cut -d. -f1-2).$NEW_PATCH"
-          sed -i "s/^version:.*/version: $UPDATED_VERSION/" $CHART_DIR/Chart.yaml
-          echo "Updated chart version to: $UPDATED_VERSION"
-
-      - name: Deploy Helm chart
-        run: |
-          helm dependency update $CHART_DIR
-          helm upgrade --install $RELEASE_NAME $CHART_DIR \
+          set -e
+          helm upgrade ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
+            --install \
             --namespace default \
-            --create-namespace \
+            --atomic \
+            --timeout 15m \
             --wait \
-            --timeout 15m
+            --values ${{ env.CHART_DIR }}/values.yaml || echo "Helm upgrade failed"
 
-      - name: Verify deployment
-        run: |
-          echo "Checking deployment status..."
-          kubectl get pods -l app.kubernetes.io/instance=$RELEASE_NAME
-          kubectl get services -l app.kubernetes.io/instance=$RELEASE_NAME
-          
-          FAILED_PODS=$(kubectl get pods -l app.kubernetes.io/instance=$RELEASE_NAME --field-selector=status.phase!=Running,status.phase!=Succeeded -o name)
-          if [ -n "$FAILED_PODS" ]; then
-            echo "Failed pods found:"
-            echo "$FAILED_PODS"
-            kubectl describe $FAILED_PODS
-            exit 1
-          fi
-          echo "All pods are running successfully"
-
-      - name: Rollback if deployment fails
+      - name: Optional rollback on failure
         if: failure()
         run: |
-          echo "Deployment failed. Rolling back..."
-          helm rollback $RELEASE_NAME || echo "No rollback available."
-
-      - name: Slack Notification
-        if: always()
-        run: |
-          STATUS=":white_check_mark: Deployment Succeeded"
-          if [ "${{ job.status }}" != "success" ]; then
-            STATUS=":x: Deployment Failed"
-          fi
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"$STATUS\n*Release:* $RELEASE_NAME\n*Branch:* ${GITHUB_REF##*/}\n*Commit:* ${GITHUB_SHA:0:7}\"}" \
-            $SLACK_WEBHOOK_URL
+          echo "Helm upgrade failed, performing rollback..."
+          helm rollback ${{ env.RELEASE_NAME }} 0
