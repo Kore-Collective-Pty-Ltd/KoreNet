@@ -137,6 +137,9 @@ persistence:
   accessMode: ReadWriteOnce
   size: 1Gi
 
+sentinel:
+  enabled: false
+
 networkPolicy:
   enabled: true
   ingress:
