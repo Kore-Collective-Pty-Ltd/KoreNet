@@ -84,6 +84,16 @@ jobs:
             fi
           done
 
+      - name: Fetch OVEX JWT from Azure Key Vault
+        run: |
+          echo "Fetching OVEX-JWT-TOKEN from Key Vault 'koreconfigsa'..."
+          OVEX_JWT_TOKEN=$(az keyvault secret show --vault-name koreconfigsa --name "OVEX-JWT-TOKEN" --query value -o tsv)
+          if [ -z "$OVEX_JWT_TOKEN" ]; then
+            echo "Failed to retrieve OVEX-JWT-TOKEN from Key Vault"
+            exit 1
+          fi
+          echo "OVEX_JWT_TOKEN=$OVEX_JWT_TOKEN" >> $GITHUB_ENV
+
       - name: Create comprehensive blockchain secrets
         env:
           NS: ${{ github.event.inputs.namespace || matrix.namespace }}
@@ -97,6 +107,7 @@ jobs:
             --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \
             --from-literal=bitcoin-rpc-user="${{ secrets.BITCOIN_RPC_USER }}" \
             --from-literal=bitcoin-rpc-password="${{ secrets.BITCOIN_RPC_PASSWORD }}" \
+            --from-literal=OVEX_JWT_TOKEN="${OVEX_JWT_TOKEN}" \
             --dry-run=client -o yaml | kubectl apply -f -
           
           kubectl -n "${NS}" create secret generic bitcoin-credentials \
@@ -165,6 +176,7 @@ jobs:
             --set korenet-api.enabled=true \
             --set korenet-api.image.repository="${REGISTRY}/korenet/api" \
             --set korenet-api.image.tag="${IMAGE_TAG}" \
+            --set global.blockchain.ovexJwtToken="${OVEX_JWT_TOKEN}" \
             --set globalmeshDashboard.enabled=true \
             --set globalmeshDashboard.image.repository="${REGISTRY}/korenet/globalmesh-dashboard" \
             --set globalmeshDashboard.image.tag="${IMAGE_TAG}" \
