@@ -68,6 +68,8 @@ globalmeshDashboard:
 
 korenet-api:
   enabled: true
+  sentinel:
+    enabled: false
   
 fabric-data:
   enabled: true
