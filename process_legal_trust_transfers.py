@@ -29,10 +29,7 @@ class LegalTrustTransferProcessor:
             "accountNumber": "371685885",
             "swiftCode": "SBZAZAJJ",
             "bankName": "STANDARD BANK OF SOUTH AFRICA",
-            "beneficiaryAddress": {
-                "city": "ROSEBANK",
-                "country": "ZA"
-            },
+            "beneficiaryAddress": "332 Livonia BLV Edenburg sandton",
             "accountType": "TRUST",
             "purpose": "Legal Trust Payment - ZAR 48,980,000",
             "complianceReference": "20250813-SBZA-BUANGJONES-001",

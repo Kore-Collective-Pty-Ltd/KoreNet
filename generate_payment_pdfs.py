@@ -207,7 +207,7 @@ class PaymentPDFGenerator:
             [":23B:", "CRED"],
             [":32A:", f"{datetime.datetime.now().strftime('%y%m%d')}{payment['amount'].split()[0]}{payment['amount'].split()[1]}"],
             [":50K:", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node"],
-            [":52A:", "KORENETVXXX"],
+            [":52A:", "SASFZAJJ"],
             [":57A:", payment.get("swift", "N/A")],
             [":59:", f"/{payment['account']}\n{payment['beneficiary']}"],
             [":70:", f"{payment['purpose']}\n{payment['kore_id']}"],
