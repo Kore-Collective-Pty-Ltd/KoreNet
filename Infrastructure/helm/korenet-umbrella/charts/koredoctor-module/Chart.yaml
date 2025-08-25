@@ -3,6 +3,6 @@ name: koredoctor-module
 description: A Helm chart for KoreDoctor Module - Blockchain diagnostic and treatment service
 type: application
 version: 2.0.0
-appVersion: "2.0.1"
+appVersion: "2.0.5"
 annotations:
   dotnet.version: "9.0"

@@ -78,6 +78,6 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:${{ github.sha }}
             ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:latest
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:2.0.1
+            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:2.0.5
           cache-from: type=gha
           cache-to: type=gha,mode=max
