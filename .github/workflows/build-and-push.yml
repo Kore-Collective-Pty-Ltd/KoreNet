@@ -81,3 +81,15 @@ jobs:
             ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:2.0.1
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Build and push KoreNet API
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: KoreNet.API/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/korenet/api:${{ github.sha }}
+            ${{ env.REGISTRY }}/korenet/api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
