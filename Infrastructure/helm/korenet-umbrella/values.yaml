@@ -11,6 +11,11 @@ global:
     
   secrets:
     - korenet-secrets
+    
+  korevault:
+    databaseConnectionString: "Host=postgresql;Port=5432;Database=korevault;Username=postgres;Password=korenet-postgres-password"
+    jwtSecret: "KoreVault-JWT-Secret-Key-2024-Production"
+    hmacKey: "KoreVault-HMAC-Key-2024-Production"
 
 korenet-api:
   enabled: true
