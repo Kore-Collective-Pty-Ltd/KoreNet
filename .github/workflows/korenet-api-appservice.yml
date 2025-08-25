@@ -150,13 +150,29 @@ jobs:
             echo "Latest deployments:"
             az webapp deployment list -g $APP_RG -n $APP_NAME -o table || true
 
+      - name: Enable App Diagnostics Logs
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -e
+            echo "Enabling application and container logs..."
+            az webapp log config -g $APP_RG -n $APP_NAME \
+              --application-logging true \
+              --detailed-error-messages true \
+              --failed-request-tracing true || true
+            # For Linux/container, enable container logs persisted to filesystem
+            az webapp log config -g $APP_RG -n $APP_NAME \
+              --docker-container-logging filesystem || true
+            echo "Current log config:"
+            az webapp log show -g $APP_RG -n $APP_NAME || true
+
       - name: Tail Container Logs (short)
         uses: azure/cli@v2
         with:
           inlineScript: |
             echo "Recent deploy logs:"
             az webapp log deployment show -g $APP_RG -n $APP_NAME || true
-            echo "Recent app logs (if enabled):"
+            echo "Recent app logs (10s):"
             az webapp log tail -g $APP_RG -n $APP_NAME --timeout 10 || true
 
       - name: Probe app endpoints (GET/HEAD)
