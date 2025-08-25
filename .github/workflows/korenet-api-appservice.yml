@@ -111,34 +111,86 @@ jobs:
               --docker-registry-server-user ${{ secrets.ACR_USERNAME }} \
               --docker-registry-server-password ${{ secrets.ACR_PASSWORD }}
 
-      - name: Set App Settings
+      - name: Set App Settings (ports and placeholders)
         uses: azure/cli@v2
         with:
           inlineScript: |
             az webapp config appsettings set \
               --resource-group $APP_RG \
               --name $APP_NAME \
-              --settings WEBSITES_PORT=$WEBSITE_PORT ASPNETCORE_URLS=http://+:$WEBSITE_PORT DOTNET_RUNNING_IN_CONTAINER=true
-
-      - name: Restart App
+              --settings \
+                WEBSITES_PORT=$WEBSITE_PORT \
+                ASPNETCORE_URLS=http://+:$WEBSITE_PORT \
+                DOTNET_RUNNING_IN_CONTAINER=true \
+                "Azure:Blob:ConnectionString=UseDevelopmentStorage=true" \
+                "Azure:Blob:Container=payment-confirmations" \
+                "Pdf:Storage:Provider=BlobOrLocal" \
+                "Pdf:Idempotency:TTLSeconds=86400"
+      - name: Enable AlwaysOn
         uses: azure/cli@v2
         with:
           inlineScript: |
-            az webapp restart -g $APP_RG -n $APP_NAME
+            az webapp config set \
+              --resource-group $APP_RG \
+              --name $APP_NAME \
+              --always-on true
 
-      - name: Show Web App Info
+      - name: Restart App (with backoff)
         uses: azure/cli@v2
         with:
           inlineScript: |
-            az webapp show -g $APP_RG -n $APP_NAME --query "{host:defaultHostName,state:state}" -o json
+            set -e
+            for i in 1 2 3; do
+              echo "Restart attempt #$i..."
+              az webapp restart -g $APP_RG -n $APP_NAME || true
+              echo "Waiting for app to warm up..."
+              sleep $((10*i))
+              HOST=$(az webapp show -g $APP_RG -n $APP_NAME --query "defaultHostName" -o tsv)
+              CODE=$(curl -sS -o /dev/null -w "%{http_code}" "https://$HOST/health" || true)
+              echo "Health probe returned $CODE"
+              if [ "$CODE" = "200" ]; then
+                echo "App is healthy after restart."
+                break
+              fi
+            done
 
-      - name: Show Container Deployment Logs
+      - name: Echo App Settings and Container Configuration
         uses: azure/cli@v2
         with:
           inlineScript: |
+            echo "App settings:" 
+            az webapp config appsettings list -g $APP_RG -n $APP_NAME -o table || true
+            echo "Container settings:"
+            az webapp config container show -g $APP_RG -n $APP_NAME -o json || true
+            echo "Latest deployments:"
+            az webapp deployment list -g $APP_RG -n $APP_NAME -o table || true
+
+      - name: Enable App Diagnostics Logs
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -e
+            echo "Enabling application and container logs..."
+            az webapp log config -g $APP_RG -n $APP_NAME \
+              --application-logging true \
+              --detailed-error-messages true \
+              --failed-request-tracing true || true
+            # For Linux/container, enable container logs persisted to filesystem
+            az webapp log config -g $APP_RG -n $APP_NAME \
+              --docker-container-logging filesystem || true
+            echo "Current log config:"
+            az webapp log show -g $APP_RG -n $APP_NAME || true
+
+      - name: Tail Container Logs (short)
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            echo "Recent deploy logs:"
             az webapp log deployment show -g $APP_RG -n $APP_NAME || true
+            echo "Recent app logs (10s):"
+            az webapp log tail -g $APP_RG -n $APP_NAME --timeout 10 || true
 
-      - name: Probe app endpoint
+      - name: Probe app endpoints (GET/HEAD)
         uses: azure/cli@v2
         with:
           inlineScript: |
@@ -149,10 +201,12 @@ jobs:
               echo "HEAD https://$HOST$path"
               curl -I --max-time 10 -k "https://$HOST$path" || true
             done
-            echo "GET Swagger UI (index)"
+            echo "GET /swagger/index.html"
             curl -sS -o /dev/null -w "%{http_code}\n" "https://$HOST/swagger/index.html" || true
-            echo "GET Swagger JSON"
+            echo "GET /swagger/v1/swagger.json"
             curl -sS -o /dev/null -w "%{http_code}\n" "https://$HOST/swagger/v1/swagger.json" || true
+            echo "HEAD /docs/openapi (follow redirects)"
+            curl -sSIL "https://$HOST/docs/openapi" || true
 
       - name: Notify Slack
         if: always()
