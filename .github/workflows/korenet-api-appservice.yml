@@ -111,14 +111,29 @@ jobs:
               --docker-registry-server-user ${{ secrets.ACR_USERNAME }} \
               --docker-registry-server-password ${{ secrets.ACR_PASSWORD }}
 
-      - name: Set App Settings
+      - name: Set App Settings (ports and placeholders)
         uses: azure/cli@v2
         with:
           inlineScript: |
             az webapp config appsettings set \
               --resource-group $APP_RG \
               --name $APP_NAME \
-              --settings WEBSITES_PORT=$WEBSITE_PORT ASPNETCORE_URLS=http://+:$WEBSITE_PORT DOTNET_RUNNING_IN_CONTAINER=true
+              --settings \
+                WEBSITES_PORT=$WEBSITE_PORT \
+                ASPNETCORE_URLS=http://+:$WEBSITE_PORT \
+                DOTNET_RUNNING_IN_CONTAINER=true \
+                "Azure:Blob:ConnectionString=UseDevelopmentStorage=true" \
+                "Azure:Blob:Container=payment-confirmations" \
+                "Pdf:Storage:Provider=BlobOrLocal" \
+                "Pdf:Idempotency:TTLSeconds=86400"
+      - name: Enable AlwaysOn
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp config set \
+              --resource-group $APP_RG \
+              --name $APP_NAME \
+              --always-on true
 
       - name: Restart App (with backoff)
         uses: azure/cli@v2
