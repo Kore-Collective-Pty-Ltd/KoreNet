@@ -26,49 +26,7 @@ jobs:
       - name: Set service matrix
         id: set-matrix
         run: |
-          MATRIX=$(jq -n '{
-            service: [
-              "atomicswap-module",
-              "bitcoin-node",
-              "bitcoin-service",
-              "charts-module",
-              "common-fabric",
-              "compliance-module",
-              "controlcenter",
-              "cryptohost-service",
-              "docs-module",
-              "fabric-data",
-              "flashloan-module",
-              "flashmint-module",
-              "governance-module",
-              "isdo-module",
-              "keymanager-module",
-              "korebridge-module",
-              "koredoctor-module",
-              "korehq-module",
-              "koreid-module",
-              "koreledger-module",
-              "korenet-api",
-              "korenow-module",
-              "koreoracle-module",
-              "korepulse-module",
-              "korerouter-module",
-              "koretunnel-module",
-              "korevalues-module",
-              "korevault-master-module",
-              "korevault-module",
-              "lick-module",
-              "mesh-module",
-              "paylockx-monitor",
-              "quest-module",
-              "security-module",
-              "smartcontract-module",
-              "stablecoin-module",
-              "stripe-webhook",
-              "treasury-module",
-              "unify-module"
-            ]
-          }')
+          MATRIX='{"service":["atomicswap-module","bitcoin-node","bitcoin-service","charts-module","common-fabric","compliance-module","controlcenter","cryptohost-service","docs-module","fabric-data","flashloan-module","flashmint-module","governance-module","isdo-module","keymanager-module","korebridge-module","koredoctor-module","korehq-module","koreid-module","koreledger-module","korenet-api","korenow-module","koreoracle-module","korepulse-module","korerouter-module","koretunnel-module","korevalues-module","korevault-master-module","korevault-module","lick-module","mesh-module","paylockx-monitor","quest-module","security-module","smartcontract-module","stablecoin-module","stripe-webhook","treasury-module","unify-module"]}'
           echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
 
   build-containers:
@@ -112,8 +70,20 @@ jobs:
 
       - name: Build and push container
         run: |
-          IMAGE_NAME="${{ env.REGISTRY }}/${{ matrix.service }}:${{ steps.version.outputs.version }}"
-          docker build -t $IMAGE_NAME ./Infrastructure/${{ matrix.service }}
+          IMAGE_NAME="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.version.outputs.version }}"
+          
+          # Find the correct build context for the service
+          BUILD_CONTEXT="."
+          if [ -f "./${{ matrix.service }}/Dockerfile" ]; then
+            BUILD_CONTEXT="./${{ matrix.service }}"
+          elif [ -f "./Infrastructure/${{ matrix.service }}/Dockerfile" ]; then
+            BUILD_CONTEXT="./Infrastructure/${{ matrix.service }}"
+          elif [ -f "./${{ matrix.service }}.Module/Dockerfile" ]; then
+            BUILD_CONTEXT="./${{ matrix.service }}.Module"
+          fi
+          
+          echo "Building $IMAGE_NAME from context $BUILD_CONTEXT"
+          docker build -t $IMAGE_NAME $BUILD_CONTEXT
           docker push $IMAGE_NAME
 
       - name: Update values.yaml
