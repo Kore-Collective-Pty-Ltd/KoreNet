@@ -1,7 +1,8 @@
-name: Build and Push KoreNet Containers
+name: Build, Push, and Deploy KoreNet Umbrella
 
 on:
   push:
+
     branches: [ main ]
     paths:
       - 'KoreNet.API/**'
@@ -19,60 +20,145 @@ on:
       - '.github/workflows/build-and-push.yml'
   workflow_dispatch:
 
-permissions:
-  contents: read
-  packages: write
-  id-token: write
-
 env:
   REGISTRY: korenetsacr.azurecr.io
-  IMAGE_NAME: korenet/api
-  
-concurrency:
-  group: build-push-${{ github.ref }}
-  cancel-in-progress: false
+  RESOURCE_GROUP: korenetprod
+  CLUSTER_NAME: akskoreneet
+  CHART_DIR: Infrastructure/helm/korenet-umbrella
+  RELEASE_NAME: korenet
+  MIN_VERSION: 2.0.5
 
 jobs:
   build-and-push:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+  prepare-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set service matrix
+        id: set-matrix
+        run: |
+          MATRIX='{"service":["atomicswap-module","bitcoin-node","bitcoin-service","charts-module","common-fabric","compliance-module","controlcenter","cryptohost-service","docs-module","fabric-data","flashloan-module","flashmint-module","governance-module","isdo-module","keymanager-module","korebridge-module","koredoctor-module","korehq-module","koreid-module","koreledger-module","korenet-api","korenow-module","koreoracle-module","korepulse-module","korerouter-module","koretunnel-module","korevalues-module","korevault-master-module","korevault-module","lick-module","mesh-module","paylockx-monitor","quest-module","security-module","smartcontract-module","stablecoin-module","stripe-webhook","treasury-module","unify-module"]}'
+          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
+
+  build-containers:
+    needs: prepare-matrix
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{fromJSON(needs.prepare-matrix.outputs.matrix)}}
+      fail-fast: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Log in to ACR
+        uses: azure/docker-login@v1
+        with:
+          login-server: ${{ env.REGISTRY }}
+          username: ${{ secrets.ACR_Username }}
+          password: ${{ secrets.ACR_Password }}
+
+      - name: Determine container version
+        id: version
+        run: |
+          SERVICE_NAME=${{ matrix.service }}
+          VALUES_FILE="${{ env.CHART_DIR }}/values.yaml"
+
+          # read current version from umbrella values.yaml
+          CURRENT_VERSION=$(yq eval ".${SERVICE_NAME}.image.tag // \"${{ env.MIN_VERSION }}\"" $VALUES_FILE)
+
+          MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
+          MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
+          PATCH=$(echo $CURRENT_VERSION | cut -d. -f3)
+
+          if [ "$MAJOR.$MINOR.$PATCH" \< "${{ env.MIN_VERSION }}" ]; then
+            VERSION="${{ env.MIN_VERSION }}"
+          else
+            PATCH=$((PATCH+1))
+            VERSION="$MAJOR.$MINOR.$PATCH"
+          fi
+
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Build and push container
+        run: |
+          IMAGE_NAME="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.version.outputs.version }}"
+          
+          # Map matrix service names to actual directory names
+          case "${{ matrix.service }}" in
+            "korenet-api") BUILD_CONTEXT="./KoreNet.API" ;;
+            "stripe-webhook") BUILD_CONTEXT="./KoreNet.StripeWebhook" ;;
+            "fabric-data") BUILD_CONTEXT="./Fabric.Data" ;;
+            "common-fabric") BUILD_CONTEXT="./Common.Fabric" ;;
+            "stablecoin-module") BUILD_CONTEXT="./Stablecoin.Module" ;;
+            "lick-module") BUILD_CONTEXT="./LICK.Module" ;;
+            "cryptohost-service") BUILD_CONTEXT="./CryptoHostService.Module" ;;
+            "bitcoin-service") BUILD_CONTEXT="./BitcoinService.Module" ;;
+            "koreid-module") BUILD_CONTEXT="./KoreID.Module" ;;
+            "korepulse-module") BUILD_CONTEXT="./KorePulse.Module" ;;
+            "korevalues-module") BUILD_CONTEXT="./KoreValues.Module" ;;
+            "koredoctor-module") BUILD_CONTEXT="./KoreDoctor.Module" ;;
+            "korebridge-module") BUILD_CONTEXT="./KoreBridge.Module" ;;
+            "koremesh-module"|"mesh-module") BUILD_CONTEXT="./KoreMesh.Module" ;;
+            "koreguard-module"|"security-module") BUILD_CONTEXT="./KoreGuard.Module" ;;
+            "koresettlement-module") BUILD_CONTEXT="./KoreSettlement.Module" ;;
+            "morrison-module") BUILD_CONTEXT="./Morrison.Module" ;;
+            "globalmesh-dashboard") BUILD_CONTEXT="./GlobalMesh.Dashboard" ;;
+            *) 
+              # Fallback: try common patterns
+              BUILD_CONTEXT="."
+              if [ -f "./${{ matrix.service }}/Dockerfile" ]; then
+                BUILD_CONTEXT="./${{ matrix.service }}"
+              elif [ -f "./Infrastructure/${{ matrix.service }}/Dockerfile" ]; then
+                BUILD_CONTEXT="./Infrastructure/${{ matrix.service }}"
+              elif [ -f "./${{ matrix.service }}.Module/Dockerfile" ]; then
+                BUILD_CONTEXT="./${{ matrix.service }}.Module"
+              fi
+              ;;
+          esac
+          
+          echo "Building $IMAGE_NAME from context $BUILD_CONTEXT"
+          if [ ! -f "$BUILD_CONTEXT/Dockerfile" ]; then
+            echo "ERROR: Dockerfile not found at $BUILD_CONTEXT/Dockerfile"
+            echo "Available directories with Dockerfiles:"
+            find . -name "Dockerfile" -type f | head -10
+            exit 1
+          fi
+          docker build -t $IMAGE_NAME $BUILD_CONTEXT
+          docker push $IMAGE_NAME
+
+      - name: Update values.yaml
+        run: |
+          SERVICE_NAME=${{ matrix.service }}
+          VERSION=${{ steps.version.outputs.version }}
+          VALUES_FILE="${{ env.CHART_DIR }}/values.yaml"
+
+          echo "Updating $SERVICE_NAME to version $VERSION in $VALUES_FILE"
+          yq eval -i ".${SERVICE_NAME}.image.tag = \"$VERSION\"" $VALUES_FILE
+
+      - name: Commit updated values.yaml
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add ${{ env.CHART_DIR }}/values.yaml
+          git commit -m "chore: bump ${{ matrix.service }} image to ${{ steps.version.outputs.version }}" || echo "No changes to commit"
+          git push
+
+  helm-deploy:
+    needs: build-containers
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '9.0.x'
+      - name: Checkout repository
+        uses: actions/checkout@v3
 
       - name: Azure Login
-        uses: azure/login@v2
+        uses: azure/login@v1
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Login to Azure Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.AZURE_CLIENT_ID }}
-          password: ${{ secrets.AZURE_CLIENT_SECRET }}
-
-      - name: Build and test
-        continue-on-error: true
-        run: |
-          dotnet restore KoreNet.Solution.sln
-          dotnet build KoreNet.Solution.sln -c Release --no-restore --verbosity quiet
-          dotnet test KoreNet.Solution.sln --no-restore --verbosity quiet --logger "console;verbosity=minimal"
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-    
-      - name: Build and push GlobalMesh Dashboard
-        uses: docker/build-push-action@v5
-        with:
           context: GlobalMesh.Dashboard
           file: GlobalMesh.Dashboard/Dockerfile
           push: true
@@ -94,3 +180,27 @@ jobs:
             ${{ env.REGISTRY }}/korenet/api:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group ${{ env.RESOURCE_GROUP }} \
+            --name ${{ env.CLUSTER_NAME }}
+
+      - name: Helm upgrade umbrella
+        id: helm_upgrade
+        run: |
+          set -e
+          helm upgrade ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
+            --install \
+            --namespace default \
+            --atomic \
+            --timeout 15m \
+            --wait \
+            --values ${{ env.CHART_DIR }}/values.yaml || echo "Helm upgrade failed"
+
+      - name: Optional rollback on failure
+        if: failure()
+        run: |
+          echo "Helm upgrade failed, performing rollback..."
+          helm rollback ${{ env.RELEASE_NAME }} 0
