@@ -11,7 +11,7 @@
     <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.*" />
     <PackageReference Include="Azure.Identity" Version="1.*" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.*" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.*" />
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="Protos/korefabric.proto" GrpcServices="Server" />
