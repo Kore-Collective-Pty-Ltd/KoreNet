@@ -72,47 +72,50 @@ jobs:
         run: |
           IMAGE_NAME="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.version.outputs.version }}"
           
-          # Map matrix service names to actual directory names
+          # Map matrix service names to their Dockerfile locations
+          # All builds use repository root context since Dockerfiles expect it
           case "${{ matrix.service }}" in
-            "korenet-api") BUILD_CONTEXT="./KoreNet.API" ;;
-            "stripe-webhook") BUILD_CONTEXT="./KoreNet.StripeWebhook" ;;
-            "fabric-data") BUILD_CONTEXT="./Fabric.Data" ;;
-            "common-fabric") BUILD_CONTEXT="./Common.Fabric" ;;
-            "stablecoin-module") BUILD_CONTEXT="./Stablecoin.Module" ;;
-            "lick-module") BUILD_CONTEXT="./LICK.Module" ;;
-            "cryptohost-service") BUILD_CONTEXT="./CryptoHostService.Module" ;;
-            "bitcoin-service") BUILD_CONTEXT="./BitcoinService.Module" ;;
-            "koreid-module") BUILD_CONTEXT="./KoreID.Module" ;;
-            "korepulse-module") BUILD_CONTEXT="./KorePulse.Module" ;;
-            "korevalues-module") BUILD_CONTEXT="./KoreValues.Module" ;;
-            "koredoctor-module") BUILD_CONTEXT="./KoreDoctor.Module" ;;
-            "korebridge-module") BUILD_CONTEXT="./KoreBridge.Module" ;;
-            "koremesh-module"|"mesh-module") BUILD_CONTEXT="./KoreMesh.Module" ;;
-            "koreguard-module"|"security-module") BUILD_CONTEXT="./KoreGuard.Module" ;;
-            "koresettlement-module") BUILD_CONTEXT="./KoreSettlement.Module" ;;
-            "morrison-module") BUILD_CONTEXT="./Morrison.Module" ;;
-            "globalmesh-dashboard") BUILD_CONTEXT="./GlobalMesh.Dashboard" ;;
+            "korenet-api") DOCKERFILE_PATH="./KoreNet.API/Dockerfile" ;;
+            "stripe-webhook") DOCKERFILE_PATH="./KoreNet.StripeWebhook/Dockerfile" ;;
+            "fabric-data") DOCKERFILE_PATH="./Fabric.Data/Dockerfile" ;;
+            "common-fabric") DOCKERFILE_PATH="./Common.Fabric/Dockerfile" ;;
+            "stablecoin-module") DOCKERFILE_PATH="./Stablecoin.Module/Dockerfile" ;;
+            "lick-module") DOCKERFILE_PATH="./LICK.Module/Dockerfile" ;;
+            "cryptohost-service") DOCKERFILE_PATH="./CryptoHostService.Module/Dockerfile" ;;
+            "bitcoin-service") DOCKERFILE_PATH="./BitcoinService.Module/Dockerfile" ;;
+            "koreid-module") DOCKERFILE_PATH="./KoreID.Module/Dockerfile" ;;
+            "korepulse-module") DOCKERFILE_PATH="./KorePulse.Module/Dockerfile" ;;
+            "korevalues-module") DOCKERFILE_PATH="./KoreValues.Module/Dockerfile" ;;
+            "koredoctor-module") DOCKERFILE_PATH="./KoreDoctor.Module/Dockerfile" ;;
+            "korebridge-module") DOCKERFILE_PATH="./KoreBridge.Module/Dockerfile" ;;
+            "koremesh-module"|"mesh-module") DOCKERFILE_PATH="./KoreMesh.Module/Dockerfile" ;;
+            "koreguard-module"|"security-module") DOCKERFILE_PATH="./KoreGuard.Module/Dockerfile" ;;
+            "koresettlement-module") DOCKERFILE_PATH="./KoreSettlement.Module/Dockerfile" ;;
+            "morrison-module") DOCKERFILE_PATH="./Morrison.Module/Dockerfile" ;;
+            "globalmesh-dashboard") DOCKERFILE_PATH="./GlobalMesh.Dashboard/Dockerfile" ;;
             *) 
-              # Fallback: try common patterns
-              BUILD_CONTEXT="."
+              # Fallback: try common patterns for Dockerfile location
+              DOCKERFILE_PATH="./Dockerfile"
               if [ -f "./${{ matrix.service }}/Dockerfile" ]; then
-                BUILD_CONTEXT="./${{ matrix.service }}"
+                DOCKERFILE_PATH="./${{ matrix.service }}/Dockerfile"
               elif [ -f "./Infrastructure/${{ matrix.service }}/Dockerfile" ]; then
-                BUILD_CONTEXT="./Infrastructure/${{ matrix.service }}"
+                DOCKERFILE_PATH="./Infrastructure/${{ matrix.service }}/Dockerfile"
               elif [ -f "./${{ matrix.service }}.Module/Dockerfile" ]; then
-                BUILD_CONTEXT="./${{ matrix.service }}.Module"
+                DOCKERFILE_PATH="./${{ matrix.service }}.Module/Dockerfile"
               fi
               ;;
           esac
           
-          echo "Building $IMAGE_NAME from context $BUILD_CONTEXT"
-          if [ ! -f "$BUILD_CONTEXT/Dockerfile" ]; then
-            echo "ERROR: Dockerfile not found at $BUILD_CONTEXT/Dockerfile"
+          echo "Building $IMAGE_NAME using Dockerfile at $DOCKERFILE_PATH with repository root context"
+          if [ ! -f "$DOCKERFILE_PATH" ]; then
+            echo "ERROR: Dockerfile not found at $DOCKERFILE_PATH"
             echo "Available directories with Dockerfiles:"
             find . -name "Dockerfile" -type f | head -10
             exit 1
           fi
-          docker build -t $IMAGE_NAME $BUILD_CONTEXT
+          
+          # Build from repository root context with specific Dockerfile
+          docker build -f $DOCKERFILE_PATH -t $IMAGE_NAME .
           docker push $IMAGE_NAME
 
       - name: Update values.yaml
