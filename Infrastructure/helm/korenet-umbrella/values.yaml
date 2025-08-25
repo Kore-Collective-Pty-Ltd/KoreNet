@@ -30,34 +30,35 @@ jobs:
           sudo snap install yq
           sudo snap install jq
 
-      - name: Generate container matrix using only folder names
+      - name: Generate container matrix (relative names only)
         id: set-matrix
         run: |
           UMB_DIR="$CHART_DIR/charts"
           SERVICES=()
 
-          # Add umbrella charts
+          # Umbrella charts
           for subchart in "$UMB_DIR"/*; do
             [ -d "$subchart" ] || continue
-            SERVICES+=("$(basename "$subchart")")   # only folder name
+            NAME=$(basename "$subchart")
+            SERVICES+=("$NAME")
           done
 
-          # Add other project outputs not in umbrella
+          # Other project outputs not in umbrella
           for proj_dir in $(find . -maxdepth 2 -type d -name "*-module" -o -name "*-service" -o -name "*-monitor" -o -name "korenet-api"); do
-            SERVICE_NAME=$(basename "$proj_dir")
-            [[ ! " ${SERVICES[*]} " =~ " $SERVICE_NAME " ]] && SERVICES+=("$SERVICE_NAME")
+            NAME=$(basename "$proj_dir")
+            [[ ! " ${SERVICES[*]} " =~ " $NAME " ]] && SERVICES+=("$NAME")
           done
 
           # Remove duplicates
           UNIQUE_SERVICES=($(printf "%s\n" "${SERVICES[@]}" | sort -u))
 
-          # Explicitly wrap each service name in quotes for valid JSON
+          # Convert to JSON array for GitHub Actions matrix
           MATRIX_JSON=$(printf '%s\n' "${UNIQUE_SERVICES[@]}" | jq -R . | jq -s '{service: .}')
 
           echo "Generated matrix: $MATRIX_JSON"
           echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
 
-  preview-versions:
+  preview-matrix:
     needs: discover-services
     runs-on: ubuntu-latest
     steps:
@@ -69,27 +70,21 @@ jobs:
           sudo snap install yq
           sudo snap install jq
 
-      - name: Preview all service versions
+      - name: Show matrix and next versions
         run: |
-          echo "===== Service → New Version Preview ====="
-          echo "| Service Name | Current Version | Next Version |"
-          echo "|-------------|----------------|-------------|"
+          MATRIX=${{ needs.discover-services.outputs.matrix }}
+          echo "Generated matrix: $MATRIX"
 
-          MATRIX_SERVICES=$(echo '${{ needs.discover-services.outputs.matrix }}' | jq -r '.service[]')
-          for SERVICE_NAME in $MATRIX_SERVICES; do
+          echo "$MATRIX" | jq -r '.service[]' | while read SERVICE_NAME; do
             SRC_PATH="$CHART_DIR/charts/$SERVICE_NAME"
             [ ! -d "$SRC_PATH" ] && SRC_PATH=$(find . -maxdepth 2 -type d -name "$SERVICE_NAME" | head -n1)
             VALUES_FILE="$SRC_PATH/values.yaml"
+            CURRENT_VERSION=$(yq e ".image.tag" "$VALUES_FILE" 2>/dev/null || echo "2.0.5")
 
-            CURRENT_VERSION=$(yq e ".image.tag" "$VALUES_FILE" 2>/dev/null || echo "")
-            [ -z "$CURRENT_VERSION" ] && CURRENT_VERSION="2.0.5"
-
-            # Split version
             MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
             MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
             PATCH=$(echo $CURRENT_VERSION | cut -d. -f3)
 
-            # Determine next version
             if [ "${{ github.event.inputs.bump }}" == "minor" ]; then
               MINOR=$((MINOR + 1))
               PATCH=0
@@ -97,16 +92,16 @@ jobs:
               PATCH=$((PATCH + 1))
             fi
 
-            NEXT_VERSION="$MAJOR.$MINOR.$PATCH"
-            # Enforce minimum version 2.0.5
-            [ "$(printf '%s\n' "2.0.5" $NEXT_VERSION | sort -V | head -n1)" = "2.0.5" ] && NEXT_VERSION="2.0.5"
+            NEW_VERSION="$MAJOR.$MINOR.$PATCH"
+            if [ "$(printf '%s\n' "2.0.5" $NEW_VERSION | sort -V | head -n1)" = "2.0.5" ]; then
+              NEW_VERSION="2.0.5"
+            fi
 
-            printf "| %-30s | %-14s | %-11s |\n" "$SERVICE_NAME" "$CURRENT_VERSION" "$NEXT_VERSION"
+            echo "Service: $SERVICE_NAME, Current: $CURRENT_VERSION, Next: $NEW_VERSION"
           done
-          echo "========================================"
 
   build-images:
-    needs: [discover-services, preview-versions]
+    needs: preview-matrix
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -134,19 +129,14 @@ jobs:
             ACR-Username
             ACR-Password
 
-      - name: Set env for Docker login
-        run: |
-          echo "ACR_USERNAME=${{ steps.build-secrets.outputs.ACR-Username }}" >> $GITHUB_ENV
-          echo "ACR_PASSWORD=${{ steps.build-secrets.outputs.ACR-Password }}" >> $GITHUB_ENV
-
       - name: Login to ACR
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ env.ACR_USERNAME }}
-          password: ${{ env.ACR_PASSWORD }}
+          username: ${{ steps.build-secrets.outputs.ACR-Username }}
+          password: ${{ steps.build-secrets.outputs.ACR-Password }}
 
-      - name: Determine source path and version
+      - name: Determine version
         id: version
         run: |
           SERVICE_NAME=${{ matrix.service }}
