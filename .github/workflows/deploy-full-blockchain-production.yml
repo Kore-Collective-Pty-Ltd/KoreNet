@@ -61,7 +61,7 @@ jobs:
       - name: Scale AKS cluster for blockchain workload
         run: |
           echo "Scaling AKS cluster to handle full blockchain production workload..."
-          az aks scale --resource-group ${{ env.RESOURCE_GROUP }} --name ${{ env.CLUSTER_NAME }} --node-count 12 --nodepool-name nodepool1
+          az aks scale --resource-group ${{ env.RESOURCE_GROUP }} --name ${{ env.CLUSTER_NAME }} --node-count 18 --nodepool-name nodepool1
 
       - name: Ensure namespace
         env:
