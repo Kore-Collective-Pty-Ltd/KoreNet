@@ -72,17 +72,46 @@ jobs:
         run: |
           IMAGE_NAME="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.version.outputs.version }}"
           
-          # Find the correct build context for the service
-          BUILD_CONTEXT="."
-          if [ -f "./${{ matrix.service }}/Dockerfile" ]; then
-            BUILD_CONTEXT="./${{ matrix.service }}"
-          elif [ -f "./Infrastructure/${{ matrix.service }}/Dockerfile" ]; then
-            BUILD_CONTEXT="./Infrastructure/${{ matrix.service }}"
-          elif [ -f "./${{ matrix.service }}.Module/Dockerfile" ]; then
-            BUILD_CONTEXT="./${{ matrix.service }}.Module"
-          fi
+          # Map matrix service names to actual directory names
+          case "${{ matrix.service }}" in
+            "korenet-api") BUILD_CONTEXT="./KoreNet.API" ;;
+            "stripe-webhook") BUILD_CONTEXT="./KoreNet.StripeWebhook" ;;
+            "fabric-data") BUILD_CONTEXT="./Fabric.Data" ;;
+            "common-fabric") BUILD_CONTEXT="./Common.Fabric" ;;
+            "stablecoin-module") BUILD_CONTEXT="./Stablecoin.Module" ;;
+            "lick-module") BUILD_CONTEXT="./LICK.Module" ;;
+            "cryptohost-service") BUILD_CONTEXT="./CryptoHostService.Module" ;;
+            "bitcoin-service") BUILD_CONTEXT="./BitcoinService.Module" ;;
+            "koreid-module") BUILD_CONTEXT="./KoreID.Module" ;;
+            "korepulse-module") BUILD_CONTEXT="./KorePulse.Module" ;;
+            "korevalues-module") BUILD_CONTEXT="./KoreValues.Module" ;;
+            "koredoctor-module") BUILD_CONTEXT="./KoreDoctor.Module" ;;
+            "korebridge-module") BUILD_CONTEXT="./KoreBridge.Module" ;;
+            "koremesh-module"|"mesh-module") BUILD_CONTEXT="./KoreMesh.Module" ;;
+            "koreguard-module"|"security-module") BUILD_CONTEXT="./KoreGuard.Module" ;;
+            "koresettlement-module") BUILD_CONTEXT="./KoreSettlement.Module" ;;
+            "morrison-module") BUILD_CONTEXT="./Morrison.Module" ;;
+            "globalmesh-dashboard") BUILD_CONTEXT="./GlobalMesh.Dashboard" ;;
+            *) 
+              # Fallback: try common patterns
+              BUILD_CONTEXT="."
+              if [ -f "./${{ matrix.service }}/Dockerfile" ]; then
+                BUILD_CONTEXT="./${{ matrix.service }}"
+              elif [ -f "./Infrastructure/${{ matrix.service }}/Dockerfile" ]; then
+                BUILD_CONTEXT="./Infrastructure/${{ matrix.service }}"
+              elif [ -f "./${{ matrix.service }}.Module/Dockerfile" ]; then
+                BUILD_CONTEXT="./${{ matrix.service }}.Module"
+              fi
+              ;;
+          esac
           
           echo "Building $IMAGE_NAME from context $BUILD_CONTEXT"
+          if [ ! -f "$BUILD_CONTEXT/Dockerfile" ]; then
+            echo "ERROR: Dockerfile not found at $BUILD_CONTEXT/Dockerfile"
+            echo "Available directories with Dockerfiles:"
+            find . -name "Dockerfile" -type f | head -10
+            exit 1
+          fi
           docker build -t $IMAGE_NAME $BUILD_CONTEXT
           docker push $IMAGE_NAME
 
