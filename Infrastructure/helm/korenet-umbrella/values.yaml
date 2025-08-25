@@ -2,10 +2,11 @@ name: Build and Deploy Korenet
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - '**'
+    inputs:
+      bump:
+        description: 'Choose version bump type: patch or minor'
+        required: true
+        default: patch
 
 env:
   REGISTRY: korenetsacr.azurecr.io
@@ -24,41 +25,77 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install yq
-        run: sudo snap install yq
+      - name: Install yq & jq
+        run: |
+          sudo snap install yq
+          sudo snap install jq
 
       - name: Generate container matrix using only folder names
         id: set-matrix
         run: |
           UMB_DIR="$CHART_DIR/charts"
           SERVICES=()
-
-          # Include umbrella subcharts
           for subchart in "$UMB_DIR"/*; do
             [ -d "$subchart" ] || continue
-            SERVICE_NAME=$(basename "$subchart")
-            SERVICES+=("$SERVICE_NAME")
+            SERVICES+=("$(basename "$subchart")")
           done
 
-          # Include all other project outputs not in umbrella
+          # Include other project outputs not in umbrella
           for proj_dir in $(find . -maxdepth 2 -type d -name "*-module" -o -name "*-service" -o -name "*-monitor" -o -name "korenet-api"); do
             SERVICE_NAME=$(basename "$proj_dir")
-            if [[ ! " ${SERVICES[*]} " =~ " $SERVICE_NAME " ]]; then
-              SERVICES+=("$SERVICE_NAME")
-            fi
+            [[ ! " ${SERVICES[*]} " =~ " $SERVICE_NAME " ]] && SERVICES+=("$SERVICE_NAME")
           done
 
-          # Remove duplicates
           UNIQUE_SERVICES=($(printf "%s\n" "${SERVICES[@]}" | sort -u))
-
-          # Proper JSON for GitHub Actions matrix
-          MATRIX_JSON=$(printf '{"service":["%s"]}' "$(IFS='","'; echo "${UNIQUE_SERVICES[*]}")")
-
-          echo "Generated matrix: $MATRIX_JSON"
+          MATRIX_JSON=$(jq -n --argjson arr "$(printf '%s\n' "${UNIQUE_SERVICES[@]}" | jq -R . | jq -s .)" '{service: $arr}')
           echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
 
-  build-images:
+  preview-versions:
     needs: discover-services
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install yq & jq
+        run: |
+          sudo snap install yq
+          sudo snap install jq
+
+      - name: Preview all service versions
+        run: |
+          echo "===== Service → New Version Preview ====="
+          echo "| Service Name | New Version |"
+          echo "|-------------|-------------|"
+
+          MATRIX_SERVICES=$(echo '${{ needs.discover-services.outputs.matrix }}' | jq -r '.service[]')
+          for SERVICE_NAME in $MATRIX_SERVICES; do
+            SRC_PATH="$CHART_DIR/charts/$SERVICE_NAME"
+            [ ! -d "$SRC_PATH" ] && SRC_PATH=$(find . -maxdepth 2 -type d -name "$SERVICE_NAME" | head -n1)
+            VALUES_FILE="$SRC_PATH/values.yaml"
+            CURRENT_VERSION=$(yq e ".image.tag" "$VALUES_FILE" 2>/dev/null || echo "")
+            [ -z "$CURRENT_VERSION" ] && CURRENT_VERSION="2.0.5"
+
+            MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
+            MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
+            PATCH=$(echo $CURRENT_VERSION | cut -d. -f3)
+
+            if [ "${{ github.event.inputs.bump }}" == "minor" ]; then
+              MINOR=$((MINOR + 1))
+              PATCH=0
+            else
+              PATCH=$((PATCH + 1))
+            fi
+
+            NEW_VERSION="$MAJOR.$MINOR.$PATCH"
+            [ "$(printf '%s\n' "2.0.5" $NEW_VERSION | sort -V | head -n1)" = "2.0.5" ] && NEW_VERSION="2.0.5"
+
+            printf "| %-30s | %-11s |\n" "$SERVICE_NAME" "$NEW_VERSION"
+          done
+          echo "========================================"
+
+  build-images:
+    needs: [discover-services, preview-versions]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -74,10 +111,10 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Set up Docker Buildx
+      - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Retrieve ACR credentials
+      - name: Get ACR credentials
         id: build-secrets
         uses: Azure/get-keyvault-secrets@v1
         with:
@@ -98,66 +135,50 @@ jobs:
           username: ${{ env.ACR_USERNAME }}
           password: ${{ env.ACR_PASSWORD }}
 
-      - name: Determine per-service version from values.yaml
+      - name: Determine source path and version
         id: version
         run: |
           SERVICE_NAME=${{ matrix.service }}
-          SERVICE_VALUES="./${SERVICE_NAME}/values.yaml"
-          UMBRELLA_VALUES="$CHART_DIR/values.yaml"
+          SRC_PATH="$CHART_DIR/charts/$SERVICE_NAME"
+          [ ! -d "$SRC_PATH" ] && SRC_PATH=$(find . -maxdepth 2 -type d -name "$SERVICE_NAME" | head -n1)
+          VALUES_FILE="$SRC_PATH/values.yaml"
+          CURRENT_VERSION=$(yq e ".image.tag" "$VALUES_FILE" 2>/dev/null || echo "")
+          [ -z "$CURRENT_VERSION" ] && CURRENT_VERSION="2.0.5"
 
-          CURRENT_VERSION=""
-          if [ -f "$SERVICE_VALUES" ]; then
-            CURRENT_VERSION=$(yq e ".image.tag" $SERVICE_VALUES 2>/dev/null)
-          fi
-          if [ -z "$CURRENT_VERSION" ] || [ "$CURRENT_VERSION" == "null" ]; then
-            CURRENT_VERSION=$(yq e ".${SERVICE_NAME}.image.tag" $UMBRELLA_VALUES 2>/dev/null)
-          fi
+          MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
+          MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
+          PATCH=$(echo $CURRENT_VERSION | cut -d. -f3)
 
-          if [ -z "$CURRENT_VERSION" ] || [ "$CURRENT_VERSION" == "null" ]; then
-            NEW_VERSION="2.0.5"
+          if [ "${{ github.event.inputs.bump }}" == "minor" ]; then
+            MINOR=$((MINOR + 1))
+            PATCH=0
           else
-            MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
-            MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
-            PATCH=$(echo $CURRENT_VERSION | cut -d. -f3)
-            NEW_MINOR=$((MINOR + 1))
-            NEW_VERSION="$MAJOR.$NEW_MINOR.$PATCH"
-            if [ "$(printf '%s\n' "2.0.5" $NEW_VERSION | sort -V | head -n1)" = "2.0.5" ]; then
-              NEW_VERSION="2.0.5"
-            fi
+            PATCH=$((PATCH + 1))
           fi
+
+          NEW_VERSION="$MAJOR.$MINOR.$PATCH"
+          [ "$(printf '%s\n' "2.0.5" $NEW_VERSION | sort -V | head -n1)" = "2.0.5" ] && NEW_VERSION="2.0.5"
 
           echo "SERVICE_NAME=$SERVICE_NAME" >> $GITHUB_ENV
           echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
-          echo "Version for $SERVICE_NAME: $NEW_VERSION"
 
       - name: Build and push Docker image
         run: |
           IMAGE_TAG="${REGISTRY}/${SERVICE_NAME}:${NEW_VERSION}"
-          echo "Building $SERVICE_NAME as $IMAGE_TAG"
-          docker buildx build --push -t $IMAGE_TAG ./$(echo $SERVICE_NAME)
+          docker buildx build --push -t $IMAGE_TAG "$SRC_PATH"
 
-      - name: Update service values.yaml with new version
+      - name: Update service values.yaml
         run: |
-          SERVICE_DIR="./${SERVICE_NAME}"
-          VALUES_FILE="$SERVICE_DIR/values.yaml"
-
-          if [ ! -f "$VALUES_FILE" ]; then
-            mkdir -p "$SERVICE_DIR"
-            echo "image:" > "$VALUES_FILE"
-            echo "  repository: $REGISTRY/$SERVICE_NAME" >> "$VALUES_FILE"
-            echo "  tag: $NEW_VERSION" >> "$VALUES_FILE"
-          else
-            yq e -i ".image.repository = \"$REGISTRY/$SERVICE_NAME\"" $VALUES_FILE
-            yq e -i ".image.tag = \"$NEW_VERSION\"" $VALUES_FILE
-          fi
+          VALUES_FILE="$SRC_PATH/values.yaml"
+          mkdir -p "$SRC_PATH"
+          yq e -i ".image.repository = \"$REGISTRY/$SERVICE_NAME\" | .image.tag = \"$NEW_VERSION\"" "$VALUES_FILE"
 
   deploy:
     needs: build-images
     if: ${{ success() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Azure login
         uses: azure/login@v2
@@ -177,37 +198,17 @@ jobs:
       - name: Merge service values into umbrella
         run: |
           UMBRELLA_VALUES="$CHART_DIR/values.yaml"
-          
           for SERVICE_DIR in $CHART_DIR/charts/*; do
             SERVICE_NAME=$(basename "$SERVICE_DIR")
             SERVICE_VALUES="$SERVICE_DIR/values.yaml"
-
-            if [ -f "$SERVICE_VALUES" ]; then
-              echo "Merging $SERVICE_NAME values.yaml into umbrella..."
-              yq eval-all 'select(fileIndex == 0) * select(fileIndex == 1)' \
-                "$UMBRELLA_VALUES" "$SERVICE_VALUES" > "$UMBRELLA_VALUES.tmp"
-              mv "$UMBRELLA_VALUES.tmp" "$UMBRELLA_VALUES"
-            fi
+            [ -f "$SERVICE_VALUES" ] && yq eval-all 'select(fileIndex == 0) * select(fileIndex == 1)' "$UMBRELLA_VALUES" "$SERVICE_VALUES" > "$UMBRELLA_VALUES.tmp" && mv "$UMBRELLA_VALUES.tmp" "$UMBRELLA_VALUES"
           done
-
-      - name: Show merged values.yaml diff
-        run: |
-          UMBRELLA_VALUES="$CHART_DIR/values.yaml"
-          TEMP_VALUES="$CHART_DIR/values-prev.yaml"
-
-          # Save current version before merge (from last commit)
-          git show HEAD~1:$CHART_DIR/values.yaml > "$TEMP_VALUES" || echo "{}" > "$TEMP_VALUES"
-
-          echo "===== Diff of merged umbrella values.yaml ====="
-          diff -u "$TEMP_VALUES" "$UMBRELLA_VALUES" || echo "No changes detected."
 
       - name: Deploy Helm chart
         run: |
           helm dependency update $CHART_DIR
           helm upgrade --install $RELEASE_NAME $CHART_DIR --namespace default --create-namespace
 
-      - name: Optional rollback on failure
+      - name: Optional rollback
         if: failure()
-        run: |
-          echo "Deployment failed. Rolling back..."
-          helm rollback $RELEASE_NAME || echo "No rollback available."
+        run: helm rollback $RELEASE_NAME || echo "No rollback available."
