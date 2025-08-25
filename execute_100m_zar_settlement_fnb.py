@@ -97,7 +97,7 @@ def execute_100m_zar_settlement():
         "signers": REQUIRED_SIGNERS,
         "swiftCode": SETTLEMENT_DATA["creditorBIC"],
         "beneficiaryName": CREDITOR_INFO["name"],
-        "beneficiaryAddress": f"{CREDITOR_INFO['address']}, {CREDITOR_INFO['country']}",
+        "beneficiaryAddress": "332 Livonia BLV Edenburg sandton",
         "messageId": SETTLEMENT_DATA["messageId"],
         "priority": SETTLEMENT_DATA["priority"],
         "settlementRail": SETTLEMENT_DATA["settlementRail"],

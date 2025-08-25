@@ -82,7 +82,7 @@ class NedbankPaymentPDFGenerator:
             [":23B:", "CRED"],
             [":32A:", f"{datetime.datetime.now().strftime('%y%m%d')}ZAR5000000,00"],
             [":50K:", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nSOUTH AFRICA"],
-            [":52A:", "KORENETVXXX"],
+            [":52A:", "SASFZAJJ"],
             [":57A:", "NEDSZAJJ\nNedbank\nSOUTH AFRICA"],
             [":59:", f"/{self.payment['account']}\n{self.payment['beneficiary']}\nSOUTH AFRICA"],
             [":70:", f"{self.payment['purpose']}\n{self.payment['kore_id']}"],

@@ -1,96 +1,109 @@
-name: Build and Push KoreNet Containers
+name: KoreNet Build, Push, and Deploy
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
-    paths:
-      - 'KoreNet.API/**'
-      - 'Common.Fabric/**'
-      - 'Fabric.Data/**'
-      - 'GlobalMesh.Dashboard/**'
-      - '.github/workflows/build-and-push.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'KoreNet.API/**'
-      - 'Common.Fabric/**'
-      - 'Fabric.Data/**'
-      - 'GlobalMesh.Dashboard/**'
-      - '.github/workflows/build-and-push.yml'
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  packages: write
-  id-token: write
 
 env:
-  REGISTRY: korenetsacr.azurecr.io
-  IMAGE_NAME: korenet/api
-  
-concurrency:
-  group: build-push-${{ github.ref }}
-  cancel-in-progress: false
+  REGISTRY: korenet.azurecr.io
 
 jobs:
-  build-and-push:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+  discover-services:
+    name: Discover Services and Versions
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      versions: ${{ steps.set-matrix.outputs.versions }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+      - name: Set service matrix
+        id: set-matrix
+        run: |
+          UMBRELLA_DIR="Infrastructure/helm/korenet-umbrella/charts"
+          
+          # Find all services with Dockerfiles
+          SERVICES=($(find $UMBRELLA_DIR -type f -name Dockerfile -exec dirname {} \;))
+          SERVICES=($(printf "%s\n" "${SERVICES[@]}" | xargs -n1 basename | sort -u))
+          
+          # Build JSON array for matrix
+          MATRIX_JSON="{\"service\": ["
+          FIRST=true
+          for SERVICE in "${SERVICES[@]}"; do
+            [[ "$FIRST" = true ]] && FIRST=false || MATRIX_JSON+=", "
+            MATRIX_JSON+="\"$SERVICE\""
+          done
+          MATRIX_JSON+="]}"
+
+          echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
+          echo "Matrix: $MATRIX_JSON"
+
+          # Build JSON object for versions
+          VERSION_JSON="{"
+          FIRST=true
+          for SERVICE in "${SERVICES[@]}"; do
+            VERSION="2.0.$(date +%s)" # or a Git SHA / custom version scheme
+            [[ "$FIRST" = true ]] && FIRST=false || VERSION_JSON+=", "
+            VERSION_JSON+="\"$SERVICE\": \"$VERSION\""
+          done
+          VERSION_JSON+="}"
+
+          echo "versions=$VERSION_JSON" >> $GITHUB_OUTPUT
+          echo "Versions: $VERSION_JSON"
+
+  build-and-push:
+    name: Build and Push Containers
+    needs: discover-services
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{ fromJSON(needs.discover-services.outputs.matrix) }}
+      fail-fast: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '9.0.x'
 
-      - name: Azure Login
-        uses: azure/login@v2
+      - name: Login to ACR
+        uses: azure/docker-login@v1
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          login-server: ${{ env.REGISTRY }}
+          username: ${{ secrets.ACR_Username }}
+          password: ${{ secrets.ACR_Password }}
 
-      - name: Login to Azure Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.AZURE_CLIENT_ID }}
-          password: ${{ secrets.AZURE_CLIENT_SECRET }}
-
-      - name: Build and test
-        continue-on-error: true
+      - name: Build and push container
         run: |
-          dotnet restore KoreNet.Solution.sln
-          dotnet build KoreNet.Solution.sln -c Release --no-restore --verbosity quiet
-          dotnet test KoreNet.Solution.sln --no-restore --verbosity quiet --logger "console;verbosity=minimal"
+          SERVICE=${{ matrix.service }}
+          VERSIONS='${{ needs.discover-services.outputs.versions }}'
+          VERSION=$(echo $VERSIONS | jq -r --arg SERVICE "$SERVICE" '.[$SERVICE]')
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+          echo "Building and pushing $SERVICE:$VERSION"
+          docker build -t "${REGISTRY}/${SERVICE}:${VERSION}" \
+                       -t "${REGISTRY}/${SERVICE}:latest" \
+                       "Infrastructure/helm/korenet-umbrella/charts/$SERVICE"
+          docker push "${REGISTRY}/${SERVICE}:${VERSION}"
+          docker push "${REGISTRY}/${SERVICE}:latest"
 
-    
-      - name: Build and push GlobalMesh Dashboard
-        uses: docker/build-push-action@v5
+  deploy:
+    name: Deploy Services
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Azure Login
+        uses: azure/login@v1
         with:
-          context: GlobalMesh.Dashboard
-          file: GlobalMesh.Dashboard/Dockerfile
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:${{ github.sha }}
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:latest
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:2.0.1
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Build and push KoreNet API
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          file: KoreNet.API/Dockerfile
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/korenet/api:${{ github.sha }}
-            ${{ env.REGISTRY }}/korenet/api:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: Deploy with Helm
+        run: |
+          echo "Deploying all services"
+          helm upgrade --install korenet ./Infrastructure/helm/korenet-umbrella \
+            --namespace korenet --create-namespace
