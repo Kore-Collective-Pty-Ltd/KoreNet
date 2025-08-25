@@ -149,7 +149,6 @@ jobs:
         run: |
           echo "Rolling back values.yaml for all services"
           git restore $CHART_DIR/charts/*/values.yaml
-
       - name: Optional: Remove failed Docker images
         run: |
           echo "Optionally remove images from ACR if build failed"
