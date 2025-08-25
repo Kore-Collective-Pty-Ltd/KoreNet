@@ -64,6 +64,10 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
+    - host: auth.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
   tls:
     - secretName: korenet-api-tls
       hosts:
@@ -72,6 +76,7 @@ ingress:
         - openbanking.korenet.cloud
         - settlement.korenet.cloud
         - api.korecollective.co.za
+        - auth.korenet.cloud
 
 resources:
   limits:
