@@ -547,13 +547,13 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                if (amount <= 0 || amount > 1000000)
+                if (amount <= 0)
                 {
                     await _auditTrail.LogAsync("OvexInvalidAmount", new { currency, amount, toAddress });
                     return new BlockchainTransactionResult
                     {
                         Success = false,
-                        Error = "Invalid transfer amount - must be between 0 and 1,000,000",
+                        Error = "Invalid transfer amount - must be greater than 0",
                         TransactionId = string.Empty
                     };
                 }
