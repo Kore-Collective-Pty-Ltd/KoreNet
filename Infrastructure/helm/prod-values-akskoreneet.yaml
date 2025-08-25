@@ -54,6 +54,20 @@ korenet-api:
           - isdo.korenet.cloud
           - flashloan.korenet.cloud
           - flashmint.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: JWT__Issuer
+      value: korenet.cloud
+    - name: JWT__Audience
+      value: api.korenet.cloud
+    - name: OVEX_JWT_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: OVEX_JWT_TOKEN
 
 fabric-data:
   enabled: true
