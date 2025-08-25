@@ -1,11 +1,11 @@
-name: Build and Deploy Korenet
+name: Build and Deploy KoreNet
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
-      - '**' # builds/pushes images for all branches
+      - '**'
 
 env:
   REGISTRY: korenetsacr.azurecr.io
@@ -14,9 +14,9 @@ env:
   CHART_DIR: Infrastructure/helm/korenet-umbrella
   RELEASE_NAME: korenet
   MIN_VERSION: 2.0.5
+  SLACK_WEBHOOK_URL: https://hooks.slack.com/triggers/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
 
 jobs:
-  # --- Discover all containers dynamically ---
   discover-services:
     runs-on: ubuntu-latest
     outputs:
@@ -25,47 +25,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install yq
-        run: |
-          sudo snap install yq
-
-      - name: Generate container matrix from Helm umbrella
+      - name: Discover services with Dockerfiles
         id: set-matrix
         run: |
-          UMBRELLA_DIR="Infrastructure/helm/korenet-umbrella"
           SERVICES=()
-
-          # Function to extract images from a values.yaml file
-          extract_images() {
-            local chart_dir="$1"
-            if [ -f "$chart_dir/values.yaml" ]; then
-              while IFS= read -r image; do
-                SERVICE_PATH="${chart_dir}"
-                SERVICES+=("\"$SERVICE_PATH\"")
-              done < <(yq e '.. | select(has("image")) | .image.repository' "$chart_dir/values.yaml")
+          while IFS= read -r -d '' dockerfile; do
+            service_dir=$(dirname "$dockerfile")
+            service_name=$(basename "$service_dir")
+            if [[ "$service_dir" != *"node_modules"* ]]; then
+              SERVICES+=("{\"service_name\":\"$service_name\",\"build_context\":\"$service_dir\"}")
             fi
-          }
-
-          # Umbrella chart
-          extract_images "$UMBRELLA_DIR"
-
-          # Subcharts
-          if [ -d "$UMBRELLA_DIR/charts" ]; then
-            for subchart in "$UMBRELLA_DIR"/charts/*; do
-              if [ -d "$subchart" ]; then
-                extract_images "$subchart"
-              fi
-            done
+          done < <(find . -name "Dockerfile" -print0)
+          
+          if [ ${#SERVICES[@]} -eq 0 ]; then
+            echo "No services found with Dockerfiles"
+            exit 1
           fi
-
-          # Remove duplicates
-          UNIQUE_SERVICES=$(printf "%s\n" "${SERVICES[@]}" | sort -u)
-          MATRIX="{\"service\": [$(IFS=,; echo "${UNIQUE_SERVICES[*]}")]}"
-
+          
+          MATRIX="{\"include\": [$(IFS=,; echo "${SERVICES[*]}")]}"
           echo "Generated matrix: $MATRIX"
           echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
 
-  # --- Build images in parallel ---
   build-images:
     needs: discover-services
     runs-on: ubuntu-latest
@@ -79,14 +59,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Cache Azure CLI credentials
-      - name: Cache Azure CLI credentials
-        uses: actions/cache@v4
-        with:
-          path: ~/.azure
-          key: azure-${{ runner.os }}-${{ github.ref_name }}
-          restore-keys: |
-            azure-${{ runner.os }}-
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Azure login
         uses: azure/login@v2
@@ -95,47 +69,12 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # Cache Docker layers per service
-      - name: Cache Docker layers
-        uses: actions/cache@v4
-        with:
-          path: /tmp/.buildx-cache
-          key: docker-${{ runner.os }}-${{ matrix.service }}-${{ github.sha }}
-          restore-keys: |
-            docker-${{ runner.os }}-${{ matrix.service }}-
-
-      # Cache Helm dependencies
-      - name: Cache Helm dependencies
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.CHART_DIR }}/charts
-          key: helm-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            helm-${{ runner.os }}-
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Retrieve ACR credentials
-        id: build-secrets
-        uses: Azure/get-keyvault-secrets@v1
-        with:
-          keyvault: koreconfigsa
-          secrets: |
-            ACR-Username
-            ACR-Password
-
-      - name: Set env for Docker login
-        run: |
-          echo "ACR_USERNAME=${{ steps.build-secrets.outputs.ACR-Username }}" >> $GITHUB_ENV
-          echo "ACR_PASSWORD=${{ steps.build-secrets.outputs.ACR-Password }}" >> $GITHUB_ENV
-
-      - name: Login to ACR
+      - name: Login to Azure Container Registry
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ env.ACR_USERNAME }}
-          password: ${{ env.ACR_PASSWORD }}
+          username: ${{ secrets.AZURE_CLIENT_ID }}
+          password: ${{ secrets.AZURE_CLIENT_SECRET }}
 
       - name: Determine new version
         id: version
@@ -144,28 +83,27 @@ jobs:
           CURRENT_MAJOR=$(echo $CHART_VERSION | cut -d. -f1)
           CURRENT_MINOR=$(echo $CHART_VERSION | cut -d. -f2)
           CURRENT_PATCH=$(echo $CHART_VERSION | cut -d. -f3)
-          NEW_MINOR=$((CURRENT_MINOR + 1))
-          NEW_VERSION="$CURRENT_MAJOR.$NEW_MINOR.$CURRENT_PATCH"
+          NEW_PATCH=$((CURRENT_PATCH + 1))
+          NEW_VERSION="$CURRENT_MAJOR.$CURRENT_MINOR.$NEW_PATCH"
           if [ "$(printf '%s\n' $MIN_VERSION $NEW_VERSION | sort -V | head -n1)" = "$MIN_VERSION" ]; then
             NEW_VERSION=$MIN_VERSION
           fi
           echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
+          echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_OUTPUT
           echo "New version: $NEW_VERSION"
 
       - name: Build and push image
-        run: |
-          SERVICE_NAME=$(basename ${{ matrix.service }})
-          IMAGE_TAG="${REGISTRY}/${SERVICE_NAME}:${NEW_VERSION}"
-          echo "Building $SERVICE_NAME as $IMAGE_TAG"
-          docker buildx build \
-            --cache-from=type=local,src=/tmp/.buildx-cache \
-            --cache-to=type=local,dest=/tmp/.buildx-cache-new \
-            --push \
-            -t $IMAGE_TAG ${{ matrix.service }}
-          rm -rf /tmp/.buildx-cache
-          mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ${{ matrix.build_context }}/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/korenet/${{ matrix.service_name }}:${{ steps.version.outputs.NEW_VERSION }}
+            ${{ env.REGISTRY }}/korenet/${{ matrix.service_name }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-  # --- Deploy all services ---
   deploy:
     needs: build-images
     if: ${{ success() && github.ref == 'refs/heads/main' }}
@@ -174,15 +112,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Cache Azure CLI credentials
-      - name: Cache Azure CLI credentials
-        uses: actions/cache@v4
-        with:
-          path: ~/.azure
-          key: azure-${{ runner.os }}-${{ github.ref_name }}
-          restore-keys: |
-            azure-${{ runner.os }}-
-
       - name: Azure login
         uses: azure/login@v2
         with:
@@ -190,42 +119,61 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Install Helm & yq
-        run: |
-          sudo snap install helm --classic
-          sudo snap install yq
-
-      - name: Cache Helm dependencies
-        uses: actions/cache@v4
+      - name: Install Helm
+        uses: azure/setup-helm@v4
         with:
-          path: ${{ env.CHART_DIR }}/charts
-          key: helm-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            helm-${{ runner.os }}-
-
-      - name: Update Helm chart values
-        run: |
-          echo "Updating Helm values..."
-          NEW_VERSION=$(grep '^version:' $CHART_DIR/Chart.yaml | awk '{print $2}')
-          for service_dir in $(find . -name Dockerfile -exec dirname {} \;); do
-            SERVICE_NAME=$(basename $service_dir)
-            IMAGE_TAG="${REGISTRY}/${SERVICE_NAME}:${NEW_VERSION}"
-            yq e -i ".${SERVICE_NAME}.image.repository = \"${REGISTRY}/${SERVICE_NAME}\"" $CHART_DIR/values.yaml
-            yq e -i ".${SERVICE_NAME}.image.tag = \"${NEW_VERSION}\"" $CHART_DIR/values.yaml
-          done
-          yq e -i ".version = \"${NEW_VERSION}\"" $CHART_DIR/Chart.yaml
+          version: '3.12.0'
 
       - name: Connect to AKS
         run: |
           az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --overwrite-existing
 
+      - name: Update Helm chart version
+        run: |
+          NEW_VERSION=$(grep '^version:' $CHART_DIR/Chart.yaml | awk '{print $2}')
+          CURRENT_PATCH=$(echo $NEW_VERSION | cut -d. -f3)
+          NEW_PATCH=$((CURRENT_PATCH + 1))
+          UPDATED_VERSION="$(echo $NEW_VERSION | cut -d. -f1-2).$NEW_PATCH"
+          sed -i "s/^version:.*/version: $UPDATED_VERSION/" $CHART_DIR/Chart.yaml
+          echo "Updated chart version to: $UPDATED_VERSION"
+
       - name: Deploy Helm chart
         run: |
           helm dependency update $CHART_DIR
-          helm upgrade --install $RELEASE_NAME $CHART_DIR --namespace default --create-namespace
+          helm upgrade --install $RELEASE_NAME $CHART_DIR \
+            --namespace default \
+            --create-namespace \
+            --wait \
+            --timeout 15m
+
+      - name: Verify deployment
+        run: |
+          echo "Checking deployment status..."
+          kubectl get pods -l app.kubernetes.io/instance=$RELEASE_NAME
+          kubectl get services -l app.kubernetes.io/instance=$RELEASE_NAME
+          
+          FAILED_PODS=$(kubectl get pods -l app.kubernetes.io/instance=$RELEASE_NAME --field-selector=status.phase!=Running,status.phase!=Succeeded -o name)
+          if [ -n "$FAILED_PODS" ]; then
+            echo "Failed pods found:"
+            echo "$FAILED_PODS"
+            kubectl describe $FAILED_PODS
+            exit 1
+          fi
+          echo "All pods are running successfully"
 
       - name: Rollback if deployment fails
         if: failure()
         run: |
           echo "Deployment failed. Rolling back..."
           helm rollback $RELEASE_NAME || echo "No rollback available."
+
+      - name: Slack Notification
+        if: always()
+        run: |
+          STATUS=":white_check_mark: Deployment Succeeded"
+          if [ "${{ job.status }}" != "success" ]; then
+            STATUS=":x: Deployment Failed"
+          fi
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"$STATUS\n*Release:* $RELEASE_NAME\n*Branch:* ${GITHUB_REF##*/}\n*Commit:* ${GITHUB_SHA:0:7}\"}" \
+            $SLACK_WEBHOOK_URL
