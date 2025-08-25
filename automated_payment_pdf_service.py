@@ -152,7 +152,7 @@ class AutomatedPaymentPDFService:
             [":23B:", "CRED"],
             [":32A:", f"{datetime.datetime.now().strftime('%y%m%d')}{payment_data.get('currency', 'ZAR')}{payment_data.get('amount', '0'):,.2f}"],
             [":50K:", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nSOUTH AFRICA"],
-            [":52A:", "KORENETVXXX"],
+            [":52A:", "SASFZAJJ"],
             [":57A:", f"{payment_data.get('swiftCode', 'UNKNOWN')}\n{payment_data.get('bankName', 'Unknown Bank')}\n{country}"],
             [":59:", f"/{payment_data.get('accountNumber', 'Unknown')}\n{payment_data.get('beneficiaryName', 'Unknown Beneficiary')}\n{country}"],
             [":70:", f"{payment_data.get('purpose', 'Payment Transfer')}\n{kore_id}"],
