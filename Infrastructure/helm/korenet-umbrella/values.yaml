@@ -35,14 +35,16 @@ jobs:
         run: |
           UMB_DIR="$CHART_DIR/charts"
           SERVICES=()
+
+          # Get all charts in the umbrella
           for subchart in "$UMB_DIR"/*; do
             [ -d "$subchart" ] || continue
-            SERVICES+=("$(basename "$subchart")")
+            SERVICES+=("$(basename "$subchart")")  # <-- only folder name
           done
 
           # Include other project outputs not in umbrella
           for proj_dir in $(find . -maxdepth 2 -type d -name "*-module" -o -name "*-service" -o -name "*-monitor" -o -name "korenet-api"); do
-            SERVICE_NAME=$(basename "$proj_dir")
+            SERVICE_NAME=$(basename "$proj_dir")  # <-- only folder name
             [[ ! " ${SERVICES[*]} " =~ " $SERVICE_NAME " ]] && SERVICES+=("$SERVICE_NAME")
           done
 
@@ -65,21 +67,24 @@ jobs:
       - name: Preview all service versions
         run: |
           echo "===== Service → New Version Preview ====="
-          echo "| Service Name | New Version |"
-          echo "|-------------|-------------|"
+          echo "| Service Name | Current Version | Next Version |"
+          echo "|-------------|----------------|-------------|"
 
           MATRIX_SERVICES=$(echo '${{ needs.discover-services.outputs.matrix }}' | jq -r '.service[]')
           for SERVICE_NAME in $MATRIX_SERVICES; do
             SRC_PATH="$CHART_DIR/charts/$SERVICE_NAME"
             [ ! -d "$SRC_PATH" ] && SRC_PATH=$(find . -maxdepth 2 -type d -name "$SERVICE_NAME" | head -n1)
             VALUES_FILE="$SRC_PATH/values.yaml"
+
             CURRENT_VERSION=$(yq e ".image.tag" "$VALUES_FILE" 2>/dev/null || echo "")
             [ -z "$CURRENT_VERSION" ] && CURRENT_VERSION="2.0.5"
 
+            # Split version
             MAJOR=$(echo $CURRENT_VERSION | cut -d. -f1)
             MINOR=$(echo $CURRENT_VERSION | cut -d. -f2)
             PATCH=$(echo $CURRENT_VERSION | cut -d. -f3)
 
+            # Determine next version
             if [ "${{ github.event.inputs.bump }}" == "minor" ]; then
               MINOR=$((MINOR + 1))
               PATCH=0
@@ -87,10 +92,11 @@ jobs:
               PATCH=$((PATCH + 1))
             fi
 
-            NEW_VERSION="$MAJOR.$MINOR.$PATCH"
-            [ "$(printf '%s\n' "2.0.5" $NEW_VERSION | sort -V | head -n1)" = "2.0.5" ] && NEW_VERSION="2.0.5"
+            NEXT_VERSION="$MAJOR.$MINOR.$PATCH"
+            # Enforce minimum version 2.0.5
+            [ "$(printf '%s\n' "2.0.5" $NEXT_VERSION | sort -V | head -n1)" = "2.0.5" ] && NEXT_VERSION="2.0.5"
 
-            printf "| %-30s | %-11s |\n" "$SERVICE_NAME" "$NEW_VERSION"
+            printf "| %-30s | %-14s | %-11s |\n" "$SERVICE_NAME" "$CURRENT_VERSION" "$NEXT_VERSION"
           done
           echo "========================================"
 
@@ -203,6 +209,27 @@ jobs:
             SERVICE_VALUES="$SERVICE_DIR/values.yaml"
             [ -f "$SERVICE_VALUES" ] && yq eval-all 'select(fileIndex == 0) * select(fileIndex == 1)' "$UMBRELLA_VALUES" "$SERVICE_VALUES" > "$UMBRELLA_VALUES.tmp" && mv "$UMBRELLA_VALUES.tmp" "$UMBRELLA_VALUES"
           done
+
+      - name: Bump umbrella Helm chart version
+        run: |
+          UMB_CHART="$CHART_DIR/Chart.yaml"
+          CURRENT_VERSION=$(yq e '.version' "$UMB_CHART")
+          [ -z "$CURRENT_VERSION" ] && CURRENT_VERSION="2.0.5"
+
+          HIGHEST_VERSION="2.0.5"
+          for SERVICE_DIR in $CHART_DIR/charts/*; do
+            SERVICE_VALUES="$SERVICE_DIR/values.yaml"
+            TAG=$(yq e '.image.tag' "$SERVICE_VALUES" 2>/dev/null || echo "")
+            [ -z "$TAG" ] && TAG="2.0.5"
+            HIGHEST_VERSION=$(printf "%s\n%s" "$HIGHEST_VERSION" "$TAG" | sort -V | tail -n1)
+          done
+
+          if [ "$(printf "%s\n%s" "$CURRENT_VERSION" "$HIGHEST_VERSION" | sort -V | tail -n1)" = "$HIGHEST_VERSION" ]; then
+            yq e -i ".version = \"$HIGHEST_VERSION\"" "$UMB_CHART"
+            echo "Umbrella chart version bumped from $CURRENT_VERSION to $HIGHEST_VERSION"
+          else
+            echo "Umbrella chart version remains at $CURRENT_VERSION"
+          fi
 
       - name: Deploy Helm chart
         run: |
