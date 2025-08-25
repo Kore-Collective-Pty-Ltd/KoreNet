@@ -2,8 +2,22 @@ name: Build, Push, and Deploy KoreNet Umbrella
 
 on:
   push:
-    branches:
-      - main
+
+    branches: [ main ]
+    paths:
+      - 'KoreNet.API/**'
+      - 'Common.Fabric/**'
+      - 'Fabric.Data/**'
+      - 'GlobalMesh.Dashboard/**'
+      - '.github/workflows/build-and-push.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'KoreNet.API/**'
+      - 'Common.Fabric/**'
+      - 'Fabric.Data/**'
+      - 'GlobalMesh.Dashboard/**'
+      - '.github/workflows/build-and-push.yml'
   workflow_dispatch:
 
 env:
@@ -15,6 +29,8 @@ env:
   MIN_VERSION: 2.0.5
 
 jobs:
+  build-and-push:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
   prepare-matrix:
     runs-on: ubuntu-latest
     outputs:
@@ -142,8 +158,29 @@ jobs:
       - name: Azure Login
         uses: azure/login@v1
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
+          context: GlobalMesh.Dashboard
+          file: GlobalMesh.Dashboard/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:${{ github.sha }}
+            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:latest
+            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:2.0.1
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push KoreNet API
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: KoreNet.API/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/korenet/api:${{ github.sha }}
+            ${{ env.REGISTRY }}/korenet/api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
       - name: Get AKS credentials
         run: |
           az aks get-credentials \
