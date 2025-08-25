@@ -16,6 +16,47 @@ global:
     databaseConnectionString: "Host=postgresql;Port=5432;Database=korevault;Username=postgres;Password=korenet-postgres-password"
     jwtSecret: "KoreVault-JWT-Secret-Key-2024-Production"
     hmacKey: "KoreVault-HMAC-Key-2024-Production"
+    
+  database:
+    host: "postgresql"
+    port: 5432
+    name: "korenet"
+    username: "postgres"
+    
+  security:
+    jwtSecret: "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    encryptionKey: "S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ="
+    
+  paylockx:
+    apiKey: "your-paylockx-api-key"
+    baseUrl: "https://api.paylockx.com"
+    threadingEnabled: "true"
+    maxConcurrentThreads: "10"
+    lickConfiguration:
+      keySize: 4096
+      hardwareProtected: true
+      fipsCompliance: "140-3"
+    auditConfiguration:
+      enableBlockchainAnchoring: true
+      auditRetentionDays: 2555
+      blockchainNetwork: "EthereumMainnet"
+    
+  messageBus:
+    host: "rabbitmq"
+    port: 5672
+    
+  redis:
+    host: "redis-master"
+    port: 6379
+    
+  domains:
+    api: "api.korenet.cloud"
+    hooks: "hooks.korenet.cloud"
+    
+  azure:
+    vaultUri: "https://koreconfigsa.vault.azure.net"
+    managedHSMUri: "https://korenet-managed-hsm.azure.net"
+    managedIdentityClientId: ""
 
 korenet-api:
   enabled: true
