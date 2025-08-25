@@ -16,6 +16,7 @@ on:
       - 'Common.Fabric/**'
       - 'Fabric.Data/**'
       - 'GlobalMesh.Dashboard/**'
+      - '.github/workflows/build-and-push.yml'
   workflow_dispatch:
 
 permissions:
