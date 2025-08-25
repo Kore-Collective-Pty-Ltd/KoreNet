@@ -1,234 +1,170 @@
-name: Build and Deploy Korenet
 
-on:
-  workflow_dispatch:
-    inputs:
-      environment:
-        description: "Deployment environment"
-        required: true
-        default: "prod"
-        type: choice
-        options:
-          - dev
-          - staging
-          - prod
-  push:
-    branches:
-      - main
-      - staging
-      - '*'  # all other branches -> dev
+global:
+  registry: korenetsacr.azurecr.io
+  imageTag: "2.0.1"
+  imagePullPolicy: IfNotPresent
+  
+  environment: Production
+  
+  tls:
+    secretName: korenet-api-tls
+    
+  secrets:
+    - korenet-secrets
 
-env:
-  REGISTRY: korenetsacr.azurecr.io
-  RESOURCE_GROUP_PROD: korenetprod
-  RESOURCE_GROUP_STAGING: korenetstg
-  RESOURCE_GROUP_DEV: korenetdev
-  CLUSTER_NAME_PROD: akskoreneet
-  CLUSTER_NAME_STAGING: akskorenet-stg
-  CLUSTER_NAME_DEV: akskorenet-dev
-  CHART_DIR: Infrastructure/helm/korenet-umbrella
-  RELEASE_BASE: korenet
-  MIN_VERSION: 2.0.5
-  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-  ACR_CLEANUP_KEEP: 5 # keep last 5 images per service
+korenet-api:
+  enabled: true
+  
+fabric-data:
+  enabled: true
+  
+treasury-module:
+  enabled: true
+  
+koreid-module:
+  enabled: true
+  
+korevalues-module:
+  enabled: true
+  
+lick-module:
+  enabled: true
+  
+korepulse-module:
+  enabled: true
+  
+stablecoin-module:
+  enabled: true
+  
+controlcenter:
+  enabled: true
+  
+common-fabric:
+  enabled: true
+  
+koredoctor-module:
+  enabled: true
 
-jobs:
-  # ---------------------------
-  # Discover services (matrix with only service_name)
-  # ---------------------------
-  discover-services:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v4
+keymanager-module:
+  enabled: true
+  
+korebridge-module:
+  enabled: true
+  
+atomicswap-module:
+  enabled: true
 
-      - name: Install yq
-        run: |
-          curl -L -o /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
-          chmod +x /usr/local/bin/yq
+vale-module:
+  enabled: true
 
-      - name: Discover Docker services
-        id: set-matrix
-        run: |
-          BASE_DIR="${{ env.CHART_DIR }}"
-          PATHS=($(find "$BASE_DIR" -type f -name Dockerfile -exec dirname {} \; | sort -u))
-          SERVICES=()
-          for p in "${PATHS[@]}"; do
-            svc=$(basename "$p")
-            SERVICES+=("{\"service_name\":\"${svc}\"}")
-          done
+korevault-module:
+  enabled: true
+  
+korevault-master-module:
+  enabled: true
 
-          MATRIX="{\"include\": [$(IFS=,; echo "${SERVICES[*]}")]}"
-          echo "Generated matrix: $MATRIX"
-          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
+bitcoin-node:
+  enabled: true
+  
+bitcoin-service:
+  enabled: true
+  
+cryptohost-service:
+  enabled: true
 
-  # ---------------------------
-  # Determine version
-  # ---------------------------
-  versioning:
-    runs-on: ubuntu-latest
-    needs: discover-services
-    outputs:
-      new_version: ${{ steps.set-version.outputs.NEW_VERSION }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Compute Version
-        id: set-version
-        run: |
-          CHART="${{ env.CHART_DIR }}/Chart.yaml"
-          CURR=$(grep '^version:' "$CHART" | awk '{print $2}')
-          CURR=${CURR:-0.0.0}
-          IFS='.' read -r MA MI PA <<<"$CURR"
-          PA=$((PA+1))
-          NEW="$MA.$MI.$PA"
-          if [[ "$(printf '%s\n' $NEW ${{ env.MIN_VERSION }} | sort -V | head -n1)" == "${{ env.MIN_VERSION }}" ]]; then
-            NEW="${{ env.MIN_VERSION }}"
-          fi
-          echo "NEW_VERSION=$NEW" | tee -a $GITHUB_ENV
-          echo "NEW_VERSION=$NEW" >> $GITHUB_OUTPUT
+payblockx-module:
+  enabled: true
+  
+koretreasurey-module:
+  enabled: true
+  
+watchdog-module:
+  enabled: true
 
-  # ---------------------------
-  # Build & push images in parallel
-  # ---------------------------
-  build-images:
-    needs: [discover-services, versioning]
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJson(needs.discover-services.outputs.matrix) }}
-    steps:
-      - uses: actions/checkout@v4
+stripe-webhook:
+  enabled: true
+  
+korenow-module:
+  enabled: true
+  
+koreledger-module:
+  enabled: true
+  
+koreoracle-module:
+  enabled: true
+  
+korerouter-module:
+  enabled: true
+  
+mesh-module:
+  enabled: true
+  
+smartcontract-module:
+  enabled: true
+  
+quest-module:
+  enabled: true
+  
+unify-module:
+  enabled: true
+  
+korehq-module:
+  enabled: true
+  
+docs-module:
+  enabled: true
+  
+charts-module:
+  enabled: true
+  
+flashloan-module:
+  enabled: true
+  
+flashmint-module:
+  enabled: true
+  
+koretunnel-module:
+  enabled: true
+  
+paylockx-monitor:
+  enabled: true
+  
+governance-module:
+  enabled: true
+  
+compliance-module:
+  enabled: true
+  
+security-module:
+  enabled: true
+  
+isdo-module:
+  enabled: true
 
-      - name: Azure login
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Docker login
-        run: az acr login --name ${{ env.REGISTRY }}
-
-      - name: Build & Push Docker Image
-        env:
-          NEW_VERSION: ${{ needs.versioning.outputs.new_version }}
-          REGISTRY: ${{ env.REGISTRY }}
-        run: |
-          BASE_DIR="${{ env.CHART_DIR }}"
-          BUILD_PATH="$BASE_DIR/${{ matrix.service_name }}"
-          IMAGE="$REGISTRY/${{ matrix.service_name }}:$NEW_VERSION"
-          echo "Building $IMAGE from $BUILD_PATH"
-          docker build -t $IMAGE $BUILD_PATH
-          docker push $IMAGE
-          echo "$IMAGE" >> built-images.txt
-
-      - name: Upload build manifest
-        uses: actions/upload-artifact@v4
-        with:
-          name: built-images
-          path: built-images.txt
-
-  # ---------------------------
-  # Deploy with rollback, Slack notification, and cleanup
-  # ---------------------------
-  deploy:
-    needs: [build-images, versioning]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Download build manifest
-        uses: actions/download-artifact@v4
-        with:
-          name: built-images
-          path: .
-
-      - name: Install Helm & yq
-        run: |
-          sudo apt-get update && sudo apt-get install -y helm
-          curl -L -o /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
-          chmod +x /usr/local/bin/yq
-
-      - name: Set Helm chart version & update image tags
-        env:
-          NEW_VERSION: ${{ needs.versioning.outputs.new_version }}
-        run: |
-          CHART="${{ env.CHART_DIR }}"
-          yq -i ".version = \"$NEW_VERSION\"" "$CHART/Chart.yaml"
-          for line in $(cat built-images.txt); do
-            svc=$(basename "${line%%:*}")
-            yq -i ".${svc}.image.repository = \"${line%%:*}\"" "$CHART/values.yaml"
-            yq -i ".${svc}.image.tag = \"$NEW_VERSION\"" "$CHART/values.yaml"
-          done
-
-      - name: Select environment
-        run: |
-          if [[ "${{ github.event.inputs.environment }}" == "prod" || "${GITHUB_REF##*/}" == "main" ]]; then
-            echo "RESOURCE_GROUP=${{ env.RESOURCE_GROUP_PROD }}" >> $GITHUB_ENV
-            echo "CLUSTER_NAME=${{ env.CLUSTER_NAME_PROD }}" >> $GITHUB_ENV
-            echo "RELEASE_NAME=${{ env.RELEASE_BASE }}" >> $GITHUB_ENV
-            echo "NAMESPACE=default" >> $GITHUB_ENV
-          elif [[ "${{ github.event.inputs.environment }}" == "staging" || "${GITHUB_REF##*/}" == "staging" ]]; then
-            echo "RESOURCE_GROUP=${{ env.RESOURCE_GROUP_STAGING }}" >> $GITHUB_ENV
-            echo "CLUSTER_NAME=${{ env.CLUSTER_NAME_STAGING }}" >> $GITHUB_ENV
-            echo "RELEASE_NAME=${{ env.RELEASE_BASE }}-staging" >> $GITHUB_ENV
-            echo "NAMESPACE=staging" >> $GITHUB_ENV
-          else
-            echo "RESOURCE_GROUP=${{ env.RESOURCE_GROUP_DEV }}" >> $GITHUB_ENV
-            echo "CLUSTER_NAME=${{ env.CLUSTER_NAME_DEV }}" >> $GITHUB_ENV
-            echo "RELEASE_NAME=${{ env.RELEASE_BASE }}-dev" >> $GITHUB_ENV
-            echo "NAMESPACE=dev" >> $GITHUB_ENV
-          fi
-
-      - name: Azure login & get AKS credentials
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - run: az aks get-credentials --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --overwrite-existing
-
-      - name: Deploy Helm chart
-        run: |
-          set -e
-          helm upgrade --install $RELEASE_NAME $CHART_DIR \
-            --namespace $NAMESPACE --create-namespace \
-            --atomic --wait --timeout 10m
-
-      - name: Verify deployment & rollback if needed
-        run: |
-          echo "Checking pods in namespace $NAMESPACE..."
-          POD_FAILURE=0
-          for pod in $(kubectl get pods -n $NAMESPACE -o jsonpath='{.items[*].metadata.name}'); do
-            STATUS=$(kubectl get pod $pod -n $NAMESPACE -o jsonpath='{.status.phase}')
-            if [[ "$STATUS" != "Running" && "$STATUS" != "Succeeded" ]]; then
-              echo "Pod $pod is in $STATUS state!"
-              POD_FAILURE=1
-            fi
-          done
-
-          if [[ $POD_FAILURE -eq 1 ]]; then
-            echo "Rolling back Helm release due to failed pods..."
-            helm rollback $RELEASE_NAME || echo "No previous release available for rollback."
-            exit 1
-          else
-            echo "All pods running successfully."
-
-      - name: Slack Notification
-        run: |
-          STATUS=":white_check_mark: Deployment Succeeded"
-          if [ "${{ job.status }}" != "success" ]; then
-            STATUS=":x: Deployment Failed"
-          fi
-          IMAGES=$(cat built-images.txt | sed "s/^/- /")
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"$STATUS\n*Release:* $RELEASE_NAME\n*Env:* $NAMESPACE\n*Version:* ${{ needs.versioning.outputs.new_version }}\n*Images:*\n$IMAGES\"}" \
-            ${{ env.SLACK_WEBHOOK_URL }}
-
-      - name: Cleanup old Docker images in ACR
-        run: |
-          echo "Cleaning up old images in ACR..."
-          for IMAGE_NAME in $(cat built-images.txt | sed 's/:.*//'); do
-            az acr repository show-tags --name ${{ env.REGISTRY }} --repository $IMAGE_NAME --orderby time_desc --output tsv | tail -n +$(( ${{ env.ACR_CLEANUP_KEEP }} + 1)) | xargs -I {} az acr repository delete --name ${{ env.REGISTRY }} --repository $IMAGE_NAME --tag {} --yes
-          done
+postgresql:
+  enabled: true
+  auth:
+    postgresPassword: "korenet-postgres-password"
+    database: "korenet"
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+      
+redis:
+  enabled: true
+  auth:
+    enabled: false
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+      
+rabbitmq:
+  enabled: true
+  auth:
+    username: korenet
+    password: "korenet-rabbitmq-password"
+  persistence:
+    enabled: true
+    size: 8Gi
