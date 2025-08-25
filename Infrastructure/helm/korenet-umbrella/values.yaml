@@ -117,7 +117,7 @@ korenet-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -339,7 +339,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -418,7 +418,7 @@ fabric-data:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -437,7 +437,7 @@ treasury-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -456,7 +456,7 @@ koreid-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -475,7 +475,7 @@ korevalues-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -494,7 +494,7 @@ lick-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -513,7 +513,7 @@ korepulse-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -532,7 +532,7 @@ stablecoin-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -551,7 +551,7 @@ controlcenter:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/controlcenter-backend
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -570,7 +570,7 @@ common-fabric:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/common-fabric
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -683,7 +683,7 @@ paylockx-monitor:
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     pullPolicy: IfNotPresent
-    tag: "2.0.1"
+    tag: "2.0.5"
   service:
     type: ClusterIP
     port: 80
@@ -752,7 +752,7 @@ koredoctor-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -776,7 +776,7 @@ koreoracle-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -804,7 +804,7 @@ korebridge-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -834,7 +834,7 @@ korerouter-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -861,7 +861,7 @@ koretunnel-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -893,7 +893,7 @@ web3-vault-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -927,7 +927,7 @@ enhanced-compliance-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -961,7 +961,7 @@ payment-channel-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -999,7 +999,7 @@ dynamic-liquidity-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1031,7 +1031,7 @@ korevault-master-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1076,7 +1076,7 @@ korevault-module:
     replicaCount: 2
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "2.0.1"
+      tag: "2.0.5"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1094,7 +1094,7 @@ korevault-module:
     replicaCount: 1
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "2.0.1"
+      tag: "2.0.5"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1111,7 +1111,7 @@ korevault-module:
     enabled: true
     image:
       repository: korenetsacr.azurecr.io/korevault-migrate
-      tag: "2.0.1"
+      tag: "2.0.5"
       pullPolicy: Always
   ingress:
     enabled: true
@@ -1133,7 +1133,7 @@ korehq-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -1159,7 +1159,7 @@ koreledger-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1189,7 +1189,7 @@ korenow-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1219,7 +1219,7 @@ stripe-webhook:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/stripe-webhook
-    tag: "2.0.1"
+    tag: "2.0.5"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1362,6 +1362,7 @@ cryptohost-service:
     limits:
       cpu: 1000m
       memory: 1Gi
+  env:
     - name: RATE_LIMIT_MAX
       value: "1000"
     - name: CHAINALYSIS_API_KEY

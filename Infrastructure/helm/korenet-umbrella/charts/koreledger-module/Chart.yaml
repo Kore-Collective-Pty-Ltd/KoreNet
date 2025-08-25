@@ -3,7 +3,7 @@ name: koreledger-module
 description: KoreNet Ledger Module
 type: application
 version: 2.0.0
-appVersion: "2.0.1"
+appVersion: "2.0.5"
 annotations:
   dotnet.version: "9.0"
 keywords:
