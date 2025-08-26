@@ -147,6 +147,17 @@ class AutomatedPaymentPDFService:
         country = payment_data.get('beneficiaryCountry', 'SOUTH AFRICA').upper()
         risk_assessment = "Domestic ZAR Transfer" if country == 'SOUTH AFRICA' else "International Transfer"
         
+        bank_upper = payment_data.get('bankName','').upper()
+        swift_upper = payment_data.get('swiftCode','').upper()
+        funds_source = payment_data.get('fundsSourceLabel')
+        if not funds_source:
+            if "INVESTEC" in bank_upper or swift_upper == "IVESZAJJ":
+                funds_source = "Investec Nostro"
+            elif payment_data.get('currency','').upper() == 'ZAR' or swift_upper in ("CABLZAJJ","FIRNZAJJ","SBZAZAJJ","NEDSZAJJ","TYMNZAJJ"):
+                funds_source = "Bank Cashbox"
+            else:
+                funds_source = "Bank Cashbox"
+        
         swift_data = [
             [":20:", kore_id],
             [":23B:", "CRED"],
@@ -155,7 +166,7 @@ class AutomatedPaymentPDFService:
             [":52A:", "SASFZAJJ"],
             [":57A:", f"{payment_data.get('swiftCode', 'UNKNOWN')}\n{payment_data.get('bankName', 'Unknown Bank')}\n{country}"],
             [":59:", f"/{payment_data.get('accountNumber', 'Unknown')}\n{payment_data.get('beneficiaryName', 'Unknown Beneficiary')}\n{country}"],
-            [":70:", f"{payment_data.get('purpose', 'Payment Transfer')}\n{kore_id}"],
+            [":70:", f"{payment_data.get('purpose', 'Payment Transfer')}\n{funds_source}\n{kore_id}"],
             [":71A:", "OUR"]
         ]
         
@@ -181,6 +192,17 @@ class AutomatedPaymentPDFService:
         
         elements.append(Paragraph("PAYMENT DETAILS", self.header_style))
         
+        bank_upper = payment_data.get('bankName','').upper()
+        swift_upper = payment_data.get('swiftCode','').upper()
+        funds_source = payment_data.get('fundsSourceLabel')
+        if not funds_source:
+            if "INVESTEC" in bank_upper or swift_upper == "IVESZAJJ":
+                funds_source = "Investec Nostro"
+            elif payment_data.get('currency','').upper() == 'ZAR' or swift_upper in ("CABLZAJJ","FIRNZAJJ","SBZAZAJJ","NEDSZAJJ","TYMNZAJJ"):
+                funds_source = "Bank Cashbox"
+            else:
+                funds_source = "Bank Cashbox"
+        
         details_data = [
             ["Transfer ID:", payment_data.get('transferId', kore_id)],
             ["Amount:", f"{payment_data.get('currency', 'ZAR')} {payment_data.get('amount', 0):,.2f}"],
@@ -190,6 +212,7 @@ class AutomatedPaymentPDFService:
             ["SWIFT Code:", payment_data.get('swiftCode', 'Unknown')],
             ["Branch Code:", payment_data.get('branchCode', 'N/A')],
             ["Transfer Type:", self.detect_payment_type(payment_data)],
+            ["Funds Source:", funds_source],
             ["Purpose:", payment_data.get('purpose', 'Payment Transfer')],
             ["KoreID:", kore_id],
             ["Processing Date:", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
