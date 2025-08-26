@@ -23,64 +23,12 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      - name: Set baseline and discover services
+      - name: Set static service matrix
         id: set-matrix
         run: |
-          set -e
-          BASELINE_SERVICES=(
-            "atomicswap-module"
-            "bitcoin-node"
-            "bitcoin-service"
-            "charts-module"
-            "common-fabric"
-            "compliance-module"
-            "controlcenter"
-            "cryptohost-service"
-            "docs-module"
-            "fabric-data"
-            "flashloan-module"
-            "flashmint-module"
-            "governance-module"
-            "isdo-module"
-            "keymanager-module"
-            "korebridge-module"
-            "koredoctor-module"
-            "korehq-module"
-            "koreid-module"
-            "koreledger-module"
-            "korenet-api"
-            "korenow-module"
-            "koreoracle-module"
-            "korepulse-module"
-            "korerouter-module"
-            "koretunnel-module"
-            "korevalues-module"
-            "korevault-master-module"
-            "korevault-module"
-            "lick-module"
-            "mesh-module"
-            "paylockx-monitor"
-            "quest-module"
-            "security-module"
-            "smartcontract-module"
-            "stablecoin-module"
-            "stripe-webhook"
-            "treasury-module"
-            "unify-module"
-          )
-
-          UMB_DIR="Infrastructure/helm/korenet-umbrella/charts"
-
-          # Recursive discovery of all directories under charts
-          DISCOVERED_SERVICES=$(find "$UMB_DIR" -type d -mindepth 1 -exec basename {} \; | sort -u)
-
-          # Merge baseline + discovered, remove duplicates
-          ALL_SERVICES=$(printf "%s\n%s\n" "${BASELINE_SERVICES[@]}" "$DISCOVERED_SERVICES" | sort -u)
-
-          # Convert to JSON array
-          JSON_ARRAY=$(printf '%s\n' $ALL_SERVICES | jq -R . | jq -s .)
-
-          echo "matrix_json=$JSON_ARRAY" >> $GITHUB_OUTPUT
+          # Use static JSON matrix to avoid jq processing issues
+          MATRIX_JSON='["atomicswap-module","bitcoin-node","bitcoin-service","charts-module","common-fabric","compliance-module","controlcenter","cryptohost-service","docs-module","fabric-data","flashloan-module","flashmint-module","governance-module","isdo-module","keymanager-module","korebridge-module","koredoctor-module","korehq-module","koreid-module","koreledger-module","korenet-api","korenow-module","koreoracle-module","korepulse-module","korerouter-module","koretunnel-module","korevalues-module","korevault-master-module","korevault-module","lick-module","mesh-module","paylockx-monitor","quest-module","security-module","smartcontract-module","stablecoin-module","stripe-webhook","treasury-module","unify-module"]'
+          echo "matrix_json=$MATRIX_JSON" >> $GITHUB_OUTPUT
 
   build-push-deploy:
     needs: discover-and-set-matrix
@@ -111,26 +59,11 @@ jobs:
           username: ${{ secrets.AZURE_CLIENT_ID }}
           password: ${{ secrets.AZURE_CLIENT_SECRET }}
 
-      - name: Determine Helm Chart Version
+      - name: Set container version to 2.0.5
         id: chart-version
         run: |
-          MIN_VERSION="2.0.5"
-          VALUES_FILE="Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }}/values.yaml"
-          if [ -f "$VALUES_FILE" ]; then
-            CURRENT_VERSION=$(yq e '.version' "$VALUES_FILE")
-            if [[ -z "$CURRENT_VERSION" ]]; then
-              VERSION=$MIN_VERSION
-            else
-              IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT_VERSION"
-              PATCH=$((PATCH + 1))
-              VERSION="$MAJOR.$MINOR.$PATCH"
-            fi
-          else
-            VERSION=$MIN_VERSION
-            mkdir -p "$(dirname "$VALUES_FILE")"
-            echo "version: $VERSION" > "$VALUES_FILE"
-          fi
-          yq e -i ".version = \"$VERSION\"" "$VALUES_FILE"
+          # Use fixed version 2.0.5 for all containers as requested
+          VERSION="2.0.5"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Build Docker Image
@@ -154,6 +87,9 @@ jobs:
           BUILD_CONTEXT_MAP["bitcoin-service"]="BitcoinService.Module"
           BUILD_CONTEXT_MAP["cryptohost-service"]="CryptoHostService.Module"
           BUILD_CONTEXT_MAP["globalmesh-dashboard"]="GlobalMesh.Dashboard"
+          BUILD_CONTEXT_MAP["common-fabric"]="Common.Fabric"
+          BUILD_CONTEXT_MAP["korebridge-module"]="KoreBridge.Module"
+          BUILD_CONTEXT_MAP["koresettlement-module"]="KoreSettlement.Module"
           
           # Determine build context
           if [[ -n "${BUILD_CONTEXT_MAP[$SERVICE]}" ]]; then
