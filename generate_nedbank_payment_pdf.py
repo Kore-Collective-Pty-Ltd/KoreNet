@@ -32,6 +32,7 @@ class NedbankPaymentPDFGenerator:
             "type": "High-Value Domestic ZAR Transfer",
             "purpose": "High-Value ZAR Transfer to B Riley",
             "kore_id": "KORE-TXN-NED5M001",
+            "fundsSourceLabel": "Bank Cashbox",
             "signers": ["General Benjii", "BW Maiden"],
             "settlement": "Same-day settlement",
             "compliance": "KYC/AML verified, Enhanced controls for 5M ZAR threshold"
@@ -85,7 +86,7 @@ class NedbankPaymentPDFGenerator:
             [":52A:", "SASFZAJJ"],
             [":57A:", "NEDSZAJJ\nNedbank\nSOUTH AFRICA"],
             [":59:", f"/{self.payment['account']}\n{self.payment['beneficiary']}\nSOUTH AFRICA"],
-            [":70:", f"{self.payment['purpose']}\n{self.payment['kore_id']}"],
+            [":70:", f"{self.payment['purpose']}\n{self.payment.get('fundsSourceLabel','Bank Cashbox')}\n{self.payment['kore_id']}"],
             [":71A:", "OUR"]
         ]
         
@@ -119,6 +120,7 @@ class NedbankPaymentPDFGenerator:
             ["Bank Name:", self.payment["bank"]],
             ["SWIFT Code:", self.payment["swift"]],
             ["Branch Code:", self.payment["branch"]],
+            ["Funds Source:", self.payment.get("fundsSourceLabel","Bank Cashbox")],
             ["Transfer Type:", self.payment["type"]],
             ["Purpose:", self.payment["purpose"]],
             ["KoreID:", self.payment["kore_id"]],
