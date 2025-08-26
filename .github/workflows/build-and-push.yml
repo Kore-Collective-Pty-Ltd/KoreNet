@@ -3,8 +3,16 @@ name: KoreNet Build, Push, and Deploy
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+
+    branches: [ main ]
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
 
 jobs:
   discover-services:
@@ -19,6 +27,7 @@ jobs:
       - name: Discover Services
         id: set-matrix
         run: |
+
           BASELINE_SERVICES=(
             "atomicswap-module" "bitcoin-node" "bitcoin-service" "charts-module"
             "common-fabric" "compliance-module" "controlcenter" "cryptohost-service"
@@ -61,6 +70,20 @@ jobs:
         with:
           dotnet-version: '9.0.x'
 
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Login to Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.AZURE_CLIENT_ID }}
+          password: ${{ secrets.AZURE_CLIENT_SECRET }}
       - name: Uninstall Old Release (Any Namespace)
         run: |
           existing_ns=$(helm list -A -q | grep -w "${{ matrix.service }}" | xargs -r helm list -A -q --filter "^${{ matrix.service }}$" | awk '{print $2}')
@@ -87,6 +110,21 @@ jobs:
           fi
           set -e
 
+          echo "Building and pushing $SERVICE:$VERSION"
+          
+          # Determine the correct image name based on service
+          if [[ "$SERVICE" == "GlobalMesh.Dashboard" ]]; then
+            IMAGE_NAME="korenet/globalmesh-dashboard"
+          else
+            # Convert service directory name to image name
+            IMAGE_NAME="korenet/$(echo $SERVICE | sed 's/\.Module$//' | tr '[:upper:]' '[:lower:]' | sed 's/\./-/g')"
+          fi
+          
+          docker build -t "${REGISTRY}/${IMAGE_NAME}:${VERSION}" \
+                       -t "${REGISTRY}/${IMAGE_NAME}:latest" \
+                       "./$SERVICE"
+          docker push "${REGISTRY}/${IMAGE_NAME}:${VERSION}"
+          docker push "${REGISTRY}/${IMAGE_NAME}:latest"
       - name: Set Summary
         id: set-summary
         run: |
@@ -98,6 +136,30 @@ jobs:
     runs-on: ubuntu-latest
     needs: deploy
     steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v3
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Deploy with Helm
+        run: |
+          echo "Deploying all services with updated containers"
+          helm upgrade --install korenet ./Infrastructure/helm/korenet-umbrella \
+            --namespace korenet --create-namespace \
+            --timeout 10m \
+            --wait
       - name: Display Deployment Summary
         run: |
           echo "📝 Deployment Summary for all services:"
