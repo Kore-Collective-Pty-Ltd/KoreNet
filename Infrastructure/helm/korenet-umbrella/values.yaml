@@ -54,6 +54,7 @@ global:
     hooks: "hooks.korenet.cloud"
     sahara: "sahara.korenet.cloud"
     rrr: "rrr.korenet.cloud"
+    globalmesh: "globalmesh.korenet.cloud"
     
   azure:
     vaultUri: "https://koreconfigsa.vault.azure.net"
@@ -64,7 +65,31 @@ saharaIngress:
   enabled: false
 
 globalmeshDashboard:
-  enabled: false
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "2.0.1"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "korenet-cluster-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: globalmesh.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - globalmesh.korenet.cloud
 
 korenet-api:
   enabled: true
