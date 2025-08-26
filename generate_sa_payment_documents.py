@@ -58,7 +58,7 @@ def mt103_table(data: Dict[str, Any], kore_id: str, message_ref: str) -> Table:
         [":52A:", data.get("orderingInstitutionSwift", "KORENETVXXX")],
         [":57A:", f"{data['swiftCode']}\n{data['bankName']}\nSOUTH AFRICA"],
         [":59:", f"/{data['accountNumber']}\n{data['beneficiaryName']}\nSOUTH AFRICA"],
-        [":70:", f"{data.get('purpose','Payment Transfer')} - for {data.get('payerContext','')}\n{kore_id}"],
+        [":70:", f"{data.get('purpose','Payment Transfer')} - for {data.get('payerContext','')}\n{data.get('fundsSourceLabel','Bank Cashbox')}\n{kore_id}"],
         [":71A:", "OUR"],
     ]
     tbl = Table(rows, colWidths=[1.1*inch, 4.7*inch])
@@ -83,6 +83,7 @@ def details_table(data: Dict[str, Any], kore_id: str, message_ref: str) -> Table
         ["Bank Name:", data['bankName']],
         ["SWIFT Code:", data['swiftCode']],
         ["Branch Code:", data.get('branchCode', 'N/A')],
+        ["Funds Source:", data.get('fundsSourceLabel','Bank Cashbox')],
         ["Purpose:", data.get('purpose','Payment Transfer')],
         ["KoreID:", kore_id],
         ["Processing Date:", now_ts().strftime("%Y-%m-%d %H:%M:%S UTC")],
@@ -177,6 +178,8 @@ def build_payment_slip(outdir: Path, data: Dict[str, Any], kore_id: str, message
         ["Amount", f"{data['currency']} {data['amount']:,.2f}"],
         ["SWIFT", data['swiftCode']],
         ["Branch", data.get('branchCode','N/A')],
+        ["Remittance/Purpose", data.get('purpose','Payment Transfer')],
+        ["Funds Source", data.get('fundsSourceLabel','Bank Cashbox')],
         ["KoreID", kore_id],
         ["OTT", data.get("ott","N/A")],
     ]
@@ -208,7 +211,7 @@ def build_trace(outdir: Path, data: Dict[str, Any], kore_id: str, message_ref: s
         Spacer(1,10),
         tbl,
         Spacer(1,10),
-        Paragraph(f"Reference: {data['reference']} • KoreID: {kore_id} • OTT: {data.get('ott','N/A')}", sty["small"]),
+        Paragraph(f"Reference: {data['reference']} • KoreID: {kore_id} • OTT: {data.get('ott','N/A')} • Funds Source: {data.get('fundsSourceLabel','Bank Cashbox')}", sty["small"]),
         footer_paragraph(sty)
     ]
     doc.build(elems)
@@ -284,6 +287,7 @@ def main():
         "ott": f"OTT-{uuid.uuid4().hex[:8].upper()}",
         "orderingInstitutionSwift": "KORENETVXXX",
         "payerContext": "Siddle Noord",
+        "fundsSourceLabel": "Bank Cashbox",
     }
 
     std_case = {
@@ -300,6 +304,7 @@ def main():
         "ott": f"OTT-{uuid.uuid4().hex[:8].upper()}",
         "orderingInstitutionSwift": "KORENETVXXX",
         "payerContext": "Siddle Noord",
+        "fundsSourceLabel": "Bank Cashbox",
     }
 
     all_files = []
