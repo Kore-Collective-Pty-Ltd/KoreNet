@@ -11,12 +11,19 @@ from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 
-BENEFICIARY_NAME = "Real Sunnex"
+def fmt_swift_amount(amount: float) -> str:
+    return f"{amount:.2f}".replace(",", "").replace(".", ",")
+
+
+BENEFICIARY_NAME = "Real Sunex Limited"
 BENEFICIARY_BANK = "Stanbic Bank Uganda"
 BENEFICIARY_SWIFT = "SBICUGKX"
 BENEFICIARY_COUNTRY = "UGANDA"
 ORIGINATING_BANK = "Sasfin Bank Ltd (South Africa)"
 ORIGINATING_SWIFT = "SASFZAJJ"
+BENEFICIARY_ACCOUNT = "9030018774606"
+BENEFICIARY_ADDRESS = "Lugogo, Kampala"
+CORRESPONDENT_SWIFT = "CITIUS33XXX"
 
 AMOUNTS = [10_000_000.00, 25_000_000.00, 55_000_000.00]
 
@@ -64,11 +71,12 @@ def mt103_table(data: Dict[str, Any], kore_id: str, message_ref: str, uetr: str)
     rows = [
         [":20:", message_ref],
         [":23B:", "CRED"],
-        [":32A:", f"{datetime.datetime.now().strftime('%y%m%d')}{data['currency']}{data['amount']:,.2f}"],
+        [":32A:", f"{datetime.datetime.now().strftime('%y%m%d')}{data['currency']}{fmt_swift_amount(data['amount'])}"],
         [":50K:", "KoreNet INF-01-SOV Vault Custody\nKoreNet Primary Settlement Node\nSOUTH AFRICA"],
         [":52A:", "SASFZAJJ"],
+        [":56A:", data.get("correspondentSwift","CITIUS33XXX")],
         [":57A:", f"{data['swiftCode']}\n{data['bankName']}\n{data.get('beneficiaryCountry','UGANDA')}"],
-        [":59:", f"/{data['accountNumber']}\n{data['beneficiaryName']}\n{data.get('beneficiaryCountry','UGANDA')}"],
+        [":59:", f"/{data['accountNumber']}\n{data['beneficiaryName']}\n{data.get('bankAddress','Lugogo, Kampala')}"],
         [":70:", f"{data.get('purpose','International USD Transfer')}\n{kore_id}"],
         [":71A:", "OUR"],
         [":121:", uetr],
@@ -94,6 +102,8 @@ def details_table(data: Dict[str, Any], kore_id: str, message_ref: str, uetr: st
         ["Account Number:", data['accountNumber']],
         ["Bank Name:", data['bankName']],
         ["SWIFT Code:", data['swiftCode']],
+        ["Bank Address:", data.get('bankAddress', 'Lugogo, Kampala')],
+        ["Correspondent Bank (56A):", data.get('correspondentSwift','CITIUS33XXX')],
         ["Branch Code:", data.get('branchCode', 'N/A')],
         ["Purpose:", data.get('purpose','International USD Transfer')],
         ["KoreID:", kore_id],
@@ -186,9 +196,11 @@ def build_payment_slip(outdir: Path, data: Dict[str, Any], kore_id: str, message
         ["Payer", "KoreNet INF-01-SOV Vault Custody"],
         ["Payee", data['beneficiaryName']],
         ["Bank", data['bankName']],
+        ["Bank Address", data.get('bankAddress','Lugogo, Kampala')],
         ["Account", data['accountNumber']],
         ["Amount", f"{data['currency']} {data['amount']:,.2f}"],
         ["SWIFT", data['swiftCode']],
+        ["Correspondent Bank (56A)", data.get('correspondentSwift','CITIUS33XXX')],
         ["KoreID", kore_id],
         ["UETR", uetr],
         ["OTT", data.get("ott","N/A")],
@@ -254,6 +266,7 @@ def build_receiver_ledger(outdir: Path, data: Dict[str, Any], kore_id: str, mess
     doc = SimpleDocTemplate(str(filename), pagesize=A4)
     rows = [
         ["Bank", data['bankName']],
+        ["Bank Address", data.get('bankAddress','Lugogo, Kampala')],
         ["Account", data['accountNumber']],
         ["Entry Type", "CREDIT"],
         ["Amount", f"{data['currency']} {data['amount']:,.2f}"],
@@ -279,10 +292,12 @@ def run_for_amount(seq: int, amount: float, outdir: Path, sty) -> List[str]:
         "currency": "USD",
         "amount": amount,
         "beneficiaryName": BENEFICIARY_NAME,
-        "accountNumber": "9030000000001",
+        "accountNumber": BENEFICIARY_ACCOUNT,
         "bankName": f"{BENEFICIARY_BANK}",
         "swiftCode": BENEFICIARY_SWIFT,
         "beneficiaryCountry": BENEFICIARY_COUNTRY,
+        "bankAddress": BENEFICIARY_ADDRESS,
+        "correspondentSwift": CORRESPONDENT_SWIFT,
         "purpose": f"International USD payment to {BENEFICIARY_NAME}",
         "ott": f"OTT-{uetr[-8:]}",
     }
