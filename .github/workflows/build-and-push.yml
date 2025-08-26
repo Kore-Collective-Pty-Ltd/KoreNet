@@ -37,6 +37,7 @@ jobs:
           done
           MATRIX_JSON+="]}"
 
+          echo "Services: $SERVICES"
           echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
           echo "Matrix: $MATRIX_JSON"
 
