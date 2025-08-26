@@ -89,7 +89,6 @@ jobs:
           BUILD_CONTEXT_MAP["globalmesh-dashboard"]="GlobalMesh.Dashboard"
           BUILD_CONTEXT_MAP["common-fabric"]="Common.Fabric"
           BUILD_CONTEXT_MAP["korebridge-module"]="KoreBridge.Module"
-          BUILD_CONTEXT_MAP["koresettlement-module"]="KoreSettlement.Module"
           
           # Determine build context
           if [[ -n "${BUILD_CONTEXT_MAP[$SERVICE]}" ]]; then
