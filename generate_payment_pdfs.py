@@ -202,6 +202,17 @@ class PaymentPDFGenerator:
         
         elements.append(Paragraph("SWIFT MT103 CONFIRMATION", self.header_style))
         
+        bank_upper = payment.get("bank", "").upper()
+        swift_upper = payment.get("swift", "").upper()
+        funds_source = payment.get("fundsSourceLabel")
+        if not funds_source:
+            if "INVESTEC" in bank_upper or swift_upper == "IVESZAJJ":
+                funds_source = "Investec Nostro"
+            elif payment.get("amount","").startswith("ZAR") or "CAPITEC" in bank_upper or swift_upper in ("CABLZAJJ","FIRNZAJJ","SBZAZAJJ","NEDSZAJJ","TYMNZAJJ"):
+                funds_source = "Bank Cashbox"
+            else:
+                funds_source = "Bank Cashbox"
+        
         swift_data = [
             [":20:", payment["kore_id"]],
             [":23B:", "CRED"],
@@ -210,7 +221,7 @@ class PaymentPDFGenerator:
             [":52A:", "SASFZAJJ"],
             [":57A:", payment.get("swift", "N/A")],
             [":59:", f"/{payment['account']}\n{payment['beneficiary']}"],
-            [":70:", f"{payment['purpose']}\n{payment['kore_id']}"],
+            [":70:", f"{payment['purpose']}\n{funds_source}\n{payment['kore_id']}"],
             [":71A:", "OUR"]
         ]
         
@@ -239,6 +250,17 @@ class PaymentPDFGenerator:
         
         elements.append(Paragraph("PAYMENT DETAILS", self.header_style))
         
+        bank_upper = payment.get("bank", "").upper()
+        swift_upper = payment.get("swift", "").upper()
+        funds_source = payment.get("fundsSourceLabel")
+        if not funds_source:
+            if "INVESTEC" in bank_upper or swift_upper == "IVESZAJJ":
+                funds_source = "Investec Nostro"
+            elif payment.get("amount","").startswith("ZAR") or "CAPITEC" in bank_upper or swift_upper in ("CABLZAJJ","FIRNZAJJ","SBZAZAJJ","NEDSZAJJ","TYMNZAJJ"):
+                funds_source = "Bank Cashbox"
+            else:
+                funds_source = "Bank Cashbox"
+        
         details_data = [
             ["Transfer ID:", payment["id"]],
             ["Amount:", payment["amount"]],
@@ -247,6 +269,7 @@ class PaymentPDFGenerator:
             ["Bank Name:", payment["bank"]],
             ["SWIFT Code:", payment.get("swift", "N/A")],
             ["Transfer Type:", payment["type"]],
+            ["Funds Source:", funds_source],
             ["Purpose:", payment["purpose"]],
             ["KoreID:", payment["kore_id"]],
             ["Settlement:", payment["settlement"]],
