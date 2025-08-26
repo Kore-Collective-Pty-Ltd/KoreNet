@@ -18,7 +18,7 @@ jobs:
   discover-and-set-matrix:
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix_json }}
+      matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v3
