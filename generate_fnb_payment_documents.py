@@ -239,6 +239,7 @@ def build_sender_ledger(outdir: Path, data: Dict[str, Any], kore_id: str, messag
         ["Amount", f"{data['currency']} {data['amount']:,.2f}"],
         ["Reference", data['reference']],
         ["Message Ref", message_ref],
+        ["Funds Source", data.get("fundsSourceLabel","Bank Cashbox")],
         ["KoreID", kore_id],
         ["OTT", data.get("ott","N/A")],
     ]
@@ -264,6 +265,7 @@ def build_receiver_ledger(outdir: Path, data: Dict[str, Any], kore_id: str, mess
         ["Amount", f"{data['currency']} {data['amount']:,.2f}"],
         ["Reference", data['reference']],
         ["Message Ref", message_ref],
+        ["Funds Source", data.get("fundsSourceLabel","Bank Cashbox")],
         ["KoreID", kore_id],
         ["OTT", data.get("ott","N/A")],
     ]
