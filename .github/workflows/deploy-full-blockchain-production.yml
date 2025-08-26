@@ -59,9 +59,12 @@ jobs:
         uses: azure/setup-helm@v4
 
       - name: Scale AKS cluster for blockchain workload
+        continue-on-error: true
         run: |
           echo "Scaling AKS cluster to handle full blockchain production workload..."
-          az aks scale --resource-group ${{ env.RESOURCE_GROUP }} --name ${{ env.CLUSTER_NAME }} --node-count 18 --nodepool-name nodepool1
+          az aks scale --resource-group ${{ env.RESOURCE_GROUP }} --name ${{ env.CLUSTER_NAME }} --node-count 18 --nodepool-name nodepool1 || {
+            echo "AKS scale step failed (likely due to vCPU quota). Continuing with deployment without scaling."
+          }
 
       - name: Ensure namespace
         env:
