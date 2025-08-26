@@ -3,6 +3,7 @@ name: KoreNet Build, Push, and Deploy
 on:
   workflow_dispatch:
   push:
+
     branches: [ main ]
 
 permissions:
@@ -15,70 +16,60 @@ env:
 
 jobs:
   discover-services:
-    name: Discover Services and Versions
+    name: Discover Services
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
-      versions: ${{ steps.set-matrix.outputs.versions }}
     steps:
       - name: Checkout
         uses: actions/checkout@v3
 
-      - name: Set service matrix
+      - name: Discover Services
         id: set-matrix
         run: |
-          # Find all services with Dockerfiles in root directories
-          SERVICES=($(find . -maxdepth 2 -name "Dockerfile" -type f -exec dirname {} \; | grep -v "^\.$" | sed 's|^\./||' | sort -u))
-          
-          # Filter out non-service directories and ensure we have valid services
-          VALID_SERVICES=()
-          for SERVICE in "${SERVICES[@]}"; do
-            if [[ -f "$SERVICE/Dockerfile" ]]; then
-              VALID_SERVICES+=("$SERVICE")
-            fi
-          done
-          SERVICES=("${VALID_SERVICES[@]}")
-          
-          # Build JSON array for matrix
-          MATRIX_JSON="{\"service\": ["
-          FIRST=true
-          for SERVICE in "${SERVICES[@]}"; do
-            [[ "$FIRST" = true ]] && FIRST=false || MATRIX_JSON+=", "
-            MATRIX_JSON+="\"$SERVICE\""
-          done
-          MATRIX_JSON+="]}"
+
+          BASELINE_SERVICES=(
+            "atomicswap-module" "bitcoin-node" "bitcoin-service" "charts-module"
+            "common-fabric" "compliance-module" "controlcenter" "cryptohost-service"
+            "docs-module" "fabric-data" "flashloan-module" "flashmint-module"
+            "governance-module" "isdo-module" "keymanager-module" "korebridge-module"
+            "koredoctor-module" "korehq-module" "koreid-module" "koreledger-module"
+            "korenet-api" "korenow-module" "koreoracle-module" "korepulse-module"
+            "korerouter-module" "koretunnel-module" "korevalues-module"
+            "korevault-master-module" "korevault-module" "lick-module" "mesh-module"
+            "paylockx-monitor" "quest-module" "security-module" "smartcontract-module"
+            "stablecoin-module" "stripe-webhook" "treasury-module" "unify-module"
+          )
+
+          EXTRA_SERVICES=($(find Infrastructure/helm/korenet-umbrella/charts -mindepth 1 -maxdepth 1 -type d -exec basename {} \;))
+
+          ALL_SERVICES=($(printf "%s\n" "${BASELINE_SERVICES[@]}" "${EXTRA_SERVICES[@]}" | sort -u))
+          MATRIX_JSON=$(printf '%s\n' "${ALL_SERVICES[@]}" | jq -R . | jq -s '{service: .}')
 
           echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
-          echo "Matrix: $MATRIX_JSON"
+          echo "✅ Services matrix set"
 
-          # Build JSON object for versions
-          VERSION_JSON="{"
-          FIRST=true
-          for SERVICE in "${SERVICES[@]}"; do
-            VERSION="2.0.$(date +%s)" # or a Git SHA / custom version scheme
-            [[ "$FIRST" = true ]] && FIRST=false || VERSION_JSON+=", "
-            VERSION_JSON+="\"$SERVICE\": \"$VERSION\""
-          done
-          VERSION_JSON+="}"
-
-          echo "versions=$VERSION_JSON" >> $GITHUB_OUTPUT
-          echo "Versions: $VERSION_JSON"
-
-  build-and-push:
-    name: Build and Push Containers
-    needs: discover-services
+  deploy:
+    name: Deploy Services in Parallel
     runs-on: ubuntu-latest
+    needs: discover-services
     strategy:
-      matrix: ${{ fromJSON(needs.discover-services.outputs.matrix) }}
-      fail-fast: true
+      matrix: ${{ fromJson(needs.discover-services.outputs.matrix) }}
+      fail-fast: false
+    outputs:
+      deploy-summary: ${{ steps.set-summary.outputs.summary }}
     steps:
       - name: Checkout
         uses: actions/checkout@v3
 
+      - name: Setup Helm
+        uses: azure/setup-helm@v3
+
       - name: Setup .NET 9
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
+
 
       - name: Azure Login
         uses: azure/login@v2
@@ -93,12 +84,31 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.AZURE_CLIENT_ID }}
           password: ${{ secrets.AZURE_CLIENT_SECRET }}
-
-      - name: Build and push container
+      - name: Uninstall Old Release (Any Namespace)
         run: |
-          SERVICE=${{ matrix.service }}
-          VERSIONS='${{ needs.discover-services.outputs.versions }}'
-          VERSION=$(echo $VERSIONS | jq -r --arg SERVICE "$SERVICE" '.[$SERVICE]')
+          existing_ns=$(helm list -A -q | grep -w "${{ matrix.service }}" | xargs -r helm list -A -q --filter "^${{ matrix.service }}$" | awk '{print $2}')
+          if [ -n "$existing_ns" ]; then
+            echo "⚠️ Found existing release '${{ matrix.service }}' in namespace $existing_ns. Uninstalling..."
+            helm uninstall "${{ matrix.service }}" -n "$existing_ns"
+          else
+            echo "✅ No existing release found."
+          fi
+
+      - name: Deploy to korenet
+        id: deploy
+        run: |
+          set +e
+          helm upgrade --install "${{ matrix.service }}" "./charts/${{ matrix.service }}" \
+            --namespace korenet --create-namespace
+          STATUS=$?
+          if [ $STATUS -ne 0 ]; then
+            echo "❌ Deployment failed for ${{ matrix.service }}, attempting rollback..."
+            helm rollback "${{ matrix.service }}" 1 --namespace korenet || echo "⚠️ No previous release to rollback"
+            echo "status=failure" >> $GITHUB_OUTPUT
+          else
+            echo "status=success" >> $GITHUB_OUTPUT
+          fi
+          set -e
 
           echo "Building and pushing $SERVICE:$VERSION"
           
@@ -115,11 +125,16 @@ jobs:
                        "./$SERVICE"
           docker push "${REGISTRY}/${IMAGE_NAME}:${VERSION}"
           docker push "${REGISTRY}/${IMAGE_NAME}:latest"
+      - name: Set Summary
+        id: set-summary
+        run: |
+          echo "${{ matrix.service }}: ${{ steps.deploy.outputs.status }}" >> summary.txt
+          echo "summary=$(cat summary.txt)" >> $GITHUB_OUTPUT
 
-  deploy:
-    name: Deploy Services
-    needs: build-and-push
+  summary:
+    name: Deployment Summary
     runs-on: ubuntu-latest
+    needs: deploy
     steps:
       - name: Checkout
         uses: actions/checkout@v3
@@ -145,3 +160,15 @@ jobs:
             --namespace korenet --create-namespace \
             --timeout 10m \
             --wait
+      - name: Display Deployment Summary
+        run: |
+          echo "📝 Deployment Summary for all services:"
+          while read -r line; do
+            SERVICE=$(echo "$line" | cut -d':' -f1)
+            STATUS=$(echo "$line" | cut -d':' -f2 | tr -d ' ')
+            if [ "$STATUS" = "success" ]; then
+              echo -e "\e[32m✔ $SERVICE: $STATUS\e[0m"
+            else
+              echo -e "\e[31m✖ $SERVICE: $STATUS\e[0m"
+            fi
+          done <<< "${{ needs.deploy.outputs.deploy-summary }}"

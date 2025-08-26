@@ -122,6 +122,9 @@ jobs:
                 WEBSITES_PORT=$WEBSITE_PORT \
                 ASPNETCORE_URLS=http://+:$WEBSITE_PORT \
                 DOTNET_RUNNING_IN_CONTAINER=true \
+                "ConnectionStrings:RabbitMQ=amqp://guest:guest@localhost:5672/" \
+                "ConnectionStrings:Redis=localhost:6379" \
+                "ConnectionStrings:FabricDb=Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;" \
                 "Azure:Blob:ConnectionString=UseDevelopmentStorage=true" \
                 "Azure:Blob:Container=payment-confirmations" \
                 "Pdf:Storage:Provider=BlobOrLocal" \
