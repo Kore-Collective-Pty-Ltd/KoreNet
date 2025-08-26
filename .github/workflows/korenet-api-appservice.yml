@@ -111,24 +111,83 @@ jobs:
               --docker-registry-server-user ${{ secrets.ACR_USERNAME }} \
               --docker-registry-server-password ${{ secrets.ACR_PASSWORD }}
 
-      - name: Set App Settings (ports and placeholders)
+      - name: Set Core App Settings (ports, urls)
         uses: azure/cli@v2
         with:
           inlineScript: |
-            az webapp config appsettings set \
-              --resource-group $APP_RG \
-              --name $APP_NAME \
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
               --settings \
-                WEBSITES_PORT=$WEBSITE_PORT \
-                ASPNETCORE_URLS=http://+:$WEBSITE_PORT \
-                DOTNET_RUNNING_IN_CONTAINER=true \
-                "ConnectionStrings:RabbitMQ=amqp://guest:guest@localhost:5672/" \
-                "ConnectionStrings:Redis=localhost:6379" \
-                "ConnectionStrings:FabricDb=Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;" \
+                WEBSITES_PORT="$WEBSITE_PORT" \
+                "ASPNETCORE_URLS=http://+:$WEBSITE_PORT" \
+                DOTNET_RUNNING_IN_CONTAINER="true"
+
+      - name: Set ConnectionStrings - RabbitMQ
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
+                "ConnectionStrings:RabbitMQ=amqp://guest:guest@localhost:5672/"
+
+      - name: Set ConnectionStrings - Redis
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
+                "ConnectionStrings:Redis=localhost:6379"
+
+      - name: Set ConnectionStrings - FabricDb
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
+                "ConnectionStrings:FabricDb=Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;"
+
+      - name: Set Blob/PDF placeholders
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
                 "Azure:Blob:ConnectionString=UseDevelopmentStorage=true" \
                 "Azure:Blob:Container=payment-confirmations" \
                 "Pdf:Storage:Provider=BlobOrLocal" \
                 "Pdf:Idempotency:TTLSeconds=86400"
+
+      - name: Echo App Settings (filtered) and Container Configuration
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            echo "App settings (filtered):" 
+            az webapp config appsettings list -g "$APP_RG" -n "$APP_NAME" \
+              --query "[?starts_with(name, 'ConnectionStrings:') || starts_with(name, 'Azure:Blob') || starts_with(name, 'Pdf:') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
+            echo "Container settings:"
+            az webapp config container show -g "$APP_RG" -n "$APP_NAME" -o json || true
+            echo "General app info:"
+            az webapp show -g "$APP_RG" -n "$APP_NAME" -o table || true
       - name: Enable AlwaysOn
         uses: azure/cli@v2
         with:
