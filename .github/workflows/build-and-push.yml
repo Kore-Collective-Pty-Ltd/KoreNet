@@ -101,7 +101,10 @@ jobs:
           
           # Only build if Dockerfile exists
           if [[ -f "$BUILD_CONTEXT/Dockerfile" ]]; then
-            IMAGE_NAME=${{ env.REGISTRY }}/$SERVICE:$VERSION
+            # Convert service name to lowercase for Docker registry compliance
+            SERVICE_LOWERCASE=$(echo "$SERVICE" | tr '[:upper:]' '[:lower:]')
+            IMAGE_NAME=${{ env.REGISTRY }}/$SERVICE_LOWERCASE:$VERSION
+            echo "Building Docker image: $IMAGE_NAME"
             docker build -t $IMAGE_NAME $BUILD_CONTEXT
             docker push $IMAGE_NAME
           else
@@ -119,6 +122,7 @@ jobs:
         run: |
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
+          SERVICE_LOWERCASE=$(echo "${{ matrix.service }}" | tr '[:upper:]' '[:lower:]')
           
           # Only deploy if helm chart exists
           if [[ -d "Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }}" ]]; then
@@ -127,7 +131,7 @@ jobs:
               --namespace $NAMESPACE \
               --create-namespace \
               --values Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }}/values.yaml \
-              --set image.repository=${{ env.REGISTRY }}/${{ matrix.service }} \
+              --set image.repository=${{ env.REGISTRY }}/$SERVICE_LOWERCASE \
               --set image.tag=${{ steps.chart-version.outputs.version }} \
               --timeout 10m \
               --wait
