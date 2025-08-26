@@ -320,7 +320,7 @@ def main():
         "swiftCode": "FIRNZAJJ",
         "branchCode": "200607",
         "beneficiaryCountry": "SOUTH AFRICA",
-        "purpose": "Escrow settlement release",
+        "purpose": "System Generated Remittance",
         "ott": "FNB-OTT-123456",
         "vaultId": "INF-01-SOV",
     }
