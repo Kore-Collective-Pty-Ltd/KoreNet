@@ -163,8 +163,6 @@ jobs:
           echo "${{ matrix.service }}: ${{ steps.deploy.outputs.status }}" >> summary.txt
           echo "summary=$(cat summary.txt)" >> $GITHUB_OUTPUT
  
- helm-deploy:
-    needs: build-containers
     
   summary:
     name: Deployment Summary
