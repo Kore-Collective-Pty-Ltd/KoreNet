@@ -2,11 +2,11 @@ apiVersion: v2
 name: korevault-module
 description: KoreNet KoreVault Payment Processing Module
 type: application
-version: 2.0.0
-appVersion: "2.0.1"
+version: 2.0.5
+appVersion: "2.0.5"
 annotations:
   dotnet.version: "9.0"
 dependencies:
   - name: common-fabric
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://../common-fabric"
