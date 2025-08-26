@@ -2,6 +2,7 @@
 import datetime
 from pathlib import Path
 from typing import Dict, Any, List
+import uuid
 
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
@@ -59,8 +60,9 @@ def mt103_table(data: Dict[str, Any], kore_id: str, message_ref: str) -> Table:
         [":52A:", "KORENETVXXX"],
         [":57A:", f"{data['swiftCode']}\n{data['bankName']}\n{data.get('beneficiaryCountry','SOUTH AFRICA')}"],
         [":59:", f"/{data['accountNumber']}\n{data['beneficiaryName']}\n{data.get('bankAddress','')}\n{data.get('beneficiaryCountry','SOUTH AFRICA')}"],
-        [":70:", f"{data.get('purpose','Payment Transfer')}\n{kore_id}\nRef: {data['reference']}"],
+        [":70:", f"{data.get('purpose','Payment Transfer')}\n{data.get('fundsSourceLabel','Bank Cashbox')}\n{kore_id}\nRef: {data['reference']}"],
         [":71A:", "OUR"],
+        [":121:", str(uuid.uuid4())],
     ]
     tbl = Table(rows, colWidths=[1*inch, 4.5*inch])
     tbl.setStyle(TableStyle([
@@ -85,6 +87,7 @@ def details_table(data: Dict[str, Any], kore_id: str, message_ref: str) -> Table
         ["Bank Address:", data.get('bankAddress','N/A')],
         ["SWIFT Code:", data['swiftCode']],
         ["Branch Code:", data.get('branchCode', 'N/A')],
+        ["Funds Source:", data.get('fundsSourceLabel','Bank Cashbox')],
         ["Purpose:", data.get('purpose','Payment Transfer')],
         ["KoreID:", kore_id],
         ["Processing Date:", now_ts().strftime("%Y-%m-%d %H:%M:%S UTC")],
@@ -184,6 +187,8 @@ def build_payment_slip(outdir: Path, data: Dict[str, Any], kore_id: str, message
         ["Amount", f"{data['currency']} {data['amount']:,.2f}"],
         ["SWIFT", data['swiftCode']],
         ["Branch", data.get('branchCode','N/A')],
+        ["Remittance/Purpose", data.get('purpose','Payment Transfer')],
+        ["Funds Source", data.get('fundsSourceLabel','Bank Cashbox')],
         ["KoreID", kore_id],
         ["OTT", data.get("ott","N/A")],
     ]
@@ -216,7 +221,7 @@ def build_trace(outdir: Path, data: Dict[str, Any], kore_id: str, message_ref: s
     ]))
     elems.append(tbl)
     elems.append(Spacer(1, 10))
-    elems.append(Paragraph(f"Reference: {data['reference']} • KoreID: {kore_id} • OTT: {data.get('ott','N/A')}", sty["small"]))
+    elems.append(Paragraph(f"Reference: {data['reference']} • KoreID: {kore_id} • OTT: {data.get('ott','N/A')} • Funds Source: {data.get('fundsSourceLabel','Bank Cashbox')}", sty["small"]))
     elems.append(footer_paragraph(sty))
     doc.build(elems)
     return str(filename)
@@ -323,6 +328,7 @@ def main():
         "purpose": "System Generated Remittance",
         "ott": "FNB-OTT-123456",
         "vaultId": "INF-01-SOV",
+        "fundsSourceLabel": "Bank Cashbox",
     }
 
     kore_id = generate_kore_id(prefix="FNB")
