@@ -1,223 +1,146 @@
-name: Build, Push, and Deploy KoreNet Umbrella
+name: KoreNet Build, Push & Deploy
 
 on:
   push:
-     branches: [ main ]
-
-permissions:
-  contents: read
-  packages: write
-  id-token: write
-
-env:
-  REGISTRY: korenetsacr.azurecr.io
-  RESOURCE_GROUP: korenetprod
-  CLUSTER_NAME: akskoreneet
-  CHART_DIR: Infrastructure/helm/korenet-umbrella
-  RELEASE_NAME: korenet
-  MIN_VERSION: 2.0.5
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-  prepare-matrix:
+  discover-and-set-matrix:
     runs-on: ubuntu-latest
     outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      matrix: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
-      - name: Checkout repository
+      - name: Checkout repo
         uses: actions/checkout@v3
 
-      - name: Set service matrix
+      - name: Set baseline and discover services
         id: set-matrix
         run: |
-
-          MATRIX='{"service":["atomicswap-module","bitcoin-node","bitcoin-service","charts-module","common-fabric","compliance-module","controlcenter","cryptohost-service","docs-module","fabric-data","flashloan-module","flashmint-module","governance-module","isdo-module","keymanager-module","korebridge-module","koredoctor-module","korehq-module","koreid-module","koreledger-module","korenet-api","korenow-module","koreoracle-module","korepulse-module","korerouter-module","koretunnel-module","korevalues-module","korevault-master-module","korevault-module","lick-module","mesh-module","paylockx-monitor","quest-module","security-module","smartcontract-module","stablecoin-module","stripe-webhook","treasury-module","unify-module"]}'
-          echo "matrix=$MATRIX" >> $GITHUB_OUTPUT
-
-
+          set -e
           BASELINE_SERVICES=(
-            "atomicswap-module" "bitcoin-node" "bitcoin-service" "charts-module"
-            "common-fabric" "compliance-module" "controlcenter" "cryptohost-service"
-            "docs-module" "fabric-data" "flashloan-module" "flashmint-module"
-            "governance-module" "isdo-module" "keymanager-module" "korebridge-module"
-            "koredoctor-module" "korehq-module" "koreid-module" "koreledger-module"
-            "korenet-api" "korenow-module" "koreoracle-module" "korepulse-module"
-            "korerouter-module" "koretunnel-module" "korevalues-module"
-            "korevault-master-module" "korevault-module" "lick-module" "mesh-module"
-            "paylockx-monitor" "quest-module" "security-module" "smartcontract-module"
-            "stablecoin-module" "stripe-webhook" "treasury-module" "unify-module"
+            "atomicswap-module"
+            "bitcoin-node"
+            "bitcoin-service"
+            "charts-module"
+            "common-fabric"
+            "compliance-module"
+            "controlcenter"
+            "cryptohost-service"
+            "docs-module"
+            "fabric-data"
+            "flashloan-module"
+            "flashmint-module"
+            "governance-module"
+            "isdo-module"
+            "keymanager-module"
+            "korebridge-module"
+            "koredoctor-module"
+            "korehq-module"
+            "koreid-module"
+            "koreledger-module"
+            "korenet-api"
+            "korenow-module"
+            "koreoracle-module"
+            "korepulse-module"
+            "korerouter-module"
+            "koretunnel-module"
+            "korevalues-module"
+            "korevault-master-module"
+            "korevault-module"
+            "lick-module"
+            "mesh-module"
+            "paylockx-monitor"
+            "quest-module"
+            "security-module"
+            "smartcontract-module"
+            "stablecoin-module"
+            "stripe-webhook"
+            "treasury-module"
+            "unify-module"
           )
 
-          EXTRA_SERVICES=($(find Infrastructure/helm/korenet-umbrella/charts -mindepth 1 -maxdepth 1 -type d -exec basename {} \;))
+          UMB_DIR="Infrastructure/helm/korenet-umbrella/charts"
 
-          ALL_SERVICES=($(printf "%s\n" "${BASELINE_SERVICES[@]}" "${EXTRA_SERVICES[@]}" | sort -u))
-          MATRIX_JSON=$(printf '%s\n' "${ALL_SERVICES[@]}" | jq -R . | jq -s '{service: .}')
+          # Recursive discovery of all directories under charts
+          DISCOVERED_SERVICES=$(find "$UMB_DIR" -type d -mindepth 1 -exec basename {} \; | sort -u)
 
-          echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
-          echo "✅ Services matrix set"
+          # Merge baseline + discovered, remove duplicates
+          ALL_SERVICES=$(printf "%s\n%s\n" "${BASELINE_SERVICES[@]}" "$DISCOVERED_SERVICES" | sort -u)
 
-  build-containers:
-    needs: prepare-matrix
+          # Convert to JSON array
+          JSON_ARRAY=$(printf '%s\n' $ALL_SERVICES | jq -R . | jq -s .)
+
+          echo "matrix_json=$JSON_ARRAY" >> $GITHUB_OUTPUT
+
+  build-push-deploy:
+    needs: discover-and-set-matrix
     runs-on: ubuntu-latest
     strategy:
-      matrix: ${{fromJSON(needs.prepare-matrix.outputs.matrix)}}
-      fail-fast: false
+      matrix:
+        service: ${{fromJSON(needs.discover-and-set-matrix.outputs.matrix)}}
     steps:
-      - name: Checkout repository
+      - name: Checkout repo
         uses: actions/checkout@v3
 
-      - name: Azure Login
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Login to Azure
         uses: azure/login@v1
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-      - name: Azure Login
-        uses: azure/login@v2
+      - name: Azure ACR Login
+        uses: azure/docker-login@v1
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          login-server: korenetsacr.azurecr.io
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
 
-      - name: Login to Azure Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.AZURE_CLIENT_ID }}
-          password: ${{ secrets.AZURE_CLIENT_SECRET }}
-      - name: Uninstall Old Release (Any Namespace)
+      - name: Determine Helm Chart Version
+        id: chart-version
         run: |
-          az acr login --name ${REGISTRY%%.*}
-
-      - name: Build and push container
-        run: |
-          IMAGE_NAME="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:2.0.5"
-          
-          # Map matrix service names to their Dockerfile locations
-          # All builds use repository root context since Dockerfiles expect it
-          case "${{ matrix.service }}" in
-            "korenet-api") DOCKERFILE_PATH="./KoreNet.API/Dockerfile" ;;
-            "stripe-webhook") DOCKERFILE_PATH="./KoreNet.StripeWebhook/Dockerfile" ;;
-            "fabric-data") DOCKERFILE_PATH="./Fabric.Data/Dockerfile" ;;
-            "common-fabric") DOCKERFILE_PATH="./Common.Fabric/Dockerfile" ;;
-            "stablecoin-module") DOCKERFILE_PATH="./Stablecoin.Module/Dockerfile" ;;
-            "lick-module") DOCKERFILE_PATH="./LICK.Module/Dockerfile" ;;
-            "cryptohost-service") DOCKERFILE_PATH="./CryptoHostService.Module/Dockerfile" ;;
-            "bitcoin-service") DOCKERFILE_PATH="./BitcoinService.Module/Dockerfile" ;;
-            "koreid-module") DOCKERFILE_PATH="./KoreID.Module/Dockerfile" ;;
-            "korepulse-module") DOCKERFILE_PATH="./KorePulse.Module/Dockerfile" ;;
-            "korevalues-module") DOCKERFILE_PATH="./KoreValues.Module/Dockerfile" ;;
-            "koredoctor-module") DOCKERFILE_PATH="./KoreDoctor.Module/Dockerfile" ;;
-            "korebridge-module") DOCKERFILE_PATH="./KoreBridge.Module/Dockerfile" ;;
-            "koremesh-module"|"mesh-module") DOCKERFILE_PATH="./KoreMesh.Module/Dockerfile" ;;
-            "koreguard-module"|"security-module") DOCKERFILE_PATH="./KoreGuard.Module/Dockerfile" ;;
-            "koresettlement-module") DOCKERFILE_PATH="./KoreSettlement.Module/Dockerfile" ;;
-            "morrison-module") DOCKERFILE_PATH="./Morrison.Module/Dockerfile" ;;
-            "globalmesh-dashboard") DOCKERFILE_PATH="./GlobalMesh.Dashboard/Dockerfile" ;;
-            *) 
-              # Fallback: try common patterns for Dockerfile location
-              DOCKERFILE_PATH="./Dockerfile"
-              if [ -f "./${{ matrix.service }}/Dockerfile" ]; then
-                DOCKERFILE_PATH="./${{ matrix.service }}/Dockerfile"
-              elif [ -f "./Infrastructure/${{ matrix.service }}/Dockerfile" ]; then
-                DOCKERFILE_PATH="./Infrastructure/${{ matrix.service }}/Dockerfile"
-              elif [ -f "./${{ matrix.service }}.Module/Dockerfile" ]; then
-                DOCKERFILE_PATH="./${{ matrix.service }}.Module/Dockerfile"
-              fi
-              ;;
-          esac
-          
-          echo "Building $IMAGE_NAME using Dockerfile at $DOCKERFILE_PATH with repository root context"
-          if [ ! -f "$DOCKERFILE_PATH" ]; then
-            echo "ERROR: Dockerfile not found at $DOCKERFILE_PATH"
-            echo "Available directories with Dockerfiles:"
-            find . -name "Dockerfile" -type f | head -10
-            exit 1
+          MIN_VERSION="2.0.5"
+          VALUES_FILE="Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }}/values.yaml"
+          if [ -f "$VALUES_FILE" ]; then
+            CURRENT_VERSION=$(yq e '.version' "$VALUES_FILE")
+            if [[ -z "$CURRENT_VERSION" ]]; then
+              VERSION=$MIN_VERSION
+            else
+              IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT_VERSION"
+              PATCH=$((PATCH + 1))
+              VERSION="$MAJOR.$MINOR.$PATCH"
+            fi
+          else
+            VERSION=$MIN_VERSION
+            mkdir -p "$(dirname "$VALUES_FILE")"
+            echo "version: $VERSION" > "$VALUES_FILE"
           fi
-          
-          # Build from repository root context with specific Dockerfile
-          docker build -f $DOCKERFILE_PATH -t $IMAGE_NAME .
+          yq e -i ".version = \"$VERSION\"" "$VALUES_FILE"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Build Docker Image
+        run: |
+          IMAGE_NAME=korenetsacr.azurecr.io/${{ matrix.service }}:${{ steps.chart-version.outputs.version }}
+          docker build -t $IMAGE_NAME ./Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }}
           docker push $IMAGE_NAME
 
-
-
-          echo "Building and pushing $SERVICE:$VERSION"
-          
-          # Determine the correct image name based on service
-          if [[ "$SERVICE" == "GlobalMesh.Dashboard" ]]; then
-            IMAGE_NAME="korenet/globalmesh-dashboard"
-          else
-            # Convert service directory name to image name
-            IMAGE_NAME="korenet/$(echo $SERVICE | sed 's/\.Module$//' | tr '[:upper:]' '[:lower:]' | sed 's/\./-/g')"
-          fi
-          
-          docker build -t "${REGISTRY}/${IMAGE_NAME}:${VERSION}" \
-                       -t "${REGISTRY}/${IMAGE_NAME}:latest" \
-                       "./$SERVICE"
-          docker push "${REGISTRY}/${IMAGE_NAME}:${VERSION}"
-          docker push "${REGISTRY}/${IMAGE_NAME}:latest"
-      - name: Set Summary
-        id: set-summary
+      - name: Helm Upgrade/Install
         run: |
-          echo "${{ matrix.service }}: ${{ steps.deploy.outputs.status }}" >> summary.txt
-          echo "summary=$(cat summary.txt)" >> $GITHUB_OUTPUT
- 
-    
-  summary:
-    name: Deployment Summary
-    runs-on: ubuntu-latest
-    steps:
+          NAMESPACE=korenet
+          RELEASE=${{ matrix.service }}
+          helm uninstall $RELEASE --namespace $NAMESPACE || true
+          helm upgrade --install $RELEASE Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }} \
+            --namespace $NAMESPACE \
+            --create-namespace \
+            --values Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }}/values.yaml \
+            --set image.repository=korenetsacr.azurecr.io/${{ matrix.service }} \
+            --set image.tag=${{ steps.chart-version.outputs.version }}
 
-      - name: Checkout repository
-        uses: actions/checkout@v3
-
-      - name: Azure Login
-        uses: azure/login@v1
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
-
-      - name: Get AKS credentials
+      - name: Deployment Summary
         run: |
-          az aks get-credentials \
-            --resource-group ${{ env.RESOURCE_GROUP }} \
-            --name ${{ env.CLUSTER_NAME }}
-
-      - name: Helm upgrade umbrella
-        id: helm_upgrade
-        run: |
-          set -e
-          helm upgrade ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
-            --install \
-            --namespace default \
-            --atomic \
-            --timeout 15m \
-            --wait \
-            --values ${{ env.CHART_DIR }}/values.yaml || echo "Helm upgrade failed"
-
-  helm-deploy:
-    needs: build-containers
-    - name: Optional rollback on failure
-      if: failure()
-
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@v3
-
-      - name: Get AKS credentials
-        run: |
-          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
-
-      - name: Deploy with Helm
-        run: |
-          echo "Deploying all services with updated containers"
-          helm upgrade --install korenet ./Infrastructure/helm/korenet-umbrella \
-            --namespace korenet --create-namespace \
-            --timeout 10m \
-            --wait
-      - name: Display Deployment Summary
-        run: |
-          echo "Helm upgrade failed, performing rollback..."
-          helm rollback ${{ env.RELEASE_NAME }} 0
+          echo "Service ${{ matrix.service }} deployed successfully with version ${{ steps.chart-version.outputs.version }}"
