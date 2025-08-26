@@ -42,6 +42,7 @@ korenet-api:
           - bond.korenet.cloud
           - cryptohost.korenet.cloud
           - one.korenet.cloud
+          - globalmesh.korenet.cloud
           - governance.korenet.cloud
           - compliance.korenet.cloud
           - security.korenet.cloud

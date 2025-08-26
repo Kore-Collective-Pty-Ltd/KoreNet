@@ -218,6 +218,9 @@ jobs:
             --set docs-module.enabled=true \
             --set charts-module.enabled=true \
             --set mesh-module.enabled=true \
+            --set globalmeshDashboard.enabled=true \
+            --set globalmeshDashboard.image.repository="${REGISTRY}/korenet/globalmesh-dashboard" \
+            --set globalmeshDashboard.image.tag="${IMAGE_TAG}" \
             --set isdo-module.enabled=true \
             --set flashloan-module.enabled=true \
             --set flashmint-module.enabled=true \
@@ -249,6 +252,7 @@ jobs:
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=bitcoin-node
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=bitcoin-service
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=cryptohost-service
+          kubectl -n "${NS}" get pods -l app=globalmesh-dashboard
           
           echo "Checking blockchain services..."
           kubectl -n "${NS}" get services
@@ -264,6 +268,7 @@ jobs:
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/smartcontract-module || true
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/bitcoin-service || true
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/cryptohost-service || true
+          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/globalmesh-dashboard || true
 
       - name: Test blockchain endpoints
         run: |
@@ -288,6 +293,7 @@ jobs:
             "quest.korenet.cloud"
             "cryptohost.korenet.cloud"
             "btc.korenet.cloud"
+            "globalmesh.korenet.cloud"
           )
           
           for domain in "${blockchain_domains[@]}"; do
