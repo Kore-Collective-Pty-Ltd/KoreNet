@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
-      echo $matrix
       versions: ${{ steps.set-matrix.outputs.versions }}
     steps:
       - name: Checkout
