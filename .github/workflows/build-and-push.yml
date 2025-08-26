@@ -1,110 +1,71 @@
-name: KoreNet Build, Push, and Deploy
+deploy:
+  name: Deploy Services in Parallel
+  runs-on: ubuntu-latest
+  strategy:
+    matrix: ${{ fromJson(needs.discover-services.outputs.matrix) }}
+    fail-fast: false
+  outputs:
+    deploy-summary: ${{ steps.set-summary.outputs.summary }}
+  steps:
+    - name: Checkout
+      uses: actions/checkout@v3
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
+    - name: Setup Helm
+      uses: azure/setup-helm@v3
 
-env:
-  REGISTRY: korenet.azurecr.io
+    - name: Setup .NET 9
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
 
-jobs:
-  discover-services:
-    name: Discover Services and Versions
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-      versions: ${{ steps.set-matrix.outputs.versions }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
+    - name: Uninstall Old Release (Any Namespace)
+      run: |
+        echo "🔍 Searching for existing Helm release '${{ matrix.service }}'..."
+        existing_ns=$(helm list -A -q | grep -w "${{ matrix.service }}" | xargs -r helm list -A -q --filter "^${{ matrix.service }}$" | awk '{print $2}')
 
-      - name: Set service matrix
-        id: set-matrix
-        run: |
-          UMBRELLA_DIR="Infrastructure/helm/korenet-umbrella/charts"
-          
-          # Find all services with Dockerfiles
-          SERVICES=($(find $UMBRELLA_DIR -type f -name Dockerfile -exec dirname {} \;))
-          SERVICES=($(printf "%s\n" "${SERVICES[@]}" | xargs -n1 basename | sort -u))
-          
-          # Build JSON array for matrix
-          MATRIX_JSON="{\"service\": ["
-          FIRST=true
-          for SERVICE in "${SERVICES[@]}"; do
-            [[ "$FIRST" = true ]] && FIRST=false || MATRIX_JSON+=", "
-            MATRIX_JSON+="\"$SERVICE\""
-          done
-          MATRIX_JSON+="]}"
+        if [ -n "$existing_ns" ]; then
+          echo "⚠️ Found '${{ matrix.service }}' in namespace $existing_ns. Uninstalling..."
+          helm uninstall "${{ matrix.service }}" -n "$existing_ns"
+        else
+          echo "✅ No existing release found for '${{ matrix.service }}'."
+        fi
 
-          echo "Services: $SERVICES"
-          echo "matrix=$MATRIX_JSON" >> $GITHUB_OUTPUT
-          echo "Matrix: $MATRIX_JSON"
+    - name: Deploy to korenet
+      id: deploy
+      run: |
+        set +e
+        helm upgrade --install "${{ matrix.service }}" "./charts/${{ matrix.service }}" \
+          --namespace korenet --create-namespace
+        STATUS=$?
+        if [ $STATUS -eq 0 ]; then
+          echo "status=success" >> $GITHUB_OUTPUT
+        else
+          echo "status=failure" >> $GITHUB_OUTPUT
+        fi
+        set -e
 
-          # Build JSON object for versions
-          VERSION_JSON="{"
-          FIRST=true
-          for SERVICE in "${SERVICES[@]}"; do
-            VERSION="2.0.$(date +%s)" # or a Git SHA / custom version scheme
-            [[ "$FIRST" = true ]] && FIRST=false || VERSION_JSON+=", "
-            VERSION_JSON+="\"$SERVICE\": \"$VERSION\""
-          done
-          VERSION_JSON+="}"
+    - name: Set Summary
+      id: set-summary
+      run: |
+        echo "${{ matrix.service }}: ${{ steps.deploy.outputs.status }}" >> summary.txt
+        echo "summary=$(cat summary.txt)" >> $GITHUB_OUTPUT
 
-          echo "versions=$VERSION_JSON" >> $GITHUB_OUTPUT
-          echo "Versions: $VERSION_JSON"
-
-  build-and-push:
-    name: Build and Push Containers
-    needs: discover-services
-    runs-on: ubuntu-latest
-    strategy:
-      matrix: ${{ fromJSON(needs.discover-services.outputs.matrix) }}
-      fail-fast: true
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-
-      - name: Setup .NET 9
-        uses: actions/setup-dotnet@v3
-        with:
-          dotnet-version: '9.0.x'
-
-      - name: Login to ACR
-        uses: azure/docker-login@v1
-        with:
-          login-server: ${{ env.REGISTRY }}
-          username: ${{ secrets.ACR_Username }}
-          password: ${{ secrets.ACR_Password }}
-
-      - name: Build and push container
-        run: |
-          SERVICE=${{ matrix.service }}
-          VERSIONS='${{ needs.discover-services.outputs.versions }}'
-          VERSION=$(echo $VERSIONS | jq -r --arg SERVICE "$SERVICE" '.[$SERVICE]')
-
-          echo "Building and pushing $SERVICE:$VERSION"
-          docker build -t "${REGISTRY}/${SERVICE}:${VERSION}" \
-                       -t "${REGISTRY}/${SERVICE}:latest" \
-                       "Infrastructure/helm/korenet-umbrella/charts/$SERVICE"
-          docker push "${REGISTRY}/${SERVICE}:${VERSION}"
-          docker push "${REGISTRY}/${SERVICE}:latest"
-
-  deploy:
-    name: Deploy Services
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-
-      - name: Azure Login
-        uses: azure/login@v1
-        with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
-
-      - name: Deploy with Helm
-        run: |
-          echo "Deploying all services"
-          helm upgrade --install korenet ./Infrastructure/helm/korenet-umbrella \
-            --namespace korenet --create-namespace
+summary:
+  name: Deployment Summary
+  runs-on: ubuntu-latest
+  needs: deploy
+  steps:
+    - name: Display Deployment Summary
+      run: |
+        echo "📝 Deployment Summary for all services:"
+        while read -r line; do
+          SERVICE=$(echo "$line" | cut -d':' -f1)
+          STATUS=$(echo "$line" | cut -d':' -f2 | tr -d ' ')
+          if [ "$STATUS" = "success" ]; then
+            # Green
+            echo -e "\e[32m✔ $SERVICE: $STATUS\e[0m"
+          else
+            # Red
+            echo -e "\e[31m✖ $SERVICE: $STATUS\e[0m"
+          fi
+        done <<< "${{ needs.deploy.outputs.deploy-summary }}"
