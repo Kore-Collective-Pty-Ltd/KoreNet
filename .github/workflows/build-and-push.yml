@@ -198,8 +198,10 @@ jobs:
             --wait \
             --values ${{ env.CHART_DIR }}/values.yaml || echo "Helm upgrade failed"
 
-      - name: Optional rollback on failure
-        if: failure()
+  helm-deploy:
+    needs: build-containers
+    - name: Optional rollback on failure
+      if: failure()
 
       - name: Setup kubectl
         uses: azure/setup-kubectl@v3
