@@ -77,7 +77,7 @@ def mt103_table(data: Dict[str, Any], kore_id: str, message_ref: str, uetr: str)
         [":56A:", data.get("correspondentSwift","CITIUS33XXX")],
         [":57A:", f"{data['swiftCode']}\n{data['bankName']}\n{data.get('beneficiaryCountry','UGANDA')}"],
         [":59:", f"/{data['accountNumber']}\n{data['beneficiaryName']}\n{data.get('bankAddress','Lugogo, Kampala')}"],
-        [":70:", f"{data.get('purpose','International USD Transfer')}\n{kore_id}"],
+        [":70:", f"{data.get('purpose','International USD Transfer')}\n{data.get('fundsSourceLabel','Bank Cashbox')}\n{kore_id}"],
         [":71A:", "OUR"],
         [":121:", uetr],
     ]
@@ -105,6 +105,7 @@ def details_table(data: Dict[str, Any], kore_id: str, message_ref: str, uetr: st
         ["Bank Address:", data.get('bankAddress', 'Lugogo, Kampala')],
         ["Correspondent Bank (56A):", data.get('correspondentSwift','CITIUS33XXX')],
         ["Branch Code:", data.get('branchCode', 'N/A')],
+        ["Funds Source:", data.get('fundsSourceLabel','Bank Cashbox')],
         ["Purpose:", data.get('purpose','International USD Transfer')],
         ["KoreID:", kore_id],
         ["UETR:", uetr],
@@ -201,6 +202,8 @@ def build_payment_slip(outdir: Path, data: Dict[str, Any], kore_id: str, message
         ["Amount", f"{data['currency']} {data['amount']:,.2f}"],
         ["SWIFT", data['swiftCode']],
         ["Correspondent Bank (56A)", data.get('correspondentSwift','CITIUS33XXX')],
+        ["Remittance/Purpose", data.get('purpose','International USD Transfer')],
+        ["Funds Source", data.get('fundsSourceLabel','Bank Cashbox')],
         ["KoreID", kore_id],
         ["UETR", uetr],
         ["OTT", data.get("ott","N/A")],
@@ -234,7 +237,7 @@ def build_trace(outdir: Path, data: Dict[str, Any], kore_id: str, message_ref: s
         Spacer(1,10),
         tbl,
         Spacer(1,10),
-        Paragraph(f"Reference: {data['reference']} • KoreID: {kore_id} • UETR: {uetr} • OTT: {data.get('ott','N/A')}", sty["small"]),
+        Paragraph(f"Reference: {data['reference']} • KoreID: {kore_id} • UETR: {uetr} • OTT: {data.get('ott','N/A')} • Funds Source: {data.get('fundsSourceLabel','Bank Cashbox')}", sty["small"]),
         footer_paragraph(sty)
     ]
     doc.build(elems)
@@ -299,6 +302,7 @@ def run_for_amount(seq: int, amount: float, outdir: Path, sty) -> List[str]:
         "bankAddress": BENEFICIARY_ADDRESS,
         "correspondentSwift": CORRESPONDENT_SWIFT,
         "purpose": f"International USD payment to {BENEFICIARY_NAME}",
+        "fundsSourceLabel": "Bank Cashbox",
         "ott": f"OTT-{uetr[-8:]}",
     }
     files = [
