@@ -101,6 +101,20 @@ jobs:
                 "ConnectionStrings:FabricDb=Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;"
 
       - name: Set Blob/PDF placeholders
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
+                "Azure:Blob:ConnectionString=UseDevelopmentStorage=true" \
+                "Azure:Blob:Container=payment-confirmations" \
+                "Pdf:Storage:Provider=BlobOrLocal" \
+                "Pdf:Idempotency:TTLSeconds=86400"
+
       - name: Optionally disable health checks
         if: ${{ github.event.inputs.disable_rabbitmq_hc == 'true' || github.event.inputs.disable_redis_hc == 'true' || github.event.inputs.disable_fabricdb_hc == 'true' }}
         uses: azure/cli@v2
@@ -118,20 +132,6 @@ jobs:
                 --name "$APP_NAME" \
                 --settings "${SETTINGS[@]}"
             fi
-
-        uses: azure/cli@v2
-        with:
-          inlineScript: |
-            set -euo pipefail
-            set -x
-            az webapp config appsettings set --debug \
-              --resource-group "$APP_RG" \
-              --name "$APP_NAME" \
-              --settings \
-                "Azure:Blob:ConnectionString=UseDevelopmentStorage=true" \
-                "Azure:Blob:Container=payment-confirmations" \
-                "Pdf:Storage:Provider=BlobOrLocal" \
-                "Pdf:Idempotency:TTLSeconds=86400"
 
       - name: Echo App Settings (filtered) and Site Config
         uses: azure/cli@v2
