@@ -19,63 +19,63 @@ maintainers:
 
 dependencies:
   - name: korenet-api
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/korenet-api"
     condition: korenet-api.enabled
   - name: fabric-data
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/fabric-data"
     condition: fabric-data.enabled
   - name: treasury-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/treasury-module"
     condition: treasury-module.enabled
   - name: koreid-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/koreid-module"
     condition: koreid-module.enabled
   - name: korevalues-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/korevalues-module"
     condition: korevalues-module.enabled
   - name: lick-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/lick-module"
     condition: lick-module.enabled
   - name: korepulse-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/korepulse-module"
     condition: korepulse-module.enabled
   - name: stablecoin-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/stablecoin-module"
     condition: stablecoin-module.enabled
   - name: controlcenter
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/controlcenter"
-    condition: controlcenter.enabled
+    condition: controlcenter-module.enabled
   - name: common-fabric
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/common-fabric"
     condition: common-fabric.enabled
   - name: koredoctor-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/koredoctor-module"
     condition: koredoctor-module.enabled
   - name: koreoracle-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/koreoracle-module"
     condition: koreoracle-module.enabled
   - name: korebridge-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/korebridge-module"
     condition: korebridge-module.enabled
   - name: korerouter-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/korerouter-module"
     condition: korerouter-module.enabled
   - name: korevault-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/korevault-module"
     condition: korevault-module.enabled
   - name: postgresql
@@ -91,91 +91,91 @@ dependencies:
     repository: "https://charts.bitnami.com/bitnami"
     condition: rabbitmq.enabled
   - name: bitcoin-node
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/bitcoin-node"
     condition: bitcoin-node.enabled
   - name: paylockx-monitor
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/paylockx-monitor"
     condition: paylockx-monitor.enabled
   - name: governance-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/governance-module"
     condition: governance-module.enabled
   - name: compliance-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/compliance-module"
     condition: compliance-module.enabled
   - name: security-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/security-module"
     condition: security-module.enabled
   - name: quest-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/quest-module"
     condition: quest-module.enabled
   - name: keymanager-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/keymanager-module"
     condition: keymanager-module.enabled
   - name: unify-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/unify-module"
     condition: unify-module.enabled
   - name: korehq-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/korehq-module"
     condition: korehq-module.enabled
   - name: docs-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/docs-module"
     condition: docs-module.enabled
   - name: charts-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/charts-module"
     condition: charts-module.enabled
   - name: atomicswap-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/atomicswap-module"
     condition: atomicswap-module.enabled
   - name: smartcontract-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/smartcontract-module"
     condition: smartcontract-module.enabled
   - name: mesh-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/mesh-module"
     condition: mesh-module.enabled
   - name: isdo-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/isdo-module"
     condition: isdo-module.enabled
   - name: flashloan-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/flashloan-module"
     condition: flashloan-module.enabled
   - name: flashmint-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/flashmint-module"
     condition: flashmint-module.enabled
   - name: koreledger-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/koreledger-module"
     condition: koreledger-module.enabled
   - name: korenow-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/korenow-module"
     condition: korenow-module.enabled
   - name: stripe-webhook
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/stripe-webhook"
     condition: stripe-webhook.enabled
   - name: koretunnel-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/koretunnel-module"
     condition: koretunnel-module.enabled
   - name: korevault-master-module
-    version: "2.0.0"
+    version: "2.0.5"
     repository: "file://./charts/korevault-master-module"
     condition: korevault-master-module.enabled
   - name: bitcoin-service
