@@ -1,7 +1,20 @@
 name: App Service Config Only (manual)
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      disable_rabbitmq_hc:
+        description: "Disable RabbitMQ health check via app setting"
+        required: false
+        default: "false"
+      disable_redis_hc:
+        description: "Disable Redis health check via app setting"
+        required: false
+        default: "false"
+      disable_fabricdb_hc:
+        description: "Disable FabricDb health check via app setting"
+        required: false
+        default: "false"
 
 permissions:
   id-token: write
@@ -88,6 +101,24 @@ jobs:
                 "ConnectionStrings:FabricDb=Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;"
 
       - name: Set Blob/PDF placeholders
+      - name: Optionally disable health checks
+        if: ${{ github.event.inputs.disable_rabbitmq_hc == 'true' || github.event.inputs.disable_redis_hc == 'true' || github.event.inputs.disable_fabricdb_hc == 'true' }}
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            SETTINGS=()
+            if [ "${{ github.event.inputs.disable_rabbitmq_hc }}" = "true" ]; then SETTINGS+=("HealthChecks:RabbitMQ:Enabled=false"); fi
+            if [ "${{ github.event.inputs.disable_redis_hc }}" = "true" ]; then SETTINGS+=("HealthChecks:Redis:Enabled=false"); fi
+            if [ "${{ github.event.inputs.disable_fabricdb_hc }}" = "true" ]; then SETTINGS+=("HealthChecks:FabricDb:Enabled=false"); fi
+            if [ "${#SETTINGS[@]}" -gt 0 ]; then
+              az webapp config appsettings set --debug \
+                --resource-group "$APP_RG" \
+                --name "$APP_NAME" \
+                --settings "${SETTINGS[@]}"
+            fi
+
         uses: azure/cli@v2
         with:
           inlineScript: |
@@ -109,7 +140,7 @@ jobs:
             set -euo pipefail
             echo "App settings (filtered):"
             az webapp config appsettings list -g "$APP_RG" -n "$APP_NAME" \
-              --query "[?starts_with(name, 'ConnectionStrings:') || starts_with(name, 'Azure:Blob') || starts_with(name, 'Pdf:') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
+              --query "[?starts_with(name, 'ConnectionStrings:') || starts_with(name, 'Azure:Blob') || starts_with(name, 'Pdf:') || starts_with(name, 'HealthChecks:') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
             echo "Site config (port binding, alwaysOn):"
             az webapp config show -g "$APP_RG" -n "$APP_NAME" -o json || true
 
