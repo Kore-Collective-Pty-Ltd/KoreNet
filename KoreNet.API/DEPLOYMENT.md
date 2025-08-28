@@ -30,3 +30,28 @@ KoreNet.API Deployment Notes
 KoreNet.API deployment trigger
 
 This file exists to trigger CI/CD on pushes to main for App Service provisioning and deployment.
+Configuration placeholders and gating flags
+
+Placeholders applied via workflows to prevent startup errors when real secrets are unavailable:
+- ConnectionStrings:RabbitMQ=amqp://guest:guest@localhost:5672/
+- ConnectionStrings:Redis=localhost:6379
+- ConnectionStrings:FabricDb=Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;
+- Azure:Blob:ConnectionString=UseDevelopmentStorage=true
+- Azure:Blob:Container=payment-confirmations
+- Pdf:Storage:Provider=BlobOrLocal
+- Pdf:Idempotency:TTLSeconds=86400
+- WEBSITES_PORT=80
+- ASPNETCORE_URLS=http://+:80
+- DOTNET_RUNNING_IN_CONTAINER=true
+- AlwaysOn=true
+
+Temporary health-check gating flags that can be set in App Service if needed to allow the host to boot:
+- HealthChecks:RabbitMQ:Enabled=false
+- HealthChecks:Redis:Enabled=false
+- HealthChecks:FabricDb:Enabled=false
+
+Verification probes expected after restart:
+- GET /health → 200
+- GET /swagger/index.html → 200
+- GET /swagger/v1/swagger.json → 200
+- HEAD / and HEAD /swagger → non-503 (with /swagger redirecting to /swagger/index.html)
