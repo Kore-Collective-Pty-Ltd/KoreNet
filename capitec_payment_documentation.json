@@ -1,0 +1,41 @@
+{
+  "payment_confirmation": {
+    "transfer_id": "TXN-20250828-8AEB140B",
+    "kore_id": "KORE-TXN-423132FC-2D4B",
+    "timestamp": "2025-08-28T11:23:20.505333",
+    "amount": "ZAR 10,000.00",
+    "beneficiary": "BW Maiden",
+    "account": "1560706447",
+    "bank": "Capitec Bank",
+    "swift_code": "CABLZAJJ",
+    "branch_code": "250655",
+    "reference": "KoreNet Vault Transfer - 10K ZAR Payment to BW Maiden",
+    "status": "PROCESSED",
+    "settlement_status": "Successfully Executed"
+  },
+  "multi_signature_validation": {
+    "primary_authority": "General Benjii",
+    "secondary_authority": "BW Maiden",
+    "system_authority": "settlement.executor@korenet.vip",
+    "validation_status": "APPROVED",
+    "signature_algorithm": "RSA-SHA256",
+    "security_level": "Enhanced"
+  },
+  "compliance_details": {
+    "pacs_compliance": "PACS.008.001.08",
+    "aml_screening": "PASSED",
+    "kyc_verification": "VERIFIED",
+    "sanctions_check": "CLEAR",
+    "audit_trail": "COMPLETE"
+  },
+  "settlement_details": {
+    "message_id": "PAY-20250828-140B",
+    "instruction_id": "PAY-20250828-140B",
+    "transaction_id": "PAY-20250828-140B",
+    "end_to_end_id": "PAY-20250828-140B",
+    "processing_status": "API Response: 200 OK",
+    "settlement_status": "Settlement Status: Successfully Executed",
+    "swift_network": "SWIFT Network: Processing Initiated",
+    "pacs_webhook": "Real-time PACS webhook processing"
+  }
+}
