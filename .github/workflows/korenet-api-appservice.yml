@@ -22,6 +22,7 @@ env:
   APP_PLAN: KoreNetPlan
   APP_LOCATION: southafricanorth
   WEBSITE_PORT: 80
+  KV_NAME: koreconfigsa
 
 jobs:
   build_and_push:
@@ -124,6 +125,23 @@ jobs:
                 WEBSITES_PORT="$WEBSITE_PORT" \
                 "ASPNETCORE_URLS=http://+:$WEBSITE_PORT" \
                 DOTNET_RUNNING_IN_CONTAINER="true"
+      - name: Ensure Managed Identity can access Key Vault
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            echo "Ensuring managed identity is enabled and has KV access..."
+            az webapp identity assign -g "$APP_RG" -n "$APP_NAME" >/dev/null
+            MI_OBJECT_ID=$(az webapp show -g "$APP_RG" -n "$APP_NAME" --query identity.principalId -o tsv)
+            VAULT_ID=$(az keyvault show -n "$KV_NAME" --query id -o tsv)
+            if [ -n "$MI_OBJECT_ID" ] && [ -n "$VAULT_ID" ]; then
+              az role assignment create --assignee-object-id "$MI_OBJECT_ID" --assignee-principal-type ServicePrincipal --role "Key Vault Secrets User" --scope "$VAULT_ID" >/dev/null || true
+              az keyvault set-policy --name "$KV_NAME" --object-id "$MI_OBJECT_ID" --secret-permissions get list >/dev/null || true
+              echo "Managed identity $MI_OBJECT_ID configured for Key Vault $KV_NAME"
+            else
+              echo "Warning: Could not resolve MI_OBJECT_ID or VAULT_ID"
+            fi
+
 
       - name: Set ConnectionStrings - RabbitMQ
         uses: azure/cli@v2
@@ -135,7 +153,7 @@ jobs:
               --resource-group "$APP_RG" \
               --name "$APP_NAME" \
               --settings \
-                "ConnectionStrings:RabbitMQ=amqp://guest:guest@localhost:5672/"
+                "ConnectionStrings:RabbitMQ=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/RabbitMQ-ConnectionString)"
 
       - name: Set ConnectionStrings - Redis
         uses: azure/cli@v2
@@ -147,7 +165,7 @@ jobs:
               --resource-group "$APP_RG" \
               --name "$APP_NAME" \
               --settings \
-                "ConnectionStrings:Redis=localhost:6379"
+                "ConnectionStrings:Redis=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/Redis-ConnectionString)"
 
       - name: Set ConnectionStrings - FabricDb
         uses: azure/cli@v2
@@ -159,7 +177,7 @@ jobs:
               --resource-group "$APP_RG" \
               --name "$APP_NAME" \
               --settings \
-                "ConnectionStrings:FabricDb=Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;"
+                "ConnectionStrings:FabricDb=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/FabricDb-ConnectionString)"
 
       - name: Set Blob/PDF placeholders
         uses: azure/cli@v2
@@ -171,7 +189,7 @@ jobs:
               --resource-group "$APP_RG" \
               --name "$APP_NAME" \
               --settings \
-                "Azure:Blob:ConnectionString=UseDevelopmentStorage=true" \
+                "Azure:Blob:ConnectionString=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/Azure-Blob-ConnectionString)" \
                 "Azure:Blob:Container=payment-confirmations" \
                 "Pdf:Storage:Provider=BlobOrLocal" \
                 "Pdf:Idempotency:TTLSeconds=86400"
