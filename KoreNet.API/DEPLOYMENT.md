@@ -33,11 +33,11 @@ This file exists to trigger CI/CD on pushes to main for App Service provisioning
 Configuration placeholders and gating flags
 
 Key Vault-backed secrets (stored in koreconfigsa) and their App Service references:
-- ConnectionStrings:RabbitMQ = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/RabbitMQ-ConnectionString)
+- ConnectionStrings__RabbitMQ = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/RabbitMQ-ConnectionString)
   - Secret value (placeholder): amqp://guest:guest@localhost:5672/
-- ConnectionStrings:Redis = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Redis-ConnectionString)
+- ConnectionStrings__Redis = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Redis-ConnectionString)
   - Secret value (placeholder): localhost:6379
-- ConnectionStrings:FabricDb = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)
+- ConnectionStrings__FabricDb = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)
   - Secret value (placeholder): Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;
 - Azure:Blob:ConnectionString = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)
   - Secret value (placeholder): UseDevelopmentStorage=true
@@ -75,9 +75,9 @@ App Service app settings
 Configure the App Service korenetapi-prod to use Key Vault references for secrets and direct values for non-secrets.
 
 Key Vault references (in App Settings):
-- ConnectionStrings:RabbitMQ = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/RabbitMQ-ConnectionString)
-- ConnectionStrings:Redis = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Redis-ConnectionString)
-- ConnectionStrings:FabricDb = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)
+- ConnectionStrings__RabbitMQ = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/RabbitMQ-ConnectionString)
+- ConnectionStrings__Redis = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Redis-ConnectionString)
+- ConnectionStrings__FabricDb = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)
 - Azure:Blob:ConnectionString = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)
 
 Non-secret settings (direct values):
