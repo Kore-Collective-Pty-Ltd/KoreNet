@@ -185,12 +185,17 @@ def build_payment_slip(outdir: Path, data: Dict[str, Any], kore_id: str, message
         ["Date", datetime.datetime.now().strftime("%Y-%m-%d")],
         ["Payer", "KoreNet INF-01-SOV Vault Custody"],
         ["Payee", data['beneficiaryName']],
+        ["VAULT ACC DETAILS - ACC NO", data.get('vaultAccNo','')],
+        ["PLATFORM", data.get('vaultPlatform','')],
+        ["TYPE", data.get('vaultType','')],
+        ["ACCOUNT TYPE", data.get('vaultAccountType','')],
         ["Bank", data['bankName']],
         ["Bank Address", data.get('bankAddress','N/A')],
         ["Account", data['accountNumber']],
         ["Amount", f"{data['currency']} {data['amount']:,.2f}"],
         ["SWIFT", data['swiftCode']],
         ["Branch", data.get('branchCode','N/A')],
+        ["Ordering Institution (:52A)", data.get('orderingInstitution','SASFZAJJ')],
         ["Remittance/Purpose", data.get('purpose','Payment Transfer')],
         ["Funds Source", data.get('fundsSourceLabel','Bank Cashbox')],
         ["KoreID", kore_id],
@@ -309,6 +314,10 @@ def build_vault_registration_certificate(outdir: Path, data: Dict[str, Any], sty
     ]))
     elems.append(Spacer(1, 10))
     elems.append(tbl)
+    elems.append(Spacer(1, 10))
+    elems.append(footer_paragraph(sty))
+    doc.build(elems)
+    return str(filename)
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--uetr", default=None)
@@ -327,6 +336,10 @@ def parse_args():
     p.add_argument("--value-date", dest="valueDate", default=None)
     p.add_argument("--ordering-institution", dest="orderingInstitution", default="SASFZAJJ")
     p.add_argument("--funds-source", dest="fundsSourceLabel", default="Bank Cashbox")
+    p.add_argument("--vault-acc-no", dest="vaultAccNo", default="878 6514")
+    p.add_argument("--vault-platform", dest="vaultPlatform", default="MT5")
+    p.add_argument("--vault-type", dest="vaultType", default="REAL")
+    p.add_argument("--vault-account-type", dest="vaultAccountType", default="VAULT 100")
     return p.parse_args()
 
 def main():
@@ -359,6 +372,10 @@ def main():
         "orderingInstitution": args.orderingInstitution,
         "uetr": args.uetr if args.uetr else str(uuid.uuid4()),
         "valueDate": value_date,
+        "vaultAccNo": args.vaultAccNo,
+        "vaultPlatform": args.vaultPlatform,
+        "vaultType": args.vaultType,
+        "vaultAccountType": args.vaultAccountType,
     }
 
     kore_id = generate_kore_id(prefix="FNB")
@@ -371,7 +388,7 @@ def main():
     files.append(build_trace(outdir, data, kore_id, message_ref, sty))
     files.append(build_sender_ledger(outdir, data, kore_id, message_ref, sty))
     files.append(build_receiver_ledger(outdir, data, kore_id, message_ref, sty))
-    # files.append(build_vault_registration_certificate(outdir, data, sty))
+    files.append(build_vault_registration_certificate(outdir, data, sty))
 
     print("Generated files:")
     for f in files:
