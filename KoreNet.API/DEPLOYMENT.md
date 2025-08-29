@@ -32,11 +32,17 @@ KoreNet.API deployment trigger
 This file exists to trigger CI/CD on pushes to main for App Service provisioning and deployment.
 Configuration placeholders and gating flags
 
-Placeholders applied via workflows to prevent startup errors when real secrets are unavailable:
-- ConnectionStrings:RabbitMQ=amqp://guest:guest@localhost:5672/
-- ConnectionStrings:Redis=localhost:6379
-- ConnectionStrings:FabricDb=Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;
-- Azure:Blob:ConnectionString=UseDevelopmentStorage=true
+Key Vault-backed secrets (stored in koreconfigsa) and their App Service references:
+- ConnectionStrings:RabbitMQ = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/RabbitMQ-ConnectionString)
+  - Secret value (placeholder): amqp://guest:guest@localhost:5672/
+- ConnectionStrings:Redis = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Redis-ConnectionString)
+  - Secret value (placeholder): localhost:6379
+- ConnectionStrings:FabricDb = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)
+  - Secret value (placeholder): Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;
+- Azure:Blob:ConnectionString = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)
+  - Secret value (placeholder): UseDevelopmentStorage=true
+
+Non-secret app settings applied via workflows:
 - Azure:Blob:Container=payment-confirmations
 - Pdf:Storage:Provider=BlobOrLocal
 - Pdf:Idempotency:TTLSeconds=86400
