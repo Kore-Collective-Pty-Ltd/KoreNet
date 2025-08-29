@@ -165,7 +165,7 @@ jobs:
               --resource-group "$APP_RG" \
               --name "$APP_NAME" \
               --settings \
-                "ConnectionStrings:RabbitMQ=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/RabbitMQ-ConnectionString)"
+                "ConnectionStrings__RabbitMQ=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/RabbitMQ-ConnectionString)"
 
       - name: Set ConnectionStrings - Redis
         uses: azure/cli@v2
@@ -177,7 +177,7 @@ jobs:
               --resource-group "$APP_RG" \
               --name "$APP_NAME" \
               --settings \
-                "ConnectionStrings:Redis=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/Redis-ConnectionString)"
+                "ConnectionStrings__Redis=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/Redis-ConnectionString)"
 
       - name: Set ConnectionStrings - FabricDb
         uses: azure/cli@v2
@@ -189,7 +189,7 @@ jobs:
               --resource-group "$APP_RG" \
               --name "$APP_NAME" \
               --settings \
-                "ConnectionStrings:FabricDb=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/FabricDb-ConnectionString)"
+                "ConnectionStrings__FabricDb=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/FabricDb-ConnectionString)"
 
       - name: Set Blob/PDF placeholders
         uses: azure/cli@v2
@@ -213,7 +213,7 @@ jobs:
             set -euo pipefail
             echo "App settings (filtered):" 
             az webapp config appsettings list -g "$APP_RG" -n "$APP_NAME" \
-              --query "[?starts_with(name, 'ConnectionStrings:') || starts_with(name, 'Azure:Blob') || starts_with(name, 'Pdf:') || starts_with(name, 'HealthChecks:') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
+              --query "[?starts_with(name, 'ConnectionStrings__') || starts_with(name, 'Azure:Blob') || starts_with(name, 'Pdf:') || starts_with(name, 'HealthChecks:') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
             echo "Container settings:"
             az webapp config container show -g "$APP_RG" -n "$APP_NAME" -o json || true
             echo "General app info:"
