@@ -1,144 +1,22 @@
-name: KoreNet Build, Push & Deploy
-
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  packages: write
-  id-token: write
-
-env:
-  REGISTRY: korenetsacr.azurecr.io
-
-jobs:
-  discover-and-set-matrix:
+  deployment-summary:
+    needs: build-push-deploy
     runs-on: ubuntu-latest
-    outputs:
-      matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v3
 
-      - name: Set static service matrix
-        id: set-matrix
+      - name: Gather deployment info
         run: |
-          # Use static JSON matrix to avoid jq processing issues
-          MATRIX_JSON='["atomicswap-module","bitcoin-node","bitcoin-service","charts-module","common-fabric","compliance-module","controlcenter","cryptohost-service","docs-module","fabric-data","flashloan-module","flashmint-module","governance-module","isdo-module","keymanager-module","korebridge-module","koredoctor-module","korehq-module","koreid-module","koreledger-module","korenet-api","korenow-module","koreoracle-module","korepulse-module","korerouter-module","koretunnel-module","korevalues-module","korevault-master-module","korevault-module","lick-module","mesh-module","paylockx-monitor","quest-module","security-module","smartcontract-module","stablecoin-module","stripe-webhook","treasury-module","unify-module"]'
-          echo "matrix_json=$MATRIX_JSON" >> $GITHUB_OUTPUT
+          SUMMARY_FILE=deployment_summary.txt
+          echo "KoreNet Deployment Summary" > $SUMMARY_FILE
+          echo "=========================" >> $SUMMARY_FILE
+          for SERVICE in ${{fromJSON(needs.discover-and-set-matrix.outputs.matrix_json)}}; do
+            echo "- Service: $SERVICE, Version: 2.0.5" >> $SUMMARY_FILE
+          done
+          cat $SUMMARY_FILE
 
-  build-push-deploy:
-    needs: discover-and-set-matrix
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        service: ${{fromJSON(needs.discover-and-set-matrix.outputs.matrix_json)}}
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v3
-
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v3
+      - name: Upload summary as artifact
+        uses: actions/upload-artifact@v3
         with:
-          dotnet-version: '9.0.x'
-
-      - name: Azure Login
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Login to Azure Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.AZURE_CLIENT_ID }}
-          password: ${{ secrets.AZURE_CLIENT_SECRET }}
-
-      - name: Set container version to 2.0.5
-        id: chart-version
-        run: |
-          # Use fixed version 2.0.5 for all containers as requested
-          VERSION="2.0.5"
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-
-      - name: Build Docker Image
-        run: |
-          SERVICE=${{ matrix.service }}
-          VERSION=${{ steps.chart-version.outputs.version }}
-          
-          # Map helm chart names back to actual service directories
-          declare -A BUILD_CONTEXT_MAP
-          BUILD_CONTEXT_MAP["fabric-data"]="Fabric.Data"
-          BUILD_CONTEXT_MAP["korenet-api"]="KoreNet.API"
-          BUILD_CONTEXT_MAP["koreid-module"]="KoreID.Module"
-          BUILD_CONTEXT_MAP["korevalues-module"]="KoreValues.Module"
-          BUILD_CONTEXT_MAP["lick-module"]="LICK.Module"
-          BUILD_CONTEXT_MAP["korepulse-module"]="KorePulse.Module"
-          BUILD_CONTEXT_MAP["stablecoin-module"]="Stablecoin.Module"
-          BUILD_CONTEXT_MAP["koresettlement-module"]="KoreSettlement.Module"
-          BUILD_CONTEXT_MAP["koredoctor-module"]="KoreDoctor.Module"
-          BUILD_CONTEXT_MAP["morrison-module"]="Morrison.Module"
-          BUILD_CONTEXT_MAP["stripe-webhook"]="KoreNet.StripeWebhook"
-          BUILD_CONTEXT_MAP["bitcoin-service"]="BitcoinService.Module"
-          BUILD_CONTEXT_MAP["cryptohost-service"]="CryptoHostService.Module"
-          BUILD_CONTEXT_MAP["globalmesh-dashboard"]="GlobalMesh.Dashboard"
-          BUILD_CONTEXT_MAP["common-fabric"]="Common.Fabric"
-          BUILD_CONTEXT_MAP["korebridge-module"]="KoreBridge.Module"
-          
-          # Determine build context
-          if [[ -n "${BUILD_CONTEXT_MAP[$SERVICE]}" ]]; then
-            BUILD_CONTEXT="./${BUILD_CONTEXT_MAP[$SERVICE]}"
-            echo "Building $SERVICE from $BUILD_CONTEXT"
-          else
-            BUILD_CONTEXT="./Infrastructure/helm/korenet-umbrella/charts/$SERVICE"
-            echo "Building $SERVICE from helm chart directory (no Dockerfile)"
-          fi
-          
-          # Only build if Dockerfile exists
-          if [[ -f "$BUILD_CONTEXT/Dockerfile" ]]; then
-            # Convert service name to lowercase for Docker registry compliance
-            SERVICE_LOWERCASE=$(echo "$SERVICE" | tr '[:upper:]' '[:lower:]')
-            IMAGE_NAME=${{ env.REGISTRY }}/$SERVICE_LOWERCASE:$VERSION
-            echo "Building Docker image: $IMAGE_NAME"
-            docker build -t $IMAGE_NAME $BUILD_CONTEXT
-            docker push $IMAGE_NAME
-          else
-            echo "Skipping Docker build for $SERVICE (no Dockerfile found)"
-          fi
-
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@v3
-
-      - name: Get AKS credentials
-        run: |
-          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
-
-      - name: Helm Upgrade/Install
-        run: |
-          NAMESPACE=korenet
-          RELEASE=${{ matrix.service }}
-          SERVICE_LOWERCASE=$(echo "${{ matrix.service }}" | tr '[:upper:]' '[:lower:]')
-          
-          # Only deploy if helm chart exists
-          if [[ -d "Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }}" ]]; then
-            helm uninstall $RELEASE --namespace $NAMESPACE || true
-            helm upgrade --install $RELEASE Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }} \
-              --namespace $NAMESPACE \
-              --create-namespace \
-              --values Infrastructure/helm/korenet-umbrella/charts/${{ matrix.service }}/values.yaml \
-              --set image.repository=${{ env.REGISTRY }}/$SERVICE_LOWERCASE \
-              --set image.tag=${{ steps.chart-version.outputs.version }} \
-              --timeout 10m \
-              --wait
-          else
-            echo "Skipping Helm deployment for ${{ matrix.service }} (no chart found)"
-          fi
-
-      - name: Deployment Summary
-        run: |
-          echo "Service ${{ matrix.service }} deployed successfully with version ${{ steps.chart-version.outputs.version }}"
+          name: kore-net-deployment-summary
+          path: deployment_summary.txt
