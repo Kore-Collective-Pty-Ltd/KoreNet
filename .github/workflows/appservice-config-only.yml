@@ -61,6 +61,10 @@ jobs:
               --resource-group "$APP_RG" \
               --name "$APP_NAME" \
               --settings \
+                WEBSITES_PORT="$WEBSITE_PORT" \
+                "ASPNETCORE_URLS=http://+:$WEBSITE_PORT" \
+                DOTNET_RUNNING_IN_CONTAINER="true"
+
       - name: Ensure Managed Identity can access Key Vault
         uses: azure/cli@v2
         with:
@@ -77,10 +81,6 @@ jobs:
             else
               echo "Warning: Could not resolve MI_OBJECT_ID or VAULT_ID"
             fi
-
-                WEBSITES_PORT="$WEBSITE_PORT" \
-                "ASPNETCORE_URLS=http://+:$WEBSITE_PORT" \
-                DOTNET_RUNNING_IN_CONTAINER="true"
 
       - name: Set ConnectionStrings - RabbitMQ
         uses: azure/cli@v2
