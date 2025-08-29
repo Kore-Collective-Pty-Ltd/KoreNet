@@ -61,3 +61,61 @@ Verification probes expected after restart:
 - GET /swagger/index.html → 200
 - GET /swagger/v1/swagger.json → 200
 - HEAD / and HEAD /swagger → non-503 (with /swagger redirecting to /swagger/index.html)
+Key Vault configuration (koreconfigsa)
+
+Add these placeholder secrets to the Azure Key Vault named koreconfigsa. Replace with production values when available.
+
+- RabbitMQ-ConnectionString = amqp://guest:guest@localhost:5672/
+- Redis-ConnectionString = localhost:6379
+- FabricDb-ConnectionString = Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;
+- Azure-Blob-ConnectionString = UseDevelopmentStorage=true
+
+App Service app settings
+
+Configure the App Service korenetapi-prod to use Key Vault references for secrets and direct values for non-secrets.
+
+Key Vault references (in App Settings):
+- ConnectionStrings:RabbitMQ = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/RabbitMQ-ConnectionString)
+- ConnectionStrings:Redis = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Redis-ConnectionString)
+- ConnectionStrings:FabricDb = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)
+- Azure:Blob:ConnectionString = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)
+
+Non-secret settings (direct values):
+- Azure:Blob:Container = payment-confirmations
+- Pdf:Storage:Provider = BlobOrLocal
+- Pdf:Idempotency:TTLSeconds = 86400
+- WEBSITES_PORT = 80
+- ASPNETCORE_URLS = http://+:80
+- DOTNET_RUNNING_IN_CONTAINER = true
+- AlwaysOn = true
+
+Managed Identity and Key Vault access
+
+- Ensure the App Service has a system-assigned managed identity.
+- Grant the identity access to koreconfigsa:
+  - Role assignment: Key Vault Secrets User (RBAC) on the vault scope.
+  - Access policy: secrets get, list (for environments that still require access policies).
+- After setting the above, Key Vault references will resolve automatically at runtime.
+
+Temporary workarounds
+
+- If startup is blocked by RabbitMQ connectivity in production, temporarily disable its health check:
+  - HealthChecks:RabbitMQ:Enabled = false
+- Re-enable the flag when RabbitMQ is available and configured with real credentials.
+- Keep placeholder secrets in Key Vault only until production secrets are ready.
+
+Verification steps
+
+- Echo applied settings in CI workflow run logs (filtered): ConnectionStrings:*, Azure:Blob:*, Pdf:*, core port vars, AlwaysOn.
+- Restart with backoff then probe:
+  - GET /health → 200
+  - GET /swagger/index.html → 200
+  - GET /swagger/v1/swagger.json → 200
+- If DNS issues are suspected, test via direct IP:
+  - https://4.236.240.87/health
+
+Future preparation: MT103 PDF handling and wallet endpoints
+
+- PDF/Blob storage placeholders ensure MT103 generation can write to storage without failing when real blobs are not yet provisioned.
+- Keep Pdf:Storage:Provider=BlobOrLocal to allow local fallback; switch to Azure Blob-only when production storage is confirmed.
+- Wallet endpoints rely on exchange or chain providers; gate any external dependency health checks similarly if needed during initial bootstrap (use HealthChecks:*:Enabled flags per provider).
