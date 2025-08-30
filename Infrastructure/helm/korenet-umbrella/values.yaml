@@ -1,7 +1,7 @@
 
 global:
   registry: korenetsacr.azurecr.io
-  imageTag: "4.5.1"
+  imageTag: "4.5.2"
   imagePullPolicy: IfNotPresent
   imagePullSecrets:
     - name: korenetsacr-secret
@@ -73,7 +73,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "4.5.1"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
