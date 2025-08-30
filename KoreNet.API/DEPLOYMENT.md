@@ -8,10 +8,10 @@ KoreNet.API Deployment Notes
   - Enabled AlwaysOn on App Service to prevent cold starts.
   - Ensured consistent port binding for containerized .NET app: WEBSITES_PORT=80 and ASPNETCORE_URLS=http://+:80 (Dockerfile exposes 80).
   - Added safe placeholder app settings to avoid runtime crashes when real secrets are unavailable:
-    - Azure:Blob:ConnectionString=UseDevelopmentStorage=true
-    - Azure:Blob:Container=payment-confirmations
-    - Pdf:Storage:Provider=BlobOrLocal
-    - Pdf:Idempotency:TTLSeconds=86400
+    - Azure__Blob__ConnectionString=UseDevelopmentStorage=true
+    - Azure__Blob__Container=payment-confirmations
+    - Pdf__Storage__Provider=BlobOrLocal
+    - Pdf__Idempotency__TTLSeconds=86400
   - Kept Swagger GET/HEAD redirect handlers and probes in place to validate readiness.
 - Verification:
   - GitHub Actions deploy workflow echoes app settings and container config.
@@ -34,7 +34,7 @@ Configuration placeholders and gating flags
 
 Key Vault-backed secrets (stored in koreconfigsa) and their App Service references:
 - ConnectionStrings__RabbitMQ = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/RabbitMQ-ConnectionString)
-  - Secret value (placeholder): amqp://guest:guest@localhost:5672/
+  - Secret value (production): amqp://korenet:[from AKS values]@rabbitmq:5672/ (populated from Infrastructure/helm/korenet-umbrella/values.yaml; falls back to minimal-values.yaml; placeholder only if missing)
 - ConnectionStrings__Redis = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Redis-ConnectionString)
   - Secret value (placeholder): localhost:6379
 - ConnectionStrings__FabricDb = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)
@@ -43,18 +43,18 @@ Key Vault-backed secrets (stored in koreconfigsa) and their App Service referenc
   - Secret value (placeholder): UseDevelopmentStorage=true
 
 Non-secret app settings applied via workflows:
-- Azure:Blob:Container=payment-confirmations
-- Pdf:Storage:Provider=BlobOrLocal
-- Pdf:Idempotency:TTLSeconds=86400
+- Azure__Blob__Container=payment-confirmations
+- Pdf__Storage__Provider=BlobOrLocal
+- Pdf__Idempotency__TTLSeconds=86400
 - WEBSITES_PORT=80
 - ASPNETCORE_URLS=http://+:80
 - DOTNET_RUNNING_IN_CONTAINER=true
 - AlwaysOn=true
 
 Temporary health-check gating flags that can be set in App Service if needed to allow the host to boot:
-- HealthChecks:RabbitMQ:Enabled=false
-- HealthChecks:Redis:Enabled=false
-- HealthChecks:FabricDb:Enabled=false
+- HealthChecks__RabbitMQ__Enabled=false
+- HealthChecks__Redis__Enabled=false
+- HealthChecks__FabricDb__Enabled=false
 
 Verification probes expected after restart:
 - GET /health → 200
@@ -81,9 +81,9 @@ Key Vault references (in App Settings):
 - Azure__Blob__ConnectionString = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)
 
 Non-secret settings (direct values):
-- Azure:Blob:Container = payment-confirmations
-- Pdf:Storage:Provider = BlobOrLocal
-- Pdf:Idempotency:TTLSeconds = 86400
+- Azure__Blob__Container = payment-confirmations
+- Pdf__Storage__Provider = BlobOrLocal
+- Pdf__Idempotency__TTLSeconds = 86400
 - WEBSITES_PORT = 80
 - ASPNETCORE_URLS = http://+:80
 - DOTNET_RUNNING_IN_CONTAINER = true
