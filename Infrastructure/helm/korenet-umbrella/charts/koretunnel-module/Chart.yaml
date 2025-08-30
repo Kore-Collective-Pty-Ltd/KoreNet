@@ -2,7 +2,7 @@ apiVersion: v2
 name: koretunnel-module
 description: KoreTunnel Omniversal Integration Module
 type: application
-version: 4.5.1
+version: 4.5.2
 appVersion: "20.4.1-omniversal"
 annotations:
   dotnet.version: "9.0"
