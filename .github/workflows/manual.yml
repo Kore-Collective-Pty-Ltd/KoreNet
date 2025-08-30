@@ -101,14 +101,12 @@ ENTRYPOINT ["dotnet", "$name.dll"]
 EOF
           fi
 
-          # Build & push Docker image with cache
+          # Build & push Docker image with caching
           echo "Building and pushing $container:$version..."
-          docker build \
-            --cache-from "$REGISTRY/$container:latest" \
-            -f "$dockerfile" -t "$REGISTRY/$container:$version" .
+          docker build --cache-from "$REGISTRY/$container:latest" -f "$dockerfile" -t "$REGISTRY/$container:$version" .
           docker push "$REGISTRY/$container:$version"
 
-          # Update 'latest' tag for caching in future runs
+          # Update latest tag for caching in future runs
           docker tag "$REGISTRY/$container:$version" "$REGISTRY/$container:latest"
           docker push "$REGISTRY/$container:latest"
 
