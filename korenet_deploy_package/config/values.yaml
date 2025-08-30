@@ -1,0 +1,18 @@
+global:
+  imageTag: "4.5.2"
+  registry: "korenetsacr.azurecr.io"
+
+ingress:
+  tls:
+    useKeyVault: true
+    cloudCert: "wildcardcloudcert"
+    vipCert: "wildcardvipcert"
+
+features:
+  payments: true
+  blockchain: false
+
+endpoints:
+  apiBase: "https://api.korenet.cloud/api/v1"
+  commandBase: "https://command.korenet.cloud"
+  treasuryBase: "https://koreTreasury.korenet.cloud"
