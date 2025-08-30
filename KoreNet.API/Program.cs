@@ -257,6 +257,14 @@ builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
 
+builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProviderStub>();
+builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
+
+builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
+builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
+builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
+builder.Services.AddScoped<Common.Fabric.ULL.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
+
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
