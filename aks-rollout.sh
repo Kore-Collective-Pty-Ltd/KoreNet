@@ -97,6 +97,9 @@ if [ -z "${OVEX_JWT_TOKEN:-}" ]; then
   exit 1
 fi
 
+kubectl -n "$APP_NAMESPACE" delete secret korenet-secrets --ignore-not-found=true || true
+
+
 log "Deploying umbrella chart: $HELM_RELEASE"
 helm upgrade --install "$HELM_RELEASE" "$HELM_CHART" \
   -n "$APP_NAMESPACE" \
