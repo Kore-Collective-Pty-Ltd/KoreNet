@@ -22,8 +22,8 @@ ACR_NAME="korenetsacr"
 ACR_LOGIN_SERVER="korenetsacr.azurecr.io"
 
 KEYVAULT_NAME="korenet-kv"
-CLOUD_CERT_NAME="wildcardcloudcert"
-VIP_CERT_NAME="wildcardvipcert"
+CLOUD_CERT_NAME="korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
 TLS_PFX_PASSWORD="${TLS_PFX_PASSWORD:-}"
 
 API_TLS_SECRET="korenet-api-tls"
@@ -78,10 +78,15 @@ if [ "$INSTALL_INGRESS" = "true" ]; then
   kubectl -n ingress-nginx get svc ingress-nginx-controller || true
 fi
 
-log "Importing TLS certificates from Key Vault ($KEYVAULT_NAME) using enhanced deployer"
-KEYVAULT_NAME="$KEYVAULT_NAME" NAMESPACE="$APP_NAMESPACE" \
-AZURE_TENANT_ID="$TENANT_ID" AZURE_CLIENT_ID="$CLIENT_ID" AZURE_CLIENT_SECRET="$CLIENT_SECRET" \
-bash ./Infrastructure/helm/scripts/enhanced-tls-cert-deployer.sh
+log "Importing TLS certificates from Key Vault ($KEYVAULT_NAME) as secrets (PFX) into Kubernetes"
+bash ./Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
+  "$KEYVAULT_NAME" \
+  "$CLOUD_CERT_NAME" \
+  "$VIP_CERT_NAME" \
+  "${TLS_PFX_PASSWORD:-}" \
+  "$APP_NAMESPACE" \
+  "$API_TLS_SECRET" \
+  "$MONITOR_TLS_SECRET"
 
 log "Updating Helm dependencies for umbrella chart"
 helm dependency update "$HELM_CHART"
