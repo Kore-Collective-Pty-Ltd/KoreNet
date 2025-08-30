@@ -431,13 +431,15 @@ namespace Fabric.Data.Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Aggregated")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(38, 18)
+                        .HasColumnType("decimal(38,18)");
 
                     b.Property<DateTimeOffset>("Timestamp")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<decimal>("UllValue")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(38, 18)
+                        .HasColumnType("decimal(38,18)");
 
                     b.HasKey("Id");
 
