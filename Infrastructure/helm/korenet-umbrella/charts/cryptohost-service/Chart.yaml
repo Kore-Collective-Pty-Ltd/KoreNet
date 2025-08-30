@@ -2,8 +2,8 @@ apiVersion: v2
 name: cryptohost-service
 description: CryptoHost Service - SSH CRYPTOHOST with file processing, escrow, and compliance
 type: application
-version: 1.0.0
-appVersion: "1.0.0"
+version: 4.5.1
+appVersion: "4.5.1"
 keywords:
   - cryptohost
   - korenet

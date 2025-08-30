@@ -2,5 +2,5 @@ apiVersion: v2
 name: korevault-master-module
 description: KoreVault Master System - 500B EUR Master Vault with SWIFT, Quantum, and Arbitrage
 type: application
-version: 2.0.5
-appVersion: "2.0.5"
+version: 4.5.1
+appVersion: "4.5.1"
