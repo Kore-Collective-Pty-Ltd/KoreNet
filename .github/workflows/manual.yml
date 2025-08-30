@@ -7,11 +7,11 @@ jobs:
   prod-helm-deploy:
     runs-on: ubuntu-latest
     steps:
-      # 1️⃣ Checkout the repository
+      # 1️⃣ Checkout repository
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      # 2️⃣ Login to Azure
+      # 2️⃣ Azure Login
       - name: Azure Login
         uses: azure/login@v1
         with:
@@ -23,7 +23,7 @@ jobs:
               "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
             }
 
-      # 3️⃣ Set AKS context
+      # 3️⃣ Set AKS Context (secrets for resource group & cluster name)
       - name: Set AKS Context
         uses: azure/aks-set-context@v1
         with:
@@ -50,9 +50,10 @@ jobs:
       - name: Run Prod Helm Deployment
         id: deploy
         env:
-          # All secrets prefixed with HELM_ will be injected
           OVEX_JWT_TOKEN: ${{ secrets.OVEX_JWT_TOKEN }}
-          # Add other HELM_ secrets as needed here
+          # Include other HELM_ prefixed secrets here
+          HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1 }}
+          HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2 }}
         run: |
           VALUES_FILE="Infrastructure/helm/prod-values-akskoreneet.yaml"
 
