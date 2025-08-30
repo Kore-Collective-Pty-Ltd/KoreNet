@@ -17,9 +17,9 @@ spec:
   tls:
     - secretName: korenet-api-tls
       hosts:
-        - btc.korenet.cloud
+        - cryptohost-service.korenet.cloud
   rules:
-    - host: btc.korenet.cloud
+    - host: cryptohost-service.korenet.cloud
       http:
         paths:
           - path: /
