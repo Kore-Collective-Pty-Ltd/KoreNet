@@ -10,7 +10,7 @@ spec:
   selector:
     app: common-fabric
   ports:
-    - name: grpc
-      port: 5001
-      targetPort: 5001
+    - name: http
+      port: 80
+      targetPort: 80
       protocol: TCP
