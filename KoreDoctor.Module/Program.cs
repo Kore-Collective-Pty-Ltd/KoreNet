@@ -12,7 +12,7 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<ITreatmentProtocolService, TreatmentProtocolService>();
 builder.Services.AddScoped<IKoreDoctorDiagnosticService, KoreDoctorDiagnosticService>();
-builder.Services.AddScoped<IValidatorCoordinatorService, ValidatorCoordinatorService>();
+builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorService, KoreChain.Validators.Services.ValidatorCoordinatorService>();
 builder.Services.AddScoped<IAuditTrail, AuditTrail>();
 builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 builder.Services.AddGrpc();

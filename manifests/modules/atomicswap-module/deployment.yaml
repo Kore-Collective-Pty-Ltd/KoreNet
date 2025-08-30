@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: atomicswap-module
+  namespace: default
+  labels:
+    app: atomicswap-module
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: atomicswap-module
+  template:
+    metadata:
+      labels:
+        app: atomicswap-module
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: atomicswap-module
+          image: korenetsacr.azurecr.io/korenet/atomicswap-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5008
+              protocol: TCP

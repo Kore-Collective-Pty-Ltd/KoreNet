@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreoracle-module
+  namespace: default
+  labels:
+    app: koreoracle-module
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: koreoracle-module
+  template:
+    metadata:
+      labels:
+        app: koreoracle-module
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: koreoracle-module
+          image: korenetsacr.azurecr.io/korenet/koreoracle-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5008
+              protocol: TCP
