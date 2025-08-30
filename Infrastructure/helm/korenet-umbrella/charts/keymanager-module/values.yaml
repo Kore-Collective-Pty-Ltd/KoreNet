@@ -35,6 +35,22 @@ service:
   port: 5016
   targetPort: 5016
 
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: keymanager.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenet-api-tls
+      hosts:
+        - keymanager.korenet.cloud
+
 resources:
   limits:
     cpu: 500m
