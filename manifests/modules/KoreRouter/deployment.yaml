@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: KoreRouter
+  namespace: default
+  labels:
+    app: KoreRouter
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: KoreRouter
+  template:
+    metadata:
+      labels:
+        app: KoreRouter
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: KoreRouter
+          image: korenetsacr.azurecr.io/korenet/korenet-korerouter:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"
