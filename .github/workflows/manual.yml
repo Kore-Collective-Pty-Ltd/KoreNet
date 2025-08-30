@@ -33,7 +33,25 @@ jobs:
 
       - name: Run Prod Helm Deployment
         id: deploy
-        run: ./Infrastructure/helm/run-prod-deploy.sh
+        run: |
+          # Base values file
+          VALUES_FILE="Infrastructure/helm/prod-values-akskoreneet.yaml"
+
+          # Build dynamic --set arguments from GitHub secrets
+          SET_ARGS=""
+          for secret_name in $(compgen -A variable); do
+            # Only include secrets prefixed with HELM_
+            if [[ "$secret_name" == HELM_* ]]; then
+              # Convert HELM_GLOBAL_BLOCKCHAIN_OVEXJWTTOKEN -> global.blockchain.ovexJwtToken
+              key=$(echo "$secret_name" | sed -e 's/^HELM_//' -e 's/_/\./g' | awk '{print tolower($0)}')
+              value="${!secret_name}"
+              SET_ARGS="$SET_ARGS --set $key=$value"
+            fi
+          done
+
+          echo "Running Helm with values file and dynamic secrets..."
+          helm upgrade --install korenet-umbrella ./Infrastructure/helm/korenet-umbrella \
+            --values "$VALUES_FILE" $SET_ARGS
 
       - name: Summary
         if: always()
