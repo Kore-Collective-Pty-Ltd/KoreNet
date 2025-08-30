@@ -21,7 +21,7 @@ HELM_VALUES_PROD="./Infrastructure/helm/prod-values-akskoreneet.yaml"
 ACR_NAME="korenetsacr"
 ACR_LOGIN_SERVER="korenetsacr.azurecr.io"
 
-KEYVAULT_NAME="koreconfigsa"
+KEYVAULT_NAME="korenet-kv"
 CLOUD_CERT_NAME="wildcardcloudcert"
 VIP_CERT_NAME="wildcardvipcert"
 TLS_PFX_PASSWORD="${TLS_PFX_PASSWORD:-}"
