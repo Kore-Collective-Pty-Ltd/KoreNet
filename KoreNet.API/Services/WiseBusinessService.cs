@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Common.Fabric.Audit;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
 {
@@ -9,6 +10,7 @@ namespace KoreNet.API.Services
         Task<WiseBusinessTransferResult> TransferFromVaultToEuroAccountAsync(WiseBusinessTransferRequest request);
         Task<WiseAccountBalance> GetEuroAccountBalanceAsync();
         Task<WiseTransferQuote> GetTransferQuoteAsync(decimal amount, string sourceCurrency);
+        Task<WiseBusinessTransferResult> TransferToBeneficiaryAsync(WiseBeneficiaryRequest req, CancellationToken ct = default);
     }
 
     public class WiseBusinessService : IWiseBusinessService
@@ -224,6 +226,39 @@ namespace KoreNet.API.Services
             {
                 _logger.LogError(ex, "Error getting Wise transfer quote");
                 return new WiseTransferQuote { Success = false, Error = ex.Message };
+            }
+        }
+        public async Task<WiseBusinessTransferResult> TransferToBeneficiaryAsync(WiseBeneficiaryRequest req, CancellationToken ct = default)
+        {
+            try
+            {
+                if (req == null) return new WiseBusinessTransferResult { Success = false, Error = "Invalid request" };
+                if (string.IsNullOrWhiteSpace(req.Currency) || req.Currency.ToUpper() != "GBP")
+                    return new WiseBusinessTransferResult { Success = false, Error = "Currency must be GBP" };
+                if (req.Amount <= 0) return new WiseBusinessTransferResult { Success = false, Error = "Amount must be greater than zero" };
+                var hasIban = !string.IsNullOrWhiteSpace(req.Iban);
+                var hasUk = !string.IsNullOrWhiteSpace(req.SortCode) && !string.IsNullOrWhiteSpace(req.AccountNumber);
+                if (!hasIban && !hasUk)
+                    return new WiseBusinessTransferResult { Success = false, Error = "IBAN or UK sort code + account number required" };
+                await _auditTrail.LogAsync("WiseBeneficiaryValidation", new
+                {
+                    req.AccountHolder,
+                    req.Iban,
+                    req.SortCode,
+                    req.AccountNumber,
+                    req.Amount,
+                    req.Currency
+                });
+                return new WiseBusinessTransferResult
+                {
+                    Success = false,
+                    Error = "Live Wise GBP execution requires production credentials and recipient creation; pending Key Vault config"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in TransferToBeneficiaryAsync");
+                return new WiseBusinessTransferResult { Success = false, Error = ex.Message };
             }
         }
     }
