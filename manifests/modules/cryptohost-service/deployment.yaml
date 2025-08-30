@@ -18,7 +18,7 @@ spec:
       serviceAccountName: Korenet-deploy
       containers:
         - name: cryptohost-service
-          image: korenetsacr.azurecr.io/cryptohost-service:4.5.2
+          image: korenetsacr.azurecr.io/korenet/cryptohost-service:4.5.2
           imagePullPolicy: Always
           ports:
             - name: http
