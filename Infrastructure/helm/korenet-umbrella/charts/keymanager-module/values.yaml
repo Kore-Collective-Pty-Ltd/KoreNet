@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/keymanager-module
   pullPolicy: IfNotPresent
-  tag: "4.5.1"
+  tag: "4.5.2"
 
 imagePullSecrets: []
 nameOverride: ""
