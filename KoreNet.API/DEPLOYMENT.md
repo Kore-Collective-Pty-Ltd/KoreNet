@@ -39,7 +39,7 @@ Key Vault-backed secrets (stored in koreconfigsa) and their App Service referenc
   - Secret value (placeholder): localhost:6379
 - ConnectionStrings__FabricDb = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)
   - Secret value (placeholder): Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;
-- Azure:Blob:ConnectionString = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)
+- Azure__Blob__ConnectionString = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)
   - Secret value (placeholder): UseDevelopmentStorage=true
 
 Non-secret app settings applied via workflows:
@@ -78,7 +78,7 @@ Key Vault references (in App Settings):
 - ConnectionStrings__RabbitMQ = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/RabbitMQ-ConnectionString)
 - ConnectionStrings__Redis = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Redis-ConnectionString)
 - ConnectionStrings__FabricDb = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)
-- Azure:Blob:ConnectionString = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)
+- Azure__Blob__ConnectionString = @Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)
 
 Non-secret settings (direct values):
 - Azure:Blob:Container = payment-confirmations
@@ -106,7 +106,7 @@ Temporary workarounds
 
 Verification steps
 
-- Echo applied settings in CI workflow run logs (filtered): ConnectionStrings:*, Azure:Blob:*, Pdf:*, core port vars, AlwaysOn.
+- Echo applied settings in CI workflow run logs (filtered): ConnectionStrings__*, Azure__Blob__*, Pdf:*, core port vars, AlwaysOn.
 - Restart with backoff then probe:
   - GET /health → 200
   - GET /swagger/index.html → 200
