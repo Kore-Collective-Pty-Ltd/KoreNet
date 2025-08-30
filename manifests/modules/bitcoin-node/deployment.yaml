@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bitcoin-node
+  namespace: default
+  labels:
+    app: bitcoin-node
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bitcoin-node
+  template:
+    metadata:
+      labels:
+        app: bitcoin-node
+    spec:
+      serviceAccountName: Korenet-deploy
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: bitcoin-node
+          image: bitcoin/bitcoin:27.1
+          imagePullPolicy: Always
+          command: ["bitcoind"]
+          args:
+            - -server=1
+            - -rpcallowip=0.0.0.0/0
+            - -rpcbind=0.0.0.0:8332
+            - -rpcuser=bitcoin
+            - -rpcpassword=bitcoin123
+            - -wallet=kcsa-vault
+            - -deprecatedrpc=create_bdb
+            - -txindex=1
+            - -daemon=0
+            - -printtoconsole=1
+            - -dbcache=8192
+            - -maxmempool=4096
+            - -maxconnections=250
+          ports:
+            - name: rpc
+              containerPort: 8332
+              protocol: TCP
+            - name: p2p
+              containerPort: 8333
+              protocol: TCP
+          livenessProbe:
+            exec:
+              command:
+                - bitcoin-cli
+                - -rpcuser=bitcoin
+                - -rpcpassword=bitcoin123
+                - getblockchaininfo
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command:
+                - bitcoin-cli
+                - -rpcuser=bitcoin
+                - -rpcpassword=bitcoin123
+                - getblockchaininfo
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: "4000m"
+              memory: "8Gi"
+            requests:
+              cpu: "2000m"
+              memory: "4Gi"
+          volumeMounts:
+            - name: bitcoin-data
+              mountPath: /.bitcoin
+      volumes:
+        - name: bitcoin-data
+          persistentVolumeClaim:
+            claimName: bitcoin-node-data
