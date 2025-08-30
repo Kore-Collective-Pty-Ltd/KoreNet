@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: KoreLedger
+  namespace: default
+  labels:
+    app: KoreLedger
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: KoreLedger
+  template:
+    metadata:
+      labels:
+        app: KoreLedger
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: KoreLedger
+          image: korenetsacr.azurecr.io/korenet/korenet-koreledger:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"
