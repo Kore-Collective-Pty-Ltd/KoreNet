@@ -42,11 +42,6 @@ if [ -z "$PFX_PASSWORD" ]; then
   fi
 fi
 
-if [ -z "$PFX_PASSWORD" ]; then
-  echo "Missing PFX password"
-  exit 2
-fi
-
 download_pfx() {
   local name="$1"
   local outfile="$2"
@@ -66,15 +61,25 @@ mkdir -p "$WORKDIR"
 pushd "$WORKDIR" >/dev/null
 
 download_pfx "$CLOUD_CERT_NAME" cloud.pfx
-openssl pkcs12 -in cloud.pfx -clcerts -nokeys -out cloud.crt -passin pass:"$PFX_PASSWORD"
-openssl pkcs12 -in cloud.pfx -nocerts -nodes -out cloud.key -passin pass:"$PFX_PASSWORD"
+if [ -n "$PFX_PASSWORD" ]; then
+  openssl pkcs12 -in cloud.pfx -clcerts -nokeys -out cloud.crt -passin pass:"$PFX_PASSWORD"
+  openssl pkcs12 -in cloud.pfx -nocerts -nodes -out cloud.key -passin pass:"$PFX_PASSWORD"
+else
+  openssl pkcs12 -in cloud.pfx -clcerts -nokeys -out cloud.crt -nodes
+  openssl pkcs12 -in cloud.pfx -nocerts -nodes -out cloud.key
+fi
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 kubectl -n "$NAMESPACE" delete secret "$API_TLS_SECRET" >/dev/null 2>&1 || true
 kubectl -n "$NAMESPACE" create secret tls "$API_TLS_SECRET" --cert=cloud.crt --key=cloud.key
 
 download_pfx "$VIP_CERT_NAME" vip.pfx
-openssl pkcs12 -in vip.pfx -clcerts -nokeys -out vip.crt -passin pass:"$PFX_PASSWORD"
-openssl pkcs12 -in vip.pfx -nocerts -nodes -out vip.key -passin pass:"$PFX_PASSWORD"
+if [ -n "$PFX_PASSWORD" ]; then
+  openssl pkcs12 -in vip.pfx -clcerts -nokeys -out vip.crt -passin pass:"$PFX_PASSWORD"
+  openssl pkcs12 -in vip.pfx -nocerts -nodes -out vip.key -passin pass:"$PFX_PASSWORD"
+else
+  openssl pkcs12 -in vip.pfx -clcerts -nokeys -out vip.crt -nodes
+  openssl pkcs12 -in vip.pfx -nocerts -nodes -out vip.key
+fi
 kubectl -n "$NAMESPACE" delete secret "$MONITOR_TLS_SECRET" >/dev/null 2>&1 || true
 kubectl -n "$NAMESPACE" create secret tls "$MONITOR_TLS_SECRET" --cert=vip.crt --key=vip.key
 
