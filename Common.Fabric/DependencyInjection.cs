@@ -36,7 +36,6 @@ namespace Common.Fabric
             services.AddScoped<IEscrowEngineService, EscrowEngineService>();
             services.AddScoped<IConfigMapVaultService, ConfigMapVaultService>();
             services.AddScoped<IConfigMapUpdateService, ConfigMapUpdateService>();
-
             services.AddSingleton<IPQKeyProvider, KyberProviderStub>();
             services.AddSingleton<IKeyRotationPolicy, DefaultKeyRotationPolicy>();
             services.AddSingleton<IKeyManager, KeyManagerStub>();
@@ -49,6 +48,9 @@ namespace Common.Fabric
             services.AddSingleton<IIso20022Mapper, Iso20022MapperStub>();
 
             services.AddSingleton<IConsensusService, ConsensusServiceStub>();
+
+||||||| parent of 179e278c (Fix IULLRepository namespace in service registration)
+
 
             return services;
         }
