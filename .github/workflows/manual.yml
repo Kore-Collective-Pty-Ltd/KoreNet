@@ -1,4 +1,4 @@
-name: Build & Push KoreNet Modules
+name: Build & Push KoreNet Modules & Deploy Umbrella
 
 on:
   push:
@@ -7,7 +7,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Step 1: Parse modules.json
   parse-modules:
     runs-on: ubuntu-latest
     outputs:
@@ -22,14 +21,13 @@ jobs:
           modules=$(jq -c '.korenet_modules' modules.json)
           echo "modules=$modules" >> $GITHUB_OUTPUT
 
-  # Step 2: Build & push each module in parallel
   build-and-push:
     needs: parse-modules
     runs-on: ubuntu-latest
     strategy:
       matrix:
         module: ${{ fromJSON(needs.parse-modules.outputs.modules) }}
-    continue-on-error: true   # <--- ensures one module failing does not cancel others
+    continue-on-error: true
     env:
       REGISTRY: korenetsaacr.azurecr.io
     steps:
@@ -40,16 +38,6 @@ jobs:
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '9.0.x'
-
-      - name: Cache .NET packages
-        uses: actions/cache@v3
-        with:
-          path: |
-            ~/.nuget/packages
-            ~/.dotnet/tools
-          key: dotnet-${{ hashFiles('**/*.csproj') }}
-          restore-keys: |
-            dotnet-
 
       - name: Login to Azure
         uses: azure/login@v1
@@ -66,23 +54,29 @@ jobs:
         run: az acr login --name korenetsaacr
 
       - name: Build & Push Module
+        id: build-push
         run: |
-          set -e
           name=${{ matrix.module.name }}
           container=${{ matrix.module.container_name }}
           dockerfile=${{ matrix.module.dockerfile }}
           version=${{ matrix.module.current_version }}
+          status="FAILED"
+
+          echo "::group::Building $name:$version"
 
           echo "====> Processing $name:$version"
 
-          # Check if image version already exists
+          # Check if image already exists
           exists=$(az acr repository show-tags --name korenetsaacr --repository "$container" --query "contains(@, '$version')" -o tsv || echo false)
           if [ "$exists" = "true" ]; then
             echo "Image $container:$version already exists, skipping build."
+            status="SKIPPED"
+            echo "::endgroup::"
+            echo "status=$status" >> $GITHUB_OUTPUT
             exit 0
           fi
 
-          # Generate Dockerfile using printf if missing
+          # Generate Dockerfile if missing
           if [ ! -f "$dockerfile" ]; then
             echo "Generating $dockerfile for $name..."
             printf '%s\n' \
@@ -103,30 +97,80 @@ jobs:
               > "$dockerfile"
           fi
 
-          # Check if 'latest' tag exists for caching
+          # Use cache if available
           latest_exists=$(az acr repository show-tags --name korenetsaacr --repository "$container" --query "contains(@, 'latest')" -o tsv || echo false)
           CACHE_OPTION=""
-          if [ "$latest_exists" = "true" ]; then
-            CACHE_OPTION="--cache-from $REGISTRY/$container:latest"
-            echo "Using cache from latest tag for $container."
-          else
-            echo "No latest image exists yet for $container, skipping cache-from."
+          [ "$latest_exists" = "true" ] && CACHE_OPTION="--cache-from $REGISTRY/$container:latest"
+
+          # Build and push
+          if docker build $CACHE_OPTION -f "$dockerfile" -t "$REGISTRY/$container:$version" . && \
+             docker push "$REGISTRY/$container:$version"; then
+            docker tag "$REGISTRY/$container:$version" "$REGISTRY/$container:latest"
+            docker push "$REGISTRY/$container:latest"
+            status="SUCCESS"
           fi
 
-          # Build & push Docker image
-          echo "Building and pushing $container:$version..."
-          if ! docker build $CACHE_OPTION -f "$dockerfile" -t "$REGISTRY/$container:$version" .; then
-            echo "⚠️ Build failed for $container:$version, skipping push."
-            exit 0
-          fi
+          echo "::endgroup::"
+          echo "status=$status" >> $GITHUB_OUTPUT
 
-          if ! docker push "$REGISTRY/$container:$version"; then
-            echo "⚠️ Push failed for $container:$version."
-            exit 0
-          fi
+      - name: Record Build Result
+        if: always()
+        run: |
+          echo "${{ matrix.module.name }}:${{ steps.build-push.outputs.status }}" >> build_results.txt
+        shell: bash
 
-          # Tag and push 'latest' for future caching
-          docker tag "$REGISTRY/$container:$version" "$REGISTRY/$container:latest"
-          docker push "$REGISTRY/$container:latest"
+      - name: Upload Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-results
+          path: build_results.txt
 
-          echo "✅ $container:$version done."
+  sentinel-check:
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: always()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+      - name: Sentinel Check
+        run: echo "No Sentinel policies, skipping."
+
+  deploy-umbrella:
+    runs-on: ubuntu-latest
+    needs: [build-and-push, sentinel-check]
+    if: always()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+      - name: Make umbrella script executable
+        run: chmod +x scripts/deploy_umbrella.sh
+      - name: Run Umbrella Deployment
+        run: ./scripts/deploy_umbrella.sh
+
+  summary:
+    runs-on: ubuntu-latest
+    needs: deploy-umbrella
+    if: always()
+    steps:
+      - name: Download Results
+        uses: actions/download-artifact@v4
+        with:
+          name: build-results
+          path: .
+
+      - name: Create Job Summary
+        run: |
+          echo "### 🚀 KoreNet Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          echo "#### ✅ SUCCESS" >> $GITHUB_STEP_SUMMARY
+          grep SUCCESS build_results.txt | sed 's/^/- ✅ /' || echo "- None" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          echo "#### ⚠️ FAILED" >> $GITHUB_STEP_SUMMARY
+          grep FAILED build_results.txt | sed 's/^/- ⚠️ /' || echo "- None" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          echo "#### ⏩ SKIPPED" >> $GITHUB_STEP_SUMMARY
+          grep SKIPPED build_results.txt | sed 's/^/- ⏩ /' || echo "- None" >> $GITHUB_STEP_SUMMARY
