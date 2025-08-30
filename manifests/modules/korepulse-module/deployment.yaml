@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korepulse-module
+  namespace: default
+  labels:
+    app: korepulse-module
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: korepulse-module
+  template:
+    metadata:
+      labels:
+        app: korepulse-module
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: korepulse-module
+          image: korenetsacr.azurecr.io/korenet/korepulse-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "750m"
+              memory: "1Gi"
