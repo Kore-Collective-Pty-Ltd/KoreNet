@@ -39,6 +39,7 @@ namespace Common.Fabric
 
             services.AddSingleton<IPQKeyProvider, KyberProviderStub>();
             services.AddSingleton<IKeyRotationPolicy, DefaultKeyRotationPolicy>();
+            services.AddSingleton<IKeyManager, KeyManagerStub>();
 
             services.AddSingleton<IWatchlistService, WatchlistServiceStub>();
             services.AddSingleton<IRwaCalculator, RwaCalculatorStub>();
