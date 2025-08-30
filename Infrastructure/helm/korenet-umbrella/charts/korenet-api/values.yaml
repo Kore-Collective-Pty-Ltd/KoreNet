@@ -109,6 +109,8 @@ env:
   - name: JWT__Audience
     value: "api.korenet.cloud"
 
+  - name: WiseBusiness__BaseUrl
+    value: "https://api.transferwise.com"
 configMapRefs: []
 secretRefs:
   - korenet-secrets
