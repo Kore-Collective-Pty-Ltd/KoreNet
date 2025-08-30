@@ -683,4 +683,34 @@ namespace KoreNet.API.Models
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public string? PdfPath { get; set; }
     }
+    public class WiseBeneficiaryRequest
+    {
+        public string AccountHolder { get; set; } = string.Empty;
+        public string Iban { get; set; } = string.Empty;
+        public string SwiftBic { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string SortCode { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string BankAddress { get; set; } = string.Empty;
+        public string Currency { get; set; } = "GBP";
+        public decimal Amount { get; set; }
+        public string Reference { get; set; } = string.Empty;
+        public bool FlashSettle { get; set; } = true;
+        public bool Anchoring { get; set; } = true;
+        public string SourceBridge { get; set; } = "vale";
+        public string PayoutRoute { get; set; } = "boc->wise-gbp";
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public bool ApprovedExecution { get; set; } = false;
+        public bool DryRun { get; set; } = true;
+    }
+
+    public class WiseBeneficiaryResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string? PdfPath { get; set; }
+    }
 }
