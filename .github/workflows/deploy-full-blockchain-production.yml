@@ -113,6 +113,11 @@ jobs:
             --from-literal=OVEX_JWT_TOKEN="${OVEX_JWT_TOKEN}" \
             --dry-run=client -o yaml | kubectl apply -f -
           
+          kubectl -n "${NS}" create secret generic wise-business-secrets \
+            --from-literal=wise-api-token="${{ secrets.WISE_BUSINESS_API_TOKEN }}" \
+            --from-literal=wise-profile-id="${{ secrets.WISE_BUSINESS_PROFILE_ID }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
           kubectl -n "${NS}" create secret generic bitcoin-credentials \
             --from-literal=rpc-user="${{ secrets.BITCOIN_RPC_USER }}" \
             --from-literal=rpc-password="${{ secrets.BITCOIN_RPC_PASSWORD }}" \
