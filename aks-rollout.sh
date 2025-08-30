@@ -44,6 +44,7 @@ require_cmd helm
 require_cmd openssl
 
 if [ -n "${AZURE_SERVICE_PRINCIPAL_JSON:-}" ]; then
+  require_cmd jq
   CLIENT_ID="$(jq -r '.clientId' <<<"$AZURE_SERVICE_PRINCIPAL_JSON")"
   CLIENT_SECRET="$(jq -r '.clientSecret' <<<"$AZURE_SERVICE_PRINCIPAL_JSON")"
   SUBSCRIPTION_ID="$(jq -r '.subscriptionId' <<<"$AZURE_SERVICE_PRINCIPAL_JSON")"
