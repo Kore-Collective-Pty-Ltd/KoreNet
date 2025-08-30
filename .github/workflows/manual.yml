@@ -7,10 +7,12 @@ jobs:
   prod-helm-deploy:
     runs-on: ubuntu-latest
     steps:
+      # 1️⃣ Checkout the repository
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Login to Azure
+      # 2️⃣ Login to Azure
+      - name: Azure Login
         uses: azure/login@v1
         with:
           creds: >
@@ -21,9 +23,22 @@ jobs:
               "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
             }
 
+      # 3️⃣ Set AKS context
+      - name: Set AKS Context
+        uses: azure/aks-set-context@v1
+        with:
+          resource-group: ${{ secrets.AKS_RESOURCE_GROUP }}
+          cluster-name: ${{ secrets.AKS_CLUSTER_NAME }}
+
+      # 4️⃣ Setup Helm
+      - name: Setup Helm
+        uses: azure/setup-helm@v3
+
+      # 5️⃣ Make deploy script executable
       - name: Make script executable
         run: chmod +x Infrastructure/helm/run-prod-deploy.sh
 
+      # 6️⃣ Start deploy header
       - name: Start Deploy Header
         run: |
           echo "::group::🚀 Starting Production Helm Deploy"
@@ -31,28 +46,31 @@ jobs:
           echo "Start Time: $(date)"
           echo "::endgroup::"
 
+      # 7️⃣ Run Prod Helm Deployment with dynamic secret injection
       - name: Run Prod Helm Deployment
         id: deploy
+        env:
+          # All secrets prefixed with HELM_ will be injected
+          OVEX_JWT_TOKEN: ${{ secrets.OVEX_JWT_TOKEN }}
+          # Add other HELM_ secrets as needed here
         run: |
-          # Base values file
           VALUES_FILE="Infrastructure/helm/prod-values-akskoreneet.yaml"
 
-          # Build dynamic --set arguments from GitHub secrets
+          # Build dynamic --set arguments from HELM_ prefixed env variables
           SET_ARGS=""
           for secret_name in $(compgen -A variable); do
-            # Only include secrets prefixed with HELM_
             if [[ "$secret_name" == HELM_* ]]; then
-              # Convert HELM_GLOBAL_BLOCKCHAIN_OVEXJWTTOKEN -> global.blockchain.ovexJwtToken
               key=$(echo "$secret_name" | sed -e 's/^HELM_//' -e 's/_/\./g' | awk '{print tolower($0)}')
               value="${!secret_name}"
               SET_ARGS="$SET_ARGS --set $key=$value"
             fi
           done
 
-          echo "Running Helm with values file and dynamic secrets..."
+          echo "Running Helm upgrade with dynamic secrets..."
           helm upgrade --install korenet-umbrella ./Infrastructure/helm/korenet-umbrella \
             --values "$VALUES_FILE" $SET_ARGS
 
+      # 8️⃣ Summary in GitHub Actions panel
       - name: Summary
         if: always()
         run: |
@@ -64,4 +82,5 @@ jobs:
           else
             echo "- **Status:** ⚠️ FAILED" >> $GITHUB_STEP_SUMMARY
           fi
+          echo "- **Start Time:** $(date -u -d "${{ github.event.workflow_run.created_at }}" 2>/dev/null || date)" >> $GITHUB_STEP_SUMMARY
           echo "- **End Time:** $(date)" >> $GITHUB_STEP_SUMMARY
