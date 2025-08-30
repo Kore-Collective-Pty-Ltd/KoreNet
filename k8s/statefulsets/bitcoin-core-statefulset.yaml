@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bitcoin-core
+  namespace: default
+  labels:
+    app: bitcoin-core
+spec:
+  serviceName: bitcoin-core
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bitcoin-core
+  template:
+    metadata:
+      labels:
+        app: bitcoin-core
+    spec:
+      containers:
+        - name: bitcoind
+          image: korenetsacr.azurecr.io/bitcoin-core:4.5.2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: rpc
+              containerPort: 8332
+            - name: p2p
+              containerPort: 8333
+          args:
+            - "-server=1"
+            - "-printtoconsole=1"
+            - "-txindex=1"
+            - "-rpcallowip=0.0.0.0/0"
+            - "-rpcbind=0.0.0.0:8332"
+            - "-rpcport=8332"
+            - "-listen=1"
+            - "-dbcache=4096"
+            - "-maxmempool=2048"
+            - "-maxconnections=256"
+            - "-prune=0"
+            - "-deprecatedrpc=addresses"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: "2"
+              memory: "8Gi"
+            limits:
+              cpu: "4"
+              memory: "16Gi"
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: bitcoin-core-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bitcoin-core
+  namespace: default
+  labels:
+    app: bitcoin-core
+spec:
+  selector:
+    app: bitcoin-core
+  ports:
+    - name: rpc
+      port: 8332
+      targetPort: 8332
+    - name: p2p
+      port: 8333
+      targetPort: 8333
+  type: ClusterIP
