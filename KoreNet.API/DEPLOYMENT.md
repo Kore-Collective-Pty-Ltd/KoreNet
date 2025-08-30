@@ -119,3 +119,45 @@ Future preparation: MT103 PDF handling and wallet endpoints
 - PDF/Blob storage placeholders ensure MT103 generation can write to storage without failing when real blobs are not yet provisioned.
 - Keep Pdf:Storage:Provider=BlobOrLocal to allow local fallback; switch to Azure Blob-only when production storage is confirmed.
 - Wallet endpoints rely on exchange or chain providers; gate any external dependency health checks similarly if needed during initial bootstrap (use HealthChecks:*:Enabled flags per provider).
+
+Current production status (as of 2025-08-30)
+- App Service: korenetapi-prod
+- Key Vault: koreconfigsa
+- Managed Identity: enabled and resolving Key Vault references
+- Core app settings confirmed:
+  - WEBSITES_PORT=80
+  - ASPNETCORE_URLS=http://+:80
+  - DOTNET_RUNNING_IN_CONTAINER=true
+  - AlwaysOn=true
+- Connection strings via Key Vault references:
+  - ConnectionStrings__RabbitMQ
+  - ConnectionStrings__Redis
+  - ConnectionStrings__FabricDb
+  - Azure__Blob__ConnectionString
+- Non-secret settings:
+  - Azure__Blob__Container=payment-confirmations
+  - Pdf__Storage__Provider=BlobOrLocal
+  - Pdf__Idempotency__TTLSeconds=86400
+- Live probes (expected 200 and currently healthy):
+  - GET /health → 200
+  - GET /swagger/index.html → 200
+  - GET /swagger/v1/swagger.json → 200
+
+Runbook: quick reapply of config-only without rebuild
+1) Navigate to Actions → “App Service: Config Only (KoreNet.API)”
+2) Dispatch with optional gating inputs if a dependency is down:
+   - HealthChecks__RabbitMQ__Enabled=false (or Redis/FabricDb accordingly)
+3) The workflow will:
+   - Ensure App Service exists, enable AlwaysOn
+   - Set core non-secret app settings
+   - Populate Key Vault secrets (RabbitMQ derived from AKS values; placeholders for others unless you change them)
+   - Apply Key Vault references in App Settings
+   - Restart with backoff, tail logs, and probe endpoints
+
+Updating production secrets
+- Update in Key Vault koreconfigsa:
+  - RabbitMQ-ConnectionString
+  - Redis-ConnectionString
+  - FabricDb-ConnectionString
+  - Azure-Blob-ConnectionString
+- No code changes required; App Service resolves references automatically via Managed Identity.
