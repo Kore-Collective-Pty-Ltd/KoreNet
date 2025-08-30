@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreid-module
+  namespace: default
+  labels:
+    app: koreid-module
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: koreid-module
+  template:
+    metadata:
+      labels:
+        app: koreid-module
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: koreid-module
+          image: korenetsacr.azurecr.io/korenet/koreid-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"
