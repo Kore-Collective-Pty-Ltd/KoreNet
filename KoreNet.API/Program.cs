@@ -1,3 +1,6 @@
+using Fabric.Data.Repositories;
+using KoreNet.API.Handlers;
+
 using KoreNet.API.Services;
 using Common.Fabric.ULL;
 using Common.Fabric;
@@ -30,6 +33,14 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
+
+builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
+builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>());
+builder.Services.AddSingleton<IGyroRebalancer, GyroRebalancer>();
+builder.Services.AddScoped<IULLRepository, ULLRepository>();
+builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
+builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
+
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
