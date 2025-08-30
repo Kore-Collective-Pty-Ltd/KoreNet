@@ -1,0 +1,83 @@
+name: Build & Push KoreNet Modules
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    env:
+      REGISTRY: korenetsaacr.azurecr.io
+      MODULES_JSON: modules.json  # Path to your merged JSON file
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Login to Azure
+        uses: azure/login@v1
+        with:
+          creds: >
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+            }
+
+      - name: Login to Azure Container Registry
+        run: az acr login --name korenetsaacr
+
+      - name: Build Solution
+        run: dotnet build KoreNet.sln -c Release
+
+      - name: Generate Dockerfiles, Build & Push Images
+        run: |
+          modules=$(jq -c '.korenet_modules[]' $MODULES_JSON)
+          for module in $modules; do
+            name=$(echo $module | jq -r '.name')
+            container=$(echo $module | jq -r '.container_name')
+            dockerfile=$(echo $module | jq -r '.dockerfile')
+            version=$(echo $module | jq -r '.current_version')
+
+            echo "====> Processing $name:$version"
+
+            # Check if image already exists in ACR
+            if az acr repository show-tags --name korenetsaacr --repository $container --query "contains(@, '$version')" | grep true; then
+              echo "Image $container:$version already exists, skipping build."
+              continue
+            fi
+
+            # Ensure Dockerfile exists
+            if [ ! -f "$dockerfile" ]; then
+              echo "Generating $dockerfile for $name..."
+              cat <<EOF > $dockerfile
+# Auto-generated Dockerfile for $name
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY . .
+RUN dotnet restore
+RUN dotnet publish -c Release -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "$name.dll"]
+EOF
+            fi
+
+            # Build and push
+            docker build -f $dockerfile -t $REGISTRY/$container:$version .
+            docker push $REGISTRY/$container:$version
+          done
