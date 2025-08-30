@@ -2,7 +2,7 @@ apiVersion: v2
 name: koreoracle-module
 description: A Helm chart for KoreOracle Module - Blockchain oracle data service
 type: application
-version: 2.0.5
-appVersion: "2.0.5"
+version: 4.5.1
+appVersion: "4.5.1"
 annotations:
   dotnet.version: "9.0"
