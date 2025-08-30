@@ -263,7 +263,7 @@ builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fa
 builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
-builder.Services.AddScoped<Common.Fabric.ULL.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
+builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 
 builder.Services.AddScoped(provider =>
 {
