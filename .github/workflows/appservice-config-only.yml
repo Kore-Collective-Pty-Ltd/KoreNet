@@ -82,6 +82,30 @@ jobs:
               echo "Warning: Could not resolve MI_OBJECT_ID or VAULT_ID"
             fi
 
+      - name: Update Key Vault RabbitMQ secret (from AKS values)
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            if [ -f "Infrastructure/helm/korenet-umbrella/values.yaml" ]; then
+              RUSER="korenet"
+              RPASS=$(awk '/^rabbitmq:/{f=1} f&&/password:/{gsub(/"/,"",$2); print $2; exit}' Infrastructure/helm/korenet-umbrella/values.yaml || true)
+              if [ -z "$RPASS" ] && [ -f "minimal-values.yaml" ]; then
+                RPASS=$(awk '/^rabbitmq:/{f=1} f&&/password:/{gsub(/"/,"",$2); print $2; exit}' minimal-values.yaml || true)
+              fi
+              if [ -n "$RPASS" ]; then
+                RURI="amqp://$RUSER:$RPASS@rabbitmq:5672/"
+                az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "$RURI" >/dev/null
+                echo "RabbitMQ-ConnectionString updated from AKS values."
+              else
+                az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "amqp://guest:guest@localhost:5672/" >/dev/null
+                echo "RabbitMQ-ConnectionString set to placeholder (AKS password not found)."
+              fi
+            else
+              az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "amqp://guest:guest@localhost:5672/" >/dev/null
+              echo "RabbitMQ-ConnectionString set to placeholder (umbrella values not present)."
+            fi
+
       - name: Set ConnectionStrings - RabbitMQ
         uses: azure/cli@v2
         with:
@@ -141,9 +165,9 @@ jobs:
             set -euo pipefail
             set -x
             SETTINGS=()
-            if [ "${{ github.event.inputs.disable_rabbitmq_hc }}" = "true" ]; then SETTINGS+=("HealthChecks:RabbitMQ:Enabled=false"); fi
-            if [ "${{ github.event.inputs.disable_redis_hc }}" = "true" ]; then SETTINGS+=("HealthChecks:Redis:Enabled=false"); fi
-            if [ "${{ github.event.inputs.disable_fabricdb_hc }}" = "true" ]; then SETTINGS+=("HealthChecks:FabricDb:Enabled=false"); fi
+            if [ "${{ github.event.inputs.disable_rabbitmq_hc }}" = "true" ]; then SETTINGS+=("HealthChecks__RabbitMQ__Enabled=false"); fi
+            if [ "${{ github.event.inputs.disable_redis_hc }}" = "true" ]; then SETTINGS+=("HealthChecks__Redis__Enabled=false"); fi
+            if [ "${{ github.event.inputs.disable_fabricdb_hc }}" = "true" ]; then SETTINGS+=("HealthChecks__FabricDb__Enabled=false"); fi
             if [ "${#SETTINGS[@]}" -gt 0 ]; then
               az webapp config appsettings set --debug \
                 --resource-group "$APP_RG" \
@@ -158,7 +182,7 @@ jobs:
             set -euo pipefail
             echo "App settings (filtered):"
             az webapp config appsettings list -g "$APP_RG" -n "$APP_NAME" \
-              --query "[?starts_with(name, 'ConnectionStrings__') || starts_with(name, 'Azure__Blob') || starts_with(name, 'Pdf__') || starts_with(name, 'HealthChecks:') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
+              --query "[?starts_with(name, 'ConnectionStrings__') || starts_with(name, 'Azure__Blob') || starts_with(name, 'Pdf__') || starts_with(name, 'HealthChecks__') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
             echo "Site config (port binding, alwaysOn):"
             az webapp config show -g "$APP_RG" -n "$APP_NAME" -o json || true
 

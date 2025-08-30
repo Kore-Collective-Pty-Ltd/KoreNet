@@ -93,8 +93,25 @@ jobs:
         with:
           inlineScript: |
             set -euo pipefail
-            echo "Setting placeholder secrets in Key Vault: $KV_NAME"
-            az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "amqp://guest:guest@localhost:5672/" >/dev/null
+            echo "Setting secrets in Key Vault: $KV_NAME"
+            if [ -f "Infrastructure/helm/korenet-umbrella/values.yaml" ]; then
+              RUSER="korenet"
+              RPASS=$(awk '/^rabbitmq:/{f=1} f&&/password:/{gsub(/"/,"",$2); print $2; exit}' Infrastructure/helm/korenet-umbrella/values.yaml || true)
+              if [ -z "$RPASS" ] && [ -f "minimal-values.yaml" ]; then
+                RPASS=$(awk '/^rabbitmq:/{f=1} f&&/password:/{gsub(/"/,"",$2); print $2; exit}' minimal-values.yaml || true)
+              fi
+              if [ -n "$RPASS" ]; then
+                RURI="amqp://$RUSER:$RPASS@rabbitmq:5672/"
+                az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "$RURI" >/dev/null
+                echo "RabbitMQ-ConnectionString updated from AKS values."
+              else
+                az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "amqp://guest:guest@localhost:5672/" >/dev/null
+                echo "RabbitMQ-ConnectionString set to placeholder (AKS password not found)."
+              fi
+            else
+              az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "amqp://guest:guest@localhost:5672/" >/dev/null
+              echo "RabbitMQ-ConnectionString set to placeholder (umbrella values not present)."
+            fi
             az keyvault secret set --vault-name "$KV_NAME" --name "Redis-ConnectionString" --value "localhost:6379" >/dev/null
             az keyvault secret set --vault-name "$KV_NAME" --name "FabricDb-ConnectionString" --value "Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;" >/dev/null
             az keyvault secret set --vault-name "$KV_NAME" --name "Azure-Blob-ConnectionString" --value "UseDevelopmentStorage=true" >/dev/null
