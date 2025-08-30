@@ -22,4 +22,8 @@ This commit triggers a new deployment workflow to deploy version 4.5.2 to produc
 - Target Version: 4.5.2
 - BLACKSTONE Payment Test: £200,000 GBP to IBAN GB13TRWI23080192461400
 
-Generated: 2025-08-30T18:31:55Z
+Generated: 2025-08-30T18:37:34Z
+
+## Force Azure App Service Deployment
+This commit forces the Azure App Service workflow to trigger for version 4.5.2 deployment.
+Branch: devin/1756579053-force-azure-deployment-4.5.2
