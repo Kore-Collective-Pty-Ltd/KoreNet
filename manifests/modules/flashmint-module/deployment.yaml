@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flashmint-module
+  namespace: default
+  labels:
+    app: flashmint-module
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: flashmint-module
+  template:
+    metadata:
+      labels:
+        app: flashmint-module
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: flashmint-module
+          image: korenetsacr.azurecr.io/korenet/flashmint-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5008
+              protocol: TCP
+          env:
+            - name: NODE_ENV
+              value: production
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"
