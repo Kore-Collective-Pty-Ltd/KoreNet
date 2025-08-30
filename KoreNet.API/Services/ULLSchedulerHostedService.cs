@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.ULL;
+using Fabric.Data.Repositories;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -23,10 +24,6 @@ namespace KoreNet.API.Services
             _logger = logger;
         }
 
-        public Task StartAsync(CancellationToken ct)
-        {
-            return ExecuteAsync(ct);
-        }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -45,7 +42,7 @@ namespace KoreNet.API.Services
                     };
                     var ull = await _liq.ComputeQuantumLiquidityAsync(snapshot, stoppingToken);
                     var aggregated = await _agg.AggregateAsync(Enumerable.Repeat(ull, 1), stoppingToken);
-                    await _repo.StoreSnapshotAsync(ts, ull, aggregated, stoppingToken);
+                    await _repo.AddSnapshotAsync(ts, ull, aggregated, stoppingToken);
                 }
                 catch (Exception ex)
                 {
