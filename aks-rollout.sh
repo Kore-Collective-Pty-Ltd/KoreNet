@@ -78,17 +78,12 @@ if [ "$INSTALL_INGRESS" = "true" ]; then
   kubectl -n ingress-nginx get svc ingress-nginx-controller || true
 fi
 
-if [ -z "$TLS_PFX_PASSWORD" ]; then
-  err "TLS_PFX_PASSWORD not set; cannot extract PFX from Key Vault"
-  exit 2
-fi
-
 log "Importing TLS certificates from Key Vault ($KEYVAULT_NAME)"
 bash ./Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
   "$KEYVAULT_NAME" \
   "$CLOUD_CERT_NAME" \
   "$VIP_CERT_NAME" \
-  "$TLS_PFX_PASSWORD" \
+  "${TLS_PFX_PASSWORD:-}" \
   "$APP_NAMESPACE" \
   "$API_TLS_SECRET" \
   "$MONITOR_TLS_SECRET"
