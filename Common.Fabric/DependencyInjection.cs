@@ -49,9 +49,6 @@ namespace Common.Fabric
 
             services.AddSingleton<IConsensusService, ConsensusServiceStub>();
 
-||||||| parent of 179e278c (Fix IULLRepository namespace in service registration)
-
-
             return services;
         }
     }
