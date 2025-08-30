@@ -61,6 +61,23 @@ def get(url, timeout=30):
                 return f"request_exception: {err}"
         return Resp()
 
+def first_2xx_response(urls, payload=None, timeout=60, method="POST"):
+    for u in urls:
+        try:
+            if method == "POST":
+                r = post(u, payload, timeout=timeout)
+            else:
+                r = get(u, timeout=timeout)
+        except Exception:
+            continue
+        if getattr(r, "status_code", 0) and 200 <= r.status_code < 300:
+            return r, u
+    if method == "POST":
+        last = post(urls[-1], payload or {}, timeout=timeout)
+    else:
+        last = get(urls[-1], timeout=timeout)
+    return last, urls[-1]
+
 def initiate_flash_loan(amount_btc, operation_id):
     payload = {
         "amountBTC": amount_btc,
@@ -71,8 +88,13 @@ def initiate_flash_loan(amount_btc, operation_id):
         "blockchainMode": BLOCKCHAIN_MODE,
         "network": BITCOIN_NETWORK,
     }
-    r = post(f"{FLASHLOAN_API_BASE}/flashloan/initiate", payload, timeout=90)
-    return r
+    urls = [
+        f"{FLASHLOAN_API_BASE}/flashloan/initiate",
+        f"{API_BASE_URL}/flashloan/initiate",
+        f"{API_BASE_URL}/v1/flashloan/initiate",
+    ]
+    r, used = first_2xx_response(urls, payload, timeout=90, method="POST")
+    return r, used
 
 def settle_flash_loan(loan_id, operation_id):
     payload = {
@@ -81,8 +103,13 @@ def settle_flash_loan(loan_id, operation_id):
         "blockchainMode": BLOCKCHAIN_MODE,
         "network": BITCOIN_NETWORK,
     }
-    r = post(f"{FLASHLOAN_API_BASE}/flashloan/settle", payload, timeout=90)
-    return r
+    urls = [
+        f"{FLASHLOAN_API_BASE}/flashloan/settle",
+        f"{API_BASE_URL}/flashloan/settle",
+        f"{API_BASE_URL}/v1/flashloan/settle",
+    ]
+    r, used = first_2xx_response(urls, payload, timeout=90, method="POST")
+    return r, used
 
 def execute_ovex_purchase(amount_btc, operation_id):
     payload = {
@@ -96,11 +123,16 @@ def execute_ovex_purchase(amount_btc, operation_id):
         "priority": "high",
         "fundingSource": "FLASH_LOAN",
     }
-    r = post(f"{API_BASE_URL}/ovex/execute-purchase", payload, timeout=120)
-    return r
+    urls = [
+        f"{API_BASE_URL}/ovex/execute-purchase",
+        f"{API_BASE_URL}/v1/ovex/execute-purchase",
+        f"{API_BASE_URL}/ovex/purchase",
+    ]
+    r, used = first_2xx_response(urls, payload, timeout=120, method="POST")
+    return r, used
 
 def withdraw_ovex_to_external(amount_btc, to_address, operation_id):
-    payload = {
+    payload_primary = {
         "provider": "OVEX",
         "asset": "BTC",
         "amountBTC": amount_btc,
@@ -111,8 +143,30 @@ def withdraw_ovex_to_external(amount_btc, to_address, operation_id):
         "network": BITCOIN_NETWORK,
         "fundingSource": "FLASH_LOAN",
     }
-    r = post(f"{API_BASE_URL}/ovex/withdraw-bitcoin", payload, timeout=120)
-    return r
+    urls_primary = [
+        f"{API_BASE_URL}/ovex/withdraw-bitcoin",
+        f"{API_BASE_URL}/v1/ovex/withdraw-bitcoin",
+    ]
+    r, used = first_2xx_response(urls_primary, payload_primary, timeout=120, method="POST")
+    if getattr(r, "status_code", 0) and 200 <= r.status_code < 300:
+        return r, used
+    payload_fallback = {
+        "currency": "BTC",
+        "fromAccount": "OVEX",
+        "toAddress": to_address,
+        "amountBTC": amount_btc,
+        "priority": "high",
+        "operationId": operation_id,
+        "blockchainMode": BLOCKCHAIN_MODE,
+        "network": BITCOIN_NETWORK,
+        "fundingSource": "FLASH_LOAN",
+    }
+    urls_fallback = [
+        f"{API_BASE_URL}/Transfer/bitcoin-transfer",
+        f"{API_BASE_URL}/v1/Transfer/bitcoin-transfer",
+    ]
+    r2, used2 = first_2xx_response(urls_fallback, payload_fallback, timeout=120, method="POST")
+    return r2, used2
 
 def dissolve_wallet(address, target_amount_btc, operation_id):
     payload = {
@@ -125,8 +179,12 @@ def dissolve_wallet(address, target_amount_btc, operation_id):
         "priority": "high",
         "module": "LICK",
     }
-    r = post(f"{API_BASE_URL}/vault/dissolve", payload, timeout=180)
-    return r
+    urls = [
+        f"{API_BASE_URL}/vault/dissolve",
+        f"{API_BASE_URL}/v1/vault/dissolve",
+    ]
+    r, used = first_2xx_response(urls, payload, timeout=180, method="POST")
+    return r, used
 
 def save_report(report):
     with open(REPORT_PATH, "w") as f:
@@ -156,8 +214,8 @@ def main():
             print("Node status check failed")
             sys.exit(1)
 
-        r1 = initiate_flash_loan(FLASH_LOAN_AMOUNT_BTC, operation_id)
-        step1 = {"action": "flashloan_initiate", "status_code": r1.status_code}
+        r1, url1 = initiate_flash_loan(FLASH_LOAN_AMOUNT_BTC, operation_id)
+        step1 = {"action": "flashloan_initiate", "status_code": r1.status_code, "url": url1}
         try:
             step1["response"] = r1.json()
         except Exception:
@@ -169,8 +227,8 @@ def main():
             sys.exit(1)
         loan_id = step1["response"].get("loanId") if isinstance(step1["response"], dict) else None
 
-        r2 = execute_ovex_purchase(OVEX_PURCHASE_AMOUNT_BTC, operation_id)
-        step2 = {"action": "ovex_purchase", "status_code": r2.status_code}
+        r2, url2 = execute_ovex_purchase(OVEX_PURCHASE_AMOUNT_BTC, operation_id)
+        step2 = {"action": "ovex_purchase", "status_code": r2.status_code, "url": url2}
         try:
             step2["response"] = r2.json()
         except Exception:
@@ -181,8 +239,8 @@ def main():
             print("OVEX purchase failed")
             sys.exit(1)
 
-        r3 = withdraw_ovex_to_external(OVEX_PURCHASE_AMOUNT_BTC, TARGET_WITHDRAW_ADDRESS, operation_id)
-        step3 = {"action": "ovex_withdraw", "status_code": r3.status_code}
+        r3, url3 = withdraw_ovex_to_external(OVEX_PURCHASE_AMOUNT_BTC, TARGET_WITHDRAW_ADDRESS, operation_id)
+        step3 = {"action": "ovex_withdraw", "status_code": r3.status_code, "url": url3}
         try:
             step3["response"] = r3.json()
         except Exception:
@@ -194,13 +252,13 @@ def main():
             sys.exit(1)
         withdraw_txid = None
         if isinstance(step3["response"], dict):
-            withdraw_txid = step3["response"].get("txid")
+            withdraw_txid = step3["response"].get("txid") or step3["response"].get("transactionId")
         report["withdraw_txid"] = withdraw_txid
         if withdraw_txid:
             report["withdraw_explorer"] = f"https://mempool.space/tx/{withdraw_txid}"
 
-        r4 = dissolve_wallet(DISSOLVE_WALLET_ADDRESS, FLASH_LOAN_AMOUNT_BTC, operation_id)
-        step4 = {"action": "vault_dissolve", "status_code": r4.status_code}
+        r4, url4 = dissolve_wallet(DISSOLVE_WALLET_ADDRESS, FLASH_LOAN_AMOUNT_BTC, operation_id)
+        step4 = {"action": "vault_dissolve", "status_code": r4.status_code, "url": url4}
         try:
             step4["response"] = r4.json()
         except Exception:
@@ -211,8 +269,8 @@ def main():
             print("Wallet dissolution failed")
             sys.exit(1)
 
-        r5 = settle_flash_loan(loan_id, operation_id)
-        step5 = {"action": "flashloan_settle", "status_code": r5.status_code}
+        r5, url5 = settle_flash_loan(loan_id, operation_id)
+        step5 = {"action": "flashloan_settle", "status_code": r5.status_code, "url": url5}
         try:
             step5["response"] = r5.json()
         except Exception:
