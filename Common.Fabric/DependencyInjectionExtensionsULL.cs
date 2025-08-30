@@ -11,7 +11,7 @@ namespace Common.Fabric
         public static IServiceCollection AddULLPrereqs(this IServiceCollection services, IConfiguration configuration)
         {
             services.AddSingleton<IPQKeyProvider, KyberProviderStub>();
-            services.AddSingleton<IKeyRotationPolicy, DefaultRotationPolicy>();
+            services.AddSingleton<IKeyRotationPolicy, DefaultKeyRotationPolicy>();
             services.AddSingleton<IKeyManager, KeyManagerStub>();
 
             services.AddSingleton<IWatchlistService, WatchlistServiceStub>();
