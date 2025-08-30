@@ -1,0 +1,10 @@
+{
+  "operation_id": "4c4f7a57-5af2-4095-9098-429248c5182d",
+  "env": "production",
+  "blockchain_mode": "PRODUCTION",
+  "network": "mainnet",
+  "steps": [],
+  "success": false,
+  "node_status_code": 503,
+  "node_status": "<div style=\"display: block; margin: auto;  width: 600px; height: 500px; text-align: center; font-family: 'Courier', cursive, sans-serif;\"><h1 style=\"color: 747474\">:( Application Error</h1><p style=\"color:#666\">If you are the application administrator, you can access the <a style=\"color: grey\"href=\"https://korenetapi-prod.scm.azurewebsites.net/detectors\">diagnostic resources</a>.</div>\n"
+}
