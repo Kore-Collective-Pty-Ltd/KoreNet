@@ -1980,7 +1980,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if (balance < (double)request.Amount)
+                if ((decimal)balance < request.Amount)
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -2139,7 +2139,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var sourceBalance = await _vaultHandler.GetBalanceAsync(request.SourceVaultId);
-                if (sourceBalance < (double)request.Amount)
+                if ((decimal)sourceBalance < request.Amount)
                 {
                     return new Models.NostroTransferResult
                     {
