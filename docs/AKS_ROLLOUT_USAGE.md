@@ -27,7 +27,7 @@ Auth options
    }'
 
 Required runtime vars
-- export TLS_PFX_PASSWORD="<pfx-password>"
+- export TLS_PFX_PASSWORD="<pfx-password>"  # can be empty "" for passwordless PFX
 
 Run
 - bash aks-rollout.sh
