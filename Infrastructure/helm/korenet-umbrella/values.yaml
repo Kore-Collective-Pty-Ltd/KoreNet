@@ -3,8 +3,13 @@ global:
   registry: korenetsacr.azurecr.io
   imageTag: "4.5.1"
   imagePullPolicy: IfNotPresent
+  imagePullSecrets:
+    - name: korenetsacr-secret
   
   environment: Production
+  
+  blockchain:
+    ovexJwtToken: "your-ovex-jwt-token"
   
   tls:
     secretName: korenet-api-tls

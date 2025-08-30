@@ -13,6 +13,22 @@ service:
   port: 80
   targetPort: 5012
 
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: koretunnel.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenet-api-tls
+      hosts:
+        - koretunnel.korenet.cloud
+
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
