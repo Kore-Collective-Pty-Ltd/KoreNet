@@ -37,5 +37,7 @@
     <Compile Include="Audit/**/*.cs" />
     <Compile Include="Configuration/**/*.cs" />
     <Compile Include="Models/**/*.cs" />
+    <Compile Include="Utilities/**/*.cs" />
+    <Compile Include="HealthChecks/**/*.cs" />
   </ItemGroup>
 </Project>
