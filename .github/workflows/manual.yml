@@ -10,16 +10,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
+      - name: Login to Azure
+        uses: azure/login@v1
+        with:
+          creds: >
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+            }
+
       - name: Make script executable
         run: chmod +x Infrastructure/helm/run-prod-deploy.sh
 
       - name: Start Deploy Header
         run: |
-          echo "=============================="
-          echo "🚀 Starting Production Helm Deploy"
+          echo "::group::🚀 Starting Production Helm Deploy"
           echo "Script: Infrastructure/helm/run-prod-deploy.sh"
           echo "Start Time: $(date)"
-          echo "=============================="
+          echo "::endgroup::"
 
       - name: Run Prod Helm Deployment
         id: deploy
@@ -31,7 +41,6 @@ jobs:
           echo "### 🚀 Production Helm Deploy Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- **Script:** Infrastructure/helm/run-prod-deploy.sh" >> $GITHUB_STEP_SUMMARY
-          echo "- **Start Time:** $(date -u -d "${{ github.event.workflow_run.created_at }}" 2>/dev/null || date)" >> $GITHUB_STEP_SUMMARY
           if [ "${{ steps.deploy.conclusion }}" == "success" ]; then
             echo "- **Status:** ✅ SUCCESS" >> $GITHUB_STEP_SUMMARY
           else
