@@ -38,9 +38,9 @@ The script requires the following environment variables:
 export KV_DB_DSN="postgresql://user:pass@host:5432/korevault"
 
 # Container Images
-export KV_API_IMAGE="korenetsacr.azurecr.io/korevault-api:4.5.1"
-export KV_WORKER_IMAGE="korenetsacr.azurecr.io/korevault-worker:4.5.1"
-export KV_MIGRATION_IMAGE="korenetsacr.azurecr.io/korevault-migrate:4.5.1"
+export KV_API_IMAGE="korenetsacr.azurecr.io/korevault-api:4.5.2"
+export KV_WORKER_IMAGE="korenetsacr.azurecr.io/korevault-worker:4.5.2"
+export KV_MIGRATION_IMAGE="korenetsacr.azurecr.io/korevault-migrate:4.5.2"
 
 # Security (Base64 encoded)
 export KV_JWT_SECRET_B64="<base64-encoded-jwt-secret>"
@@ -188,7 +188,7 @@ If manifests don't exist, the script generates:
 
 3. **Image Pull Errors**
    ```bash
-   ERROR: Failed to pull image korenetsacr.azurecr.io/korevault-api:4.5.1
+   ERROR: Failed to pull image korenetsacr.azurecr.io/korevault-api:4.5.2
    ```
    Solution: Verify ACR access and image availability
 

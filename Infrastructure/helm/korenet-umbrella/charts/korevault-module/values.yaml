@@ -4,7 +4,7 @@ api:
   image:
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "4.5.1"
+    tag: "4.5.2"
   service:
     type: ClusterIP
     port: 80
@@ -23,7 +23,7 @@ worker:
   image:
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "4.5.1"
+    tag: "4.5.2"
   service:
     type: ClusterIP
     port: 80
@@ -41,7 +41,7 @@ migration:
   image:
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "4.5.1"
+    tag: "4.5.2"
 
 nameOverride: ""
 fullnameOverride: ""
