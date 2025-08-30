@@ -10,34 +10,30 @@ echo "Fetching existing app settings & connection strings"
 EXISTING_APP_SETTINGS=$(az webapp config appsettings list --resource-group $RESOURCE_GROUP --name $WEBAPP_NAME --output json)
 EXISTING_CONN_STRINGS=$(az webapp config connection-string list --resource-group $RESOURCE_GROUP --name $WEBAPP_NAME --output json)
 
-APP_SETTINGS_FILE=$(mktemp)
-CONN_STRINGS_FILE=$(mktemp)
-echo "$EXISTING_APP_SETTINGS" | jq '.' > "$APP_SETTINGS_FILE"
-echo "$EXISTING_CONN_STRINGS" | jq '.' > "$CONN_STRINGS_FILE"
+echo "Converting app settings array to object format"
+APP_SETTINGS_OBJECT=$(echo "$EXISTING_APP_SETTINGS" | jq 'reduce .[] as $item ({}; .[$item.name] = $item.value)')
 
-echo "Adding/updating RabbitMQ connection string"
-jq --arg secret "@Microsoft.KeyVault(SecretUri=$RABBITMQ_SECRET_URI)" \
-   '.RabbitMQ = { "value": $secret, "type": "Custom" }' \
-   "$CONN_STRINGS_FILE" > "${CONN_STRINGS_FILE}_updated"
+echo "Updating App Settings"
+UPDATED_APP_SETTINGS=$(echo "$APP_SETTINGS_OBJECT" | jq '. + { "DOTNET_RUNNING_IN_CONTAINER": "true", "WEBSITES_PORT": "80" }')
 
-echo "Updating App Settings if needed"
-jq '. + { "DOTNET_RUNNING_IN_CONTAINER": "true", "WEBSITES_PORT": "80" }' \
-   "$APP_SETTINGS_FILE" > "${APP_SETTINGS_FILE}_updated"
+echo "Converting to Azure CLI format"
+APP_SETTINGS_ARGS=$(echo "$UPDATED_APP_SETTINGS" | jq -r 'to_entries | map("\(.key)=\(.value)") | .[]')
 
 echo "Applying updated App Settings"
+while IFS= read -r setting; do
+  SETTINGS_ARRAY+=("$setting")
+done <<< "$APP_SETTINGS_ARGS"
+
 az webapp config appsettings set \
   --resource-group $RESOURCE_GROUP \
   --name $WEBAPP_NAME \
-  --settings @"${APP_SETTINGS_FILE}_updated" \
-  --debug
+  --settings "${SETTINGS_ARRAY[@]}"
 
-echo "Applying updated Connection Strings"
+echo "Updating RabbitMQ connection string"
 az webapp config connection-string set \
   --resource-group $RESOURCE_GROUP \
   --name $WEBAPP_NAME \
-  --settings @"${CONN_STRINGS_FILE}_updated" \
-  --debug
-
-rm -f "$APP_SETTINGS_FILE" "${APP_SETTINGS_FILE}_updated" "$CONN_STRINGS_FILE" "${CONN_STRINGS_FILE}_updated"
+  --connection-string-type Custom \
+  --settings RabbitMQ="@Microsoft.KeyVault(SecretUri=$RABBITMQ_SECRET_URI)"
 
 echo "Completed safely updating both App Settings and RabbitMQ Connection String"
