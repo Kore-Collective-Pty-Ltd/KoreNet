@@ -20,6 +20,8 @@ namespace Fabric.Data.Data
         public DbSet<KoreNetworkCurrent> KoreNetworkCurrents { get; set; }
         public DbSet<KoreCurrency> KoreCurrencies { get; set; }
         public DbSet<ULLSnapshotEntity> ULLSnapshots { get; set; }
+        public DbSet<StagedTransactionEntity> StagedTransactions { get; set; }
+
 
         public DbSet<KoreSequence> KoreSequences { get; set; }
         public DbSet<KoreGuidRegistry> KoreGuidRegistry { get; set; }
