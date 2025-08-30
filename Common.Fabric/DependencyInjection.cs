@@ -1,15 +1,7 @@
-<<<<<<< HEAD
 using Common.Fabric.Compliance;
 using Common.Fabric.Crypto;
 using Common.Fabric.Payments;
 using Common.Fabric.Consensus;
-||||||| parent of 099f1439 (feat(ull): wire compliance/payments PQ stubs in DI; add KeyManagerStub implementing IKeyManager; register adapters)
-=======
-using Common.Fabric.Compliance;
-using Common.Fabric.Crypto;
-using Common.Fabric.Payments;
-using Common.Fabric.ULL;
->>>>>>> 099f1439 (feat(ull): wire compliance/payments PQ stubs in DI; add KeyManagerStub implementing IKeyManager; register adapters)
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
@@ -45,8 +37,6 @@ namespace Common.Fabric
             services.AddScoped<IConfigMapVaultService, ConfigMapVaultService>();
             services.AddScoped<IConfigMapUpdateService, ConfigMapUpdateService>();
 
-<<<<<<< HEAD
-<<<<<<< HEAD
             services.AddSingleton<IPQKeyProvider, KyberProviderStub>();
             services.AddSingleton<IKeyRotationPolicy, DefaultKeyRotationPolicy>();
             services.AddSingleton<IKeyManager, KeyManagerStub>();
@@ -60,20 +50,6 @@ namespace Common.Fabric
 
             services.AddSingleton<IConsensusService, ConsensusServiceStub>();
 
-
-||||||| parent of 099f1439 (feat(ull): wire compliance/payments PQ stubs in DI; add KeyManagerStub implementing IKeyManager; register adapters)
-=======
-            services.AddSingleton<IPQKeyProvider, KyberProviderStub>();
-            services.AddSingleton<IKeyRotationPolicy, DefaultKeyRotationPolicy>();
-
-            services.AddSingleton<IWatchlistService, WatchlistServiceStub>();
-            services.AddSingleton<IRwaCalculator, RwaCalculatorStub>();
-            services.AddSingleton<ITravelRuleEnvelopeService, TravelRuleEnvelopeServiceStub>();
-
-            services.AddSingleton<ISwiftMapper, SwiftMapperStub>();
-            services.AddSingleton<IIso20022Mapper, Iso20022MapperStub>();
-
->>>>>>> 099f1439 (feat(ull): wire compliance/payments PQ stubs in DI; add KeyManagerStub implementing IKeyManager; register adapters)
             return services;
         }
     }
