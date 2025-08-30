@@ -240,8 +240,19 @@ namespace KoreNet.API.Services
                 var hasUk = !string.IsNullOrWhiteSpace(req.SortCode) && !string.IsNullOrWhiteSpace(req.AccountNumber);
                 if (!hasIban && !hasUk)
                     return new WiseBusinessTransferResult { Success = false, Error = "IBAN or UK sort code + account number required" };
-                await _auditTrail.LogAsync("WiseBeneficiaryValidation", new
+
+                var apiToken = _configuration["WiseBusiness:ApiToken"] ?? "";
+                var profileId = _configuration["WiseBusiness:ProfileId"] ?? "";
+                if (string.IsNullOrWhiteSpace(apiToken) || string.IsNullOrWhiteSpace(profileId))
+                    return new WiseBusinessTransferResult { Success = false, Error = "WiseBusiness credentials not configured (ApiToken/ProfileId)" };
+
+                _httpClient.DefaultRequestHeaders.Remove("Authorization");
+                _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiToken}");
+
+                var koreId = Guid.NewGuid().ToString("N");
+                await _auditTrail.LogAsync("WiseGbpLiveInit", new
                 {
+                    koreId,
                     req.AccountHolder,
                     req.Iban,
                     req.SortCode,
@@ -249,11 +260,88 @@ namespace KoreNet.API.Services
                     req.Amount,
                     req.Currency
                 });
-                return new WiseBusinessTransferResult
+
+                var quotePayload = new
                 {
-                    Success = false,
-                    Error = "Live Wise GBP execution requires production credentials and recipient creation; pending Key Vault config"
+                    profile = profileId,
+                    sourceCurrency = "GBP",
+                    targetCurrency = "GBP",
+                    sourceAmount = req.Amount
                 };
+                var quoteRes = await _httpClient.PostAsync("https://api.transferwise.com/v3/quotes", new StringContent(JsonSerializer.Serialize(quotePayload), Encoding.UTF8, "application/json"), ct);
+                if (!quoteRes.IsSuccessStatusCode)
+                    return new WiseBusinessTransferResult { Success = false, Error = $"Quote failed: {(int)quoteRes.StatusCode} {quoteRes.ReasonPhrase}" };
+                var quoteJson = await quoteRes.Content.ReadAsStringAsync(ct);
+                using var qDoc = JsonDocument.Parse(quoteJson);
+                var quoteId = qDoc.RootElement.GetProperty("id").GetString() ?? "";
+
+                await _auditTrail.LogAsync("WiseGbpQuote", new { koreId, quoteId, amount = req.Amount, currency = "GBP" });
+
+                object recipientDetails = hasIban
+                    ? new { legalType = "BUSINESS", accountHolderName = req.AccountHolder, currency = "GBP", type = "iban", details = new { iban = req.Iban.Replace(" ", ""), bic = string.IsNullOrWhiteSpace(req.SwiftBic) ? null : req.SwiftBic } }
+                    : new { legalType = "BUSINESS", accountHolderName = req.AccountHolder, currency = "GBP", type = "sort_code", details = new { sortCode = req.SortCode, accountNumber = req.AccountNumber } };
+
+                var recipientPayload = new
+                {
+                    profile = profileId,
+                    accountHolderName = req.AccountHolder,
+                    currency = "GBP",
+                    details = recipientDetails
+                };
+                var recRes = await _httpClient.PostAsync("https://api.transferwise.com/v1/accounts", new StringContent(JsonSerializer.Serialize(recipientPayload), Encoding.UTF8, "application/json"), ct);
+                if (!recRes.IsSuccessStatusCode)
+                    return new WiseBusinessTransferResult { Success = false, Error = $"Recipient create failed: {(int)recRes.StatusCode} {recRes.ReasonPhrase}" };
+                var recJson = await recRes.Content.ReadAsStringAsync(ct);
+                using var rDoc = JsonDocument.Parse(recJson);
+                var recipientId = rDoc.RootElement.GetProperty("id").GetInt64();
+
+                await _auditTrail.LogAsync("WiseGbpRecipient", new { koreId, recipientId, holder = req.AccountHolder });
+
+                var transferPayload = new
+                {
+                    targetAccount = recipientId,
+                    quoteUuid = quoteId,
+                    customerTransactionId = Guid.NewGuid().ToString(),
+                    details = new
+                    {
+                        reference = string.IsNullOrWhiteSpace(req.Reference) ? $"KoreID {koreId}" : $"{req.Reference} | KoreID {koreId}",
+                        transferPurpose = "verification.transfers.purpose.pay.bills",
+                        sourceOfFunds = "verification.source.of.funds.other"
+                    }
+                };
+                var trRes = await _httpClient.PostAsync("https://api.transferwise.com/v1/transfers", new StringContent(JsonSerializer.Serialize(transferPayload), Encoding.UTF8, "application/json"), ct);
+                if (!trRes.IsSuccessStatusCode)
+                    return new WiseBusinessTransferResult { Success = false, Error = $"Transfer create failed: {(int)trRes.StatusCode} {trRes.ReasonPhrase}" };
+                var trJson = await trRes.Content.ReadAsStringAsync(ct);
+                using var tDoc = JsonDocument.Parse(trJson);
+                var transferId = tDoc.RootElement.GetProperty("id").GetInt64();
+
+                await _auditTrail.LogAsync("WiseGbpTransferCreated", new { koreId, transferId });
+
+                var fundPayload = new { type = "BALANCE" };
+                var fundRes = await _httpClient.PostAsync($"https://api.transferwise.com/v3/profiles/{profileId}/transfers/{transferId}/payments", new StringContent(JsonSerializer.Serialize(fundPayload), Encoding.UTF8, "application/json"), ct);
+                if (!fundRes.IsSuccessStatusCode)
+                    return new WiseBusinessTransferResult { Success = false, Error = $"Funding failed: {(int)fundRes.StatusCode} {fundRes.ReasonPhrase}" };
+
+                await _auditTrail.LogAsync("WiseGbpFunded", new { koreId, transferId });
+
+                var status = "COMPLETED";
+                for (var i = 0; i < 10; i++)
+                {
+                    await Task.Delay(1000, ct);
+                    var stRes = await _httpClient.GetAsync($"https://api.transferwise.com/v1/transfers/{transferId}", ct);
+                    if (!stRes.IsSuccessStatusCode) break;
+                    var stJson = await stRes.Content.ReadAsStringAsync(ct);
+                    using var sDoc = JsonDocument.Parse(stJson);
+                    status = sDoc.RootElement.GetProperty("status").GetString() ?? status;
+                    if (status.Equals("processing", StringComparison.OrdinalIgnoreCase) || status.Equals("incoming_payment_waiting", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    break;
+                }
+
+                await _auditTrail.LogAsync("WiseGbpExecuted", new { koreId, transferId, status });
+
+                return new WiseBusinessTransferResult { Success = true, TransferId = transferId.ToString(), Status = status };
             }
             catch (Exception ex)
             {
