@@ -37,6 +37,7 @@ namespace Common.Fabric
             services.AddScoped<IConfigMapVaultService, ConfigMapVaultService>();
             services.AddScoped<IConfigMapUpdateService, ConfigMapUpdateService>();
 
+<<<<<<< HEAD
             services.AddSingleton<IPQKeyProvider, KyberProviderStub>();
             services.AddSingleton<IKeyRotationPolicy, DefaultKeyRotationPolicy>();
             services.AddSingleton<IKeyManager, KeyManagerStub>();
@@ -49,6 +50,7 @@ namespace Common.Fabric
             services.AddSingleton<IIso20022Mapper, Iso20022MapperStub>();
 
             services.AddSingleton<IConsensusService, ConsensusServiceStub>();
+
 
             return services;
         }
