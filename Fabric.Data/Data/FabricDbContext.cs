@@ -94,6 +94,11 @@ namespace Fabric.Data.Data
             model.Entity<VaultRecord>()
                 .ToTable(v => v.HasCheckConstraint("CK_Vault_Amount_Ceiling",
                     "WeeklyLimit <= 10000000 AND DailyLimit <= 2000000"));
+            model.Entity<ULLSnapshotEntity>(b =>
+            {
+                b.Property(p => p.UllValue).HasPrecision(38, 18);
+                b.Property(p => p.Aggregated).HasPrecision(38, 18);
+            });
         }
     }
 }
