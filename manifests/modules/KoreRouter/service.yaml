@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: KoreRouter
+  namespace: default
+  labels:
+    app: KoreRouter
+spec:
+  type: ClusterIP
+  selector:
+    app: KoreRouter
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
