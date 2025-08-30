@@ -1,6 +1,7 @@
+using Common.Fabric.Compliance;
 using Common.Fabric.Crypto;
+using Common.Fabric.Payments;
 using Common.Fabric.ULL;
-
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
@@ -8,7 +9,6 @@ using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
-using Common.Fabric.Compliance;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -39,6 +39,13 @@ namespace Common.Fabric
 
             services.AddSingleton<IPQKeyProvider, KyberProviderStub>();
             services.AddSingleton<IKeyRotationPolicy, DefaultKeyRotationPolicy>();
+
+            services.AddSingleton<IWatchlistService, WatchlistServiceStub>();
+            services.AddSingleton<IRwaCalculator, RwaCalculatorStub>();
+            services.AddSingleton<ITravelRuleEnvelopeService, TravelRuleEnvelopeServiceStub>();
+
+            services.AddSingleton<ISwiftMapper, SwiftMapperStub>();
+            services.AddSingleton<IIso20022Mapper, Iso20022MapperStub>();
 
             return services;
         }
