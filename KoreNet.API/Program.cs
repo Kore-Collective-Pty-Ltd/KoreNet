@@ -35,7 +35,7 @@ builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
-builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>());
+builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 builder.Services.AddSingleton<IGyroRebalancer, GyroRebalancer>();
 builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
