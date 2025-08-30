@@ -73,7 +73,7 @@ jobs:
 
           echo "====> Processing $name:$version"
 
-          # Check if image exists in ACR
+          # Check if image version already exists
           exists=$(az acr repository show-tags --name korenetsaacr --repository "$container" --query "contains(@, '$version')" -o tsv)
           if [ "$exists" = "true" ]; then
             echo "Image $container:$version already exists, skipping build."
@@ -101,12 +101,19 @@ jobs:
               > "$dockerfile"
           fi
 
-          # Build & push Docker image with cache
+          # Check if 'latest' tag exists for cache
+          latest_exists=$(az acr repository show-tags --name korenetsaacr --repository "$container" --query "contains(@, 'latest')" -o tsv)
+          CACHE_OPTION=""
+          if [ "$latest_exists" = "true" ]; then
+            CACHE_OPTION="--cache-from $REGISTRY/$container:latest"
+          fi
+
+          # Build & push Docker image
           echo "Building and pushing $container:$version..."
-          docker build --cache-from "$REGISTRY/$container:latest" -f "$dockerfile" -t "$REGISTRY/$container:$version" .
+          docker build $CACHE_OPTION -f "$dockerfile" -t "$REGISTRY/$container:$version" .
           docker push "$REGISTRY/$container:$version"
 
-          # Update latest tag for caching in future runs
+          # Update 'latest' tag for caching in future runs
           docker tag "$REGISTRY/$container:$version" "$REGISTRY/$container:latest"
           docker push "$REGISTRY/$container:latest"
 
