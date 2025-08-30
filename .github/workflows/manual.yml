@@ -7,12 +7,30 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-push:
+  # Step 1: Parse modules.json
+  parse-modules:
     runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.set-modules.outputs.modules }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Parse modules.json
+        id: set-modules
+        run: |
+          modules=$(jq -c '.korenet_modules' modules.json)
+          echo "modules=$modules" >> $GITHUB_OUTPUT
+
+  # Step 2: Build & push each module in parallel
+  build-and-push:
+    needs: parse-modules
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        module: ${{ fromJSON(needs.parse-modules.outputs.modules) }}
     env:
       REGISTRY: korenetsaacr.azurecr.io
-      MODULES_JSON: modules.json  # Path to your merged JSON file
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
@@ -21,6 +39,16 @@ jobs:
         uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '9.0.x'
+
+      - name: Cache .NET packages
+        uses: actions/cache@v3
+        with:
+          path: |
+            ~/.nuget/packages
+            ~/.dotnet/tools
+          key: dotnet-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            dotnet-
 
       - name: Login to Azure
         uses: azure/login@v1
@@ -36,37 +64,33 @@ jobs:
       - name: Login to Azure Container Registry
         run: az acr login --name korenetsaacr
 
-      - name: Build Solution
-        run: dotnet build KoreNet.sln -c Release
-
-      - name: Generate Dockerfiles, Build & Push Images
+      - name: Build & Push Module
         run: |
-          modules=$(jq -c '.korenet_modules[]' $MODULES_JSON)
-          for module in $modules; do
-            name=$(echo $module | jq -r '.name')
-            container=$(echo $module | jq -r '.container_name')
-            dockerfile=$(echo $module | jq -r '.dockerfile')
-            version=$(echo $module | jq -r '.current_version')
+          name=${{ matrix.module.name }}
+          container=${{ matrix.module.container_name }}
+          dockerfile=${{ matrix.module.dockerfile }}
+          version=${{ matrix.module.current_version }}
 
-            echo "====> Processing $name:$version"
+          echo "====> Processing $name:$version"
 
-            # Check if image already exists in ACR
-            if az acr repository show-tags --name korenetsaacr --repository $container --query "contains(@, '$version')" | grep true; then
-              echo "Image $container:$version already exists, skipping build."
-              continue
-            fi
+          # Check if image exists in ACR
+          exists=$(az acr repository show-tags --name korenetsaacr --repository "$container" --query "contains(@, '$version')" -o tsv)
+          if [ "$exists" = "true" ]; then
+            echo "Image $container:$version already exists, skipping build."
+            exit 0
+          fi
 
-            # Ensure Dockerfile exists
-            if [ ! -f "$dockerfile" ]; then
-              echo "Generating $dockerfile for $name..."
-              cat <<EOF > $dockerfile
+          # Generate Dockerfile if missing
+          if [ ! -f "$dockerfile" ]; then
+            echo "Generating $dockerfile for $name..."
+            cat <<EOF > "$dockerfile"
 # Auto-generated Dockerfile for $name
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 WORKDIR /app
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY . .
+COPY . ./
 RUN dotnet restore
 RUN dotnet publish -c Release -o /app/publish
 
@@ -75,9 +99,17 @@ WORKDIR /app
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "$name.dll"]
 EOF
-            fi
+          fi
 
-            # Build and push
-            docker build -f $dockerfile -t $REGISTRY/$container:$version .
-            docker push $REGISTRY/$container:$version
-          done
+          # Build & push Docker image with cache from previous builds
+          echo "Building and pushing $container:$version..."
+          docker build \
+            --cache-from "$REGISTRY/$container:latest" \
+            -f "$dockerfile" -t "$REGISTRY/$container:$version" .
+          docker push "$REGISTRY/$container:$version"
+
+          # Update 'latest' tag for caching in future runs
+          docker tag "$REGISTRY/$container:$version" "$REGISTRY/$container:latest"
+          docker push "$REGISTRY/$container:latest"
+
+          echo "✅ $container:$version done."
