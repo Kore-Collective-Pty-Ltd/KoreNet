@@ -325,6 +325,146 @@ namespace KoreNet.API.Controllers
             Response.Headers["Retry-After"] = "10";
             return Accepted(new { status = "queued", message = res.message });
         }
+        [HttpPost("pair-wise-beneficiary")]
+        public async Task<IActionResult> PairWiseBeneficiary([FromBody] BankAccountPairingRequest req)
+        {
+            try
+            {
+                if (req == null || string.IsNullOrWhiteSpace(req.VaultId))
+                {
+                    return BadRequest(new { success = false, error = "Invalid request" });
+                }
+
+                var pairingId = await _vaultHandler.PairBankAccountAsync(req.VaultId, req);
+
+                await _auditTrail.LogAsync("WiseBeneficiaryPaired", new
+                {
+                    vaultId = req.VaultId,
+                    pairingId,
+                    bankName = req.BankName,
+                    accountHolder = req.AccountHolder,
+                    swift = req.SwiftCode,
+                    accountNumber = req.AccountNumber,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return Ok(new { success = true, pairingId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("infinity-drawdown-wise-gbp")]
+        public async Task<IActionResult> InfinityDrawdownWiseGbp([FromBody] Models.WiseBeneficiaryRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new { success = false, error = "Invalid request" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.Currency) || request.Currency.ToUpper() != "GBP")
+                {
+                    return BadRequest(new { success = false, error = "Currency must be GBP" });
+                }
+
+                if (!request.ApprovedExecution || request.Signers == null || !request.Signers.Contains("General Benjii") || !request.Signers.Contains("BW Maiden") || !request.Signers.Contains("settlement.executor@korenet.vip"))
+                {
+                    return BadRequest(new { success = false, error = "Approved execution with required signers is mandatory" });
+                }
+
+                var result = await _transferHandler.ProcessWiseBusinessTransferAsync(request);
+
+                if (result.Success)
+                {
+                    var regen = await _pdfService.EnqueueRegenerationAsync(result.TransferId);
+                    if (regen.enqueued)
+                    {
+                        _pdfQueue.Enqueue(result.TransferId);
+                    }
+
+                    await _auditTrail.LogAsync("InfinityDrawdownWiseGbp", new
+                    {
+                        transferId = result.TransferId,
+                        flashSettle = request.FlashSettle,
+                        anchoring = request.Anchoring,
+                        dryRun = request.DryRun,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = request.AccountHolder,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = result.Status,
+                        message = result.Message,
+                        pdfEnqueued = regen.enqueued,
+                        pdfPath = result.PdfPath
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("reconcile-wise-drawdown")]
+        public async Task<IActionResult> ReconcileWiseDrawdown([FromBody] Dictionary<string, string> req)
+        {
+            try
+            {
+                if (req == null || !req.TryGetValue("transferId", out var transferId) || string.IsNullOrWhiteSpace(transferId))
+                {
+                    return BadRequest(new { success = false, error = "transferId is required" });
+                }
+
+                await _auditTrail.LogAsync("WiseGbpReconcileRequested", new
+                {
+                    transferId,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return Ok(new { success = true, transferId, status = "RECONCILE_REQUESTED" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("release-wise-pairing")]
+        public async Task<IActionResult> ReleaseWisePairing([FromBody] Dictionary<string, string> req)
+        {
+            try
+            {
+                if (req == null || !req.TryGetValue("pairingId", out var pairingId) || string.IsNullOrWhiteSpace(pairingId))
+                {
+                    return BadRequest(new { success = false, error = "pairingId is required" });
+                }
+
+                await _auditTrail.LogAsync("WisePairingReleased", new
+                {
+                    pairingId,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return Ok(new { success = true, pairingId, status = "RELEASED" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
  
         [HttpGet("test-auth")]
         public async Task<IActionResult> TestAuth()
