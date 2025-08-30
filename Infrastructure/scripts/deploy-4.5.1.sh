@@ -27,7 +27,17 @@ az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_NAME" --overwrite-existing
 kubectl get ns "$NAMESPACE" >/dev/null 2>&1 || kubectl create namespace "$NAMESPACE"
 
 export TLS_PFX_PASSWORD="${TLS_PFX_PASSWORD:-}"
-bash Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh "$KEYVAULT_TLS" "$NAMESPACE"
+KV="${KEYVAULT_TLS}"
+CLOUD_SECRET=$(az keyvault secret list --vault-name "$KV" --query "[?starts_with(name,'korenetcloud')].name | [0]" -o tsv)
+VIP_SECRET=$(az keyvault secret list --vault-name "$KV" --query "[?starts_with(name,'korenetvip')].name | [0]" -o tsv)
+bash Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
+  --vault "$KV" \
+  --cloud-secret-name "$CLOUD_SECRET" \
+  --vip-secret-name "$VIP_SECRET" \
+  --pfx-password "$TLS_PFX_PASSWORD" \
+  --namespace "$NAMESPACE" \
+  --api-tls-secret korenet-api-tls \
+  --monitor-tls-secret korenet-vip-tls
 
 OVEX_JWT_TOKEN="$(az keyvault secret show -n OVEX-JWT-TOKEN --vault-name "$KEYVAULT_CONFIG" --query value -o tsv)"
 
