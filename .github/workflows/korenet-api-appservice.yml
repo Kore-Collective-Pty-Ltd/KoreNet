@@ -202,9 +202,9 @@ jobs:
               --name "$APP_NAME" \
               --settings \
                 "Azure__Blob__ConnectionString=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/Azure-Blob-ConnectionString)" \
-                "Azure:Blob:Container=payment-confirmations" \
-                "Pdf:Storage:Provider=BlobOrLocal" \
-                "Pdf:Idempotency:TTLSeconds=86400"
+                "Azure__Blob__Container=payment-confirmations" \
+                "Pdf__Storage__Provider=BlobOrLocal" \
+                "Pdf__Idempotency__TTLSeconds=86400"
 
       - name: Echo App Settings (filtered) and Container Configuration
         uses: azure/cli@v2
@@ -213,7 +213,7 @@ jobs:
             set -euo pipefail
             echo "App settings (filtered):" 
             az webapp config appsettings list -g "$APP_RG" -n "$APP_NAME" \
-              --query "[?starts_with(name, 'ConnectionStrings__') || starts_with(name, 'Azure__Blob') || starts_with(name, 'Azure:Blob') || starts_with(name, 'Pdf:') || starts_with(name, 'HealthChecks:') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
+              --query "[?starts_with(name, 'ConnectionStrings__') || starts_with(name, 'Azure__Blob') || starts_with(name, 'Pdf__') || starts_with(name, 'HealthChecks__') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
             echo "Container settings:"
             az webapp config container show -g "$APP_RG" -n "$APP_NAME" -o json || true
             echo "General app info:"
