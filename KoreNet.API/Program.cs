@@ -1,6 +1,8 @@
 using KoreNet.API.Services;
-using KoreNet.API.Handlers;
+using Common.Fabric.ULL;
 using Common.Fabric;
+
+using KoreNet.API.Handlers;
 using Common.Fabric.Configuration;
 using Common.Fabric.HealthChecks;
 using Fabric.Data;
@@ -28,6 +30,7 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
+builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
 
