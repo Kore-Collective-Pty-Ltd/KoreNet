@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korechain-explorer
+  namespace: default
+  labels:
+    app: korechain-explorer
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: korechain-explorer
+  template:
+    metadata:
+      labels:
+        app: korechain-explorer
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: korechain-explorer
+          image: korenetsacr.azurecr.io/korenet/korechainexplorer:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "8080"
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
