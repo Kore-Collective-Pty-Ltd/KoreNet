@@ -42,49 +42,88 @@ jobs:
         uses: azure/setup-helm@v3
 
       # 5️⃣ Make deploy script executable
-      - name: Make script executable
+      - name: Make deploy script executable
         run: chmod +x Infrastructure/helm/run-prod-deploy.sh
 
-      # 6️⃣ Start deploy header
-      - name: Start Deploy Header
+      # 6️⃣ Pre-flight: validate required Helm secrets
+      - name: Validate required HELM_ secrets
         run: |
-          echo "::group::🚀 Starting Production Helm Deploy"
-          echo "Script: Infrastructure/helm/run-prod-deploy.sh"
-          echo "Start Time: $(date)"
-          echo "::endgroup::"
+          REQUIRED_SECRETS=(
+            HELM_GLOBAL_BLOCKCHAIN_OVEXJWTTOKEN
+            HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1
+            HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2
+          )
 
-      # 7️⃣ Run Prod Helm Deployment with dynamic secret injection
-      - name: Run Prod Helm Deployment
-        id: deploy
-        env:
-          # Dynamic Helm secrets prefixed with HELM_
-          OVEX_JWT_TOKEN: ${{ secrets.OVEX_JWT_TOKEN }}
-        run: |
-          VALUES_FILE="Infrastructure/helm/prod-values-akskoreneet.yaml"
-
-          # Build dynamic --set arguments from HELM_ prefixed env variables
-          SET_ARGS=""
-          for secret_name in $(compgen -A variable); do
-            if [[ "$secret_name" == HELM_* ]]; then
-              key=$(echo "$secret_name" | sed -e 's/^HELM_//' -e 's/_/\./g' | awk '{print tolower($0)}')
-              value="${!secret_name}"
-              SET_ARGS="$SET_ARGS --set $key=$value"
+          MISSING=false
+          for s in "${REQUIRED_SECRETS[@]}"; do
+            if [ -z "${!s}" ]; then
+              echo "❌ Required secret $s is missing!"
+              MISSING=true
             fi
           done
 
-          echo "Running Helm upgrade with dynamic secrets..."
-          helm upgrade --install default ./Infrastructure/helm/korenet-umbrella \
-            --values "$VALUES_FILE" $SET_ARGS
+          if [ "$MISSING" = true ]; then
+            echo "One or more required HELM_ secrets are missing. Exiting..."
+            exit 1
+          fi
+          echo "✅ All required HELM_ secrets are present."
+
+      # 7️⃣ Start deploy header
+      - name: Start deploy header
+        run: |
+          echo "::group::🚀 Starting Production Helm Deploy"
+          echo "Script: Infrastructure/helm/run-prod-deploy.sh"
+          echo "Namespace: default"
+          echo "Start Time: $(date)"
+          echo "::endgroup::"
+
+      # 8️⃣ Run Prod Helm Deployment with safe dynamic secrets
+      - name: Run Prod Helm Deployment
+        id: deploy
+        env:
+          HELM_GLOBAL_BLOCKCHAIN_OVEXJWTTOKEN: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OVEXJWTTOKEN }}
+          HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1 }}
+          HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2 }}
+        run: |
+          VALUES_FILE="Infrastructure/helm/prod-values-akskoreneet.yaml"
+          NAMESPACE="default"
+
+          # Validate values file exists
+          if [ ! -f "$VALUES_FILE" ]; then
+            echo "ERROR: Values file $VALUES_FILE not found!"
+            exit 1
+          fi
+
+          # Build dynamic --set arguments only for non-empty secrets
+          SET_ARGS=""
+          for secret_name in $(compgen -A variable); do
+            if [[ "$secret_name" == HELM_* ]]; then
+              value="${!secret_name}"
+              if [[ -n "$value" ]]; then
+                key=$(echo "$secret_name" | sed -e 's/^HELM_//' -e 's/_/\./g' | awk '{print tolower($0)}')
+                SET_ARGS="$SET_ARGS --set $key=$value"
+              fi
+            fi
+          done
+
+          echo "::group::🔹 Helm Upgrade/Install Logs (Namespace: $NAMESPACE)"
+          helm upgrade --install korenet-umbrella ./Infrastructure/helm/korenet-umbrella \
+            --namespace "$NAMESPACE" \
+            --create-namespace \
+            --values "$VALUES_FILE" \
+            $SET_ARGS \
             --timeout 20m0s \
             --wait
-            
-      # 8️⃣ Summary in GitHub Actions panel
+          echo "::endgroup::"
+
+      # 9️⃣ Summary in GitHub Actions panel
       - name: Summary
         if: always()
         run: |
           echo "### 🚀 Production Helm Deploy Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- **Script:** Infrastructure/helm/run-prod-deploy.sh" >> $GITHUB_STEP_SUMMARY
+          echo "- **Namespace:** default" >> $GITHUB_STEP_SUMMARY
           if [ "${{ steps.deploy.conclusion }}" == "success" ]; then
             echo "- **Status:** ✅ SUCCESS" >> $GITHUB_STEP_SUMMARY
           else
