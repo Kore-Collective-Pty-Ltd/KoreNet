@@ -128,7 +128,7 @@ jobs:
               --resource-group "$APP_RG" \
               --name "$APP_NAME" \
               --settings \
-                "Azure:Blob:ConnectionString=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/Azure-Blob-ConnectionString)" \
+                "Azure__Blob__ConnectionString=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/Azure-Blob-ConnectionString)" \
                 "Azure:Blob:Container=payment-confirmations" \
                 "Pdf:Storage:Provider=BlobOrLocal" \
                 "Pdf:Idempotency:TTLSeconds=86400"
@@ -158,7 +158,7 @@ jobs:
             set -euo pipefail
             echo "App settings (filtered):"
             az webapp config appsettings list -g "$APP_RG" -n "$APP_NAME" \
-              --query "[?starts_with(name, 'ConnectionStrings__') || starts_with(name, 'Azure:Blob') || starts_with(name, 'Pdf:') || starts_with(name, 'HealthChecks:') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
+              --query "[?starts_with(name, 'ConnectionStrings__') || starts_with(name, 'Azure__Blob') || starts_with(name, 'Azure:Blob') || starts_with(name, 'Pdf:') || starts_with(name, 'HealthChecks:') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
             echo "Site config (port binding, alwaysOn):"
             az webapp config show -g "$APP_RG" -n "$APP_NAME" -o json || true
 
