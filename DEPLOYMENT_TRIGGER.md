@@ -1,21 +1,25 @@
-# Deployment Trigger for Decimal/Double Fixes
+# Deployment Trigger for Version 4.5.2
 
-This file triggers a new deployment to apply merged decimal/double type conversion fixes to production.
+This file triggers a new deployment to apply version 4.5.2 with all decimal/double type conversion fixes to production.
 
 ## Merged Fixes Status
 - PR #456: ✅ Merged successfully - Fixed TransferHandler.cs line 1983
-- PR #457: ✅ Merged but deployment failed - Fixed VaultHandler.cs line 1228 and TransferHandler.cs line 183  
-- PR #458: ✅ Merged but deployment failed - Fixed TransferHandler.cs line 113
+- PR #457: ✅ Merged successfully - Fixed VaultHandler.cs line 1228 and TransferHandler.cs line 183  
+- PR #458: ✅ Merged successfully - Fixed TransferHandler.cs line 113
+- PR #460: ✅ Merged successfully - Comprehensive decimal/double fixes with BalanceTypeConverter
+- PR #462: ✅ Merged successfully - RabbitMQ configuration fixes
+- PR #473: ✅ Merged successfully - Version update to 4.5.2
 
-## Issue
-All fixes are merged in main branch but production API still returns:
-```
-"Operator '>' cannot be applied to operands of type 'decimal' and 'double'"
-```
-
-This indicates the last successful deployment was PR #456, while PR #457 and PR #458 deployments failed during build step.
+## Current Issue
+All fixes are merged in main branch but production API still shows version 2.0.5 instead of 4.5.2.
+GitHub Actions "KoreNet Build, Push & Deploy" workflow failed, preventing deployment.
 
 ## Solution
-This commit triggers a new deployment workflow to apply all merged fixes to production API.
+This commit triggers a new deployment workflow to deploy version 4.5.2 to production API.
 
-Generated: $(date)
+## Target
+- Production API: https://api.korenet.cloud
+- Target Version: 4.5.2
+- BLACKSTONE Payment Test: £200,000 GBP to IBAN GB13TRWI23080192461400
+
+Generated: 2025-08-30T18:31:55Z
