@@ -2237,6 +2237,84 @@ namespace KoreNet.API.Handlers
             }
         }
 
+        public async Task<Models.WiseBeneficiaryResult> ProcessWiseBusinessTransferAsync(Models.WiseBeneficiaryRequest request)
+        {
+            if (request == null)
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Invalid request" };
+            if (string.IsNullOrWhiteSpace(request.Currency) || request.Currency.ToUpper() != "GBP")
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Currency must be GBP" };
+            if (request.Amount <= 0)
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Amount must be greater than zero" };
+            if (!request.ApprovedExecution)
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Approved execution required" };
+            var required = new[] { "General Benjii", "BW Maiden", "settlement.executor@korenet.vip" };
+            if (request.Signers == null || !required.All(s => request.Signers.Contains(s)))
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Required signers missing" };
+            var koreId = _koreIdService.GenerateTransactionKoreId();
+            await _auditTrail.LogAsync("WiseGbpInitiated", new
+            {
+                koreId,
+                request.Amount,
+                request.Currency,
+                request.AccountHolder,
+                request.Iban,
+                request.SortCode,
+                request.AccountNumber,
+                request.SourceBridge,
+                request.PayoutRoute,
+                request.FlashSettle,
+                request.Anchoring,
+                approvedExecution = true,
+                signers = request.Signers,
+                timestamp = DateTime.UtcNow
+            });
+            if (request.DryRun)
+            {
+                await _auditTrail.LogAsync("WiseGbpDryRun", new
+                {
+                    koreId,
+                    reference = request.Reference,
+                    mt103 = new
+                    {
+                        field20 = $"PAY-{DateTime.UtcNow:yyyyMMdd}-0001",
+                        field32A = $"{DateTime.UtcNow:yyMMdd} GBP {request.Amount:0.00}",
+                        field50K = "KoreNet INF-01-SOV Vault Custody / KoreNet Primary Settlement Node",
+                        field52A = "KORENETVXXX",
+                        field70 = $"{request.Reference}\n{koreId}",
+                        field71A = "OUR",
+                        beneficiaryType = "international"
+                    }
+                });
+                return new Models.WiseBeneficiaryResult
+                {
+                    Success = true,
+                    TransferId = koreId,
+                    Status = "initiated",
+                    Message = "Dry-run MT103 composed and audit logged"
+                };
+            }
+            var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(request, CancellationToken.None);
+            if (!exec.Success)
+            {
+                await _auditTrail.LogAsync("WiseGbpExecutionFailed", new { koreId, error = exec.Error });
+                return new Models.WiseBeneficiaryResult { Success = false, Error = exec.Error, TransferId = koreId, Status = "failed" };
+            }
+            await _auditTrail.LogAsync("WiseGbpExecuted", new
+            {
+                koreId,
+                wiseTransferId = exec.TransferId,
+                amount = request.Amount,
+                currency = request.Currency
+            });
+            return new Models.WiseBeneficiaryResult
+            {
+                Success = true,
+                TransferId = exec.TransferId,
+                Status = exec.Status,
+                Message = "Wise GBP transfer executed"
+            };
+        }
+
 
     }
     public class BankTransferResult
