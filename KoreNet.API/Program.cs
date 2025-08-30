@@ -1,3 +1,6 @@
+using Fabric.Data.Repositories;
+using KoreNet.API.Handlers;
+
 using KoreNet.API.Services;
 using Common.Fabric.ULL;
 using Common.Fabric;
@@ -30,15 +33,32 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
+
+builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
+builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
+builder.Services.AddSingleton<IGyroRebalancer, GyroRebalancer>();
+builder.Services.AddScoped<IULLRepository, ULLRepository>();
+builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
+builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
+
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
 
-builder.Services.AddHealthChecks()
-    .AddCheck<KoreNetHealthCheck>("korenet")
-    .AddSqlServer(builder.Configuration.GetConnectionString("FabricDb") ?? "", name: "database")
-    .AddRedis(builder.Configuration.GetConnectionString("Redis") ?? "", name: "redis")
-    .AddRabbitMQ(builder.Configuration.GetConnectionString("RabbitMQ") ?? "", name: "rabbitmq");
+var hc = builder.Services.AddHealthChecks()
+    .AddCheck<KoreNetHealthCheck>("korenet");
+
+var dbCs = builder.Configuration.GetConnectionString("FabricDb");
+if (!string.IsNullOrWhiteSpace(dbCs))
+    hc.AddSqlServer(dbCs, name: "database");
+
+var redisCs = builder.Configuration.GetConnectionString("Redis");
+if (!string.IsNullOrWhiteSpace(redisCs))
+    hc.AddRedis(redisCs, name: "redis");
+
+var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
+if (!string.IsNullOrWhiteSpace(rabbitCs))
+    hc.AddRabbitMQ(rabbitCs, name: "rabbitmq");
 
 builder.Services.Configure<BankingOptions>(
     builder.Configuration.GetSection(BankingOptions.SectionName));
