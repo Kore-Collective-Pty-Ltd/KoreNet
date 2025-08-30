@@ -70,7 +70,56 @@ jobs:
           SERVICE=${{ matrix.service }}
           VERSION=${{ steps.chart-version.outputs.version }}
 
-          BUILD_CONTEXT="./Infrastructure/helm/korenet-umbrella/charts/$SERVICE"
+          # Map service names to actual source directories with Dockerfiles
+          case $SERVICE in
+            "korenet-api")
+              BUILD_CONTEXT="./KoreNet.API"
+              ;;
+            "fabric-data")
+              BUILD_CONTEXT="./Fabric.Data"
+              ;;
+            "bitcoin-service")
+              BUILD_CONTEXT="./BitcoinService.Module"
+              ;;
+            "cryptohost-service")
+              BUILD_CONTEXT="./CryptoHostService.Module"
+              ;;
+            "korepulse-module")
+              BUILD_CONTEXT="./KorePulse.Module"
+              ;;
+            "koreid-module")
+              BUILD_CONTEXT="./KoreID.Module"
+              ;;
+            "korevalues-module")
+              BUILD_CONTEXT="./KoreValues.Module"
+              ;;
+            "stripe-webhook")
+              BUILD_CONTEXT="./KoreNet.StripeWebhook"
+              ;;
+            "koredoctor-module")
+              BUILD_CONTEXT="./KoreDoctor.Module"
+              ;;
+            "stablecoin-module")
+              BUILD_CONTEXT="./Stablecoin.Module"
+              ;;
+            "lick-module")
+              BUILD_CONTEXT="./LICK.Module"
+              ;;
+            "mesh-module")
+              BUILD_CONTEXT="./GlobalMesh.Dashboard"
+              ;;
+            *)
+              # Check if service has a corresponding module directory
+              if [[ -f "./${SERVICE^}.Module/Dockerfile" ]]; then
+                BUILD_CONTEXT="./${SERVICE^}.Module"
+              elif [[ -f "./${SERVICE}/Dockerfile" ]]; then
+                BUILD_CONTEXT="./${SERVICE}"
+              else
+                echo "Skipping Docker build for $SERVICE (no Dockerfile found)"
+                exit 0
+              fi
+              ;;
+          esac
 
           if [[ -f "$BUILD_CONTEXT/Dockerfile" ]]; then
             IMAGE_NAME=${{ env.REGISTRY }}/$SERVICE:$VERSION
@@ -78,7 +127,7 @@ jobs:
             docker build -t $IMAGE_NAME $BUILD_CONTEXT
             docker push $IMAGE_NAME
           else
-            echo "Skipping Docker build for $SERVICE (no Dockerfile found)"
+            echo "Skipping Docker build for $SERVICE (no Dockerfile found at $BUILD_CONTEXT)"
           fi
 
       - name: Setup kubectl
@@ -133,3 +182,4 @@ jobs:
           path: deployment_summary.txt
 # Container build trigger Sat Aug 30 22:37:35 UTC 2025
 # Force Container Build Workflow Trigger Sat Aug 30 23:12:01 UTC 2025
+# Fix workflow build context paths Sat Aug 30 23:25:00 UTC 2025
