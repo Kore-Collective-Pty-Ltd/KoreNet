@@ -1,11 +1,10 @@
 using KoreNet.API.Services;
-using Common.Fabric.ULL;
-using Common.Fabric;
-
 using KoreNet.API.Handlers;
+using Common.Fabric.ULL;
 using Common.Fabric.Configuration;
 using Common.Fabric.HealthChecks;
 using Fabric.Data;
+using Fabric.Data.Repositories;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -30,6 +29,12 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
+
+builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
+builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
+builder.Services.AddSingleton<IGyroRebalancer, GyroRebalancer>();
+builder.Services.AddScoped<IULLRepository, ULLRepository>();
+
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
