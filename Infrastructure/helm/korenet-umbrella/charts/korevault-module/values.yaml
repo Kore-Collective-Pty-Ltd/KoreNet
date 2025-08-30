@@ -4,7 +4,7 @@ api:
   image:
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "4.5.1"
+    tag: "latest"
   service:
     type: ClusterIP
     port: 80
@@ -23,7 +23,7 @@ worker:
   image:
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "4.5.1"
+    tag: "latest"
   service:
     type: ClusterIP
     port: 80
@@ -37,11 +37,11 @@ worker:
       memory: 192Mi
 
 migration:
-  enabled: true
+  enabled: false
   image:
-    repository: korenetsacr.azurecr.io/korevault-migrate
+    repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "4.5.1"
+    tag: "latest"
 
 nameOverride: ""
 fullnameOverride: ""
@@ -72,6 +72,7 @@ ingress:
   className: "nginx"
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
   hosts:
     - host: vault.korenet.cloud
       paths:
