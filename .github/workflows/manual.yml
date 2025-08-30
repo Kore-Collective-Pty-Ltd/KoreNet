@@ -59,8 +59,6 @@ jobs:
         env:
           # Dynamic Helm secrets prefixed with HELM_
           OVEX_JWT_TOKEN: ${{ secrets.OVEX_JWT_TOKEN }}
-          HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1 }}
-          HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2 }}
         run: |
           VALUES_FILE="Infrastructure/helm/prod-values-akskoreneet.yaml"
 
@@ -75,9 +73,11 @@ jobs:
           done
 
           echo "Running Helm upgrade with dynamic secrets..."
-          helm upgrade --install korenet-umbrella ./Infrastructure/helm/korenet-umbrella \
+          helm upgrade --install default ./Infrastructure/helm/korenet-umbrella \
             --values "$VALUES_FILE" $SET_ARGS
-
+            --timeout 20m0s \
+            --wait
+            
       # 8️⃣ Summary in GitHub Actions panel
       - name: Summary
         if: always()
