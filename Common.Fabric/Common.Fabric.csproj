@@ -24,6 +24,7 @@
     <PackageReference Include="Azure.Identity" Version="1.*" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="*.cs" />
     <Compile Include="Crypto/**/*.cs" />
     <Compile Include="Consensus/**/*.cs" />
     <Compile Include="Compliance/**/*.cs" />
