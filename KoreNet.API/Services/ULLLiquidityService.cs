@@ -4,12 +4,20 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.ULL;
+using Common.Fabric.Consensus;
 
 namespace KoreNet.API.Services
 {
     public class ULLLiquidityService : IULLLiquidityService
     {
-        public Task<decimal> ComputeQuantumLiquidityAsync(LiquiditySourceSnapshot snapshot, CancellationToken ct = default)
+        private readonly IConsensusService _consensus;
+
+        public ULLLiquidityService(IConsensusService consensus)
+        {
+            _consensus = consensus;
+        }
+
+        public async Task<decimal> ComputeQuantumLiquidityAsync(LiquiditySourceSnapshot snapshot, CancellationToken ct = default)
         {
             decimal sum = 0m;
             var t = 0.1m;
@@ -18,8 +26,8 @@ namespace KoreNet.API.Services
                 var decay = (decimal)Math.Exp(-(double)(a.Lambda * t));
                 sum += a.Beta * a.AmountUsd * decay;
             }
-            var result = sum + snapshot.SigmaQce * snapshot.GammaConsensusIntegral;
-            return Task.FromResult(result);
+            var qce = await _consensus.GetQceFactorAsync(ct);
+            return sum + qce;
         }
     }
 
