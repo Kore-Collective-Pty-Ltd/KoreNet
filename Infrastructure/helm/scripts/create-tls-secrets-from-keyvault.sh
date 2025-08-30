@@ -61,24 +61,26 @@ mkdir -p "$WORKDIR"
 pushd "$WORKDIR" >/dev/null
 
 download_pfx "$CLOUD_CERT_NAME" cloud.pfx
+base64 -d cloud.pfx > cloud.pfx.bin || cp cloud.pfx cloud.pfx.bin
 if [ -n "$PFX_PASSWORD" ]; then
-  openssl pkcs12 -in cloud.pfx -clcerts -nokeys -out cloud.crt -passin pass:"$PFX_PASSWORD"
-  openssl pkcs12 -in cloud.pfx -nocerts -nodes -out cloud.key -passin pass:"$PFX_PASSWORD"
+  openssl pkcs12 -in cloud.pfx.bin -clcerts -nokeys -out cloud.crt -passin pass:"$PFX_PASSWORD"
+  openssl pkcs12 -in cloud.pfx.bin -nocerts -nodes -out cloud.key -passin pass:"$PFX_PASSWORD"
 else
-  openssl pkcs12 -in cloud.pfx -clcerts -nokeys -out cloud.crt -nodes
-  openssl pkcs12 -in cloud.pfx -nocerts -nodes -out cloud.key
+  openssl pkcs12 -in cloud.pfx.bin -clcerts -nokeys -out cloud.crt -nodes
+  openssl pkcs12 -in cloud.pfx.bin -nocerts -nodes -out cloud.key
 fi
 kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
 kubectl -n "$NAMESPACE" delete secret "$API_TLS_SECRET" >/dev/null 2>&1 || true
 kubectl -n "$NAMESPACE" create secret tls "$API_TLS_SECRET" --cert=cloud.crt --key=cloud.key
 
 download_pfx "$VIP_CERT_NAME" vip.pfx
+base64 -d vip.pfx > vip.pfx.bin || cp vip.pfx vip.pfx.bin
 if [ -n "$PFX_PASSWORD" ]; then
-  openssl pkcs12 -in vip.pfx -clcerts -nokeys -out vip.crt -passin pass:"$PFX_PASSWORD"
-  openssl pkcs12 -in vip.pfx -nocerts -nodes -out vip.key -passin pass:"$PFX_PASSWORD"
+  openssl pkcs12 -in vip.pfx.bin -clcerts -nokeys -out vip.crt -passin pass:"$PFX_PASSWORD"
+  openssl pkcs12 -in vip.pfx.bin -nocerts -nodes -out vip.key -passin pass:"$PFX_PASSWORD"
 else
-  openssl pkcs12 -in vip.pfx -clcerts -nokeys -out vip.crt -nodes
-  openssl pkcs12 -in vip.pfx -nocerts -nodes -out vip.key
+  openssl pkcs12 -in vip.pfx.bin -clcerts -nokeys -out vip.crt -nodes
+  openssl pkcs12 -in vip.pfx.bin -nocerts -nodes -out vip.key
 fi
 kubectl -n "$NAMESPACE" delete secret "$MONITOR_TLS_SECRET" >/dev/null 2>&1 || true
 kubectl -n "$NAMESPACE" create secret tls "$MONITOR_TLS_SECRET" --cert=vip.crt --key=vip.key
