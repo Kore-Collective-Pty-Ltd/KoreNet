@@ -26,7 +26,18 @@
     <PackageReference Include="Grpc.Tools" Version="2.*" PrivateAssets="All" />
     <PackageReference Include="Nethereum.Web3" Version="4.19.0" />
     <PackageReference Include="Stripe.net" Version="43.23.0" />
+<<<<<<< HEAD
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.8" />
+||||||| parent of adc05efa (fix(packages): align Logging.Abstractions 9.x for Hosting 9; centralize ULL DI and register PQ/compliance/payment stubs; nullable logger updates)
+  </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
+=======
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.8" />
+  </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
+>>>>>>> adc05efa (fix(packages): align Logging.Abstractions 9.x for Hosting 9; centralize ULL DI and register PQ/compliance/payment stubs; nullable logger updates)
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
