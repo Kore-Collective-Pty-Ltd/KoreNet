@@ -37,7 +37,7 @@ What it does
 - Gets AKS credentials for akskoreneet in korenetprod
 - Ensures namespace korenet
 - Ensures ingress-nginx is installed (does not change DNS)
-- Imports TLS from Key Vault (koreconfigsa) into secrets:
+- Imports TLS from Key Vault (korenet-kv) into secrets:
   - korenet-api-tls (wildcardcloudcert)
   - paylockx-monitor-tls (wildcardvipcert)
 - helm dependency update + helm upgrade --install korenet-enterprise using:
