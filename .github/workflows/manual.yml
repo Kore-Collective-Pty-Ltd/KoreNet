@@ -23,10 +23,17 @@ jobs:
               "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
             }
 
-      # 3️⃣ Set AKS Context (secrets for resource group & cluster name)
+      # 3️⃣ Set AKS Context
       - name: Set AKS Context
         uses: azure/aks-set-context@v1
         with:
+          creds: >
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+            }
           resource-group: ${{ secrets.AKS_RESOURCE_GROUP }}
           cluster-name: ${{ secrets.AKS_CLUSTER_NAME }}
 
@@ -50,8 +57,8 @@ jobs:
       - name: Run Prod Helm Deployment
         id: deploy
         env:
+          # Dynamic Helm secrets prefixed with HELM_
           OVEX_JWT_TOKEN: ${{ secrets.OVEX_JWT_TOKEN }}
-          # Include other HELM_ prefixed secrets here
           HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1 }}
           HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2 }}
         run: |
