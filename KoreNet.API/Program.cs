@@ -447,6 +447,6 @@ app.MapHealthChecks("/health", new HealthCheckOptions
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 });
 
-app.Run();
+app.Run(); // Version 4.5.2 deployment trigger
 
 public partial class Program { }
