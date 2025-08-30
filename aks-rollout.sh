@@ -21,9 +21,9 @@ HELM_VALUES_PROD="./Infrastructure/helm/prod-values-akskoreneet.yaml"
 ACR_NAME="korenetsacr"
 ACR_LOGIN_SERVER="korenetsacr.azurecr.io"
 
-KEYVAULT_NAME="koreconfigsa"
-CLOUD_CERT_NAME="wildcardcloudcert"
-VIP_CERT_NAME="wildcardvipcert"
+KEYVAULT_NAME="korenet-kv"
+CLOUD_CERT_NAME="korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
 TLS_PFX_PASSWORD="${TLS_PFX_PASSWORD:-}"
 
 API_TLS_SECRET="korenet-api-tls"
@@ -78,7 +78,7 @@ if [ "$INSTALL_INGRESS" = "true" ]; then
   kubectl -n ingress-nginx get svc ingress-nginx-controller || true
 fi
 
-log "Importing TLS certificates from Key Vault ($KEYVAULT_NAME)"
+log "Importing TLS certificates from Key Vault ($KEYVAULT_NAME) as secrets (PFX) into Kubernetes"
 bash ./Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
   "$KEYVAULT_NAME" \
   "$CLOUD_CERT_NAME" \
@@ -91,11 +91,21 @@ bash ./Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
 log "Updating Helm dependencies for umbrella chart"
 helm dependency update "$HELM_CHART"
 
+OVEX_JWT_TOKEN="$(az keyvault secret show --vault-name koreconfigsa -n OVEX-JWT-TOKEN --query value -o tsv || true)"
+if [ -z "${OVEX_JWT_TOKEN:-}" ]; then
+  err "Missing OVEX-JWT-TOKEN in Key Vault 'koreconfigsa' or insufficient permissions."
+  exit 1
+fi
+
+kubectl -n "$APP_NAMESPACE" delete secret korenet-secrets --ignore-not-found=true || true
+
+
 log "Deploying umbrella chart: $HELM_RELEASE"
 helm upgrade --install "$HELM_RELEASE" "$HELM_CHART" \
   -n "$APP_NAMESPACE" \
   -f "$HELM_VALUES_BASE" \
   -f "$HELM_VALUES_PROD" \
+  --set-string global.blockchain.ovexJwtToken="$OVEX_JWT_TOKEN" \
   --atomic \
   --wait --timeout 15m
 

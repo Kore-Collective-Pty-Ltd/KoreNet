@@ -2,8 +2,8 @@ apiVersion: v2
 name: smartcontract-module
 description: KoreNet Smart Contract Module Helm Chart
 type: application
-version: 2.0.5
-appVersion: "2.0.5"
+version: 4.5.1
+appVersion: "4.5.1"
 keywords:
   - korenet
   - smart-contract
