@@ -1225,7 +1225,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var sourceBalance = await GetBalanceAsync(request.SourceVaultId);
-                if (sourceBalance < (double)request.Amount)
+                if ((decimal)sourceBalance < request.Amount)
                 {
                     return new Models.NostroTransferResult
                     {

@@ -180,7 +180,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var vaultBalance = await _vaultHandler.GetBalanceAsync(request.FromVaultId);
-                if (vaultBalance < (double)request.Amount)
+                if ((decimal)vaultBalance < request.Amount)
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
 
                 await _auditTrail.LogAsync("CryptoTransfer", new
