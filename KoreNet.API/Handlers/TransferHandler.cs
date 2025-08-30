@@ -34,6 +34,7 @@ namespace KoreNet.API.Handlers
         private readonly IKoreIdService _koreIdService;
         private readonly Common.Fabric.Services.IPolicyEngineService _policyEngine;
         private readonly Common.Fabric.Services.IEscrowEngineService _escrowEngine;
+        private readonly IPdfConfirmationService _pdfService;
 
         public TransferHandler(
             IVaultHandler vaultHandler,
@@ -48,7 +49,8 @@ namespace KoreNet.API.Handlers
             IWiseBusinessService wiseBusinessService,
             IKoreIdService koreIdService,
             Common.Fabric.Services.IPolicyEngineService policyEngine,
-            Common.Fabric.Services.IEscrowEngineService escrowEngine)
+            Common.Fabric.Services.IEscrowEngineService escrowEngine,
+            IPdfConfirmationService pdfService)
         {
             _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -64,6 +66,7 @@ namespace KoreNet.API.Handlers
             _koreIdService = koreIdService;
             _policyEngine = policyEngine;
             _escrowEngine = escrowEngine;
+            _pdfService = pdfService;
         }
 
         public async Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers)
@@ -2270,27 +2273,47 @@ namespace KoreNet.API.Handlers
             });
             if (request.DryRun)
             {
+                var utcNow = DateTime.UtcNow;
+                var mt103 = new SwiftMt103Service().GenerateMt103WithDoc(
+                    currency: "GBP",
+                    amount: request.Amount,
+                    koreId: koreId,
+                    beneficiaryAccount: string.IsNullOrWhiteSpace(request.Iban) ? request.AccountNumber : request.Iban.Replace(" ", ""),
+                    beneficiaryName: request.AccountHolder,
+                    beneficiaryBankBic: string.IsNullOrWhiteSpace(request.SwiftBic) ? "TRWIGB2LXXX" : request.SwiftBic,
+                    utcNow: utcNow,
+                    referenceText: string.IsNullOrWhiteSpace(request.Reference) ? "Wise GBP Flash Settle" : request.Reference,
+                    isDomestic: false
+                );
+                var pdfPath = await _pdfService.GenerateMt103PdfAsync(mt103.Doc, mt103.Reference, utcNow);
+                _pdfService.RegisterGenerated(koreId, pdfPath);
+
                 await _auditTrail.LogAsync("WiseGbpDryRun", new
                 {
                     koreId,
                     reference = request.Reference,
-                    mt103 = new
+                    mt103Ref = mt103.Reference,
+                    pdfPath,
+                    fields = new
                     {
-                        field20 = $"PAY-{DateTime.UtcNow:yyyyMMdd}-0001",
-                        field32A = $"{DateTime.UtcNow:yyMMdd} GBP {request.Amount:0.00}",
-                        field50K = "KoreNet INF-01-SOV Vault Custody / KoreNet Primary Settlement Node",
-                        field52A = "KORENETVXXX",
-                        field70 = $"{request.Reference}\n{koreId}",
-                        field71A = "OUR",
-                        beneficiaryType = "international"
+                        field20 = mt103.Doc.Reference20,
+                        field32A = $"{mt103.Doc.ValueDate32A} {mt103.Doc.Currency} {mt103.Doc.Amount:0.00}",
+                        field50K = $"{mt103.Doc.Field50K_Line1} / {mt103.Doc.Field50K_Line2}",
+                        field52A = mt103.Doc.Field52A,
+                        field57A = mt103.Doc.Field57A,
+                        field59 = $"{mt103.Doc.BeneficiaryAccount} {mt103.Doc.BeneficiaryName}",
+                        field70 = $"{mt103.Doc.ReferenceText} | KoreID: {mt103.Doc.KoreId} | INTERNATIONAL",
+                        field71A = "OUR"
                     }
                 });
+
                 return new Models.WiseBeneficiaryResult
                 {
                     Success = true,
                     TransferId = koreId,
                     Status = "initiated",
-                    Message = "Dry-run MT103 composed and audit logged"
+                    Message = "Dry-run MT103 composed and PDF generated",
+                    PdfPath = pdfPath
                 };
             }
             var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(request, CancellationToken.None);
