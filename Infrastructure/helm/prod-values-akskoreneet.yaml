@@ -339,6 +339,13 @@ redis:
       enabled: true
       size: 8Gi
 
+rabbitmq:
+  enabled: true
+  auth:
+    username: korenet
+    password: korenet-prod-rabbitmq
+    erlangCookie: KoreNetProdRabbitMQErlangCookie2024SecureProduction
+
 cert-manager:
   enabled: true
 
