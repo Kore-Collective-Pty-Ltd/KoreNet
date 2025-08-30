@@ -1,7 +1,7 @@
 using Common.Fabric.Compliance;
 using Common.Fabric.Crypto;
 using Common.Fabric.Payments;
-using Common.Fabric.ULL;
+using Common.Fabric.Consensus;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
@@ -9,7 +9,6 @@ using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
-using Common.Fabric.Consensus;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -48,6 +47,7 @@ namespace Common.Fabric
 
             services.AddSingleton<ISwiftMapper, SwiftMapperStub>();
             services.AddSingleton<IIso20022Mapper, Iso20022MapperStub>();
+
             services.AddSingleton<IConsensusService, ConsensusServiceStub>();
 
             return services;
