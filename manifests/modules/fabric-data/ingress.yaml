@@ -24,4 +24,4 @@ spec:
               service:
                 name: fabric-data
                 port:
-                  number: 50051
+                  number: 5001

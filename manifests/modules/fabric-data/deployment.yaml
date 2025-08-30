@@ -18,15 +18,17 @@ spec:
       serviceAccountName: Korenet-deploy
       containers:
         - name: fabric-data
-          image: korenetsacr.azurecr.io/korenet/fabric-data-service:4.5.2
+          image: korenetsacr.azurecr.io/fabric-data:4.5.2
           imagePullPolicy: Always
           ports:
             - name: grpc
-              containerPort: 50051
+              containerPort: 5001
               protocol: TCP
           env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
             - name: ASPNETCORE_URLS
-              value: http://0.0.0.0:50051
+              value: http://+:5001
           resources:
             requests:
               cpu: "300m"
