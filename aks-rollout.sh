@@ -78,15 +78,10 @@ if [ "$INSTALL_INGRESS" = "true" ]; then
   kubectl -n ingress-nginx get svc ingress-nginx-controller || true
 fi
 
-log "Importing TLS certificates from Key Vault ($KEYVAULT_NAME)"
-bash ./Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
-  "$KEYVAULT_NAME" \
-  "$CLOUD_CERT_NAME" \
-  "$VIP_CERT_NAME" \
-  "${TLS_PFX_PASSWORD:-}" \
-  "$APP_NAMESPACE" \
-  "$API_TLS_SECRET" \
-  "$MONITOR_TLS_SECRET"
+log "Importing TLS certificates from Key Vault ($KEYVAULT_NAME) using enhanced deployer"
+KEYVAULT_NAME="$KEYVAULT_NAME" NAMESPACE="$APP_NAMESPACE" \
+AZURE_TENANT_ID="$TENANT_ID" AZURE_CLIENT_ID="$CLIENT_ID" AZURE_CLIENT_SECRET="$CLIENT_SECRET" \
+bash ./Infrastructure/helm/scripts/enhanced-tls-cert-deployer.sh
 
 log "Updating Helm dependencies for umbrella chart"
 helm dependency update "$HELM_CHART"
