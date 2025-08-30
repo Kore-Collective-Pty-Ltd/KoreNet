@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/common-fabric
   pullPolicy: IfNotPresent
-  tag: "4.5.1"
+  tag: "4.5.2"
 
 nameOverride: ""
 fullnameOverride: ""
