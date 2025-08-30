@@ -80,10 +80,10 @@ jobs:
             exit 0
           fi
 
-          # Generate Dockerfile if missing
+          # Generate Dockerfile if missing (correct indentation)
           if [ ! -f "$dockerfile" ]; then
-            echo "Generating $dockerfile for $name..."
-            cat <<EOF > "$dockerfile"
+echo "Generating $dockerfile for $name..."
+cat <<EOF > "$dockerfile"
 # Auto-generated Dockerfile for $name
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 WORKDIR /app
@@ -101,7 +101,7 @@ ENTRYPOINT ["dotnet", "$name.dll"]
 EOF
           fi
 
-          # Build & push Docker image with cache from previous builds
+          # Build & push Docker image with cache
           echo "Building and pushing $container:$version..."
           docker build \
             --cache-from "$REGISTRY/$container:latest" \
