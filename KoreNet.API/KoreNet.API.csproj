@@ -29,9 +29,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.8" />
   </ItemGroup>
   <ItemGroup>
-    <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
     <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
@@ -39,7 +36,6 @@
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
     <ProjectReference Include="../Morrison.Module/Morrison.Module.csproj" />
     <ProjectReference Include="../KoreChain.Validators/KoreChain.Validators.csproj" />
-    <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
   </ItemGroup>
   <ItemGroup>

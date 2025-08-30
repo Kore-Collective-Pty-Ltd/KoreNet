@@ -9,6 +9,7 @@ using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Common.Fabric.Consensus;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -47,6 +48,7 @@ namespace Common.Fabric
 
             services.AddSingleton<ISwiftMapper, SwiftMapperStub>();
             services.AddSingleton<IIso20022Mapper, Iso20022MapperStub>();
+            services.AddSingleton<IConsensusService, ConsensusServiceStub>();
 
             return services;
         }
