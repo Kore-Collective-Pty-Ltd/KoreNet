@@ -38,7 +38,7 @@ namespace KoreNet.API.Services
             _apiToken = _configuration["WiseBusiness:ApiToken"] ?? throw new InvalidOperationException("Wise Business API token not configured");
             _profileId = _configuration["WiseBusiness:ProfileId"] ?? throw new InvalidOperationException("Wise Business Profile ID not configured");
             _euroAccountId = _configuration["WiseBusiness:EuroAccountId"] ?? throw new InvalidOperationException("Wise Business Euro Account ID not configured");
-            _baseUrl = _configuration["WiseBusiness:BaseUrl"] ?? "https://api.wise.com";
+            _baseUrl = _configuration["WiseBusiness:BaseUrl"] ?? "https://api.transferwise.com";
 
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiToken}");
             _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Enterprise/1.0");
@@ -268,7 +268,7 @@ namespace KoreNet.API.Services
                     targetCurrency = "GBP",
                     sourceAmount = req.Amount
                 };
-                var quoteRes = await _httpClient.PostAsync("https://api.transferwise.com/v3/quotes", new StringContent(JsonSerializer.Serialize(quotePayload), Encoding.UTF8, "application/json"), ct);
+                var quoteRes = await _httpClient.PostAsync($"{_baseUrl}/v3/quotes", new StringContent(JsonSerializer.Serialize(quotePayload), Encoding.UTF8, "application/json"), ct);
                 if (!quoteRes.IsSuccessStatusCode)
                     return new WiseBusinessTransferResult { Success = false, Error = $"Quote failed: {(int)quoteRes.StatusCode} {quoteRes.ReasonPhrase}" };
                 var quoteJson = await quoteRes.Content.ReadAsStringAsync(ct);
@@ -288,7 +288,7 @@ namespace KoreNet.API.Services
                     currency = "GBP",
                     details = recipientDetails
                 };
-                var recRes = await _httpClient.PostAsync("https://api.transferwise.com/v1/accounts", new StringContent(JsonSerializer.Serialize(recipientPayload), Encoding.UTF8, "application/json"), ct);
+                var recRes = await _httpClient.PostAsync($"{_baseUrl}/v1/accounts", new StringContent(JsonSerializer.Serialize(recipientPayload), Encoding.UTF8, "application/json"), ct);
                 if (!recRes.IsSuccessStatusCode)
                     return new WiseBusinessTransferResult { Success = false, Error = $"Recipient create failed: {(int)recRes.StatusCode} {recRes.ReasonPhrase}" };
                 var recJson = await recRes.Content.ReadAsStringAsync(ct);
@@ -309,7 +309,7 @@ namespace KoreNet.API.Services
                         sourceOfFunds = "verification.source.of.funds.other"
                     }
                 };
-                var trRes = await _httpClient.PostAsync("https://api.transferwise.com/v1/transfers", new StringContent(JsonSerializer.Serialize(transferPayload), Encoding.UTF8, "application/json"), ct);
+                var trRes = await _httpClient.PostAsync($"{_baseUrl}/v1/transfers", new StringContent(JsonSerializer.Serialize(transferPayload), Encoding.UTF8, "application/json"), ct);
                 if (!trRes.IsSuccessStatusCode)
                     return new WiseBusinessTransferResult { Success = false, Error = $"Transfer create failed: {(int)trRes.StatusCode} {trRes.ReasonPhrase}" };
                 var trJson = await trRes.Content.ReadAsStringAsync(ct);
@@ -319,7 +319,7 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("WiseGbpTransferCreated", new { koreId, transferId });
 
                 var fundPayload = new { type = "BALANCE" };
-                var fundRes = await _httpClient.PostAsync($"https://api.transferwise.com/v3/profiles/{profileId}/transfers/{transferId}/payments", new StringContent(JsonSerializer.Serialize(fundPayload), Encoding.UTF8, "application/json"), ct);
+                var fundRes = await _httpClient.PostAsync($"{_baseUrl}/v3/profiles/{profileId}/transfers/{transferId}/payments", new StringContent(JsonSerializer.Serialize(fundPayload), Encoding.UTF8, "application/json"), ct);
                 if (!fundRes.IsSuccessStatusCode)
                     return new WiseBusinessTransferResult { Success = false, Error = $"Funding failed: {(int)fundRes.StatusCode} {fundRes.ReasonPhrase}" };
 
@@ -329,7 +329,7 @@ namespace KoreNet.API.Services
                 for (var i = 0; i < 10; i++)
                 {
                     await Task.Delay(1000, ct);
-                    var stRes = await _httpClient.GetAsync($"https://api.transferwise.com/v1/transfers/{transferId}", ct);
+                    var stRes = await _httpClient.GetAsync($"{_baseUrl}/v1/transfers/{transferId}", ct);
                     if (!stRes.IsSuccessStatusCode) break;
                     var stJson = await stRes.Content.ReadAsStringAsync(ct);
                     using var sDoc = JsonDocument.Parse(stJson);
