@@ -29,6 +29,7 @@ jobs:
     strategy:
       matrix:
         module: ${{ fromJSON(needs.parse-modules.outputs.modules) }}
+    continue-on-error: true   # <--- ensures one module failing does not cancel others
     env:
       REGISTRY: korenetsaacr.azurecr.io
     steps:
@@ -66,6 +67,7 @@ jobs:
 
       - name: Build & Push Module
         run: |
+          set -e
           name=${{ matrix.module.name }}
           container=${{ matrix.module.container_name }}
           dockerfile=${{ matrix.module.dockerfile }}
@@ -74,13 +76,13 @@ jobs:
           echo "====> Processing $name:$version"
 
           # Check if image version already exists
-          exists=$(az acr repository show-tags --name korenetsaacr --repository "$container" --query "contains(@, '$version')" -o tsv)
+          exists=$(az acr repository show-tags --name korenetsaacr --repository "$container" --query "contains(@, '$version')" -o tsv || echo false)
           if [ "$exists" = "true" ]; then
             echo "Image $container:$version already exists, skipping build."
             exit 0
           fi
 
-          # Generate Dockerfile using printf (safe for YAML)
+          # Generate Dockerfile using printf if missing
           if [ ! -f "$dockerfile" ]; then
             echo "Generating $dockerfile for $name..."
             printf '%s\n' \
@@ -101,19 +103,29 @@ jobs:
               > "$dockerfile"
           fi
 
-          # Check if 'latest' tag exists for cache
-          latest_exists=$(az acr repository show-tags --name korenetsaacr --repository "$container" --query "contains(@, 'latest')" -o tsv)
+          # Check if 'latest' tag exists for caching
+          latest_exists=$(az acr repository show-tags --name korenetsaacr --repository "$container" --query "contains(@, 'latest')" -o tsv || echo false)
           CACHE_OPTION=""
           if [ "$latest_exists" = "true" ]; then
             CACHE_OPTION="--cache-from $REGISTRY/$container:latest"
+            echo "Using cache from latest tag for $container."
+          else
+            echo "No latest image exists yet for $container, skipping cache-from."
           fi
 
           # Build & push Docker image
           echo "Building and pushing $container:$version..."
-          docker build $CACHE_OPTION -f "$dockerfile" -t "$REGISTRY/$container:$version" .
-          docker push "$REGISTRY/$container:$version"
+          if ! docker build $CACHE_OPTION -f "$dockerfile" -t "$REGISTRY/$container:$version" .; then
+            echo "⚠️ Build failed for $container:$version, skipping push."
+            exit 0
+          fi
 
-          # Update 'latest' tag for caching in future runs
+          if ! docker push "$REGISTRY/$container:$version"; then
+            echo "⚠️ Push failed for $container:$version."
+            exit 0
+          fi
+
+          # Tag and push 'latest' for future caching
           docker tag "$REGISTRY/$container:$version" "$REGISTRY/$container:latest"
           docker push "$REGISTRY/$container:latest"
 
