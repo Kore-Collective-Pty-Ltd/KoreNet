@@ -40,11 +40,6 @@ namespace Common.Fabric
             services.AddSingleton<IPQKeyProvider, KyberProviderStub>();
             services.AddSingleton<IKeyRotationPolicy, DefaultKeyRotationPolicy>();
 
-            services.AddSingleton<IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
-            services.AddSingleton<ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
-            services.AddSingleton<IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
-            services.AddScoped<IULLRepository, Fabric.Data.Repositories.ULLRepository>();
-
             return services;
         }
     }
