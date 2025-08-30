@@ -49,9 +49,7 @@ jobs:
       - name: Validate required HELM_ secrets
         run: |
           REQUIRED_SECRETS=(
-            HELM_GLOBAL_BLOCKCHAIN_OVEXJWTTOKEN
-            HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1
-            HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2
+            OVEX_JWT_TOKEN
           )
 
           MISSING=false
@@ -81,9 +79,7 @@ jobs:
       - name: Run Prod Helm Deployment
         id: deploy
         env:
-          HELM_GLOBAL_BLOCKCHAIN_OVEXJWTTOKEN: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OVEXJWTTOKEN }}
-          HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET1 }}
-          HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2: ${{ secrets.HELM_GLOBAL_BLOCKCHAIN_OTHERSECRET2 }}
+          OVEX_JWT_TOKEN: ${{ secrets.OVEX_JWT_TOKEN }}
         run: |
           VALUES_FILE="Infrastructure/helm/prod-values-akskoreneet.yaml"
           NAMESPACE="default"
