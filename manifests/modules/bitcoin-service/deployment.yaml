@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bitcoin-service
+  namespace: default
+  labels:
+    app: bitcoin-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bitcoin-service
+  template:
+    metadata:
+      labels:
+        app: bitcoin-service
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: bitcoin-service
+          image: korenetsacr.azurecr.io/korenet/bitcoin-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "8080"
+            - name: LOG_LEVEL
+              value: info
+            - name: BITCOIN_NODE_HOST
+              value: bitcoin-node
+            - name: BITCOIN_NODE_PORT
+              value: "8332"
+            - name: BITCOIN_RPC_USER
+              valueFrom:
+                secretKeyRef:
+                  name: bitcoin-credentials
+                  key: rpc-user
+            - name: BITCOIN_RPC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bitcoin-credentials
+                  key: rpc-password
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-credentials
+                  key: database-url
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bitcoin-service-secrets
+                  key: jwt-secret
+            - name: CHAINALYSIS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: compliance-api-keys
+                  key: chainalysis-key
+                  optional: true
+            - name: ELLIPTIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: compliance-api-keys
+                  key: elliptic-key
+                  optional: true
+            - name: BITGO_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: external-api-keys
+                  key: bitgo-token
+                  optional: true
+            - name: BLOCKCYPHER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: external-api-keys
+                  key: blockcypher-token
+                  optional: true
+            - name: FIREBLOCKS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: external-api-keys
+                  key: fireblocks-key
+                  optional: true
+            - name: ALLOWED_ORIGINS
+              value: https://api.korenet.cloud,https://vault.korenet.cloud
+            - name: RATE_LIMIT_MAX
+              value: "100"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
