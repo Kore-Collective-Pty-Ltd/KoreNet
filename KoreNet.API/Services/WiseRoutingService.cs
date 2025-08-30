@@ -34,9 +34,17 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (request.TargetIban != "BE55 9050 5002 6644")
+                if (request.Amount <= 0)
                 {
-                    throw new ArgumentException("Invalid target IBAN for BW Maiden account");
+                    throw new ArgumentException("Amount must be greater than zero");
+                }
+                if (string.IsNullOrWhiteSpace(request.Currency))
+                {
+                    throw new ArgumentException("Currency is required");
+                }
+                if (string.IsNullOrWhiteSpace(request.TargetIban) && (string.IsNullOrWhiteSpace(request.SortCode) || string.IsNullOrWhiteSpace(request.AccountNumber)))
+                {
+                    throw new ArgumentException("Target IBAN or UK sort code + account number is required");
                 }
 
                 var wisePayload = new
@@ -44,7 +52,12 @@ namespace KoreNet.API.Services
                     targetAccount = new
                     {
                         iban = request.TargetIban,
-                        accountHolderName = "BW Maiden"
+                        accountHolderName = request.AccountHolder,
+                        swiftBic = request.SwiftBic,
+                        sortCode = request.SortCode,
+                        accountNumber = request.AccountNumber,
+                        bankName = request.BankName,
+                        bankAddress = request.BankAddress
                     },
                     sourceAmount = new
                     {
@@ -58,20 +71,22 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("WiseTransferProcessing", new
                 {
                     targetIban = request.TargetIban,
+                    sortCode = request.SortCode,
+                    accountNumber = request.AccountNumber,
                     amount = request.Amount,
                     currency = request.Currency,
-                    accountHolder = "BW Maiden"
+                    accountHolder = request.AccountHolder
                 });
 
                 _logger.LogInformation("Wise transfer initiated for {Amount} {Currency} to {AccountHolder}",
-                    request.Amount, request.Currency, "BW Maiden");
+                    request.Amount, request.Currency, request.AccountHolder ?? string.Empty);
 
                 return new WiseRoutingResult
                 {
                     Success = true,
                     WiseTransferId = _koreIdService.GenerateTransactionKoreId(),
                     Status = "transfer_initiated",
-                    AccountHolder = "BW Maiden",
+                    AccountHolder = request.AccountHolder ?? string.Empty,
                     TargetIban = request.TargetIban
                 };
             }
@@ -88,6 +103,12 @@ namespace KoreNet.API.Services
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string TargetIban { get; set; } = string.Empty;
+        public string? AccountHolder { get; set; }
+        public string? SwiftBic { get; set; }
+        public string? SortCode { get; set; }
+        public string? AccountNumber { get; set; }
+        public string? BankName { get; set; }
+        public string? BankAddress { get; set; }
         public string MessageId { get; set; } = string.Empty;
     }
 
