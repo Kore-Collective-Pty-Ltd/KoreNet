@@ -45,27 +45,6 @@ jobs:
       - name: Make deploy script executable
         run: chmod +x Infrastructure/helm/run-prod-deploy.sh
 
-      # 6️⃣ Pre-flight: validate required Helm secrets
-      - name: Validate required HELM_ secrets
-        run: |
-          REQUIRED_SECRETS=(
-            OVEX_JWT_TOKEN
-          )
-
-          MISSING=false
-          for s in "${REQUIRED_SECRETS[@]}"; do
-            if [ -z "${!s}" ]; then
-              echo "❌ Required secret $s is missing!"
-              MISSING=true
-            fi
-          done
-
-          if [ "$MISSING" = true ]; then
-            echo "One or more required HELM_ secrets are missing. Exiting..."
-            exit 1
-          fi
-          echo "✅ All required HELM_ secrets are present."
-
       # 7️⃣ Start deploy header
       - name: Start deploy header
         run: |
