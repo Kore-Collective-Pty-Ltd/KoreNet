@@ -91,11 +91,18 @@ bash ./Infrastructure/helm/scripts/create-tls-secrets-from-keyvault.sh \
 log "Updating Helm dependencies for umbrella chart"
 helm dependency update "$HELM_CHART"
 
+OVEX_JWT_TOKEN="$(az keyvault secret show --vault-name koreconfigsa -n OVEX-JWT-TOKEN --query value -o tsv || true)"
+if [ -z "${OVEX_JWT_TOKEN:-}" ]; then
+  err "Missing OVEX-JWT-TOKEN in Key Vault 'koreconfigsa' or insufficient permissions."
+  exit 1
+fi
+
 log "Deploying umbrella chart: $HELM_RELEASE"
 helm upgrade --install "$HELM_RELEASE" "$HELM_CHART" \
   -n "$APP_NAMESPACE" \
   -f "$HELM_VALUES_BASE" \
   -f "$HELM_VALUES_PROD" \
+  --set-string global.blockchain.ovexJwtToken="$OVEX_JWT_TOKEN" \
   --atomic \
   --wait --timeout 15m
 
