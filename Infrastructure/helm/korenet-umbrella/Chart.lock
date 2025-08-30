@@ -1,49 +1,49 @@
 dependencies:
 - name: korenet-api
   repository: file://./charts/korenet-api
-  version: 2.0.5
+  version: 4.5.1
 - name: fabric-data
   repository: file://./charts/fabric-data
-  version: 2.0.5
+  version: 4.5.1
 - name: treasury-module
   repository: file://./charts/treasury-module
-  version: 2.0.5
+  version: 4.5.1
 - name: koreid-module
   repository: file://./charts/koreid-module
-  version: 2.0.5
+  version: 4.5.1
 - name: korevalues-module
   repository: file://./charts/korevalues-module
-  version: 2.0.5
+  version: 4.5.1
 - name: lick-module
   repository: file://./charts/lick-module
-  version: 2.0.5
+  version: 4.5.1
 - name: korepulse-module
   repository: file://./charts/korepulse-module
-  version: 2.0.5
+  version: 4.5.1
 - name: stablecoin-module
   repository: file://./charts/stablecoin-module
-  version: 2.0.5
+  version: 4.5.1
 - name: controlcenter
   repository: file://./charts/controlcenter
-  version: 2.0.5
+  version: 4.5.1
 - name: common-fabric
   repository: file://./charts/common-fabric
-  version: 2.0.5
+  version: 4.5.1
 - name: koredoctor-module
   repository: file://./charts/koredoctor-module
-  version: 2.0.5
+  version: 4.5.1
 - name: koreoracle-module
   repository: file://./charts/koreoracle-module
-  version: 2.0.5
+  version: 4.5.1
 - name: korebridge-module
   repository: file://./charts/korebridge-module
-  version: 2.0.5
+  version: 4.5.1
 - name: korerouter-module
   repository: file://./charts/korerouter-module
-  version: 2.0.5
+  version: 4.5.1
 - name: korevault-module
   repository: file://./charts/korevault-module
-  version: 2.0.5
+  version: 4.5.1
 - name: postgresql
   repository: https://charts.bitnami.com/bitnami
   version: 12.1.9
@@ -55,75 +55,75 @@ dependencies:
   version: 11.1.3
 - name: bitcoin-node
   repository: file://./charts/bitcoin-node
-  version: 2.0.5
+  version: 4.5.1
 - name: paylockx-monitor
   repository: file://./charts/paylockx-monitor
-  version: 2.0.5
+  version: 4.5.1
 - name: governance-module
   repository: file://./charts/governance-module
-  version: 2.0.5
+  version: 4.5.1
 - name: compliance-module
   repository: file://./charts/compliance-module
-  version: 2.0.5
+  version: 4.5.1
 - name: security-module
   repository: file://./charts/security-module
-  version: 2.0.5
+  version: 4.5.1
 - name: quest-module
   repository: file://./charts/quest-module
-  version: 2.0.5
+  version: 4.5.1
 - name: keymanager-module
   repository: file://./charts/keymanager-module
-  version: 2.0.5
+  version: 4.5.1
 - name: unify-module
   repository: file://./charts/unify-module
-  version: 2.0.5
+  version: 4.5.1
 - name: korehq-module
   repository: file://./charts/korehq-module
-  version: 2.0.5
+  version: 4.5.1
 - name: docs-module
   repository: file://./charts/docs-module
-  version: 2.0.5
+  version: 4.5.1
 - name: charts-module
   repository: file://./charts/charts-module
-  version: 2.0.5
+  version: 4.5.1
 - name: atomicswap-module
   repository: file://./charts/atomicswap-module
-  version: 2.0.5
+  version: 4.5.1
 - name: smartcontract-module
   repository: file://./charts/smartcontract-module
-  version: 2.0.5
+  version: 4.5.1
 - name: mesh-module
   repository: file://./charts/mesh-module
-  version: 2.0.5
+  version: 4.5.1
 - name: isdo-module
   repository: file://./charts/isdo-module
-  version: 2.0.5
+  version: 4.5.1
 - name: flashloan-module
   repository: file://./charts/flashloan-module
-  version: 2.0.5
+  version: 4.5.1
 - name: flashmint-module
   repository: file://./charts/flashmint-module
-  version: 2.0.5
+  version: 4.5.1
 - name: koreledger-module
   repository: file://./charts/koreledger-module
-  version: 2.0.5
+  version: 4.5.1
 - name: korenow-module
   repository: file://./charts/korenow-module
-  version: 2.0.5
+  version: 4.5.1
 - name: stripe-webhook
   repository: file://./charts/stripe-webhook
-  version: 2.0.5
+  version: 4.5.1
 - name: koretunnel-module
   repository: file://./charts/koretunnel-module
-  version: 2.0.5
+  version: 4.5.1
 - name: korevault-master-module
   repository: file://./charts/korevault-master-module
-  version: 2.0.5
+  version: 4.5.1
 - name: bitcoin-service
   repository: file://./charts/bitcoin-service
-  version: 1.0.0
+  version: 4.5.1
 - name: cryptohost-service
   repository: file://./charts/cryptohost-service
-  version: 1.0.0
-digest: sha256:6a3acfa2fdb90950fd014359a80d47776d6fb217a64f2505e770eaae95072252
-generated: "2025-08-27T11:30:31.395377099Z"
+  version: 4.5.1
+digest: sha256:45b3a63387cfec201e0b12770e23750674fc72fcbeb6216f35afeecd47a9e7e7
+generated: "2025-08-30T14:44:16.324131017Z"
