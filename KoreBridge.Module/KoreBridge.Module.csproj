@@ -23,9 +23,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <Protobuf Include="Protos\korebridge.proto" GrpcServices="Server" />
   </ItemGroup>
+
+
 
 </Project>

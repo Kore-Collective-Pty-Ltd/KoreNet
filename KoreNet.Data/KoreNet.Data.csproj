@@ -7,6 +7,6 @@
     <PackageReference Include="Google.Protobuf" Version="3.*" />
   </ItemGroup>
   <ItemGroup>
-    <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
   </ItemGroup>
 </Project>
