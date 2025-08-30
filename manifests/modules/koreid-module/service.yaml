@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreid-module
+  namespace: default
+  labels:
+    app: koreid-module
+spec:
+  type: ClusterIP
+  selector:
+    app: koreid-module
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
