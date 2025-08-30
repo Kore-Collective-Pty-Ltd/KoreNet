@@ -2,8 +2,8 @@ apiVersion: v2
 name: korehq-module
 description: KoreNet HQ Module Helm Chart
 type: application
-version: 2.0.5
-appVersion: "2.0.5"
+version: 4.5.1
+appVersion: "4.5.1"
 annotations:
   dotnet.version: "9.0"
 keywords:
