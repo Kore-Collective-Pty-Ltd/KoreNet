@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fabric-data
+  namespace: default
+  labels:
+    app: fabric-data
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fabric-data
+  template:
+    metadata:
+      labels:
+        app: fabric-data
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: fabric-data
+          image: korenetsacr.azurecr.io/korenet/fabric-data-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_URLS
+              value: http://0.0.0.0:50051
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"
