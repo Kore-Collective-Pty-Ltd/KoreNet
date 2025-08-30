@@ -5,7 +5,6 @@ metadata:
   namespace: default
   annotations:
     nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
 spec:
@@ -24,4 +23,4 @@ spec:
               service:
                 name: common-fabric
                 port:
-                  number: 5001
+                  number: 80
