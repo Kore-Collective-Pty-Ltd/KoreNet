@@ -39,5 +39,10 @@
     <Compile Include="Models/**/*.cs" />
     <Compile Include="Utilities/**/*.cs" />
     <Compile Include="HealthChecks/**/*.cs" />
+    <Compile Include="Crypto/IPQKeyProvider.cs" />
+    <Compile Include="Crypto/IKeyRotationPolicy.cs" />
+    <Compile Include="Crypto/DefaultKeyRotationPolicy.cs" />
+    <Compile Include="Crypto/KyberProviderStub.cs" />
+    <Compile Include="Crypto/KeyManagerStub.cs" />
   </ItemGroup>
 </Project>
