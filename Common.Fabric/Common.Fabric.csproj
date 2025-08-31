@@ -45,4 +45,8 @@
     <Compile Include="Crypto/KyberProviderStub.cs" />
     <Compile Include="Crypto/KeyManagerStub.cs" />
   </ItemGroup>
+  <Target Name="LogCompileItems" BeforeTargets="CoreCompile" Condition="'$(CI)' == 'true'">
+    <Message Text="Common.Fabric Compile Items: @(Compile)" Importance="High" />
+  </Target>
+
 </Project>
