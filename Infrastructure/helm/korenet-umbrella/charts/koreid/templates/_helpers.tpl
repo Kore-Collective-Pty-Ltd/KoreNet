@@ -1,8 +1,8 @@
-{{- define "koreid-module.name" -}}
+{{- define "koreid.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "koreid-module.fullname" -}}
+{{- define "koreid.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "koreid-module.chart" -}}
+{{- define "koreid.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "koreid-module.labels" -}}
-helm.sh/chart: {{ include "koreid-module.chart" . }}
-{{ include "koreid-module.selectorLabels" . }}
+{{- define "koreid.labels" -}}
+helm.sh/chart: {{ include "koreid.chart" . }}
+{{ include "koreid.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "koreid-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "koreid-module.name" . }}
+{{- define "koreid.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "koreid.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "koreid-module.serviceAccountName" -}}
+{{- define "koreid.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "koreid-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "koreid.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

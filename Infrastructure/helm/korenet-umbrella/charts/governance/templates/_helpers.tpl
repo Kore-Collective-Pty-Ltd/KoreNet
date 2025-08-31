@@ -1,8 +1,8 @@
-{{- define "governance-module.name" -}}
+{{- define "governance.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "governance-module.fullname" -}}
+{{- define "governance.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "governance-module.chart" -}}
+{{- define "governance.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "governance-module.labels" -}}
-helm.sh/chart: {{ include "governance-module.chart" . }}
-{{ include "governance-module.selectorLabels" . }}
+{{- define "governance.labels" -}}
+helm.sh/chart: {{ include "governance.chart" . }}
+{{ include "governance.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "governance-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "governance-module.name" . }}
+{{- define "governance.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "governance.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "governance-module.serviceAccountName" -}}
+{{- define "governance.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "governance-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "governance.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

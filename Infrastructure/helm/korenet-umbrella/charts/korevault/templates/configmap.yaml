@@ -4,7 +4,7 @@ metadata:
   name: korevault-configmap
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "korevault-module.labels" . | nindent 4 }}
+    {{- include "korevault.labels" . | nindent 4 }}
 data:
   vaults: |
     NBD=SYNCED:NBD-VAULT-202508-0097745-AE

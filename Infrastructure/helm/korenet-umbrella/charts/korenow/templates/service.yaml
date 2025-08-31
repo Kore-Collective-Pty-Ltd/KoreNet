@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "korenow-module.fullname" . }}
+  name: {{ include "korenow.fullname" . }}
   labels:
-    {{- include "korenow-module.labels" . | nindent 4 }}
+    {{- include "korenow.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -12,4 +12,4 @@ spec:
       protocol: TCP
       name: http
   selector:
-    {{- include "korenow-module.selectorLabels" . | nindent 4 }}
+    {{- include "korenow.selectorLabels" . | nindent 4 }}

@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "flashloan-module.fullname" . }}
+  name: {{ include "flashloan.fullname" . }}
   labels:
-    {{- include "flashloan-module.labels" . | nindent 4 }}
+    {{- include "flashloan.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -12,4 +12,4 @@ spec:
       protocol: TCP
       name: http
   selector:
-    {{- include "flashloan-module.selectorLabels" . | nindent 4 }}
+    {{- include "flashloan.selectorLabels" . | nindent 4 }}

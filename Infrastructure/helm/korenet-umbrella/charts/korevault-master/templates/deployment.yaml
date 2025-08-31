@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "korevault-master-module.fullname" . }}
+  name: {{ include "korevault-master.fullname" . }}
   labels:
-    {{- include "korevault-master-module.labels" . | nindent 4 }}
+    {{- include "korevault-master.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "korevault-master-module.selectorLabels" . | nindent 6 }}
+      {{- include "korevault-master.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -18,7 +18,7 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "korevault-master-module.selectorLabels" . | nindent 8 }}
+        {{- include "korevault-master.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

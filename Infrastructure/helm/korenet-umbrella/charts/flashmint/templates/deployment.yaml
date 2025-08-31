@@ -1,14 +1,14 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "flashmint-module.fullname" . }}
+  name: {{ include "flashmint.fullname" . }}
   labels:
-    {{- include "flashmint-module.labels" . | nindent 4 }}
+    {{- include "flashmint.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "flashmint-module.selectorLabels" . | nindent 6 }}
+      {{- include "flashmint.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -16,9 +16,9 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "flashmint-module.selectorLabels" . | nindent 8 }}
+        {{- include "flashmint.selectorLabels" . | nindent 8 }}
     spec:
-      serviceAccountName: {{ include "flashmint-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "flashmint.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:

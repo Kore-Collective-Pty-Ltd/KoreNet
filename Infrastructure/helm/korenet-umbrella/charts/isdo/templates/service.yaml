@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "isdo-module.fullname" . }}
+  name: {{ include "isdo.fullname" . }}
   labels:
-    {{- include "isdo-module.labels" . | nindent 4 }}
+    {{- include "isdo.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -12,4 +12,4 @@ spec:
       protocol: TCP
       name: http
   selector:
-    {{- include "isdo-module.selectorLabels" . | nindent 4 }}
+    {{- include "isdo.selectorLabels" . | nindent 4 }}

@@ -1,14 +1,14 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "security-module.fullname" . }}
+  name: {{ include "security.fullname" . }}
   labels:
-    {{- include "security-module.labels" . | nindent 4 }}
+    {{- include "security.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "security-module.selectorLabels" . | nindent 6 }}
+      {{- include "security.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -16,13 +16,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "security-module.selectorLabels" . | nindent 8 }}
+        {{- include "security.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "security-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "security.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:

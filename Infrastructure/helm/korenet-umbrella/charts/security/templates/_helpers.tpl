@@ -1,8 +1,8 @@
-{{- define "security-module.name" -}}
+{{- define "security.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "security-module.fullname" -}}
+{{- define "security.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "security-module.chart" -}}
+{{- define "security.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "security-module.labels" -}}
-helm.sh/chart: {{ include "security-module.chart" . }}
-{{ include "security-module.selectorLabels" . }}
+{{- define "security.labels" -}}
+helm.sh/chart: {{ include "security.chart" . }}
+{{ include "security.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "security-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "security-module.name" . }}
+{{- define "security.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "security.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "security-module.serviceAccountName" -}}
+{{- define "security.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "security-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "security.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

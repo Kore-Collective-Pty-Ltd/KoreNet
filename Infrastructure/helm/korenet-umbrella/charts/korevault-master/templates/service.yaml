@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "korevault-master-module.fullname" . }}
+  name: {{ include "korevault-master.fullname" . }}
   labels:
-    {{- include "korevault-master-module.labels" . | nindent 4 }}
+    {{- include "korevault-master.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -12,4 +12,4 @@ spec:
       protocol: TCP
       name: http
   selector:
-    {{- include "korevault-master-module.selectorLabels" . | nindent 4 }}
+    {{- include "korevault-master.selectorLabels" . | nindent 4 }}

@@ -1,14 +1,14 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "governance-module.fullname" . }}
+  name: {{ include "governance.fullname" . }}
   labels:
-    {{- include "governance-module.labels" . | nindent 4 }}
+    {{- include "governance.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "governance-module.selectorLabels" . | nindent 6 }}
+      {{- include "governance.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -16,13 +16,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "governance-module.selectorLabels" . | nindent 8 }}
+        {{- include "governance.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "governance-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "governance.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
