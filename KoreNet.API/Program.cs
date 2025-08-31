@@ -40,6 +40,9 @@ builder.Services.AddSingleton<LICK.Module.Abstractions.IConsensusGammaProvider, 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IQuantumComplianceSigmaProvider, LICK.Module.Services.DefaultQuantumComplianceSigmaProvider>();
 builder.Services.Configure<Common.Fabric.Configuration.ULLSettings>(builder.Configuration.GetSection("ULL"));
 
+builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
+builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
+
 builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
