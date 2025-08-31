@@ -13,8 +13,9 @@ from typing import List, Dict, Any
 os.environ["BLOCKCHAIN_MODE"] = "PRODUCTION"
 print("✅ BLOCKCHAIN_MODE set to PRODUCTION")
 
-BASE_URL = "https://api.korenet.cloud"
-FALLBACK_URL = "https://api.korenet.cloud/api"
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE_URL = "http://localhost:8081/api"
 
 def get_last_2_days_range():
     """Get last 2 days date range (July 7-8, 2025)"""
@@ -30,8 +31,9 @@ def get_last_2_days_range():
 
 def get_auth_headers():
     """Get authentication headers with JWT token"""
+    token = os.getenv("KORENET_BEARER_TOKEN", "")
     return {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiZXhwIjoxNzU3MzQ0NTIxLCJpYXQiOjE3MjA4NzI1MjEsIm5hbWUiOiJCcnlhbiBNYWlkZW4iLCJlbWFpbCI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJyb2xlIjoic3VwZXJhZG1pbiJ9.signature",
+        "Authorization": f"Bearer {token}" if token else "",
         "Content-Type": "application/json",
         "X-Blockchain-Mode": "PRODUCTION"
     }
