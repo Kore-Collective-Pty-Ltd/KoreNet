@@ -98,86 +98,86 @@ dependencies:
     version: "4.5.2"
     repository: "file://./charts/paylockx-monitor"
     condition: paylockx-monitor.enabled
-  - name: governance-module
+  - name: governance
     version: "4.5.2"
-    repository: "file://./charts/governance-module"
-    condition: governance-module.enabled
-  - name: compliance-module
+    repository: "file://./charts/governance"
+    condition: governance.enabled
+  - name: compliance
     version: "4.5.2"
-    repository: "file://./charts/compliance-module"
-    condition: compliance-module.enabled
-  - name: security-module
+    repository: "file://./charts/compliance"
+    condition: compliance.enabled
+  - name: security
     version: "4.5.2"
-    repository: "file://./charts/security-module"
-    condition: security-module.enabled
-  - name: quest-module
+    repository: "file://./charts/security"
+    condition: security.enabled
+  - name: quest
     version: "4.5.2"
-    repository: "file://./charts/quest-module"
-    condition: quest-module.enabled
-  - name: keymanager-module
+    repository: "file://./charts/quest"
+    condition: quest.enabled
+  - name: keymanager
     version: "4.5.2"
-    repository: "file://./charts/keymanager-module"
-    condition: keymanager-module.enabled
-  - name: unify-module
+    repository: "file://./charts/keymanager"
+    condition: keymanager.enabled
+  - name: unify
     version: "4.5.2"
-    repository: "file://./charts/unify-module"
-    condition: unify-module.enabled
-  - name: korehq-module
+    repository: "file://./charts/unify"
+    condition: unify.enabled
+  - name: korehq
     version: "4.5.2"
-    repository: "file://./charts/korehq-module"
-    condition: korehq-module.enabled
-  - name: docs-module
+    repository: "file://./charts/korehq"
+    condition: korehq.enabled
+  - name: docs
     version: "4.5.2"
-    repository: "file://./charts/docs-module"
-    condition: docs-module.enabled
-  - name: charts-module
+    repository: "file://./charts/docs"
+    condition: docs.enabled
+  - name: charts
     version: "4.5.2"
-    repository: "file://./charts/charts-module"
-    condition: charts-module.enabled
-  - name: atomicswap-module
+    repository: "file://./charts/charts"
+    condition: charts.enabled
+  - name: atomicswap
     version: "4.5.2"
-    repository: "file://./charts/atomicswap-module"
-    condition: atomicswap-module.enabled
-  - name: smartcontract-module
+    repository: "file://./charts/atomicswap"
+    condition: atomicswap.enabled
+  - name: smartcontract
     version: "4.5.2"
-    repository: "file://./charts/smartcontract-module"
-    condition: smartcontract-module.enabled
-  - name: mesh-module
+    repository: "file://./charts/smartcontract"
+    condition: smartcontract.enabled
+  - name: mesh
     version: "4.5.2"
-    repository: "file://./charts/mesh-module"
-    condition: mesh-module.enabled
-  - name: isdo-module
+    repository: "file://./charts/mesh"
+    condition: mesh.enabled
+  - name: isdo
     version: "4.5.2"
-    repository: "file://./charts/isdo-module"
-    condition: isdo-module.enabled
-  - name: flashloan-module
+    repository: "file://./charts/isdo"
+    condition: isdo.enabled
+  - name: flashloan
     version: "4.5.2"
-    repository: "file://./charts/flashloan-module"
-    condition: flashloan-module.enabled
-  - name: flashmint-module
+    repository: "file://./charts/flashloan"
+    condition: flashloan.enabled
+  - name: flashmint
     version: "4.5.2"
-    repository: "file://./charts/flashmint-module"
-    condition: flashmint-module.enabled
-  - name: koreledger-module
+    repository: "file://./charts/flashmint"
+    condition: flashmint.enabled
+  - name: koreledger
     version: "4.5.2"
-    repository: "file://./charts/koreledger-module"
-    condition: koreledger-module.enabled
-  - name: korenow-module
+    repository: "file://./charts/koreledger"
+    condition: koreledger.enabled
+  - name: korenow
     version: "4.5.2"
-    repository: "file://./charts/korenow-module"
-    condition: korenow-module.enabled
+    repository: "file://./charts/korenow"
+    condition: korenow.enabled
   - name: stripe-webhook
     version: "4.5.2"
     repository: "file://./charts/stripe-webhook"
     condition: stripe-webhook.enabled
-  - name: koretunnel-module
+  - name: koretunnel
     version: "4.5.2"
-    repository: "file://./charts/koretunnel-module"
-    condition: koretunnel-module.enabled
-  - name: korevault-master-module
+    repository: "file://./charts/koretunnel"
+    condition: koretunnel.enabled
+  - name: korevault-master
     version: "4.5.2"
-    repository: "file://./charts/korevault-master-module"
-    condition: korevault-master-module.enabled
+    repository: "file://./charts/korevault-master"
+    condition: korevault-master.enabled
   - name: bitcoin-service
     version: "4.5.2"
     repository: "file://./charts/bitcoin-service"
