@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Models;
+using Common.Fabric.Validators;
 
 namespace Common.Fabric.Compliance
 {
@@ -84,6 +85,42 @@ namespace Common.Fabric.Compliance
         public async Task<bool> ValidateInternationalComplianceAsync(JurisdictionType jurisdiction, double amount)
         {
             return amount <= 1000000000;
+        }
+
+        public async Task<ComplianceValidationResult> ValidateTransactionAsync(string transactionId, decimal amount, string currency, string jurisdiction)
+        {
+            var result = new ComplianceValidationResult
+            {
+                Region = jurisdiction,
+                IsCompliant = true,
+                ComplianceLevel = "STANDARD",
+                ValidatedAt = DateTime.UtcNow,
+                NextValidationDate = DateTime.UtcNow.AddDays(30)
+            };
+
+            if (amount > 1000000m) // $1M limit
+            {
+                result.IsCompliant = false;
+                result.ComplianceChecks.Add(new ComplianceCheck
+                {
+                    RuleName = "HIGH_VALUE_TRANSACTION",
+                    RuleType = "AMOUNT_LIMIT",
+                    IsCompliant = false,
+                    Description = "Transaction amount exceeds $1M limit",
+                    ValidatedAt = DateTime.UtcNow
+                });
+            }
+
+            await LogComplianceEventAsync(JurisdictionType.SARB, "transaction_validation", new
+            {
+                transactionId,
+                amount,
+                currency,
+                jurisdiction,
+                isCompliant = result.IsCompliant
+            });
+
+            return result;
         }
 
         public async Task LogComplianceEventAsync(JurisdictionType jurisdiction, string operationType, object details)
