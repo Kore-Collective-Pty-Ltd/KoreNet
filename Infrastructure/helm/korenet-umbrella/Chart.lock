@@ -59,65 +59,65 @@ dependencies:
 - name: paylockx-monitor
   repository: file://./charts/paylockx-monitor
   version: 4.5.2
-- name: governance-module
-  repository: file://./charts/governance-module
+- name: governance
+  repository: file://./charts/governance
   version: 4.5.2
-- name: compliance-module
-  repository: file://./charts/compliance-module
+- name: compliance
+  repository: file://./charts/compliance
   version: 4.5.2
-- name: security-module
-  repository: file://./charts/security-module
+- name: security
+  repository: file://./charts/security
   version: 4.5.2
-- name: quest-module
-  repository: file://./charts/quest-module
+- name: quest
+  repository: file://./charts/quest
   version: 4.5.2
-- name: keymanager-module
-  repository: file://./charts/keymanager-module
+- name: keymanager
+  repository: file://./charts/keymanager
   version: 4.5.2
-- name: unify-module
-  repository: file://./charts/unify-module
+- name: unify
+  repository: file://./charts/unify
   version: 4.5.2
-- name: korehq-module
-  repository: file://./charts/korehq-module
+- name: korehq
+  repository: file://./charts/korehq
   version: 4.5.2
-- name: docs-module
-  repository: file://./charts/docs-module
+- name: docs
+  repository: file://./charts/docs
   version: 4.5.2
-- name: charts-module
-  repository: file://./charts/charts-module
+- name: charts
+  repository: file://./charts/charts
   version: 4.5.2
-- name: atomicswap-module
-  repository: file://./charts/atomicswap-module
+- name: atomicswap
+  repository: file://./charts/atomicswap
   version: 4.5.2
-- name: smartcontract-module
-  repository: file://./charts/smartcontract-module
+- name: smartcontract
+  repository: file://./charts/smartcontract
   version: 4.5.2
-- name: mesh-module
-  repository: file://./charts/mesh-module
+- name: mesh
+  repository: file://./charts/mesh
   version: 4.5.2
-- name: isdo-module
-  repository: file://./charts/isdo-module
+- name: isdo
+  repository: file://./charts/isdo
   version: 4.5.2
-- name: flashloan-module
-  repository: file://./charts/flashloan-module
+- name: flashloan
+  repository: file://./charts/flashloan
   version: 4.5.2
-- name: flashmint-module
-  repository: file://./charts/flashmint-module
+- name: flashmint
+  repository: file://./charts/flashmint
   version: 4.5.2
-- name: koreledger-module
-  repository: file://./charts/koreledger-module
+- name: koreledger
+  repository: file://./charts/koreledger
   version: 4.5.2
-- name: korenow-module
-  repository: file://./charts/korenow-module
+- name: korenow
+  repository: file://./charts/korenow
   version: 4.5.2
 - name: stripe-webhook
   repository: file://./charts/stripe-webhook
   version: 4.5.2
-- name: koretunnel-module
-  repository: file://./charts/koretunnel-module
+- name: koretunnel
+  repository: file://./charts/koretunnel
   version: 4.5.2
-- name: korevault-master-module
-  repository: file://./charts/korevault-master-module
+- name: korevault-master
+  repository: file://./charts/korevault-master
   version: 4.5.2
 - name: bitcoin-service
   repository: file://./charts/bitcoin-service
@@ -125,5 +125,5 @@ dependencies:
 - name: cryptohost-service
   repository: file://./charts/cryptohost-service
   version: 4.5.2
-digest: sha256:c67d64a48df14b686db8475465dfae151dcec244453e8daa74947cc5c2e887fc
-generated: "2025-08-31T22:54:07.727735332Z"
+digest: sha256:92a94b19fb10ee0620b41c5bc2b85974730e51e326e6aad0de37c772a2f84cab
+generated: "2025-08-31T22:56:37.445418206Z"
