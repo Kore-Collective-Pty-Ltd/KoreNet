@@ -33,6 +33,11 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
+builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
+builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
+builder.Services.AddSingleton<LICK.Module.Abstractions.IGyroRebalancer, LICK.Module.Services.GyroRebalancer>();
+builder.Services.AddSingleton<LICK.Module.Abstractions.IConsensusGammaProvider, LICK.Module.Services.DefaultConsensusGammaProvider>();
+builder.Services.AddSingleton<LICK.Module.Abstractions.IQuantumComplianceSigmaProvider, LICK.Module.Services.DefaultQuantumComplianceSigmaProvider>();
 builder.Services.Configure<Common.Fabric.Configuration.ULLSettings>(builder.Configuration.GetSection("ULL"));
 
 builder.Services.AddScoped<IULLRepository, ULLRepository>();
