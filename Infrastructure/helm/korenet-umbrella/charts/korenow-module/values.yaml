@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: korenetsacr.azurecr.io/korenet/api
-  tag: "2.0.0"
+  tag: "4.5.2"
   pullPolicy: Always
 
 nameOverride: ""
@@ -29,6 +29,10 @@ ingress:
   className: "nginx"
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    cert-manager.io/cluster-issuer: "azure-sp-issuer"
   hosts:
     - host: korenow.korenet.cloud
       paths:
