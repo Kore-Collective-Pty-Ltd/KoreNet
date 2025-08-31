@@ -2,9 +2,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "korevault-module.api.fullname" . }}
+  name: {{ include "korevault.api.fullname" . }}
   labels:
-    {{- include "korevault-module.labels" . | nindent 4 }}
+    {{- include "korevault.labels" . | nindent 4 }}
     app.kubernetes.io/component: api
 spec:
   {{- if not .Values.autoscaling.enabled }}
@@ -12,7 +12,7 @@ spec:
   {{- end }}
   selector:
     matchLabels:
-      {{- include "korevault-module.selectorLabels" . | nindent 6 }}
+      {{- include "korevault.selectorLabels" . | nindent 6 }}
       app.kubernetes.io/component: api
   template:
     metadata:
@@ -21,14 +21,14 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "korevault-module.selectorLabels" . | nindent 8 }}
+        {{- include "korevault.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: api
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "korevault-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "korevault.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:

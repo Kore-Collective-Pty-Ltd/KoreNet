@@ -1,8 +1,8 @@
-{{- define "korehq-module.name" -}}
+{{- define "korehq.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "korehq-module.fullname" -}}
+{{- define "korehq.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "korehq-module.chart" -}}
+{{- define "korehq.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "korehq-module.labels" -}}
-helm.sh/chart: {{ include "korehq-module.chart" . }}
-{{ include "korehq-module.selectorLabels" . }}
+{{- define "korehq.labels" -}}
+helm.sh/chart: {{ include "korehq.chart" . }}
+{{ include "korehq.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "korehq-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "korehq-module.name" . }}
+{{- define "korehq.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "korehq.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "korehq-module.serviceAccountName" -}}
+{{- define "korehq.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "korehq-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "korehq.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

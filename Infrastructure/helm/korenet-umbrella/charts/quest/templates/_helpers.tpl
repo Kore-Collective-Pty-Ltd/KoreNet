@@ -1,8 +1,8 @@
-{{- define "quest-module.name" -}}
+{{- define "quest.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "quest-module.fullname" -}}
+{{- define "quest.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "quest-module.chart" -}}
+{{- define "quest.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "quest-module.labels" -}}
-helm.sh/chart: {{ include "quest-module.chart" . }}
-{{ include "quest-module.selectorLabels" . }}
+{{- define "quest.labels" -}}
+helm.sh/chart: {{ include "quest.chart" . }}
+{{ include "quest.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "quest-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "quest-module.name" . }}
+{{- define "quest.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "quest.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "quest-module.serviceAccountName" -}}
+{{- define "quest.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "quest-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "quest.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

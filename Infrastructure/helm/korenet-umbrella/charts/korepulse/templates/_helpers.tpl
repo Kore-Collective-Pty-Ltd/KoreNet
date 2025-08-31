@@ -1,8 +1,8 @@
-{{- define "korepulse-module.name" -}}
+{{- define "korepulse.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "korepulse-module.fullname" -}}
+{{- define "korepulse.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "korepulse-module.chart" -}}
+{{- define "korepulse.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "korepulse-module.labels" -}}
-helm.sh/chart: {{ include "korepulse-module.chart" . }}
-{{ include "korepulse-module.selectorLabels" . }}
+{{- define "korepulse.labels" -}}
+helm.sh/chart: {{ include "korepulse.chart" . }}
+{{ include "korepulse.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "korepulse-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "korepulse-module.name" . }}
+{{- define "korepulse.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "korepulse.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "korepulse-module.serviceAccountName" -}}
+{{- define "korepulse.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "korepulse-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "korepulse.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

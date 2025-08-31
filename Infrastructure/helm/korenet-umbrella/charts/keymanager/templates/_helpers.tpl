@@ -1,8 +1,8 @@
-{{- define "keymanager-module.name" -}}
+{{- define "keymanager.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "keymanager-module.fullname" -}}
+{{- define "keymanager.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "keymanager-module.chart" -}}
+{{- define "keymanager.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "keymanager-module.labels" -}}
-helm.sh/chart: {{ include "keymanager-module.chart" . }}
-{{ include "keymanager-module.selectorLabels" . }}
+{{- define "keymanager.labels" -}}
+helm.sh/chart: {{ include "keymanager.chart" . }}
+{{ include "keymanager.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "keymanager-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "keymanager-module.name" . }}
+{{- define "keymanager.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "keymanager.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "keymanager-module.serviceAccountName" -}}
+{{- define "keymanager.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "keymanager-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "keymanager.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

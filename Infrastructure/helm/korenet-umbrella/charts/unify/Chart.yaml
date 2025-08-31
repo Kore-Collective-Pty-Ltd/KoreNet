@@ -1,5 +1,5 @@
 apiVersion: v2
-name: unify-module
+name: unify
 description: KoreNet Unify Module Helm Chart
 type: application
 version: 2.0.0

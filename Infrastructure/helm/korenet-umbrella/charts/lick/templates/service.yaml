@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "lick-module.fullname" . }}
+  name: {{ include "lick.fullname" . }}
   labels:
-    {{- include "lick-module.labels" . | nindent 4 }}
+    {{- include "lick.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -12,4 +12,4 @@ spec:
       protocol: TCP
       name: http
   selector:
-    {{- include "lick-module.selectorLabels" . | nindent 4 }}
+    {{- include "lick.selectorLabels" . | nindent 4 }}

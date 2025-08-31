@@ -1,14 +1,14 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "mesh-module.fullname" . }}
+  name: {{ include "mesh.fullname" . }}
   labels:
-    {{- include "mesh-module.labels" . | nindent 4 }}
+    {{- include "mesh.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "mesh-module.selectorLabels" . | nindent 6 }}
+      {{- include "mesh.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -16,13 +16,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "mesh-module.selectorLabels" . | nindent 8 }}
+        {{- include "mesh.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "mesh-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "mesh.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:

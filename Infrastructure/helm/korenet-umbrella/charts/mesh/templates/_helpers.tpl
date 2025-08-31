@@ -1,8 +1,8 @@
-{{- define "mesh-module.name" -}}
+{{- define "mesh.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "mesh-module.fullname" -}}
+{{- define "mesh.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "mesh-module.chart" -}}
+{{- define "mesh.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "mesh-module.labels" -}}
-helm.sh/chart: {{ include "mesh-module.chart" . }}
-{{ include "mesh-module.selectorLabels" . }}
+{{- define "mesh.labels" -}}
+helm.sh/chart: {{ include "mesh.chart" . }}
+{{ include "mesh.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "mesh-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "mesh-module.name" . }}
+{{- define "mesh.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "mesh.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "mesh-module.serviceAccountName" -}}
+{{- define "mesh.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "mesh-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "mesh.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

@@ -1,7 +1,7 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "flashmint-module.name" -}}
+{{- define "flashmint.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
@@ -10,7 +10,7 @@ Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
 If release name contains chart name it will be used as a full name.
 */}}
-{{- define "flashmint-module.fullname" -}}
+{{- define "flashmint.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -26,16 +26,16 @@ If release name contains chart name it will be used as a full name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "flashmint-module.chart" -}}
+{{- define "flashmint.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "flashmint-module.labels" -}}
-helm.sh/chart: {{ include "flashmint-module.chart" . }}
-{{ include "flashmint-module.selectorLabels" . }}
+{{- define "flashmint.labels" -}}
+helm.sh/chart: {{ include "flashmint.chart" . }}
+{{ include "flashmint.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -45,17 +45,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "flashmint-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "flashmint-module.name" . }}
+{{- define "flashmint.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "flashmint.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "flashmint-module.serviceAccountName" -}}
+{{- define "flashmint.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "flashmint-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "flashmint.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

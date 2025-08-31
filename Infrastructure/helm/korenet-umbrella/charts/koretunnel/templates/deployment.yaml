@@ -1,20 +1,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "koretunnel-module.fullname" . }}
+  name: {{ include "koretunnel.fullname" . }}
   labels:
-    {{- include "koretunnel-module.labels" . | nindent 4 }}
+    {{- include "koretunnel.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "koretunnel-module.selectorLabels" . | nindent 6 }}
+      {{- include "koretunnel.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "koretunnel-module.selectorLabels" . | nindent 8 }}
+        {{- include "koretunnel.selectorLabels" . | nindent 8 }}
     spec:
       containers:
         - name: {{ .Chart.Name }}

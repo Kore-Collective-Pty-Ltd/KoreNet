@@ -1,8 +1,8 @@
-{{- define "unify-module.name" -}}
+{{- define "unify.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "unify-module.fullname" -}}
+{{- define "unify.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "unify-module.chart" -}}
+{{- define "unify.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "unify-module.labels" -}}
-helm.sh/chart: {{ include "unify-module.chart" . }}
-{{ include "unify-module.selectorLabels" . }}
+{{- define "unify.labels" -}}
+helm.sh/chart: {{ include "unify.chart" . }}
+{{ include "unify.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "unify-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "unify-module.name" . }}
+{{- define "unify.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "unify.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "unify-module.serviceAccountName" -}}
+{{- define "unify.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "unify-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "unify.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

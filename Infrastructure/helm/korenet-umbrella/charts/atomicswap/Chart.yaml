@@ -1,5 +1,5 @@
 apiVersion: v2
-name: atomicswap-module
+name: atomicswap
 description: KoreNet Atomic Swap Module Helm Chart
 type: application
 version: 2.0.0
