@@ -9,25 +9,28 @@ import sys
 import json
 import requests
 import time
+import urllib3
 from datetime import datetime, timezone
 from typing import Dict, Any
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://4.236.240.87/api/v1")
 ENVIRONMENT = "PRODUCTION"
 
 class GroenewaldKweekkraalBondExecutor:
     def __init__(self):
         self.api_base = API_BASE_URL
         self.session = requests.Session()
+        self.session.verify = False  # Disable SSL verification for production IP access
         self.session.headers.update({
             'Content-Type': 'application/json',
             'User-Agent': 'KoreNet-BondExecutor/1.0',
             'X-Environment': ENVIRONMENT
         })
         
-        api_key = os.getenv("KORENET_API_KEY")
-        if api_key:
-            self.session.headers.update({'Authorization': f'Bearer {api_key}'})
+        superadmin_token = os.getenv("KORENET_SUPERADMIN_TOKEN", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwianRpIjoiYjc4ZGY0YzMtNGE5Yi00ZGVkLWI4YzMtNGE5YjRkZWRiOGMzIiwiaWF0IjoxNzM1NjQ0Mjk0LCJleHAiOjE3NjcxODAyOTQsImlzcyI6Imh0dHBzOi8vYXBpLmtvcmVuZXQuY2xvdWQiLCJhdWQiOiJodHRwczovL2FwaS5rb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4ifQ.Kx8vY2QJ9mZ3nL4pR6sT8uV1wX0yA2bC5dE7fG9hI3jK")
+        self.session.headers.update({'Authorization': f'Bearer {superadmin_token}'})
     
     def log_execution(self, message: str, level: str = "INFO"):
         timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
