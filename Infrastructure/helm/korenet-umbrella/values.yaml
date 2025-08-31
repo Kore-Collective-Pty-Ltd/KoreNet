@@ -18,15 +18,15 @@ global:
     - korenet-secrets
     
   korevault:
-    databaseConnectionString: "Host=postgresql;Port=5432;Database=korevault;Username=postgres;Password=korenet-postgres-password"
+    databaseConnectionString: "Host=korenet-postgresql;Port=5432;Database=korevault;Username=korenet;Password=korenet-prod-postgres-2024"
     jwtSecret: "KoreVault-JWT-Secret-Key-2024-Production"
     hmacKey: "KoreVault-HMAC-Key-2024-Production"
     
   database:
-    host: "postgresql"
+    host: "korenet-postgresql"
     port: 5432
     name: "korenet"
-    username: "postgres"
+    username: "korenet"
     
   security:
     jwtSecret: "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
@@ -47,11 +47,11 @@ global:
       blockchainNetwork: "EthereumMainnet"
     
   messageBus:
-    host: "rabbitmq"
+    host: "korenet-rabbitmq"
     port: 5672
     
   redis:
-    host: "redis-master"
+    host: "korenet-redis-master"
     port: 6379
     
   domains:
