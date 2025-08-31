@@ -667,6 +667,7 @@ namespace KoreNet.API.Models
         public bool GenerateSwiftMT103 { get; set; } = true;
         public bool EnableAuditTrail { get; set; } = true;
         public string ComplianceLevel { get; set; } = "ENHANCED";
+        public string BeneficiaryCountry { get; set; } = "SOUTH AFRICA";
     }
 
     public class NostroTransferResult
