@@ -100,6 +100,30 @@ korenet-api:
   enabled: true
   sentinel:
     enabled: false
+  env:
+    - name: ULL__Enabled
+      value: "true"
+    - name: ULL__DefaultSigmaQce
+      value: "0.1"
+    - name: ULL__BaselRiskWeights__CASH
+      value: "0.0"
+    - name: ULL__BaselRiskWeights__SOVEREIGN
+      value: "0.0"
+    - name: ULL__BaselRiskWeights__BANK
+      value: "0.2"
+    - name: ULL__BaselRiskWeights__CORPORATE
+      value: "1.0"
+    - name: ULL__BaselRiskWeights__RETAIL
+      value: "0.75"
+    - name: ULL__DecayLambdas__OVERNIGHT
+      value: "0.9"
+    - name: ULL__DecayLambdas__SHORT
+      value: "0.7"
+    - name: ULL__DecayLambdas__MEDIUM
+      value: "0.4"
+    - name: ULL__DecayLambdas__LONG
+      value: "0.1"
+
   
 fabric-data:
   enabled: true
