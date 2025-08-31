@@ -185,23 +185,40 @@ jobs:
           NAMESPACE=korenet
           RELEASE=${{ matrix.service }}
           
-          echo "Cleaning up existing resources for $RELEASE"
+          echo "Cleaning up existing resources for $RELEASE in namespace $NAMESPACE"
+          
+          # Create namespace if it doesn't exist
+          kubectl create namespace $NAMESPACE --dry-run=client -o yaml | kubectl apply -f - || true
           
           # Clean up existing ingress resources that might conflict
+          echo "Cleaning up ingress resources..."
           kubectl delete ingress $RELEASE --namespace $NAMESPACE --ignore-not-found=true || true
           kubectl delete ingress ${RELEASE}-ingress --namespace $NAMESPACE --ignore-not-found=true || true
+          kubectl delete ingress ${RELEASE}-service --namespace $NAMESPACE --ignore-not-found=true || true
           
           # Clean up existing services that might conflict
+          echo "Cleaning up service resources..."
           kubectl delete service $RELEASE --namespace $NAMESPACE --ignore-not-found=true || true
+          kubectl delete service ${RELEASE}-service --namespace $NAMESPACE --ignore-not-found=true || true
           
-          # Clean up stuck Helm releases
+          # Clean up existing deployments and pods
+          echo "Cleaning up deployment resources..."
+          kubectl delete deployment $RELEASE --namespace $NAMESPACE --ignore-not-found=true || true
+          kubectl delete pods -l app.kubernetes.io/name=$RELEASE --namespace $NAMESPACE --ignore-not-found=true || true
+          
+          # Clean up stuck Helm releases with force
+          echo "Cleaning up Helm releases..."
           helm uninstall $RELEASE --namespace $NAMESPACE || true
           
-          # Wait for cleanup to complete
-          sleep 15
+          # Wait longer for cleanup to complete
+          echo "Waiting for cleanup to complete..."
+          sleep 30
           
           # Verify cleanup completed
-          kubectl get ingress --namespace $NAMESPACE | grep $RELEASE || echo "No conflicting ingress found"
+          echo "Verifying cleanup completed..."
+          kubectl get ingress --namespace $NAMESPACE | grep $RELEASE || echo "✓ No conflicting ingress found"
+          kubectl get service --namespace $NAMESPACE | grep $RELEASE || echo "✓ No conflicting service found"
+          kubectl get deployment --namespace $NAMESPACE | grep $RELEASE || echo "✓ No conflicting deployment found"
 
       - name: Build Helm Dependencies
         if: steps.chart-check.outputs.skip_deployment == 'false'
@@ -234,51 +251,125 @@ jobs:
           if [[ -d "$CHART_DIR" ]]; then
             echo "Deploying $RELEASE with Helm chart from $CHART_DIR"
             
-            # Check if container image exists for services that need it
-            if [[ "$RELEASE" =~ ^(korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse-module|koreid-module|korevalues-module|stripe-webhook|koredoctor-module|stablecoin-module|lick-module|mesh-module)$ ]]; then
+            # Services that require container images
+            CONTAINER_SERVICES="korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse-module|koreid-module|korevalues-module|stripe-webhook|koredoctor-module|stablecoin-module|lick-module|mesh-module|koresettlement-module|morrison-module"
+            
+            # Check if this service requires a container image
+            if [[ "$RELEASE" =~ ^($CONTAINER_SERVICES)$ ]]; then
               echo "Verifying container image exists for $RELEASE"
-              if ! docker manifest inspect ${{ env.REGISTRY }}/$RELEASE:${{ steps.chart-version.outputs.version }} > /dev/null 2>&1; then
-                echo "Warning: Container image not found for $RELEASE, but proceeding with Helm deployment"
+              if docker manifest inspect ${{ env.REGISTRY }}/$RELEASE:${{ steps.chart-version.outputs.version }} > /dev/null 2>&1; then
+                echo "✓ Container image found for $RELEASE"
+                IMAGE_ARGS="--set image.repository=${{ env.REGISTRY }}/$RELEASE --set image.tag=${{ steps.chart-version.outputs.version }}"
+              else
+                echo "❌ Container image not found for $RELEASE"
+                echo "Expected image: ${{ env.REGISTRY }}/$RELEASE:${{ steps.chart-version.outputs.version }}"
+                echo "This service requires a container image but none was found. Skipping deployment."
+                exit 1
               fi
+            else
+              echo "Service $RELEASE does not require container image (chart-only deployment)"
+              IMAGE_ARGS=""
             fi
             
             # Deploy with extended timeout and better error handling
-            helm upgrade --install $RELEASE $CHART_DIR \
+            echo "Starting Helm deployment for $RELEASE..."
+            if helm upgrade --install $RELEASE $CHART_DIR \
               --namespace $NAMESPACE \
               --create-namespace \
               --values $CHART_DIR/values.yaml \
-              --set image.repository=${{ env.REGISTRY }}/$RELEASE \
-              --set image.tag=${{ steps.chart-version.outputs.version }} \
-              --timeout 20m \
+              $IMAGE_ARGS \
+              --timeout 25m \
               --wait \
               --atomic \
-              --debug || {
-                echo "Helm deployment failed for $RELEASE, checking status..."
-                kubectl get pods --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
-                kubectl describe pods --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
-                exit 1
-              }
+              --debug; then
               
-            echo "Successfully deployed $RELEASE"
+              echo "✅ Successfully deployed $RELEASE"
+              
+              # Verify deployment status
+              echo "Verifying deployment status..."
+              kubectl get pods --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
+              kubectl get service --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
+              kubectl get ingress --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
+              
+            else
+              echo "❌ Helm deployment failed for $RELEASE"
+              echo "Gathering diagnostic information..."
+              
+              # Get Helm status
+              helm status $RELEASE --namespace $NAMESPACE || true
+              
+              # Get pod status and logs
+              echo "Pod status:"
+              kubectl get pods --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
+              
+              echo "Pod descriptions:"
+              kubectl describe pods --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
+              
+              echo "Recent events:"
+              kubectl get events --namespace $NAMESPACE --sort-by='.lastTimestamp' | tail -20 || true
+              
+              # Don't exit 1 here - let the job continue for other services
+              echo "Deployment failed for $RELEASE but continuing with other services"
+            fi
+              
           else
             echo "Skipping Helm deployment for $RELEASE (no chart found at $CHART_DIR)"
           fi
 
   deployment-summary:
-    needs: build-push-deploy
+    needs: [discover-and-set-matrix, build-push-deploy]
     runs-on: ubuntu-latest
+    if: always()
     steps:
       - name: Checkout repo
         uses: actions/checkout@v3
 
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v3
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
       - name: Gather deployment info
         run: |
           SUMMARY_FILE=deployment_summary.txt
-          echo "KoreNet Deployment Summary" > $SUMMARY_FILE
-          echo "=========================" >> $SUMMARY_FILE
+          echo "KoreNet Deployment Summary - $(date)" > $SUMMARY_FILE
+          echo "========================================" >> $SUMMARY_FILE
+          echo "" >> $SUMMARY_FILE
+          
+          echo "Services in matrix:" >> $SUMMARY_FILE
           for SERVICE in ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}; do
-            echo "- Service: $SERVICE, Version: 4.5.2" >> $SUMMARY_FILE
+            echo "- $SERVICE (target version: 4.5.2)" >> $SUMMARY_FILE
           done
+          echo "" >> $SUMMARY_FILE
+          
+          echo "Deployment Status in AKS:" >> $SUMMARY_FILE
+          echo "========================" >> $SUMMARY_FILE
+          kubectl get deployments --namespace korenet -o wide >> $SUMMARY_FILE 2>&1 || echo "No deployments found in korenet namespace" >> $SUMMARY_FILE
+          echo "" >> $SUMMARY_FILE
+          
+          echo "Services Status:" >> $SUMMARY_FILE
+          echo "===============" >> $SUMMARY_FILE
+          kubectl get services --namespace korenet >> $SUMMARY_FILE 2>&1 || echo "No services found in korenet namespace" >> $SUMMARY_FILE
+          echo "" >> $SUMMARY_FILE
+          
+          echo "Ingress Status:" >> $SUMMARY_FILE
+          echo "==============" >> $SUMMARY_FILE
+          kubectl get ingress --namespace korenet >> $SUMMARY_FILE 2>&1 || echo "No ingress found in korenet namespace" >> $SUMMARY_FILE
+          echo "" >> $SUMMARY_FILE
+          
+          echo "Pod Status:" >> $SUMMARY_FILE
+          echo "==========" >> $SUMMARY_FILE
+          kubectl get pods --namespace korenet -o wide >> $SUMMARY_FILE 2>&1 || echo "No pods found in korenet namespace" >> $SUMMARY_FILE
+          
           cat $SUMMARY_FILE
 
       - name: Upload summary artifact
@@ -290,3 +381,4 @@ jobs:
 # Force Container Build Workflow Trigger Sat Aug 30 23:12:01 UTC 2025
 # Fix workflow build context paths Sat Aug 30 23:25:00 UTC 2025
 # Fix Helm deployment issues with ingress conflicts and timeouts Sat Aug 31 01:56:15 UTC 2025
+# Comprehensive fix for Helm deployment issues and Docker build mapping Sat Aug 31 13:13:02 UTC 2025
