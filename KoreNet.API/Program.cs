@@ -47,6 +47,11 @@ builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
 
+builder.Services.AddScoped<IBondManagementService, BondManagementService>();
+builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
+builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
+builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
+
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
