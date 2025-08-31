@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/stablecoin
+  repository: korenetsacr.azurecr.io/stablecoin
   pullPolicy: Always
   tag: "4.5.2"
 
