@@ -30,8 +30,4 @@
     <Compile Include="Consensus/**/*.cs" />
     <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
   </ItemGroup>
-  <Target Name="LogCompileItems" BeforeTargets="CoreCompile" Condition="'$(CI)' == 'true'">
-    <Message Text="Building project: $(MSBuildProjectFullPath)" Importance="High" />
-    <Message Text="Common.Fabric Compile Items: @(Compile)" Importance="High" />
-  </Target>
 </Project>
