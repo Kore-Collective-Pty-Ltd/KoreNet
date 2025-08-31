@@ -39,6 +39,8 @@ spec:
               protocol: TCP
           env:
             {{- toYaml .Values.env | nindent 12 }}
+            - name: ASPNETCORE_URLS
+              value: "http://0.0.0.0:8080"
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
