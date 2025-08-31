@@ -5,23 +5,23 @@ dependencies:
 - name: fabric-data
   repository: file://./charts/fabric-data
   version: 4.5.2
-- name: treasury-module
-  repository: file://./charts/treasury-module
+- name: treasury
+  repository: file://./charts/treasury
   version: 4.5.2
-- name: koreid-module
-  repository: file://./charts/koreid-module
+- name: koreid
+  repository: file://./charts/koreid
   version: 4.5.2
-- name: korevalues-module
-  repository: file://./charts/korevalues-module
+- name: korevalues
+  repository: file://./charts/korevalues
   version: 4.5.2
-- name: lick-module
-  repository: file://./charts/lick-module
+- name: lick
+  repository: file://./charts/lick
   version: 4.5.2
-- name: korepulse-module
-  repository: file://./charts/korepulse-module
+- name: korepulse
+  repository: file://./charts/korepulse
   version: 4.5.2
-- name: stablecoin-module
-  repository: file://./charts/stablecoin-module
+- name: stablecoin
+  repository: file://./charts/stablecoin
   version: 4.5.2
 - name: controlcenter
   repository: file://./charts/controlcenter
@@ -29,20 +29,20 @@ dependencies:
 - name: common-fabric
   repository: file://./charts/common-fabric
   version: 4.5.2
-- name: koredoctor-module
-  repository: file://./charts/koredoctor-module
+- name: koredoctor
+  repository: file://./charts/koredoctor
   version: 4.5.2
-- name: koreoracle-module
-  repository: file://./charts/koreoracle-module
+- name: koreoracle
+  repository: file://./charts/koreoracle
   version: 4.5.2
-- name: korebridge-module
-  repository: file://./charts/korebridge-module
+- name: korebridge
+  repository: file://./charts/korebridge
   version: 4.5.2
-- name: korerouter-module
-  repository: file://./charts/korerouter-module
+- name: korerouter
+  repository: file://./charts/korerouter
   version: 4.5.2
-- name: korevault-module
-  repository: file://./charts/korevault-module
+- name: korevault
+  repository: file://./charts/korevault
   version: 4.5.2
 - name: postgresql
   repository: https://charts.bitnami.com/bitnami
@@ -59,32 +59,32 @@ dependencies:
 - name: paylockx-monitor
   repository: file://./charts/paylockx-monitor
   version: 4.5.2
-- name: governance-module
-  repository: file://./charts/governance-module
+- name: governance
+  repository: file://./charts/governance
   version: 4.5.2
-- name: compliance-module
-  repository: file://./charts/compliance-module
+- name: compliance
+  repository: file://./charts/compliance
   version: 4.5.2
-- name: security-module
-  repository: file://./charts/security-module
+- name: security
+  repository: file://./charts/security
   version: 4.5.2
-- name: quest-module
-  repository: file://./charts/quest-module
+- name: quest
+  repository: file://./charts/quest
   version: 4.5.2
-- name: keymanager-module
-  repository: file://./charts/keymanager-module
+- name: keymanager
+  repository: file://./charts/keymanager
   version: 4.5.2
-- name: unify-module
-  repository: file://./charts/unify-module
+- name: unify
+  repository: file://./charts/unify
   version: 4.5.2
-- name: korehq-module
-  repository: file://./charts/korehq-module
+- name: korehq
+  repository: file://./charts/korehq
   version: 4.5.2
-- name: docs-module
-  repository: file://./charts/docs-module
+- name: docs
+  repository: file://./charts/docs
   version: 4.5.2
-- name: charts-module
-  repository: file://./charts/charts-module
+- name: charts
+  repository: file://./charts/charts
   version: 4.5.2
 - name: atomicswap-module
   repository: file://./charts/atomicswap-module
