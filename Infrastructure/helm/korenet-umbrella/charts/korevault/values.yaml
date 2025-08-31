@@ -39,9 +39,9 @@ worker:
 migration:
   enabled: true
   image:
-    repository: korenetsacr.azurecr.io/korevault-migrate
+    repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
-    tag: "latest"
+    tag: "4.5.2"
 
 nameOverride: ""
 fullnameOverride: ""
