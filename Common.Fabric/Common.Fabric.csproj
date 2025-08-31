@@ -24,26 +24,7 @@
     <PackageReference Include="Azure.Identity" Version="1.*" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="*.cs" />
-    <Compile Include="Crypto/**/*.cs" />
-    <Compile Include="Consensus/**/*.cs" />
-    <Compile Include="Compliance/**/*.cs" />
-    <Compile Include="Payments/**/*.cs" />
-    <Compile Include="ULL/**/*.cs" />
-    <Compile Include="Logging/**/*.cs" />
-    <Compile Include="Security/**/*.cs" />
-    <Compile Include="Services/**/*.cs" />
-    <Compile Include="Messaging/**/*.cs" />
-    <Compile Include="Audit/**/*.cs" />
-    <Compile Include="Configuration/**/*.cs" />
-    <Compile Include="Models/**/*.cs" />
-    <Compile Include="Utilities/**/*.cs" />
-    <Compile Include="HealthChecks/**/*.cs" />
-    <Compile Include="Crypto/IPQKeyProvider.cs" />
-    <Compile Include="Crypto/IKeyRotationPolicy.cs" />
-    <Compile Include="Crypto/DefaultKeyRotationPolicy.cs" />
-    <Compile Include="Crypto/KyberProviderStub.cs" />
-    <Compile Include="Crypto/KeyManagerStub.cs" />
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
   </ItemGroup>
   <Target Name="LogCompileItems" BeforeTargets="CoreCompile" Condition="'$(CI)' == 'true'">
     <Message Text="Common.Fabric Compile Items: @(Compile)" Importance="High" />
