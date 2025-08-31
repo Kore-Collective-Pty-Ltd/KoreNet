@@ -83,9 +83,9 @@ def execute_wise_transfer():
         'Accept': 'application/json'
     }
     
-    base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
     if os.getenv("ENVIRONMENT") == "development":
-        base = "http://localhost:8081/api"
+        base = "http://localhost:8081/api/v1"
     url = f"{base}/transfer/straight-bank-transfer"
     
     for variant in payload_variants:
