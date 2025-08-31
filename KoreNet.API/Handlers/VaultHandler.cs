@@ -1243,7 +1243,7 @@ namespace KoreNet.API.Handlers
                 string? pdfPath = null;
                 if (request.GenerateSwiftMT103)
                 {
-                    var isDomestic = false;
+                    var isDomestic = string.Equals(request.BeneficiaryCountry?.Trim(), "SOUTH AFRICA", StringComparison.OrdinalIgnoreCase);
                     var mtService = new KoreNet.API.Services.SwiftMt103Service();
                     var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
                         request.Currency,
