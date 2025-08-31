@@ -108,12 +108,17 @@ jobs:
             "mesh-module")
               BUILD_CONTEXT="./GlobalMesh.Dashboard"
               ;;
+            # Services without Dockerfiles - skip gracefully
+            "atomicswap-module"|"bitcoin-node"|"charts-module"|"common-fabric"|"compliance-module"|"controlcenter"|"docs-module"|"flashloan-module"|"flashmint-module"|"governance-module"|"isdo-module"|"keymanager-module"|"korebridge-module"|"korehq-module"|"koreledger-module"|"korenow-module"|"koreoracle-module"|"korerouter-module"|"koretunnel-module"|"korevault-master-module"|"korevault-module"|"paylockx-monitor"|"quest-module"|"security-module"|"smartcontract-module"|"treasury-module"|"unify-module")
+              echo "Skipping Docker build for $SERVICE (service has no Dockerfile - chart-only deployment)"
+              exit 0
+              ;;
             *)
-              # Check if service has a corresponding module directory
-              if [[ -f "./${SERVICE^}.Module/Dockerfile" ]]; then
-                BUILD_CONTEXT="./${SERVICE^}.Module"
-              elif [[ -f "./${SERVICE}/Dockerfile" ]]; then
-                BUILD_CONTEXT="./${SERVICE}"
+              # Check for additional services with Dockerfiles
+              if [[ -f "./KoreSettlement.Module/Dockerfile" && "$SERVICE" == "koresettlement-module" ]]; then
+                BUILD_CONTEXT="./KoreSettlement.Module"
+              elif [[ -f "./Morrison.Module/Dockerfile" && "$SERVICE" == "morrison-module" ]]; then
+                BUILD_CONTEXT="./Morrison.Module"
               else
                 echo "Skipping Docker build for $SERVICE (no Dockerfile found)"
                 exit 0
