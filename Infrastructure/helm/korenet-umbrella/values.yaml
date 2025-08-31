@@ -117,7 +117,7 @@ korenet-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -139,6 +139,9 @@ korenet-api:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      cert-manager.io/cluster-issuer: "azure-sp-issuer"
     hosts:
       - host: api.korenet.cloud
         paths:
@@ -339,7 +342,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -418,7 +421,7 @@ fabric-data:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -437,7 +440,7 @@ treasury-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -456,7 +459,7 @@ koreid-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -475,7 +478,7 @@ korevalues-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -494,7 +497,7 @@ lick-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -513,7 +516,7 @@ korepulse-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -532,7 +535,7 @@ stablecoin-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -570,7 +573,7 @@ common-fabric:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/common-fabric
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -587,9 +590,9 @@ common-fabric:
 postgresql:
   enabled: true
   auth:
-    postgresPassword: ""  # Set via environment variable POSTGRES_PASSWORD
+    postgresPassword: "korenet-postgres-password"
     username: "korenet"
-    password: ""  # Set via environment variable POSTGRES_USER_PASSWORD
+    password: "korenet-postgres-password"
     database: "korenet_fabric"
   primary:
     persistence:
@@ -694,6 +697,9 @@ paylockx-monitor:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/rate-limit: "1000"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
       nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
@@ -752,7 +758,7 @@ koredoctor-module:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -776,7 +782,7 @@ koreoracle-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -804,7 +810,7 @@ korebridge-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -834,7 +840,7 @@ korerouter-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -861,7 +867,7 @@ koretunnel-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -893,7 +899,7 @@ web3-vault-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -927,7 +933,7 @@ enhanced-compliance-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -961,7 +967,7 @@ payment-channel-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -999,7 +1005,7 @@ dynamic-liquidity-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1031,7 +1037,7 @@ korevault-master-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1118,6 +1124,10 @@ korevault-module:
     className: "nginx"
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      cert-manager.io/cluster-issuer: "azure-sp-issuer"
     hosts:
       - host: vault.korenet.cloud
         paths:
@@ -1133,7 +1143,7 @@ korehq-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -1159,7 +1169,7 @@ koreledger-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1189,7 +1199,7 @@ korenow-module:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1231,6 +1241,9 @@ stripe-webhook:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      cert-manager.io/cluster-issuer: "azure-sp-issuer"
       nginx.ingress.kubernetes.io/rate-limit: "100"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
     hosts:
