@@ -1,5 +1,5 @@
 apiVersion: v2
-name: isdo-module
+name: isdo
 description: KoreNet ISDO (Initial Stablecoin Distribution Offering) Module Helm Chart
 type: application
 version: 4.5.2

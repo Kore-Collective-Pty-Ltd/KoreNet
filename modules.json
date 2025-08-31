@@ -1,7 +1,7 @@
 {
   "korenet_modules": [
     {
-      "name": "atomicswap-module",
+      "name": "atomicswap",
       "container_name": "atomicswap-service",
       "kubernetes_namespace": "korenet",
       "ingress": "atomicswap-module.korenet.cloud",
@@ -25,7 +25,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "charts-module",
+      "name": "charts",
       "container_name": "charts-module-service",
       "kubernetes_namespace": "korenet",
       "ingress": "charts-module.korenet.cloud",
@@ -41,7 +41,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "compliance-module",
+      "name": "compliance",
       "container_name": "compliance-service",
       "kubernetes_namespace": "korenet",
       "ingress": "compliance-module.korenet.cloud",
@@ -65,7 +65,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "docs-module",
+      "name": "docs",
       "container_name": "docs-service",
       "kubernetes_namespace": "korenet",
       "ingress": "docs-module.korenet.cloud",
@@ -81,7 +81,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "flashloan-module",
+      "name": "flashloan",
       "container_name": "flashloan-service",
       "kubernetes_namespace": "korenet",
       "ingress": "flashloan-module.korenet.cloud",
@@ -89,7 +89,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "flashmint-module",
+      "name": "flashmint",
       "container_name": "flashmint-service",
       "kubernetes_namespace": "korenet",
       "ingress": "flashmint-module.korenet.cloud",
@@ -97,7 +97,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "governance-module",
+      "name": "governance",
       "container_name": "governance-service",
       "kubernetes_namespace": "korenet",
       "ingress": "governance-module.korenet.cloud",
@@ -105,7 +105,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "isdo-module",
+      "name": "isdo",
       "container_name": "isdo-service",
       "kubernetes_namespace": "korenet",
       "ingress": "isdo-module.korenet.cloud",
@@ -113,7 +113,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "keymanager-module",
+      "name": "keymanager",
       "container_name": "keymanager-service",
       "kubernetes_namespace": "korenet",
       "ingress": "keymanager-module.korenet.cloud",
@@ -121,7 +121,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "korebridge-module",
+      "name": "korebridge",
       "container_name": "korebridge-service",
       "kubernetes_namespace": "korenet",
       "ingress": "korebridge-module.korenet.cloud",
@@ -129,7 +129,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "koredoctor-module",
+      "name": "koredoctor",
       "container_name": "koredoctor-service",
       "kubernetes_namespace": "korenet",
       "ingress": "koredoctor-module.korenet.cloud",
@@ -137,7 +137,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "korehq-module",
+      "name": "korehq",
       "container_name": "korehq-service",
       "kubernetes_namespace": "korenet",
       "ingress": "korehq-module.korenet.cloud",
@@ -145,7 +145,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "koreid-module",
+      "name": "koreid",
       "container_name": "koreid-service",
       "kubernetes_namespace": "korenet",
       "ingress": "koreid-module.korenet.cloud",
@@ -153,7 +153,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "koreledger-module",
+      "name": "koreledger",
       "container_name": "koreledger-service",
       "kubernetes_namespace": "korenet",
       "ingress": "koreledger-module.korenet.cloud",
@@ -169,7 +169,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "korenow-module",
+      "name": "korenow",
       "container_name": "korenow-service",
       "kubernetes_namespace": "korenet",
       "ingress": "korenow-module.korenet.cloud",
@@ -177,7 +177,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "koreoracle-module",
+      "name": "koreoracle",
       "container_name": "koreoracle-service",
       "kubernetes_namespace": "korenet",
       "ingress": "koreoracle-module.korenet.cloud",
@@ -185,7 +185,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "korepulse-module",
+      "name": "korepulse",
       "container_name": "korepulse-service",
       "kubernetes_namespace": "korenet",
       "ingress": "korepulse-module.korenet.cloud",
@@ -193,7 +193,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "korerouter-module",
+      "name": "korerouter",
       "container_name": "korerouter-service",
       "kubernetes_namespace": "korenet",
       "ingress": "korerouter-module.korenet.cloud",
@@ -201,7 +201,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "koretunnel-module",
+      "name": "koretunnel",
       "container_name": "koretunnel-service",
       "kubernetes_namespace": "korenet",
       "ingress": "koretunnel-module.korenet.cloud",
@@ -209,7 +209,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "korevalues-module",
+      "name": "korevalues",
       "container_name": "korevalues-service",
       "kubernetes_namespace": "korenet",
       "ingress": "korevalues-module.korenet.cloud",
@@ -217,7 +217,7 @@
       "current_version": "4.5.2"
     },
     {
-      "name": "korevault-master-module",
+      "name": "korevault-master",
       "container_name": "korevault-master-service",
       "kubernetes_namespace": "korenet",
       "ingress": "korevault-master-module.korenet.cloud",

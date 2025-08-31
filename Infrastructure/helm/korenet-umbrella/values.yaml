@@ -128,22 +128,22 @@ korenet-api:
 fabric-data:
   enabled: true
   
-treasury-module:
+treasury:
   enabled: true
   
-koreid-module:
+koreid:
   enabled: true
   
-korevalues-module:
+korevalues:
   enabled: true
   
-lick-module:
+lick:
   enabled: true
   
-korepulse-module:
+korepulse:
   enabled: true
   
-stablecoin-module:
+stablecoin:
   enabled: true
   
 controlcenter:
@@ -152,25 +152,25 @@ controlcenter:
 common-fabric:
   enabled: true
   
-koredoctor-module:
+koredoctor:
   enabled: true
 
-keymanager-module:
+keymanager:
   enabled: true
   
-korebridge-module:
+korebridge:
   enabled: true
   
-atomicswap-module:
+atomicswap:
   enabled: true
 
-vale-module:
+vale:
   enabled: true
 
-korevault-module:
+korevault:
   enabled: true
   
-korevault-master-module:
+korevault-master:
   enabled: true
 
 bitcoin-node:
@@ -182,73 +182,73 @@ bitcoin-service:
 cryptohost-service:
   enabled: true
 
-payblockx-module:
+payblockx:
   enabled: true
   
-koretreasurey-module:
+koretreasurey:
   enabled: true
   
-watchdog-module:
+watchdog:
   enabled: true
 
 stripe-webhook:
   enabled: true
   
-korenow-module:
+korenow:
   enabled: true
   
-koreledger-module:
+koreledger:
   enabled: true
   
-koreoracle-module:
+koreoracle:
   enabled: true
   
-korerouter-module:
+korerouter:
   enabled: true
   
-mesh-module:
+mesh:
   enabled: true
   
-smartcontract-module:
+smartcontract:
   enabled: true
   
-quest-module:
+quest:
   enabled: true
   
-unify-module:
+unify:
   enabled: true
   
-korehq-module:
+korehq:
   enabled: true
   
-docs-module:
+docs:
   enabled: true
   
-charts-module:
+charts:
   enabled: true
   
-flashloan-module:
+flashloan:
   enabled: true
   
-flashmint-module:
+flashmint:
   enabled: true
   
-koretunnel-module:
+koretunnel:
   enabled: true
   
 paylockx-monitor:
   enabled: true
   
-governance-module:
+governance:
   enabled: true
   
-compliance-module:
+compliance:
   enabled: true
   
-security-module:
+security:
   enabled: true
   
-isdo-module:
+isdo:
   enabled: true
 
 postgresql:

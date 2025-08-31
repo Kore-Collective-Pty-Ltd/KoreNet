@@ -1,5 +1,5 @@
 apiVersion: v2
-name: korepulse-module
+name: korepulse
 description: KoreNet Pulse Module Helm Chart
 type: application
 version: 4.5.2

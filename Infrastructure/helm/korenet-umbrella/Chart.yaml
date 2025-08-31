@@ -26,58 +26,58 @@ dependencies:
     version: "4.5.2"
     repository: "file://./charts/fabric-data"
     condition: fabric-data.enabled
-  - name: treasury-module
+  - name: treasury
     version: "4.5.2"
-    repository: "file://./charts/treasury-module"
-    condition: treasury-module.enabled
-  - name: koreid-module
+    repository: "file://./charts/treasury"
+    condition: treasury.enabled
+  - name: koreid
     version: "4.5.2"
-    repository: "file://./charts/koreid-module"
-    condition: koreid-module.enabled
-  - name: korevalues-module
+    repository: "file://./charts/koreid"
+    condition: koreid.enabled
+  - name: korevalues
     version: "4.5.2"
-    repository: "file://./charts/korevalues-module"
-    condition: korevalues-module.enabled
-  - name: lick-module
+    repository: "file://./charts/korevalues"
+    condition: korevalues.enabled
+  - name: lick
     version: "4.5.2"
-    repository: "file://./charts/lick-module"
-    condition: lick-module.enabled
-  - name: korepulse-module
+    repository: "file://./charts/lick"
+    condition: lick.enabled
+  - name: korepulse
     version: "4.5.2"
-    repository: "file://./charts/korepulse-module"
-    condition: korepulse-module.enabled
-  - name: stablecoin-module
+    repository: "file://./charts/korepulse"
+    condition: korepulse.enabled
+  - name: stablecoin
     version: "4.5.2"
-    repository: "file://./charts/stablecoin-module"
-    condition: stablecoin-module.enabled
+    repository: "file://./charts/stablecoin"
+    condition: stablecoin.enabled
   - name: controlcenter
     version: "4.5.2"
     repository: "file://./charts/controlcenter"
-    condition: controlcenter-module.enabled
+    condition: controlcenter.enabled
   - name: common-fabric
     version: "4.5.2"
     repository: "file://./charts/common-fabric"
     condition: common-fabric.enabled
-  - name: koredoctor-module
+  - name: koredoctor
     version: "4.5.2"
-    repository: "file://./charts/koredoctor-module"
-    condition: koredoctor-module.enabled
-  - name: koreoracle-module
+    repository: "file://./charts/koredoctor"
+    condition: koredoctor.enabled
+  - name: koreoracle
     version: "4.5.2"
-    repository: "file://./charts/koreoracle-module"
-    condition: koreoracle-module.enabled
-  - name: korebridge-module
+    repository: "file://./charts/koreoracle"
+    condition: koreoracle.enabled
+  - name: korebridge
     version: "4.5.2"
-    repository: "file://./charts/korebridge-module"
-    condition: korebridge-module.enabled
-  - name: korerouter-module
+    repository: "file://./charts/korebridge"
+    condition: korebridge.enabled
+  - name: korerouter
     version: "4.5.2"
-    repository: "file://./charts/korerouter-module"
-    condition: korerouter-module.enabled
-  - name: korevault-module
+    repository: "file://./charts/korerouter"
+    condition: korerouter.enabled
+  - name: korevault
     version: "4.5.2"
-    repository: "file://./charts/korevault-module"
-    condition: korevault-module.enabled
+    repository: "file://./charts/korevault"
+    condition: korevault.enabled
   - name: postgresql
     version: "12.1.9"
     repository: "https://charts.bitnami.com/bitnami"

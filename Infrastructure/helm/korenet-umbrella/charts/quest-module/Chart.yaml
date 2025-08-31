@@ -1,5 +1,5 @@
 apiVersion: v2
-name: quest-module
+name: quest
 description: KoreNet Quest Module Helm Chart
 type: application
 version: 4.5.2
