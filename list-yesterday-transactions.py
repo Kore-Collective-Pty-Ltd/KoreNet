@@ -6,11 +6,13 @@ Retrieves transaction history from KoreNet audit logs and vault systems
 
 import requests
 import json
+import os
 from datetime import datetime, timedelta
 from typing import List, Dict, Any
 
-BASE_URL = "https://api.korenet.cloud"
-FALLBACK_URL = "https://api.korenet.cloud/api"
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE_URL = "http://localhost:8081/api"
 
 def get_yesterday_date_range():
     """Get yesterday's date range for filtering"""
@@ -26,8 +28,9 @@ def get_yesterday_date_range():
 
 def get_auth_headers():
     """Get authentication headers for API requests"""
+    token = os.getenv("KORENET_BEARER_TOKEN", "")
     return {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiZXhwIjoxNzU3MzQ0NTIxLCJpYXQiOjE3MjA4NzI1MjEsIm5hbWUiOiJCcnlhbiBNYWlkZW4iLCJlbWFpbCI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJyb2xlIjoic3VwZXJhZG1pbiJ9.signature",
+        "Authorization": f"Bearer {token}" if token else "",
         "Content-Type": "application/json"
     }
 
@@ -45,7 +48,7 @@ def get_audit_trail_transactions(date_range: Dict[str, str]) -> List[Dict[str, A
         }
         
         response = requests.post(
-            f"{BASE_URL}/api/audit/get-audit-trail",
+            f"{API_BASE_URL}/audit/get-audit-trail",
             json=payload,
             headers=get_auth_headers(),
             timeout=30
@@ -87,7 +90,7 @@ def get_vault_transactions(date_range: Dict[str, str]) -> List[Dict[str, Any]]:
             }
             
             response = requests.get(
-                f"{BASE_URL}/api/v1/admin/vault/{vault_id}/transactions",
+                f"{API_BASE_URL}/v1/admin/vault/{vault_id}/transactions",
                 params=params,
                 headers=get_auth_headers(),
                 timeout=30
@@ -125,7 +128,7 @@ def get_blockchain_transactions(date_range: Dict[str, str]) -> List[Dict[str, An
         }
         
         response = requests.post(
-            f"{BASE_URL}/api/validator/transaction-history",
+            f"{API_BASE_URL}/validator/transaction-history",
             json=payload,
             headers=get_auth_headers(),
             timeout=30
@@ -163,7 +166,7 @@ def get_transfer_operations(date_range: Dict[str, str]) -> List[Dict[str, Any]]:
         }
         
         response = requests.post(
-            f"{BASE_URL}/api/transfer/transaction-history",
+            f"{API_BASE_URL}/transfer/transaction-history",
             json=payload,
             headers=get_auth_headers(),
             timeout=30
