@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/api
+  repository: korenetsacr.azurecr.io/charts
   pullPolicy: IfNotPresent
   tag: "4.5.2"
 

@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/api
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
   tag: "4.5.2"
 

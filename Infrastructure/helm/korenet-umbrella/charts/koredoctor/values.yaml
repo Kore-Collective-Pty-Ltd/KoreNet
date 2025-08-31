@@ -3,7 +3,7 @@ enabled: true
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/api
+  repository: korenetsacr.azurecr.io/doctor
   pullPolicy: Always
   tag: "4.5.2"
 
