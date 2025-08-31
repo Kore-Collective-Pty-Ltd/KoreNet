@@ -112,7 +112,7 @@ env:
   - name: WiseBusiness__BaseUrl
     value: "https://api.transferwise.com"
   - name: DEPLOY_NONCE
-    value: "flash-20250830-230121"
+    value: "flash-20250831-002835"
 configMapRefs: []
 secretRefs:
   - korenet-secrets
