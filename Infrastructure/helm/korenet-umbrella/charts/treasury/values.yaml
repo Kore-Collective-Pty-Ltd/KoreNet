@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/treasury
+  repository: korenetsacr.azurecr.io/treasury
   pullPolicy: Always
   tag: "latest"
 
