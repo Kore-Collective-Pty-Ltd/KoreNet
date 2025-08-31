@@ -1,8 +1,8 @@
-{{- define "docs-module.name" -}}
+{{- define "docs.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "docs-module.fullname" -}}
+{{- define "docs.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "docs-module.chart" -}}
+{{- define "docs.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "docs-module.labels" -}}
-helm.sh/chart: {{ include "docs-module.chart" . }}
-{{ include "docs-module.selectorLabels" . }}
+{{- define "docs.labels" -}}
+helm.sh/chart: {{ include "docs.chart" . }}
+{{ include "docs.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "docs-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "docs-module.name" . }}
+{{- define "docs.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "docs.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "docs-module.serviceAccountName" -}}
+{{- define "docs.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "docs-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "docs.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

@@ -1,8 +1,8 @@
-{{- define "atomicswap-module.name" -}}
+{{- define "atomicswap.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "atomicswap-module.fullname" -}}
+{{- define "atomicswap.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "atomicswap-module.chart" -}}
+{{- define "atomicswap.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "atomicswap-module.labels" -}}
-helm.sh/chart: {{ include "atomicswap-module.chart" . }}
-{{ include "atomicswap-module.selectorLabels" . }}
+{{- define "atomicswap.labels" -}}
+helm.sh/chart: {{ include "atomicswap.chart" . }}
+{{ include "atomicswap.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "atomicswap-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "atomicswap-module.name" . }}
+{{- define "atomicswap.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "atomicswap.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "atomicswap-module.serviceAccountName" -}}
+{{- define "atomicswap.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "atomicswap-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "atomicswap.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

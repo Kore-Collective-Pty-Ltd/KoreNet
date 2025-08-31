@@ -1,14 +1,14 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "isdo-module.fullname" . }}
+  name: {{ include "isdo.fullname" . }}
   labels:
-    {{- include "isdo-module.labels" . | nindent 4 }}
+    {{- include "isdo.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "isdo-module.selectorLabels" . | nindent 6 }}
+      {{- include "isdo.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -16,9 +16,9 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "isdo-module.selectorLabels" . | nindent 8 }}
+        {{- include "isdo.selectorLabels" . | nindent 8 }}
     spec:
-      serviceAccountName: {{ include "isdo-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "isdo.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:

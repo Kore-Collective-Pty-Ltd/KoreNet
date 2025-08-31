@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "koreledger-module.fullname" . }}
+  name: {{ include "koreledger.fullname" . }}
   labels:
-    {{- include "koreledger-module.labels" . | nindent 4 }}
+    {{- include "koreledger.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -12,4 +12,4 @@ spec:
       protocol: TCP
       name: http
   selector:
-    {{- include "koreledger-module.selectorLabels" . | nindent 4 }}
+    {{- include "koreledger.selectorLabels" . | nindent 4 }}

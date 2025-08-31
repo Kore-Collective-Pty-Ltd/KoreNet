@@ -1,14 +1,14 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "koretunnel-module.name" -}}
+{{- define "koretunnel.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Create a default fully qualified app name.
 */}}
-{{- define "koretunnel-module.fullname" -}}
+{{- define "koretunnel.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -24,16 +24,16 @@ Create a default fully qualified app name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "koretunnel-module.chart" -}}
+{{- define "koretunnel.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "koretunnel-module.labels" -}}
-helm.sh/chart: {{ include "koretunnel-module.chart" . }}
-{{ include "koretunnel-module.selectorLabels" . }}
+{{- define "koretunnel.labels" -}}
+helm.sh/chart: {{ include "koretunnel.chart" . }}
+{{ include "koretunnel.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -43,7 +43,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "koretunnel-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "koretunnel-module.name" . }}
+{{- define "koretunnel.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "koretunnel.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}

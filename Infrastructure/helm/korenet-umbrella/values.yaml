@@ -435,7 +435,7 @@ fabric-data:
       cpu: 50m
       memory: 64Mi
 
-treasury-module:
+treasury:
   enabled: true
   replicaCount: 1
   image:
@@ -454,7 +454,7 @@ treasury-module:
       cpu: 50m
       memory: 64Mi
 
-koreid-module:
+koreid:
   enabled: true
   replicaCount: 1
   image:
@@ -473,7 +473,7 @@ koreid-module:
       cpu: 50m
       memory: 64Mi
 
-korevalues-module:
+korevalues:
   enabled: true
   replicaCount: 1
   image:
@@ -492,7 +492,7 @@ korevalues-module:
       cpu: 50m
       memory: 64Mi
 
-lick-module:
+lick:
   enabled: true
   replicaCount: 1
   image:
@@ -511,7 +511,7 @@ lick-module:
       cpu: 50m
       memory: 64Mi
 
-korepulse-module:
+korepulse:
   enabled: true
   replicaCount: 1
   image:
@@ -530,7 +530,7 @@ korepulse-module:
       cpu: 50m
       memory: 64Mi
 
-stablecoin-module:
+stablecoin:
   enabled: true
   replicaCount: 1
   image:
@@ -753,7 +753,7 @@ security:
   rbac:
     enabled: true
 
-koredoctor-module:
+koredoctor:
   enabled: true
   replicaCount: 1
   image:
@@ -777,7 +777,7 @@ koredoctor-module:
     - name: ASPNETCORE_URLS
       value: "http://0.0.0.0:80"
 
-koreoracle-module:
+koreoracle:
   enabled: true
   replicaCount: 2
   image:
@@ -805,7 +805,7 @@ koreoracle-module:
       cpu: 100m
       memory: 512Mi
 
-korebridge-module:
+korebridge:
   enabled: true
   replicaCount: 2
   image:
@@ -835,7 +835,7 @@ korebridge-module:
       cpu: 100m
       memory: 512Mi
 
-korerouter-module:
+korerouter:
   enabled: true
   replicaCount: 2
   image:
@@ -862,7 +862,7 @@ korerouter-module:
     requests:
       cpu: 100m
       memory: 512Mi
-koretunnel-module:
+koretunnel:
   enabled: true
   replicaCount: 2
   image:
@@ -894,7 +894,7 @@ koretunnel-module:
       cpu: 100m
       memory: 256Mi
 
-web3-vault-module:
+web3-vault:
   enabled: true
   replicaCount: 2
   image:
@@ -928,7 +928,7 @@ web3-vault-module:
       cpu: 150m
       memory: 256Mi
 
-enhanced-compliance-module:
+enhanced-compliance:
   enabled: true
   replicaCount: 2
   image:
@@ -962,7 +962,7 @@ enhanced-compliance-module:
       cpu: 100m
       memory: 192Mi
 
-payment-channel-module:
+payment-channel:
   enabled: true
   replicaCount: 2
   image:
@@ -1000,7 +1000,7 @@ payment-channel-module:
       cpu: 100m
       memory: 256Mi
 
-dynamic-liquidity-module:
+dynamic-liquidity:
   enabled: true
   replicaCount: 2
   image:
@@ -1032,7 +1032,7 @@ dynamic-liquidity-module:
       cpu: 125m
       memory: 256Mi
 
-korevault-master-module:
+korevault-master:
   enabled: true
   replicaCount: 2
   image:
@@ -1075,7 +1075,7 @@ korevault-master-module:
     requests:
       cpu: 200m
       memory: 512Mi
-korevault-module:
+korevault:
   enabled: true
   api:
     enabled: true
@@ -1138,7 +1138,7 @@ korevault-module:
         hosts:
           - vault.korenet.cloud
 
-korehq-module:
+korehq:
   enabled: true
   replicaCount: 2
   image:
@@ -1164,7 +1164,7 @@ korehq-module:
       cpu: 250m
       memory: 256Mi
 
-koreledger-module:
+koreledger:
   enabled: true
   replicaCount: 2
   image:
@@ -1194,7 +1194,7 @@ koreledger-module:
       cpu: 100m
       memory: 256Mi
 
-korenow-module:
+korenow:
   enabled: true
   replicaCount: 2
   image:

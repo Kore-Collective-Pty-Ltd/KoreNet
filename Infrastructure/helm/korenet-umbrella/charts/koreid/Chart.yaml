@@ -1,5 +1,5 @@
 apiVersion: v2
-name: koreid-module
+name: koreid
 description: KoreNet Identity Module Helm Chart
 type: application
 version: 2.0.0

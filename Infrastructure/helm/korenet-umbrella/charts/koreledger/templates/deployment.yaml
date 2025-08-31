@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "koreledger-module.fullname" . }}
+  name: {{ include "koreledger.fullname" . }}
   labels:
-    {{- include "koreledger-module.labels" . | nindent 4 }}
+    {{- include "koreledger.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "koreledger-module.selectorLabels" . | nindent 6 }}
+      {{- include "koreledger.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -18,13 +18,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "koreledger-module.selectorLabels" . | nindent 8 }}
+        {{- include "koreledger.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "koreledger-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "koreledger.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:

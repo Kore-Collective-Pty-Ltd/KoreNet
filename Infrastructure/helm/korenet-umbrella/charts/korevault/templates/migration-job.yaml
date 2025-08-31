@@ -2,9 +2,9 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ include "korevault-module.fullname" . }}-migration
+  name: {{ include "korevault.fullname" . }}-migration
   labels:
-    {{- include "korevault-module.labels" . | nindent 4 }}
+    {{- include "korevault.labels" . | nindent 4 }}
     app.kubernetes.io/component: migration
   annotations:
     "helm.sh/hook": pre-install,pre-upgrade
@@ -15,7 +15,7 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "korevault-module.selectorLabels" . | nindent 8 }}
+        {{- include "korevault.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: migration
     spec:
       restartPolicy: Never
@@ -23,7 +23,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "korevault-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "korevault.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:

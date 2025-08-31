@@ -2,14 +2,14 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ include "koreledger-module.fullname" . }}
+  name: {{ include "koreledger.fullname" . }}
   labels:
-    {{- include "koreledger-module.labels" . | nindent 4 }}
+    {{- include "koreledger.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ include "koreledger-module.fullname" . }}
+    name: {{ include "koreledger.fullname" . }}
   minReplicas: {{ .Values.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}
   metrics:

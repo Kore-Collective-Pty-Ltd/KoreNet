@@ -1,7 +1,7 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "flashloan-module.name" -}}
+{{- define "flashloan.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
@@ -10,7 +10,7 @@ Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
 If release name contains chart name it will be used as a full name.
 */}}
-{{- define "flashloan-module.fullname" -}}
+{{- define "flashloan.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -26,16 +26,16 @@ If release name contains chart name it will be used as a full name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "flashloan-module.chart" -}}
+{{- define "flashloan.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "flashloan-module.labels" -}}
-helm.sh/chart: {{ include "flashloan-module.chart" . }}
-{{ include "flashloan-module.selectorLabels" . }}
+{{- define "flashloan.labels" -}}
+helm.sh/chart: {{ include "flashloan.chart" . }}
+{{ include "flashloan.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -45,17 +45,17 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "flashloan-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "flashloan-module.name" . }}
+{{- define "flashloan.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "flashloan.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "flashloan-module.serviceAccountName" -}}
+{{- define "flashloan.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "flashloan-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "flashloan.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}

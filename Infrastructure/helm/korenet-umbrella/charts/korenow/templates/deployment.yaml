@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "korenow-module.fullname" . }}
+  name: {{ include "korenow.fullname" . }}
   labels:
-    {{- include "korenow-module.labels" . | nindent 4 }}
+    {{- include "korenow.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "korenow-module.selectorLabels" . | nindent 6 }}
+      {{- include "korenow.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -18,13 +18,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "korenow-module.selectorLabels" . | nindent 8 }}
+        {{- include "korenow.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "korenow-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "korenow.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:

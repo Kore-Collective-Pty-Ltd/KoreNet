@@ -1,7 +1,7 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "korevault-master-module.name" -}}
+{{- define "korevault-master.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
@@ -10,7 +10,7 @@ Create a default fully qualified app name.
 We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
 If release name contains chart name it will be used as a full name.
 */}}
-{{- define "korevault-master-module.fullname" -}}
+{{- define "korevault-master.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -26,16 +26,16 @@ If release name contains chart name it will be used as a full name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "korevault-master-module.chart" -}}
+{{- define "korevault-master.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "korevault-master-module.labels" -}}
-helm.sh/chart: {{ include "korevault-master-module.chart" . }}
-{{ include "korevault-master-module.selectorLabels" . }}
+{{- define "korevault-master.labels" -}}
+helm.sh/chart: {{ include "korevault-master.chart" . }}
+{{ include "korevault-master.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -45,7 +45,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "korevault-master-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "korevault-master-module.name" . }}
+{{- define "korevault-master.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "korevault-master.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}

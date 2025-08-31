@@ -1,5 +1,5 @@
 apiVersion: v2
-name: compliance-module
+name: compliance
 description: KoreNet Compliance Module Helm Chart
 type: application
 version: 2.0.0
