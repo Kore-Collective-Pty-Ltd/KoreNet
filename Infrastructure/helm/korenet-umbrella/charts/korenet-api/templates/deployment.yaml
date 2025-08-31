@@ -64,6 +64,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: rabbitmq-password
+            - name: ConnectionStrings__RabbitMQ
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: rabbitmq-connection-string
             - name: WiseBusiness__ApiToken
               valueFrom:
                 secretKeyRef:
