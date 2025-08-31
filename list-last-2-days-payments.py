@@ -198,41 +198,34 @@ def process_bunker_data(bunker_data: Dict[str, Any], date: str) -> List[Dict[str
     return transactions
 
 def try_api_endpoints(date_range: Dict[str, str]) -> List[Dict[str, Any]]:
-    """Try to retrieve payments from API endpoints"""
+    """Try to retrieve payments from API endpoint"""
     api_transactions = []
-    
-    for base_url in [BASE_URL, FALLBACK_URL]:
-        print(f"🔍 Trying API endpoint: {base_url}")
-        
-        try:
-            payload = {
-                "startDate": date_range["start"],
-                "endDate": date_range["end"],
-                "includePayments": True,
-                "includeBlockchainTransactions": True,
-                "includeVaultOperations": True
-            }
-            
-            response = requests.post(
-                f"{base_url}/api/audit/get-payment-history",
-                json=payload,
-                headers=get_auth_headers(),
-                timeout=30,
-                verify=False  # Skip SSL verification for testing
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                payments = data.get('payments', [])
-                api_transactions.extend(payments)
-                print(f"✅ Retrieved {len(payments)} payments from audit API")
-                break
-            else:
-                print(f"❌ Audit API error: {response.status_code}")
-                
-        except Exception as e:
-            print(f"❌ API exception: {str(e)}")
-    
+    base_url = API_BASE_URL
+    print(f"🔍 Trying API endpoint: {base_url}")
+    try:
+        payload = {
+            "startDate": date_range["start"],
+            "endDate": date_range["end"],
+            "includePayments": True,
+            "includeBlockchainTransactions": True,
+            "includeVaultOperations": True
+        }
+        response = requests.post(
+            f"{base_url}/audit/get-payment-history",
+            json=payload,
+            headers=get_auth_headers(),
+            timeout=30,
+            verify=False
+        )
+        if response.status_code == 200:
+            data = response.json()
+            payments = data.get('payments', [])
+            api_transactions.extend(payments)
+            print(f"✅ Retrieved {len(payments)} payments from audit API")
+        else:
+            print(f"❌ Audit API error: {response.status_code}")
+    except Exception as e:
+        print(f"❌ API exception: {str(e)}")
     return api_transactions
 
 def generate_payment_summary(payments: List[Dict[str, Any]], date_range: Dict[str, str]) -> None:
