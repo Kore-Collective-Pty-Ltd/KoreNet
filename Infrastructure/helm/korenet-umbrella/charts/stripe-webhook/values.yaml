@@ -46,6 +46,9 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    cert-manager.io/cluster-issuer: "azure-sp-issuer"
     nginx.ingress.kubernetes.io/rate-limit: "100"
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "5"
@@ -153,19 +156,10 @@ networkPolicy:
           port: 53
   targetPort: 3000
 
-resources:
-  requests:
-    cpu: 100m
-    memory: 128Mi
-  limits:
-    cpu: 500m
-    memory: 256Mi
-
 metrics:
   enabled: true
   path: /metrics
   port: 3000
-
 
 secret:
   create: false
@@ -173,7 +167,7 @@ secret:
   key: webhook-secret
   webhookSecretB64: ""
 
-env:
+envFromSecret:
   - name: STRIPE_WEBHOOK_SECRET
     secretName: stripe-webhook-secret
     secretKey: webhook-secret
