@@ -59,32 +59,32 @@ dependencies:
 - name: paylockx-monitor
   repository: file://./charts/paylockx-monitor
   version: 4.5.2
-- name: governance
-  repository: file://./charts/governance
+- name: governance-module
+  repository: file://./charts/governance-module
   version: 4.5.2
-- name: compliance
-  repository: file://./charts/compliance
+- name: compliance-module
+  repository: file://./charts/compliance-module
   version: 4.5.2
-- name: security
-  repository: file://./charts/security
+- name: security-module
+  repository: file://./charts/security-module
   version: 4.5.2
-- name: quest
-  repository: file://./charts/quest
+- name: quest-module
+  repository: file://./charts/quest-module
   version: 4.5.2
-- name: keymanager
-  repository: file://./charts/keymanager
+- name: keymanager-module
+  repository: file://./charts/keymanager-module
   version: 4.5.2
-- name: unify
-  repository: file://./charts/unify
+- name: unify-module
+  repository: file://./charts/unify-module
   version: 4.5.2
-- name: korehq
-  repository: file://./charts/korehq
+- name: korehq-module
+  repository: file://./charts/korehq-module
   version: 4.5.2
-- name: docs
-  repository: file://./charts/docs
+- name: docs-module
+  repository: file://./charts/docs-module
   version: 4.5.2
-- name: charts
-  repository: file://./charts/charts
+- name: charts-module
+  repository: file://./charts/charts-module
   version: 4.5.2
 - name: atomicswap-module
   repository: file://./charts/atomicswap-module
@@ -125,5 +125,5 @@ dependencies:
 - name: cryptohost-service
   repository: file://./charts/cryptohost-service
   version: 4.5.2
-digest: sha256:4008bf7e8977e73d9a18b2a564ea5649a5bde952f509ee58f52e036cef047cb9
-generated: "2025-08-30T18:24:12.689510091Z"
+digest: sha256:c67d64a48df14b686db8475465dfae151dcec244453e8daa74947cc5c2e887fc
+generated: "2025-08-31T22:54:07.727735332Z"
