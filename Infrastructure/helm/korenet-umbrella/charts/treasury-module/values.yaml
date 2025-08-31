@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/treasury-module
+  repository: korenetsacr.azurecr.io/korenet/treasury
   pullPolicy: Always
   tag: "4.5.2"
 

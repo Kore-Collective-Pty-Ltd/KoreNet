@@ -1,5 +1,5 @@
 apiVersion: v2
-name: koreoracle-module
+name: koreoracle
 description: A Helm chart for KoreOracle Module - Blockchain oracle data service
 type: application
 version: 4.5.2

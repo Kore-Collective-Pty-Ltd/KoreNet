@@ -3,7 +3,7 @@ enabled: true
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/koreoracle-module
+  repository: korenetsacr.azurecr.io/korenet/koreoracle
   pullPolicy: Always
   tag: "4.5.2"
 

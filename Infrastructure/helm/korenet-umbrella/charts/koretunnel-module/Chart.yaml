@@ -1,5 +1,5 @@
 apiVersion: v2
-name: koretunnel-module
+name: koretunnel
 description: KoreTunnel Omniversal Integration Module
 type: application
 version: 4.5.2
