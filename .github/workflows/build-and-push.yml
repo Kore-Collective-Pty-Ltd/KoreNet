@@ -138,9 +138,28 @@ jobs:
       - name: Setup kubectl
         uses: azure/setup-kubectl@v3
 
+      - name: Set up Helm
+        uses: azure/setup-helm@v3
+        with:
+          version: '3.12.0'
+
       - name: Get AKS credentials
         run: |
           az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Clean up existing resources
+        run: |
+          NAMESPACE=korenet
+          RELEASE=${{ matrix.service }}
+          
+          # Clean up existing ingress resources that might conflict
+          kubectl delete ingress $RELEASE --namespace $NAMESPACE --ignore-not-found=true || true
+          
+          # Clean up stuck Helm releases
+          helm uninstall $RELEASE --namespace $NAMESPACE || true
+          
+          # Wait for cleanup to complete
+          sleep 10
 
       - name: Helm Upgrade/Install
         run: |
@@ -150,17 +169,18 @@ jobs:
           CHART_DIR="Infrastructure/helm/korenet-umbrella/charts/$RELEASE"
 
           if [[ -d "$CHART_DIR" ]]; then
-            helm uninstall $RELEASE --namespace $NAMESPACE || true
+            echo "Deploying $RELEASE with Helm chart from $CHART_DIR"
             helm upgrade --install $RELEASE $CHART_DIR \
               --namespace $NAMESPACE \
               --create-namespace \
               --values $CHART_DIR/values.yaml \
               --set image.repository=${{ env.REGISTRY }}/$RELEASE \
               --set image.tag=${{ steps.chart-version.outputs.version }} \
-              --timeout 10m \
-              --wait
+              --timeout 15m \
+              --wait \
+              --atomic
           else
-            echo "Skipping Helm deployment for $RELEASE (no chart found)"
+            echo "Skipping Helm deployment for $RELEASE (no chart found at $CHART_DIR)"
           fi
 
   deployment-summary:
@@ -188,3 +208,4 @@ jobs:
 # Container build trigger Sat Aug 30 22:37:35 UTC 2025
 # Force Container Build Workflow Trigger Sat Aug 30 23:12:01 UTC 2025
 # Fix workflow build context paths Sat Aug 30 23:25:00 UTC 2025
+# Fix Helm deployment issues with ingress conflicts and timeouts Sat Aug 31 01:56:15 UTC 2025
