@@ -10,9 +10,9 @@ JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 if os.getenv("ENVIRONMENT") == "development":
-    API_BASE_URL = "http://localhost:8081/api"
+    API_BASE_URL = "http://localhost:8081/api/v1"
 
 def generate_jwt_token() -> str:
     """Generate a JWT token for authentication"""
