@@ -4,13 +4,16 @@ import json
 import jwt
 import datetime
 import uuid
+import os
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
 
 def generate_jwt_token():
+    if not JWT_SECRET:
+        return ""
     payload = {
         'iss': JWT_ISSUER,
         'aud': JWT_AUDIENCE,
@@ -28,19 +31,20 @@ def execute_wise_transfer():
     vault_guid = str(uuid.uuid4())
     print(f"Generated Vault GUID: {vault_guid}")
     
+    wise_token_env = os.getenv("WiseBusiness__ApiToken") or os.getenv("WISE_BUSINESS_API_TOKEN") or ""
     payload_variants = [
         {
             "name": "Wrapped in request field",
             "payload": {
                 "request": {
                     "VaultId": vault_guid,
-                    "BankAccountId": "458148146692943",
+                    "BankAccountId": os.getenv("WISE_EURO_ACCOUNT_ID", "458148146692943"),
                     "Amount": 50.00,
                     "Currency": "USD",
                     "Signers": ["Bryan Maiden"],
                     "SwiftCode": "TRWIBEB1XXX",
                     "BeneficiaryName": "infiinnitepowersystemsllc",
-                    "WiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+                    "WiseApiToken": wise_token_env
                 }
             }
         },
@@ -48,37 +52,41 @@ def execute_wise_transfer():
             "name": "Direct payload structure",
             "payload": {
                 "VaultId": vault_guid,
-                "BankAccountId": "458148146692943",
+                "BankAccountId": os.getenv("WISE_EURO_ACCOUNT_ID", "458148146692943"),
                 "Amount": 50.00,
                 "Currency": "USD",
                 "Signers": ["Bryan Maiden"],
                 "SwiftCode": "TRWIBEB1XXX",
                 "BeneficiaryName": "infiinnitepowersystemsllc",
-                "WiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+                "WiseApiToken": wise_token_env
             }
         },
         {
             "name": "Lowercase field names",
             "payload": {
                 "vaultId": vault_guid,
-                "bankAccountId": "458148146692943",
+                "bankAccountId": os.getenv("WISE_EURO_ACCOUNT_ID", "458148146692943"),
                 "amount": 50.00,
                 "currency": "USD",
                 "signers": ["Bryan Maiden"],
                 "swiftCode": "TRWIBEB1XXX",
                 "beneficiaryName": "infiinnitepowersystemsllc",
-                "wiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+                "wiseApiToken": wise_token_env
             }
         }
     ]
     
+    jwt_token = generate_jwt_token()
     headers = {
-        'Authorization': f'Bearer {generate_jwt_token()}',
+        'Authorization': f'Bearer {jwt_token}' if jwt_token else "",
         'Content-Type': 'application/json',
         'Accept': 'application/json'
     }
     
-    url = "https://api.korenet.cloud/api/transfer/straight-bank-transfer"
+    base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        base = "http://localhost:8081/api"
+    url = f"{base}/transfer/straight-bank-transfer"
     
     for variant in payload_variants:
         print(f"\n🔄 Testing: {variant['name']}")
