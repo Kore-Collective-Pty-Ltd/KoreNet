@@ -36,7 +36,7 @@ namespace Common.Fabric
             services.AddScoped<IEscrowEngineService, EscrowEngineService>();
             services.AddScoped<IConfigMapVaultService, ConfigMapVaultService>();
             services.AddScoped<IConfigMapUpdateService, ConfigMapUpdateService>();
-            services.AddSingleton<IPQKeyProvider, KyberProviderStub;">
+            services.AddSingleton<IPQKeyProvider, KyberProviderStub>();
             services.AddSingleton<IKeyRotationPolicy, DefaultKeyRotationPolicy>();
             services.AddSingleton<IKeyManager, KeyManagerStub>();
 
