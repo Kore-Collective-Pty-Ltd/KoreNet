@@ -27,6 +27,8 @@ using System.Net.Http;
 using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
+ 
+
 
 builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
 builder.Services.AddApplicationInsightsTelemetry();
