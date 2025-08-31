@@ -2,9 +2,9 @@ api:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korevault-services
+    repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
-    tag: "latest"
+    tag: "4.5.2"
   service:
     type: ClusterIP
     port: 80
@@ -21,9 +21,9 @@ worker:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korevault-services
+    repository: korenetsacr.azurecr.io/korenet-api
     pullPolicy: Always
-    tag: "latest"
+    tag: "4.5.2"
   service:
     type: ClusterIP
     port: 80
