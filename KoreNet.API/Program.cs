@@ -263,12 +263,20 @@ builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
 
-builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProviderStub>();
+builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProvider>();
 builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
 
 builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
+builder.Services.AddScoped<Common.Fabric.ULL.IUniversalLiquidityLedgerService, Common.Fabric.ULL.UniversalLiquidityLedgerService>();
+builder.Services.AddScoped<Common.Fabric.Banking.IGlobalBankingIntegrationService, Common.Fabric.Banking.GlobalBankingIntegrationService>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceEngine, Common.Fabric.Compliance.RegulatoryComplianceEngine>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IBaselCalculationService, Common.Fabric.Compliance.BaselCalculationService>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IFatfValidationService, Common.Fabric.Compliance.FatfValidationService>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IOfacScreeningService, Common.Fabric.Compliance.OfacScreeningService>();
+builder.Services.AddScoped<Common.Fabric.Validators.IAzureGlobalValidatorNetwork, Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
+builder.Services.AddScoped<Common.Fabric.CBDC.ICBDCIntegrationService, Common.Fabric.CBDC.CBDCIntegrationService>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 
 builder.Services.AddScoped(provider =>
