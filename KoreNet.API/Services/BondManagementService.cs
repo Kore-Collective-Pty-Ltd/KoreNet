@@ -2,6 +2,7 @@ using KoreNet.API.Models;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
+using Common.Fabric.Models;
 
 namespace KoreNet.API.Services
 {
@@ -296,17 +297,17 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var complianceResult = await _complianceService.ValidateTransactionAsync(
-                    bondId, 25000000m, "USD", jurisdiction);
+                var complianceResult = await _complianceService.ValidateJurisdictionComplianceAsync(
+                    JurisdictionType.SARB, "bond_creation", 25000000.0, bondId);
 
                 await _auditTrail.LogAsync("bond_compliance_validated", new
                 {
                     bondId,
                     jurisdiction,
-                    complianceResult = complianceResult.IsCompliant
+                    complianceResult = complianceResult
                 });
 
-                return complianceResult.IsCompliant;
+                return complianceResult;
             }
             catch (Exception ex)
             {
