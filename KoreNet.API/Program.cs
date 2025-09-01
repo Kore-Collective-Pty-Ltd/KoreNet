@@ -1,3 +1,4 @@
+using Common.Fabric.Payments;
 using KoreNet.API.Services;
 using KoreNet.API.Handlers;
 using Common.Fabric;
@@ -158,6 +159,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
