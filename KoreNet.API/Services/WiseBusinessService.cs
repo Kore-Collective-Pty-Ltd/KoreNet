@@ -240,6 +240,7 @@ namespace KoreNet.API.Services
                 var hasUk = !string.IsNullOrWhiteSpace(req.SortCode) && !string.IsNullOrWhiteSpace(req.AccountNumber);
                 if (!hasIban && !hasUk)
                     return new WiseBusinessTransferResult { Success = false, Error = "IBAN or UK sort code + account number required" };
+
                 await _auditTrail.LogAsync("WiseBeneficiaryValidation", new
                 {
                     req.AccountHolder,
@@ -249,16 +250,256 @@ namespace KoreNet.API.Services
                     req.Amount,
                     req.Currency
                 });
+
+                _logger.LogInformation("Creating Wise recipient for GBP transfer to {AccountHolder} for {Amount} {Currency}",
+                    req.AccountHolder, req.Amount, req.Currency);
+
+                var recipientId = await CreateWiseRecipientAsync(req, ct);
+                if (recipientId == null)
+                {
+                    return new WiseBusinessTransferResult { Success = false, Error = "Failed to create Wise recipient" };
+                }
+
+                var quote = await GetGbpTransferQuoteAsync(req.Amount, ct);
+                if (!quote.Success)
+                {
+                    return new WiseBusinessTransferResult { Success = false, Error = $"Failed to get transfer quote: {quote.Error}" };
+                }
+
+                var transferId = await CreateWiseTransferAsync(recipientId, quote.QuoteId, req, ct);
+                if (transferId == null)
+                {
+                    return new WiseBusinessTransferResult { Success = false, Error = "Failed to create Wise transfer" };
+                }
+
+                var fundingResult = await FundWiseTransferAsync(transferId, ct);
+                if (!fundingResult)
+                {
+                    return new WiseBusinessTransferResult { Success = false, Error = "Failed to fund Wise transfer" };
+                }
+
+                await _auditTrail.LogAsync("WiseGbpTransferExecuted", new
+                {
+                    recipientId,
+                    transferId,
+                    quoteId = quote.QuoteId,
+                    accountHolder = req.AccountHolder,
+                    amount = req.Amount,
+                    currency = req.Currency,
+                    sourceBridge = req.SourceBridge,
+                    payoutRoute = req.PayoutRoute
+                });
+
+                _logger.LogInformation("Wise GBP transfer completed successfully: Transfer ID {TransferId}, Recipient ID {RecipientId}",
+                    transferId, recipientId);
+
                 return new WiseBusinessTransferResult
                 {
-                    Success = false,
-                    Error = "Live Wise GBP execution requires production credentials and recipient creation; pending Key Vault config"
+                    Success = true,
+                    TransferId = transferId,
+                    QuoteId = quote.QuoteId,
+                    Status = "transfer_executed",
+                    Amount = req.Amount,
+                    Currency = req.Currency
                 };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in TransferToBeneficiaryAsync");
+                await _auditTrail.LogAsync("WiseGbpTransferError", new
+                {
+                    accountHolder = req?.AccountHolder,
+                    amount = req?.Amount,
+                    currency = req?.Currency,
+                    error = ex.Message
+                });
                 return new WiseBusinessTransferResult { Success = false, Error = ex.Message };
+            }
+        }
+
+        private async Task<string?> CreateWiseRecipientAsync(WiseBeneficiaryRequest req, CancellationToken ct)
+        {
+            try
+            {
+                var hasIban = !string.IsNullOrWhiteSpace(req.Iban);
+                
+                object recipientPayload;
+                
+                if (hasIban)
+                {
+                    recipientPayload = new
+                    {
+                        currency = req.Currency.ToUpper(),
+                        type = "iban",
+                        profile = _profileId,
+                        accountHolderName = req.AccountHolder,
+                        ownedByCustomer = false,
+                        details = new
+                        {
+                            legalType = "PRIVATE",
+                            iban = req.Iban
+                        }
+                    };
+                }
+                else
+                {
+                    recipientPayload = new
+                    {
+                        currency = req.Currency.ToUpper(),
+                        type = "sort_code",
+                        profile = _profileId,
+                        accountHolderName = req.AccountHolder,
+                        ownedByCustomer = false,
+                        details = new
+                        {
+                            legalType = "PRIVATE",
+                            sortCode = req.SortCode,
+                            accountNumber = req.AccountNumber
+                        }
+                    };
+                }
+
+                var jsonPayload = JsonSerializer.Serialize(recipientPayload);
+                var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync($"{_baseUrl}/v1/accounts", content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Wise recipient creation failed: {StatusCode} - {Content}", response.StatusCode, responseContent);
+                    return null;
+                }
+
+                var recipientResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                var recipientId = recipientResponse.GetProperty("id").GetInt32().ToString();
+
+                _logger.LogInformation("Wise recipient created successfully: ID {RecipientId}", recipientId);
+                return recipientId;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating Wise recipient");
+                return null;
+            }
+        }
+
+        private async Task<WiseTransferQuote> GetGbpTransferQuoteAsync(decimal amount, CancellationToken ct)
+        {
+            try
+            {
+                var quotePayload = new
+                {
+                    sourceCurrency = "GBP",
+                    targetCurrency = "GBP",
+                    sourceAmount = amount,
+                    profile = _profileId
+                };
+
+                var jsonPayload = JsonSerializer.Serialize(quotePayload);
+                var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync($"{_baseUrl}/v2/quotes", content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return new WiseTransferQuote { Success = false, Error = $"Quote API error: {response.StatusCode}" };
+                }
+
+                var quoteResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                var quoteId = quoteResponse.GetProperty("id").GetString();
+                var rate = quoteResponse.GetProperty("rate").GetDecimal();
+                var fee = quoteResponse.GetProperty("fee").GetDecimal();
+                var targetAmount = quoteResponse.GetProperty("targetAmount").GetDecimal();
+
+                return new WiseTransferQuote
+                {
+                    Success = true,
+                    QuoteId = quoteId!,
+                    Rate = rate,
+                    Fee = fee,
+                    SourceAmount = amount,
+                    TargetAmount = targetAmount,
+                    SourceCurrency = "GBP",
+                    TargetCurrency = "GBP"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting GBP transfer quote");
+                return new WiseTransferQuote { Success = false, Error = ex.Message };
+            }
+        }
+
+        private async Task<string?> CreateWiseTransferAsync(string recipientId, string quoteId, WiseBeneficiaryRequest req, CancellationToken ct)
+        {
+            try
+            {
+                var transferPayload = new
+                {
+                    targetAccount = int.Parse(recipientId),
+                    quoteUuid = quoteId,
+                    customerTransactionId = Guid.NewGuid().ToString(),
+                    details = new
+                    {
+                        reference = req.Reference ?? $"Vale-Wise Bridge Transfer - {req.AccountHolder}",
+                        transferPurpose = "verification.transfers.purpose.pay.bills",
+                        sourceOfFunds = "verification.source.of.funds.other"
+                    }
+                };
+
+                var jsonPayload = JsonSerializer.Serialize(transferPayload);
+                var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync($"{_baseUrl}/v1/transfers", content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Wise transfer creation failed: {StatusCode} - {Content}", response.StatusCode, responseContent);
+                    return null;
+                }
+
+                var transferResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                var transferId = transferResponse.GetProperty("id").GetInt32().ToString();
+
+                _logger.LogInformation("Wise transfer created successfully: ID {TransferId}", transferId);
+                return transferId;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating Wise transfer");
+                return null;
+            }
+        }
+
+        private async Task<bool> FundWiseTransferAsync(string transferId, CancellationToken ct)
+        {
+            try
+            {
+                var fundingPayload = new
+                {
+                    type = "BALANCE"
+                };
+
+                var fundingContent = new StringContent(JsonSerializer.Serialize(fundingPayload), Encoding.UTF8, "application/json");
+                var fundingResponse = await _httpClient.PostAsync($"{_baseUrl}/v3/profiles/{_profileId}/transfers/{transferId}/payments", fundingContent);
+
+                if (!fundingResponse.IsSuccessStatusCode)
+                {
+                    var fundingError = await fundingResponse.Content.ReadAsStringAsync();
+                    _logger.LogError("Wise transfer funding failed: {StatusCode} - {Content}", fundingResponse.StatusCode, fundingError);
+                    return false;
+                }
+
+                _logger.LogInformation("Wise transfer funded successfully: Transfer ID {TransferId}", transferId);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error funding Wise transfer");
+                return false;
             }
         }
     }
