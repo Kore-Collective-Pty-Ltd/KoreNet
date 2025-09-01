@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 def generate_fixed_jwt_token():
     """Generate JWT token with proper Microsoft identity role claims"""
     
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
     
     try:
         decoded_secret = base64.b64decode(jwt_secret)
