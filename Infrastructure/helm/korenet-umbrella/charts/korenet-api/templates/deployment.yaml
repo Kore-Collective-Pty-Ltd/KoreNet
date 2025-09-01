@@ -63,6 +63,19 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
+            - name: SPECTROCOIN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SPECTROCOIN_API_KEY
+            - name: SPECTROCOIN_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SPECTROCOIN_API_SECRET
+            - name: SPECTROCOIN_BASE_URL
+              value: "https://api.spectrocoin.com"
+
                   key: rabbitmq-password
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
