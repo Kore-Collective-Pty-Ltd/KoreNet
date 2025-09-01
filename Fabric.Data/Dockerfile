@@ -4,8 +4,8 @@ EXPOSE 80
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
-COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 RUN dotnet restore "Fabric.Data/Fabric.Data.csproj"
 COPY . .
 WORKDIR "/src/Fabric.Data"
