@@ -43,8 +43,8 @@ if [ -z "$PFX_PASSWORD" ]; then
 fi
 
 if [ -z "$PFX_PASSWORD" ]; then
-  echo "Missing PFX password"
-  exit 2
+  echo "Warning: PFX password not provided, trying empty password for KoreNet wildcard certificates"
+  PFX_PASSWORD=""
 fi
 
 download_pfx() {
