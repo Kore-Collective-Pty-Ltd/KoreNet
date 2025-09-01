@@ -34,9 +34,9 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (request.TargetIban != "BE55 9050 5002 6644")
+                if (request.TargetIban != "BE55 9050 5002 6644" && request.TargetIban != "GB29WISE00000000000000")
                 {
-                    throw new ArgumentException("Invalid target IBAN for BW Maiden account");
+                    throw new ArgumentException("Invalid target IBAN for authorized Wise accounts");
                 }
 
                 var wisePayload = new
@@ -44,7 +44,7 @@ namespace KoreNet.API.Services
                     targetAccount = new
                     {
                         iban = request.TargetIban,
-                        accountHolderName = "BW Maiden"
+                        accountHolderName = request.TargetIban == "BE55 9050 5002 6644" ? "BW Maiden" : "BLACKSTONE UK"
                     },
                     sourceAmount = new
                     {
@@ -55,23 +55,25 @@ namespace KoreNet.API.Services
                     transferPurpose = "PAYMENT"
                 };
 
+                var accountHolder = request.TargetIban == "BE55 9050 5002 6644" ? "BW Maiden" : "BLACKSTONE UK";
+                
                 await _auditTrail.LogAsync("WiseTransferProcessing", new
                 {
                     targetIban = request.TargetIban,
                     amount = request.Amount,
                     currency = request.Currency,
-                    accountHolder = "BW Maiden"
+                    accountHolder = accountHolder
                 });
 
                 _logger.LogInformation("Wise transfer initiated for {Amount} {Currency} to {AccountHolder}",
-                    request.Amount, request.Currency, "BW Maiden");
+                    request.Amount, request.Currency, accountHolder);
 
                 return new WiseRoutingResult
                 {
                     Success = true,
                     WiseTransferId = _koreIdService.GenerateTransactionKoreId(),
                     Status = "transfer_initiated",
-                    AccountHolder = "BW Maiden",
+                    AccountHolder = accountHolder,
                     TargetIban = request.TargetIban
                 };
             }
