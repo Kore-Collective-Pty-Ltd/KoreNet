@@ -21,7 +21,7 @@ jobs:
       matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set static service matrix
         id: set-matrix
@@ -38,10 +38,10 @@ jobs:
       fail-fast: false
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
 
@@ -146,7 +146,7 @@ jobs:
           fi
 
       - name: Setup kubectl
-        uses: azure/setup-kubectl@v3
+        uses: azure/setup-kubectl@v4
 
       - name: Set up Helm
         uses: azure/setup-helm@v3
@@ -322,10 +322,10 @@ jobs:
     if: always()
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup kubectl
-        uses: azure/setup-kubectl@v3
+        uses: azure/setup-kubectl@v4
 
       - name: Azure Login
         uses: azure/login@v2
@@ -373,7 +373,7 @@ jobs:
           cat $SUMMARY_FILE
 
       - name: Upload summary artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: kore-net-deployment-summary
           path: deployment_summary.txt
