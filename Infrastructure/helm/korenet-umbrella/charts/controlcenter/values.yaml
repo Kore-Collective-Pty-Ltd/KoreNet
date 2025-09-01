@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/controlcenter-backend
   pullPolicy: IfNotPresent
   tag: "4.5.2"
 
