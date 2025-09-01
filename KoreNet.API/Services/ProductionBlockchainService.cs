@@ -1202,8 +1202,8 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
-                var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
+                var okxApiKey = Environment.GetEnvironmentVariable("Bybit_API_key") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
+                var okxSecretKey = Environment.GetEnvironmentVariable("Bybit_API_Secret") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
                 var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
                 
                 if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
@@ -1526,8 +1526,8 @@ namespace KoreNet.API.Services
                     authorizedSigners = new[] { "General Benjii", "BW Maiden" }
                 });
 
-                var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
-                var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
+                var okxApiKey = Environment.GetEnvironmentVariable("Bybit_API_key") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
+                var okxSecretKey = Environment.GetEnvironmentVariable("Bybit_API_Secret") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
                 var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
                 
                 if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
@@ -1671,8 +1671,8 @@ namespace KoreNet.API.Services
                     authorizedSigners = new[] { "General Benjii", "BW Maiden" }
                 });
 
-                var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
-                var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
+                var okxApiKey = Environment.GetEnvironmentVariable("Bybit_API_key") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
+                var okxSecretKey = Environment.GetEnvironmentVariable("Bybit_API_Secret") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
                 var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
                 
                 if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
