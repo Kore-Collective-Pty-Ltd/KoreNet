@@ -33,6 +33,7 @@ def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
         'email': 'bryan@korenet.cloud',
         'role': 'superadmin',
         'roles': 'korevault.write,transfers.read,transfers.write',
+        'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': ['superadmin', 'korevault.write', 'transfers.read', 'transfers.write'],
         'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access',
         'vault_access': ['*'],
         'blockchain_mode': 'PRODUCTION',
