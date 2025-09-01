@@ -104,8 +104,14 @@ def generate_proper_jwt_token():
         return None
 
 def get_auth_token():
-    """Get authentication token using user-provided production token"""
-    return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY4MDU5NTcsImlhdCI6MTc1NjcxOTU1Nywic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6ImtvcmV2YXVsdC53cml0ZSx0cmFuc2ZlcnMucmVhZCx0cmFuc2ZlcnMud3JpdGUiLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZWlkZW50aWZpZXIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIn0.dJDC1F2k2mpNQdEqpTADoe5YjOeQs7LbanSE9kRF8F0"
+    """Get authentication token using SASFI-specific JWT token"""
+    try:
+        with open("sasfi_jwt_token.txt", "r") as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        logger.error("SASFI JWT token file not found - generating new token")
+        from generate_sasfi_jwt_token import generate_sasfi_jwt_token
+        return generate_sasfi_jwt_token()
 
 def get_session():
     """Get requests session with retry strategy"""
@@ -171,7 +177,18 @@ def execute_sasfi_usd_payment():
         logger.info(f"   Amount: ${PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}")
         logger.info(f"   Routing: KORENETVXXX → {EXIM_BANK_BENEFICIARY['correspondent_banks'][0]['swift_code']} → {EXIM_BANK_BENEFICIARY['swift_code']}")
         
-        response = session.post(f"{SWIFT_URL}/nostro-transfer", json=nostro_payment_request, headers=headers, timeout=120)
+        vault_payment_request = {
+            "fromVaultId": "550e8400-e29b-41d4-a716-446655440000",
+            "toVaultId": "EXIM-BANK-UGANDA-USD-VAULT", 
+            "amount": PAYMENT_AMOUNT,
+            "signers": ["bryan@korenet.cloud", "general-benjii"],
+            "currency": PAYMENT_CURRENCY,
+            "reference": f"{PAYMENT_PURPOSE}\nKOREID: {kore_id}",
+            "generateSwiftMT103": True
+        }
+        
+        logger.info("🔄 Trying vault-to-vault endpoint as alternative...")
+        response = session.post(f"{SWIFT_URL}/vault-to-vault", json=vault_payment_request, headers=headers, timeout=120)
         response.raise_for_status()
         result = response.json()
         
