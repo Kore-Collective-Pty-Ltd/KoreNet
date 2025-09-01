@@ -21,6 +21,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateOKXBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
+        Task<BlockchainTransactionResult> CreateVaultToOKXUSDTTransferAsync(double amount);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
     }
 
@@ -1635,6 +1636,151 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("VaultToOKXInternalTransferException", new { error = ex.Message, currency, amount });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionId = string.Empty
+                };
+            }
+        }
+
+        public async Task<BlockchainTransactionResult> CreateVaultToOKXUSDTTransferAsync(double amount)
+        {
+            try
+            {
+                if (amount <= 0 || amount > 50000)
+                {
+                    await _auditTrail.LogAsync("VaultToOKXInvalidUSDTAmount", new { currency = "USDT", amount });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid USDT transfer amount - must be between 0 and 50,000 USDT",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                await _auditTrail.LogAsync("VaultToOKXUSDTTransferInitiated", new
+                {
+                    currency = "USDT",
+                    amount,
+                    vaultId = "KORE-KCSA-EUR500B",
+                    destination = "OKX_EXCHANGE_ACCOUNT",
+                    transferType = "vault_to_okx_usdt_transfer",
+                    timestamp = DateTime.UtcNow,
+                    authorizedSigners = new[] { "General Benjii", "BW Maiden" }
+                });
+
+                var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
+                var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
+                var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
+                
+                if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
+                {
+                    await _auditTrail.LogAsync("OKXCredentialsMissing", new { currency = "USDT", amount });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "OKX API credentials not configured",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var method = "POST";
+                var requestPath = "/api/v5/asset/transfer";
+                
+                var transferData = new
+                {
+                    ccy = "USDT",
+                    amt = amount.ToString("F2"),
+                    from = "6",
+                    to = "18",
+                    type = "0",
+                    subAcct = "main"
+                };
+
+                var body = JsonSerializer.Serialize(transferData);
+                
+                var timestamp = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
+                var message = timestamp + method + requestPath + body;
+                
+                using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(okxSecretKey));
+                var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(message));
+                var signature = Convert.ToBase64String(hash);
+
+                _httpClient.DefaultRequestHeaders.Clear();
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-KEY", okxApiKey);
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-SIGN", signature);
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-TIMESTAMP", timestamp);
+                _httpClient.DefaultRequestHeaders.Add("OK-ACCESS-PASSPHRASE", okxPassphrase);
+
+                var content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync("https://www.okx.com" + requestPath, content);
+                var responseContent = await response.Content.ReadAsStringAsync();
+
+                Console.WriteLine($"[DEBUG] OKX USDT Transfer API Response Status: {response.StatusCode}");
+                Console.WriteLine($"[DEBUG] OKX USDT Transfer API Response Content: {responseContent}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var jsonResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                    
+                    string transferId = null;
+                    
+                    if (jsonResult.TryGetProperty("data", out var dataElement) &&
+                        dataElement.ValueKind == JsonValueKind.Array && 
+                        dataElement.GetArrayLength() > 0 &&
+                        dataElement[0].TryGetProperty("transId", out var transIdElement))
+                    {
+                        transferId = transIdElement.GetString();
+                    }
+                    else if (jsonResult.TryGetProperty("transId", out var directTransIdElement))
+                    {
+                        transferId = directTransIdElement.GetString();
+                    }
+                    else if (jsonResult.TryGetProperty("id", out var idElement))
+                    {
+                        transferId = idElement.GetString();
+                    }
+
+                    await _auditTrail.LogAsync("VaultToOKXUSDTTransferExecuted", new
+                    {
+                        currency = "USDT",
+                        amount,
+                        vaultId = "KORE-KCSA-EUR500B",
+                        transferId,
+                        transferType = "vault_to_okx_usdt_transfer",
+                        timestamp = DateTime.UtcNow,
+                        provider = "OKX",
+                        authorizedSigners = new[] { "General Benjii", "BW Maiden" },
+                        realBlockchainTransaction = true,
+                        rawResponse = responseContent,
+                        destination = "OKX_EXCHANGE_ACCOUNT"
+                    });
+
+                    return new BlockchainTransactionResult
+                    {
+                        Success = true,
+                        TransactionId = transferId ?? $"OKX_USDT_TRANSFER_{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}",
+                        Network = "okx_internal",
+                        WithdrawalId = transferId,
+                        Amount = amount,
+                        Currency = "USDT",
+                        ToAddress = "OKX_EXCHANGE_ACCOUNT"
+                    };
+                }
+
+                await _auditTrail.LogAsync("VaultToOKXUSDTTransferError", new { statusCode = response.StatusCode, error = responseContent, currency = "USDT", amount });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = $"OKX USDT transfer API error {response.StatusCode}: {responseContent}",
+                    TransactionId = string.Empty
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("VaultToOKXUSDTTransferException", new { error = ex.Message, currency = "USDT", amount });
                 return new BlockchainTransactionResult
                 {
                     Success = false,
