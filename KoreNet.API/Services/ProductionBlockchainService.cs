@@ -21,6 +21,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateOKXBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
+        Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
     }
 
@@ -672,6 +673,123 @@ namespace KoreNet.API.Services
                     Success = false,
                     Error = ex.Message,
                     TransactionId = string.Empty
+        public async Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
+                {
+                    await _auditTrail.LogAsync("SpectroInvalidAddress", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid Ethereum address format",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                if (amount <= 0)
+                {
+                    await _auditTrail.LogAsync("SpectroInvalidAmount", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid transfer amount - must be greater than 0",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var baseUrl = Environment.GetEnvironmentVariable("SPECTROCOIN_BASE_URL") ?? _configuration["Blockchain:Spectrocoin:BaseUrl"] ?? "https://api.spectrocoin.com";
+                var apiKey = Environment.GetEnvironmentVariable("SPECTROCOIN_API_KEY") ?? _configuration["Blockchain:Spectrocoin:ApiKey"];
+                var apiSecret = Environment.GetEnvironmentVariable("SPECTROCOIN_API_SECRET") ?? _configuration["Blockchain:Spectrocoin:ApiSecret"];
+
+                if (string.IsNullOrEmpty(apiKey))
+                {
+                    await _auditTrail.LogAsync("SpectroApiKeyMissing", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "SpectroCoin credentials not configured",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var withdrawalData = new
+                {
+                    currency = currency.ToUpper(),
+                    amount = amount.ToString("F8"),
+                    address = toAddress,
+                    network = "ERC20"
+                };
+
+                _httpClient.DefaultRequestHeaders.Clear();
+
+                if (!string.IsNullOrEmpty(apiSecret))
+                {
+                    var path = "/v1/withdrawals";
+                    var body = JsonSerializer.Serialize(withdrawalData);
+                    var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                    var payload = $"{nonce}POST{path}{body}";
+                    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(apiSecret));
+                    var signature = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
+                    _httpClient.DefaultRequestHeaders.Add("X-API-KEY", apiKey);
+                    _httpClient.DefaultRequestHeaders.Add("X-API-NONCE", nonce);
+                    _httpClient.DefaultRequestHeaders.Add("X-API-SIGN", signature);
+                    var response = await _httpClient.PostAsync($"{baseUrl}{path}", new StringContent(body, Encoding.UTF8, "application/json"));
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                        var txId = result.TryGetProperty("txid", out var t1) ? t1.GetString() :
+                                   result.TryGetProperty("transaction_id", out var t2) ? t2.GetString() :
+                                   result.TryGetProperty("id", out var t3) ? t3.GetString() : null;
+                        if (string.IsNullOrEmpty(txId))
+                        {
+                            await _auditTrail.LogAsync("SpectroMissingIdField", new { responseContent });
+                            return new BlockchainTransactionResult { Success = false, Error = "SpectroCoin API response missing ID field" };
+                        }
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalCompleted", new { currency, amount, toAddress, txId, network = "ethereum", timestamp = DateTime.UtcNow });
+                        return new BlockchainTransactionResult { Success = true, TransactionId = txId, Network = "ethereum" };
+                    }
+                    await _auditTrail.LogAsync("SpectroApiError", new { statusCode = response.StatusCode, currency, amount, toAddress, error = responseContent });
+                    return new BlockchainTransactionResult { Success = false, Error = $"SpectroCoin API error {response.StatusCode}", TransactionId = string.Empty };
+                }
+                else
+                {
+                    _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+                    var response = await _httpClient.PostAsync($"{baseUrl}/v1/withdrawals", new StringContent(JsonSerializer.Serialize(withdrawalData), Encoding.UTF8, "application/json"));
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                        var txId = result.TryGetProperty("txid", out var t1) ? t1.GetString() :
+                                   result.TryGetProperty("transaction_id", out var t2) ? t2.GetString() :
+                                   result.TryGetProperty("id", out var t3) ? t3.GetString() : null;
+                        if (string.IsNullOrEmpty(txId))
+                        {
+                            await _auditTrail.LogAsync("SpectroMissingIdField", new { responseContent });
+                            return new BlockchainTransactionResult { Success = false, Error = "SpectroCoin API response missing ID field" };
+                        }
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalCompleted", new { currency, amount, toAddress, txId, network = "ethereum", timestamp = DateTime.UtcNow });
+                        return new BlockchainTransactionResult { Success = true, TransactionId = txId, Network = "ethereum" };
+                    }
+                    var errorMessage = $"SpectroCoin API error {response.StatusCode}";
+                    await _auditTrail.LogAsync("SpectroApiError", new { statusCode = response.StatusCode, currency, amount, toAddress, error = responseContent });
+                    return new BlockchainTransactionResult { Success = false, Error = errorMessage, TransactionId = string.Empty };
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SpectroTransactionError", new { error = ex.Message, currency, amount, toAddress });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionId = string.Empty
+                };
+            }
+        }
+
                 };
             }
         }
