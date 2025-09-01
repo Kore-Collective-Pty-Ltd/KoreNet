@@ -27,8 +27,9 @@ def test_crypto_transfer_endpoint(endpoint_path, use_auth=False):
     if use_auth:
         jwt_token = os.getenv("KORENET_PROD_TOKEN")
         if jwt_token:
-            headers["Authorization"] = f"Bearer {jwt_token}"
-            print(f"Using JWT token: {jwt_token[:50]}...")
+            clean_token = jwt_token.strip().split('\n')[-1] if '\n' in jwt_token else jwt_token.strip()
+            headers["Authorization"] = f"Bearer {clean_token}"
+            print(f"Using JWT token: {clean_token[:50]}...")
         else:
             print("No JWT token found in environment")
     
