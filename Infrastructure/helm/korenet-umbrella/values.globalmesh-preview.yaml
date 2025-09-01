@@ -1,7 +1,7 @@
 globalmeshDashboard:
   enabled: true
   image:
-    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    repository: korenetsacr.azurecr.io/globalmesh-dashboard
     tag: "latest"
     pullPolicy: Always
   service:
