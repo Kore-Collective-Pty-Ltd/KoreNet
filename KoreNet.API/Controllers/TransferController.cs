@@ -4319,5 +4319,140 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
             }
         }
+        [HttpPost("blackstone-uk-dual-routing-transfer")]
+        [Authorize]
+        public async Task<IActionResult> ProcessBlackstoneUkDualRoutingTransfer([FromBody] BlackstoneUkDualTransferRequest request)
+        {
+            try
+            {
+                var requiredSigners = new[] { "General Benjii", "BW Maiden", "settlement.executor@korenet.vip" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    request.SourceVaultId,
+                    requiredSigners,
+                    3
+                );
+
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Blackstone UK transfer requires signatures from General Benjii, BW Maiden, and settlement.executor@korenet.vip" });
+                }
+
+                var sepaTransactionId = _koreIdService.GenerateTransactionKoreId();
+                var ibanTransactionId = _koreIdService.GenerateTransactionKoreId();
+
+                var sepaPayload = new
+                {
+                    messageId = $"SEPA-BLACKSTONE-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    amount = 140000.00m,
+                    currency = "GBP",
+                    creditorIban = "GB29WISE00000000000000",
+                    creditorName = "BLACKSTONE UK",
+                    remittanceInformation = $"SEPA Transfer to Blackstone UK - KoreID: {sepaTransactionId}",
+                    approvedExecution = true
+                };
+
+                var ibanPayload = new
+                {
+                    messageId = $"IBAN-BLACKSTONE-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    amount = 250000.00m,
+                    currency = "GBP",
+                    creditorIban = "GB29WISE00000000000000",
+                    creditorName = "BLACKSTONE UK",
+                    remittanceInformation = $"IBAN Transfer to Blackstone UK - KoreID: {ibanTransactionId}",
+                    approvedExecution = true
+                };
+
+                var barclaysQuantumService = HttpContext.RequestServices.GetRequiredService<IBarclaysQuantumService>();
+                var sepaRequest = new BarclaysWiseRoutingRequest
+                {
+                    Amount = 140000.00m,
+                    Currency = "GBP",
+                    CreditorIban = "GB29WISE00000000000000",
+                    CreditorName = "BLACKSTONE UK",
+                    MessageId = sepaPayload.messageId,
+                    ApprovalId = sepaTransactionId,
+                    ApprovedExecution = true,
+                    RemittanceInformation = sepaPayload.remittanceInformation
+                };
+
+                var sepaResult = await barclaysQuantumService.RouteToWiseAsync(sepaRequest);
+
+                var wiseBusinessService = HttpContext.RequestServices.GetRequiredService<IWiseBusinessService>();
+                var ibanRequest = new KoreNet.API.Services.WiseBusinessTransferRequest
+                {
+                    VaultId = request.SourceVaultId,
+                    Amount = 250000.00m,
+                    Currency = "GBP",
+                    TransactionId = ibanTransactionId,
+                    Reference = ibanPayload.remittanceInformation
+                };
+
+                var ibanResult = await wiseBusinessService.TransferFromVaultToEuroAccountAsync(ibanRequest);
+
+                await _auditTrail.LogAsync("BlackstoneUkDualRoutingTransfer", new
+                {
+                    sourceVaultId = request.SourceVaultId,
+                    totalAmount = 390000.00m,
+                    sepaAmount = 140000.00m,
+                    ibanAmount = 250000.00m,
+                    currency = "GBP",
+                    beneficiary = "BLACKSTONE UK",
+                    sepaTransactionId,
+                    ibanTransactionId,
+                    sepaStatus = sepaResult.Success,
+                    ibanStatus = ibanResult.Success,
+                    executedAt = DateTime.UtcNow,
+                    signers = requiredSigners
+                });
+
+                return Ok(new BlackstoneUkDualTransferResult
+                {
+                    Success = sepaResult.Success && ibanResult.Success,
+                    TotalAmount = 390000.00m,
+                    SepaTransactionId = sepaTransactionId,
+                    IbanTransactionId = ibanTransactionId,
+                    SepaAmount = 140000.00m,
+                    IbanAmount = 250000.00m,
+                    Currency = "GBP",
+                    Beneficiary = "BLACKSTONE UK",
+                    Status = "T+0_IMMEDIATE_SETTLEMENT",
+                    ProcessedAt = DateTime.UtcNow,
+                    Message = "Dual routing transfer to Blackstone UK completed successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BlackstoneUkDualRoutingTransferError", new
+                {
+                    error = ex.Message,
+                    sourceVaultId = request.SourceVaultId,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+    }
+
+    public class BlackstoneUkDualTransferRequest
+    {
+        public string SourceVaultId { get; set; } = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB";
+        public string AuthorizedBy { get; set; } = string.Empty;
+    }
+
+    public class BlackstoneUkDualTransferResult
+    {
+        public bool Success { get; set; }
+        public decimal TotalAmount { get; set; }
+        public string SepaTransactionId { get; set; } = string.Empty;
+        public string IbanTransactionId { get; set; } = string.Empty;
+        public decimal SepaAmount { get; set; }
+        public decimal IbanAmount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Beneficiary { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime ProcessedAt { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
     }
 }
