@@ -1,12 +1,19 @@
 # Azure DNS Configuration Guide for KoreNet
 
-## Overview
-This guide provides instructions for configuring Azure DNS zones for the korenet.cloud and korenet.vip domains to point to the KoreNet Kubernetes cluster.
+## ⚠️ IMPORTANT NOTICE
+**DNS is managed through GoDaddy, NOT Azure DNS zones.**
+This guide is for reference only. Creating Azure DNS zones will conflict with GoDaddy management.
 
-## Prerequisites
+## Current Production Configuration
+- **DNS Management**: GoDaddy (primary)
+- **Ingress Controller IP**: 4.236.240.87 (current production)
+- **Domain**: korenet.cloud and korenet.vip
+- **SSL Certificates**: Azure Key Vault wildcard certificates
+
+## Prerequisites (Historical Reference)
 - Azure subscription with DNS zone management permissions
 - Domain ownership of korenet.cloud and korenet.vip
-- Kubernetes cluster running with external IP `10.99.167.98`
+- Kubernetes cluster running with external IP `4.236.240.87` (updated from 10.99.167.98)
 - Azure CLI or PowerShell installed
 
 ## Deployment Options
@@ -46,35 +53,35 @@ az deployment group create \
 ### korenet.cloud DNS Records
 
 #### A Records
-All subdomains point to Kubernetes ingress IP `10.99.167.98`:
+All subdomains point to Kubernetes ingress IP `4.236.240.87` (updated from 10.99.167.98):
 
 **Application Subdomains:**
 | Subdomain | Type | Value | TTL |
 |-----------|------|-------|-----|
-| api | A | 10.99.167.98 | 300 |
-| hooks | A | 10.99.167.98 | 300 |
-| openbanking | A | 10.99.167.98 | 300 |
-| settlement | A | 10.99.167.98 | 300 |
-| onboarding | A | 10.99.167.98 | 300 |
-| lick | A | 10.99.167.98 | 300 |
-| pulse | A | 10.99.167.98 | 300 |
-| ids | A | 10.99.167.98 | 300 |
-| id | A | 10.99.167.98 | 300 |
-| values | A | 10.99.167.98 | 300 |
-| rrr | A | 10.99.167.98 | 300 |
-| sahara | A | 10.99.167.98 | 300 |
-| control | A | 10.99.167.98 | 300 |
+| api | A | 4.236.240.87 | 300 |
+| hooks | A | 4.236.240.87 | 300 |
+| openbanking | A | 4.236.240.87 | 300 |
+| settlement | A | 4.236.240.87 | 300 |
+| onboarding | A | 4.236.240.87 | 300 |
+| lick | A | 4.236.240.87 | 300 |
+| pulse | A | 4.236.240.87 | 300 |
+| ids | A | 4.236.240.87 | 300 |
+| id | A | 4.236.240.87 | 300 |
+| values | A | 4.236.240.87 | 300 |
+| rrr | A | 4.236.240.87 | 300 |
+| sahara | A | 4.236.240.87 | 300 |
+| control | A | 4.236.240.87 | 300 |
 
 **Customer Production Subdomains:**
 | Subdomain | Type | Value | TTL |
 |-----------|------|-------|-----|
-| admin | A | 10.99.167.98 | 300 |
-| vault | A | 10.99.167.98 | 300 |
-| auth | A | 10.99.167.98 | 300 |
-| chain | A | 10.99.167.98 | 300 |
-| payments | A | 10.99.167.98 | 300 |
-| benjii | A | 10.99.167.98 | 300 |
-| command | A | 10.99.167.98 | 300 |
+| admin | A | 4.236.240.87 | 300 |
+| vault | A | 4.236.240.87 | 300 |
+| auth | A | 4.236.240.87 | 300 |
+| chain | A | 4.236.240.87 | 300 |
+| payments | A | 4.236.240.87 | 300 |
+| benjii | A | 4.236.240.87 | 300 |
+| command | A | 4.236.240.87 | 300 |
 
 #### MX Records for Microsoft 365 Email
 | Name | Type | Priority | Value | TTL |
@@ -90,7 +97,7 @@ All subdomains point to Kubernetes ingress IP `10.99.167.98`:
 ### korenet.vip A Records
 | Subdomain | Type | Value | TTL |
 |-----------|------|-------|-----|
-| * | A | 10.99.167.98 | 300 |
+| * | A | 4.236.240.87 | 300 |
 
 ## Domain Registrar Configuration
 
