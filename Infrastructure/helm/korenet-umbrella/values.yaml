@@ -655,7 +655,7 @@ bitcoin-node:
   replicaCount: 1
   image:
     repository: bitcoin/bitcoin
-    tag: "latest"
+    tag: "26.0"
     pullPolicy: Always
   service:
     type: ClusterIP
