@@ -20,8 +20,8 @@ def execute_direct_okx_transfer():
     """Execute USDT transfer directly via OKX API"""
     print("🔄 Executing direct OKX USDT transfer...")
     
-    okx_api_key = os.getenv("OKX_API_KEY", "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2")
-    okx_secret_key = os.getenv("OKX_SECRET_KEY", "5C9C004E1A82912BDDC7D6F7FA26540C")
+    okx_api_key = os.getenv("Bybit_API_key", "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2")
+    okx_secret_key = os.getenv("Bybit_API_Secret", "5C9C004E1A82912BDDC7D6F7FA26540C")
     okx_passphrase = os.getenv("OKX_PASSPHRASE", "B0zzwell!@#123")
     
     amount = 10000.0
