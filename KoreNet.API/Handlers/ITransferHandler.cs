@@ -31,6 +31,7 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ExecuteEthereumTransferAsync(double amount, string destination, string sourceVault);
         Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
         Task<TransferResult> ProcessLiquidityBridgeCryptoTransferAsync(string sourceBridge, string toAddress, double amount, string currency, string network, string[] signers, bool approvedExecution);
+        Task<TransferResult> ProcessSpectroCoinLiquidityBridgeTransferAsync(TransferRequest request);
         Task<Models.WiseBeneficiaryResult> ProcessWiseBusinessTransferAsync(Models.WiseBeneficiaryRequest request);
  
      }
@@ -64,7 +65,9 @@ namespace KoreNet.API.Handlers
         public bool Success { get; set; }
         public string Error { get; set; } = string.Empty;
         public string TransferId { get; set; } = string.Empty;
+        public string TransactionId { get; set; } = string.Empty;
         public string BlockchainTxId { get; set; } = string.Empty;
+        public string BlockchainTransactionId { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string ExternalAddress { get; set; } = string.Empty;
         public double ConvertedAmount { get; set; }
@@ -74,6 +77,8 @@ namespace KoreNet.API.Handlers
         public string Currency { get; set; } = string.Empty;
         public string Destination { get; set; } = string.Empty;
         public string Source { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
+        public string WithdrawalId { get; set; } = string.Empty;
     }
 
     public class TransferStatus
@@ -83,5 +88,15 @@ namespace KoreNet.API.Handlers
         public string Error { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+    }
+
+    public class TransferRequest
+    {
+        public string Currency { get; set; } = string.Empty;
+        public double Amount { get; set; }
+        public string DestinationAddress { get; set; } = string.Empty;
+        public string Network { get; set; } = string.Empty;
+        public string[] RequiredSigners { get; set; } = Array.Empty<string>();
+        public bool ExecutionApproved { get; set; }
     }
 }
