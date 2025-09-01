@@ -56,7 +56,7 @@ namespace LICK.Module.Services
             return ullLiquid;
         }
 
-        public double ComputeCrossAssetAggregation(IEnumerable<InstitutionLiquidity> institutions, double[] alphaWeights, double[] sigmaCompliance)
+        public double ComputeCrossAssetAggregation(IEnumerable<LICK.Module.Models.InstitutionLiquidity> institutions, double[] alphaWeights, double[] sigmaCompliance)
         {
             if (institutions == null || !institutions.Any()) return 0d;
             
@@ -165,7 +165,7 @@ namespace LICK.Module.Services
             return integral;
         }
 
-        private double ComputeMASL(InstitutionLiquidity institution, double alpha)
+        private double ComputeMASL(LICK.Module.Models.InstitutionLiquidity institution, double alpha)
         {
             if (institution?.AssetLiquidity == null) return 0d;
             
