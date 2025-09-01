@@ -98,9 +98,10 @@ namespace Common.Fabric.Compliance
                 NextValidationDate = DateTime.UtcNow.AddDays(30)
             };
 
-            if (amount > 1000000m) // $1M limit
+            if (amount > 1000000m)
             {
                 result.IsCompliant = false;
+                result.ComplianceLevel = "HIGH_RISK";
                 result.ComplianceChecks.Add(new ComplianceCheck
                 {
                     RuleName = "HIGH_VALUE_TRANSACTION",
@@ -122,7 +123,6 @@ namespace Common.Fabric.Compliance
 
             return result;
         }
-
         public async Task LogComplianceEventAsync(JurisdictionType jurisdiction, string operationType, object details)
         {
             await _auditTrail.LogComplianceEventAsync($"{jurisdiction}_COMPLIANCE", details);
