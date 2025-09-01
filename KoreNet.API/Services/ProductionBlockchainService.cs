@@ -19,6 +19,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateOvexBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateBinanceBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateOKXBitcoinTransferAsync(string currency, double amount, string toAddress);
+        Task<BlockchainTransactionResult> CreateSpectroCoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
@@ -32,6 +33,7 @@ namespace KoreNet.API.Services
 
         private readonly string _tronMainnetUrl = "https://api.trongrid.io";
         private readonly string _ovexApiUrl = "https://api.ovex.io/v2";
+        private readonly string _spectroCoinApiUrl = "https://spectrocoin.com/api/public";
         private readonly string _usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
 
         public ProductionBlockchainService(
@@ -46,6 +48,7 @@ namespace KoreNet.API.Services
 
             var tronApiKey = Environment.GetEnvironmentVariable("TRON_API_KEY") ?? _configuration["Blockchain:Tron:ApiKey"];
             var ovexJwtToken = Environment.GetEnvironmentVariable("OVEX_JWT_TOKEN") ?? _configuration["Blockchain:Ovex:JwtToken"];
+            var spectroCoinApiKey = Environment.GetEnvironmentVariable("SPECTROCOIN_API_KEY") ?? _configuration["Blockchain:SpectroCoin:ApiKey"];
 
             if (!string.IsNullOrEmpty(tronApiKey))
             {
@@ -55,6 +58,11 @@ namespace KoreNet.API.Services
             if (!string.IsNullOrEmpty(ovexJwtToken))
             {
                 _auditTrail.LogAsync("ProductionBlockchainServiceInitialized", new { message = "OVEX JWT token configured from environment" });
+            }
+
+            if (!string.IsNullOrEmpty(spectroCoinApiKey))
+            {
+                _auditTrail.LogAsync("ProductionBlockchainServiceInitialized", new { message = "SpectroCoin API key configured from environment" });
             }
         }
 
@@ -1635,6 +1643,265 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("VaultToOKXInternalTransferException", new { error = ex.Message, currency, amount });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionId = string.Empty
+                };
+            }
+        }
+
+        public async Task<BlockchainTransactionResult> CreateSpectroCoinTransferAsync(string currency, double amount, string toAddress)
+        {
+            return await CreateSpectroCoinTransferWithRetryAsync(currency, amount, toAddress, maxRetries: 10, baseDelaySeconds: 60);
+        }
+
+        private async Task<BlockchainTransactionResult> CreateSpectroCoinTransferWithRetryAsync(string currency, double amount, string toAddress, int maxRetries = 10, int baseDelaySeconds = 60)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(toAddress))
+                {
+                    await _auditTrail.LogAsync("SpectroCoinInvalidAddress", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid destination address",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                if (amount <= 0 || amount > 1000000)
+                {
+                    await _auditTrail.LogAsync("SpectroCoinInvalidAmount", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid transfer amount - must be between 0 and 1,000,000",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var spectroCoinApiKey = Environment.GetEnvironmentVariable("SPECTROCOIN_API_KEY") ?? _configuration["Blockchain:SpectroCoin:ApiKey"];
+
+                await _auditTrail.LogAsync("SpectroCoinTransferAttempt", new
+                {
+                    currency,
+                    amount,
+                    toAddress,
+                    hasApiKey = !string.IsNullOrEmpty(spectroCoinApiKey),
+                    apiKeyLength = spectroCoinApiKey?.Length ?? 0,
+                    apiUrl = _spectroCoinApiUrl,
+                    maxRetries,
+                    baseDelaySeconds
+                });
+
+                if (string.IsNullOrEmpty(spectroCoinApiKey))
+                {
+                    await _auditTrail.LogAsync("SpectroCoinApiKeyMissing", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "SpectroCoin API key not configured - real blockchain transactions only",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var withdrawalData = new
+                {
+                    receivers = new[]
+                    {
+                        new
+                        {
+                            address = toAddress,
+                            amount = amount.ToString("F8"),
+                            currency = currency.ToUpper()
+                        }
+                    }
+                };
+
+                for (int attempt = 1; attempt <= maxRetries; attempt++)
+                {
+                    try
+                    {
+                        await _auditTrail.LogAsync("SpectroCoinRetryAttempt", new
+                        {
+                            attempt,
+                            maxRetries,
+                            currency,
+                            amount,
+                            toAddress,
+                            timestamp = DateTime.UtcNow
+                        });
+
+                        _httpClient.DefaultRequestHeaders.Clear();
+                        _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {spectroCoinApiKey}");
+
+                        var response = await _httpClient.PostAsync(
+                            $"{_spectroCoinApiUrl}/withdrawals/crypto",
+                            new StringContent(JsonSerializer.Serialize(withdrawalData), Encoding.UTF8, "application/json")
+                        );
+
+                        var responseContent = await response.Content.ReadAsStringAsync();
+
+                        await _auditTrail.LogAsync("SpectroCoinApiFullResponse", new
+                        {
+                            statusCode = (int)response.StatusCode,
+                            statusDescription = response.StatusCode.ToString(),
+                            responseContent,
+                            isSuccess = response.IsSuccessStatusCode
+                        });
+
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            await _auditTrail.LogAsync("SpectroCoinApiError", new
+                            {
+                                statusCode = (int)response.StatusCode,
+                                error = $"SpectroCoin API returned {response.StatusCode}: {responseContent}"
+                            });
+
+                            var isRetryableError = ((int)response.StatusCode >= 500) ||
+                                                 response.StatusCode == System.Net.HttpStatusCode.RequestTimeout ||
+                                                 response.StatusCode == System.Net.HttpStatusCode.TooManyRequests;
+
+                            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                            {
+                                await _auditTrail.LogAsync("SpectroCoinUnauthorized", new { currency, amount, toAddress, error = responseContent, attempt });
+                                return new BlockchainTransactionResult
+                                {
+                                    Success = false,
+                                    Error = "Invalid or expired SpectroCoin API key",
+                                    TransactionId = string.Empty
+                                };
+                            }
+                            else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                            {
+                                await _auditTrail.LogAsync("SpectroCoinBadRequest", new { currency, amount, toAddress, error = responseContent, attempt });
+                                return new BlockchainTransactionResult
+                                {
+                                    Success = false,
+                                    Error = $"SpectroCoin API validation error: {responseContent}",
+                                    TransactionId = string.Empty
+                                };
+                            }
+
+                            if (!isRetryableError || attempt == maxRetries)
+                            {
+                                return new BlockchainTransactionResult
+                                {
+                                    Success = false,
+                                    Error = $"SpectroCoin API error {response.StatusCode}: {responseContent}",
+                                    TransactionId = string.Empty
+                                };
+                            }
+
+                            var delay = TimeSpan.FromSeconds(baseDelaySeconds * Math.Pow(2, attempt - 1));
+                            await Task.Delay(delay);
+                            continue;
+                        }
+
+                        if (response.IsSuccessStatusCode)
+                        {
+                            var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+
+                            await _auditTrail.LogAsync("SpectroCoinApiResponse", new { responseContent });
+
+                            var withdrawalId = result.TryGetProperty("id", out var idElement) ? idElement.GetString() :
+                                              result.TryGetProperty("withdrawal_id", out var withdrawalIdElement) ? withdrawalIdElement.GetString() :
+                                              result.TryGetProperty("transaction_id", out var txIdElement) ? txIdElement.GetString() : null;
+
+                            if (string.IsNullOrEmpty(withdrawalId))
+                            {
+                                await _auditTrail.LogAsync("SpectroCoinMissingIdField", new { responseContent });
+                                return new BlockchainTransactionResult { Success = false, Error = "SpectroCoin API response missing ID field" };
+                            }
+
+                            var txId = result.TryGetProperty("txid", out var txIdElement2) ? txIdElement2.GetString() : withdrawalId;
+
+                            await _auditTrail.LogAsync("SpectroCoinProductionWithdrawal", new
+                            {
+                                currency,
+                                amount,
+                                toAddress,
+                                withdrawalId,
+                                txId,
+                                timestamp = DateTime.UtcNow,
+                                successfulAttempt = attempt,
+                                totalAttempts = maxRetries
+                            });
+
+                            return new BlockchainTransactionResult
+                            {
+                                Success = true,
+                                TransactionId = txId,
+                                Network = currency.ToLower(),
+                                WithdrawalId = withdrawalId
+                            };
+                        }
+                    }
+                    catch (HttpRequestException ex)
+                    {
+                        await _auditTrail.LogAsync("SpectroCoinHttpException", new
+                        {
+                            attempt,
+                            maxRetries,
+                            error = ex.Message,
+                            currency,
+                            amount,
+                            toAddress
+                        });
+
+                        if (attempt == maxRetries)
+                        {
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = $"SpectroCoin API connection failed after {maxRetries} attempts: {ex.Message}",
+                                TransactionId = string.Empty
+                            };
+                        }
+
+                        var delay = TimeSpan.FromSeconds(baseDelaySeconds * Math.Pow(2, attempt - 1));
+                        await Task.Delay(delay);
+                    }
+                    catch (TaskCanceledException ex)
+                    {
+                        await _auditTrail.LogAsync("SpectroCoinTimeoutException", new
+                        {
+                            attempt,
+                            maxRetries,
+                            error = ex.Message,
+                            currency,
+                            amount,
+                            toAddress
+                        });
+
+                        if (attempt == maxRetries)
+                        {
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = $"SpectroCoin API timeout after {maxRetries} attempts",
+                                TransactionId = string.Empty
+                            };
+                        }
+
+                        var delay = TimeSpan.FromSeconds(baseDelaySeconds * Math.Pow(2, attempt - 1));
+                        await Task.Delay(delay);
+                    }
+                }
+
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = "SpectroCoin transfer failed after all retry attempts",
+                    TransactionId = string.Empty
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SpectroCoinTransactionError", new { error = ex.Message, toAddress, amount });
                 return new BlockchainTransactionResult
                 {
                     Success = false,
