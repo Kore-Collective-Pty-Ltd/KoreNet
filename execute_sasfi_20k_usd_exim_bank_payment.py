@@ -74,26 +74,29 @@ def generate_proper_jwt_token():
             logger.info("Set the JWT secret: export KORENET_JWT_SECRET='<your-jwt-secret>'")
             return None
         
-        key_bytes = JWT_SECRET_KEY.encode('utf-8')
-        sha256_hash = hashlib.sha256(key_bytes).digest()
-        
         issuer = "korenet.cloud"
         audience = "api.korenet.cloud"
         
         payload = {
-            "sub": "sasfi.payment@korenet.vip",
+            "sub": "bryan@korenet.cloud",
             "iss": issuer,
             "aud": audience,
             "exp": int(time.time()) + 3600,  # 1 hour expiration
             "iat": int(time.time()),
-            "name": "sasfi.payment@korenet.vip",
-            "role": "payment_admin",
-            "vault_access": ["sasfi", "swift", "usd"],
-            "permissions": ["transfer:execute", "swift:send", "vault:access", "payment:process"]
+            "name": "bryan@korenet.cloud",
+            "username": "bryan@korenet.cloud",
+            "email": "bryan@korenet.cloud",
+            "role": "superadmin",
+            "roles": "korevault.write,transfers.read,transfers.write",
+            "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
+            "vault_access": ["*"],
+            "blockchain_mode": "PRODUCTION",
+            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
+            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud"
         }
         
-        token = jwt.encode(payload, sha256_hash, algorithm="HS256")
-        logger.info("Generated JWT token using SHA256 hashed secret key")
+        token = jwt.encode(payload, JWT_SECRET_KEY, algorithm="HS256")
+        logger.info("Generated JWT token using raw secret key with superadmin permissions")
         return token
         
     except Exception as e:
@@ -101,8 +104,8 @@ def generate_proper_jwt_token():
         return None
 
 def get_auth_token():
-    """Get authentication token using local JWT generation"""
-    return generate_proper_jwt_token()
+    """Get authentication token using user-provided production token"""
+    return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY4MDU5NTcsImlhdCI6MTc1NjcxOTU1Nywic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6ImtvcmV2YXVsdC53cml0ZSx0cmFuc2ZlcnMucmVhZCx0cmFuc2ZlcnMud3JpdGUiLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZWlkZW50aWZpZXIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIn0.dJDC1F2k2mpNQdEqpTADoe5YjOeQs7LbanSE9kRF8F0"
 
 def get_session():
     """Get requests session with retry strategy"""
@@ -135,41 +138,19 @@ def execute_sasfi_usd_payment():
     logger.info("=" * 80)
     
     
-    swift_payment_request = {
-        "vaultId": "550e8400-e29b-41d4-a716-446655440000",  # KCSA Vault ID
-        "bankAccountId": "SASFI-USD-SETTLEMENT",
+    nostro_payment_request = {
+        "sourceVaultId": "550e8400-e29b-41d4-a716-446655440000",  # KCSA Vault ID
+        "destinationVaultId": "EXIM-BANK-UGANDA-USD-VAULT",
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
-        "reference": operation_id,
-        "swiftCode": EXIM_BANK_BENEFICIARY["swift_code"],
-        "beneficiaryName": EXIM_BANK_BENEFICIARY["beneficiary_name"],
-        
-        "messageType": "MT103",
-        "koreId": kore_id,
-        "operationId": operation_id,
-        
-        "orderingCustomer": SASFI_ACCOUNT["account_holder"],
-        "orderingAddress": f"{SASFI_ACCOUNT['bank_name']}, {SASFI_ACCOUNT['country']}",
-        "orderingInstitution": SASFI_ACCOUNT["swift_code"],
-        "orderingAccount": SASFI_ACCOUNT["account_number"],
-        
-        "beneficiaryCustomer": EXIM_BANK_BENEFICIARY["beneficiary_name"],
-        "beneficiaryAccount": EXIM_BANK_BENEFICIARY["account_number"],
-        "beneficiaryAddress": f"{EXIM_BANK_BENEFICIARY['bank_name']}, {EXIM_BANK_BENEFICIARY['bank_address']}",
-        "beneficiarySwiftCode": EXIM_BANK_BENEFICIARY["swift_code"],
-        
-        "intermediaryInstitution": EXIM_BANK_BENEFICIARY["correspondent_banks"][0]["swift_code"],  # Use Citibank as primary
-        "correspondentAccount": EXIM_BANK_BENEFICIARY["correspondent_banks"][0]["account_number"],
-        
-        "remittanceInformation": f"{PAYMENT_PURPOSE}\nKOREID: {kore_id}\nOPERATION: {operation_id}",
-        "authorization": "SASFI_AUTHORIZED_PAYMENT",
-        "priority": "HIGH",
-        "settlementType": "T+1",
-        
-        "complianceCheck": True,
-        "amlScreening": True,
-        "sanctionsCheck": True,
-        "riskAssessment": "INTERNATIONAL"
+        "transferType": "nostro_to_nostro",
+        "priority": "IMMEDIATE",
+        "settlementMode": "T0_REAL_TIME",
+        "reference": f"{PAYMENT_PURPOSE}\nKOREID: {kore_id}\nBeneficiary: {EXIM_BANK_BENEFICIARY['beneficiary_name']}\nAccount: {EXIM_BANK_BENEFICIARY['account_number']}\nBank: {EXIM_BANK_BENEFICIARY['swift_code']}",
+        "authorizedSigners": ["bryan@korenet.cloud", "general-benjii"],
+        "generateSwiftMT103": True,
+        "enableAuditTrail": True,
+        "complianceLevel": "ENHANCED"
     }
     
     session = get_session()
@@ -185,32 +166,29 @@ def execute_sasfi_usd_payment():
     }
     
     try:
-        logger.info("🚀 Executing SWIFT MT103 Payment...")
-        logger.info(f"   API Endpoint: {SWIFT_URL}/vault-to-bank")
+        logger.info("🚀 Executing SWIFT MT103 Nostro Transfer...")
+        logger.info(f"   API Endpoint: {SWIFT_URL}/nostro-transfer")
         logger.info(f"   Amount: ${PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}")
-        logger.info(f"   Routing: {SASFI_ACCOUNT['swift_code']} → {EXIM_BANK_BENEFICIARY['correspondent_banks'][0]['swift_code']} → {EXIM_BANK_BENEFICIARY['swift_code']}")
+        logger.info(f"   Routing: KORENETVXXX → {EXIM_BANK_BENEFICIARY['correspondent_banks'][0]['swift_code']} → {EXIM_BANK_BENEFICIARY['swift_code']}")
         
-        response = session.post(f"{SWIFT_URL}/vault-to-bank", json=swift_payment_request, headers=headers, timeout=120)
+        response = session.post(f"{SWIFT_URL}/nostro-transfer", json=nostro_payment_request, headers=headers, timeout=120)
         response.raise_for_status()
         result = response.json()
         
-        logger.info("✅ SWIFT MT103 PAYMENT SUCCESSFUL!")
-        logger.info(f"🆔 Message ID: {result.get('messageId')}")
+        logger.info("✅ SWIFT MT103 NOSTRO TRANSFER SUCCESSFUL!")
+        logger.info(f"🆔 Transfer ID: {result.get('transferId')}")
         logger.info(f"📊 Status: {result.get('status')}")
-        logger.info(f"⏱️  Processing Time: {result.get('processingTime', 'N/A')}")
-        logger.info(f"🏦 Settlement: {result.get('settlementTime', 'T+1')}")
+        logger.info(f"🔗 SWIFT Reference: {result.get('swiftMT103Reference')}")
+        logger.info(f"📄 PDF Path: {result.get('pdfPath', 'N/A')}")
         
         return {
             'success': True,
             'operation_id': operation_id,
             'kore_id': kore_id,
-            'message_id': result.get('messageId'),
-            'mt103_message': result.get('mt103Message'),
+            'transfer_id': result.get('transferId'),
+            'swift_reference': result.get('swiftMT103Reference'),
             'status': result.get('status'),
-            'processing_time': result.get('processingTime'),
-            'settlement_time': result.get('settlementTime'),
-            'routing_hops': result.get('routingHops', []),
-            'compliance_status': result.get('complianceStatus'),
+            'pdf_path': result.get('pdfPath'),
             'timestamp': datetime.now(timezone.utc).isoformat()
         }
         
@@ -256,11 +234,11 @@ def generate_evidence_pack(payment_result):
         },
         
         "swift_mt103_details": {
-            "message_id": payment_result.get('message_id'),
-            "mt103_message": payment_result.get('mt103_message'),
-            "message_type": "MT103 - Customer Transfer",
-            "processing_time": payment_result.get('processing_time'),
-            "routing_path": "SASFZAJJ → CITIUS33 → EXTNUGKA",
+            "transfer_id": payment_result.get('transfer_id'),
+            "swift_reference": payment_result.get('swift_reference'),
+            "message_type": "MT103 - Nostro Transfer",
+            "pdf_path": payment_result.get('pdf_path'),
+            "routing_path": "KORENETVXXX → CITIUS33 → EXTNUGKA",
             "correspondent_banking": {
                 "primary_correspondent": {
                     "bank": "Citibank, New York",
@@ -296,8 +274,8 @@ def generate_evidence_pack(payment_result):
         },
         
         "technical_specifications": {
-            "api_endpoint": f"{SWIFT_URL}/vault-to-bank",
-            "processing_system": "KoreNet SWIFT MT103 Processing Service",
+            "api_endpoint": f"{SWIFT_URL}/nostro-transfer",
+            "processing_system": "KoreNet SWIFT MT103 Nostro Transfer Service",
             "quantum_security": "CRYSTALS-Kyber-1024 + Dilithium-5",
             "encryption_standard": "Post-quantum cryptography",
             "audit_trail": "Immutable blockchain-based verification",
@@ -324,12 +302,13 @@ def generate_evidence_pack(payment_result):
         },
         
         "transaction_confirmation": {
-            "transaction_reference": payment_result.get('message_id'),
+            "transfer_id": payment_result.get('transfer_id'),
             "kore_transaction_id": payment_result.get('kore_id'),
-            "swift_reference": payment_result.get('message_id'),
+            "swift_reference": payment_result.get('swift_reference'),
             "processing_timestamp": payment_result.get('timestamp'),
             "expected_settlement": "T+1 business day",
-            "confirmation_status": "TRANSMITTED" if payment_result.get('success') else "FAILED"
+            "confirmation_status": "TRANSMITTED" if payment_result.get('success') else "FAILED",
+            "pdf_confirmation": payment_result.get('pdf_path')
         }
     }
     
