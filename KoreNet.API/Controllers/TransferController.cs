@@ -4490,6 +4490,63 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
             }
         }
+
+        [HttpPost("spectrocoin-liquidity-bridge-transfer")]
+        public async Task<IActionResult> SpectroCoinLiquidityBridgeTransfer([FromBody] LiquidityBridgeCryptoTransferRequest request)
+        {
+            if (request.Currency?.ToUpper() != "USDT")
+            {
+                return BadRequest(new { error = "Only USDT transfers are supported for SpectroCoin liquidity bridge" });
+            }
+
+            if (request.Network?.ToUpper() != "ERC20" && request.Network?.ToUpper() != "ETHEREUM")
+            {
+                return BadRequest(new { error = "Only ERC20/Ethereum network is supported for SpectroCoin USDT transfers" });
+            }
+
+            if (string.IsNullOrEmpty(request.ToAddress))
+            {
+                return BadRequest(new { error = "Destination address is required" });
+            }
+
+            if (request.Amount <= 0)
+            {
+                return BadRequest(new { error = "Amount must be greater than 0" });
+            }
+
+            if (request.Signers == null || !request.Signers.Contains("bryan-maiden") || !request.Signers.Contains("general-benjii"))
+            {
+                return BadRequest(new { error = "Both bryan-maiden and general-benjii signers are required for SpectroCoin transfers" });
+            }
+
+            var transferRequest = new TransferRequest
+            {
+                Currency = request.Currency,
+                Amount = request.Amount,
+                DestinationAddress = request.ToAddress,
+                Network = request.Network,
+                RequiredSigners = request.Signers,
+                ExecutionApproved = request.ApprovedExecution
+            };
+
+            var result = await _transferHandler.ProcessSpectroCoinLiquidityBridgeTransferAsync(transferRequest);
+
+            if (result.Success)
+            {
+                var regen = await _pdfService.EnqueueRegenerationAsync(result.TransactionId);
+                if (regen.enqueued)
+                {
+                    _pdfQueue.Enqueue(result.TransactionId);
+                }
+            }
+
+            if (!result.Success)
+            {
+                return BadRequest(new { error = result.Error });
+            }
+
+            return Ok(new { success = true, transactionId = result.TransactionId, blockchainTransactionId = result.BlockchainTxId });
+        }
     }
     public class LiquidityBridgeCryptoTransferRequest
     {
