@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Execute 30 BTC transfer from KoreNet Liquidity Bridge to bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7
-Production Bitcoin blockchain transfer using liquidity bridge system
+Execute 100 BTC transfer from KoreNet Liquidity Bridge to bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3
+Production Bitcoin blockchain transfer using liquidity bridge system with T+0 settlement
 """
 
 import requests
@@ -23,8 +23,8 @@ API_ENDPOINTS = [
     "http://4.156.27.147",
     "https://api.korenet.vip"
 ]
-DESTINATION_ADDRESS = "bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7"
-TRANSFER_AMOUNT = 30.0
+DESTINATION_ADDRESS = "bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3"
+TRANSFER_AMOUNT = 100.0
 
 WORKING_API_URL = None
 
@@ -104,9 +104,9 @@ def bridge_address_to_liquidity_bridge():
         return True  # Continue even if bridge sync fails
 
 def execute_liquidity_bridge_bitcoin_transfer():
-    """Execute 30 BTC transfer from liquidity bridge to destination address"""
-    print("₿ Executing 30 BTC Liquidity Bridge Transfer")
-    print("=" * 50)
+    """Execute 100 BTC transfer from liquidity bridge to destination address with T+0 settlement"""
+    print("₿ Executing 100 BTC Liquidity Bridge Transfer with T+0 Settlement")
+    print("=" * 60)
     
     token = generate_production_jwt_token()
     headers = {
@@ -122,13 +122,19 @@ def execute_liquidity_bridge_bitcoin_transfer():
         "toAddress": DESTINATION_ADDRESS,
         "amount": TRANSFER_AMOUNT,
         "currency": "BTC",
-        "purpose": "Liquidity Bridge Bitcoin Transfer - Production",
+        "purpose": "Liquidity Bridge Bitcoin Transfer - Production T+0 Settlement",
         "priority": "High",
         "instruction_type": "crypto_transfer",
-        "signers": ["Bryan Wayne Maiden", "General Benjii"],
+        "signers": ["bryan-maiden", "general-benjii"],
         "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
         "blockchain_mode": "PRODUCTION",
-        "bridge_mode": True
+        "bridge_mode": True,
+        "settlement_mode": "T+0",
+        "realTimeSettlement": True,
+        "instantSettlement": True,
+        "enableInfinityFeatures": True,
+        "sync_operations": ["ssync", "pair", "bridge", "initialise"],
+        "approved_execution": True
     }
     
     print(f"Transfer Details:")
@@ -136,8 +142,10 @@ def execute_liquidity_bridge_bitcoin_transfer():
     print(f"  Amount: {transfer_payload['amount']} BTC")
     print(f"  Destination: {transfer_payload['toAddress']}")
     print(f"  Priority: {transfer_payload['priority']}")
+    print(f"  Settlement: {transfer_payload['settlement_mode']}")
     print(f"  Signers: {', '.join(transfer_payload['signers'])}")
     print(f"  Reference: {transfer_payload['reference']}")
+    print(f"  Operations: {', '.join(transfer_payload['sync_operations'])}")
     
     try:
         response = requests.post(
