@@ -21,27 +21,23 @@ API_ENDPOINTS = [
 ]
 
 def generate_production_jwt_token():
-    """Generate production JWT token for testing"""
+    """Generate production JWT token for testing with proper roles claims"""
     payload = {
         'iss': JWT_ISSUER,
         'aud': JWT_AUDIENCE,
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        'iat': datetime.datetime.utcnow(),
-        'sub': 'vale-wise-bridge-test',
-        'role': 'superadmin',
-        'permissions': [
-            'transfer:execute',
-            'transfer:approve', 
-            'wise:integration',
-            'vale:bridge',
-            'vault:access',
-            'blockchain:production'
-        ],
+        'exp': datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1440),
+        'iat': datetime.datetime.now(datetime.timezone.utc),
+        'sub': 'bryan@korenet.cloud',
+        'name': 'bryan@korenet.cloud',
         'username': 'bryan@korenet.cloud',
         'email': 'bryan@korenet.cloud',
+        'role': 'superadmin',
+        'roles': ['transfers.read', 'transfers.write', 'pdf.view', 'korevault.read', 'korevault.write'],
+        'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access',
         'vault_access': ['*'],
         'blockchain_mode': 'PRODUCTION',
-        'bridge_access': True
+        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name': 'bryan@korenet.cloud',
+        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud'
     }
     
     return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
@@ -77,7 +73,7 @@ def test_reworked_bridge_small_transfer():
         "settlementMode": "T+0",
         "dryRun": False,
         "approvedExecution": True,
-        "signers": ["bryan-maiden", "general-benjii"]
+        "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
     }
     
     for api_url in API_ENDPOINTS:
