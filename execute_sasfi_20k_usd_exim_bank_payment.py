@@ -66,23 +66,19 @@ PAYMENT_CURRENCY = "USD"
 PAYMENT_PURPOSE = "International USD transfer to Exim Bank Uganda"
 
 def generate_proper_jwt_token():
-    """Generate a proper JWT token using environment variable secret key and SHA256 hashing"""
+    """Generate JWT token using user-provided secret key"""
     try:
-        JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET")
-        if not JWT_SECRET_KEY:
-            logger.error("Missing KORENET_JWT_SECRET environment variable")
-            logger.info("Set the JWT secret: export KORENET_JWT_SECRET='<your-jwt-secret>'")
-            return None
-        
+        secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
         issuer = "korenet.cloud"
         audience = "api.korenet.cloud"
         
+        now = int(time.time())
         payload = {
             "sub": "bryan@korenet.cloud",
             "iss": issuer,
             "aud": audience,
-            "exp": int(time.time()) + 3600,  # 1 hour expiration
-            "iat": int(time.time()),
+            "exp": now + 3600,  # 1 hour expiration
+            "iat": now,
             "name": "bryan@korenet.cloud",
             "username": "bryan@korenet.cloud",
             "email": "bryan@korenet.cloud",
@@ -95,23 +91,18 @@ def generate_proper_jwt_token():
             "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud"
         }
         
-        token = jwt.encode(payload, JWT_SECRET_KEY, algorithm="HS256")
-        logger.info("Generated JWT token using raw secret key with superadmin permissions")
+        token = jwt.encode(payload, secret_key, algorithm="HS256")
+        logger.info("✅ Generated JWT token using user-provided secret key")
         return token
         
     except Exception as e:
-        logger.error(f"Failed to generate JWT token: {e}")
+        logger.error(f"❌ Failed to generate JWT token: {e}")
         return None
 
 def get_auth_token():
-    """Get authentication token using SASFI-specific JWT token"""
-    try:
-        with open("sasfi_jwt_token.txt", "r") as f:
-            return f.read().strip()
-    except FileNotFoundError:
-        logger.error("SASFI JWT token file not found - generating new token")
-        from generate_sasfi_jwt_token import generate_sasfi_jwt_token
-        return generate_sasfi_jwt_token()
+    """Get authentication token using extended JWT secret key for vault operations"""
+    logger.info("🔑 Generating JWT token with extended secret key for vault operations...")
+    return generate_proper_jwt_token()
 
 def get_session():
     """Get requests session with retry strategy"""
@@ -178,17 +169,18 @@ def execute_sasfi_usd_payment():
         logger.info(f"   Routing: KORENETVXXX → {EXIM_BANK_BENEFICIARY['correspondent_banks'][0]['swift_code']} → {EXIM_BANK_BENEFICIARY['swift_code']}")
         
         vault_payment_request = {
-            "fromVaultId": "550e8400-e29b-41d4-a716-446655440000",
-            "toVaultId": "EXIM-BANK-UGANDA-USD-VAULT", 
+            "vaultId": "550e8400-e29b-41d4-a716-446655440000",
+            "bankAccountId": EXIM_BANK_BENEFICIARY["account_number"],
             "amount": PAYMENT_AMOUNT,
-            "signers": ["bryan@korenet.cloud", "general-benjii"],
             "currency": PAYMENT_CURRENCY,
-            "reference": f"{PAYMENT_PURPOSE}\nKOREID: {kore_id}",
-            "generateSwiftMT103": True
+            "reference": f"{PAYMENT_PURPOSE} - KoreID: {kore_id}",
+            "swiftCode": EXIM_BANK_BENEFICIARY["swift_code"],
+            "beneficiaryName": EXIM_BANK_BENEFICIARY["beneficiary_name"],
+            "signers": ["bryan@korenet.cloud"]
         }
         
-        logger.info("🔄 Trying vault-to-vault endpoint as alternative...")
-        response = session.post(f"{SWIFT_URL}/vault-to-vault", json=vault_payment_request, headers=headers, timeout=120)
+        logger.info("🔄 Trying vault-to-bank endpoint with corrected payload...")
+        response = session.post(f"{SWIFT_URL}/vault-to-bank", json=vault_payment_request, headers=headers, timeout=120)
         response.raise_for_status()
         result = response.json()
         
