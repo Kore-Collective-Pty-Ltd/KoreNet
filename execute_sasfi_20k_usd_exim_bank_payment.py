@@ -74,21 +74,16 @@ def generate_proper_jwt_token():
         
         now = int(time.time())
         payload = {
-            "sub": "bryan@korenet.cloud",
-            "iss": issuer,
-            "aud": audience,
-            "exp": now + 3600,  # 1 hour expiration
-            "iat": now,
-            "name": "bryan@korenet.cloud",
-            "username": "bryan@korenet.cloud",
-            "email": "bryan@korenet.cloud",
-            "role": "superadmin",
-            "roles": "korevault.write,transfers.read,transfers.write",
-            "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
-            "vault_access": ["*"],
-            "blockchain_mode": "PRODUCTION",
-            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
-            "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud"
+            'iss': issuer,
+            'aud': audience,
+            'exp': now + 3600,
+            'iat': now,
+            'sub': 'sasfi-usd-transfer',
+            'permissions': ['vault:read', 'transfer:execute', 'blockchain:mainnet'],
+            'username': 'bryan@korenet.cloud',
+            'email': 'bryan@korenet.cloud',
+            'vault_access': ['KORE-SASFI-USD-VAULT'],
+            'blockchain_mode': 'PRODUCTION'
         }
         
         token = jwt.encode(payload, secret_key, algorithm="HS256")
