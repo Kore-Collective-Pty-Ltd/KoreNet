@@ -7,12 +7,12 @@ using Xunit;
 
 namespace KoreNet.API.Tests
 {
-    public class KoreNowGlobalPatchIntegrationTest : IClassFixture<WebApplicationFactory<Program>>
+    public class KoreNowGlobalPatchIntegrationTest : IClassFixture<TestWebApplicationFactory>
     {
         private readonly WebApplicationFactory<Program> _factory;
         private readonly HttpClient _client;
 
-        internal KoreNowGlobalPatchIntegrationTest(WebApplicationFactory<Program> factory)
+        public KoreNowGlobalPatchIntegrationTest(TestWebApplicationFactory factory)
         {
             _factory = factory;
             _client = _factory.CreateClient();
