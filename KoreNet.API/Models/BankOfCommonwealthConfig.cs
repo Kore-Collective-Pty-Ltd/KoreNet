@@ -57,7 +57,7 @@ namespace KoreNet.API.Models
     public class KoreIdBinding
     {
         public string Entity { get; set; } = "Bank of Commonwealth";
-        public string KoreId { get; set; } = "KORE-ID:COMMBANK-UK-MT";
+        public string KoreId { get; set; } = "150125a1/b231f4e5-3487-0a1b-03e8-001540009abc";
         public string VaultId { get; set; } = "KOREVAULT-MT-13";
     }
 

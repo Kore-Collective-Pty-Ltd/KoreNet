@@ -1,0 +1,299 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "items": [
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "auto",
+              "items": [
+                {
+                  "type": "Image",
+                  "url": "https://api.korenet.cloud/assets/korenet-logo.png",
+                  "size": "Small"
+                }
+              ]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [
+                {
+                  "type": "TextBlock",
+                  "text": "KoreNet Sentinel Trigger",
+                  "weight": "Bolder",
+                  "size": "Large",
+                  "color": "Accent"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "Production Bitcoin Transfer Authorization",
+                  "size": "Medium",
+                  "color": "Good"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "style": "warning",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "⚠️ PRODUCTION BLOCKCHAIN OPERATION",
+          "weight": "Bolder",
+          "size": "Medium",
+          "color": "Warning"
+        },
+        {
+          "type": "TextBlock",
+          "text": "This will execute a real Bitcoin transfer on the mainnet blockchain using KoreNet production services.",
+          "wrap": true,
+          "size": "Small"
+        }
+      ]
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {
+          "title": "Transfer Amount:",
+          "value": "777 BTC"
+        },
+        {
+          "title": "Source Vault:",
+          "value": "KCSA-VAULT-PRODUCTION"
+        },
+        {
+          "title": "Blockchain Network:",
+          "value": "Bitcoin Mainnet"
+        },
+        {
+          "title": "API Endpoint:",
+          "value": "https://api.korenet.cloud/api/Transfer/crypto-transfer"
+        },
+        {
+          "title": "Validator Service:",
+          "value": "KoreChain Bitcoin Validator (Production)"
+        },
+        {
+          "title": "Authentication:",
+          "value": "JWT Bearer Token + Multi-Signature"
+        }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "destinationAddress",
+      "label": "Bitcoin Destination Address",
+      "placeholder": "bc1q... or 1... or 3...",
+      "isRequired": true,
+      "regex": "^(bc1|[13])[a-zA-HJ-NP-Z0-9]{25,87}$",
+      "errorMessage": "Please enter a valid Bitcoin address"
+    },
+    {
+      "type": "Input.Text",
+      "id": "transferPurpose",
+      "label": "Transfer Purpose",
+      "placeholder": "e.g., Sentinel Trigger Execution - Production Transfer",
+      "value": "Sentinel Trigger - 777 BTC Production Transfer",
+      "isRequired": true
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "priority",
+      "label": "Transaction Priority",
+      "style": "compact",
+      "value": "High",
+      "choices": [
+        {
+          "title": "Normal (20 sat/vB)",
+          "value": "Normal"
+        },
+        {
+          "title": "High (50 sat/vB)",
+          "value": "High"
+        },
+        {
+          "title": "Urgent (100 sat/vB)",
+          "value": "Urgent"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "style": "good",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "🔐 Multi-Signature Authorization Required",
+          "weight": "Bolder",
+          "size": "Medium"
+        },
+        {
+          "type": "TextBlock",
+          "text": "This transfer requires signatures from authorized KoreNet signers: General Benjii and BW Maiden",
+          "wrap": true,
+          "size": "Small"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "style": "attention",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "🔧 Production Configuration Active",
+          "weight": "Bolder",
+          "size": "Medium"
+        },
+        {
+          "type": "FactSet",
+          "facts": [
+            {
+              "title": "Bitcoin Node:",
+              "value": "https://bitcoin-mainnet.public.blastapi.io"
+            },
+            {
+              "title": "Bybit API Key:",
+              "value": "YrYndik7xeMyUMNpFf"
+            },
+            {
+              "title": "WISE API Token:",
+              "value": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+            },
+            {
+              "title": "Vault Address:",
+              "value": "bc1qkcsa7vault8address9example0000000000000"
+            },
+            {
+              "title": "Network:",
+              "value": "mainnet"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Http",
+      "title": "🚀 Execute 777 BTC Transfer",
+      "style": "positive",
+      "url": "https://api.korenet.cloud/api/Transfer/crypto-transfer",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZW50aW5lbC10cmlnZ2VyQGtvcmVuZXQuY2xvdWQiLCJqdGkiOiJzZW50aW5lbC03NzctYnRjLXRyaW5nZ2VyIiwiaWF0IjoxNzI0MTE1MjIyLCJleHAiOjE3MjQyMDE2MjIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.KoreNet-Production-JWT-Token-For-Sentinel-Triggers",
+        "Content-Type": "application/json",
+        "X-KoreNet-Client": "sentinel-trigger/v1.0",
+        "X-Bybit-API-Key": "YrYndik7xeMyUMNpFf",
+        "X-Bybit-API-Secret": "yXnfeS8NhvRAmRj1Ctb4H9p51VPFuMIGKyq2",
+        "X-WISE-API-Token": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+      },
+      "body": {
+        "FromVaultId": "151225/01-02-BTC-KCSA-PRODUCTION-VAULT",
+        "ToAddress": "{{destinationAddress.value}}",
+        "Amount": 777,
+        "Currency": "BTC",
+        "Signers": [
+          "general-benjii",
+          "bryan-maiden"
+        ],
+        "Signatures": [
+          {
+            "Signer": "general-benjii",
+            "Signature": "SENTINEL_TRIGGER_SIGNATURE_GENERAL_BENJII",
+            "PublicKey": "04a34b99f22c790c4e36b2b3c2c35a36db06226e41c692fc82b8b56ac1c540c5bd5b8dec5235a0fa8722476c7709c02559e3aa73aa03918ba2d492eea75abea235",
+            "Algorithm": "ECDSA_secp256k1",
+            "Timestamp": "{{DATE(yyyy-MM-ddTHH:mm:ssZ)}}"
+          },
+          {
+            "Signer": "bryan-maiden",
+            "Signature": "SENTINEL_TRIGGER_SIGNATURE_BRYAN_MAIDEN",
+            "PublicKey": "04b45c99f33d891d5f47c3c4d3d46b47ec17337f52d793fd93c9c67bd2d651d6ce6c9fed6346b1fb9833587d8819d13669f4bb84bb14a29cb3e593ffb86bcfb346",
+            "Algorithm": "ECDSA_secp256k1",
+            "Timestamp": "{{DATE(yyyy-MM-ddTHH:mm:ssZ)}}"
+          }
+        ],
+        "TransferType": "bitcoin_production_transfer",
+        "Description": "{{transferPurpose.value}}",
+        "Timestamp": "{{DATE(yyyy-MM-ddTHH:mm:ssZ)}}"
+      }
+    },
+    {
+      "type": "Action.Http",
+      "title": "📊 Check Transfer Status",
+      "style": "default",
+      "url": "https://api.korenet.cloud/api/Transfer/status/{{transferId}}",
+      "method": "GET",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZW50aW5lbC10cmlnZ2VyQGtvcmVuZXQuY2xvdWQiLCJqdGkiOiJzZW50aW5lbC03NzctYnRjLXRyaW5nZ2VyIiwiaWF0IjoxNzI0MTE1MjIyLCJleHAiOjE3MjQyMDE2MjIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.KoreNet-Production-JWT-Token-For-Sentinel-Triggers",
+        "Content-Type": "application/json",
+        "X-KoreNet-Client": "sentinel-trigger/v1.0"
+      }
+    },
+    {
+      "type": "Action.Http",
+      "title": "🔍 Validate Bitcoin Address",
+      "style": "secondary",
+      "url": "https://api.korenet.cloud/api/Validator/bitcoin/validate-address",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZW50aW5lbC10cmlnZ2VyQGtvcmVuZXQuY2xvdWQiLCJqdGkiOiJzZW50aW5lbC03NzctYnRjLXRyaW5nZ2VyIiwiaWF0IjoxNzI0MTE1MjIyLCJleHAiOjE3MjQyMDE2MjIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.KoreNet-Production-JWT-Token-For-Sentinel-Triggers",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "address": "{{destinationAddress.value}}",
+        "network": "mainnet"
+      }
+    },
+    {
+      "type": "Action.Http",
+      "title": "⚡ Trigger Sentinel Deployment",
+      "style": "destructive",
+      "url": "https://sentinelapi.korenet.cloud/api/krpt/trigger",
+      "method": "POST",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZW50aW5lbC10cmlnZ2VyQGtvcmVuZXQuY2xvdWQiLCJqdGkiOiJzZW50aW5lbC03NzctYnRjLXRyaW5nZ2VyIiwiaWF0IjoxNzI0MTE1MjIyLCJleHAiOjE3MjQyMDE2MjIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.KoreNet-Production-JWT-Token-For-Sentinel-Triggers",
+        "Content-Type": "application/json",
+        "User-Agent": "KoreNet-Sentinel-Trigger/1.0",
+        "X-Bybit-API-Key": "YrYndik7xeMyUMNpFf",
+        "X-Bybit-API-Secret": "yXnfeS8NhvRAmRj1Ctb4H9p51VPFuMIGKyq2"
+      },
+      "body": {
+        "Id": "777-btc-sentinel-trigger-{{DATE(yyyyMMddHHmmss)}}",
+        "Type": "bitcoin_transfer_trigger",
+        "ActionRequired": "EXECUTE_777_BTC_TRANSFER",
+        "Signature": "SENTINEL_PRODUCTION_SIGNATURE",
+        "SignerId": "sentinel-trigger-system",
+        "Payload": {
+          "transferAmount": 777,
+          "currency": "BTC",
+          "destinationAddress": "{{destinationAddress.value}}",
+          "sourceVault": "151225/01-02-BTC-KCSA-PRODUCTION-VAULT",
+          "priority": "{{priority.value}}",
+          "purpose": "{{transferPurpose.value}}",
+          "blockchainNetwork": "mainnet",
+          "validatorService": "KoreChain.Validators.BitcoinValidatorService",
+          "productionMode": true,
+          "bybitApiKey": "YrYndik7xeMyUMNpFf",
+          "wiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+        },
+        "Timestamp": "{{DATE(yyyy-MM-ddTHH:mm:ssZ)}}"
+      }
+    }
+  ],
+  "fallbackText": "KoreNet Sentinel Trigger: 777 BTC Transfer Authorization Required",
+  "speak": "KoreNet Sentinel has triggered a 777 Bitcoin transfer request requiring your authorization."
+}

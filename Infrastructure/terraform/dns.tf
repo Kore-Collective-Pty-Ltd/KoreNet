@@ -341,6 +341,14 @@ resource "azurerm_dns_a_record" "sentinelmobile" {
   records             = [var.kubernetes_external_ip]
 }
 
+resource "azurerm_dns_a_record" "sentinelweb" {
+  name                = "sentinelweb"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
 resource "azurerm_dns_a_record" "explorer" {
   name                = "explorer"
   zone_name           = azurerm_dns_zone.korenet_cloud.name
@@ -375,6 +383,86 @@ resource "azurerm_dns_a_record" "crypto" {
 
 resource "azurerm_dns_a_record" "one" {
   name                = "one"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "docs" {
+  name                = "docs"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "charts" {
+  name                = "charts"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "service" {
+  name                = "service"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "oracle" {
+  name                = "oracle"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "korenow" {
+  name                = "korenow"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "korehq" {
+  name                = "korehq"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "koredex" {
+  name                = "koredex"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "exchange" {
+  name                = "exchange"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "governance" {
+  name                = "governance"
+  zone_name           = azurerm_dns_zone.korenet_cloud.name
+  resource_group_name = azurerm_resource_group.korenet.name
+  ttl                 = 300
+  records             = [var.kubernetes_external_ip]
+}
+
+resource "azurerm_dns_a_record" "compliance" {
+  name                = "compliance"
   zone_name           = azurerm_dns_zone.korenet_cloud.name
   resource_group_name = azurerm_resource_group.korenet.name
   ttl                 = 300

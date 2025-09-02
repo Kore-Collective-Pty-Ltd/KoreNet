@@ -210,7 +210,7 @@ def check_infrastructure_services():
     
     services = {
         "KoreNet API": f"{LOCAL_API_URL}",
-        "Fabric.Data gRPC": "localhost:5001",
+        "Fabric.Data gRPC": "korenet-fabric-data:5001",
         "QuantumPostman": f"{LOCAL_API_URL}/qpm/v3",
         "Transfer Service": f"{LOCAL_API_URL}/api/transfer",
         "Vault Service": f"{LOCAL_API_URL}/api/vault"
@@ -220,7 +220,7 @@ def check_infrastructure_services():
     
     for service_name, endpoint in services.items():
         try:
-            if "localhost:5001" in endpoint:
+            if "korenet-fabric-data:5001" in endpoint:
                 print(f"   {service_name}: ⚠️  Cannot check gRPC service directly")
                 service_status[service_name] = "UNKNOWN"
             else:

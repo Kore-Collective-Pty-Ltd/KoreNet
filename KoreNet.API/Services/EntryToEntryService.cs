@@ -23,23 +23,26 @@ namespace KoreNet.API.Services
         private readonly IBarclaysQuantumService _quantumService;
         private readonly IQuantumPostmanService _postmanService;
         private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<EntryToEntryService> _logger;
 
         public EntryToEntryService(
             IBarclaysQuantumService quantumService,
             IQuantumPostmanService postmanService,
             IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
             ILogger<EntryToEntryService> logger)
         {
             _quantumService = quantumService;
             _postmanService = postmanService;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
         public async Task<E2EInitiationResult> BeginE2ETransactionAsync(E2EInitiationRequest request)
         {
-            var e2eId = $"E2E_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..8]}";
+            var e2eId = $"E2E_{DateTime.UtcNow:yyyyMMddHHmmss}_{_koreIdService.GenerateTransactionKoreId()}";
 
             await _auditTrail.LogAsync("E2ETransactionInitiated", new
             {

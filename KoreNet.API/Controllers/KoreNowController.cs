@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using Common.Fabric.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
@@ -10,13 +11,16 @@ namespace KoreNet.API.Controllers
     public class KoreNowController : ControllerBase
     {
         private readonly IKoreNowGlobalPatchService _koreNowService;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<KoreNowController> _logger;
 
         public KoreNowController(
             IKoreNowGlobalPatchService koreNowService,
+            IKoreIdService koreIdService,
             ILogger<KoreNowController> logger)
         {
             _koreNowService = koreNowService;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -54,7 +58,7 @@ namespace KoreNet.API.Controllers
                         timestamp = DateTime.UtcNow,
                         system = "KoreNow",
                         entity = "Bank of Commonwealth",
-                        koreId = "KORE-ID:COMMBANK-UK-MT",
+                        koreId = "150125b1/b231f4e5-826c-0a1b-03e8-001540009abc",
                         vaultId = "KOREVAULT-MT-13"
                     });
                 }
@@ -194,7 +198,7 @@ namespace KoreNet.API.Controllers
 
                 if (success)
                 {
-                    var transactionId = $"KORENOW-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+                    var transactionId = _koreIdService.GenerateTransactionKoreId();
                     return Ok(new
                     {
                         success = true,

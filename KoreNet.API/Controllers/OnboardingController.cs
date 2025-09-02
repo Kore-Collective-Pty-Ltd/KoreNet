@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 
@@ -19,6 +20,7 @@ namespace KoreNet.API.Controllers
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<OnboardingController> _logger;
 
         public OnboardingController(
@@ -26,12 +28,14 @@ namespace KoreNet.API.Controllers
             IEncryptionService encryption,
             IAuditTrail auditTrail,
             IConfiguration configuration,
+            IKoreIdService koreIdService,
             ILogger<OnboardingController> logger)
         {
             _identityHandler = identityHandler;
             _encryption = encryption;
             _auditTrail = auditTrail;
             _configuration = configuration;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -224,7 +228,7 @@ namespace KoreNet.API.Controllers
 
         private async Task<UserCertificate> GenerateUserCertificateAsync(string userId, string[] operations)
         {
-            var certificateId = Guid.NewGuid().ToString();
+            var certificateId = _koreIdService.GenerateEntityKoreId();
             var validUntil = DateTime.UtcNow.AddMinutes(15);
 
             var certificateData = new
@@ -251,7 +255,7 @@ namespace KoreNet.API.Controllers
 
         private async Task<PayloadSignature> GeneratePayloadSignatureAsync(string payload, string userId, string algorithm)
         {
-            var signatureId = Guid.NewGuid().ToString();
+            var signatureId = _koreIdService.GenerateEntityKoreId();
             var payloadHash = await _encryption.GenerateHashAsync(payload);
 
             using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -272,7 +276,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var apiKeyId = Guid.NewGuid().ToString();
+                var apiKeyId = _koreIdService.GenerateEntityKoreId();
                 var apiKey = GenerateSecureApiKey();
 
                 var keyData = new
@@ -398,9 +402,9 @@ namespace KoreNet.API.Controllers
                 if (string.IsNullOrEmpty(userId))
                     return Unauthorized();
 
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var suretyBondId = Guid.NewGuid();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var suretyBondId = _koreIdService.GenerateEntityKoreId();
 
                 var suretyBond = new SovereignSuretyBond
                 {
@@ -620,8 +624,8 @@ namespace KoreNet.API.Controllers
 
     public class SovereignSuretyBond
     {
-        public Guid BondId { get; set; }
-        public Guid VaultId { get; set; }
+        public string BondId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
         public string CustodianId { get; set; } = string.Empty;
         public decimal BondAmount { get; set; }
         public string BondType { get; set; } = string.Empty;
@@ -633,8 +637,8 @@ namespace KoreNet.API.Controllers
 
     public class VaultInsurancePolicy
     {
-        public Guid PolicyId { get; set; }
-        public Guid VaultId { get; set; }
+        public string PolicyId { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
         public decimal CoverageAmount { get; set; }
         public string PolicyType { get; set; } = string.Empty;
         public DateTime IssuedAt { get; set; }
@@ -645,14 +649,14 @@ namespace KoreNet.API.Controllers
 
     public class CallableVault
     {
-        public Guid VaultId { get; set; }
+        public string VaultId { get; set; } = string.Empty;
         public string OwnerId { get; set; } = string.Empty;
         public string CustodianId { get; set; } = string.Empty;
         public string VaultType { get; set; } = string.Empty;
         public decimal InitialAmount { get; set; }
         public string CallableStatus { get; set; } = string.Empty;
-        public Guid InsurancePolicyId { get; set; }
-        public Guid SuretyBondId { get; set; }
+        public string InsurancePolicyId { get; set; } = string.Empty;
+        public string SuretyBondId { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public bool IsActive { get; set; }
     }
