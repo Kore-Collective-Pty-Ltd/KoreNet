@@ -23,9 +23,6 @@
     <PackageReference Include="Stripe.net" Version="43.23.0" />
   </ItemGroup>
   <ItemGroup>
-    <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
     <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
