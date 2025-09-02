@@ -8,18 +8,27 @@ import json
 import datetime
 import os
 
-KORENET_API_BASE = "http://4.236.240.87"
-LOCAL_API_BASE = "http://4.236.240.87"
+KORENET_API_BASE = "https://4.236.240.87"
+LOCAL_API_BASE = "https://4.236.240.87"
 
 def get_auth_token():
     """Get authentication token"""
+    env_token = os.getenv('KORENET_PROD_TOKEN')
+    if env_token:
+        print("✅ Using production bearer token from environment")
+        return env_token
+    
     login_data = {
         "email": "settlement.executor@korenet.vip",
         "password": "KoreNet2025!"
     }
     
     try:
-        response = requests.post(f"{LOCAL_API_BASE}/api/onboarding/login", json=login_data, verify=False, timeout=30)
+        headers = {
+            "Host": "api.korenet.cloud",
+            "Content-Type": "application/json"
+        }
+        response = requests.post(f"{LOCAL_API_BASE}/api/onboarding/login", json=login_data, headers=headers, verify=False, timeout=30)
         if response.status_code == 200:
             result = response.json()
             return result.get('token')
@@ -47,7 +56,9 @@ def execute_blackstone_uk_transfer():
     
     headers = {
         "Authorization": f"Bearer {auth_token}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Host": "api.korenet.cloud",
+        "X-KoreNet-Client": "blackstone-transfer/v1.0"
     }
     
     transfer_payload = {
@@ -62,6 +73,7 @@ def execute_blackstone_uk_transfer():
             f"{LOCAL_API_BASE}/api/transfer/blackstone-uk-dual-routing-transfer",
             json=transfer_payload,
             headers=headers,
+            verify=False,
             timeout=120
         )
         
