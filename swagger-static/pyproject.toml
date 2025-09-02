@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "swagger-static"
-version = "1.0.0"
+version = "2.0.0"
 description = "Static KoreNet API documentation server"
 authors = ["KoreNet Team <support@korenet.cloud>"]
 

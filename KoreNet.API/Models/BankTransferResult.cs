@@ -6,7 +6,7 @@ namespace KoreNet.API.Models
     {
         public bool Success { get; set; }
         public string TransactionId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string BeneficiaryAccount { get; set; } = string.Empty;
         public string BeneficiaryName { get; set; } = string.Empty;

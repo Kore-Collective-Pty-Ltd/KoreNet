@@ -29,5 +29,6 @@ namespace KoreNet.API.Services
         Task<SettlementStatus> GetSettlementStatusAsync(string settlementReference);
         Task RegisterSettlementEndpointAsync(string region, string endpointUrl, string authToken);
         Task ProcessBankTransferSettlementAsync(SettlementMessage message);
+        Task ProcessStripeWebhookAsync(Stripe.Event stripeEvent, string payload);
     }
 }

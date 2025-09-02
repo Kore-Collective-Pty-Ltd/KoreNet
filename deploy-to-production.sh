@@ -12,7 +12,7 @@ if ! command -v az &> /dev/null; then
 fi
 
 if ! command -v dotnet &> /dev/null; then
-    echo "❌ .NET CLI not found. Please install .NET 8.0 SDK first."
+    echo "❌ .NET CLI not found. Please install .NET 9.0 SDK first."
     exit 1
 fi
 

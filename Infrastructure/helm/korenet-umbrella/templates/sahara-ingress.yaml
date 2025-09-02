@@ -1,3 +1,5 @@
+{{- if .Values.saharaIngress.enabled }}
+
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -13,7 +15,7 @@ spec:
   - hosts:
     - {{ .Values.global.domains.sahara }}
     - {{ .Values.global.domains.rrr }}
-    secretName: sahara-sands-tls
+    secretName: korenet-api-tls
   rules:
   - host: {{ .Values.global.domains.sahara }}
     http:
@@ -35,3 +37,4 @@ spec:
             name: sahara-sands-paylockx-monitor
             port:
               number: 80
+{{- end }}

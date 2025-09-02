@@ -1,0 +1,140 @@
+name: Deploy to Kubernetes
+
+on:
+  workflow_run:
+    workflows: ["Build and Push KoreNet Containers"]
+    types:
+      - completed
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Container image tag to deploy'
+        required: false
+        default: 'latest'
+      namespace:
+        description: 'Kubernetes namespace'
+        required: false
+        default: 'korenet'
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+  RESOURCE_GROUP: korenetprod
+  CLUSTER_NAME: akskoreneet
+  CHART_DIR: Infrastructure/helm/korenet-umbrella
+  RELEASE_NAME: korenet
+
+jobs:
+  deploy-kubernetes:
+    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - environment: production
+            namespace: korenet
+    environment: ${{ matrix.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RESOURCE_GROUP }}
+          cluster-name: ${{ env.CLUSTER_NAME }}
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      - name: Ensure namespace
+        env:
+          NS: ${{ github.event.inputs.namespace || matrix.namespace }}
+        run: |
+          kubectl create namespace "${NS}" --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Ensure TLS secrets
+        env:
+          NS: ${{ github.event.inputs.namespace || matrix.namespace }}
+        run: |
+          if kubectl -n korenet get secret korenet-api-tls >/dev/null 2>&1; then
+            if ! kubectl -n "${NS}" get secret korenet-api-tls >/dev/null 2>&1; then
+              kubectl -n korenet get secret korenet-api-tls -o json | \
+                jq --arg ns "${NS}" '.metadata |= (.namespace=$ns) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
+                kubectl -n "${NS}" apply -f -
+              echo "Copied korenet-api-tls to ${NS}"
+            fi
+          else
+            echo "TLS secret korenet-api-tls not found in korenet namespace; will be created by cert-manager"
+          fi
+
+      - name: Create KoreNet secrets
+        env:
+          NS: ${{ github.event.inputs.namespace || matrix.namespace }}
+        run: |
+          kubectl -n "${NS}" create secret generic korenet-secrets \
+            --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
+            --from-literal=postgres-password="${{ secrets.POSTGRES_PASSWORD }}" \
+            --from-literal=postgres-user-password="${{ secrets.POSTGRES_USER_PASSWORD }}" \
+            --from-literal=rabbitmq-password="${{ secrets.RABBITMQ_PASSWORD }}" \
+            --from-literal=redis-password="${{ secrets.REDIS_PASSWORD }}" \
+            --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Helm dependency update
+        working-directory: ${{ env.CHART_DIR }}
+        run: helm dependency update || true
+
+      - name: Deploy with Helm
+        working-directory: ${{ env.CHART_DIR }}
+        env:
+          NS: ${{ github.event.inputs.namespace || matrix.namespace }}
+          IMAGE_TAG: ${{ github.event.inputs.image_tag || 'latest' }}
+        run: |
+          helm upgrade --install "${RELEASE_NAME}" . \
+            --namespace "${NS}" \
+            --set korenet-api.enabled=true \
+            --set korenet-api.image.repository="${REGISTRY}/korenet/api" \
+            --set korenet-api.image.tag="${IMAGE_TAG}" \
+            --set globalmeshDashboard.enabled=true \
+            --set globalmeshDashboard.image.repository="${REGISTRY}/korenet/globalmesh-dashboard" \
+            --set globalmeshDashboard.image.tag="${IMAGE_TAG}" \
+            --set fabric-data.enabled=true \
+            --set controlcenter.enabled=true \
+            --set postgresql.enabled=true \
+            --set rabbitmq.enabled=true \
+            --set redis.enabled=true \
+            --atomic --wait --timeout 15m
+
+      - name: Verify deployment
+        env:
+          NS: ${{ github.event.inputs.namespace || matrix.namespace }}
+        run: |
+          echo "Checking deployment status..."
+          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=korenet-api
+          kubectl -n "${NS}" get services -l app.kubernetes.io/name=korenet-api
+          kubectl -n "${NS}" get ingress -l app.kubernetes.io/name=korenet-api
+          
+          echo "Waiting for deployments to be ready..."
+          kubectl -n "${NS}" wait --for=condition=available --timeout=300s deployment/korenet-api || true
+          
+          echo "Testing ingress endpoints..."
+          for domain in api.korenet.cloud benjii.korenet.cloud admin.korenet.cloud; do
+            echo "Testing https://${domain}/health"
+            if curl -f -s -k "https://${domain}/health" > /dev/null; then
+              echo "✅ ${domain} is responding"
+            else
+              echo "⚠️ ${domain} health check failed"
+            fi
+          done

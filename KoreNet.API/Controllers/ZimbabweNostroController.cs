@@ -44,7 +44,7 @@ namespace KoreNet.API.Controllers
             var analysisRequest = new TransactionAnalysisRequest
             {
                 TransactionKoreId = request.TransferId,
-                Amount = request.Amount,
+                Amount = (double)request.Amount,
                 Currency = request.Currency,
                 UserKoreId = request.InitiatorKoreId,
                 CountryCode = "ZW",
@@ -105,7 +105,7 @@ namespace KoreNet.API.Controllers
             var analysisRequest = new TransactionAnalysisRequest
             {
                 TransactionKoreId = request.OperationId,
-                Amount = request.Amount,
+                Amount = (double)request.Amount,
                 Currency = request.Currency,
                 UserKoreId = request.InitiatorKoreId,
                 CountryCode = "ZW",

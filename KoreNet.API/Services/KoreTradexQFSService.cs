@@ -29,6 +29,7 @@ namespace KoreNet.API.Services
         private readonly IAiFraudDetectionService _fraudDetectionService;
         private readonly ICallableBondCertificateService _bondService;
         private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<KoreTradexQFSService> _logger;
 
         public KoreTradexQFSService(
@@ -38,6 +39,7 @@ namespace KoreNet.API.Services
             IAiFraudDetectionService fraudDetectionService,
             ICallableBondCertificateService bondService,
             IAuditTrail auditTrail,
+            IKoreIdService koreIdService,
             ILogger<KoreTradexQFSService> logger)
         {
             _quantumService = quantumService;
@@ -46,12 +48,13 @@ namespace KoreNet.API.Services
             _fraudDetectionService = fraudDetectionService;
             _bondService = bondService;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
         public async Task<QuantumTransactionResult> ProcessQuantumTransactionAsync(QuantumTransactionRequest request)
         {
-            var transactionId = $"QTX_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..8]}";
+            var transactionId = _koreIdService.GenerateTransactionKoreId();
 
             await _auditTrail.LogAsync("QuantumTransactionStarted", new
             {
@@ -64,7 +67,7 @@ namespace KoreNet.API.Services
             var quantumMpcRequest = new QuantumMpcRequest
             {
                 SessionKoreId = transactionId,
-                SessionId = Guid.NewGuid().ToString(),
+                SessionId = _koreIdService.GenerateEntityKoreId(),
                 Participants = request.Participants,
                 ComputationType = "QUANTUM_FINANCIAL_TRANSACTION"
             };
@@ -191,7 +194,7 @@ namespace KoreNet.API.Services
 
         public async Task<SukukIssuanceResult> IssueSukukCertificateAsync(SukukIssuanceRequest request)
         {
-            var sukukId = $"SUKUK_{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid().ToString("N")[..8]}";
+            var sukukId = _koreIdService.GenerateEntityKoreId();
 
             await _auditTrail.LogAsync("SukukIssuanceStarted", new
             {

@@ -39,7 +39,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: qhs-api
-        image: korenetsacr.azurecr.io/korenet/api:1.0.8
+        image: korenetsacr.azurecr.io/korenet/api:2.0.0
         imagePullPolicy: IfNotPresent
         ports:
         - name: http

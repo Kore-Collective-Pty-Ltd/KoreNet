@@ -1,0 +1,130 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cert-rotation-updater
+  namespace: korenet
+spec:
+  schedule: "*/5 * * * *"  # Run every 5 minutes, adjust as needed
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: cert-updater-sa
+          containers:
+          - name: cert-updater
+            image: mcr.microsoft.com/azure-cli:latest
+            imagePullPolicy: Always
+            env:
+            - name: KEYVAULT_NAME
+              value: "korenet-kv"
+            - name: NAMESPACE
+              value: "korenet"
+            - name: PFX_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: tls-pfx-credentials
+                  key: password
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: azure-credentials
+                  key: tenantId
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: azure-credentials
+                  key: clientId
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: azure-credentials
+                  key: clientSecret
+            command:
+            - /bin/bash
+            - -c
+            - |
+              set -e
+              TEMP_DIR="/tmp/certs"
+              mkdir -p "$TEMP_DIR"
+              
+              echo "Logging into Azure..."
+              az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
+
+              CERT_LIST="korenbetcloud korenetvip"
+              
+              for CERT_NAME in $CERT_LIST; do
+                  echo "Processing certificate: $CERT_NAME"
+                  PFX_FILE="$TEMP_DIR/${CERT_NAME}.pfx"
+                  TLS_CRT="$TEMP_DIR/${CERT_NAME}.crt"
+                  TLS_KEY="$TEMP_DIR/${CERT_NAME}.key"
+                  
+                  if [ "$CERT_NAME" = "korenbetcloud" ]; then
+                      K8S_SECRET_NAME="korenet-api-tls"
+                  elif [ "$CERT_NAME" = "korenetvip" ]; then
+                      K8S_SECRET_NAME="paylockx-monitor-tls"
+                  else
+                      K8S_SECRET_NAME="${CERT_NAME//[^a-zA-Z0-9]/-}-secret"
+                  fi
+
+                  az keyvault secret download \
+                    --vault-name "$KEYVAULT_NAME" \
+                    --name "$CERT_NAME" \
+                    --file "$PFX_FILE"
+
+                  if [ -z "$PFX_PASSWORD" ]; then
+                      openssl pkcs12 -in "$PFX_FILE" -clcerts -nokeys -out "$TLS_CRT" -nodes
+                      openssl pkcs12 -in "$PFX_FILE" -nocerts -nodes -out "$TLS_KEY"
+                  else
+                      openssl pkcs12 -in "$PFX_FILE" -clcerts -nokeys -out "$TLS_CRT" -passin pass:"$PFX_PASSWORD"
+                      openssl pkcs12 -in "$PFX_FILE" -nocerts -nodes -out "$TLS_KEY" -passin pass:"$PFX_PASSWORD"
+                  fi
+
+                  if kubectl get secret "$K8S_SECRET_NAME" -n "$NAMESPACE" >/dev/null 2>&1; then
+                      kubectl delete secret "$K8S_SECRET_NAME" -n "$NAMESPACE"
+                  fi
+                  kubectl create secret tls "$K8S_SECRET_NAME" \
+                    --cert="$TLS_CRT" \
+                    --key="$TLS_KEY" \
+                    --namespace="$NAMESPACE"
+
+                  DOMAINS=$(openssl x509 -in "$TLS_CRT" -noout -text | grep -E "DNS:" | sed 's/ //g' | sed 's/DNS://g' | tr ',' '\n')
+
+                  for DOMAIN in $DOMAINS; do
+                      for ingress in $(kubectl get ingress -n "$NAMESPACE" -o jsonpath='{.items[*].metadata.name}'); do
+                          HOSTS=$(kubectl get ingress "$ingress" -n "$NAMESPACE" -o jsonpath='{.spec.rules[*].host}')
+                          for HOST in $HOSTS; do
+                              if [[ "$HOST" == "$DOMAIN" || "$DOMAIN" == "*"* && "$HOST" == *"${DOMAIN#*.}" || "$HOST" == "$DOMAIN" ]]; then
+                                  TLS_INDEX=$(kubectl get ingress "$ingress" -n "$NAMESPACE" -o json | jq -r --arg host "$HOST" '.spec.tls | to_entries[] | select(.value.hosts[]? == $host) | .key')
+                                  if [ "$TLS_INDEX" != "" ] && [ "$TLS_INDEX" != "null" ]; then
+                                      kubectl patch ingress "$ingress" -n "$NAMESPACE" \
+                                          --type='json' \
+                                          -p="[{\"op\": \"replace\", \"path\": \"/spec/tls/$TLS_INDEX/secretName\", \"value\": \"$K8S_SECRET_NAME\"}]"
+                                      echo "Updated ingress $ingress TLS entry $TLS_INDEX with secret $K8S_SECRET_NAME for host $HOST"
+                                  else
+                                      kubectl patch ingress "$ingress" -n "$NAMESPACE" \
+                                          --type='json' \
+                                          -p="[{\"op\":\"add\",\"path\":\"/spec/tls/-\",\"value\":{\"hosts\":[\"$HOST\"],\"secretName\":\"$K8S_SECRET_NAME\"}}]"
+                                      echo "Added new TLS entry to ingress $ingress with secret $K8S_SECRET_NAME for host $HOST"
+                                  fi
+                              fi
+                          done
+                      done
+                  done
+
+                  HELM_RELEASES=$(helm list -A -o json | jq -r --arg secret "$K8S_SECRET_NAME" '.[] | select(.name != null) | .name + ":" + .namespace')
+                  for RELEASE_INFO in $HELM_RELEASES; do
+                      RELEASE_NAME="${RELEASE_INFO%%:*}"
+                      RELEASE_NS="${RELEASE_INFO##*:}"
+                      if helm get values "$RELEASE_NAME" -n "$RELEASE_NS" -o yaml | grep -q "$K8S_SECRET_NAME"; then
+                          echo "Upgrading Helm release $RELEASE_NAME in namespace $RELEASE_NS"
+                          helm upgrade "$RELEASE_NAME" "$RELEASE_NAME" -n "$RELEASE_NS" --reuse-values
+                      fi
+                  done
+                  
+                  echo "Successfully processed certificate $CERT_NAME -> secret $K8S_SECRET_NAME"
+              done
+
+              rm -rf "$TEMP_DIR"
+              echo "Certificate rotation completed successfully"
+          restartPolicy: OnFailure

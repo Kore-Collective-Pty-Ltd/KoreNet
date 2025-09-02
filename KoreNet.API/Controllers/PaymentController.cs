@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
+using Common.Fabric.Services;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
@@ -15,11 +16,13 @@ namespace KoreNet.API.Controllers
     {
         private readonly IVaultHandler _vaultHandler;
         private readonly IMorrisonHandler _morrisonHandler;
+        private readonly IKoreIdService _koreIdService;
 
-        public PaymentController(IVaultHandler vaultHandler, IMorrisonHandler morrisonHandler)
+        public PaymentController(IVaultHandler vaultHandler, IMorrisonHandler morrisonHandler, IKoreIdService koreIdService)
         {
             _vaultHandler = vaultHandler;
             _morrisonHandler = morrisonHandler;
+            _koreIdService = koreIdService;
         }
 
         [HttpGet("cards")]
@@ -36,7 +39,7 @@ namespace KoreNet.API.Controllers
                     {
                         cards.Add(new CardSummary
                         {
-                            CardId = Guid.NewGuid().ToString(),
+                            CardId = _koreIdService.GenerateEntityKoreId(),
                             CardDescription = cardDescription,
                             VaultId = vault.VaultId,
                             VaultName = vault.VaultName,
@@ -66,7 +69,7 @@ namespace KoreNet.API.Controllers
                     amount = request.Amount,
                     merchant = request.Merchant,
                     authorized = request.Amount <= 10000,
-                    authCode = Guid.NewGuid().ToString("N")[..6].ToUpper(),
+                    authCode = _koreIdService.GenerateTransactionKoreId().Substring(0, 6).ToUpper(),
                     timestamp = DateTime.UtcNow,
                     provider = "Morrison (Ultra Test Environment)"
                 };
@@ -114,7 +117,7 @@ namespace KoreNet.API.Controllers
                 {
                     cards.Add(new CardSummary
                     {
-                        CardId = Guid.NewGuid().ToString(),
+                        CardId = _koreIdService.GenerateEntityKoreId(),
                         CardDescription = cardDescription,
                         VaultId = vault.VaultId,
                         VaultName = vault.VaultName,

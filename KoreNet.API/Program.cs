@@ -1,3 +1,5 @@
+using KoreNet.API.Services;
+
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
 using Common.Fabric;
@@ -13,6 +15,8 @@ using System.Threading.RateLimiting;
 using Microsoft.OpenApi.Models;
 using Microsoft.Extensions.FileProviders;
 using KoreVault.Master.Extensions;
+using System.Net;
+using System.Net.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -117,11 +121,13 @@ builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
+builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
@@ -136,6 +142,7 @@ builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
+builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
@@ -174,16 +181,36 @@ builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.AP
 builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
 
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
+builder.Services.AddHttpClient<KoreChain.Validators.Services.BitcoinValidatorService>();
+
+builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReportingService, Common.Fabric.Services.ReportingService>();
+builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabric.Services.CardZoneService>();
+builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
+
+builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
+builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
+
+builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
+
 builder.Services.AddScoped(provider =>
 {
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://localhost:5001";
+    var httpHandler = new HttpClientHandler
+    {
+        ServerCertificateCustomValidationCallback =
+            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+    };
+    
+    
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
-        HttpHandler = new HttpClientHandler
-        {
-            ServerCertificateCustomValidationCallback =
-                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-        }
+        HttpHandler = httpHandler,
+        HttpVersion = HttpVersion.Version20,
+        ThrowOperationCanceledOnCancellation = true
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
@@ -255,7 +282,15 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-builder.WebHost.UseUrls("http://0.0.0.0:8081");
+var urls = Environment.GetEnvironmentVariable("ASPNETCORE_URLS");
+if (!string.IsNullOrEmpty(urls))
+{
+    builder.WebHost.UseUrls(urls);
+}
+else
+{
+    builder.WebHost.UseUrls("http://0.0.0.0:80");
+}
 
 var app = builder.Build();
 
@@ -304,11 +339,50 @@ app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
     await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 
+app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
+{
+    context.Items["SkipAuth"] = true;
+    
+    var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
+    if (string.IsNullOrEmpty(signature))
+    {
+        context.Response.StatusCode = 400;
+        await context.Response.WriteAsync("Missing Stripe signature");
+        return;
+    }
+
+    using var reader = new StreamReader(context.Request.Body);
+    var payload = await reader.ReadToEndAsync();
+
+    if (!await stripeWebhookService.ValidateWebhookSignatureAsync(payload, signature))
+    {
+        context.Response.StatusCode = 400;
+        await context.Response.WriteAsync("Invalid signature");
+        return;
+    }
+
+    try
+    {
+        var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature, 
+            context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
+        
+        await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
+        
+        context.Response.StatusCode = 200;
+        await context.Response.WriteAsync("OK");
+    }
+    catch (Exception ex)
+    {
+        context.Response.StatusCode = 500;
+        await context.Response.WriteAsync($"Webhook processing failed: {ex.Message}");
+    }
+}).AllowAnonymous();
+
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     timestamp = DateTime.UtcNow,
-    version = "1.0.0",
+    version = "2.0.1",
     environment = app.Environment.EnvironmentName
 }));
 
@@ -327,7 +401,7 @@ app.MapGet("/health/live", () => Results.Ok(new
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-    version = "1.0.0",
+    version = "2.0.1",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));
@@ -343,5 +417,9 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
         secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
     }
 }));
+app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
+app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
 
 app.Run();
+
+public partial class Program { }

@@ -25,18 +25,18 @@ namespace Fabric.Data.Repositories.Impl
             return pairing;
         }
 
-        public async Task<BankAccountPairing> GetByIdAsync(Guid id)
+        public async Task<BankAccountPairing> GetByIdAsync(string koreId)
         {
             return await _context.BankAccountPairings
                 .Include(b => b.Vault)
-                .FirstOrDefaultAsync(b => b.Id == id);
+                .FirstOrDefaultAsync(b => b.Id == koreId);
         }
 
-        public async Task<BankAccountPairing> GetByVaultIdAsync(Guid vaultId)
+        public async Task<BankAccountPairing> GetByVaultIdAsync(string vaultKoreId)
         {
             return await _context.BankAccountPairings
                 .Include(b => b.Vault)
-                .FirstOrDefaultAsync(b => b.VaultId == vaultId);
+                .FirstOrDefaultAsync(b => b.VaultId == vaultKoreId);
         }
 
         public async Task<List<BankAccountPairing>> GetByJurisdictionAsync(JurisdictionType jurisdiction)
@@ -55,9 +55,9 @@ namespace Fabric.Data.Repositories.Impl
             return pairing;
         }
 
-        public async Task<bool> DeleteAsync(Guid id)
+        public async Task<bool> DeleteAsync(string koreId)
         {
-            var pairing = await GetByIdAsync(id);
+            var pairing = await GetByIdAsync(koreId);
             if (pairing == null) return false;
 
             _context.BankAccountPairings.Remove(pairing);
