@@ -132,7 +132,7 @@ namespace KoreChain.Validators.Services
         private async Task<string[]> GetAuthorizedValidators()
         {
             await Task.Delay(15);
-            return new[] { "KORE-VAL-001", "KORE-VAL-002", "KORE-VAL-003" };
+            return new[] { "150125a1/b231f4e5-3487-0a1b-03e8-001540009001", "150125a1/b231f4e5-3487-0a1b-03e8-001540009002", "150125a1/b231f4e5-3487-0a1b-03e8-001540009003" };
         }
 
         private async Task<bool> VerifyQuantumSignature(string signature, string blockHash)

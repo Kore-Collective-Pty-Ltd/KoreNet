@@ -11,7 +11,7 @@ import os
 app = FastAPI(
     title="KoreNet API Documentation",
     description="Clean public access to KoreNet Enterprise API documentation",
-    version="1.0.0"
+    version="2.0.0"
 )
 
 def load_openapi_spec(filename):

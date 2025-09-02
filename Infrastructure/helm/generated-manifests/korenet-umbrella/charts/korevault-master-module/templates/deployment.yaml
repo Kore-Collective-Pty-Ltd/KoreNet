@@ -1,0 +1,75 @@
+---
+# Source: korenet-umbrella/charts/korevault-master-module/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-enterprise-korevault-master-module
+  labels:
+    helm.sh/chart: korevault-master-module-1.0.0
+    app.kubernetes.io/name: korevault-master-module
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korevault-master-module
+      app.kubernetes.io/instance: korenet-enterprise
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: korevault-master-module
+        app.kubernetes.io/instance: korenet-enterprise
+    spec:
+      containers:
+        - name: korevault-master-module
+          image: "korenetsacr.azurecr.io/korenet/api:1.0.8"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5017
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:5017
+            - name: MASTER_VAULT_ID
+              value: KV-MASTER-EUR-500B
+            - name: MASTER_VAULT_BALANCE
+              value: "500000000000.00"
+            - name: QUANTUM_KEY_ROTATION_ENABLED
+              value: "true"
+            - name: SWIFT_PROCESSING_ENABLED
+              value: "true"
+            - name: ARBITRAGE_ENGINE_ENABLED
+              value: "true"
+            - name: COMPLIANCE_MONITORING_ENABLED
+              value: "true"
+            - name: SETTLEMENT_FINALITY_FIAT
+              value: T+0
+            - name: SETTLEMENT_FINALITY_CRYPTO
+              value: 6_CONFIRMATIONS
+            - name: DISASTER_RECOVERY_RTO
+              value: 15_MINUTES
+            - name: DISASTER_RECOVERY_RPO
+              value: 0_DATA_LOSS
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            limits:
+              cpu: 500m
+              memory: 1Gi
+            requests:
+              cpu: 200m
+              memory: 512Mi

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -9,10 +10,12 @@ namespace KoreNet.API.Controllers
     public class SaharaSandsController : ControllerBase
     {
         private readonly ILogger<SaharaSandsController> _logger;
+        private readonly IKoreIdService _koreIdService;
 
-        public SaharaSandsController(ILogger<SaharaSandsController> logger)
+        public SaharaSandsController(ILogger<SaharaSandsController> logger, IKoreIdService koreIdService)
         {
             _logger = logger;
+            _koreIdService = koreIdService;
         }
 
         [HttpGet("status")]
@@ -118,7 +121,7 @@ namespace KoreNet.API.Controllers
             {
                 await Task.Delay(150);
 
-                var tradeId = Guid.NewGuid().ToString();
+                var tradeId = _koreIdService.GenerateTransactionKoreId();
                 
                 var result = new
                 {

@@ -91,7 +91,7 @@ This PR implements the complete Kore Doctor AI medical stack - a revolutionary s
 ## 🚀 Deployment Configuration
 
 ### Docker & Kubernetes Ready
-- **Docker Image**: `korenet/kore-doctor:1.0.0`
+- **Docker Image**: `korenet/kore-doctor:2.0.0`
 - **Kubernetes Deployment**: Auto-scaling with 3-10 replicas
 - **Ingress Configuration**: `doctor.korenet.cloud` with SSL/TLS
 - **Health Checks**: Liveness and readiness probes configured

@@ -52,7 +52,7 @@ namespace KorePulse.Module.Services
             {
                 _logger.LogInformation("Starting comprehensive system health diagnosis");
 
-                var validatorHealth = await _validatorCoordinator.GetValidatorHealthAsync();
+                var validatorHealth = await _validatorCoordinator.GetValidatorHealthStatusAsync();
                 var auditEvents = await GetRecentAuditEventsAsync();
                 var systemAnomalies = await DetectAnomaliesAsync();
                 var complianceStatus = await AssessComplianceStatusAsync();
@@ -136,10 +136,10 @@ namespace KorePulse.Module.Services
             {
                 _logger.LogInformation($"Diagnosing validator health for network: {network ?? "ALL"}");
 
-                var validatorHealth = await _validatorCoordinator.GetValidatorHealthAsync();
+                var validatorHealth = await _validatorCoordinator.GetValidatorHealthStatusAsync();
                 var unhealthyValidators = new List<ValidatorIssue>();
 
-                if (!validatorHealth.IsHealthy)
+                if (!validatorHealth.OverallHealthy)
                 {
                     unhealthyValidators = IdentifyUnhealthyValidators(validatorHealth, network);
                 }
@@ -150,7 +150,7 @@ namespace KorePulse.Module.Services
                     Timestamp = DateTime.UtcNow,
                     DiagnosisType = "VALIDATOR_HEALTH_CHECK",
                     TargetEntity = network ?? "ALL_NETWORKS",
-                    OverallHealthScore = validatorHealth.IsHealthy ? 100.0 : CalculateValidatorHealthScore(validatorHealth),
+                    OverallHealthScore = validatorHealth.OverallHealthy ? 100.0 : CalculateValidatorHealthScore(validatorHealth),
                     ValidatorStatus = validatorHealth,
                     ValidatorIssues = unhealthyValidators,
                     RecommendedTreatments = GenerateValidatorTreatments(unhealthyValidators),

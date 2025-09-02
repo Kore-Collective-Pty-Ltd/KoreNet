@@ -29,7 +29,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("{vaultId}/balance")]
-        public async Task<IActionResult> GetBalance(Guid vaultId)
+        public async Task<IActionResult> GetBalance(string vaultId)
         {
             try
             {
@@ -43,7 +43,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/update")]
-        public async Task<IActionResult> UpdateBalance(Guid vaultId, [FromBody] UpdateBalanceRequest request)
+        public async Task<IActionResult> UpdateBalance(string vaultId, [FromBody] UpdateBalanceRequest request)
         {
             try
             {
@@ -72,7 +72,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/validate-multisig")]
-        public async Task<IActionResult> ValidateMultiSignature(Guid vaultId, [FromBody] ValidateMultiSigRequest request)
+        public async Task<IActionResult> ValidateMultiSignature(string vaultId, [FromBody] ValidateMultiSigRequest request)
         {
             try
             {
@@ -164,7 +164,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/issue-card")]
-        public async Task<IActionResult> IssueCard(Guid vaultId, [FromBody] IssueCardRequest request)
+        public async Task<IActionResult> IssueCard(string vaultId, [FromBody] IssueCardRequest request)
         {
             try
             {
@@ -183,8 +183,28 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("{vaultId}/pair-existing-card")]
+        public async Task<IActionResult> PairExistingCard(string vaultId, [FromBody] PairExistingCardRequest request)
+        {
+            try
+            {
+                var cardId = await _vaultHandler.PairExistingCardAsync(
+                    vaultId, 
+                    request.CardNumber, 
+                    request.ExpiryDate, 
+                    request.CVV, 
+                    request.CardholderName
+                );
+                return Ok(new { cardId, cardType = "existing_visa", status = "paired", vaultLinked = true });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         [HttpPost("{vaultId}/pair-wallet")]
-        public async Task<IActionResult> PairWallet(Guid vaultId, [FromBody] PairWalletRequest request)
+        public async Task<IActionResult> PairWallet(string vaultId, [FromBody] PairWalletRequest request)
         {
             try
             {
@@ -221,7 +241,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/pair-bank-account")]
-        public async Task<IActionResult> PairBankAccount(Guid vaultId, [FromBody] BankAccountPairingRequest request)
+        public async Task<IActionResult> PairBankAccount(string vaultId, [FromBody] BankAccountPairingRequest request)
         {
             try
             {
@@ -235,7 +255,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/card-transaction")]
-        public async Task<IActionResult> ProcessCardTransaction(Guid vaultId, [FromBody] CardTransactionRequest request)
+        public async Task<IActionResult> ProcessCardTransaction(string vaultId, [FromBody] CardTransactionRequest request)
         {
             try
             {
@@ -249,7 +269,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/transfer-usdt")]
-        public async Task<IActionResult> TransferUSDT(Guid vaultId, [FromBody] USDTTransferRequest request)
+        public async Task<IActionResult> TransferUSDT(string vaultId, [FromBody] USDTTransferRequest request)
         {
             try
             {
@@ -263,7 +283,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("{vaultId}/paired-wallet-balances")]
-        public async Task<IActionResult> GetPairedWalletBalances(Guid vaultId, [FromQuery] string[] walletAddresses = null)
+        public async Task<IActionResult> GetPairedWalletBalances(string vaultId, [FromQuery] string[] walletAddresses = null)
         {
             try
             {
@@ -293,7 +313,7 @@ namespace KoreNet.API.Controllers
 
         [HttpGet("{vaultId}/aggregated-balance")]
         public async Task<IActionResult> GetAggregatedVaultBalance(
-            Guid vaultId,
+            string vaultId,
             [FromQuery] bool includePairedWallets = true,
             [FromQuery] bool includePending = false)
         {
@@ -383,7 +403,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+                var kcsaVaultId = "150125/01-KCSA-EUR-500B-VAULT";
 
                 var vaultSetupRequest = new VaultSetupRequest
                 {
@@ -424,7 +444,7 @@ namespace KoreNet.API.Controllers
                 return Ok(new AbsaVaultReinitializationResult
                 {
                     Success = true,
-                    VaultId = kcsaVaultId.ToString(),
+                    VaultId = kcsaVaultId,
                     KrptId = initResult.KrptId,
                     AbsaIntegrationStatus = "active",
                     StandardBankPairingStatus = "active",
@@ -500,5 +520,16 @@ namespace KoreNet.API.Controllers
         public string AccountNumber { get; set; } = string.Empty;
         public double InitialBalance { get; set; }
         public string VaultType { get; set; } = string.Empty;
+    }
+
+    public class PairExistingCardRequest
+    {
+        public string CardNumber { get; set; } = string.Empty;
+        public string ExpiryDate { get; set; } = string.Empty;
+        public string CVV { get; set; } = string.Empty;
+        public string CardholderName { get; set; } = string.Empty;
+        public string CardType { get; set; } = "visa";
+        public bool VaultLinked { get; set; } = true;
+        public bool SpendingEnabled { get; set; } = true;
     }
 }

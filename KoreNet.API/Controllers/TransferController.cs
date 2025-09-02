@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Common.Fabric.Audit;
+using Common.Fabric.Services;
 using KoreSettlement.Module.Protos;
 
 namespace KoreNet.API.Controllers
@@ -24,13 +25,15 @@ namespace KoreNet.API.Controllers
         private readonly IVaultHandler _vaultHandler;
         private readonly ITransferHandler _transferHandler;
         private readonly IAuditTrail _auditTrail;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<TransferController> _logger;
 
-        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, ILogger<TransferController> logger)
+        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, IKoreIdService koreIdService, ILogger<TransferController> logger)
         {
             _vaultHandler = vaultHandler;
             _transferHandler = transferHandler;
             _auditTrail = auditTrail;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -109,7 +112,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var result = await _transferHandler.ProcessCryptoTransferAsync(
-                    Guid.Parse(request.FromVaultId.ToString()),
+                    request.FromVaultId,
                     request.ToAddress,
                     request.Amount,
                     request.Currency,
@@ -238,7 +241,7 @@ namespace KoreNet.API.Controllers
                 {
                     var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                     var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                        request.SourceVaultId.ToString(),
+                        request.SourceVaultId,
                         requiredSigners,
                         2
                     );
@@ -249,9 +252,9 @@ namespace KoreNet.API.Controllers
                     }
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
 
                 var suretyBond = new
                 {
@@ -287,7 +290,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = request.SourceVaultId,
                     AccountId = request.BeneficiaryAccountId,
-                    Amount = (double)request.BondAmount,
+                    Amount = request.BondAmount,
                     Currency = request.Currency,
                     Reference = $"Callable Bond {bondId} - LW Dixon Att Trust FNB {request.BeneficiaryAccountId} - Kore Collective Ref",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -363,11 +366,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -377,10 +380,10 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var suretyBond = new Models.SovereignSuretyBond
                 {
@@ -411,7 +414,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = kcsaVaultId,
                     AccountId = "63021459705",
-                    Amount = 60000000.0,
+                    Amount = 60000000.0M,
                     Currency = "ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Star Fresh Exports Infrastructure Development - KCSA Vault 500B EUR",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -436,7 +439,7 @@ namespace KoreNet.API.Controllers
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_star_fresh_exports", new
                 {
@@ -463,7 +466,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     60000000m,
                     "ZAR",
                     "Star Fresh Exports",
@@ -474,7 +477,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     60000000m,
                     "ZAR",
                     "Star Fresh Exports",
@@ -484,8 +487,8 @@ namespace KoreNet.API.Controllers
                     "FIRNZAJJ"
                 );
 
-                var lloydsCertificateFileName = $"star-fresh-exports-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"star-fresh-exports-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"star-fresh-exports-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"star-fresh-exports-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -493,12 +496,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 60000000m,
                     Currency = "ZAR",
                     BeneficiaryAccount = "63021459705",
@@ -516,17 +519,73 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("nostro-transfer")]
+        public async Task<IActionResult> ProcessNostroTransfer([FromBody] Models.NostroTransferRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("NostroTransferInitiated", new
+                {
+                    sourceVaultId = request.SourceVaultId,
+                    destinationVaultId = request.DestinationVaultId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    transferType = request.TransferType,
+                    priority = request.Priority
+                });
+
+                if (request.Amount >= 50000000)
+                {
+                    var requiredSigners = new[] { "Bryan Maiden", "General Benjii" };
+                    var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                        request.SourceVaultId,
+                        requiredSigners,
+                        2
+                    );
+
+                    if (!isValidSignature)
+                    {
+                        return BadRequest(new { success = false, error = "High-value nostro transfer requires signatures from Bryan Maiden and General Benjii" });
+                    }
+                }
+
+                var result = await _transferHandler.ProcessNostroTransferAsync(request);
+
+                if (result.Success)
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        status = result.Status,
+                        swiftMT103Reference = result.SwiftMT103Reference,
+                        koreId = result.KoreId,
+                        message = result.Message,
+                        pdfPath = result.PdfPath
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpPost("create-sovereign-surety-bond-awan-property")]
         public async Task<IActionResult> CreateSovereignSuretyBondAwanProperty()
         {
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -536,10 +595,10 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var suretyBond = new Models.SovereignSuretyBond
                 {
@@ -570,7 +629,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = kcsaVaultId,
                     AccountId = "331436965",
-                    Amount = 60000000.0,
+                    Amount = 60000000.0M,
                     Currency = "ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Awan Property Infrastructure Development - KCSA Vault 500B EUR",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -595,7 +654,7 @@ namespace KoreNet.API.Controllers
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_awan_property", new
                 {
@@ -621,7 +680,7 @@ namespace KoreNet.API.Controllers
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
                 var certificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     60000000m,
                     "ZAR",
                     "Awan Property",
@@ -631,18 +690,18 @@ namespace KoreNet.API.Controllers
                     "SBZAZAJJ"
                 );
 
-                var certificateFileName = $"callable-bond-certificate-awan-property-{bondId.ToString()[..8]}.md";
+                var certificateFileName = $"callable-bond-certificate-awan-property-{bondId[..8]}.md";
                 await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 60000000m,
                     Currency = "ZAR",
                     BeneficiaryAccount = "331436965",
@@ -666,11 +725,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -680,10 +739,10 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var suretyBond = new Models.SovereignSuretyBond
                 {
@@ -714,7 +773,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = kcsaVaultId,
                     AccountId = "62653962889",
-                    Amount = 150000000.0,
+                    Amount = 150000000.0M,
                     Currency = "ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Muzisat Pty Ltd Infrastructure Development - KCSA Vault 500B EUR",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -738,7 +797,7 @@ namespace KoreNet.API.Controllers
                 var settlementService = HttpContext.RequestServices.GetRequiredService<IRealTimeSettlementService>();
                 var settlementResult = await settlementService.ProcessSettlementAsync(settlementRequest);
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_muzisat", new
                 {
@@ -765,7 +824,7 @@ namespace KoreNet.API.Controllers
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
                 var certificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     150000000m,
                     "ZAR",
                     "Muzisat Pty Ltd",
@@ -775,18 +834,18 @@ namespace KoreNet.API.Controllers
                     "FIRNZAJJ"
                 );
 
-                var certificateFileName = $"callable-bond-certificate-muzisat-{bondId.ToString()[..8]}.md";
+                var certificateFileName = $"callable-bond-certificate-muzisat-{bondId[..8]}.md";
                 await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 150000000m,
                     Currency = "ZAR",
                     BeneficiaryAccount = "62653962889",
@@ -810,11 +869,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -824,10 +883,10 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var suretyBond = new Models.SovereignSuretyBond
                 {
@@ -858,7 +917,7 @@ namespace KoreNet.API.Controllers
                 {
                     VaultId = kcsaVaultId,
                     AccountId = "4001262282",
-                    Amount = 180000000.0,
+                    Amount = 180000000.0M,
                     Currency = "ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Lance Brogden Tocapitec Infrastructure Development - KCSA Vault 500B EUR",
                     Signers = new[] { "General Benjii", "BW Maiden" }
@@ -882,7 +941,7 @@ namespace KoreNet.API.Controllers
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_tocapitec", new
                 {
@@ -908,7 +967,7 @@ namespace KoreNet.API.Controllers
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
                 var certificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     180000000m,
                     "ZAR",
                     "Lance Brogden",
@@ -918,18 +977,18 @@ namespace KoreNet.API.Controllers
                     "CABLZAJJ"
                 );
 
-                var certificateFileName = $"callable-bond-certificate-lance-brogden-{bondId.ToString()[..8]}.md";
+                var certificateFileName = $"callable-bond-certificate-lance-brogden-{bondId[..8]}.md";
                 await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 180000000m,
                     Currency = "ZAR",
                     BeneficiaryAccount = "4001262282",
@@ -992,13 +1051,13 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "ABSA vault reinitialization requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var vaultId = Guid.NewGuid();
-                var krptId = $"KRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{vaultId.ToString("N")[..8].ToUpper()}";
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var krptId = $"KRPT-{DateTime.UtcNow:yyyyMMddHHmmss}-{vaultId[..8].ToUpper()}";
 
                 var result = new Models.AbsaVaultReinitializationResult
                 {
                     Success = true,
-                    VaultId = vaultId.ToString(),
+                    VaultId = vaultId,
                     KrptId = krptId,
                     AbsaIntegrationStatus = "ACTIVE",
                     StandardBankPairingStatus = "PAIRED",
@@ -1042,7 +1101,7 @@ namespace KoreNet.API.Controllers
                 var bankTransferRequest = new VaultToBankTransferRequest
                 {
                     VaultId = request.VaultId,
-                    BankAccountId = "hamilton-reserve-" + Guid.NewGuid().ToString("N")[..8],
+                    BankAccountId = "hamilton-reserve-" + _koreIdService.GenerateEntityKoreId()[..8],
                     Amount = request.Amount,
                     Currency = request.Currency,
                     Reference = $"Hamilton Reserve Transfer - {request.Purpose}",
@@ -1151,7 +1210,7 @@ namespace KoreNet.API.Controllers
                 var bankTransferRequest = new VaultToBankTransferRequest
                 {
                     VaultId = request.VaultId,
-                    BankAccountId = "hamilton-reserve-" + Guid.NewGuid().ToString("N")[..8],
+                    BankAccountId = "hamilton-reserve-" + _koreIdService.GenerateEntityKoreId()[..8],
                     Amount = request.Amount,
                     Currency = request.Currency,
                     Reference = $"Hamilton Reserve Transfer - {request.Purpose}",
@@ -1192,7 +1251,7 @@ namespace KoreNet.API.Controllers
                 var bankTransferRequest = new VaultToBankTransferRequest
                 {
                     VaultId = request.VaultId,
-                    BankAccountId = "absa-settlement-" + Guid.NewGuid().ToString("N")[..8],
+                    BankAccountId = "absa-settlement-" + _koreIdService.GenerateEntityKoreId()[..8],
                     Amount = request.Amount,
                     Currency = request.Currency,
                     Reference = $"ABSA Settlement - {request.SettlementType}",
@@ -1333,7 +1392,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("bank-accounts/{vaultId}")]
-        public async Task<IActionResult> GetPairedBankAccounts(Guid vaultId)
+        public async Task<IActionResult> GetPairedBankAccounts(string vaultId)
         {
             try
             {
@@ -1690,6 +1749,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = ex.Message });
             }
         }
+
         [HttpPost("pay-williams-hunt-8500000-zar")]
         public async Task<IActionResult> PayWilliamsHunt8500000ZAR()
         {
@@ -1699,7 +1759,7 @@ namespace KoreNet.API.Controllers
 
                 var transferRequest = new
                 {
-                    Amount = 8500000.0,
+                    Amount = 8500000.0M,
                     Currency = "ZAR",
                     SourceVault = "KCSA-500B-EUR",
                     SourceBank = "ABSA",
@@ -1713,7 +1773,7 @@ namespace KoreNet.API.Controllers
                 {
                     Success = true,
                     TransferId = $"KCSA-WH-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Amount = 8500000.0,
+                    Amount = 8500000.0M,
                     Currency = "ZAR",
                     SourceVault = "KCSA 500B EUR Vault",
                     SourceBank = "ABSA",
@@ -1757,8 +1817,8 @@ namespace KoreNet.API.Controllers
 
                     var transferRequest = new Models.VaultToBankTransferRequest
                     {
-                        VaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"), // KCSA vault
-                        Amount = (double)request.Amount,
+                        VaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB", // KCSA vault KoreID
+                        Amount = request.Amount,
                         Currency = request.Currency,
                         BankAccountId = request.AccountNumber,
                         Reference = request.Reference
@@ -1831,11 +1891,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -1845,15 +1905,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "USD",
                     BankAccountId = "INFINITE-POWER-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Infinite Power Solutions Infrastructure Development - KCSA Vault 500B EUR",
@@ -1868,7 +1928,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_infinite_power_solutions", new
                 {
@@ -1889,7 +1949,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "USD",
                     "Infinite Power Solutions",
@@ -1900,7 +1960,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "USD",
                     "Infinite Power Solutions",
@@ -1910,8 +1970,8 @@ namespace KoreNet.API.Controllers
                     "BOFAUS3N"
                 );
 
-                var lloydsCertificateFileName = $"infinite-power-solutions-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"infinite-power-solutions-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"infinite-power-solutions-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"infinite-power-solutions-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -1919,12 +1979,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "INFINITE-POWER-USD",
@@ -1949,11 +2009,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -1963,15 +2023,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 5000000000.0,
+                    Amount = 5000000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "BET-EL-BILLIONAIRES-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Bet El Billionaires Infrastructure Development - KCSA Vault 500B EUR",
@@ -1986,7 +2046,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_bet_el_billionaires", new
                 {
@@ -2007,7 +2067,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     5000000000m,
                     "ZAR",
                     "Bet El Billionaires",
@@ -2018,7 +2078,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     5000000000m,
                     "ZAR",
                     "Bet El Billionaires",
@@ -2028,8 +2088,8 @@ namespace KoreNet.API.Controllers
                     "SBZAZAJJ"
                 );
 
-                var lloydsCertificateFileName = $"bet-el-billionaires-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"bet-el-billionaires-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"bet-el-billionaires-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"bet-el-billionaires-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -2037,12 +2097,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 5000000000m,
                     Currency = "ZAR",
                     BeneficiaryAccount = "BET-EL-BILLIONAIRES-ZAR",
@@ -2067,11 +2127,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -2081,15 +2141,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "ADVOCATE-BASSON-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - Advocate Basson Infrastructure Development - KCSA Vault 500B EUR",
@@ -2104,7 +2164,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_advocate_basson", new
                 {
@@ -2125,7 +2185,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     1000000000m,
                     "ZAR",
                     "Advocate Basson",
@@ -2136,7 +2196,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     1000000000m,
                     "ZAR",
                     "Advocate Basson",
@@ -2146,8 +2206,8 @@ namespace KoreNet.API.Controllers
                     "ABZAZAJJ"
                 );
 
-                var lloydsCertificateFileName = $"advocate-basson-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"advocate-basson-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"advocate-basson-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"advocate-basson-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -2155,12 +2215,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "ZAR",
                     BeneficiaryAccount = "ADVOCATE-BASSON-ZAR",
@@ -2185,11 +2245,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -2199,15 +2259,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "B-RILEY-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - B. Riley Infrastructure Development - KCSA Vault 500B EUR",
@@ -2222,7 +2282,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_b_riley", new
                 {
@@ -2243,7 +2303,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "ZAR",
                     "B. Riley",
@@ -2254,7 +2314,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "ZAR",
                     "B. Riley",
@@ -2264,8 +2324,8 @@ namespace KoreNet.API.Controllers
                     "FIRNZAJJ"
                 );
 
-                var lloydsCertificateFileName = $"b-riley-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"b-riley-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"b-riley-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"b-riley-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -2273,12 +2333,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "ZAR",
                     BeneficiaryAccount = "B-RILEY-ZAR",
@@ -2303,11 +2363,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -2317,15 +2377,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "B-MAIDEN-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - B. Maiden Infrastructure Development - KCSA Vault 500B EUR",
@@ -2340,7 +2400,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_b_maiden", new
                 {
@@ -2361,7 +2421,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "ZAR",
                     "B. Maiden",
@@ -2372,7 +2432,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "ZAR",
                     "B. Maiden",
@@ -2382,8 +2442,8 @@ namespace KoreNet.API.Controllers
                     "FIRNZAJJ"
                 );
 
-                var lloydsCertificateFileName = $"b-maiden-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
-                var nonLloydsCertificateFileName = $"b-maiden-callable-bond-certificate-{bondId.ToString()[..8]}.md";
+                var lloydsCertificateFileName = $"b-maiden-lloyds-callable-bond-certificate-{bondId[..8]}.md";
+                var nonLloydsCertificateFileName = $"b-maiden-callable-bond-certificate-{bondId[..8]}.md";
 
                 await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
                 await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
@@ -2391,12 +2451,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "ZAR",
                     BeneficiaryAccount = "B-MAIDEN-ZAR",
@@ -2421,11 +2481,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -2435,15 +2495,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "USD",
                     BankAccountId = "LUKE-LEE-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Luke Lee Infrastructure Development - KCSA Vault 500B EUR",
@@ -2458,7 +2518,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_luke_lee", new
                 {
@@ -2479,7 +2539,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "USD",
                     "Luke Lee",
@@ -2490,7 +2550,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "USD",
                     "Luke Lee",
@@ -2509,12 +2569,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "LUKE-LEE-USD",
@@ -2539,11 +2599,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -2553,15 +2613,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "USD",
                     BankAccountId = "GENERAL-BENJII-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - General Benjii Infrastructure Development - KCSA Vault 500B EUR",
@@ -2576,7 +2636,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_general_benjii", new
                 {
@@ -2597,7 +2657,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "USD",
                     "General Benjii",
@@ -2608,7 +2668,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "USD",
                     "General Benjii",
@@ -2627,12 +2687,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "GENERAL-BENJII-USD",
@@ -2657,11 +2717,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -2671,15 +2731,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 10000000000.0,
+                    Amount = 10000000000.0M,
                     Currency = "EUR",
                     BankAccountId = "DENZIL-THOMAS-EUR",
                     Reference = $"Sovereign Surety Bond {bondId} - Denzil Thomas Infrastructure Development - KCSA Vault 500B EUR",
@@ -2694,7 +2754,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_denzil_thomas", new
                 {
@@ -2716,7 +2776,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     10000000000m,
                     "EUR",
                     "Denzil Thomas",
@@ -2727,7 +2787,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     10000000000m,
                     "EUR",
                     "Denzil Thomas",
@@ -2746,12 +2806,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 10000000000m,
                     Currency = "EUR",
                     BeneficiaryAccount = "DENZIL-THOMAS-EUR",
@@ -2776,11 +2836,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -2790,15 +2850,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "USD",
                     BankAccountId = "LATHAM-DIXON-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Latham Dixon Infrastructure Development - KCSA Vault 500B EUR",
@@ -2813,7 +2873,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_latham_dixon", new
                 {
@@ -2834,7 +2894,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     1000000000m,
                     "USD",
                     "Latham Dixon",
@@ -2845,7 +2905,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     1000000000m,
                     "USD",
                     "Latham Dixon",
@@ -2864,12 +2924,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "LATHAM-DIXON-USD",
@@ -2894,11 +2954,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -2908,15 +2968,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 500000000.0,
+                    Amount = 500000000.0M,
                     Currency = "USD",
                     BankAccountId = "BRIAN-ESPOSITO-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Brian Esposito Infrastructure Development - KCSA Vault 500B EUR",
@@ -2931,7 +2991,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_brian_esposito", new
                 {
@@ -2954,7 +3014,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     500000000m,
                     "USD",
                     "Brian Esposito",
@@ -2965,7 +3025,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     500000000m,
                     "USD",
                     "Brian Esposito",
@@ -2984,12 +3044,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 500000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "BRIAN-ESPOSITO-USD",
@@ -3014,11 +3074,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = Guid.Parse("12345678-1234-5678-9abc-123456789012");
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId.ToString(),
+                    kcsaVaultId,
                     requiredSigners,
                     2
                 );
@@ -3028,15 +3088,15 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Sovereign surety bond requires signatures from General Benjii and BW Maiden" });
                 }
 
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.NewGuid();
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = kcsaVaultId,
-                    Amount = 150000000.0,
+                    Amount = 150000000.0M,
                     Currency = "ZAR",
                     BankAccountId = "S-MOYO-ZAR",
                     Reference = $"Sovereign Surety Bond {bondId} - S. Moyo Infrastructure Development - KCSA Vault 500B EUR",
@@ -3051,7 +3111,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = $"Vault drawdown failed: {transferResult.Error}" });
                 }
 
-                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId.ToString("N")[..8].ToUpper()}";
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_s_moyo", new
                 {
@@ -3073,7 +3133,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     150000000m,
                     "ZAR",
                     "S. Moyo",
@@ -3090,12 +3150,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 150000000m,
                     Currency = "ZAR",
                     BeneficiaryAccount = "S-MOYO-ZAR",
@@ -3119,15 +3179,15 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_jesse_brookes_initiated", new
                 {
-                    bondId = bondId.ToString(),
-                    vaultId = vaultId.ToString(),
+                    bondId = bondId,
+                    vaultId = vaultId,
                     amount = 1000000000m,
                     currency = "USD",
                     beneficiary = "Jesse Brookes",
@@ -3137,7 +3197,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "USD",
                     BankAccountId = "JESSE-BROOKES-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Jesse Brookes - Kore Collective",
@@ -3173,12 +3233,12 @@ namespace KoreNet.API.Controllers
                 var lloydsResult = new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "JESSE-BROOKES-USD",
@@ -3191,7 +3251,7 @@ namespace KoreNet.API.Controllers
                 };
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     1000000000m,
                     "USD",
                     "Jesse Brookes",
@@ -3202,7 +3262,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     1000000000m,
                     "USD",
                     "Jesse Brookes",
@@ -3220,7 +3280,7 @@ namespace KoreNet.API.Controllers
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_jesse_brookes_completed", new
                 {
-                    bondId = bondId.ToString(),
+                    bondId = bondId,
                     transferId = transferResult.TransferId,
                     amount = 1000000000m,
                     beneficiary = "Jesse Brookes",
@@ -3234,12 +3294,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "JESSE-BROOKES-USD",
@@ -3267,15 +3327,15 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_manny_potes_initiated", new
                 {
-                    bondId = bondId.ToString(),
-                    vaultId = vaultId.ToString(),
+                    bondId = bondId,
+                    vaultId = vaultId,
                     amount = 5000000000m,
                     currency = "USD",
                     beneficiary = "Manny Potes",
@@ -3285,7 +3345,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 5000000000.0,
+                    Amount = 5000000000.0M,
                     Currency = "USD",
                     BankAccountId = "MANNY-POTES-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Manny Potes - Kore Collective",
@@ -3320,7 +3380,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     5000000000m,
                     "USD",
                     "Manny Potes",
@@ -3331,7 +3391,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     5000000000m,
                     "USD",
                     "Manny Potes",
@@ -3349,7 +3409,7 @@ namespace KoreNet.API.Controllers
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_manny_potes_completed", new
                 {
-                    bondId = bondId.ToString(),
+                    bondId = bondId,
                     transferId = transferResult.TransferId,
                     amount = 5000000000m,
                     beneficiary = "Manny Potes",
@@ -3363,12 +3423,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 5000000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "MANNY-POTES-USD",
@@ -3396,15 +3456,15 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_mensah_initiated", new
                 {
-                    bondId = bondId.ToString(),
-                    vaultId = vaultId.ToString(),
+                    bondId = bondId,
+                    vaultId = vaultId,
                     amount = 1000000000m,
                     currency = "USD",
                     beneficiary = "Mensah",
@@ -3415,7 +3475,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "USD",
                     BankAccountId = "MENSAH-TOGO-ECOBANK-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Mensah - Togo Ecobank - Kore Collective",
@@ -3450,7 +3510,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     1000000000m,
                     "USD",
                     "Mensah",
@@ -3466,7 +3526,7 @@ namespace KoreNet.API.Controllers
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_mensah_completed", new
                 {
-                    bondId = bondId.ToString(),
+                    bondId = bondId,
                     transferId = transferResult.TransferId,
                     amount = 1000000000m,
                     beneficiary = "Mensah",
@@ -3480,12 +3540,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "MENSAH-TOGO-ECOBANK-USD",
@@ -3513,15 +3573,15 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_media_law_group_initiated", new
                 {
-                    bondId = bondId.ToString(),
-                    vaultId = vaultId.ToString(),
+                    bondId = bondId,
+                    vaultId = vaultId,
                     amount = 100000000m,
                     currency = "USD",
                     beneficiary = "Media Law Group",
@@ -3531,7 +3591,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     Currency = "USD",
                     BankAccountId = "MEDIA-LAW-GROUP-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Media Law Group - Kore Collective",
@@ -3566,7 +3626,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "USD",
                     "Media Law Group",
@@ -3577,7 +3637,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     100000000m,
                     "USD",
                     "Media Law Group",
@@ -3595,7 +3655,7 @@ namespace KoreNet.API.Controllers
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_media_law_group_completed", new
                 {
-                    bondId = bondId.ToString(),
+                    bondId = bondId,
                     transferId = transferResult.TransferId,
                     amount = 100000000m,
                     beneficiary = "Media Law Group",
@@ -3609,12 +3669,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 100000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "MEDIA-LAW-GROUP-USD",
@@ -3642,15 +3702,15 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_ambient_morrison_connect_initiated", new
                 {
-                    bondId = bondId.ToString(),
-                    vaultId = vaultId.ToString(),
+                    bondId = bondId,
+                    vaultId = vaultId,
                     amount = 50000000000m,
                     currency = "USD",
                     beneficiary = "Ambient Morrison Connect",
@@ -3661,7 +3721,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 50000000000.0,
+                    Amount = 50000000000.0M,
                     Currency = "USD",
                     BankAccountId = "AMBIENT-MORRISON-CONNECT-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Ambient Morrison Connect - Lloyd's Wrapped - Kore Collective",
@@ -3696,7 +3756,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     50000000000m,
                     "USD",
                     "Ambient Morrison Connect",
@@ -3712,7 +3772,7 @@ namespace KoreNet.API.Controllers
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_ambient_morrison_connect_completed", new
                 {
-                    bondId = bondId.ToString(),
+                    bondId = bondId,
                     transferId = transferResult.TransferId,
                     amount = 50000000000m,
                     beneficiary = "Ambient Morrison Connect",
@@ -3726,12 +3786,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 50000000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "AMBIENT-MORRISON-CONNECT-USD",
@@ -3758,13 +3818,13 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    bondId.ToString(),
+                    bondId,
                     new[] { "General Benjii", "BW Maiden" },
                     2
                 );
@@ -3781,7 +3841,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = (double)(request.Amount),
+                    Amount = request.Amount,
                     Currency = request.Currency,
                     BankAccountId = request.AccountNumber,
                     Reference = $"10M Callable Bond {bondId} - {request.BeneficiaryName}",
@@ -3805,7 +3865,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     request.Amount,
                     request.Currency,
                     request.BeneficiaryName,
@@ -3816,7 +3876,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     request.Amount,
                     request.Currency,
                     request.BeneficiaryName,
@@ -3834,8 +3894,8 @@ namespace KoreNet.API.Controllers
 
                 await _auditTrail.LogAsync("10m_callable_bond_created", new
                 {
-                    bondId = bondId.ToString(),
-                    vaultId = vaultId.ToString(),
+                    bondId = bondId,
+                    vaultId = vaultId,
                     transferId = transferResult.TransferId,
                     amount = request.Amount,
                     currency = request.Currency,
@@ -3849,12 +3909,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = request.Amount,
                     Currency = request.Currency,
                     BeneficiaryAccount = request.AccountNumber,
@@ -3884,15 +3944,15 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var bondId = Guid.NewGuid();
-                var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"); // KCSA vault
-                var insurancePolicyId = Guid.NewGuid();
-                var certificateId = Guid.NewGuid();
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_mfundo_nela_initiated", new
                 {
-                    bondId = bondId.ToString(),
-                    vaultId = vaultId.ToString(),
+                    bondId = bondId,
+                    vaultId = vaultId,
                     amount = 1000000000m,
                     currency = "USD",
                     beneficiary = "Mfundo Nela",
@@ -3902,7 +3962,7 @@ namespace KoreNet.API.Controllers
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
                     VaultId = vaultId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0M,
                     Currency = "USD",
                     BankAccountId = "MFUNDO-NELA-USD",
                     Reference = $"Sovereign Surety Bond {bondId} - Mfundo Nela - Kore Collective",
@@ -3937,7 +3997,7 @@ namespace KoreNet.API.Controllers
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
 
                 var lloydsCertificateMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     1000000000m,
                     "USD",
                     "Mfundo Nela",
@@ -3948,7 +4008,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var nonLloydsCertificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
-                    bondId.ToString(),
+                    bondId,
                     1000000000m,
                     "USD",
                     "Mfundo Nela",
@@ -3966,7 +4026,7 @@ namespace KoreNet.API.Controllers
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_mfundo_nela_completed", new
                 {
-                    bondId = bondId.ToString(),
+                    bondId = bondId,
                     transferId = transferResult.TransferId,
                     amount = 1000000000m,
                     beneficiary = "Mfundo Nela",
@@ -3980,12 +4040,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new SovereignSuretyBondResult
                 {
                     Success = true,
-                    BondId = bondId.ToString(),
-                    VaultId = vaultId.ToString(),
-                    InsurancePolicyId = insurancePolicyId.ToString(),
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
                     TransferId = transferResult.TransferId,
                     MT103Reference = mt103Reference,
-                    CertificateId = certificateId.ToString(),
+                    CertificateId = certificateId,
                     BondAmount = 1000000000m,
                     Currency = "USD",
                     BeneficiaryAccount = "MFUNDO-NELA-USD",
@@ -4016,7 +4076,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var callKoreID = Guid.NewGuid().ToString();
+                var callKoreID = _koreIdService.GenerateTransactionKoreId();
 
                 await _auditTrail.LogAsync("bond_call_initiated", new
                 {
@@ -4044,14 +4104,14 @@ namespace KoreNet.API.Controllers
 
                 if (!string.IsNullOrEmpty(request.VaultAccountNumber))
                 {
-                    var vaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000");
+                    var vaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
                     await _transferHandler.PairBankAccountAsync(vaultId, request.VaultAccountNumber, request.BankName, request.SwiftCode);
                 }
 
                 var transferRequest = new Models.VaultToBankTransferRequest
                 {
-                    VaultId = Guid.Parse("550e8400-e29b-41d4-a716-446655440000"),
-                    Amount = (double)request.CallAmount,
+                    VaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB", // KCSA vault KoreID
+                    Amount = request.CallAmount,
                     Currency = "ZAR",
                     BankAccountId = request.AccountNumber,
                     Reference = $"Bond Call {callKoreID} - {request.BeneficiaryName}",
@@ -4117,15 +4177,15 @@ namespace KoreNet.API.Controllers
 
         public class VaultTransferRequest
         {
-            public Guid FromVaultId { get; set; }
-            public Guid ToVaultId { get; set; }
+            public string FromVaultId { get; set; } = string.Empty;
+            public string ToVaultId { get; set; } = string.Empty;
             public double Amount { get; set; }
             public string[] Signers { get; set; } = Array.Empty<string>();
         }
 
         public class FiatConversionRequest
         {
-            public Guid VaultId { get; set; }
+            public string VaultId { get; set; } = string.Empty;
             public double Amount { get; set; }
             public string FromCurrency { get; set; } = string.Empty;
             public string ToCurrency { get; set; } = string.Empty;
@@ -4134,7 +4194,7 @@ namespace KoreNet.API.Controllers
 
         public class LickExtractionRequest
         {
-            public Guid VaultId { get; set; }
+            public string VaultId { get; set; } = string.Empty;
             public double Amount { get; set; }
             public string ExtractionType { get; set; } = string.Empty;
             public string[] Signers { get; set; } = Array.Empty<string>();
@@ -4166,7 +4226,7 @@ namespace KoreNet.API.Controllers
         public class BankAccountPairingRequest
         {
             [Required]
-            public Guid VaultId { get; set; }
+            public string VaultId { get; set; } = string.Empty;
 
             [Required]
             public string BankAccountId { get; set; } = string.Empty;

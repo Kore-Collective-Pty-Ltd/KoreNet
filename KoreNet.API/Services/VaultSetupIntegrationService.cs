@@ -199,13 +199,13 @@ namespace KoreNet.API.Services
 
         public async Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config)
         {
-            var krptId = $"KRPT-{Guid.NewGuid():N}".ToUpper();
+            var krptId = $"KRPT-{_koreIdService.GenerateEntityKoreId()}";
 
             var krptPayload = new
             {
                 krpt_header = new
                 {
-                    version = "v1.0.0",
+                    version = "v2.0.0",
                     krpt_id = krptId,
                     created_at = DateTime.UtcNow,
                     issuer = "VAULT_SERVICE"

@@ -5,8 +5,8 @@ namespace Fabric.Data.Data.Models
 {
     public class BankAccountPairing
     {
-        [Key] public Guid Id { get; set; }
-        public Guid VaultId { get; set; }
+        [Key] public string Id { get; set; } = string.Empty;
+        public string VaultId { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
         public string SwiftCode { get; set; } = string.Empty;
         public string RoutingNumber { get; set; } = string.Empty;

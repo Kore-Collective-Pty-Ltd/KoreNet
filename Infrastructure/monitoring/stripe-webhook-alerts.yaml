@@ -1,0 +1,82 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: stripe-webhook-alerts
+  namespace: default
+  labels:
+    app: stripe-webhook
+    component: monitoring
+spec:
+  groups:
+  - name: stripe-webhook.rules
+    rules:
+    - alert: StripeWebhookHighErrorRate
+      expr: |
+        (
+          sum(rate(http_requests_total{path=~"/api/v1/webhooks/stripe.*", status_code=~"5.."}[5m])) /
+          sum(rate(http_requests_total{path=~"/api/v1/webhooks/stripe.*"}[5m]))
+        ) * 100 > 5
+      for: 2m
+      labels:
+        severity: warning
+        service: stripe-webhook
+      annotations:
+        summary: "High error rate for Stripe webhooks"
+        description: "Stripe webhook error rate is {{ $value }}% over the last 5 minutes"
+
+    - alert: StripeWebhookHighLatency
+      expr: |
+        histogram_quantile(0.95, 
+          sum(rate(http_request_duration_seconds_bucket{path=~"/api/v1/webhooks/stripe.*"}[5m])) by (le)
+        ) > 2
+      for: 5m
+      labels:
+        severity: warning
+        service: stripe-webhook
+      annotations:
+        summary: "High latency for Stripe webhooks"
+        description: "95th percentile latency is {{ $value }}s for Stripe webhooks"
+
+    - alert: StripeWebhookDown
+      expr: |
+        up{job="stripe-webhook"} == 0
+      for: 1m
+      labels:
+        severity: critical
+        service: stripe-webhook
+      annotations:
+        summary: "Stripe webhook service is down"
+        description: "Stripe webhook service has been down for more than 1 minute"
+
+    - alert: StripeSettlementProcessingFailure
+      expr: |
+        sum(rate(stripe_settlement_processing_errors_total[5m])) > 0.1
+      for: 2m
+      labels:
+        severity: critical
+        service: stripe-webhook
+      annotations:
+        summary: "Stripe settlement processing failures"
+        description: "Settlement processing error rate: {{ $value }} errors/sec"
+
+    - alert: StripeWebhookRateLimitHit
+      expr: |
+        sum(rate(http_requests_total{path=~"/api/v1/webhooks/stripe.*", status_code="429"}[5m])) > 0
+      for: 1m
+      labels:
+        severity: warning
+        service: stripe-webhook
+      annotations:
+        summary: "Stripe webhook rate limit exceeded"
+        description: "Rate limiting is being triggered for Stripe webhooks"
+
+    - alert: StripeWebhookSignatureValidationFailure
+      expr: |
+        sum(rate(stripe_webhook_signature_validation_failures_total[5m])) > 0.5
+      for: 2m
+      labels:
+        severity: warning
+        service: stripe-webhook
+      annotations:
+        summary: "High Stripe webhook signature validation failures"
+        description: "Signature validation failure rate: {{ $value }} failures/sec"

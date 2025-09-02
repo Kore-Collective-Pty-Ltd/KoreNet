@@ -12,7 +12,7 @@ import sys
 import time
 from datetime import datetime
 
-BASE_URL = "https://localhost:5001"
+BASE_URL = "https://api.korenet.cloud"
 KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
 def execute_validator_tron_usdt_transfer():
