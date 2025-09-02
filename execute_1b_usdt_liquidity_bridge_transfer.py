@@ -149,7 +149,7 @@ def execute_liquidity_bridge_usdt_transfer():
     
     try:
         response = requests.post(
-            f"{WORKING_API_URL}/api/transfer/crypto-transfer",
+            f"{WORKING_API_URL}/api/Transfer/liquidity-bridge-crypto-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120
@@ -179,7 +179,7 @@ def execute_liquidity_bridge_usdt_transfer():
             
             print("\n🔄 Trying alternative USDT transfer endpoint...")
             alt_response = requests.post(
-                f"{WORKING_API_URL}/api/ethereum/transfer",
+                f"{WORKING_API_URL}/api/Validator/ethereum/transfer",
                 json={
                     "vaultId": "LIQUIDITY-BRIDGE",
                     "toAddress": DESTINATION_ADDRESS,
@@ -202,7 +202,7 @@ def execute_liquidity_bridge_usdt_transfer():
                 
                 print("\n🔄 Trying direct API endpoint...")
                 direct_response = requests.post(
-                    f"{WORKING_API_URL}/api/validator/ethereum/transfer",
+                    f"{WORKING_API_URL}/api/Validator/ethereum/transfer",
                     json={
                         "fromVaultId": "LIQUIDITY-BRIDGE",
                         "toAddress": DESTINATION_ADDRESS,

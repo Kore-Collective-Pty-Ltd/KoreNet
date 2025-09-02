@@ -122,5 +122,8 @@ dependencies:
 - name: bitcoin-service
   repository: file://./charts/bitcoin-service
   version: 1.0.0
-digest: sha256:2db08a8b2fc64b4410fe6cb41087a8b4008d4e89952ae6363f8dd380c289473e
-generated: "2025-08-23T22:05:32.402677667Z"
+- name: cryptohost-service
+  repository: file://./charts/cryptohost-service
+  version: 1.0.0
+digest: sha256:41568b40b1b35d5af9c4926f762531a85117d62daf7d27307e1d680e4780372e
+generated: "2025-08-25T02:30:20.164378892Z"
