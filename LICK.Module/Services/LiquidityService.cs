@@ -1,12 +1,15 @@
 using System;
 using System.Text.Json;
 using System.Threading.Tasks;
-using System.Text.Json;
 using Grpc.Core;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Newtonsoft.Json;
 using Json.Schema;
+using Microsoft.Extensions.Options;
+using LICK.Module.Abstractions;
+using LICK.Module.Models;
+using Common.Fabric.Configuration;
 
 namespace LICK.Module.Services
 {
@@ -14,11 +17,15 @@ namespace LICK.Module.Services
     {
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
+        private readonly IULLLiquidityEngine _ullEngine;
+        private readonly IOptions<ULLSettings> _ullSettings;
 
-        public LiquidityService(IEncryptionService encryption, IAuditTrail auditTrail)
+        public LiquidityService(IEncryptionService encryption, IAuditTrail auditTrail, IULLLiquidityEngine ullEngine, IOptions<ULLSettings> ullSettings)
         {
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _ullEngine = ullEngine;
+            _ullSettings = ullSettings;
         }
 
         public async Task<string> ProcessKrptPayloadAsync(string krptPayload)
@@ -235,6 +242,25 @@ namespace LICK.Module.Services
                 formula = "B_t = B_{t-1} + Σ(T_in - T_out) * V_auth",
                 vAuth
             });
+        }
+
+        public async System.Threading.Tasks.Task<double?> ComputeUllSnapshotAsync(System.DateTime tUtc, System.Collections.Generic.IEnumerable<AssetLiquidityInput> inputs, System.Func<System.DateTime, double>? gamma = null)
+        {
+            if (_ullSettings?.Value == null || !_ullSettings.Value.Enabled) return await System.Threading.Tasks.Task.FromResult<double?>(null);
+            var sigma = _ullSettings.Value.DefaultSigmaQce;
+
+            var series = new System.Collections.Generic.List<(double t, double gamma)>();
+            var g = gamma ?? (_ => 0.0);
+            var start = tUtc.AddMinutes(-5);
+            for (int i = 0; i <= 5; i++)
+            {
+                var ts = start.AddMinutes(i);
+                series.Add((i, g(ts)));
+            }
+
+            var value = await _ullEngine.ComputeSnapshotAsync(new System.Collections.Generic.List<AssetLiquidityInput>(inputs), sigma, series, 5.0);
+            await _auditTrail.LogAsync("ULLSnapshotComputed", new { tUtc, sigma, value });
+            return value;
         }
 
         private async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
