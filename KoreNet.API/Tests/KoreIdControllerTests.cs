@@ -5,11 +5,11 @@ using Xunit;
 
 namespace KoreNet.API.Tests
 {
-    public class KoreIdControllerTests : IClassFixture<WebApplicationFactory<Program>>
+    public class KoreIdControllerTests : IClassFixture<TestWebApplicationFactory>
     {
         private readonly HttpClient _client;
 
-        internal KoreIdControllerTests(WebApplicationFactory<Program> factory)
+        public KoreIdControllerTests(TestWebApplicationFactory factory)
         {
             _client = factory.CreateClient();
         }

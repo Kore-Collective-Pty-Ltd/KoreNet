@@ -1,4 +1,5 @@
 using KoreNet.API.Services;
+using LICK.Module.Services;
 
 using KoreNet.API.Handlers;
 using KoreNet.API.Services;
@@ -26,6 +27,7 @@ builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddKoreVaultMasterServices();
+builder.Services.AddUllServices(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
