@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Common.Fabric.Payments;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
+using FabricWiseBeneficiaryRequest = Common.Fabric.Payments.WiseBeneficiaryRequest;
 
 namespace KoreNet.API.Services
 {
@@ -16,9 +17,9 @@ namespace KoreNet.API.Services
             _handler = handler;
         }
 
-        public async Task<WiseTransferResult> ExecuteGbpAsync(WiseBeneficiaryRequest req, CancellationToken ct = default)
+        public async Task<WiseTransferResult> ExecuteGbpAsync(FabricWiseBeneficiaryRequest req, CancellationToken ct = default)
         {
-            var request = new WiseBusinessTransferRequest
+            var request = new KoreNet.API.Models.WiseBeneficiaryRequest
             {
                 AccountHolder = req.AccountHolder,
                 Iban = req.Iban,
@@ -39,13 +40,13 @@ namespace KoreNet.API.Services
                 DryRun = req.DryRun
             };
 
-            var result = await _handler.ProcessWiseBusinessTransferAsync(request, ct);
+            var result = await _handler.ProcessWiseBusinessTransferAsync(request);
             return new WiseTransferResult
             {
                 TransferId = result.TransferId,
                 Status = result.Status,
-                KoreId = result.KoreId,
-                Mt103PdfPath = result.Mt103PdfPath
+                KoreId = "",
+                Mt103PdfPath = result.PdfPath ?? ""
             };
         }
     }
