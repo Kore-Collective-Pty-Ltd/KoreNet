@@ -13,15 +13,12 @@ import time
 import sys
 from requests.exceptions import RequestException, Timeout, ConnectionError
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
 API_ENDPOINTS = [
-    "https://api.korenet.cloud",
-    "http://4.236.240.87",
-    "http://4.156.27.147",
-    "https://api.korenet.vip"
+    os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/api"),
 ]
 DESTINATION_ADDRESS = "bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7"
 TRANSFER_AMOUNT = 30.0
@@ -51,7 +48,7 @@ def generate_production_jwt_token():
         'bridge_access': True
     }
     
-    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
+    return jwt.encode(payload, (JWT_SECRET or "").encode("utf-8"), algorithm='HS256')
 
 def bridge_address_to_liquidity_bridge():
     """Bridge the destination address to liquidity bridge for sync"""
@@ -79,7 +76,7 @@ def bridge_address_to_liquidity_bridge():
     
     try:
         response = requests.post(
-            f"{WORKING_API_URL}/api/bridge/sync-address",
+            f"{WORKING_API_URL.rstrip('/')}/api/bridge/sync-address",
             json=bridge_payload,
             headers=headers,
             timeout=60
@@ -141,7 +138,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
     
     try:
         response = requests.post(
-            f"{WORKING_API_URL}/api/transfer/crypto-transfer",
+            f"{WORKING_API_URL.rstrip('/')}/api/transfer/crypto-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120
@@ -214,7 +211,7 @@ def verify_bitcoin_transfer(tx_id):
 def check_api_health(api_url):
     """Check if the KoreNet API is available at the given URL"""
     try:
-        response = requests.get(f"{api_url}/health", timeout=5)
+        response = requests.get(f"{api_url.rstrip('/')}/health", timeout=5)
         if response.status_code == 200:
             print(f"✅ KoreNet API is available at {api_url}")
             return True
