@@ -37,6 +37,7 @@ cli-exports/
 *.so
 *.dylib
 *.tgz
+*.yml
 
 # CLI tools and exports
 SentinelCLI/bin/

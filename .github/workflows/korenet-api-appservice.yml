@@ -14,6 +14,7 @@ on:
       - "KoreNet.Solution.sln"
     paths-ignore:
       - "**/*.tgz"
+      - "**/*.yml"
   workflow_dispatch: {}
 
 env:
