@@ -162,7 +162,7 @@ def main():
         print(json.dumps(claims, indent=2, default=str))
     
     print(f"\n🔧 Usage Examples:")
-    print(f"  curl -H 'Authorization: Bearer {token[:50]}...' https://api.korenet.cloud/api/info")
+    print(f"  curl -H 'Authorization: Bearer {token[:50]}...' {os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/info")
     print(f"  export KORENET_PROD_TOKEN='{token}'")
     
     test_success = test_token_authentication(token)
