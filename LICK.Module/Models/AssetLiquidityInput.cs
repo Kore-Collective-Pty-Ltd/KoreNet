@@ -1,3 +1,10 @@
+<<<<<<< HEAD
+namespace LICK.Module.Models
+{
+    public sealed record AssetLiquidityInput(string Asset, double L_t, double Beta, double Lambda);
+}
+||||||| merged common ancestors
+=======
 namespace LICK.Module.Models
 {
     public class AssetLiquidityInput
@@ -8,3 +15,4 @@ namespace LICK.Module.Models
         public double Lambda { get; set; }
     }
 }
+>>>>>>> origin/main

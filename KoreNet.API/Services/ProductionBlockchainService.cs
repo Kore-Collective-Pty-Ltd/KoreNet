@@ -21,7 +21,6 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateOKXBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
-        Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
     }
 
@@ -930,10 +929,7 @@ namespace KoreNet.API.Services
             }
         }
 
-
-
-
-        private async Task<JsonElement> SignTronTransactionAsync(JsonElement transaction, string privateKey)
+  private async Task<JsonElement> SignTronTransactionAsync(JsonElement transaction, string privateKey)
         {
             try
             {

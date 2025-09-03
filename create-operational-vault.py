@@ -6,10 +6,6 @@ Create operational vault with 30M EUR and issue cards
 import requests
 import json
 from datetime import datetime, timezone
-import os
-API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-if os.getenv("ENVIRONMENT") == "development":
-    API_BASE = "http://localhost:8081/api"
 
 def create_operational_vault():
     """Create the 30M EUR operational vault"""
@@ -29,7 +25,7 @@ def create_operational_vault():
     print(f"Multi-sig Threshold: 2")
     
     response = requests.post(
-        f"{API_BASE}/vault/paylockx",
+        "https://api.korenet.cloud/api/vault/paylockx",
         json=vault_payload,
         headers={"Content-Type": "application/json"}
     )
@@ -40,7 +36,7 @@ def create_operational_vault():
         print(f"✅ Vault created successfully: {vault_id}")
         
         bryan_card = requests.post(
-            f"{API_BASE}/vault/{vault_id}/issue-card",
+            f"https://api.korenet.cloud/api/vault/{vault_id}/issue-card",
             json={"cardType": "kore_black", "cardholderName": "Bryan Maiden"},
             headers={"Content-Type": "application/json"}
         )
@@ -49,7 +45,7 @@ def create_operational_vault():
             print(f"✅ Kore Black card issued for Bryan: {bryan_card.json()['cardId']}")
         
         thabiso_card = requests.post(
-            f"{API_BASE}/vault/{vault_id}/issue-card",
+            f"https://api.korenet.cloud/api/vault/{vault_id}/issue-card",
             json={"cardType": "ambient_black", "cardholderName": "Thabiso Mokoena"},
             headers={"Content-Type": "application/json"}
         )
@@ -58,7 +54,7 @@ def create_operational_vault():
             print(f"✅ Ambient Black card issued for Thabiso: {thabiso_card.json()['cardId']}")
         
         wallet_pairing = requests.post(
-            f"{API_BASE}/vault/{vault_id}/pair-wallet",
+            f"https://api.korenet.cloud/api/vault/{vault_id}/pair-wallet",
             json={"walletAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg", "walletType": "TRC20"},
             headers={"Content-Type": "application/json"}
         )
