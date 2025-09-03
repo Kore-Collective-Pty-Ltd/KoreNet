@@ -7,11 +7,15 @@ on:
       - 'KoreNet.StripeWebhook/**'
       - 'Infrastructure/helm/korenet-umbrella/charts/stripe-webhook/**'
       - '.github/workflows/stripe-webhook-deploy.yml'
+    paths-ignore:
+      - '**/*.tgz'
   pull_request:
     branches: [ main ]
     paths:
       - 'KoreNet.StripeWebhook/**'
       - 'Infrastructure/helm/korenet-umbrella/charts/stripe-webhook/**'
+    paths-ignore:
+      - '**/*.tgz'
 
 env:
   AZURE_CONTAINER_REGISTRY: korenetsacr.azurecr.io

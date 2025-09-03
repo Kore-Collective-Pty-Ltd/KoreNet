@@ -12,6 +12,8 @@ on:
       - ".github/workflows/korenet-api-appservice.yml"
       - "**/Dockerfile"
       - "KoreNet.Solution.sln"
+    paths-ignore:
+      - "**/*.tgz"
   workflow_dispatch: {}
 
 env:
