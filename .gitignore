@@ -10,6 +10,28 @@ appsettings.Development.json
 # Node.js dependencies
 node_modules/
 
+# Python cache directories
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
 # Production credentials - NEVER commit
 configure-production-credentials.sh
 *.env
