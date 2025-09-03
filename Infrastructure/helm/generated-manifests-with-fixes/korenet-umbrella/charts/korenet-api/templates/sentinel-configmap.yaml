@@ -1,0 +1,44 @@
+---
+# Source: korenet-umbrella/charts/korenet-api/templates/sentinel-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-enterprise-korenet-api-sentinel-config
+  labels:
+    helm.sh/chart: korenet-api-1.0.0
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+data:
+  nginx.conf: |
+    server {
+        listen 8080;
+        server_name _;
+        
+        location /api/ {
+            proxy_pass http://localhost:5000;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        
+        location /api/mobileapp/latest-apk {
+            alias /app/wwwroot/mobile/SentinelMobileApp-latest.apk;
+            add_header Content-Type application/vnd.android.package-archive;
+            add_header Content-Disposition 'attachment; filename="SentinelMobileApp-latest.apk"';
+            add_header Access-Control-Allow-Origin *;
+        }
+        
+        location /mobile/ {
+            alias /app/wwwroot/mobile/;
+            add_header Content-Type application/vnd.android.package-archive;
+            add_header Access-Control-Allow-Origin *;
+        }
+        
+        location /health {
+            return 200 "OK";
+            add_header Content-Type text/plain;
+        }
+    }
