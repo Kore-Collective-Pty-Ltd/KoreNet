@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 namespace LICK.Module.Models
 {
     public sealed class QceResult
@@ -14,14 +13,3 @@ namespace LICK.Module.Models
         }
     }
 }
-||||||| merged common ancestors
-=======
-namespace LICK.Module.Models
-{
-    public class QceResult
-    {
-        public double Adjusted { get; set; }
-        public bool Certified { get; set; }
-    }
-}
->>>>>>> origin/main
