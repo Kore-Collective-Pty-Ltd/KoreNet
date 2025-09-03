@@ -1,0 +1,32 @@
+---
+# Source: korenet-umbrella/charts/treasury-module/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-enterprise-treasury-module
+  labels:
+    helm.sh/chart: treasury-module-1.0.0
+    app.kubernetes.io/name: treasury-module
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "koretreasury.korenet.cloud"
+      secretName: korenet-api-tls
+  rules:
+    - host: "koretreasury.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-treasury-module
+                port:
+                  number: 80

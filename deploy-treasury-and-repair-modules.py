@@ -80,14 +80,15 @@ def verify_services_operational():
     """Verify all services are operational"""
     print("🔍 Verifying Services Operational...")
     
+    api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/api")
     services_to_check = [
         ("Treasury Module", "https://koreTreasury.korenet.cloud/api/treasury/status"),
-        ("Main API", "https://api.korenet.cloud/health"),
-        ("Validator Service", "https://api.korenet.cloud/api/validator/health"),
-        ("Bitcoin Core", "https://api.korenet.cloud/api/bitcoin/status"),
-        ("Bridge Services", "https://api.korenet.cloud/api/bridge/status"),
-        ("Oracle Services", "https://api.korenet.cloud/api/oracle/status"),
-        ("Explorer Service", "https://api.korenet.cloud/api/explorer/status")
+        ("Main API", f"{api_base}/health"),
+        ("Validator Service", f"{api_base}/api/validator/health"),
+        ("Bitcoin Core", f"{api_base}/api/bitcoin/status"),
+        ("Bridge Services", f"{api_base}/api/bridge/status"),
+        ("Oracle Services", f"{api_base}/api/oracle/status"),
+        ("Explorer Service", f"{api_base}/api/explorer/status")
     ]
     
     operational_count = 0

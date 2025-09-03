@@ -10,14 +10,15 @@ import datetime
 import hashlib
 import uuid
 import time
+import os
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
 def generate_production_jwt_token() -> str:
     """Generate production JWT token"""
-    key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest()
+    key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest() if JWT_SECRET else hashlib.sha256(b"").digest()
     
     payload = {
         'iss': JWT_ISSUER,
@@ -52,8 +53,11 @@ def purchase_btc_on_okx(amount_btc: float):
     
     try:
         print(f"🚀 Executing vault BTC purchase...")
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api/v1"
         response = requests.post(
-            "https://api.korenet.cloud/api/Vault/btc-purchase",
+            f"{base}/Vault/btc-purchase",
             json=purchase_payload,
             headers=headers,
             timeout=120
@@ -101,8 +105,11 @@ def execute_internal_transfer(amount_btc: float):
     
     try:
         print(f"🚀 Executing OKX internal account transfer...")
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api/v1"
         response = requests.post(
-            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
+            f"{base}/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120
