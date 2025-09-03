@@ -8,9 +8,6 @@ import json
 import jwt
 import base64
 import os
-API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-if os.getenv("ENVIRONMENT") == "development":
-    API_BASE = "http://localhost:8081/api"
 from datetime import datetime, timedelta, timezone
 
 def test_callable_vault_insurance():
@@ -57,7 +54,7 @@ def test_callable_vault_insurance():
     print(f"Custodian: {vault_request['custodianId']}")
     
     response = requests.post(
-        f"{API_BASE}/onboarding/create-callable-vault",
+        "https://api.korenet.cloud/api/onboarding/create-callable-vault",
         json=vault_request,
         headers=headers
     )

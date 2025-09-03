@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/korevalues-module
+  repository: korenetsacr.azurecr.io/korevalues
   pullPolicy: IfNotPresent
   tag: "4.5.2"
 
@@ -33,7 +33,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 5003
-  targetPort: 8081
+  targetPort: 5003
 
 ingress:
   enabled: true
@@ -72,13 +72,13 @@ env:
 livenessProbe:
   httpGet:
     path: /health
-    port: 8081
+    port: 5003
   initialDelaySeconds: 15
   periodSeconds: 10
 
 readinessProbe:
   httpGet:
     path: /health
-    port: 8081
+    port: 5003
   initialDelaySeconds: 3
   periodSeconds: 5

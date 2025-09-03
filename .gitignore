@@ -28,3 +28,17 @@ credentials/
 
 # Built frontend artifacts
 frontend/build/
+
+# Large binary files
+kubectl
+cli-exports/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# CLI tools and exports
+SentinelCLI/bin/
+SentinelCLI/obj/
+# Exclude tgz files from all PRs
+*.tgz

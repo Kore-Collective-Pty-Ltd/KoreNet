@@ -7,11 +7,8 @@ import hashlib
 import secrets
 import base64
 from datetime import datetime, timedelta
-import os
 
-BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-if os.getenv("ENVIRONMENT") == "development":
-    BASE_URL = "http://localhost:8081/api"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def generate_secure_api_key():
     """Generate a secure API key using the same format as KoreNet"""
@@ -27,7 +24,7 @@ def generate_api_key_direct():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/onboarding/generate-api-key",
+            f"{BASE_URL}/api/onboarding/generate-api-key",
             json=api_key_data,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -55,7 +52,7 @@ def test_api_key(api_key):
         }
         
         response = requests.get(
-            f"{BASE_URL}/identity/test",
+            f"{BASE_URL}/api/identity/test",
             headers=headers,
             timeout=30
         )
