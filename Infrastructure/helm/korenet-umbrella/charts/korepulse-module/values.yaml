@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/korepulse-module
   pullPolicy: IfNotPresent
-  tag: "4.5.1"
+  tag: "4.5.2"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -33,7 +33,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 5005
-  targetPort: 5005
+  targetPort: 8081
 
 ingress:
   enabled: true
@@ -72,13 +72,13 @@ env:
 livenessProbe:
   httpGet:
     path: /health
-    port: 5005
+    port: 8081
   initialDelaySeconds: 15
   periodSeconds: 10
 
 readinessProbe:
   httpGet:
     path: /health
-    port: 5005
+    port: 8081
   initialDelaySeconds: 3
   periodSeconds: 5

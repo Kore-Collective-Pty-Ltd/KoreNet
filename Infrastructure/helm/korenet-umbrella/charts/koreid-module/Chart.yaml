@@ -2,8 +2,8 @@ apiVersion: v2
 name: koreid-module
 description: KoreNet Identity Module Helm Chart
 type: application
-version: 4.5.1
-appVersion: "4.5.1"
+version: 4.5.2
+appVersion: "4.5.2"
 annotations:
   dotnet.version: "9.0"
 keywords:

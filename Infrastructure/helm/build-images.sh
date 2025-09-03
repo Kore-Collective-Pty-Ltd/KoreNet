@@ -12,7 +12,7 @@ echo "=================================================="
 
 echo -e "${YELLOW}🚀 Starting parallel Docker builds${NC}"
 
-VERSION="4.5.1"
+VERSION="4.5.2"
 REGISTRY="korenetsacr.azurecr.io"
 
 docker build -t $REGISTRY/korenet/api:$VERSION -f ../../KoreNet.API/Dockerfile ../../ &

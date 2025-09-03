@@ -19,6 +19,8 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE_URL = "http://localhost:8081/api/v1"
 VAULT_URL = f"{API_BASE_URL}/vault"
 ESCROW_URL = f"{API_BASE_URL}/escrow"
 TRANSFER_URL = f"{API_BASE_URL}/transfer"

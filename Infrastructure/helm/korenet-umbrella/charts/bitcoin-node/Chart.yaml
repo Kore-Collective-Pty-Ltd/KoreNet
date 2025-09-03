@@ -2,7 +2,7 @@ apiVersion: v2
 name: bitcoin-node
 description: Bitcoin Core Node Helm Chart
 type: application
-version: 4.5.1
+version: 4.5.2
 appVersion: "27.0"
 keywords:
   - bitcoin

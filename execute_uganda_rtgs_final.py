@@ -13,10 +13,14 @@ import json
 import urllib3
 from datetime import datetime
 import sys
+import os
+from requests.exceptions import RequestException
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "https://api.korenet.cloud/api"
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE_URL = "http://localhost:8081/api/v1"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
 def execute_uganda_rtgs_final():
@@ -24,7 +28,7 @@ def execute_uganda_rtgs_final():
     
     print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
     print("=" * 80)
-    print(f"Local API Endpoint: {LOCAL_API_URL}")
+    print(f"Local API Endpoint: {API_BASE_URL}")
     print(f"NOMFC Vault (KCSA) [registered: The 4one7 Movement NPO]: {KCSA_VAULT_ID}")
     print(f"Amount: 500,000.00 USD")
     print(f"Destination: NCBA Bank Uganda Limited")
@@ -58,7 +62,7 @@ def execute_uganda_rtgs_final():
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/test-vault-transfer",
+            f"{API_BASE_URL}/transfer/test-vault-transfer",
             json=test_transfer_request,
             headers={
                 "Content-Type": "application/json"
@@ -110,6 +114,9 @@ def execute_uganda_rtgs_final():
                 print(f"Raw response: {response.text}")
             return False
             
+    except RequestException as e:
+        print(f"⚠ Failed to connect to KoreNet API: {e}")
+        return False
     except Exception as e:
         print(f"❌ 4oNOMFC transfer error: {e}")
         return False
