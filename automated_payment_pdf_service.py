@@ -22,7 +22,10 @@ class AutomatedPaymentPDFService:
     def __init__(self):
         self.setup_logging()
         self.setup_styles()
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api/v1"
+        self.api_base_url = base
         self.pdf_output_dir = Path("payment_confirmations")
         self.pdf_output_dir.mkdir(exist_ok=True)
         

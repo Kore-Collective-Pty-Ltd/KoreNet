@@ -4,6 +4,11 @@ import requests
 import json
 import time
 from datetime import datetime
+import os
+
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def execute_eth_transfer():
     """Execute 10 ETH transfer from KCSA vault to Binance wallet"""
@@ -24,7 +29,7 @@ def execute_eth_transfer():
     print(f"   To Address: {transfer_payload['ToAddress']}")
     print(f"   Blockchain: Ethereum")
     
-    api_url = "https://api.korenet.cloud/api/validator/ethereum/transfer"
+    api_url = f"{API_BASE}/validator/ethereum/transfer"
     
     try:
         print(f"\n🚀 Sending transfer request to {api_url}...")
@@ -88,7 +93,7 @@ def check_validator_health():
     print("\n🏥 Checking validator service health...")
     
     try:
-        health_url = "https://api.korenet.cloud/api/validator/health"
+        health_url = f"{API_BASE}/validator/health"
         response = requests.get(health_url, timeout=10)
         
         if response.status_code == 200:

@@ -12,6 +12,11 @@ def trigger_sentinel_deployment():
     print("Target: api.korenet.cloud production environment")
     print("Deployment Type: Helm Chart with Bicep infrastructure")
     
+    API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        API_BASE = "http://localhost:8081/api"
+    ROOT_BASE = API_BASE.rsplit("/api", 1)[0]
+    
     deployment_config = {
         "Type": "helm",
         "Environment": "Production", 
@@ -44,9 +49,9 @@ def trigger_sentinel_deployment():
     print(f"KrptTrigger payload: {json.dumps(krpt_trigger, indent=2)}")
     
     deployment_endpoints = [
-        "https://api.korenet.cloud/api/DeploymentConfig/initialize-korenow-global",  # Primary deployment endpoint
-        "https://api.korenet.cloud/api/Vault/trigger-bank-action",                   # Bank action trigger
-        "https://sentinelapi.korenet.cloud/api/krpt/trigger",                        # Original (when DNS propagates)
+        f"{API_BASE}/DeploymentConfig/initialize-korenow-global",
+        f"{API_BASE}/Vault/trigger-bank-action",
+        "https://sentinelapi.korenet.cloud/api/krpt/trigger",
     ]
     
     deployment_success = False
@@ -134,9 +139,9 @@ def verify_production_deployment():
     print("\n=== Verifying Production Deployment ===")
     
     endpoints_to_check = [
-        "https://api.korenet.cloud/health",
-        "https://api.korenet.cloud/health/ready", 
-        "https://api.korenet.cloud/api/test-auth"
+        f"{ROOT_BASE}/health",
+        f"{ROOT_BASE}/health/ready",
+        f"{API_BASE}/test-auth"
     ]
     
     for endpoint in endpoints_to_check:

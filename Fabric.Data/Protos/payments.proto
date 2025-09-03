@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+option csharp_namespace = "Fabric.Data.Protos.Payments";
+
+package fabric.payments.v1;
+
+message ExecuteWiseGbpTransferRequest {
+  string account_holder = 1;
+  string iban = 2;
+  string swift_bic = 3;
+  string account_number = 4;
+  string sort_code = 5;
+  string bank_name = 6;
+  string bank_address = 7;
+  string currency = 8;
+  double amount = 9;
+  string reference = 10;
+  bool flash_settle = 11;
+  bool anchoring = 12;
+  string source_bridge = 13;
+  string payout_route = 14;
+  repeated string signers = 15;
+  bool approved_execution = 16;
+  bool dry_run = 17;
+}
+
+message ExecuteWiseGbpTransferResponse {
+  string transfer_id = 1;
+  string status = 2;
+  string kore_id = 3;
+  string mt103_pdf_path = 4;
+  string mt103_base64 = 5;
+}
+
+service Payments {
+  rpc ExecuteWiseGbpTransfer(ExecuteWiseGbpTransferRequest) returns (ExecuteWiseGbpTransferResponse);
+}

@@ -21,6 +21,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateOKXBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
+        Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
     }
 
@@ -672,6 +673,259 @@ namespace KoreNet.API.Services
                     Success = false,
                     Error = ex.Message,
                     TransactionId = string.Empty
+        public async Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
+                {
+                    await _auditTrail.LogAsync("SpectroInvalidAddress", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid Ethereum address format",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                if (amount <= 0)
+                {
+                    await _auditTrail.LogAsync("SpectroInvalidAmount", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid transfer amount - must be greater than 0",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                if (string.IsNullOrEmpty(currency) || !string.Equals(currency, "USDT", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("SpectroInvalidCurrency", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Unsupported currency",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var baseUrl = Environment.GetEnvironmentVariable("SPECTROCOIN_BASE_URL") ?? _configuration["Blockchain:Spectrocoin:BaseUrl"] ?? "https://spectrocoin.com/api/public";
+                var clientId = Environment.GetEnvironmentVariable("SPECTROCOIN_CLIENT_ID") ?? _configuration["Blockchain:Spectrocoin:ClientId"];
+                var clientSecret = Environment.GetEnvironmentVariable("SPECTROCOIN_CLIENT_SECRET") ?? _configuration["Blockchain:Spectrocoin:ClientSecret"];
+                var accountId = Environment.GetEnvironmentVariable("SPECTROCOIN_ACCOUNT_ID") ?? _configuration["Blockchain:Spectrocoin:AccountId"];
+
+                if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(clientSecret) && !string.IsNullOrEmpty(accountId))
+                {
+                    try
+                    {
+                        await _auditTrail.LogAsync("SpectroOAuthTokenRequested", new { provider = "SpectroCoin" });
+
+                        var tokenUrl = $"{baseUrl.TrimEnd('/')}/oauth/token";
+                        using var tokenReq = new HttpRequestMessage(HttpMethod.Post, tokenUrl);
+                        tokenReq.Content = new FormUrlEncodedContent(new Dictionary<string, string>
+                        {
+                            ["grant_type"] = "client_credentials",
+                            ["client_id"] = clientId,
+                            ["client_secret"] = clientSecret
+                        });
+
+                        _httpClient.DefaultRequestHeaders.Clear();
+                        var tokenRes = await _httpClient.SendAsync(tokenReq);
+                        var tokenBody = await tokenRes.Content.ReadAsStringAsync();
+                        if (!tokenRes.IsSuccessStatusCode)
+                        {
+                            await _auditTrail.LogAsync("SpectroOAuthTokenError", new { statusCode = (int)tokenRes.StatusCode, body = tokenBody });
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = "SpectroCoin auth failed",
+                                TransactionId = string.Empty
+                            };
+                        }
+
+                        var tokenJson = JsonSerializer.Deserialize<JsonElement>(tokenBody);
+                        var accessToken = tokenJson.TryGetProperty("access_token", out var at) ? at.GetString() : null;
+                        if (string.IsNullOrEmpty(accessToken))
+                        {
+                            await _auditTrail.LogAsync("SpectroOAuthTokenMissing", new { body = tokenBody });
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = "SpectroCoin auth token missing",
+                                TransactionId = string.Empty
+                            };
+                        }
+
+                        var withdrawUrl = $"{baseUrl.TrimEnd('/')}/withdrawals/crypto";
+                        var payload = new
+                        {
+                            accountId = accountId,
+                            currencyCode = "USDT",
+                            networkCode = "ERC20",
+                            receivers = new[]
+                            {
+                                new Dictionary<string, object>
+                                {
+                                    ["address"] = toAddress,
+                                    ["amount"] = amount
+                                }
+                            }
+                        };
+
+                        var bodyJson = JsonSerializer.Serialize(payload);
+                        using var wreq = new HttpRequestMessage(HttpMethod.Post, withdrawUrl);
+                        wreq.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
+                        wreq.Content = new StringContent(bodyJson, Encoding.UTF8, "application/json");
+
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalRequested", new { currency = "USDT", amount, toAddress });
+
+                        var wres = await _httpClient.SendAsync(wreq);
+                        var wbody = await wres.Content.ReadAsStringAsync();
+
+                        if (wres.IsSuccessStatusCode)
+                        {
+                            var wjson = JsonSerializer.Deserialize<JsonElement>(wbody);
+                            string txId = null;
+
+                            if (wjson.TryGetProperty("transactionHash", out var h1)) txId = h1.GetString();
+                            if (string.IsNullOrEmpty(txId) && wjson.TryGetProperty("withdrawalId", out var h2)) txId = h2.GetString();
+                            if (string.IsNullOrEmpty(txId) && wjson.TryGetProperty("id", out var h3)) txId = h3.GetString();
+
+                            if (string.IsNullOrEmpty(txId))
+                            {
+                                await _auditTrail.LogAsync("SpectroMissingIdField", new { response = wbody });
+                                return new BlockchainTransactionResult
+                                {
+                                    Success = false,
+                                    Error = "SpectroCoin response missing identifier",
+                                    TransactionId = string.Empty
+                                };
+                            }
+
+                            await _auditTrail.LogAsync("SpectroErc20WithdrawalCompleted", new { currency = "USDT", amount, toAddress, txId, network = "ethereum" });
+
+                            return new BlockchainTransactionResult
+                            {
+                                Success = true,
+                                TransactionId = txId,
+                                Network = "ethereum",
+                                Amount = amount,
+                                Currency = "USDT",
+                                ToAddress = toAddress
+                            };
+                        }
+
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalFailed", new { statusCode = (int)wres.StatusCode, body = wbody, currency = "USDT", amount, toAddress });
+                        return new BlockchainTransactionResult
+                        {
+                            Success = false,
+                            Error = $"SpectroCoin API error {(int)wres.StatusCode}",
+                            TransactionId = string.Empty
+                        };
+                    }
+                    catch (Exception exOAuth)
+                    {
+                        await _auditTrail.LogAsync("SpectroOAuthException", new { error = exOAuth.Message });
+                        return new BlockchainTransactionResult
+                        {
+                            Success = false,
+                            Error = "SpectroCoin auth exception",
+                            TransactionId = string.Empty
+                        };
+                    }
+                }
+
+                var apiKey = Environment.GetEnvironmentVariable("SPECTROCOIN_API_KEY") ?? _configuration["Blockchain:Spectrocoin:ApiKey"];
+                var apiSecret = Environment.GetEnvironmentVariable("SPECTROCOIN_API_SECRET") ?? _configuration["Blockchain:Spectrocoin:ApiSecret"];
+
+                if (string.IsNullOrEmpty(apiKey))
+                {
+                    await _auditTrail.LogAsync("SpectroApiKeyMissing", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "SpectroCoin credentials not configured",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var fallbackData = new
+                {
+                    currency = currency.ToUpper(),
+                    amount = amount.ToString("F8"),
+                    address = toAddress,
+                    network = "ERC20"
+                };
+
+                _httpClient.DefaultRequestHeaders.Clear();
+
+                if (!string.IsNullOrEmpty(apiSecret))
+                {
+                    var path = "/v1/withdrawals";
+                    var body = JsonSerializer.Serialize(fallbackData);
+                    var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                    var payload = $"{nonce}POST{path}{body}";
+                    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(apiSecret));
+                    var signature = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
+                    _httpClient.DefaultRequestHeaders.Add("X-API-KEY", apiKey);
+                    _httpClient.DefaultRequestHeaders.Add("X-API-NONCE", nonce);
+                    _httpClient.DefaultRequestHeaders.Add("X-API-SIGN", signature);
+                    var response = await _httpClient.PostAsync($"{baseUrl}{path}", new StringContent(body, Encoding.UTF8, "application/json"));
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                        var txId = result.TryGetProperty("txid", out var t1) ? t1.GetString() :
+                                   result.TryGetProperty("transaction_id", out var t2) ? t2.GetString() :
+                                   result.TryGetProperty("id", out var t3) ? t3.GetString() : null;
+                        if (string.IsNullOrEmpty(txId))
+                        {
+                            await _auditTrail.LogAsync("SpectroMissingIdField", new { responseContent });
+                            return new BlockchainTransactionResult { Success = false, Error = "SpectroCoin API response missing ID field" };
+                        }
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalCompleted", new { currency, amount, toAddress, txId, network = "ethereum" });
+                        return new BlockchainTransactionResult { Success = true, TransactionId = txId, Network = "ethereum", Amount = amount, Currency = currency.ToUpper(), ToAddress = toAddress };
+                    }
+                    await _auditTrail.LogAsync("SpectroApiError", new { statusCode = response.StatusCode, currency, amount, toAddress, error = responseContent });
+                    return new BlockchainTransactionResult { Success = false, Error = $"SpectroCoin API error {response.StatusCode}", TransactionId = string.Empty };
+                }
+                else
+                {
+                    _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+                    var response = await _httpClient.PostAsync($"{baseUrl}/v1/withdrawals", new StringContent(JsonSerializer.Serialize(fallbackData), Encoding.UTF8, "application/json"));
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                        var txId = result.TryGetProperty("txid", out var t1) ? t1.GetString() :
+                                   result.TryGetProperty("transaction_id", out var t2) ? t2.GetString() :
+                                   result.TryGetProperty("id", out var t3) ? t3.GetString() : null;
+                        if (string.IsNullOrEmpty(txId))
+                        {
+                            await _auditTrail.LogAsync("SpectroMissingIdField", new { responseContent });
+                            return new BlockchainTransactionResult { Success = false, Error = "SpectroCoin API response missing ID field" };
+                        }
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalCompleted", new { currency, amount, toAddress, txId, network = "ethereum" });
+                        return new BlockchainTransactionResult { Success = true, TransactionId = txId, Network = "ethereum", Amount = amount, Currency = currency.ToUpper(), ToAddress = toAddress };
+                    }
+                    var errorMessage = $"SpectroCoin API error {response.StatusCode}";
+                    await _auditTrail.LogAsync("SpectroApiError", new { statusCode = response.StatusCode, currency, amount, toAddress, error = responseContent });
+                    return new BlockchainTransactionResult { Success = false, Error = errorMessage, TransactionId = string.Empty };
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SpectroTransactionError", new { error = ex.Message, currency, amount, toAddress });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionId = string.Empty
+                };
+            }
+        }
+
                 };
             }
         }

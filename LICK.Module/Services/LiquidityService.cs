@@ -18,9 +18,9 @@ namespace LICK.Module.Services
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly IULLLiquidityEngine _ullEngine;
-        private readonly Microsoft.Extensions.Options.IOptions<Common.Fabric.Configuration.ULLSettings> _ullSettings;
+        private readonly IOptions<ULLSettings> _ullSettings;
 
-        public LiquidityService(IEncryptionService encryption, IAuditTrail auditTrail, IULLLiquidityEngine ullEngine, Microsoft.Extensions.Options.IOptions<Common.Fabric.Configuration.ULLSettings> ullSettings)
+        public LiquidityService(IEncryptionService encryption, IAuditTrail auditTrail, IULLLiquidityEngine ullEngine, IOptions<ULLSettings> ullSettings)
         {
             _encryption = encryption;
             _auditTrail = auditTrail;
@@ -244,20 +244,29 @@ namespace LICK.Module.Services
             });
         }
 
+        public async System.Threading.Tasks.Task<double?> ComputeUllSnapshotAsync(System.DateTime tUtc, System.Collections.Generic.IEnumerable<AssetLiquidityInput> inputs, System.Func<System.DateTime, double>? gamma = null)
+        {
+            if (_ullSettings?.Value == null || !_ullSettings.Value.Enabled) return await System.Threading.Tasks.Task.FromResult<double?>(null);
+            var sigma = _ullSettings.Value.DefaultSigmaQce;
+
+            var series = new System.Collections.Generic.List<(double t, double gamma)>();
+            var g = gamma ?? (_ => 0.0);
+            var start = tUtc.AddMinutes(-5);
+            for (int i = 0; i <= 5; i++)
+            {
+                var ts = start.AddMinutes(i);
+                series.Add((i, g(ts)));
+            }
+
+            var value = await _ullEngine.ComputeSnapshotAsync(new System.Collections.Generic.List<AssetLiquidityInput>(inputs), sigma, series, 5.0);
+            await _auditTrail.LogAsync("ULLSnapshotComputed", new { tUtc, sigma, value });
+            return value;
+        }
+
         private async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
         {
             await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultId, signerCount = signers.Length, threshold });
             return signers.Length >= threshold;
-        }
-
-        public async System.Threading.Tasks.Task<double?> ComputeUllSnapshotAsync(System.DateTime tUtc, System.Collections.Generic.IEnumerable<LICK.Module.Models.AssetLiquidityInput> inputs, System.Func<System.DateTime, double>? gamma = null)
-        {
-            if (_ullSettings?.Value == null || !_ullSettings.Value.Enabled) return await System.Threading.Tasks.Task.FromResult<double?>(null);
-            var sigma = _ullSettings.Value.DefaultSigmaQce;
-            var g = gamma ?? (_ => 1.0);
-            var v = _ullEngine.ComputeLiquidity(tUtc, inputs, sigma, g);
-            await _auditTrail.LogAsync("ULLSnapshotComputed", new { tUtc, sigma, value = v });
-            return v;
         }
     }
 }
