@@ -46,7 +46,8 @@ namespace KoreNet.API.Services
                 TransferId = result.TransferId,
                 Status = result.Status,
                 KoreId = "",
-                Mt103PdfPath = result.PdfPath ?? ""
+                Mt103PdfPath = result.PdfPath ?? "",
+                Mt103Base64 = result.Mt103Base64 ?? ""
             };
         }
     }
