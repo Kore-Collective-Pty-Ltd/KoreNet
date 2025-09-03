@@ -1399,8 +1399,6 @@ security-module:
   
 isdo-module:
   enabled: true
-      cpu: 125m
-      memory: 128Mi
 
 koredoctor-module:
   enabled: true
