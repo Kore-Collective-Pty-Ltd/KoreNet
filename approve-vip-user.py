@@ -3,8 +3,11 @@
 import requests
 import json
 import sys
+import os
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    BASE_URL = "http://localhost:8081/api"
 
 def approve_vip_user(user_id):
     """Approve VIP user for vault access"""
@@ -19,7 +22,7 @@ def approve_vip_user(user_id):
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/onboarding/approve-user",
+            f"{BASE_URL}/onboarding/approve-user",
             json=approval_data,
             headers=headers,
             timeout=30

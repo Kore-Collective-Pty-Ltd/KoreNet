@@ -11,10 +11,10 @@ def test_bitcoin_endpoints():
     """Test both /btc/node/status and /btc/send endpoints"""
     
     api_urls = [
-        "http://localhost:5000",
-        "http://localhost:8081", 
-        "https://api.korenet.cloud"
+        os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api").rstrip("/"),
+        "http://localhost:5000" if os.getenv("ENVIRONMENT") == "development" else ""
     ]
+    api_urls = [u for u in api_urls if u]
     
     for base_url in api_urls:
         try:

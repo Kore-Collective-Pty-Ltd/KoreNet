@@ -9,8 +9,11 @@ import json
 import time
 from datetime import datetime
 
-BASE_URL = "https://api.korenet.cloud/api/transfer"
-TEST_URL = "https://api.korenet.cloud/api/test-auth"
+import os
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
+TEST_URL = f"{API_BASE}/test-auth"
 
 def execute_capitec_r1000_payment():
     """Execute approved R1000 payment to Capitec account 1560706447"""
@@ -58,7 +61,7 @@ def execute_capitec_r1000_payment():
     try:
         headers = {"Content-Type": "application/json"}
         
-        test_endpoint = f"{BASE_URL}/test-capitec-transfer"
+        test_endpoint = f"{API_BASE}/transfer/test-capitec-transfer"
         print(f"\n🔗 Trying test endpoint: {test_endpoint}")
         
         response = requests.post(test_endpoint, json=transfer_payload, headers=headers, verify=False)
@@ -88,7 +91,7 @@ def execute_capitec_r1000_payment():
                 "Signers": ["bryan-maiden"]
             }
             
-            fallback_response = requests.post(f"{BASE_URL}/test-vault-transfer", json=vault_payload, headers=headers, verify=False)
+            fallback_response = requests.post(f"{API_BASE}/transfer/test-vault-transfer", json=vault_payload, headers=headers, verify=False)
             
             if fallback_response.status_code == 200:
                 result = fallback_response.json()

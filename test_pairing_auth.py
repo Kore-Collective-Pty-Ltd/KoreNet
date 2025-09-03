@@ -4,6 +4,7 @@ Test script to verify Capitec pairing endpoints with proper JWT authentication
 """
 
 import jwt
+import os
 import requests
 import json
 from datetime import datetime, timedelta
@@ -15,7 +16,7 @@ def test_new_token():
 
 def generate_test_jwt():
     """Generate a test JWT token using the server's expected configuration"""
-    secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    secret_key = os.getenv("KORENET_JWT_SECRET", "")
     
     payload = {
         "sub": "bryan@korenet.cloud",
@@ -42,7 +43,9 @@ def test_pairing_endpoints():
         "Content-Type": "application/json"
     }
     
-    api_base_url = "http://localhost:8081"
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        api_base_url = "http://localhost:8081/api"
     
     print(f"🧪 Testing pairing endpoints at {api_base_url}")
     
@@ -60,7 +63,7 @@ def test_pairing_endpoints():
     
     try:
         response = requests.post(
-            f"{api_base_url}/api/transfer/pair-bank-account",
+            f"{api_base_url}/transfer/pair-bank-account",
             json=bank_pairing_payload,
             headers=headers,
             timeout=30
@@ -95,7 +98,7 @@ def test_pairing_endpoints():
     
     try:
         response = requests.post(
-            f"{api_base_url}/api/vault/KV-MASTER-EUR-500B/pair-existing-card",
+            f"{api_base_url}/vault/KV-MASTER-EUR-500B/pair-existing-card",
             json=card_pairing_payload,
             headers=headers,
             timeout=30

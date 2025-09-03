@@ -15,6 +15,13 @@ namespace KoreChain.Validators.Services
         Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency);
         Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
+        Task<KoreChain.Validators.Types.FeeEstimationResult> EstimateDynamicFeeAsync(string priority = "standard");
+        Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinTransactionWithCustomFeeAsync(string toAddress, double amount, string currency, int feeRate);
+        Task<KoreChain.Validators.Types.UtxoConsolidationResult> ConsolidateUtxosAsync(int minUtxoCount = 10);
+        Task<KoreChain.Validators.Types.AddressValidationResult> ValidateBitcoinAddressAsync(string address);
+        Task<KoreChain.Validators.Types.TransactionStatusResult> GetTransactionStatusAsync(string txHash);
+        Task<KoreChain.Validators.Types.WalletBalanceResult> GetWalletBalanceAsync();
+        Task<KoreChain.Validators.Types.MempoolInfoResult> GetMempoolInfoAsync();
     }
 
     public class BitcoinValidatorService : IBitcoinValidatorService
@@ -27,6 +34,7 @@ namespace KoreChain.Validators.Services
         private readonly string _privateKey;
         private readonly string _network;
         private readonly int _feeRate;
+        private readonly string _mempoolApiUrl;
 
         public BitcoinValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
         {
@@ -39,6 +47,7 @@ namespace KoreChain.Validators.Services
             _privateKey = _configuration["KoreChain:Validators:Bitcoin:PrivateKey"];
             _network = _configuration["KoreChain:Validators:Bitcoin:Network"] ?? "mainnet";
             _feeRate = int.Parse(_configuration["KoreChain:Validators:Bitcoin:FeeRate"] ?? "20");
+            _mempoolApiUrl = _configuration["KoreChain:Validators:Bitcoin:MempoolApiUrl"] ?? "https://mempool.space/api";
         }
 
         public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency)
@@ -373,6 +382,630 @@ namespace KoreChain.Validators.Services
             catch
             {
                 return false;
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.FeeEstimationResult> EstimateDynamicFeeAsync(string priority = "standard")
+        {
+            try
+            {
+                var mempoolResponse = await _httpClient.GetAsync($"{_mempoolApiUrl}/v1/fees/recommended");
+                
+                if (mempoolResponse.IsSuccessStatusCode)
+                {
+                    var mempoolContent = await mempoolResponse.Content.ReadAsStringAsync();
+                    var feeData = JsonConvert.DeserializeObject<dynamic>(mempoolContent);
+                    
+                    int recommendedFee = priority.ToLower() switch
+                    {
+                        "economy" => (int)(feeData?.economyFee ?? 1),
+                        "standard" => (int)(feeData?.hourFee ?? 20),
+                        "priority" => (int)(feeData?.halfHourFee ?? 50),
+                        "urgent" => (int)(feeData?.fastestFee ?? 100),
+                        _ => (int)(feeData?.hourFee ?? 20)
+                    };
+
+                    await _auditTrail.LogAsync("BitcoinDynamicFeeEstimation", new
+                    {
+                        priority,
+                        recommendedFee,
+                        mempoolData = feeData,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return new KoreChain.Validators.Types.FeeEstimationResult
+                    {
+                        Success = true,
+                        RecommendedFeeRate = recommendedFee,
+                        Priority = priority,
+                        EstimatedConfirmationTime = priority.ToLower() switch
+                        {
+                            "economy" => "2-6 hours",
+                            "standard" => "30-60 minutes",
+                            "priority" => "10-30 minutes",
+                            "urgent" => "1-10 minutes",
+                            _ => "30-60 minutes"
+                        }
+                    };
+                }
+
+                var fallbackFee = priority.ToLower() switch
+                {
+                    "economy" => 1,
+                    "standard" => 20,
+                    "priority" => 50,
+                    "urgent" => 100,
+                    _ => 20
+                };
+
+                await _auditTrail.LogAsync("BitcoinFeeEstimationFallback", new
+                {
+                    priority,
+                    fallbackFee,
+                    reason = "Mempool API unavailable",
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new KoreChain.Validators.Types.FeeEstimationResult
+                {
+                    Success = true,
+                    RecommendedFeeRate = fallbackFee,
+                    Priority = priority,
+                    EstimatedConfirmationTime = "Estimated based on fallback rates"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinFeeEstimationError", new { error = ex.Message, priority });
+                return new KoreChain.Validators.Types.FeeEstimationResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    RecommendedFeeRate = _feeRate
+                };
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinTransactionWithCustomFeeAsync(string toAddress, double amount, string currency, int feeRate)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(toAddress) || (!toAddress.StartsWith("1") && !toAddress.StartsWith("3") && !toAddress.StartsWith("bc1")))
+                {
+                    await _auditTrail.LogAsync("BitcoinValidatorInvalidAddress", new { toAddress, amount, currency, feeRate });
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid Bitcoin address format",
+                        TransactionHash = string.Empty
+                    };
+                }
+
+                if (currency.ToUpper() == "BTC")
+                {
+                    return await CreateBtcTransactionWithCustomFeeAsync(toAddress, amount, feeRate);
+                }
+                else
+                {
+                    await _auditTrail.LogAsync("BitcoinValidatorUnsupportedCurrency", new { toAddress, amount, currency, feeRate });
+                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    {
+                        Success = false,
+                        Error = $"Unsupported currency: {currency}",
+                        TransactionHash = string.Empty
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinValidatorCustomFeeError", new { error = ex.Message, toAddress, amount, currency, feeRate });
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionHash = string.Empty
+                };
+            }
+        }
+
+        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBtcTransactionWithCustomFeeAsync(string toAddress, double amount, int customFeeRate)
+        {
+            try
+            {
+                var amountInSatoshis = (long)(amount * 100000000);
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var vaultAddress = _configuration["KoreChain:Validators:Bitcoin:VaultAddress"] ?? "bc1qkcsa7vault8address9example0000000000000";
+
+                var sendToAddressData = new
+                {
+                    jsonrpc = "2.0",
+                    method = "sendtoaddress",
+                    @params = new object[] { toAddress, amount, "KCSA Vault Transfer", "Production Bitcoin Transfer", false, false, null, "unset", null, customFeeRate },
+                    id = timestamp
+                };
+
+                var jsonContent = JsonConvert.SerializeObject(sendToAddressData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
+
+                if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+                }
+
+                var response = await _httpClient.PostAsync(_nodeUrl, content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                    var txHash = result?.result?.ToString();
+
+                    if (!string.IsNullOrEmpty(txHash))
+                    {
+                        await _auditTrail.LogAsync("BitcoinCustomFeeTransaction", new
+                        {
+                            toAddress,
+                            amount,
+                            txHash,
+                            customFeeRate,
+                            amountInSatoshis,
+                            timestamp = DateTime.UtcNow,
+                            note = "Bitcoin transaction with custom fee rate",
+                            rpcResponse = responseContent
+                        });
+
+                        return new KoreChain.Validators.Types.ValidatorTransactionResult
+                        {
+                            Success = true,
+                            TransactionHash = txHash,
+                            BlockNumber = "pending",
+                            GasUsed = customFeeRate.ToString()
+                        };
+                    }
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                await _auditTrail.LogAsync("BitcoinCustomFeeTransactionFailed", new
+                {
+                    toAddress,
+                    amount,
+                    customFeeRate,
+                    error = errorContent,
+                    statusCode = response.StatusCode
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = $"Custom fee transaction failed: {errorContent}",
+                    TransactionHash = string.Empty
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinCustomFeeTransactionException", new
+                {
+                    error = ex.Message,
+                    toAddress,
+                    amount,
+                    customFeeRate
+                });
+
+                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionHash = string.Empty
+                };
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.UtxoConsolidationResult> ConsolidateUtxosAsync(int minUtxoCount = 10)
+        {
+            try
+            {
+                var listUnspentData = new
+                {
+                    jsonrpc = "2.0",
+                    method = "listunspent",
+                    @params = new object[] { 1, 9999999 },
+                    id = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+
+                var jsonContent = JsonConvert.SerializeObject(listUnspentData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
+
+                if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+                }
+
+                var response = await _httpClient.PostAsync(_nodeUrl, content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                    var utxos = result?.result;
+
+                    if (utxos != null && utxos.Count >= minUtxoCount)
+                    {
+                        var consolidationAddress = _configuration["KoreChain:Validators:Bitcoin:VaultAddress"] ?? "bc1qkcsa7vault8address9example0000000000000";
+                        
+                        var totalAmount = 0.0;
+                        foreach (var utxo in utxos)
+                        {
+                            totalAmount += (double)utxo.amount;
+                        }
+
+                        var consolidationAmount = totalAmount - 0.001;
+
+                        if (consolidationAmount > 0)
+                        {
+                            var consolidationResult = await CreateBitcoinTransactionAsync(consolidationAddress, consolidationAmount, "BTC");
+                            
+                            await _auditTrail.LogAsync("BitcoinUtxoConsolidation", new
+                            {
+                                utxoCount = utxos.Count,
+                                totalAmount,
+                                consolidationAmount,
+                                consolidationAddress,
+                                consolidationTxHash = consolidationResult.TransactionHash,
+                                success = consolidationResult.Success,
+                                timestamp = DateTime.UtcNow
+                            });
+
+                            return new KoreChain.Validators.Types.UtxoConsolidationResult
+                            {
+                                Success = consolidationResult.Success,
+                                ConsolidatedUtxoCount = utxos.Count,
+                                TotalAmountConsolidated = totalAmount,
+                                ConsolidationTxHash = consolidationResult.TransactionHash,
+                                EstimatedFeeSaved = (utxos.Count - 1) * 0.00001
+                            };
+                        }
+                    }
+
+                    return new KoreChain.Validators.Types.UtxoConsolidationResult
+                    {
+                        Success = false,
+                        Error = $"Insufficient UTXOs for consolidation. Found: {utxos?.Count ?? 0}, Required: {minUtxoCount}",
+                        ConsolidatedUtxoCount = 0
+                    };
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return new KoreChain.Validators.Types.UtxoConsolidationResult
+                {
+                    Success = false,
+                    Error = $"Failed to list UTXOs: {errorContent}",
+                    ConsolidatedUtxoCount = 0
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinUtxoConsolidationError", new { error = ex.Message });
+                return new KoreChain.Validators.Types.UtxoConsolidationResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    ConsolidatedUtxoCount = 0
+                };
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.AddressValidationResult> ValidateBitcoinAddressAsync(string address)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(address))
+                {
+                    return new KoreChain.Validators.Types.AddressValidationResult
+                    {
+                        Success = false,
+                        IsValid = false,
+                        Error = "Address cannot be null or empty"
+                    };
+                }
+
+                var validateAddressData = new
+                {
+                    jsonrpc = "2.0",
+                    method = "validateaddress",
+                    @params = new object[] { address },
+                    id = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+
+                var jsonContent = JsonConvert.SerializeObject(validateAddressData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
+
+                if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+                }
+
+                var response = await _httpClient.PostAsync(_nodeUrl, content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                    var validationResult = result?.result;
+
+                    var isValid = (bool)(validationResult?.isvalid ?? false);
+                    var addressType = validationResult?.address_type?.ToString() ?? "unknown";
+
+                    await _auditTrail.LogAsync("BitcoinAddressValidation", new
+                    {
+                        address,
+                        isValid,
+                        addressType,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return new KoreChain.Validators.Types.AddressValidationResult
+                    {
+                        Success = true,
+                        IsValid = isValid,
+                        AddressType = addressType,
+                        Address = address
+                    };
+                }
+
+                var basicValidation = address.StartsWith("1") || address.StartsWith("3") || address.StartsWith("bc1");
+                
+                return new KoreChain.Validators.Types.AddressValidationResult
+                {
+                    Success = true,
+                    IsValid = basicValidation,
+                    AddressType = address.StartsWith("bc1") ? "bech32" : address.StartsWith("3") ? "p2sh" : "p2pkh",
+                    Address = address
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinAddressValidationError", new { error = ex.Message, address });
+                return new KoreChain.Validators.Types.AddressValidationResult
+                {
+                    Success = false,
+                    IsValid = false,
+                    Error = ex.Message,
+                    Address = address
+                };
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.TransactionStatusResult> GetTransactionStatusAsync(string txHash)
+        {
+            try
+            {
+                var getTransactionData = new
+                {
+                    jsonrpc = "2.0",
+                    method = "gettransaction",
+                    @params = new object[] { txHash },
+                    id = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+
+                var jsonContent = JsonConvert.SerializeObject(getTransactionData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
+
+                if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+                }
+
+                var response = await _httpClient.PostAsync(_nodeUrl, content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                    var txData = result?.result;
+
+                    var confirmations = (int)(txData?.confirmations ?? 0);
+                    var status = confirmations >= 6 ? "confirmed" : confirmations > 0 ? "pending" : "unconfirmed";
+
+                    return new KoreChain.Validators.Types.TransactionStatusResult
+                    {
+                        Success = true,
+                        TransactionHash = txHash,
+                        Status = status,
+                        Confirmations = confirmations,
+                        Amount = (double)(txData?.amount ?? 0),
+                        Fee = Math.Abs((double)(txData?.fee ?? 0))
+                    };
+                }
+
+                return new KoreChain.Validators.Types.TransactionStatusResult
+                {
+                    Success = false,
+                    TransactionHash = txHash,
+                    Error = "Transaction not found or RPC unavailable"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinTransactionStatusError", new { error = ex.Message, txHash });
+                return new KoreChain.Validators.Types.TransactionStatusResult
+                {
+                    Success = false,
+                    TransactionHash = txHash,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.WalletBalanceResult> GetWalletBalanceAsync()
+        {
+            try
+            {
+                var getBalanceData = new
+                {
+                    jsonrpc = "2.0",
+                    method = "getbalance",
+                    @params = new object[0],
+                    id = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+
+                var jsonContent = JsonConvert.SerializeObject(getBalanceData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
+
+                if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+                }
+
+                var response = await _httpClient.PostAsync(_nodeUrl, content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                    var balance = (double)(result?.result ?? 0);
+
+                    var getUnconfirmedBalanceData = new
+                    {
+                        jsonrpc = "2.0",
+                        method = "getunconfirmedbalance",
+                        @params = new object[0],
+                        id = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 1
+                    };
+
+                    var unconfirmedContent = new StringContent(JsonConvert.SerializeObject(getUnconfirmedBalanceData), Encoding.UTF8, "application/json");
+                    var unconfirmedResponse = await _httpClient.PostAsync(_nodeUrl, unconfirmedContent);
+                    var unconfirmedBalance = 0.0;
+
+                    if (unconfirmedResponse.IsSuccessStatusCode)
+                    {
+                        var unconfirmedResponseContent = await unconfirmedResponse.Content.ReadAsStringAsync();
+                        var unconfirmedResult = JsonConvert.DeserializeObject<dynamic>(unconfirmedResponseContent);
+                        unconfirmedBalance = (double)(unconfirmedResult?.result ?? 0);
+                    }
+
+                    await _auditTrail.LogAsync("BitcoinWalletBalance", new
+                    {
+                        confirmedBalance = balance,
+                        unconfirmedBalance,
+                        totalBalance = balance + unconfirmedBalance,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return new KoreChain.Validators.Types.WalletBalanceResult
+                    {
+                        Success = true,
+                        ConfirmedBalance = balance,
+                        UnconfirmedBalance = unconfirmedBalance,
+                        TotalBalance = balance + unconfirmedBalance
+                    };
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return new KoreChain.Validators.Types.WalletBalanceResult
+                {
+                    Success = false,
+                    Error = $"Failed to get wallet balance: {errorContent}"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinWalletBalanceError", new { error = ex.Message });
+                return new KoreChain.Validators.Types.WalletBalanceResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public async Task<KoreChain.Validators.Types.MempoolInfoResult> GetMempoolInfoAsync()
+        {
+            try
+            {
+                var getMempoolInfoData = new
+                {
+                    jsonrpc = "2.0",
+                    method = "getmempoolinfo",
+                    @params = new object[0],
+                    id = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                };
+
+                var jsonContent = JsonConvert.SerializeObject(getMempoolInfoData);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
+
+                if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
+                {
+                    var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
+                    _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+                }
+
+                var response = await _httpClient.PostAsync(_nodeUrl, content);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    var result = JsonConvert.DeserializeObject<dynamic>(responseContent);
+                    var mempoolInfo = result?.result;
+
+                    var txCount = (int)(mempoolInfo?.size ?? 0);
+                    var mempoolSize = (long)(mempoolInfo?.bytes ?? 0);
+                    var minFee = (double)(mempoolInfo?.mempoolminfee ?? 0);
+
+                    await _auditTrail.LogAsync("BitcoinMempoolInfo", new
+                    {
+                        transactionCount = txCount,
+                        mempoolSizeBytes = mempoolSize,
+                        minimumFee = minFee,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return new KoreChain.Validators.Types.MempoolInfoResult
+                    {
+                        Success = true,
+                        TransactionCount = txCount,
+                        MempoolSizeBytes = mempoolSize,
+                        MinimumFeeRate = minFee
+                    };
+                }
+
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return new KoreChain.Validators.Types.MempoolInfoResult
+                {
+                    Success = false,
+                    Error = $"Failed to get mempool info: {errorContent}"
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinMempoolInfoError", new { error = ex.Message });
+                return new KoreChain.Validators.Types.MempoolInfoResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
             }
         }
     }

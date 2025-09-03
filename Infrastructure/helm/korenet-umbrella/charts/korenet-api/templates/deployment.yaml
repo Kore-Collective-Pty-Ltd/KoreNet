@@ -64,6 +64,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: rabbitmq-password
+            - name: WiseBusiness__ApiToken
+              valueFrom:
+                secretKeyRef:
+                  name: wise-business-secrets
+                  key: wise-api-token
+            - name: WiseBusiness__ProfileId
+              valueFrom:
+                secretKeyRef:
+                  name: wise-business-secrets
+                  key: wise-profile-id
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:

@@ -16,13 +16,16 @@ import base64
 import hashlib
 from datetime import datetime, timedelta
 import sys
+import os
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "http://localhost:8081"
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -73,7 +76,7 @@ def execute_uganda_rtgs_transfer():
     
     print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LOCAL API)")
     print("=" * 70)
-    print(f"Local API Endpoint: {LOCAL_API_URL}")
+    print(f"Local API Endpoint: {API_BASE}")
     print(f"Source Vault: KCSA ({KCSA_VAULT_ID})")
     print(f"Amount: 500,000.00 USD")
     print(f"Destination: NCBA Bank Uganda Limited")
@@ -115,7 +118,7 @@ def execute_uganda_rtgs_transfer():
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/vault-to-bank",
+            f"{API_BASE}/transfer/vault-to-bank",
             json=transfer_request,
             headers={
                 "Content-Type": "application/json",
@@ -168,7 +171,7 @@ def check_vault_balance():
     
     try:
         response = requests.get(
-            f"{LOCAL_API_URL}/api/vault/{KCSA_VAULT_ID}/balance",
+            f"{API_BASE}/vault/{KCSA_VAULT_ID}/balance",
             headers={"Authorization": f"Bearer {jwt_token}"},
             timeout=15
         )

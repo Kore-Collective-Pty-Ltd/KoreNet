@@ -144,8 +144,8 @@
     "governance": {
       "type": "object",
       "properties": {
-        "killSwitchEnabled": { "type": "boolean", "default": false },
-        "quarantineEnabled": { "type": "boolean", "default": false },
+        "killSwitchEnabled": { "type": "boolean", "default": true },
+        "quarantineEnabled": { "type": "boolean", "default": true },
         "amountCeilings": {
           "type": "array",
           "items": {
@@ -160,7 +160,7 @@
         },
         "velocityRules": { "type": "array", "items": { "type": "string" } },
         "geofencing": { "type": "array", "items": { "type": "string" } },
-        "aiRiskGates": { "type": "boolean", "default": false }
+        "aiRiskGates": { "type": "boolean", "default": true }
       }
     },
     "optionalFeatures": {

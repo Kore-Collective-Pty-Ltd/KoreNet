@@ -147,7 +147,7 @@ namespace KoreChain.Validators.Types
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption));
             _networkId = networkId ?? throw new ArgumentNullException(nameof(networkId));
-            _nodeEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"] ?? "http://localhost:8545";
+            _nodeEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"] ?? "https://api.korenet.cloud/api";
         }
 
         public virtual async Task<bool> ValidateTransactionAsync(string transactionHash)
@@ -227,6 +227,94 @@ namespace KoreChain.Validators.Types
         public string? BlockNumber { get; set; }
         public string? GasUsed { get; set; }
         public string? NetworkName { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    public class FeeEstimationResult
+    {
+        public bool Success { get; set; }
+        public int RecommendedFeeRate { get; set; }
+        public string Priority { get; set; } = string.Empty;
+        public string EstimatedConfirmationTime { get; set; } = string.Empty;
+        public string? Error { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    public class UtxoConsolidationResult
+    {
+        public bool Success { get; set; }
+        public int ConsolidatedUtxoCount { get; set; }
+        public double TotalAmountConsolidated { get; set; }
+        public string? ConsolidationTxHash { get; set; }
+        public double EstimatedFeeSaved { get; set; }
+        public string? Error { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    public class AddressValidationResult
+    {
+        public bool Success { get; set; }
+        public bool IsValid { get; set; }
+        public string AddressType { get; set; } = string.Empty;
+        public string Address { get; set; } = string.Empty;
+        public string? Error { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    public class TransactionStatusResult
+    {
+        public bool Success { get; set; }
+        public string TransactionHash { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public int Confirmations { get; set; }
+        public double Amount { get; set; }
+        public double Fee { get; set; }
+        public string? Error { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    public class WalletBalanceResult
+    {
+        public bool Success { get; set; }
+        public double ConfirmedBalance { get; set; }
+        public double UnconfirmedBalance { get; set; }
+        public double TotalBalance { get; set; }
+        public string? Error { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    public class MempoolInfoResult
+    {
+        public bool Success { get; set; }
+        public int TransactionCount { get; set; }
+        public long MempoolSizeBytes { get; set; }
+        public double MinimumFeeRate { get; set; }
+        public string? Error { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    public class LightningChannelResult
+    {
+        public bool Success { get; set; }
+        public string? ChannelId { get; set; }
+        public string? RemoteNodeId { get; set; }
+        public long CapacitySats { get; set; }
+        public long LocalBalanceSats { get; set; }
+        public long RemoteBalanceSats { get; set; }
+        public bool IsActive { get; set; }
+        public string? Error { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    public class LightningPaymentResult
+    {
+        public bool Success { get; set; }
+        public string? PaymentHash { get; set; }
+        public string? PaymentPreimage { get; set; }
+        public long AmountSats { get; set; }
+        public long FeeSats { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string? Error { get; set; }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     }
 }

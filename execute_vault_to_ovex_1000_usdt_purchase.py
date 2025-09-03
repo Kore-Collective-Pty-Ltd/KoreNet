@@ -20,11 +20,13 @@ logger = logging.getLogger(__name__)
 class VaultToOvex1000USDTPurchase:
     def __init__(self):
         self.operation_id = f"vault-ovex-usdt-1k-{int(datetime.now().timestamp())}"
-        self.korenet_api_url = os.getenv("KORENET_API_URL", "http://localhost:8081/api")
+        self.korenet_api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        if os.getenv("ENVIRONMENT") == "development":
+            self.korenet_api_url = "http://localhost:8081/api"
         self.ovex_api_url = "https://api.ovex.io/api/v2"
         
         self.korenet_token = self.generate_jwt_token()
-        self.ovex_jwt_token = os.getenv('OVEX_JWT_TOKEN') or "eyJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE3NDkyOTUzMTIsImV4cCI6MTc4MDg1MjI2NCwic3ViIjoic2Vzc2lvbiIsImlzcyI6ImJhcm9uZyIsImF1ZCI6InBlYXRpbyIsImp0aSI6IkM3OUMwMEJDMjg5RDRDOTQxQURDNjU5RSIsInVpZCI6IklERUJGMTk0OTczNiIsImVtYWlsIjoiYnJ5YW5Aa29yZWNvbGxlY3RpdmUuY28uemEiLCJyb2xlIjoibWVtYmVyIiwibGV2ZWwiOjMsInN0YXRlIjoiYWN0aXZlIiwib3RwX2VuYWJsZWQiOnRydWUsImFwaV9raWQiOiIwZmU4MTQ0Yi0zZDZkLTQ1YmQtOGM2Ny1hYzlmOWJmYzQyZWIifQ.TVtfx8vVr9ePXLn6ot9757fd8V1P0Ty0IncdJSF3CW-9Zi4tm3sD52qSchYWd31_aqGG1i-BlwQ7l7xurH6pPIjCyNfDiRIdOnTLHiypnxK0A4R8zpFT74QQ8nrdGYxxcr5AIq_97QcI5OvqYLSWkMfpBbWrJ30OBCWUVX1WGlpz1-ky0aFz-n0BR3_I2RWH-EenLCaamX1sGQkQMtE1oQjQYd9_FKbyNVvNs6JWjaTJTE_KMKlgTnk5iWeo8a7yev231ElEp0dFiwhWBHWR35COqUlEru5_iPi4ojaT1ulaJUIFqUookBlKf9EmGhOvnJa4G_DsgzzzyFFIvMKaUg"
+        self.ovex_jwt_token = os.getenv('OVEX_JWT_TOKEN', "")
         
         print(f"🚀 Initializing Vault-to-OVEX USDT Purchase: {self.operation_id}")
         print(f"📊 Operation Details:")
@@ -39,11 +41,11 @@ class VaultToOvex1000USDTPurchase:
         import hashlib
         from datetime import datetime, timedelta, timezone
         
-        JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+        JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
         JWT_ISSUER = "korenet.cloud"
-        JWT_AUDIENCE = "korenet.api"
+        JWT_AUDIENCE = "api.korenet.cloud"
         
-        secret_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest()
+        secret_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest() if JWT_SECRET else hashlib.sha256(b"").digest()
         
         payload = {
             'iss': JWT_ISSUER,
@@ -62,7 +64,7 @@ class VaultToOvex1000USDTPurchase:
             'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud'
         }
         
-        return jwt.encode(payload, secret_bytes.hex(), algorithm='HS256')
+        return jwt.encode(payload, secret_bytes, algorithm='HS256')
     
 
     async def check_vault_balance(self, vault_id: Optional[str] = None) -> Dict[str, Any]:

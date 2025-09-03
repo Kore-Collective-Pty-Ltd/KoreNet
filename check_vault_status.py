@@ -12,7 +12,10 @@ import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "http://localhost:8081"
+import os
+LOCAL_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    LOCAL_API_URL = "http://localhost:8081/api"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # KCSA vault used as 4one7 Movement vault
 
 def check_api_connectivity():
@@ -23,7 +26,7 @@ def check_api_connectivity():
     
     try:
         response = requests.get(
-            f"{LOCAL_API_URL}/api/health",
+            f"{LOCAL_API_URL}/health",
             timeout=5
         )
         
@@ -48,7 +51,7 @@ def get_all_vaults():
     
     try:
         response = requests.get(
-            f"{LOCAL_API_URL}/api/vault/all",
+            f"{LOCAL_API_URL}/vault/all",
             headers={
                 "Content-Type": "application/json"
             },
@@ -99,7 +102,7 @@ def get_vault_balance(vault_id):
     
     try:
         response = requests.get(
-            f"{LOCAL_API_URL}/api/vault/{vault_id}/balance",
+            f"{LOCAL_API_URL}/vault/{vault_id}/balance",
             headers={
                 "Content-Type": "application/json"
             },
@@ -147,7 +150,7 @@ def get_4one7_vault_details():
     
     try:
         response = requests.get(
-            f"{LOCAL_API_URL}/api/vault/{KCSA_VAULT_ID}",
+            f"{LOCAL_API_URL}/vault/{KCSA_VAULT_ID}",
             headers={
                 "Content-Type": "application/json"
             },
@@ -212,8 +215,8 @@ def check_infrastructure_services():
         "KoreNet API": f"{LOCAL_API_URL}",
         "Fabric.Data gRPC": "korenet-fabric-data:5001",
         "QuantumPostman": f"{LOCAL_API_URL}/qpm/v3",
-        "Transfer Service": f"{LOCAL_API_URL}/api/transfer",
-        "Vault Service": f"{LOCAL_API_URL}/api/vault"
+        "Transfer Service": f"{LOCAL_API_URL}/transfer",
+        "Vault Service": f"{LOCAL_API_URL}/vault"
     }
     
     service_status = {}
@@ -327,7 +330,7 @@ if __name__ == "__main__":
     else:
         print("❌ KoreNet API: OFFLINE")
         print("⚠️  Cannot check vault status - infrastructure services not running")
-        print("💡 Start KoreNet API server on localhost:8081 to check vault status")
+        print("💡 Start KoreNet API server on https://api.korenet.cloud/api to check vault status")
     
     print(f"📄 Detailed report: {report_file}")
     

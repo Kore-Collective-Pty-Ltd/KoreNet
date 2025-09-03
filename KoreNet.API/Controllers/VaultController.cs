@@ -492,7 +492,7 @@ namespace KoreNet.API.Controllers
         public string CardType { get; set; } = string.Empty;
         public string CardholderName { get; set; } = string.Empty;
         public bool VaultLinked { get; set; } = false;
-        public bool SpendingEnabled { get; set; } = false;
+        public bool SpendingEnabled { get; set; } = true;
     }
 
     public class PairWalletRequest

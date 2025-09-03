@@ -10,6 +10,11 @@ import datetime
 import hashlib
 import base64
 import sys
+import os
+
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
     """
@@ -56,7 +61,7 @@ def test_all_configuration_sources():
         },
         {
             "name": "Publish appsettings.json", 
-            "secret": "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
+            "secret": os.getenv("KORENET_JWT_SECRET", ""),
             "issuer": "korenet.cloud",
             "audience": "api.korenet.cloud"
         },
@@ -97,7 +102,7 @@ def test_all_configuration_sources():
                 'Accept': 'application/json'
             }
             
-            response = requests.get("http://localhost:8081/api/BunkerVault/status", headers=headers, timeout=10)
+            response = requests.get(f"{API_BASE}/BunkerVault/status", headers=headers, timeout=10)
             print(f"   Auth test: {response.status_code}")
             
             if response.status_code == 200:
@@ -122,7 +127,7 @@ def test_alternative_user_claims():
     print("\n👤 Testing Alternative User Claims")
     print("=" * 50)
     
-    secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    secret = os.getenv("KORENET_JWT_SECRET", "")
     key_bytes = process_jwt_secret_exactly_like_program_cs(secret)
     
     test_users = [
@@ -154,7 +159,7 @@ def test_alternative_user_claims():
                 'Content-Type': 'application/json'
             }
             
-            response = requests.get("http://localhost:8081/api/BunkerVault/status", headers=headers, timeout=10)
+            response = requests.get(f"{API_BASE}/BunkerVault/status", headers=headers, timeout=10)
             print(f"    Status: {response.status_code}")
             
             if response.status_code == 200:
