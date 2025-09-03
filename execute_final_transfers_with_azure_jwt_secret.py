@@ -77,7 +77,7 @@ def generate_jwt_token():
 def check_api_health():
     """Check KoreNet API health"""
     try:
-        response = requests.get(f"{API_BASE_URL}/health", timeout=10)
+        response = requests.get("https://api.korenet.cloud/health", timeout=10)
         print(f"🏥 API Health Check: {response.status_code} - {response.text[:100]}")
         return response.status_code == 200
     except Exception as e:
