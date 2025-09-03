@@ -95,6 +95,9 @@ global:
     managedHSMUri: "https://korenet-managed-hsm.azure.net"
     managedIdentityClientId: ""
   
+  blockchain:
+    ovexJwtToken: ""
+  
   paylockx:
     baseUrl: "https://app-lpbqwbwd.fly.dev"
     apiKey: ""
