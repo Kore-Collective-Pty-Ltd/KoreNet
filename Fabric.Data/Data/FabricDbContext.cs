@@ -1,3 +1,5 @@
+using Fabric.Data.Entities;
+
 using System;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data.Models;
@@ -17,6 +19,10 @@ namespace Fabric.Data.Data
         public DbSet<KoreNetwork> KoreNetworks { get; set; }
         public DbSet<KoreNetworkCurrent> KoreNetworkCurrents { get; set; }
         public DbSet<KoreCurrency> KoreCurrencies { get; set; }
+        public DbSet<ULLSnapshotEntity> ULLSnapshots { get; set; }
+        public DbSet<StagedTransactionEntity> StagedTransactions { get; set; }
+
+
         public DbSet<KoreSequence> KoreSequences { get; set; }
         public DbSet<KoreGuidRegistry> KoreGuidRegistry { get; set; }
 
@@ -88,6 +94,11 @@ namespace Fabric.Data.Data
             model.Entity<VaultRecord>()
                 .ToTable(v => v.HasCheckConstraint("CK_Vault_Amount_Ceiling",
                     "WeeklyLimit <= 10000000 AND DailyLimit <= 2000000"));
+            model.Entity<ULLSnapshotEntity>(b =>
+            {
+                b.Property(p => p.UllValue).HasPrecision(38, 18);
+                b.Property(p => p.Aggregated).HasPrecision(38, 18);
+            });
         }
     }
 }

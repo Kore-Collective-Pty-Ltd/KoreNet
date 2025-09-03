@@ -7,6 +7,7 @@ Validates the approved payment execution using existing transfer infrastructure
 import requests
 import json
 import time
+import os
 from datetime import datetime
 
 def test_hamilton_reserve_payment_validation():
@@ -70,8 +71,10 @@ def test_api_endpoint_availability():
     print("\n🔗 Testing Hamilton Reserve API Endpoint Availability")
     print("=" * 70)
     
-    base_url = "https://api.korenet.cloud/api"
-    endpoint = f"{base_url}/api/transfer/hamilton-reserve"
+    base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        base_url = "http://localhost:8081/api"
+    endpoint = f"{base_url}/transfer/hamilton-reserve"
     
     try:
         response = requests.post(endpoint, json={}, timeout=5)

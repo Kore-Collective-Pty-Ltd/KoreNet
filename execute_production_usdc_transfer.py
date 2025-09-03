@@ -2,6 +2,11 @@ import requests
 import json
 import sys
 from datetime import datetime
+import os
+
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def create_kcsa_vault_production():
     """Create KCSA vault using production API at api.korenet.cloud"""
@@ -20,7 +25,7 @@ def create_kcsa_vault_production():
     
     try:
         response = requests.post(
-            "https://api.korenet.cloud/api/vault/paylockx",
+            f"{API_BASE}/vault/paylockx",
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15
@@ -67,7 +72,7 @@ def execute_real_usdc_transfer_production(vault_id):
         print(f"Transfer request: {json.dumps(transfer_data, indent=2)}")
         
         response = requests.post(
-            "https://api.korenet.cloud/api/transfer/execute",
+            f"{API_BASE}/transfer/execute",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=60  # Longer timeout for blockchain operations

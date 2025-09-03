@@ -5,6 +5,11 @@ Execute 1M USDT transfer with Bryan and Benjii authorization
 
 import requests
 import json
+import os
+
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api/v1"
 
 def execute_usdt_transfer(vault_id):
     """Execute 1M USDT transfer with multi-signature authorization"""
@@ -22,7 +27,7 @@ def execute_usdt_transfer(vault_id):
     print(f"Authorized by: Bryan Maiden & Benjii")
     
     response = requests.post(
-        f"https://api.korenet.cloud/api/vault/{vault_id}/transfer-usdt",
+        f"{API_BASE}/vault/{vault_id}/transfer-usdt",
         json=transfer_payload,
         headers={"Content-Type": "application/json"}
     )
