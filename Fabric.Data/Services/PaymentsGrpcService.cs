@@ -74,6 +74,7 @@ namespace Fabric.Data.Services
             string status = "";
             string koreId = "";
             string mt103Path = "";
+            string mt103Base64 = "";
 
             try
             {
@@ -104,6 +105,16 @@ namespace Fabric.Data.Services
                     mt103Path = p.GetString() ?? "";
                 if (root.TryGetProperty("Mt103PdfPath", out var p2) && p2.ValueKind == JsonValueKind.String)
                     mt103Path = string.IsNullOrEmpty(mt103Path) ? (p2.GetString() ?? "") : mt103Path;
+
+                string[] mtKeys = { "mt103_base64", "mt103Base64", "mt103_pdf", "mt103PdfBase64" };
+                foreach (var k in mtKeys)
+                {
+                    if (root.TryGetProperty(k, out var mv) && mv.ValueKind == JsonValueKind.String)
+                    {
+                        mt103Base64 = mv.GetString() ?? "";
+                        if (!string.IsNullOrEmpty(mt103Base64)) break;
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -115,7 +126,8 @@ namespace Fabric.Data.Services
                 TransferId = transferId ?? "",
                 Status = status ?? "",
                 KoreId = koreId ?? "",
-                Mt103PdfPath = mt103Path ?? ""
+                Mt103PdfPath = mt103Path ?? "",
+                Mt103Base64 = mt103Base64 ?? ""
             };
         }
     }

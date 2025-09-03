@@ -29,6 +29,7 @@ message ExecuteWiseGbpTransferResponse {
   string status = 2;
   string kore_id = 3;
   string mt103_pdf_path = 4;
+  string mt103_base64 = 5;
 }
 
 service Payments {
