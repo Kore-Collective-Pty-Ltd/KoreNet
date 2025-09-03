@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: isdo-module
+  namespace: default
+  labels:
+    app: isdo-module
+spec:
+  type: ClusterIP
+  selector:
+    app: isdo-module
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP

@@ -5,7 +5,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/korerouter-module
   pullPolicy: Always
-  tag: "2.0.1"
+  tag: "4.5.2"
 
 nameOverride: ""
 fullnameOverride: ""
@@ -38,6 +38,19 @@ service:
 
 ingress:
   enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: korerouter.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenet-api-tls
+      hosts:
+        - korerouter.korenet.cloud
 
 resources:
   limits:

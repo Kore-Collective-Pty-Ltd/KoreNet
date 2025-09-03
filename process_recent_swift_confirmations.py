@@ -19,6 +19,8 @@ from reportlab.lib import colors
 class RecentSwiftConfirmationProcessor:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            self.api_base_url = "http://localhost:8081/api/v1"
         self.headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"

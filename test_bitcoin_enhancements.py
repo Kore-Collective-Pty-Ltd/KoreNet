@@ -10,10 +10,12 @@ import os
 def test_bitcoin_enhancements():
     """Test all Bitcoin enhancement endpoints"""
     
+    base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        base = "http://localhost:8081/api"
     api_urls = [
         "http://localhost:5000",
-        "https://api.korenet.cloud/api", 
-        "https://api.korenet.cloud"
+        base
     ]
     
     for base_url in api_urls:

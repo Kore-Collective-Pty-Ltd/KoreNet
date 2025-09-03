@@ -336,7 +336,7 @@ korenet-api:
           - pulse.korenet.cloud
           - ids.korenet.cloud
 globalmeshDashboard:
-  enabled: true
+  enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
     tag: "2.0.1"
@@ -402,11 +402,11 @@ globalmeshDashboard:
           - flashmint.korenet.cloud
   resources:
     limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
       cpu: 1000m
       memory: 1Gi
-    requests:
-      cpu: 500m
-      memory: 512Mi
   autoscaling:
     enabled: true
     minReplicas: 3
@@ -419,6 +419,8 @@ fabric-data:
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     tag: "2.0.1"
+    repository: korenetsacr.azurecr.io/fabric-data
+    tag: "latest"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -426,11 +428,11 @@ fabric-data:
     targetPort: 5001
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 treasury-module:
   enabled: true
@@ -445,11 +447,11 @@ treasury-module:
     targetPort: 3000
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 koreid-module:
   enabled: true
@@ -464,11 +466,11 @@ koreid-module:
     targetPort: 5002
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 korevalues-module:
   enabled: true
@@ -483,11 +485,11 @@ korevalues-module:
     targetPort: 5003
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 lick-module:
   enabled: true
@@ -502,11 +504,11 @@ lick-module:
     targetPort: 5004
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 korepulse-module:
   enabled: true
@@ -521,11 +523,11 @@ korepulse-module:
     targetPort: 5005
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 stablecoin-module:
   enabled: true
@@ -540,18 +542,18 @@ stablecoin-module:
     targetPort: 5006
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 controlcenter:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/controlcenter-backend
-    tag: "2.0.1"
+    tag: "latest"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -559,11 +561,11 @@ controlcenter:
     targetPort: 8001
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 common-fabric:
   enabled: true
@@ -632,11 +634,11 @@ rabbitmq:
     size: 8Gi
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
 
 monitoring:
   enabled: true
@@ -652,7 +654,7 @@ bitcoin-node:
   replicaCount: 1
   image:
     repository: bitcoin/bitcoin
-    tag: "27.1"
+    tag: "latest"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -661,7 +663,7 @@ bitcoin-node:
   persistence:
     enabled: true
     storageClass: managed-csi-premium
-    size: 16384Gi
+    size: 12288Gi
   bitcoin:
     network: mainnet
     rpcUser: bitcoin
@@ -671,11 +673,11 @@ bitcoin-node:
     server: true
   resources:
     limits:
-      cpu: 500m
-      memory: 4Gi
+      cpu: 2000m
+      memory: 8Gi
     requests:
-      cpu: 100m
-      memory: 2Gi
+      cpu: 1000m
+      memory: 4Gi
 
 paylockx-monitor:
   enabled: true
@@ -710,11 +712,11 @@ paylockx-monitor:
           - monitor.korenet.cloud
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
   env:
     - name: ENVIRONMENT
       value: "production"
@@ -760,11 +762,11 @@ koredoctor-module:
     targetPort: 5008
   resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
+      cpu: 1000m
+      memory: 1Gi
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 500m
+      memory: 512Mi
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1076,7 +1078,7 @@ korevault-module:
     replicaCount: 2
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "2.0.1"
+      tag: "latest"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1094,7 +1096,7 @@ korevault-module:
     replicaCount: 1
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "2.0.1"
+      tag: "latest"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1110,8 +1112,8 @@ korevault-module:
   migration:
     enabled: true
     image:
-      repository: korenetsacr.azurecr.io/korevault-migrate
-      tag: "2.0.1"
+      repository: korenetsacr.azurecr.io/korevault-services
+      tag: "latest"
       pullPolicy: Always
   ingress:
     enabled: true
@@ -1219,7 +1221,7 @@ stripe-webhook:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/stripe-webhook
-    tag: "2.0.1"
+    tag: "latest"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1269,128 +1271,3 @@ stripe-webhook:
       value: "https://api.korenet.cloud/api/v1"
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
-
-bitcoin-service:
-  enabled: true
-  replicaCount: 2
-  image:
-    repository: korenetsacr.azurecr.io/bitcoin-service
-    tag: "1.0.0"
-    pullPolicy: Always
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 8080
-  ingress:
-    enabled: true
-    className: "nginx"
-    annotations:
-      cert-manager.io/cluster-issuer: "korenet-cluster-issuer"
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/rate-limit: "1000"
-      nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-      nginx.ingress.kubernetes.io/proxy-body-size: "10m"
-      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
-      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
-    hosts:
-      - host: btc.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-    tls:
-      - secretName: bitcoin-service-tls
-        hosts:
-          - btc.korenet.cloud
-  resources:
-    limits:
-      cpu: 1000m
-      memory: 2Gi
-    requests:
-      cpu: 200m
-      memory: 512Mi
-  autoscaling:
-    enabled: true
-    minReplicas: 2
-    maxReplicas: 10
-    targetCPUUtilizationPercentage: 70
-    targetMemoryUtilizationPercentage: 80
-  env:
-    - name: NODE_ENV
-      value: "production"
-    - name: PORT
-      value: "8080"
-    - name: LOG_LEVEL
-      value: "info"
-    - name: BITCOIN_NODE_HOST
-      value: "korenet-bitcoin-node"
-    - name: BITCOIN_NODE_PORT
-      value: "8332"
-    - name: BITCOIN_RPC_USER
-      valueFrom:
-        secretKeyRef:
-          name: bitcoin-credentials
-          key: rpc-user
-    - name: BITCOIN_RPC_PASSWORD
-      valueFrom:
-        secretKeyRef:
-          name: bitcoin-credentials
-          key: rpc-password
-    - name: DATABASE_URL
-      valueFrom:
-        secretKeyRef:
-          name: postgresql-credentials
-          key: connection-string
-    - name: JWT_SECRET
-      valueFrom:
-        secretKeyRef:
-          name: bitcoin-service-secrets
-          key: jwt-secret
-    - name: ALLOWED_ORIGINS
-      value: "https://api.korenet.cloud,https://vault.korenet.cloud,https://btc.korenet.cloud"
-
-cryptohost-service:
-  enabled: true
-  image:
-    repository: korenetsacr.azurecr.io/cryptohost-service
-    tag: "1.0.0"
-  replicaCount: 2
-  resources:
-    requests:
-      cpu: 500m
-      memory: 512Mi
-    limits:
-      cpu: 1000m
-      memory: 1Gi
-    - name: RATE_LIMIT_MAX
-      value: "1000"
-    - name: CHAINALYSIS_API_KEY
-      valueFrom:
-        secretKeyRef:
-          name: compliance-secrets
-          key: chainalysis-api-key
-          optional: true
-    - name: ELLIPTIC_API_KEY
-      valueFrom:
-        secretKeyRef:
-          name: compliance-secrets
-          key: elliptic-api-key
-          optional: true
-    - name: BITGO_ACCESS_TOKEN
-      valueFrom:
-        secretKeyRef:
-          name: external-api-secrets
-          key: bitgo-token
-          optional: true
-    - name: BLOCKCYPHER_TOKEN
-      valueFrom:
-        secretKeyRef:
-          name: external-api-secrets
-          key: blockcypher-token
-          optional: true
-    - name: FIREBLOCKS_API_KEY
-      valueFrom:
-        secretKeyRef:
-          name: external-api-secrets
-          key: fireblocks-api-key
-          optional: true

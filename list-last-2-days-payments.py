@@ -13,8 +13,9 @@ from typing import List, Dict, Any
 os.environ["BLOCKCHAIN_MODE"] = "PRODUCTION"
 print("✅ BLOCKCHAIN_MODE set to PRODUCTION")
 
-BASE_URL = "https://api.korenet.cloud"
-FALLBACK_URL = "https://api.korenet.cloud/api"
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE_URL = "http://localhost:8081/api"
 
 def get_last_2_days_range():
     """Get last 2 days date range (July 7-8, 2025)"""
@@ -30,8 +31,9 @@ def get_last_2_days_range():
 
 def get_auth_headers():
     """Get authentication headers with JWT token"""
+    token = os.getenv("KORENET_BEARER_TOKEN", "")
     return {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiZXhwIjoxNzU3MzQ0NTIxLCJpYXQiOjE3MjA4NzI1MjEsIm5hbWUiOiJCcnlhbiBNYWlkZW4iLCJlbWFpbCI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJyb2xlIjoic3VwZXJhZG1pbiJ9.signature",
+        "Authorization": f"Bearer {token}" if token else "",
         "Content-Type": "application/json",
         "X-Blockchain-Mode": "PRODUCTION"
     }
@@ -196,41 +198,34 @@ def process_bunker_data(bunker_data: Dict[str, Any], date: str) -> List[Dict[str
     return transactions
 
 def try_api_endpoints(date_range: Dict[str, str]) -> List[Dict[str, Any]]:
-    """Try to retrieve payments from API endpoints"""
+    """Try to retrieve payments from API endpoint"""
     api_transactions = []
-    
-    for base_url in [BASE_URL, FALLBACK_URL]:
-        print(f"🔍 Trying API endpoint: {base_url}")
-        
-        try:
-            payload = {
-                "startDate": date_range["start"],
-                "endDate": date_range["end"],
-                "includePayments": True,
-                "includeBlockchainTransactions": True,
-                "includeVaultOperations": True
-            }
-            
-            response = requests.post(
-                f"{base_url}/api/audit/get-payment-history",
-                json=payload,
-                headers=get_auth_headers(),
-                timeout=30,
-                verify=False  # Skip SSL verification for testing
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                payments = data.get('payments', [])
-                api_transactions.extend(payments)
-                print(f"✅ Retrieved {len(payments)} payments from audit API")
-                break
-            else:
-                print(f"❌ Audit API error: {response.status_code}")
-                
-        except Exception as e:
-            print(f"❌ API exception: {str(e)}")
-    
+    base_url = API_BASE_URL
+    print(f"🔍 Trying API endpoint: {base_url}")
+    try:
+        payload = {
+            "startDate": date_range["start"],
+            "endDate": date_range["end"],
+            "includePayments": True,
+            "includeBlockchainTransactions": True,
+            "includeVaultOperations": True
+        }
+        response = requests.post(
+            f"{base_url}/audit/get-payment-history",
+            json=payload,
+            headers=get_auth_headers(),
+            timeout=30,
+            verify=False
+        )
+        if response.status_code == 200:
+            data = response.json()
+            payments = data.get('payments', [])
+            api_transactions.extend(payments)
+            print(f"✅ Retrieved {len(payments)} payments from audit API")
+        else:
+            print(f"❌ Audit API error: {response.status_code}")
+    except Exception as e:
+        print(f"❌ API exception: {str(e)}")
     return api_transactions
 
 def generate_payment_summary(payments: List[Dict[str, Any]], date_range: Dict[str, str]) -> None:

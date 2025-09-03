@@ -9,6 +9,11 @@ import json
 import sys
 import time
 from datetime import datetime
+import os
+
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api/v1"
 
 def create_kcsa_vault():
     """Create KCSA vault for multi-crypto transfers"""
@@ -26,7 +31,7 @@ def create_kcsa_vault():
     
     try:
         response = requests.post(
-            "https://api.korenet.cloud/api/vault/paylockx",
+            f"{API_BASE}/vault/paylockx",
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15,
@@ -69,7 +74,7 @@ def execute_crypto_transfer(vault_id, currency, blockchain, amount=1000):
         print(f"Transfer request: {json.dumps(transfer_data, indent=2)}")
         
         response = requests.post(
-            "https://api.korenet.cloud/api/transfer/crypto-transfer-legacy",
+            f"{API_BASE}/transfer/crypto-transfer-legacy",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=120,  # Longer timeout for blockchain operations

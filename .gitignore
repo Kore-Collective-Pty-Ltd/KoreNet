@@ -25,3 +25,6 @@ configure-production-credentials.sh
 .env.*
 secrets/
 credentials/
+
+# Built frontend artifacts
+frontend/build/

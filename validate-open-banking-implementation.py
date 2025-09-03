@@ -295,10 +295,11 @@ def validate_open_banking_implementation():
         print("⚠️  Some components need attention")
     
     print(f"\n🌐 SWAGGER DOCUMENTATION URLS:")
-    print(f"📖 Complete API Documentation: https://api.korenet.cloud/api/swagger/index.html")
-    print(f"📋 Complete API JSON: https://api.korenet.cloud/api/swagger/v1/swagger.json")
-    print(f"🏦 Open Banking API JSON: https://api.korenet.cloud/api/swagger/openbanking/swagger.json")
-    print(f"🔗 Interactive Swagger UI: https://api.korenet.cloud/api/swagger")
+    base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    print(f"📖 Complete API Documentation: {base}/swagger/index.html")
+    print(f"📋 Complete API JSON: {base}/swagger/v1/swagger.json")
+    print(f"🏦 Open Banking API JSON: {base}/swagger/openbanking/swagger.json")
+    print(f"🔗 Interactive Swagger UI: {base}/swagger")
     
     print("\n" + "=" * 60)
     return passed == total

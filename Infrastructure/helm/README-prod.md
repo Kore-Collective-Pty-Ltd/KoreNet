@@ -4,7 +4,7 @@ This repository deploys KoreNet Enterprise to AKS using ingress-nginx and Azure 
 
 Core requirements
 - AKS: Resource group korenetprod, cluster akskoreneet
-- Ingress: ingress-nginx controller with LoadBalancer public IP 4.156.27.147
+- Ingress: ingress-nginx controller with LoadBalancer public IP 4.236.240.87
 - Azure Key Vault: koreconfigsa with certificates
   - wildcardcloudcert for *.korenet.cloud
   - wildcardvipcert for *.korenet.vip
@@ -25,7 +25,7 @@ Ingress
 - Optional sahara ingress is gated behind values.saharaIngress.enabled (default false) and is not used in prod by default.
 
 DNS
-- Point required korenet.cloud subdomains A records to 4.156.27.147 (ingress LB).
+- Point required korenet.cloud subdomains A records to 4.236.240.87 (ingress LB).
 - Do not change nameservers unless there is explicit evidence they are wrong.
 
 Required environment variables (production)
@@ -66,5 +66,5 @@ Security
 Troubleshooting
 - Ensure ingress class is nginx on all public ingresses.
 - Verify TLS secrets exist before applying the chart.
-- Confirm DNS A records resolve to 4.156.27.147.
+- Confirm DNS A records resolve to 4.236.240.87.
 - Avoid any nameserver changes unless verified necessary.

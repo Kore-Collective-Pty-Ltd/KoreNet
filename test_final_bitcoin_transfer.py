@@ -12,7 +12,8 @@ import base64
 import sys
 import uuid
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+import os
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -97,7 +98,10 @@ def test_correct_bitcoin_transfer_format():
         }
     ]
     
-    endpoint_url = "https://api.korenet.cloud/api/Transfer/bitcoin-transfer"
+    base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+    if os.getenv("ENVIRONMENT") == "development":
+        base = "http://localhost:8081/api/v1"
+    endpoint_url = f"{base}/Transfer/bitcoin-transfer"
     
     for test_case in test_payloads:
         print(f"\n🔧 Testing: {test_case['name']}")
@@ -183,11 +187,14 @@ def execute_real_27_btc_transfer(working_payload_format):
     print(f"⚠️  Proceeding with REAL blockchain transaction...")
     
     try:
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api/v1"
         response = requests.post(
-            "https://api.korenet.cloud/api/Transfer/bitcoin-transfer",
+            f"{base}/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
-            timeout=120  # Longer timeout for real blockchain operations
+            timeout=120
         )
         
         print(f"\n📊 Transfer Response: {response.status_code}")

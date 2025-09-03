@@ -24,6 +24,15 @@ namespace Morrison.Module
                 {
                     services.AddCommonFabric(hostContext.Configuration);
                     services.AddScoped<IMorrisonCardService, MorrisonCardService>();
+                    services.AddGrpc();
+
+                    services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
+                    {
+                        options.ListenAnyIP(5017, listenOptions =>
+                        {
+                            listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+                        });
+                    });
 
                     services.AddLogging(builder =>
                     {
