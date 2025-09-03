@@ -703,6 +703,9 @@ namespace KoreNet.API.Models
         public string[] Signers { get; set; } = Array.Empty<string>();
         public bool ApprovedExecution { get; set; } = false;
         public bool DryRun { get; set; } = true;
+        public string BeneficiaryId { get; set; } = string.Empty;
+        public string TransferPurpose { get; set; } = "VERIFICATION_OF_DEPOSIT";
+        public string SourceOfFunds { get; set; } = "VERIFICATION_OF_DEPOSIT";
     }
 
     public class WiseBeneficiaryResult
@@ -713,5 +716,6 @@ namespace KoreNet.API.Models
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
         public string? PdfPath { get; set; }
+        public string Mt103Base64 { get; set; } = string.Empty;
     }
 }
