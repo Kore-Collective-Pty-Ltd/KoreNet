@@ -7,7 +7,7 @@ NS="${2:-korevault}"
 DRY_RUN="${DRY_RUN:-false}"
 BACKUP_DIR="${ROOT}/backups"
 LOG_DIR="${ROOT}/out"
-TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
+TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 LOG_FILE="${LOG_DIR}/deploy_korevault_${TIMESTAMP}.log"
 
 RED='\033[0;31m'
@@ -40,9 +40,9 @@ else
 fi
 
 : "${KV_DB_DSN:=postgresql://user:pass@host:5432/korevault}"
-: "${KV_API_IMAGE:=korenetsacr.azurecr.io/korevault-api:latest}"
-: "${KV_WORKER_IMAGE:=korenetsacr.azurecr.io/korevault-worker:latest}"
-: "${KV_MIGRATION_IMAGE:=korenetsacr.azurecr.io/korevault-migrate:latest}"
+: "${KV_API_IMAGE:=korenetsacr.azurecr.io/korevault-services:latest}"
+: "${KV_WORKER_IMAGE:=korenetsacr.azurecr.io/korevault-services:latest}"
+: "${KV_MIGRATION_IMAGE:=korenetsacr.azurecr.io/korevault-services:latest}"
 : "${KV_JWT_SECRET_B64:?KV_JWT_SECRET_B64 is required}"
 : "${KV_HMAC_KEY_B64:?KV_HMAC_KEY_B64 is required}"
 
@@ -129,8 +129,9 @@ backup_configs() {
   log "Config & secret metadata backed up"
 }
 
-backup_db
-backup_configs
+log "Skipping backup for initial KoreVault deployment"
+# backup_db
+# backup_configs
 
 log "Reconciling signing secrets (korevault-signing)"
 SECRET_NAME="korevault-signing"
@@ -332,6 +333,11 @@ else
     --set korevault-module.migration.image.tag="${KV_MIGRATION_IMAGE##*:}" \
     --set global.korevault.jwtSecret="$(echo -n "$KV_JWT_SECRET_B64" | base64 -d)" \
     --set global.korevault.hmacKey="$(echo -n "$KV_HMAC_KEY_B64" | base64 -d)" \
+    --set rabbitmq.auth.password="$RABBITMQ_PASSWORD" \
+    --set rabbitmq.auth.erlangCookie="KoreVault-RabbitMQ-Erlang-Cookie-2024" \
+    --set global.postgresql.auth.postgresPassword="$POSTGRES_PASSWORD" \
+    --set global.postgresql.auth.password="$POSTGRES_PASSWORD" \
+    --set redis.auth.password="KoreVault-Redis-Production-2024" \
     --wait --timeout=600s
   cd "$ROOT"
   log "Helm deployment completed"
