@@ -33,11 +33,8 @@ builder.Services.AddControllers();
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
-    var conn = cfg["AzureBlobStorage:ConnectionString"];
-    var container = cfg["AzureBlobStorage:Container"];
-    if (!string.IsNullOrWhiteSpace(conn) && !string.IsNullOrWhiteSpace(container))
-        return new KoreNet.API.Services.AzureBlobStorageService(conn, container);
-    return new KoreNet.API.Services.NoOpBlobStorageService();
+    var svc = new KoreNet.API.Services.AzureBlobStorageService(cfg);
+    return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
 });
 
 builder.Services.AddEndpointsApiExplorer();
