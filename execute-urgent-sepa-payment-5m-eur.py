@@ -3,10 +3,8 @@ import requests
 import json
 import time
 
-import os
-API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-if os.getenv("ENVIRONMENT") == "development":
-    API_BASE = "http://localhost:8081/api"
+BASE_URL = "https://api.korenet.cloud"
+LOCAL_URL = "https://api.korenet.cloud/api"
 
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
@@ -15,7 +13,7 @@ def get_auth_token():
         "password": "B0zzwell"
     }
     
-    response = requests.post(f"{API_BASE}/onboarding/login", json=login_data, verify=False)
+    response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
         print(f"✅ Authentication successful")
@@ -52,7 +50,7 @@ def execute_urgent_sepa_payment_5m_eur(auth_token):
     }
     
     response = requests.post(
-        f"{API_BASE}/pacs/008.001.08",
+        f"{LOCAL_URL}/api/pacs/008.001.08",
         json=pacs_payload,
         headers=headers,
         verify=False
@@ -76,7 +74,7 @@ def execute_urgent_sepa_payment_5m_eur(auth_token):
         
         print("🔄 Trying institutional vault endpoint as fallback...")
         response = requests.post(
-            f"{API_BASE}/institutionalvault/dubai/payment",
+            f"{BASE_URL}/api/institutionalvault/dubai/payment",
             json=payment_payload,
             headers=headers,
             verify=False

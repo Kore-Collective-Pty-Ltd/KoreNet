@@ -25,7 +25,6 @@ builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServe
 var app = builder.Build();
 
 app.MapGrpcService<VaultGrpcService>();
-app.MapGrpcService<PaymentsGrpcService>();
 
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Fabric.Data" }));

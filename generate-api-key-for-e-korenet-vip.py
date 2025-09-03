@@ -4,11 +4,8 @@ import requests
 import json
 import time
 import sys
-import os
 
-BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-if os.getenv("ENVIRONMENT") == "development":
-    BASE_URL = "http://localhost:8081/api"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def test_api_health():
     """Test if API is running"""
@@ -29,7 +26,7 @@ def register_vip_user():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/onboarding/register",
+            f"{BASE_URL}/api/onboarding/register",
             json=registration_data,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -63,7 +60,7 @@ def generate_jwt_token(user_id):
         }
         
         response = requests.post(
-            f"{BASE_URL}/identity/authenticate",
+            f"{BASE_URL}/api/identity/authenticate",
             json=token_data,
             headers={"Content-Type": "application/json"},
             timeout=30

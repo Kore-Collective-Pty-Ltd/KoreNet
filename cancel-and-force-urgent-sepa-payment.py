@@ -4,9 +4,8 @@ import json
 import time
 import os
 
-API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-if os.getenv("ENVIRONMENT") == "development":
-    API_BASE = "http://localhost:8081/api"
+BASE_URL = "https://api.korenet.cloud"
+LOCAL_URL = "https://api.korenet.cloud/api"
 
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
@@ -15,7 +14,7 @@ def get_auth_token():
         "password": "B0zzwell"
     }
     
-    response = requests.post(f"{API_BASE}/onboarding/login", json=login_data, verify=False)
+    response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
         print(f"✅ Authentication successful")
@@ -39,7 +38,7 @@ def cancel_previous_payment(auth_token):
     
     print("🚫 Cancelling previous 5M EUR SEPA payment...")
     response = requests.post(
-        f"{API_BASE}/pacs/cancel-payment",
+        f"{LOCAL_URL}/api/pacs/cancel-payment",
         json=cancel_payload,
         headers=headers,
         verify=False
@@ -94,7 +93,7 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
     print("🚨 APPROVING URGENT 5M EUR SEPA PAYMENT - BRYAN AND BENJII OVERRIDE...")
     
     response = requests.post(
-        f"{API_BASE}/management/approved-sepa-transfer",
+        f"{LOCAL_URL}/api/management/approved-sepa-transfer",
         json=approved_payment_payload,
         headers=headers,
         verify=False
@@ -130,7 +129,7 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
         }
         
         response = requests.post(
-            f"{API_BASE}/vault/force-payment",
+            f"{LOCAL_URL}/api/vault/force-payment",
             json=vault_force_payload,
             headers=headers,
             verify=False

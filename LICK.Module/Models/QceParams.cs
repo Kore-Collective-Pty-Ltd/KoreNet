@@ -1,3 +1,14 @@
+<<<<<<< HEAD
+namespace LICK.Module.Models
+{
+    public sealed class QceParams
+    {
+        public double Sigma { get; init; }
+        public string Scope { get; init; }
+    }
+}
+||||||| merged common ancestors
+=======
 namespace LICK.Module.Models
 {
     public class QceParams
@@ -7,3 +18,4 @@ namespace LICK.Module.Models
         public double DegradeFactor { get; set; } = 0.8;
     }
 }
+>>>>>>> origin/main

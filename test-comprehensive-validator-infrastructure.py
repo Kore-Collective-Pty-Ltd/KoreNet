@@ -5,15 +5,12 @@ import json
 import time
 import sys
 
-import os
-BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-if os.getenv("ENVIRONMENT") == "development":
-    BASE_URL = "http://localhost:8081/api"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def test_all_validator_health():
     """Test health of all 6 validators"""
     try:
-        response = requests.get(f"{BASE_URL}/validator/health", timeout=10)
+        response = requests.get(f"{BASE_URL}/api/validator/health", timeout=10)
         print(f"Validator Health Status: {response.status_code}")
         if response.status_code == 200:
             health_data = response.json()
@@ -59,7 +56,7 @@ def test_validator_transaction(network, amount=1000.0):
     
     try:
         response = requests.post(
-            f"{BASE_URL}/validator/test-transaction",
+            f"{BASE_URL}/api/validator/test-transaction",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -113,7 +110,7 @@ def test_50k_usdt_vault_transfer():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/validator/test-transaction",
+            f"{BASE_URL}/api/validator/test-transaction",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=60
