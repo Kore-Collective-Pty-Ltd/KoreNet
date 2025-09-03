@@ -1,0 +1,86 @@
+---
+# Source: korenet-umbrella/charts/quest-module/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-enterprise-quest-module
+  labels:
+    helm.sh/chart: quest-module-1.0.0
+    app.kubernetes.io/name: quest-module
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: quest-module
+      app.kubernetes.io/instance: korenet-enterprise
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: quest-module
+        app.kubernetes.io/instance: korenet-enterprise
+    spec:
+      serviceAccountName: korenet-enterprise-quest-module
+      securityContext:
+        fsGroup: 2000
+      containers:
+        - name: quest-module
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: "korenetsacr.azurecr.io/korenet/api:1.0.8"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+            - name: BLOCKCHAIN_MODE
+              value: PRODUCTION
+            - name: QUEST_MODE
+              value: PRODUCTION
+            - name: QUANTUM_SECURITY
+              value: ENABLED
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

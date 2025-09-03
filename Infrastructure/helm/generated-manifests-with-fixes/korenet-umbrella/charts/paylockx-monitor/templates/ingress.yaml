@@ -1,0 +1,37 @@
+---
+# Source: korenet-umbrella/charts/paylockx-monitor/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-enterprise-paylockx-monitor
+  labels:
+    helm.sh/chart: paylockx-monitor-1.0.0
+    app.kubernetes.io/name: paylockx-monitor
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/rate-limit: "1000"
+    nginx.ingress.kubernetes.io/rate-limit-window: 1m
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "monitor.korenet.cloud"
+      secretName: paylockx-monitor-tls
+  rules:
+    - host: "monitor.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-paylockx-monitor
+                port:
+                  number: 80

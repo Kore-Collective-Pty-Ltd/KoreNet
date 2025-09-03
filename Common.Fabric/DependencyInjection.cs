@@ -1,3 +1,5 @@
+using Common.Fabric.Payments;
+
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;

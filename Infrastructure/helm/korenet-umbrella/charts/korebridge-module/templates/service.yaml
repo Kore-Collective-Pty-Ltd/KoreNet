@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 apiVersion: v1
 kind: Service
 metadata:
@@ -13,3 +14,21 @@ spec:
       name: http
   selector:
     {{- include "koredoctor-module.selectorLabels" . | nindent 4 }}
+||||||| merged common ancestors
+=======
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "korebridge-module.fullname" . }}
+  labels:
+    {{- include "korebridge-module.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "korebridge-module.selectorLabels" . | nindent 4 }}
+>>>>>>> origin/main

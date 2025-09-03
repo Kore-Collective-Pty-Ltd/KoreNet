@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 using System.Collections.Generic;
 
 namespace LICK.Module.Models
@@ -15,3 +16,15 @@ namespace LICK.Module.Models
 
     public sealed record TripleFlow(string I, string J, string K, double Delta);
 }
+||||||| merged common ancestors
+=======
+using System.Collections.Generic;
+
+namespace LICK.Module.Models
+{
+    public class RebalancePlan
+    {
+        public List<(string fromId, string toId, double amount)> Flows { get; set; } = new();
+    }
+}
+>>>>>>> origin/main
