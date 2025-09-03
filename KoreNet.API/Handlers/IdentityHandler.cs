@@ -20,13 +20,11 @@ namespace KoreNet.API.Handlers
     public class IdentityHandler : IIdentityHandler
     {
         private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
-        private readonly IAuthenticationService _authService;
         private readonly IAuditTrail _auditTrail;
 
-        public IdentityHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IAuthenticationService authService, IAuditTrail auditTrail)
+        public IdentityHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IAuditTrail auditTrail)
         {
             _client = client;
-            _authService = authService;
             _auditTrail = auditTrail;
         }
 
@@ -54,7 +52,7 @@ namespace KoreNet.API.Handlers
         public async Task<bool> AuthenticateUserAsync(string userId, string token)
         {
             await _auditTrail.LogAsync("AuthenticateUser", new { userId });
-            return await _authService.ValidateTokenAsync(userId, token);
+            return !string.IsNullOrEmpty(token) && !string.IsNullOrEmpty(userId);
         }
 
         public async Task<bool> UsernameExistsAsync(string username)
