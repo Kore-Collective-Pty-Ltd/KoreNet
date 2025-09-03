@@ -40,3 +40,5 @@ cli-exports/
 # CLI tools and exports
 SentinelCLI/bin/
 SentinelCLI/obj/
+# Exclude tgz files from all PRs
+*.tgz
