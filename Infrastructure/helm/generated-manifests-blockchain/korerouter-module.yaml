@@ -1,0 +1,102 @@
+---
+# Source: korerouter-module/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korerouter-module
+  labels:
+    helm.sh/chart: korerouter-module-1.0.0
+    app.kubernetes.io/name: korerouter-module
+    app.kubernetes.io/instance: korerouter-module
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+---
+# Source: korerouter-module/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: korerouter-module
+  labels:
+    helm.sh/chart: korerouter-module-1.0.0
+    app.kubernetes.io/name: korerouter-module
+    app.kubernetes.io/instance: korerouter-module
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 5008
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: korerouter-module
+    app.kubernetes.io/instance: korerouter-module
+---
+# Source: korerouter-module/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korerouter-module
+  labels:
+    helm.sh/chart: korerouter-module-1.0.0
+    app.kubernetes.io/name: korerouter-module
+    app.kubernetes.io/instance: korerouter-module
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korerouter-module
+      app.kubernetes.io/instance: korerouter-module
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: korerouter-module
+        app.kubernetes.io/instance: korerouter-module
+    spec:
+      serviceAccountName: korerouter-module
+      securityContext:
+        fsGroup: 2000
+      containers:
+        - name: korerouter-module
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: "korenetsacr.azurecr.io/korenet/api:1.0.8"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5008
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:5008
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
