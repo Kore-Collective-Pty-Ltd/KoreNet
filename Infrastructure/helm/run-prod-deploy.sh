@@ -64,7 +64,18 @@ echo "Using existing nginx ingress controller (webApplicationRouting addon not n
 #   sleep 10
 # fi
 
-echo "Skipping TLS certificate creation due to Key Vault access issues - will deploy without TLS secrets for now"
+if [ -n "$TLS_PFX_PASSWORD" ]; then
+  echo "Creating TLS secrets from Azure Key Vault..."
+  bash "$TLS_SCRIPT" "$VAULT_NAME" "$CLOUD_CERT_NAME" "$VIP_CERT_NAME" "$TLS_PFX_PASSWORD" "$NAMESPACE" "korenet-api-tls" "paylockx-monitor-tls" || true
+else
+  if ! kubectl -n "$NAMESPACE" get secret korenet-api-tls >/dev/null 2>&1; then
+    echo "TLS_PFX_PASSWORD not provided and korenet-api-tls secret not found"
+    echo "Warning: SSL certificates may need manual deployment"
+  else
+    echo "TLS_PFX_PASSWORD not provided but korenet-api-tls secret exists"
+    echo "Using existing manual certificates for SSL functionality"
+  fi
+fi
 
 pushd "$CHART_DIR/korenet-umbrella" >/dev/null
 helm dependency update

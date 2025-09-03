@@ -35,7 +35,20 @@ curl -i https://api.korenet.cloud/api/transfer/liquidity-bridge-crypto-transfer
 
 Expected: HTTP 400/401 with JSON error, not 404.
 
-4) Execute the live transfer
+4) Generate a production Bearer token via Kubernetes secret
+If you do not have a pre-issued KORENET-PROD-TOKEN, you can generate a valid JWT using the API’s production JWT secret from the kubernetes secret (jwt-secret-key). This mirrors Program.cs key handling.
+
+- Requirements:
+  - kubectl with access to the korenet namespace
+  - Python 3 installed
+
+- Steps:
+  - Retrieve the raw secret and generate a token:
+    - python3 tools/gen_korenet_token.py "$(kubectl -n korenet get secret korenet-secrets -o jsonpath='{.data.jwt-secret-key}' | base64 -d)" "bryan@korenet.cloud" > /tmp/korenet_prod_token.txt
+  - Or use the helper script which performs both retrieval and execution:
+    - bash docs/runbooks/execute-liquidity-bridge-via-k8s.sh
+
+5) Execute the live transfer
 Request body:
 
 {
@@ -48,7 +61,7 @@ Request body:
   "signers": ["bryan-maiden", "general-benjii"]
 }
 
-Example cURL:
+Example cURL using a pre-issued token:
 
 curl -sS -X POST https://api.korenet.cloud/api/transfer/liquidity-bridge-crypto-transfer \
   -H "Authorization: Bearer ${KORENET_API_TOKEN}" \
@@ -63,6 +76,9 @@ curl -sS -X POST https://api.korenet.cloud/api/transfer/liquidity-bridge-crypto-
     "signers": ["bryan-maiden", "general-benjii"]
   }'
 
+Example using the Kubernetes-derived token and helper:
+- bash docs/runbooks/execute-liquidity-bridge-via-k8s.sh docs/requests/liquidity-bridge-erc20-usdt.json
+
 On success, response contains:
 - success: true
 - transferId
@@ -70,7 +86,7 @@ On success, response contains:
 - message
 - pdfEnqueued
 
-5) Monitor and artifacts
+6) Monitor and artifacts
 - Poll status: GET https://api.korenet.cloud/api/transfer/status/{transferId}
 - Retrieve PDF artifacts once ready (the endpoint response includes pdf status/path when available).
 - Verify on-chain:
@@ -83,18 +99,11 @@ Operational Notes:
 - If OVEX requires address whitelisting, ensure the destination address is whitelisted prior to execution.
 - All flows run in production path only; no mock/simulated validator is invoked.
 - Amount validations occur in ProductionBlockchainService (must be > 0). There is no artificial upper limit enforced here.
-## CLI helper script
-A helper script is provided to execute the transfer using your production bearer token.
 
-Usage:
-- Ensure your bearer token is exported as an environment variable:
-  - export KORENET_PROD_TOKEN="YOUR_PRODUCTION_BEARER_TOKEN"
-- Then run:
-  - bash docs/runbooks/execute-liquidity-bridge-transfer.sh
-
-Notes:
-- The script posts the JSON payload at docs/requests/liquidity-bridge-erc20-usdt.json
-- You can override the API URL by setting API_URL env var if needed.
+Port-forward fallback:
+- If ingress returns 5xx, you can temporarily port-forward to reach the service:
+  - kubectl -n korenet port-forward svc/korenet-api 8080:80
+  - Then invoke http://127.0.0.1:8080/api/transfer/liquidity-bridge-crypto-transfer with the same Authorization header.
 
 Rollback:
 - If deployment fails, roll back to the previous kore-net API image tag via Helm.

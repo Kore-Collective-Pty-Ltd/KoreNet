@@ -5,6 +5,10 @@ from datetime import datetime
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+import os
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def create_kcsa_vault_production_bypass():
     """Create KCSA vault using production API with SSL verification disabled"""
@@ -24,7 +28,7 @@ def create_kcsa_vault_production_bypass():
     
     try:
         response = requests.post(
-            "https://api.korenet.cloud/api/vault/paylockx",
+            f"{API_BASE}/vault/paylockx",
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15,
@@ -73,7 +77,7 @@ def execute_real_usdc_transfer_production_bypass(vault_id):
         print(f"Transfer request: {json.dumps(transfer_data, indent=2)}")
         
         response = requests.post(
-            "https://api.korenet.cloud/api/transfer/execute",
+            f"{API_BASE}/transfer/execute",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=60,  # Longer timeout for blockchain operations
