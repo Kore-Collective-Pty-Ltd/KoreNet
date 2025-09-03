@@ -42,6 +42,21 @@ builder.Services.AddSingleton<LICK.Module.Abstractions.IQuantumComplianceSigmaPr
 builder.Services.Configure<Common.Fabric.Configuration.ULLSettings>(builder.Configuration.GetSection("ULL"));
 
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
+
+builder.Services.AddScoped<IInsuranceWrapService, InsuranceWrapService>();
+
+builder.Services.AddScoped<LICK.Module.Services.IEnhancedQuantumComplianceEngine, LICK.Module.Services.EnhancedQuantumComplianceEngine>();
+
+builder.Services.AddScoped<IAtomicSettlementService, AtomicSettlementService>();
+
+builder.Services.AddScoped<IKoreNationGovernanceService, KoreNationGovernanceService>();
+
+builder.Services.AddScoped<IClaimImageAnalysisService, ClaimImageAnalysisService>();
+
+builder.Services.AddScoped<IClaimProcessingWorkflowService, ClaimProcessingWorkflowService>();
+
+builder.Services.AddScoped<IBiometricClaimValidationService, BiometricClaimValidationService>();
+
 builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 
 builder.Services.AddScoped<IULLRepository, ULLRepository>();
@@ -164,7 +179,6 @@ builder.Services.AddSwaggerGen(c =>
     });
 
 });
-<<<<<<< HEAD
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
@@ -174,10 +188,6 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
 });
 
-||||||| merged common ancestors
->>>>>>>>> Temporary merge branch 2
-=======
->>>>>>> origin/main
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
@@ -199,21 +209,12 @@ builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
-<<<<<<< HEAD
-builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
-builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
-builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
-builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
-||||||| merged common ancestors
-=======
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
->>>>>>> origin/main
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
-<<<<<<< HEAD
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
@@ -296,12 +297,6 @@ builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.AP
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
-||||||| merged common ancestors
-||||||||| ef005333
-=========
-builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
->>>>>>>>> Temporary merge branch 2
-=======
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
@@ -365,8 +360,6 @@ builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
->>>>>>> origin/main
-
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
@@ -484,7 +477,6 @@ app.UseSwaggerUI(c =>
 });
 
 app.UseHttpsRedirection();
-<<<<<<< HEAD
 
 if (Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")))
 {
@@ -500,46 +492,12 @@ else
 {
     app.UseStaticFiles();
 }
-
-||||||| merged common ancestors
-=======
-
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")),
-    RequestPath = "",
-    ServeUnknownFileTypes = true,
-    DefaultContentType = "application/octet-stream"
-});
-
->>>>>>> origin/main
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
 
-<<<<<<< HEAD
-app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
-{
-    context.Items["SkipAuth"] = true;
-    await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
-}).AllowAnonymous();
-
-app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
-{
-    context.Items["SkipAuth"] = true;
-    await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
-}).AllowAnonymous();
-
-
-app.MapGet("/health", () => Results.Ok(new
-{
-    status = "healthy",
-||||||| merged common ancestors
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-=======
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
     context.Items["SkipAuth"] = true;
@@ -594,15 +552,8 @@ app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripe
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
->>>>>>> origin/main
     timestamp = DateTime.UtcNow,
-<<<<<<< HEAD
     version = "4.5.2",
-||||||| merged common ancestors
-    version = "1.0.0",
-=======
-    version = "2.0.1",
->>>>>>> origin/main
     environment = app.Environment.EnvironmentName
 }));
 
@@ -621,13 +572,7 @@ app.MapGet("/health/live", () => Results.Ok(new
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-<<<<<<< HEAD
     version = "4.5.2",
-||||||| merged common ancestors
-    version = "1.0.0",
-=======
-    version = "2.0.1",
->>>>>>> origin/main
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));
@@ -643,42 +588,26 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
         secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
     }
 }));
-<<<<<<< HEAD
 app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/swagger", () => Results.Redirect("/swagger/index.html"));
 app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/index.html"));
-||||||| merged common ancestors
-=======
-app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
-app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
->>>>>>> origin/main
 
-<<<<<<< HEAD
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
 });
+
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("ready")
 });
-app.MapHealthChecks("/health/startup", new HealthCheckOptions
-{
-    Predicate = check => check.Tags.Contains("startup")
-});
-app.MapHealthChecks("/health", new HealthCheckOptions
+
+app.MapHealthChecks("/health/detailed", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 });
 
-app.Run(); // Version 4.5.2 deployment trigger
-
-public partial class Program { }
-||||||| merged common ancestors
-app.Run();
-=======
 app.Run();
 
 public partial class Program { }
->>>>>>> origin/main
