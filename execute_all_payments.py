@@ -188,7 +188,7 @@ FAILED PAYMENTS:
 
 PAYMENT PROCESSING INFRASTRUCTURE:
 =================================
-- KoreNet API: https://api.korenet.cloud/api/v1
+- KoreNet API: Configured via KORENET_API_URL (default https://api.korenet.cloud/api/v1)
 - Multi-Signature Validation: Applied to all high-value transfers
 - Vault Balance Validation: Enforced for all transfers
 - SWIFT MT103 Generation: Includes KoreID compliance

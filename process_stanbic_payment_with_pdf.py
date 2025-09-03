@@ -20,6 +20,8 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 class StanbicPaymentProcessor:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            self.api_base_url = "http://localhost:8081/api/v1"
         self.session = requests.Session()
         
     def generate_kore_id(self, payment_type="STANBIC"):

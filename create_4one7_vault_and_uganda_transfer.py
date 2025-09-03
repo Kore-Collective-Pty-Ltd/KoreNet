@@ -15,7 +15,10 @@ import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "https://api.korenet.cloud/api"
+import os
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def create_4one7_movement_vault():
     """Create NOMFC vault locally using PayLockX endpoint [registered: The 4one7 Movement NPO]"""
@@ -49,7 +52,7 @@ def create_4one7_movement_vault():
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/vault/paylockx",
+            f"{API_BASE}/vault/paylockx",
             json=vault_request,
             headers={
                 "Content-Type": "application/json"
@@ -129,7 +132,7 @@ def execute_uganda_rtgs_from_4one7_vault(vault_id):
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/crypto-transfer-legacy",
+            f"{API_BASE}/transfer/crypto-transfer-legacy",
             json=legacy_transfer_request,
             headers={
                 "Content-Type": "application/json"

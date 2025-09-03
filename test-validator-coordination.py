@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 import requests
 import json
+import os
+
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def test_validator_health():
     try:
-        response = requests.get("https://api.korenet.cloud/api/validator/health", timeout=10)
+        response = requests.get(f"{API_BASE}/validator/health", timeout=10)
         if response.status_code == 200:
             print("✅ Validator coordination healthy")
             return True
