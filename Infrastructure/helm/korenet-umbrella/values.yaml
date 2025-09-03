@@ -1543,7 +1543,8 @@ rabbitmq:
     username: "korenet"
     password: ""  # Set via environment variable RABBITMQ_PASSWORD
   persistence:
-||||||| parent of 12033137 (Fix KoreVault migration image reference)
+    enabled: true
+    size: 8Gi
   
 korenow-module:
   enabled: true
