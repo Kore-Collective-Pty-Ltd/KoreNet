@@ -336,7 +336,6 @@ korenet-api:
           - pulse.korenet.cloud
           - ids.korenet.cloud
 globalmeshDashboard:
-<<<<<<< HEAD
   enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
@@ -359,10 +358,6 @@ globalmeshDashboard:
       - secretName: korenet-api-tls
         hosts:
           - "globalmesh.korenet.cloud"
-
-          - id.korenet.cloud
-          - values.korenet.cloud
-          - rrr.korenet.cloud
           - sahara.korenet.cloud
           - control.korenet.cloud
           - onboarding.korenet.cloud
@@ -443,15 +438,6 @@ korenet-api:
       value: "0.4"
     - name: ULL__DecayLambdas__LONG
       value: "0.1"
-=======
-          - api.korenet.cloud
-          - hooks.korenet.cloud
-          - benjii.korenet.cloud
-          - openbanking.korenet.cloud
-          - settlement.korenet.cloud
-          - lick.korenet.cloud
-          - pulse.korenet.cloud
-          - ids.korenet.cloud
 globalmeshDashboard:
   enabled: true
   image:
@@ -529,7 +515,6 @@ globalmeshDashboard:
     minReplicas: 3
     maxReplicas: 10
     targetCPUUtilizationPercentage: 70
->>>>>>> 12033137 (Fix KoreVault migration image reference)
 
 fabric-data:
   enabled: true
@@ -1517,7 +1502,6 @@ security-module:
   
 isdo-module:
   enabled: true
->>>>>>> e6bd729c (Fix Helm values image references)
 
 postgresql:
   enabled: true
@@ -1647,16 +1631,6 @@ rabbitmq:
     username: korenet
     password: "korenet-rabbitmq-password"
   persistence:
-=======
-          - hooks.korenet.cloud
-  resources:
-    limits:
-      cpu: 500m
-      memory: 512Mi
-    requests:
-      cpu: 100m
-      memory: 128Mi
-  autoscaling:
     enabled: true
     size: 8Gi
   resources:
@@ -2298,9 +2272,8 @@ stripe-webhook:
       value: "https://api.korenet.cloud/api/v1"
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
-||||||| parent of 12033137 (Fix KoreVault migration image reference)
-    size: 8Gi
-=======
+  autoscaling:
+    enabled: true
     minReplicas: 2
     maxReplicas: 5
     targetCPUUtilizationPercentage: 70
@@ -2314,4 +2287,3 @@ stripe-webhook:
       value: "https://api.korenet.cloud/api/v1"
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
->>>>>>> 12033137 (Fix KoreVault migration image reference)
