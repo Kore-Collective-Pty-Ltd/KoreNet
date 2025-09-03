@@ -673,6 +673,10 @@ namespace KoreNet.API.Services
                     Success = false,
                     Error = ex.Message,
                     TransactionId = string.Empty
+                };
+            }
+        }
+
         public async Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress)
         {
             try
@@ -922,10 +926,6 @@ namespace KoreNet.API.Services
                     Success = false,
                     Error = ex.Message,
                     TransactionId = string.Empty
-                };
-            }
-        }
-
                 };
             }
         }
