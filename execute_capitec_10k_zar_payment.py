@@ -12,14 +12,17 @@ from typing import Dict, Any
 
 class Capitec10KZARPaymentProcessor:
     def __init__(self):
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api"
         self.api_endpoints = [
-            os.getenv("KORENET_API_URL", "http://localhost:8081/api"),
-            "http://4.236.240.87/api",
-            "https://api.korenet.cloud/api"
+            base,
+            "https://api.korenet.cloud/api",
+            "http://4.236.240.87/api"
         ]
         self.headers = {
             "Content-Type": "application/json",
-            "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY0NjU5OTYsImlhdCI6MTc1NjM3OTU5Niwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZWlkZW50aWZpZXIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIn0.IK-AKCkObhmvcysb_r5QDVJz72g_WdNGaN7h9lcbzmo"
+            "Authorization": f"Bearer {os.getenv('KORENET_BEARER_TOKEN', '')}"
         }
     
     def process_capitec_payment(self) -> Dict[str, Any]:

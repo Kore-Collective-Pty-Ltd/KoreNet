@@ -1,11 +1,15 @@
 import jwt
 import datetime
 import requests
+import os
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def generate_jwt_token():
     """Generate JWT token using KoreNet's default configuration"""
     
-    secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    secret_key = os.getenv("KORENET_JWT_SECRET", "")
     issuer = "korenet.cloud"
     audience = "api.korenet.cloud"
     
@@ -28,7 +32,7 @@ def generate_jwt_token():
 def test_auth_endpoint():
     """Test the no-auth endpoint first"""
     try:
-        response = requests.get("https://api.korenet.cloud/api/test-auth", timeout=5)
+        response = requests.get(f"{API_BASE}/test-auth", timeout=5)
         print(f"Test auth endpoint - Status: {response.status_code}")
         print(f"Response: {response.text}")
         return response.status_code == 200
@@ -55,7 +59,7 @@ def create_kcsa_vault_with_jwt(token):
     
     try:
         response = requests.post(
-            "https://api.korenet.cloud/api/vault/paylockx",
+            f"{API_BASE}/vault/paylockx",
             json=vault_data,
             headers=headers,
             timeout=10

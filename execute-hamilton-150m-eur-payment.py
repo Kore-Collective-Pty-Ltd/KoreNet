@@ -10,9 +10,12 @@ import time
 import json
 from datetime import datetime
 
-BASE_URL = "https://api.korenet.cloud/api/transfer"
-AUTH_URL = "https://api.korenet.cloud/api/onboarding/login"
-TEST_URL = "https://api.korenet.cloud/api/test-auth"
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
+BASE_URL = f"{API_BASE}/transfer"
+AUTH_URL = f"{API_BASE}/onboarding/login"
+TEST_URL = f"{API_BASE}/test-auth"
 
 def get_auth_token():
     """Authentication bypassed - AllowAnonymous enabled for hamilton-reserve endpoint"""

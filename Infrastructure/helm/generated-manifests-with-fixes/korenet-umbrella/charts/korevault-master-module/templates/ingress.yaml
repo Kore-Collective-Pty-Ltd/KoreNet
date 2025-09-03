@@ -1,0 +1,33 @@
+---
+# Source: korenet-umbrella/charts/korevault-master-module/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-enterprise-korevault-master-module
+  labels:
+    helm.sh/chart: korevault-master-module-1.0.0
+    app.kubernetes.io/name: korevault-master-module
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "korevault.korenet.cloud"
+      secretName: korenet-api-tls
+  rules:
+    - host: "korevault.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-enterprise-korevault-master-module
+                port:
+                  number: 80

@@ -5,14 +5,15 @@ Test production API with new JWT token bypassing SSL verification
 
 import requests
 import urllib3
+import os
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 def test_production_pairing():
-    """Test production API pairing endpoint with new JWT token"""
+    """Test production API pairing endpoint with env token"""
     
     headers = {
-        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTUzNzI0MjEsImlhdCI6MTc1NTI4NjAyMSwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6WyJ2YXVsdDpjcmVhdGUiLCJ2YXVsdDpyZWFkIiwidmF1bHQ6dXBkYXRlIiwidmF1bHQ6ZGVsZXRlIiwidHJhbnNmZXI6ZXhlY3V0ZSIsInRyYW5zZmVyOnJlYWQiLCJ0cmFuc2ZlcjphcHByb3ZlIiwiYmxvY2tjaGFpbjphY2Nlc3MiLCJibG9ja2NoYWluOm1haW5uZXQiLCJibG9ja2NoYWluOnByb2R1Y3Rpb24iLCJhZG1pbjphY2Nlc3MiLCJ2YXVsdF9hZG1pbjphY2Nlc3MiXSwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiJ9.jwwn76cTcQQbZk_SYvgUBMIneeip6w444NbYzQnZgfs',
+        'Authorization': f"Bearer {os.getenv('KORENET_BEARER_TOKEN', '')}",
         'Content-Type': 'application/json'
     }
 
@@ -32,11 +33,14 @@ def test_production_pairing():
     
     try:
         print("📡 Sending request to production API...")
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api"
         response = requests.post(
-            'https://api.korenet.cloud/api/transfer/pair-bank-account',
+            f'{base}/transfer/pair-bank-account',
             json=payload,
             headers=headers,
-            verify=False,  # Bypass SSL verification for self-signed certs
+            verify=False,
             timeout=15
         )
         
