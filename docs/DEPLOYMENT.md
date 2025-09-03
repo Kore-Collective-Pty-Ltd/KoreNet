@@ -1,0 +1,54 @@
+KoreNet AKS Deployment (Production)
+
+Prereqs
+- Azure Service Principal available via environment:
+  - Azure_Service_Principal JSON or AZ_CLIENT_ID, AZ_CLIENT_SECRET, AZ_TENANT_ID, AZ_SUBSCRIPTION_ID
+- Tools: az, kubectl, helm, docker
+- AKS: Resource Group korenetprod, Cluster akskoreneet, Context akskoreneet
+- Namespace: default
+- Helm release: korenet
+- ACR: korenetsacr.azurecr.io with images tagged 4.5.2
+- TLS secrets: korenetcloud (*.korenet.cloud), korenetvip (*.korenet.vip)
+
+Values override
+- config/values.production.yaml pins image tag 4.5.2:
+  - global.imageTag: "4.5.2"
+  - korenet-api.image.tag: "4.5.2"
+
+Deploy
+1) Export env (example)
+   export NAMESPACE=default
+   export HELM_RELEASE=korenet
+   export IMAGE_TAG=4.5.2
+   # Optionally:
+   export AKS_RG=korenetprod
+   export AKS_CLUSTER=akskoreneet
+   export KUBE_CONTEXT=akskoreneet
+   export TLS_SECRET_CLOUD=korenetcloud
+   export TLS_SECRET_VIP=korenetvip
+
+2) Run deployment script
+   bash scripts/deploy_korenet.sh
+
+Verification checklist
+- kubectl get pods -n default -> all Ready
+- kubectl get ing -n default -> ingresses created; TLS secrets bound (korenetcloud/korenetvip)
+- kubectl get deployments --all-namespaces -> counts across ALL namespaces
+- No ImagePullBackOff; if seen, ensure images exist at 4.5.2 in korenetsacr
+
+Functional checks
+- Trigger a payment:
+  - MT103 Field 70 includes KoreID (Common.Fabric/Services/KoreIdService.cs)
+  - Domestic vs international classification: South Africa = domestic; others = international
+  - PDF auto-generated (KoreNet.API/Services/PdfConfirmationService.cs)
+- ULL audit:
+  - Exercise LiquidityService.ComputeUllSnapshotAsync and confirm “ULLSnapshotComputed” in audit
+
+Troubleshooting
+- If Helm release stuck/failed: helm uninstall korenet -n default, then rerun deploy
+- If ingress unreachable: ensure ingress controller and cert-manager are installed/running; verify LoadBalancer IP and DNS
+- If TLS issues: confirm secrets exist and are referenced; validate cert-manager Issuer/Certificate resources
+
+Notes
+- Do not enable mocks/stubs in production
+- Use image tag 4.5.2 uniformly
