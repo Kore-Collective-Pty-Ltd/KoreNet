@@ -64,6 +64,33 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: rabbitmq-password
+            - name: SPECTROCOIN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SPECTROCOIN_API_KEY
+            - name: SPECTROCOIN_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SPECTROCOIN_API_SECRET
+            - name: SPECTROCOIN_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SPECTROCOIN_CLIENT_ID
+            - name: SPECTROCOIN_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SPECTROCOIN_CLIENT_SECRET
+            - name: SPECTROCOIN_ACCOUNT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SPECTROCOIN_ACCOUNT_ID
+            - name: SPECTROCOIN_BASE_URL
+              value: "https://spectrocoin.com/api/public"
             - name: WiseBusiness__ApiToken
               valueFrom:
                 secretKeyRef:
