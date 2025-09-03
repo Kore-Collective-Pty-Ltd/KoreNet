@@ -12,7 +12,7 @@ import subprocess
 import time
 from typing import Dict, Any
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
@@ -21,7 +21,7 @@ def generate_production_jwt_token() -> str:
     """Generate production-grade JWT token for KoreNet API"""
     import hashlib
     
-    secret_bytes = JWT_SECRET.encode('utf-8')
+    secret_bytes = (JWT_SECRET or "").encode('utf-8')
     
     if len(secret_bytes) not in [16, 24, 32]:
         secret_bytes = hashlib.sha256(secret_bytes).digest()
@@ -46,7 +46,7 @@ def generate_production_jwt_token() -> str:
         'test_mode': False
     }
     
-    token = jwt.encode(payload, secret_bytes.decode('utf-8'), algorithm='HS256')
+    token = jwt.encode(payload, secret_bytes, algorithm='HS256')
     return token
 
 def test_korenet_authentication():
@@ -63,10 +63,10 @@ def test_korenet_authentication():
     }
     
     test_endpoints = [
-        ("Health Check", "GET", "https://api.korenet.cloud/api/health", {}),
-        ("API Status", "GET", "https://api.korenet.cloud/api/status", {}),
-        ("Vault Status", "GET", "https://api.korenet.cloud/api/BunkerVault/status", {}),
-        ("Auth Test", "GET", "https://api.korenet.cloud/api/test-auth", {}),
+        ("Health Check", "GET", f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/health", {}),
+        ("API Status", "GET", f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/status", {}),
+        ("Vault Status", "GET", f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/BunkerVault/status", {}),
+        ("Auth Test", "GET", f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/test-auth", {}),
     ]
     
     for name, method, url, payload in test_endpoints:
@@ -146,10 +146,10 @@ def test_transfer_payload_formats():
     ]
     
     transfer_endpoints = [
-        "https://api.korenet.cloud/api/vault/transfer-to-wallet",
-        "https://api.korenet.cloud/api/transfer/bitcoin-from-vault",
-        "https://api.korenet.cloud/api/BunkerVault/transfer",
-        "https://api.korenet.cloud/api/vault/paylockx"
+        f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/vault/transfer-to-wallet",
+        f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/transfer/bitcoin-from-vault",
+        f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/BunkerVault/transfer",
+        f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/vault/paylockx"
     ]
     
     for endpoint in transfer_endpoints:
@@ -233,7 +233,7 @@ def restart_korenet_production():
         time.sleep(8)
         
         try:
-            response = requests.get("https://api.korenet.cloud/api/health", timeout=10)
+            response = requests.get(f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/health", timeout=10)
             if response.status_code == 200:
                 print("  ✅ KoreNet API started successfully in production mode")
                 return True
@@ -253,7 +253,7 @@ def verify_production_configuration():
     print("\n🔍 Verifying Production Configuration...")
     
     try:
-        response = requests.get("https://api.korenet.cloud/api/BunkerVault/status", timeout=10)
+        response = requests.get(f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/BunkerVault/status", timeout=10)
         if response.status_code == 200:
             print("   ✅ KoreNet API responding")
         else:

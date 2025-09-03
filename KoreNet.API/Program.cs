@@ -1,8 +1,10 @@
+using Common.Fabric.Payments;
 using KoreNet.API.Services;
+using LICK.Module.Services;
+
 using KoreNet.API.Handlers;
+using KoreNet.API.Services;
 using Common.Fabric;
-using Common.Fabric.Configuration;
-using Common.Fabric.HealthChecks;
 using Fabric.Data;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
@@ -12,38 +14,30 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using Microsoft.OpenApi.Models;
 using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-using HealthChecks.UI.Client;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using KoreVault.Master.Extensions;
 using System.Net;
 using System.Net.Http;
-using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
 builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddKoreVaultMasterServices();
-
-builder.Services.AddHealthChecks()
-    .AddCheck<KoreNetHealthCheck>("korenet")
-    .AddSqlServer(builder.Configuration.GetConnectionString("FabricDb") ?? "", name: "database")
-    .AddRedis(builder.Configuration.GetConnectionString("Redis") ?? "", name: "redis")
-    .AddRabbitMQ(builder.Configuration.GetConnectionString("RabbitMQ") ?? "", name: "rabbitmq");
-
-builder.Services.Configure<BankingOptions>(
-    builder.Configuration.GetSection(BankingOptions.SectionName));
-
-builder.Services.Configure<GovernanceOptions>(
-    builder.Configuration.GetSection(GovernanceOptions.SectionName));
+builder.Services.AddUllServices(builder.Configuration);
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var svc = new KoreNet.API.Services.AzureBlobStorageService(cfg);
+    return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -66,9 +60,6 @@ builder.Services.AddSwaggerGen(c =>
             Url = new Uri("https://openbanking.korenet.cloud")
         }
     });
-
-    c.CustomSchemaIds(t => t.FullName);
-    c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -124,15 +115,6 @@ builder.Services.AddSwaggerGen(c =>
     });
 
 });
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
-    options.AddPolicy("TransfersWrite", p => p.RequireClaim("roles", "transfers.write"));
-    options.AddPolicy("PdfView", p => p.RequireClaim("roles", "pdf.view"));
-    options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
-    options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
-});
-
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
@@ -158,13 +140,13 @@ builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
-builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdService>();
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
@@ -172,16 +154,6 @@ builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, K
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IPdfJobQueue, KoreNet.API.Services.InMemoryPdfJobQueue>();
-builder.Services.AddHostedService<KoreNet.API.Services.PdfJobWorker>();
-builder.Services.AddSingleton<KoreNet.API.Services.IWalletService, KoreNet.API.Services.WalletService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IIdempotencyStore, KoreNet.API.Services.InMemoryIdempotencyStore>();
-builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
-{
-    var cfg = sp.GetRequiredService<IConfiguration>();
-    var svc = new KoreNet.API.Services.AzureBlobStorageService(cfg);
-    return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
-});
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
@@ -264,7 +236,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         try
         {
             var decodedSecret = Convert.FromBase64String(jwtSecret);
-
             var secretString = Encoding.UTF8.GetString(decodedSecret);
             Console.WriteLine($"JWT: Decoded K8s secret: {secretString}");
 
@@ -352,20 +323,13 @@ app.UseSwaggerUI(c =>
 
 app.UseHttpsRedirection();
 
-if (Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")))
+app.UseStaticFiles(new StaticFileOptions
 {
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")),
-        RequestPath = "",
-        ServeUnknownFileTypes = true,
-        DefaultContentType = "application/octet-stream"
-    });
-}
-else
-{
-    app.UseStaticFiles();
-}
+    FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")),
+    RequestPath = "",
+    ServeUnknownFileTypes = true,
+    DefaultContentType = "application/octet-stream"
+});
 
 app.UseRateLimiter();
 app.UseAuthentication();
@@ -385,12 +349,50 @@ app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
     await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 
+app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
+{
+    context.Items["SkipAuth"] = true;
+    
+    var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
+    if (string.IsNullOrEmpty(signature))
+    {
+        context.Response.StatusCode = 400;
+        await context.Response.WriteAsync("Missing Stripe signature");
+        return;
+    }
+
+    using var reader = new StreamReader(context.Request.Body);
+    var payload = await reader.ReadToEndAsync();
+
+    if (!await stripeWebhookService.ValidateWebhookSignatureAsync(payload, signature))
+    {
+        context.Response.StatusCode = 400;
+        await context.Response.WriteAsync("Invalid signature");
+        return;
+    }
+
+    try
+    {
+        var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature, 
+            context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
+        
+        await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
+        
+        context.Response.StatusCode = 200;
+        await context.Response.WriteAsync("OK");
+    }
+    catch (Exception ex)
+    {
+        context.Response.StatusCode = 500;
+        await context.Response.WriteAsync($"Webhook processing failed: {ex.Message}");
+    }
+}).AllowAnonymous();
 
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     timestamp = DateTime.UtcNow,
-    version = "2.0.5",
+    version = "2.0.1",
     environment = app.Environment.EnvironmentName
 }));
 
@@ -409,7 +411,7 @@ app.MapGet("/health/live", () => Results.Ok(new
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-    version = "2.0.5",
+    version = "2.0.1",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));
@@ -427,25 +429,6 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
 }));
 app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
-app.MapGet("/swagger", () => Results.Redirect("/swagger/index.html"));
-app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/index.html"));
-
-app.MapHealthChecks("/health/live", new HealthCheckOptions
-{
-    Predicate = _ => false
-});
-app.MapHealthChecks("/health/ready", new HealthCheckOptions
-{
-    Predicate = check => check.Tags.Contains("ready")
-});
-app.MapHealthChecks("/health/startup", new HealthCheckOptions
-{
-    Predicate = check => check.Tags.Contains("startup")
-});
-app.MapHealthChecks("/health", new HealthCheckOptions
-{
-    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-});
 
 app.Run();
 

@@ -5,6 +5,7 @@ using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Common.Fabric.Utilities;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using static Fabric.Data.Protos.FabricData;
@@ -1225,7 +1226,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var sourceBalance = await GetBalanceAsync(request.SourceVaultId);
-                if (sourceBalance < (double)request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(sourceBalance, request.Amount))
                 {
                     return new Models.NostroTransferResult
                     {
@@ -1235,14 +1236,14 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
-                await UpdateBalanceAsync(request.SourceVaultId, -(double)request.Amount);
-                await UpdateBalanceAsync(request.DestinationVaultId, (double)request.Amount);
+                await UpdateBalanceAsync(request.SourceVaultId, -BalanceTypeConverter.ToDouble(request.Amount));
+                await UpdateBalanceAsync(request.DestinationVaultId, BalanceTypeConverter.ToDouble(request.Amount));
 
                 string swiftMT103Reference = "";
                 string? pdfPath = null;
                 if (request.GenerateSwiftMT103)
                 {
-                    var isDomestic = false;
+                    var isDomestic = string.Equals(request.BeneficiaryCountry?.Trim(), "SOUTH AFRICA", StringComparison.OrdinalIgnoreCase);
                     var mtService = new KoreNet.API.Services.SwiftMt103Service();
                     var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
                         request.Currency,

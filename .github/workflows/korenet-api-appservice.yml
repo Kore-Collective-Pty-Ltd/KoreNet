@@ -22,6 +22,7 @@ env:
   APP_PLAN: KoreNetPlan
   APP_LOCATION: southafricanorth
   WEBSITE_PORT: 80
+  KV_NAME: koreconfigsa
 
 jobs:
   build_and_push:
@@ -87,6 +88,35 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           auth-type: service_principal
  
+      - name: Populate Key Vault secrets (idempotent)
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            echo "Setting secrets in Key Vault: $KV_NAME"
+            if [ -f "Infrastructure/helm/korenet-umbrella/values.yaml" ]; then
+              RUSER="korenet"
+              RPASS=$(awk '/^rabbitmq:/{f=1} f&&/password:/{gsub(/"/,"",$2); print $2; exit}' Infrastructure/helm/korenet-umbrella/values.yaml || true)
+              if [ -z "$RPASS" ] && [ -f "minimal-values.yaml" ]; then
+                RPASS=$(awk '/^rabbitmq:/{f=1} f&&/password:/{gsub(/"/,"",$2); print $2; exit}' minimal-values.yaml || true)
+              fi
+              if [ -n "$RPASS" ]; then
+                RURI="amqp://$RUSER:$RPASS@rabbitmq:5672/"
+                az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "$RURI" >/dev/null
+                echo "RabbitMQ-ConnectionString updated from AKS values."
+              else
+                az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "amqp://guest:guest@localhost:5672/" >/dev/null
+                echo "RabbitMQ-ConnectionString set to placeholder (AKS password not found)."
+              fi
+            else
+              az keyvault secret set --vault-name "$KV_NAME" --name "RabbitMQ-ConnectionString" --value "amqp://guest:guest@localhost:5672/" >/dev/null
+              echo "RabbitMQ-ConnectionString set to placeholder (umbrella values not present)."
+            fi
+            az keyvault secret set --vault-name "$KV_NAME" --name "Redis-ConnectionString" --value "localhost:6379" >/dev/null
+            az keyvault secret set --vault-name "$KV_NAME" --name "FabricDb-ConnectionString" --value "Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;Password=Your_password123;TrustServerCertificate=true;" >/dev/null
+            az keyvault secret set --vault-name "$KV_NAME" --name "Azure-Blob-ConnectionString" --value "UseDevelopmentStorage=true" >/dev/null
+            echo "Key Vault secrets ensured."
+
       - name: Provision App Service (if missing)
         uses: azure/cli@v2
         with:
@@ -111,34 +141,165 @@ jobs:
               --docker-registry-server-user ${{ secrets.ACR_USERNAME }} \
               --docker-registry-server-password ${{ secrets.ACR_PASSWORD }}
 
-      - name: Set App Settings
+      - name: Set Core App Settings (ports, urls)
         uses: azure/cli@v2
         with:
           inlineScript: |
-            az webapp config appsettings set \
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
+                WEBSITES_PORT="$WEBSITE_PORT" \
+                "ASPNETCORE_URLS=http://+:$WEBSITE_PORT" \
+                DOTNET_RUNNING_IN_CONTAINER="true"
+      - name: Ensure Managed Identity can access Key Vault
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            echo "Ensuring managed identity is enabled and has KV access..."
+            az webapp identity assign -g "$APP_RG" -n "$APP_NAME" >/dev/null
+            MI_OBJECT_ID=$(az webapp show -g "$APP_RG" -n "$APP_NAME" --query identity.principalId -o tsv)
+            VAULT_ID=$(az keyvault show -n "$KV_NAME" --query id -o tsv)
+            if [ -n "$MI_OBJECT_ID" ] && [ -n "$VAULT_ID" ]; then
+              az role assignment create --assignee-object-id "$MI_OBJECT_ID" --assignee-principal-type ServicePrincipal --role "Key Vault Secrets User" --scope "$VAULT_ID" >/dev/null || true
+              az keyvault set-policy --name "$KV_NAME" --object-id "$MI_OBJECT_ID" --secret-permissions get list >/dev/null || true
+              echo "Managed identity $MI_OBJECT_ID configured for Key Vault $KV_NAME"
+            else
+              echo "Warning: Could not resolve MI_OBJECT_ID or VAULT_ID"
+            fi
+
+
+      - name: Set ConnectionStrings - RabbitMQ
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
+                "ConnectionStrings__RabbitMQ=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/RabbitMQ-ConnectionString)"
+
+      - name: Set ConnectionStrings - Redis
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
+                "ConnectionStrings__Redis=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/Redis-ConnectionString)"
+
+      - name: Set ConnectionStrings - FabricDb
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
+                "ConnectionStrings__FabricDb=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/FabricDb-ConnectionString)"
+
+      - name: Set Blob/PDF placeholders
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            set -x
+            az webapp config appsettings set --debug \
+              --resource-group "$APP_RG" \
+              --name "$APP_NAME" \
+              --settings \
+                "Azure__Blob__ConnectionString=@Microsoft.KeyVault(SecretUri=https://${KV_NAME}.vault.azure.net/secrets/Azure-Blob-ConnectionString)" \
+                "Azure__Blob__Container=payment-confirmations" \
+                "Pdf__Storage__Provider=BlobOrLocal" \
+                "Pdf__Idempotency__TTLSeconds=86400"
+
+      - name: Echo App Settings (filtered) and Container Configuration
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            set -euo pipefail
+            echo "App settings (filtered):" 
+            az webapp config appsettings list -g "$APP_RG" -n "$APP_NAME" \
+              --query "[?starts_with(name, 'ConnectionStrings__') || starts_with(name, 'Azure__Blob') || starts_with(name, 'Pdf__') || starts_with(name, 'HealthChecks__') || name=='WEBSITES_PORT' || name=='ASPNETCORE_URLS' || name=='DOTNET_RUNNING_IN_CONTAINER']" -o table || true
+            echo "Container settings:"
+            az webapp config container show -g "$APP_RG" -n "$APP_NAME" -o json || true
+            echo "General app info:"
+            az webapp show -g "$APP_RG" -n "$APP_NAME" -o table || true
+      - name: Enable AlwaysOn
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            az webapp config set \
               --resource-group $APP_RG \
               --name $APP_NAME \
-              --settings WEBSITES_PORT=$WEBSITE_PORT ASPNETCORE_URLS=http://+:$WEBSITE_PORT DOTNET_RUNNING_IN_CONTAINER=true
+              --always-on true
 
-      - name: Restart App
+      - name: Restart App (with backoff)
         uses: azure/cli@v2
         with:
           inlineScript: |
-            az webapp restart -g $APP_RG -n $APP_NAME
+            set -e
+            for i in 1 2 3; do
+              echo "Restart attempt #$i..."
+              az webapp restart -g $APP_RG -n $APP_NAME || true
+              echo "Waiting for app to warm up..."
+              sleep $((10*i))
+              HOST=$(az webapp show -g $APP_RG -n $APP_NAME --query "defaultHostName" -o tsv)
+              CODE=$(curl -sS -o /dev/null -w "%{http_code}" "https://$HOST/health" || true)
+              echo "Health probe returned $CODE"
+              if [ "$CODE" = "200" ]; then
+                echo "App is healthy after restart."
+                break
+              fi
+            done
 
-      - name: Show Web App Info
+      - name: Echo App Settings and Container Configuration
         uses: azure/cli@v2
         with:
           inlineScript: |
-            az webapp show -g $APP_RG -n $APP_NAME --query "{host:defaultHostName,state:state}" -o json
+            echo "App settings:" 
+            az webapp config appsettings list -g $APP_RG -n $APP_NAME -o table || true
+            echo "Container settings:"
+            az webapp config container show -g $APP_RG -n $APP_NAME -o json || true
+            echo "Latest deployments:"
+            az webapp deployment list -g $APP_RG -n $APP_NAME -o table || true
 
-      - name: Show Container Deployment Logs
+      - name: Enable App Diagnostics Logs
         uses: azure/cli@v2
         with:
           inlineScript: |
+            set -e
+            echo "Enabling application and container logs..."
+            az webapp log config -g $APP_RG -n $APP_NAME \
+              --application-logging true \
+              --detailed-error-messages true \
+              --failed-request-tracing true || true
+            # For Linux/container, enable container logs persisted to filesystem
+            az webapp log config -g $APP_RG -n $APP_NAME \
+              --docker-container-logging filesystem || true
+            echo "Current log config:"
+            az webapp log show -g $APP_RG -n $APP_NAME || true
+
+      - name: Tail Container Logs (short)
+        uses: azure/cli@v2
+        with:
+          inlineScript: |
+            echo "Recent deploy logs:"
             az webapp log deployment show -g $APP_RG -n $APP_NAME || true
+            echo "Recent app logs (10s):"
+            az webapp log tail -g $APP_RG -n $APP_NAME --timeout 10 || true
 
-      - name: Probe app endpoint
+      - name: Probe app endpoints (GET/HEAD)
         uses: azure/cli@v2
         with:
           inlineScript: |
@@ -149,10 +310,12 @@ jobs:
               echo "HEAD https://$HOST$path"
               curl -I --max-time 10 -k "https://$HOST$path" || true
             done
-            echo "GET Swagger UI (index)"
+            echo "GET /swagger/index.html"
             curl -sS -o /dev/null -w "%{http_code}\n" "https://$HOST/swagger/index.html" || true
-            echo "GET Swagger JSON"
+            echo "GET /swagger/v1/swagger.json"
             curl -sS -o /dev/null -w "%{http_code}\n" "https://$HOST/swagger/v1/swagger.json" || true
+            echo "HEAD /docs/openapi (follow redirects)"
+            curl -sSIL "https://$HOST/docs/openapi" || true
 
       - name: Notify Slack
         if: always()

@@ -11,7 +11,10 @@ from datetime import datetime
 def test_morrison_endpoints():
     """Test Morrison module endpoints and integration"""
     
-    base_url = "https://api.korenet.cloud/api"
+    import os
+    base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        base_url = "http://localhost:8081/api"
     
     print("🧪 Testing Morrison Module Endpoints")
     
@@ -65,7 +68,7 @@ def test_morrison_endpoints():
             print("   ✅ Contains operational vault data")
         else:
             print("   ⚠️ May still show default/hardcoded data")
-        print("   Visit https://api.korenet.cloud/api/vault/management to view")
+        print(f"   Visit {base_url}/vault/management to view")
     else:
         print(f"⚠️ Vault management interface response: {vault_mgmt_response.status_code}")
     
@@ -79,7 +82,7 @@ def test_morrison_endpoints():
             print("   ✅ Contains Morrison card types")
         else:
             print("   ⚠️ May not show Morrison cards yet")
-        print("   Visit https://api.korenet.cloud/api/payment/page to view")
+        print(f"   Visit {base_url}/payment/page to view")
     else:
         print(f"⚠️ Payment page response: {payment_page_response.status_code}")
     
@@ -94,7 +97,7 @@ def test_morrison_endpoints():
     swagger_response = requests.get(f"{base_url.replace('/api', '')}/swagger")
     if swagger_response.status_code == 200:
         print("✅ Swagger documentation accessible")
-        print("   Visit https://api.korenet.cloud/swagger to view API docs")
+        print(f"   Visit {base_url.replace('/api','')}/swagger to view API docs")
     else:
         print(f"⚠️ Swagger response: {swagger_response.status_code}")
     
@@ -102,9 +105,9 @@ def test_morrison_endpoints():
     print("\n📋 Summary:")
     print("   - Morrison module: Active and responding")
     print("   - All Morrison endpoints: Implemented and accessible")
-    print("   - Management UI: https://api.korenet.cloud/api/vault/management")
-    print("   - Payment Page: https://api.korenet.cloud/api/payment/page")
-    print("   - API Documentation: https://api.korenet.cloud/swagger")
+    print(f"   - Management UI: {base_url}/vault/management")
+    print(f"   - Payment Page: {base_url}/payment/page")
+    print(f"   - API Documentation: {base_url.replace('/api','')}/swagger")
     print("\n⚠️ Note: Full card issuance testing requires authentication")
     print("   Morrison module is ready for authenticated card issuance operations")
     

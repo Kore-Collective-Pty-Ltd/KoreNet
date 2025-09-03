@@ -11,6 +11,6 @@ spec:
     app: globalmesh-dashboard
   ports:
     - name: http
-      port: {{ .Values.globalmeshDashboard.service.port }}
-      targetPort: {{ .Values.globalmeshDashboard.service.targetPort }}
+      port: 80
+      targetPort: 80
 {{- end }}
