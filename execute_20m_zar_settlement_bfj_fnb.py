@@ -9,9 +9,12 @@ import requests
 import json
 import datetime
 from decimal import Decimal
+import os
 
-KORENET_API_BASE = "https://api.korenet.cloud/api"
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/api/pacs/webhook"
+KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    KORENET_API_BASE = "http://localhost:8081/api"
+PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 SETTLEMENT_DATA = {
     "messageId": "KORENET-INF01-ZAR20M-20250813",
@@ -97,7 +100,7 @@ def execute_20m_zar_settlement():
         "signers": REQUIRED_SIGNERS,
         "swiftCode": SETTLEMENT_DATA["creditorBIC"],
         "beneficiaryName": CREDITOR_INFO["name"],
-        "beneficiaryAddress": f"{CREDITOR_INFO['address']}, {CREDITOR_INFO['country']}",
+        "beneficiaryAddress": "332 Livonia BLV Edenburg sandton",
         "messageId": SETTLEMENT_DATA["messageId"],
         "priority": SETTLEMENT_DATA["priority"],
         "settlementRail": SETTLEMENT_DATA["settlementRail"],

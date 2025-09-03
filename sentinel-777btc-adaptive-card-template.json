@@ -191,15 +191,15 @@
       "type": "Action.Http",
       "title": "🚀 Execute 777 BTC Transfer",
       "style": "positive",
-      "url": "https://api.korenet.cloud/api/Transfer/crypto-transfer",
+      "url": "${KORENET_API_URL:-https://api.korenet.cloud/api}/Transfer/crypto-transfer",
       "method": "POST",
       "headers": {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZW50aW5lbC10cmlnZ2VyQGtvcmVuZXQuY2xvdWQiLCJqdGkiOiJzZW50aW5lbC03NzctYnRjLXRyaW5nZ2VyIiwiaWF0IjoxNzI0MTE1MjIyLCJleHAiOjE3MjQyMDE2MjIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.KoreNet-Production-JWT-Token-For-Sentinel-Triggers",
+        "Authorization": "Bearer ${KORENET_BEARER_TOKEN}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "sentinel-trigger/v1.0",
-        "X-Bybit-API-Key": "YrYndik7xeMyUMNpFf",
-        "X-Bybit-API-Secret": "yXnfeS8NhvRAmRj1Ctb4H9p51VPFuMIGKyq2",
-        "X-WISE-API-Token": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+        "X-Bybit-API-Key": "${BYBIT_API_KEY}",
+        "X-Bybit-API-Secret": "${BYBIT_API_SECRET}",
+        "X-WISE-API-Token": "${WISE_API_TOKEN}"
       },
       "body": {
         "FromVaultId": "151225/01-02-BTC-KCSA-PRODUCTION-VAULT",
@@ -235,10 +235,10 @@
       "type": "Action.Http",
       "title": "📊 Check Transfer Status",
       "style": "default",
-      "url": "https://api.korenet.cloud/api/Transfer/status/{{transferId}}",
+      "url": "${KORENET_API_URL:-https://api.korenet.cloud/api}/Transfer/status/{{transferId}}",
       "method": "GET",
       "headers": {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZW50aW5lbC10cmlnZ2VyQGtvcmVuZXQuY2xvdWQiLCJqdGkiOiJzZW50aW5lbC03NzctYnRjLXRyaW5nZ2VyIiwiaWF0IjoxNzI0MTE1MjIyLCJleHAiOjE3MjQyMDE2MjIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.KoreNet-Production-JWT-Token-For-Sentinel-Triggers",
+        "Authorization": "Bearer ${KORENET_BEARER_TOKEN}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "sentinel-trigger/v1.0"
       }
@@ -247,10 +247,10 @@
       "type": "Action.Http",
       "title": "🔍 Validate Bitcoin Address",
       "style": "secondary",
-      "url": "https://api.korenet.cloud/api/Validator/bitcoin/validate-address",
+      "url": "${KORENET_API_URL:-https://api.korenet.cloud/api}/Validator/bitcoin/validate-address",
       "method": "POST",
       "headers": {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZW50aW5lbC10cmlnZ2VyQGtvcmVuZXQuY2xvdWQiLCJqdGkiOiJzZW50aW5lbC03NzctYnRjLXRyaW5nZ2VyIiwiaWF0IjoxNzI0MTE1MjIyLCJleHAiOjE3MjQyMDE2MjIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.KoreNet-Production-JWT-Token-For-Sentinel-Triggers",
+        "Authorization": "Bearer ${KORENET_BEARER_TOKEN}",
         "Content-Type": "application/json"
       },
       "body": {
@@ -265,11 +265,11 @@
       "url": "https://sentinelapi.korenet.cloud/api/krpt/trigger",
       "method": "POST",
       "headers": {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzZW50aW5lbC10cmlnZ2VyQGtvcmVuZXQuY2xvdWQiLCJqdGkiOiJzZW50aW5lbC03NzctYnRjLXRyaW5nZ2VyIiwiaWF0IjoxNzI0MTE1MjIyLCJleHAiOjE3MjQyMDE2MjIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.KoreNet-Production-JWT-Token-For-Sentinel-Triggers",
+        "Authorization": "Bearer ${KORENET_BEARER_TOKEN}",
         "Content-Type": "application/json",
         "User-Agent": "KoreNet-Sentinel-Trigger/1.0",
-        "X-Bybit-API-Key": "YrYndik7xeMyUMNpFf",
-        "X-Bybit-API-Secret": "yXnfeS8NhvRAmRj1Ctb4H9p51VPFuMIGKyq2"
+        "X-Bybit-API-Key": "${BYBIT_API_KEY}",
+        "X-Bybit-API-Secret": "${BYBIT_API_SECRET}"
       },
       "body": {
         "Id": "777-btc-sentinel-trigger-{{DATE(yyyyMMddHHmmss)}}",
@@ -287,8 +287,8 @@
           "blockchainNetwork": "mainnet",
           "validatorService": "KoreChain.Validators.BitcoinValidatorService",
           "productionMode": true,
-          "bybitApiKey": "YrYndik7xeMyUMNpFf",
-          "wiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+          "bybitApiKey": "${BYBIT_API_KEY}",
+          "wiseApiToken": "${WISE_API_TOKEN}"
         },
         "Timestamp": "{{DATE(yyyy-MM-ddTHH:mm:ssZ)}}"
       }

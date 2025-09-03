@@ -8,7 +8,8 @@ import json
 import jwt
 import datetime
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+import os
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -59,8 +60,11 @@ def execute_real_bitcoin_transfer():
     print(f"  Signers: {', '.join(transfer_payload['signers'])}")
     
     try:
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api/v1"
         response = requests.post(
-            "https://api.korenet.cloud/api/vault/transfer-to-wallet",
+            f"{base}/vault/transfer-to-wallet",
             json=transfer_payload,
             headers=headers,
             timeout=60

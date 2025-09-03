@@ -4,8 +4,11 @@ import json
 import re
 import time
 import sys
+import os
 
-BASE_URL = "https://api.korenet.cloud/api"
+BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    BASE_URL = "http://localhost:8081/api"
 
 def test_tron_real_transaction():
     """Test that Tron transfers generate real blockchain transactions"""
@@ -23,7 +26,7 @@ def test_tron_real_transaction():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/transfer/crypto-transfer",
+            f"{BASE_URL}/transfer/crypto-transfer",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -75,7 +78,7 @@ def test_bitcoin_transfer():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/transfer/bitcoin-transfer",
+            f"{BASE_URL}/transfer/bitcoin-transfer",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -123,7 +126,7 @@ def execute_3_btc_transfer():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/transfer/bitcoin-transfer",
+            f"{BASE_URL}/transfer/bitcoin-transfer",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=60
@@ -163,7 +166,7 @@ def check_absa_sovereign_vault():
     
     try:
         response = requests.get(
-            f"{BASE_URL}/api/institutionalvault/absa/status",
+            f"{BASE_URL}/institutionalvault/absa/status",
             headers={"Content-Type": "application/json"},
             timeout=10
         )

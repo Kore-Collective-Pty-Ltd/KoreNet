@@ -42,6 +42,7 @@ korenet-api:
           - bond.korenet.cloud
           - cryptohost.korenet.cloud
           - one.korenet.cloud
+          - globalmesh.korenet.cloud
           - governance.korenet.cloud
           - compliance.korenet.cloud
           - security.korenet.cloud
@@ -141,7 +142,7 @@ paylockx-monitor:
           - monitor.korenet.cloud
   image:
     repository: korenetsacr.azurecr.io/paylockx-frontend
-    tag: "latest"
+    tag: "4.5.2"
     pullPolicy: Always
 
 controlcenter:
@@ -264,7 +265,7 @@ mesh-module:
   enabled: true
 
 globalmeshDashboard:
-  enabled: true
+  enabled: false
 
 monitoring:
   enabled: true
@@ -286,7 +287,7 @@ cryptohost-service:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/cryptohost-service
-    tag: "1.0.0"
+    tag: "4.5.2"
     pullPolicy: Always
   ingress:
     enabled: true
@@ -338,9 +339,18 @@ redis:
       enabled: true
       size: 8Gi
 
+rabbitmq:
+  enabled: true
+  auth:
+    username: korenet
+    password: korenet-prod-rabbitmq
+    erlangCookie: KoreNetProdRabbitMQErlangCookie2024SecureProduction
+
 cert-manager:
   enabled: true
 
 global:
   security:
     jwtSecret: "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
+  imagePullSecrets:
+    - name: korenetsacr-secret

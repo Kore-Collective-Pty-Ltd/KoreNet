@@ -20,11 +20,24 @@ spec:
           image: "{{ .Values.globalmeshDashboard.image.repository }}:{{ .Values.globalmeshDashboard.image.tag }}"
           imagePullPolicy: "{{ .Values.globalmeshDashboard.image.pullPolicy }}"
           ports:
-            - containerPort: {{ .Values.globalmeshDashboard.service.targetPort }}
+            - containerPort: 80
           readinessProbe:
             httpGet:
-              path: /
-              port: {{ .Values.globalmeshDashboard.service.targetPort }}
+              path: /health
+              port: 80
             initialDelaySeconds: 5
             periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
 {{- end }}

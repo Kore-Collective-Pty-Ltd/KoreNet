@@ -366,6 +366,55 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("wise-gbp")]
+        public async Task<IActionResult> WiseGbpTransfer([FromBody] Models.WiseBeneficiaryRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new { success = false, error = "Invalid request" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.Currency) || request.Currency.ToUpper() != "GBP")
+                {
+                    return BadRequest(new { success = false, error = "Currency must be GBP" });
+                }
+
+                if (!request.ApprovedExecution || request.Signers == null || !request.Signers.Contains("General Benjii") || !request.Signers.Contains("BW Maiden") || !request.Signers.Contains("settlement.executor@korenet.vip"))
+                {
+                    return BadRequest(new { success = false, error = "Approved execution with required signers is mandatory" });
+                }
+
+                var result = await _transferHandler.ProcessWiseBusinessTransferAsync(request);
+
+                if (result.Success)
+                {
+                    var regen = await _pdfService.EnqueueRegenerationAsync(result.TransferId);
+                    if (regen.enqueued)
+                    {
+                        _pdfQueue.Enqueue(result.TransferId);
+                    }
+
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = result.Status,
+                        message = result.Message,
+                        pdfEnqueued = regen.enqueued,
+                        pdfPath = result.PdfPath
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpPost("create-callable-bond-with-absa-drawdown")]
         public async Task<IActionResult> CreateCallableBondWithAbsaDrawdown([FromBody] CallableBondAbsaDrawdownRequest request)
         {
