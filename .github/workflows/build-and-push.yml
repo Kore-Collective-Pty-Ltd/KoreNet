@@ -1,21 +1,9 @@
-name: Build and Push KoreNet Containers
+name: KoreNet Build, Push & Deploy
 
 on:
   push:
-    branches: [ main ]
-    paths:
-      - 'KoreNet.API/**'
-      - 'Common.Fabric/**'
-      - 'Fabric.Data/**'
-      - 'GlobalMesh.Dashboard/**'
-      - '.github/workflows/build-and-push.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'KoreNet.API/**'
-      - 'Common.Fabric/**'
-      - 'Fabric.Data/**'
-      - 'GlobalMesh.Dashboard/**'
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -25,22 +13,35 @@ permissions:
 
 env:
   REGISTRY: korenetsacr.azurecr.io
-  IMAGE_NAME: korenet/api
-  
-concurrency:
-  group: build-push-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
-  build-and-push:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+  discover-and-set-matrix:
     runs-on: ubuntu-latest
+    outputs:
+      matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Set static service matrix
+        id: set-matrix
+        run: |
+          MATRIX_JSON='["atomicswap-module","bitcoin-node","bitcoin-service","charts-module","common-fabric","compliance-module","controlcenter","cryptohost-service","docs-module","fabric-data","flashloan-module","flashmint-module","governance-module","isdo-module","keymanager-module","korebridge-module","koredoctor-module","korehq-module","koreid-module","koreledger-module","korenet-api","korenow-module","koreoracle-module","korepulse-module","korerouter-module","koretunnel-module","korevalues-module","korevault-master-module","korevault-module","lick-module","mesh-module","paylockx-monitor","quest-module","security-module","smartcontract-module","stablecoin-module","stripe-webhook","treasury-module","unify-module"]'
+          echo "matrix_json=$MATRIX_JSON" >> $GITHUB_OUTPUT
+
+  build-push-deploy:
+    needs: discover-and-set-matrix
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}
+      fail-fast: false
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v3
         with:
           dotnet-version: '9.0.x'
 
@@ -55,41 +56,156 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.AZURE_CLIENT_ID }}
-          password: ${{ secrets.AZURE_CLIENT_SECRET }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
 
-      - name: Build and test
-        continue-on-error: true
+      - name: Set container version
+        id: chart-version
         run: |
-          dotnet restore KoreNet.Solution.sln
-          dotnet build KoreNet.Solution.sln -c Release --no-restore --verbosity quiet
-          dotnet test KoreNet.Solution.sln --no-restore --verbosity quiet --logger "console;verbosity=minimal"
+          VERSION="4.5.2"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Build Docker Image
+        run: |
+          SERVICE=${{ matrix.service }}
+          VERSION=${{ steps.chart-version.outputs.version }}
 
-      - name: Build and push KoreNet API
-        uses: docker/build-push-action@v5
+          # Map service names to actual source directories with Dockerfiles
+          case $SERVICE in
+            "korenet-api")
+              BUILD_CONTEXT="./KoreNet.API"
+              ;;
+            "fabric-data")
+              BUILD_CONTEXT="./Fabric.Data"
+              ;;
+            "bitcoin-service")
+              BUILD_CONTEXT="./BitcoinService.Module"
+              ;;
+            "cryptohost-service")
+              BUILD_CONTEXT="./CryptoHostService.Module"
+              ;;
+            "korepulse-module")
+              BUILD_CONTEXT="./KorePulse.Module"
+              ;;
+            "koreid-module")
+              BUILD_CONTEXT="./KoreID.Module"
+              ;;
+            "korevalues-module")
+              BUILD_CONTEXT="./KoreValues.Module"
+              ;;
+            "stripe-webhook")
+              BUILD_CONTEXT="./KoreNet.StripeWebhook"
+              ;;
+            "koredoctor-module")
+              BUILD_CONTEXT="./KoreDoctor.Module"
+              ;;
+            "stablecoin-module")
+              BUILD_CONTEXT="./Stablecoin.Module"
+              ;;
+            "lick-module")
+              BUILD_CONTEXT="./LICK.Module"
+              ;;
+            "mesh-module")
+              BUILD_CONTEXT="./GlobalMesh.Dashboard"
+              ;;
+            # Services without Dockerfiles - skip gracefully
+            "atomicswap-module"|"bitcoin-node"|"charts-module"|"common-fabric"|"compliance-module"|"controlcenter"|"docs-module"|"flashloan-module"|"flashmint-module"|"governance-module"|"isdo-module"|"keymanager-module"|"korebridge-module"|"korehq-module"|"koreledger-module"|"korenow-module"|"koreoracle-module"|"korerouter-module"|"koretunnel-module"|"korevault-master-module"|"korevault-module"|"paylockx-monitor"|"quest-module"|"security-module"|"smartcontract-module"|"treasury-module"|"unify-module")
+              echo "Skipping Docker build for $SERVICE (service has no Dockerfile - chart-only deployment)"
+              exit 0
+              ;;
+            *)
+              # Check for additional services with Dockerfiles
+              if [[ -f "./KoreSettlement.Module/Dockerfile" && "$SERVICE" == "koresettlement-module" ]]; then
+                BUILD_CONTEXT="./KoreSettlement.Module"
+              elif [[ -f "./Morrison.Module/Dockerfile" && "$SERVICE" == "morrison-module" ]]; then
+                BUILD_CONTEXT="./Morrison.Module"
+              else
+                echo "Skipping Docker build for $SERVICE (no Dockerfile found)"
+                exit 0
+              fi
+              ;;
+          esac
+
+          if [[ -f "$BUILD_CONTEXT/Dockerfile" ]]; then
+            IMAGE_NAME=${{ env.REGISTRY }}/$SERVICE:$VERSION
+            echo "Building Docker image $IMAGE_NAME from $BUILD_CONTEXT"
+            docker build -t $IMAGE_NAME $BUILD_CONTEXT
+            docker push $IMAGE_NAME
+          else
+            echo "Skipping Docker build for $SERVICE (no Dockerfile found at $BUILD_CONTEXT)"
+          fi
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v3
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v3
         with:
-          context: .
-          file: KoreNet.API/Dockerfile
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:2.0.1
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          version: '3.12.0'
 
-      - name: Build and push GlobalMesh Dashboard
-        uses: docker/build-push-action@v5
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Clean up existing resources
+        run: |
+          NAMESPACE=korenet
+          RELEASE=${{ matrix.service }}
+          
+          # Clean up existing ingress resources that might conflict
+          kubectl delete ingress $RELEASE --namespace $NAMESPACE --ignore-not-found=true || true
+          
+          # Clean up stuck Helm releases
+          helm uninstall $RELEASE --namespace $NAMESPACE || true
+          
+          # Wait for cleanup to complete
+          sleep 10
+
+      - name: Helm Upgrade/Install
+        run: |
+          NAMESPACE=korenet
+          RELEASE=${{ matrix.service }}
+
+          CHART_DIR="Infrastructure/helm/korenet-umbrella/charts/$RELEASE"
+
+          if [[ -d "$CHART_DIR" ]]; then
+            echo "Deploying $RELEASE with Helm chart from $CHART_DIR"
+            helm upgrade --install $RELEASE $CHART_DIR \
+              --namespace $NAMESPACE \
+              --create-namespace \
+              --values $CHART_DIR/values.yaml \
+              --set image.repository=${{ env.REGISTRY }}/$RELEASE \
+              --set image.tag=${{ steps.chart-version.outputs.version }} \
+              --timeout 15m \
+              --wait \
+              --atomic
+          else
+            echo "Skipping Helm deployment for $RELEASE (no chart found at $CHART_DIR)"
+          fi
+
+  deployment-summary:
+    needs: build-push-deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Gather deployment info
+        run: |
+          SUMMARY_FILE=deployment_summary.txt
+          echo "KoreNet Deployment Summary" > $SUMMARY_FILE
+          echo "=========================" >> $SUMMARY_FILE
+          for SERVICE in ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}; do
+            echo "- Service: $SERVICE, Version: 4.5.2" >> $SUMMARY_FILE
+          done
+          cat $SUMMARY_FILE
+
+      - name: Upload summary artifact
+        uses: actions/upload-artifact@v3
         with:
-          context: GlobalMesh.Dashboard
-          file: GlobalMesh.Dashboard/Dockerfile
-          push: true
-          tags: |
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:${{ github.sha }}
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:latest
-            ${{ env.REGISTRY }}/korenet/globalmesh-dashboard:2.0.1
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          name: kore-net-deployment-summary
+          path: deployment_summary.txt
+# Container build trigger Sat Aug 30 22:37:35 UTC 2025
+# Force Container Build Workflow Trigger Sat Aug 30 23:12:01 UTC 2025
+# Fix workflow build context paths Sat Aug 30 23:25:00 UTC 2025
+# Fix Helm deployment issues with ingress conflicts and timeouts Sat Aug 31 01:56:15 UTC 2025

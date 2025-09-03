@@ -9,10 +9,13 @@ import json
 import datetime
 import jwt
 import time
+import os
 from decimal import Decimal
 
-KORENET_API_BASE = "http://localhost:8081"
-SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
+KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    KORENET_API_BASE = "http://localhost:8081/api"
+SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
 
 MOCK_JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEBrb3JlbmV0LnZpcCIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTc1MTQyNzM3NiwiaWF0IjoxNzUxNDIwMTc2LCJuYW1lIjoiY2ZvLmF1dGhvcml6ZWRAa29yZW5ldC52aXAiLCJyb2xlIjoidmF1bHRfYWRtaW4iLCJ2YXVsdF9hY2Nlc3MiOlsia2NzYSJdfQ.example'
 
@@ -31,7 +34,7 @@ SETTLEMENT_DATA = {
 def generate_jwt_token():
     """Generate a proper JWT token for KoreNet authentication"""
     try:
-        secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+        secret_key = os.getenv("KORENET_JWT_SECRET", "")
         issuer = "korenet.cloud"
         audience = "api.korenet.cloud"
         
@@ -59,7 +62,7 @@ def test_api_connectivity():
     """Test API connectivity and authentication"""
     try:
         print("Testing API connectivity...")
-        response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
+        response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
         print(f"Test endpoint response: {response.status_code}")
         if response.status_code == 200:
             print(f"API Response: {response.json()}")
@@ -148,8 +151,8 @@ def try_alternative_endpoints(settlement_request):
     print("Attempting alternative settlement endpoints...")
     
     webhook_endpoints = [
-        f"{KORENET_API_BASE}/api/open-banking/webhooks/settlement",
-        f"{KORENET_API_BASE}/api/pacs/webhook"
+        f"{KORENET_API_BASE}/open-banking/webhooks/settlement",
+        f"{KORENET_API_BASE}/pacs/webhook"
     ]
     
     for endpoint in webhook_endpoints:

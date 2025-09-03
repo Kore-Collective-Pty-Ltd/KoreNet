@@ -11,8 +11,9 @@ import hashlib
 import base64
 import sys
 import uuid
+import os
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -115,7 +116,10 @@ def test_corrected_bitcoin_transfer():
         }
     ]
     
-    endpoint_url = "http://localhost:8081/api/Transfer/bitcoin-transfer"
+    API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+    if os.getenv("ENVIRONMENT") == "development":
+        API_BASE = "http://localhost:8081/api/v1"
+    endpoint_url = f"{API_BASE}/Transfer/bitcoin-transfer"
     
     for test_case in corrected_payloads:
         print(f"\n🔧 Testing: {test_case['name']}")
@@ -198,7 +202,7 @@ def execute_27_btc_real_transfer(working_payload_format):
     
     try:
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            f"{API_BASE}/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120

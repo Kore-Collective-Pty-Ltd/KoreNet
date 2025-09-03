@@ -4,13 +4,16 @@ import requests
 import json
 import time
 import sys
+import os
 
-BASE_URL = "http://localhost:8081"
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def test_validator_health():
     """Test validator health endpoints"""
     try:
-        response = requests.get(f"{BASE_URL}/api/validator/health", timeout=10)
+        response = requests.get(f"{API_BASE}/validator/health", timeout=10)
         print(f"Validator Health Status: {response.status_code}")
         if response.status_code == 200:
             print(f"Health Response: {response.json()}")
@@ -33,7 +36,7 @@ def execute_tron_transfer():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/validator/test-transaction",
+            f"{API_BASE}/validator/test-transaction",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -68,7 +71,7 @@ def execute_ovex_transfer():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/validator/test-transaction",
+            f"{API_BASE}/validator/test-transaction",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=30

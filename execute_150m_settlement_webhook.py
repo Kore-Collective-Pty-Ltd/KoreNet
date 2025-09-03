@@ -10,9 +10,12 @@ import json
 import datetime
 from decimal import Decimal
 
-KORENET_API_BASE = "http://localhost:8081"
-WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/open-banking/webhooks/settlement"
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/api/pacs/webhook"
+import os
+KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    KORENET_API_BASE = "http://localhost:8081/api"
+WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/open-banking/webhooks/settlement"
+PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 SETTLEMENT_DATA = {
     "messageId": "KORENET-SETTLEMENT-20250812",

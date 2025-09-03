@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paylockx-monitor
+  namespace: default
+  labels:
+    app: paylockx-monitor
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: paylockx-monitor
+  template:
+    metadata:
+      labels:
+        app: paylockx-monitor
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: paylockx-monitor
+          image: korenetsacr.azurecr.io/korenet/paylockx-monitor:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "600m"
+              memory: "512Mi"

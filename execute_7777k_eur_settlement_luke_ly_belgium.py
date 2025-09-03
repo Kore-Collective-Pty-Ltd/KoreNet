@@ -8,7 +8,11 @@ from datetime import datetime
 def test_api_connectivity():
     """Test basic API connectivity"""
     try:
-        response = requests.get('http://localhost:8081/health', timeout=10)
+        import os
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api"
+        response = requests.get(f'{base}/health', timeout=10)
         print(f"API Health Check: {response.status_code}")
         return response.status_code == 200
     except Exception as e:
@@ -91,8 +95,12 @@ def execute_7777k_eur_settlement():
         print(f"Address: {settlement_request['creditorAddress']}")
         print(f"Transaction ID: {settlement_request['transactionId']}")
         
+        import os
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api"
         response = requests.post(
-            'http://localhost:8081/api/pacs/webhook',
+            f'{base}/pacs/webhook',
             json=settlement_request,
             headers=headers,
             timeout=30

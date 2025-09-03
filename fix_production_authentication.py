@@ -12,7 +12,7 @@ import subprocess
 import time
 from typing import Dict, Any
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
@@ -21,7 +21,7 @@ def generate_production_jwt_token() -> str:
     """Generate production-grade JWT token for KoreNet API"""
     import hashlib
     
-    secret_bytes = JWT_SECRET.encode('utf-8')
+    secret_bytes = (JWT_SECRET or "").encode('utf-8')
     
     if len(secret_bytes) not in [16, 24, 32]:
         secret_bytes = hashlib.sha256(secret_bytes).digest()
@@ -42,7 +42,8 @@ def generate_production_jwt_token() -> str:
         'username': 'bryan@korenet.cloud',
         'email': 'bryan@korenet.cloud',
         'vault_access': ['KORE-KCSA-EUR500B'],
-        'blockchain_mode': 'PRODUCTION'
+        'blockchain_mode': 'PRODUCTION',
+        'test_mode': False
     }
     
     token = jwt.encode(payload, secret_bytes, algorithm='HS256')
@@ -62,10 +63,10 @@ def test_korenet_authentication():
     }
     
     test_endpoints = [
-        ("Health Check", "GET", "http://localhost:8081/health", {}),
-        ("API Status", "GET", "http://localhost:8081/api/status", {}),
-        ("Vault Status", "GET", "http://localhost:8081/api/BunkerVault/status", {}),
-        ("Auth Test", "GET", "http://localhost:8081/api/test-auth", {}),
+        ("Health Check", "GET", f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/health", {}),
+        ("API Status", "GET", f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/status", {}),
+        ("Vault Status", "GET", f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/BunkerVault/status", {}),
+        ("Auth Test", "GET", f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/test-auth", {}),
     ]
     
     for name, method, url, payload in test_endpoints:
@@ -145,10 +146,10 @@ def test_transfer_payload_formats():
     ]
     
     transfer_endpoints = [
-        "http://localhost:8081/api/vault/transfer-to-wallet",
-        "http://localhost:8081/api/transfer/bitcoin-from-vault",
-        "http://localhost:8081/api/BunkerVault/transfer",
-        "http://localhost:8081/api/vault/paylockx"
+        f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/vault/transfer-to-wallet",
+        f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/transfer/bitcoin-from-vault",
+        f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/BunkerVault/transfer",
+        f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/vault/paylockx"
     ]
     
     for endpoint in transfer_endpoints:
@@ -232,7 +233,7 @@ def restart_korenet_production():
         time.sleep(8)
         
         try:
-            response = requests.get("http://localhost:8081/health", timeout=10)
+            response = requests.get(f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/health", timeout=10)
             if response.status_code == 200:
                 print("  ✅ KoreNet API started successfully in production mode")
                 return True
@@ -252,7 +253,7 @@ def verify_production_configuration():
     print("\n🔍 Verifying Production Configuration...")
     
     try:
-        response = requests.get("http://localhost:8081/api/BunkerVault/status", timeout=10)
+        response = requests.get(f"{os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}/BunkerVault/status", timeout=10)
         if response.status_code == 200:
             print("   ✅ KoreNet API responding")
         else:
@@ -280,7 +281,7 @@ def test_production_transfer_capability():
         "amount": 0.001,
         "currency": "BTC",
         "wallet_address": "bc1qv0f939mswqf332gy565wqs3ftsahsghmw3knyd",
-        "test_mode": True
+        "test_mode": False
     }
     
     try:

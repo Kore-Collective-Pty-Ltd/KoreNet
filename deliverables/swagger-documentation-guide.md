@@ -10,12 +10,12 @@ KoreNet provides comprehensive API documentation through Swagger/OpenAPI 3.0 spe
 ## Public Access URLs
 
 ### Swagger UI (Interactive Documentation)
-- **Main Interface**: `http://localhost:8081/swagger`
-- **Alternative**: `http://localhost:8081/swagger/index.html`
+- **Main Interface**: `https://api.korenet.cloud/api/swagger`
+- **Alternative**: `https://api.korenet.cloud/api/swagger/index.html`
 
 ### API Specifications (JSON)
-- **Complete API**: `http://localhost:8081/swagger/v1/swagger.json`
-- **Open Banking API**: `http://localhost:8081/swagger/openbanking/swagger.json`
+- **Complete API**: `https://api.korenet.cloud/api/swagger/v1/swagger.json`
+- **Open Banking API**: `https://api.korenet.cloud/api/swagger/openbanking/swagger.json`
 
 ## API Documentation Structure
 
@@ -70,18 +70,18 @@ Authorization: Bearer <jwt_token>
 
 ### Accessing Complete API Documentation
 ```bash
-curl -X GET "http://localhost:8081/swagger/v1/swagger.json" \
+curl -X GET "https://api.korenet.cloud/api/swagger/v1/swagger.json" \
   -H "accept: application/json"
 ```
 
 ### Accessing Open Banking API Documentation
 ```bash
-curl -X GET "http://localhost:8081/swagger/openbanking/swagger.json" \
+curl -X GET "https://api.korenet.cloud/api/swagger/openbanking/swagger.json" \
   -H "accept: application/json"
 ```
 
 ### Interactive Testing
-1. Navigate to `http://localhost:8081/swagger`
+1. Navigate to `https://api.korenet.cloud/api/swagger`
 2. Select API version from dropdown (v1 or openbanking)
 3. Click "Authorize" and enter JWT token
 4. Expand endpoint sections to test APIs

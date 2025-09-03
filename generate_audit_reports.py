@@ -12,7 +12,10 @@ import requests
 
 class AuditReportGenerator:
     def __init__(self):
-        self.korenet_api_base = "http://localhost:8081"
+        import os
+        self.korenet_api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        if os.getenv("ENVIRONMENT") == "development":
+            self.korenet_api_base = "http://localhost:8081/api"
         self.report_timestamp = datetime.utcnow()
         
     def generate_sasfin_bank_audit_report(self) -> Dict[str, Any]:

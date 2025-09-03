@@ -64,7 +64,10 @@ def test_complete_onboarding_workflow():
     print("🚀 Testing Complete User Onboarding Workflow")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    import os
+    base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        base_url = "http://localhost:8081/api"
     
     print("\n📝 Step 1: Register VIP User")
     registration_response = requests.post(
@@ -204,7 +207,10 @@ def test_standard_user_registration():
     print("\n🌐 Testing Standard User Registration (@korenet.cloud)")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    import os
+    base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        base_url = "http://localhost:8081/api"
     
     registration_response = requests.post(
         f"{base_url}/api/onboarding/register",

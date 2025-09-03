@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using System.IO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Handlers;
@@ -5,7 +7,6 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreSettlement.Module.Services;
 using KoreSettlement.Module.Protos;
-
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -13,7 +14,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
-using KoreSettlement.Module.Protos;
 
 namespace KoreNet.API.Controllers
 {
@@ -27,14 +27,18 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly ILogger<TransferController> _logger;
+        private readonly IPdfConfirmationService _pdfService;
+        private readonly IPdfJobQueue _pdfQueue;
 
-        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, IKoreIdService koreIdService, ILogger<TransferController> logger)
+        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, IKoreIdService koreIdService, ILogger<TransferController> logger, IPdfConfirmationService pdfService, IPdfJobQueue pdfQueue)
         {
             _vaultHandler = vaultHandler;
             _transferHandler = transferHandler;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _logger = logger;
+            _pdfService = pdfService;
+            _pdfQueue = pdfQueue;
         }
 
         [HttpPost("vault-to-vault")]
@@ -139,6 +143,73 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("liquidity-bridge-crypto-transfer")]
+        public async Task<IActionResult> LiquidityBridgeCryptoTransfer([FromBody] LiquidityBridgeCryptoTransferRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new { success = false, error = "Invalid request" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.Currency) || request.Currency.ToUpper() != "USDT")
+                {
+                    return BadRequest(new { success = false, error = "Currency must be USDT" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.Network) || request.Network.ToUpper() != "ERC20")
+                {
+                    return BadRequest(new { success = false, error = "Network must be ERC20" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.ToAddress) || !request.ToAddress.StartsWith("0x") || request.ToAddress.Length != 42)
+                {
+                    return BadRequest(new { success = false, error = "Invalid destination address" });
+                }
+
+                if (!request.ApprovedExecution || request.Signers == null || !request.Signers.Contains("bryan-maiden") || !request.Signers.Contains("general-benjii"))
+                {
+                    return BadRequest(new { success = false, error = "Approved execution with required signers is mandatory" });
+                }
+
+                var result = await _transferHandler.ProcessLiquidityBridgeCryptoTransferAsync(
+                    request.SourceBridge,
+                    request.ToAddress,
+                    request.Amount,
+                    request.Currency,
+                    request.Network,
+                    request.Signers,
+                    request.ApprovedExecution
+                );
+
+                if (result.Success)
+                {
+                    var regen = await _pdfService.EnqueueRegenerationAsync(result.TransferId);
+                    if (regen.enqueued)
+                    {
+                        _pdfQueue.Enqueue(result.TransferId);
+                    }
+
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        blockchainTxId = result.BlockchainTxId,
+                        sourceBridge = request.SourceBridge,
+                        message = result.Message,
+                        pdfEnqueued = regen.enqueued
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpPost("fiat-conversion")]
         public async Task<IActionResult> FiatConversion([FromBody] FiatConversionRequest request)
         {
@@ -177,12 +248,26 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("status/{transferId}")]
+        [Authorize(Policy = "TransfersRead")]
         public async Task<IActionResult> GetTransferStatus(string transferId)
         {
             try
             {
                 var status = await _transferHandler.GetTransferStatusAsync(transferId);
-                return Ok(status);
+                if (string.IsNullOrWhiteSpace(status?.TransferId))
+                {
+                    return NotFound(new { code = "TRANSFER_NOT_FOUND", message = "Transfer not found" });
+                }
+                var pdfPath = await _pdfService.GetPdfPathForTransferAsync(transferId);
+                return Ok(new
+                {
+                    transferId = status.TransferId,
+                    status = status.Status,
+                    error = status.Error,
+                    createdAt = status.CreatedAt,
+                    completedAt = status.CompletedAt,
+                    pdfPath = pdfPath
+                });
             }
             catch (Exception ex)
             {
@@ -190,6 +275,57 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpGet("nostro/{transferId}/mt103-pdf")]
+        [Authorize(Policy = "PdfView")]
+        public async Task<IActionResult> DownloadMt103Pdf([FromRoute] string transferId, CancellationToken ct)
+        {
+            var pdfPath = await _pdfService.GetPdfPathForTransferAsync(transferId);
+            if (string.IsNullOrWhiteSpace(pdfPath))
+            {
+                if (await _pdfService.IsGenerationInProgressAsync(transferId))
+                {
+                    Response.Headers["Retry-After"] = "10";
+                    return StatusCode(StatusCodes.Status202Accepted, new { status = "processing" });
+                }
+                return NotFound(new { code = "PDF_NOT_FOUND", message = "MT103 PDF not available" });
+            }
+            await _auditTrail.LogAsync("SwiftMt103PdfDownloaded", new { transferId, user = User.Identity?.Name ?? "unknown", timestamp = DateTime.UtcNow });
+            if (Uri.IsWellFormedUriString(pdfPath, UriKind.Absolute))
+            {
+                return Redirect(pdfPath);
+            }
+            var stream = System.IO.File.OpenRead(pdfPath);
+            var fileName = Path.GetFileName(pdfPath);
+            return File(stream, "application/pdf", fileName);
+        }
+
+        [HttpPost("nostro/{transferId}/mt103-pdf")]
+        [Authorize(Policy = "TransfersWrite")]
+        public async Task<IActionResult> RegenerateMt103Pdf([FromRoute] string transferId)
+        {
+            var idem = Request.Headers["x-idempotency-key"].ToString();
+            if (!string.IsNullOrWhiteSpace(idem))
+            {
+                var scope = $"mt103-regenerate:{transferId}";
+                var store = HttpContext.RequestServices.GetRequiredService<IIdempotencyStore>();
+                if (await store.ExistsAsync(scope, idem))
+                {
+                    Response.Headers["Retry-After"] = "10";
+                    return Accepted(new { status = "queued", message = "Already queued" });
+                }
+                await store.TryRegisterAsync(scope, idem, 86400);
+            }
+
+            var res = await _pdfService.EnqueueRegenerationAsync(transferId);
+            if (!res.enqueued)
+            {
+                return BadRequest(new { code = "PDF_REGENERATION_FAILED", message = res.message });
+            }
+            _pdfQueue.Enqueue(transferId);
+            Response.Headers["Retry-After"] = "10";
+            return Accepted(new { status = "queued", message = res.message });
+        }
+ 
         [HttpGet("test-auth")]
         public async Task<IActionResult> TestAuth()
         {
@@ -227,6 +363,55 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("wise-gbp")]
+        public async Task<IActionResult> WiseGbpTransfer([FromBody] Models.WiseBeneficiaryRequest request)
+        {
+            try
+            {
+                if (request == null)
+                {
+                    return BadRequest(new { success = false, error = "Invalid request" });
+                }
+
+                if (string.IsNullOrWhiteSpace(request.Currency) || request.Currency.ToUpper() != "GBP")
+                {
+                    return BadRequest(new { success = false, error = "Currency must be GBP" });
+                }
+
+                if (!request.ApprovedExecution || request.Signers == null || !request.Signers.Contains("General Benjii") || !request.Signers.Contains("BW Maiden") || !request.Signers.Contains("settlement.executor@korenet.vip"))
+                {
+                    return BadRequest(new { success = false, error = "Approved execution with required signers is mandatory" });
+                }
+
+                var result = await _transferHandler.ProcessWiseBusinessTransferAsync(request);
+
+                if (result.Success)
+                {
+                    var regen = await _pdfService.EnqueueRegenerationAsync(result.TransferId);
+                    if (regen.enqueued)
+                    {
+                        _pdfQueue.Enqueue(result.TransferId);
+                    }
+
+                    return Ok(new
+                    {
+                        success = true,
+                        transferId = result.TransferId,
+                        status = result.Status,
+                        message = result.Message,
+                        pdfEnqueued = regen.enqueued,
+                        pdfPath = result.PdfPath
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
             }
         }
 
@@ -4223,20 +4408,6 @@ namespace KoreNet.API.Controllers
             public string? Reference { get; set; }
         }
 
-        public class BankAccountPairingRequest
-        {
-            [Required]
-            public string VaultId { get; set; } = string.Empty;
-
-            [Required]
-            public string BankAccountId { get; set; } = string.Empty;
-
-            [Required]
-            public string BankName { get; set; } = string.Empty;
-
-            [Required]
-            public string SwiftCode { get; set; } = string.Empty;
-        }
 
         public class LegacyCryptoTransferRequest
         {
@@ -4319,5 +4490,15 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "Failed to sync Capitec vault with bank", details = ex.Message });
             }
         }
+    }
+    public class LiquidityBridgeCryptoTransferRequest
+    {
+        public string SourceBridge { get; set; }
+        public string Currency { get; set; }
+        public string Network { get; set; }
+        public double Amount { get; set; }
+        public string ToAddress { get; set; }
+        public bool ApprovedExecution { get; set; }
+        public string[] Signers { get; set; }
     }
 }

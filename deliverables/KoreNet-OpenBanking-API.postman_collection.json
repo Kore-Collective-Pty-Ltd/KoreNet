@@ -17,7 +17,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "http://localhost:8081/api/open-banking"
+      "value": "https://api.korenet.cloud/api/open-banking"
     },
     {
       "key": "jwt_token",
@@ -188,8 +188,8 @@
               "raw": "{\n  \"custodianId\": \"barclays-institutional-custody\",\n  \"vaultAmount\": 10000000.00,\n  \"vaultPurpose\": \"sovereign_treasury_operations\",\n  \"additionalRequirements\": {\n    \"insuranceCoverage\": \"comprehensive\",\n    \"suretyBondType\": \"sovereign_grade\",\n    \"notarisationLevel\": \"supreme_court\"\n  }\n}"
             },
             "url": {
-              "raw": "http://localhost:8081/api/onboarding/create-callable-vault",
-              "host": ["http://localhost:8081"],
+              "raw": "https://api.korenet.cloud/api/onboarding/create-callable-vault",
+              "host": ["https://api.korenet.cloud"],
               "path": ["api", "onboarding", "create-callable-vault"]
             }
           }

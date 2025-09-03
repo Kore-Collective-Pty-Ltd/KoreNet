@@ -30,6 +30,13 @@ builder.Services.AddKoreVaultMasterServices();
 builder.Services.AddUllServices(builder.Configuration);
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var svc = new KoreNet.API.Services.AzureBlobStorageService(cfg);
+    return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

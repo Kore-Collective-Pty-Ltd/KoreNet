@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: controlcenter
+  namespace: default
+  labels:
+    app: controlcenter
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: controlcenter
+  template:
+    metadata:
+      labels:
+        app: controlcenter
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: controlcenter
+          image: korenetsacr.azurecr.io/korenet/controlcenter:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8001
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "256Mi"
+            limits:
+              cpu: "800m"
+              memory: "512Mi"

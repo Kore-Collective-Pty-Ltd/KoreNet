@@ -39,7 +39,10 @@ def test_complete_dao_workflow():
     print("🏛️ Testing Complete DAO Workflow")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    import os
+    base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        base_url = "http://localhost:8081/api"
     
     print("\n👤 Step 1: Register New VIP User")
     registration_response = requests.post(
@@ -214,7 +217,10 @@ def test_approval_rules_management():
     print("\n🔧 Testing Approval Rules Management")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    import os
+    base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        base_url = "http://localhost:8081/api"
     admin_jwt = generate_jwt("admin@korenet.vip", "admin@korenet.vip", "admin")
     
     print("\n📋 Get Current Approval Rules")
