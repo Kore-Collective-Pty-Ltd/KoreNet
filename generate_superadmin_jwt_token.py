@@ -13,14 +13,14 @@ import hashlib
 import sys
 from typing import Dict, Any, Optional
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
 def generate_superadmin_jwt_token(expiration_hours: int = 24) -> str:
     """Generate production-grade JWT superadmin token for KoreNet API"""
     
-    secret_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest()
+    secret_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest() if JWT_SECRET else hashlib.sha256(b"").digest()
     
     payload = {
         'iss': JWT_ISSUER,
@@ -50,8 +50,12 @@ def decode_jwt_token(token: str) -> Optional[Dict[str, Any]]:
         print(f"❌ Error decoding token: {e}")
         return None
 
-def test_token_authentication(token: str, api_base_url: str = "https://api.korenet.cloud") -> bool:
+def test_token_authentication(token: str, api_base_url: str = None) -> bool:
     """Test the generated token against KoreNet API endpoints"""
+    if api_base_url is None:
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+        if os.getenv("ENVIRONMENT") == "development":
+            api_base_url = "http://localhost:8081"
     print(f"\n🔐 Testing JWT token authentication against {api_base_url}...")
     
     headers = {
@@ -61,8 +65,8 @@ def test_token_authentication(token: str, api_base_url: str = "https://api.koren
     }
     
     test_configs = [
-        ("Production", api_base_url, True),  # verify=True for production
-        ("Production API", "https://api.korenet.cloud/api", True)  # production endpoint
+        ("Production", api_base_url, True),
+        ("Production API", (os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")), True)
     ]
     
     overall_success = False
