@@ -8,8 +8,11 @@ import requests
 import json
 import time
 from datetime import datetime
+import os
 
-BASE_URL = "http://localhost:8081"
+BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    BASE_URL = "http://localhost:8081/api"
 
 def get_pending_approvals_summary():
     """Get summary of all pending approvals for Bryan and Benjii"""
@@ -17,7 +20,7 @@ def get_pending_approvals_summary():
     print("=" * 50)
     
     try:
-        response = requests.get(f"{BASE_URL}/api/autoapproval/pending-summary", timeout=10)
+        response = requests.get(f"{BASE_URL}/autoapproval/pending-summary", timeout=10)
         
         if response.status_code == 200:
             data = response.json()
@@ -57,7 +60,7 @@ def process_bryan_benjii_approvals():
     print("=" * 50)
     
     try:
-        response = requests.post(f"{BASE_URL}/api/autoapproval/process-bryan-benjii-approvals", timeout=30)
+        response = requests.post(f"{BASE_URL}/autoapproval/process-bryan-benjii-approvals", timeout=30)
         
         if response.status_code == 200:
             data = response.json()
@@ -103,7 +106,7 @@ def force_execute_approved_payments():
     print("=" * 50)
     
     try:
-        response = requests.post(f"{BASE_URL}/api/autoapproval/force-execute-approved-payments", timeout=30)
+        response = requests.post(f"{BASE_URL}/autoapproval/force-execute-approved-payments", timeout=30)
         
         if response.status_code == 200:
             data = response.json()

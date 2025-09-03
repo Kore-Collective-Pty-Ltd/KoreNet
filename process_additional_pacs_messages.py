@@ -18,7 +18,10 @@ from reportlab.lib import colors
 
 class AdditionalPacsMessageProcessor:
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api/v1"
+        self.api_base_url = base
         self.headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"

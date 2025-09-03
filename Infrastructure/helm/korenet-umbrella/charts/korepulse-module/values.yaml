@@ -3,7 +3,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/korenet/korepulse-module
   pullPolicy: IfNotPresent
-  tag: "2.0.1"
+  tag: "4.5.2"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -34,6 +34,22 @@ service:
   type: ClusterIP
   port: 5005
   targetPort: 8081
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hosts:
+    - host: korepulse.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenet-api-tls
+      hosts:
+        - korepulse.korenet.cloud
 
 resources:
   limits:

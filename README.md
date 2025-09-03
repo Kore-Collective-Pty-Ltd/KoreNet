@@ -8,6 +8,7 @@ KoreNet Enterprise is a comprehensive financial vault and payment processing sys
 <!-- Test verification: Access confirmed, lint tools working, draft PR creation verified -->
 <!-- Dummy change for verification: Added by Devin on 2025-08-20 to test PR creation workflow -->
 <!-- Simple verification test: Repository access, lint execution, and draft PR creation confirmed -->
+<!-- Latest verification: August 30, 2025 - Repository access, .NET lint, frontend lint, and draft PR creation all verified by Devin -->
 
 <!-- Verification: Lint executed by Devin on 2025-08-09 UTC; dummy change for draft PR -->
 ## Architecture
@@ -183,7 +184,7 @@ kubectl apply -f Infrastructure/k8s/
 
 ### Health Checks
 - API Gateway: `https://api.korenet.cloud/health`
-- Data Layer: `https://korenet-fabric-data:5001/health`
+- Data Layer: `http://korenet-fabric-data:5001/health`
 - Business Modules: Individual health endpoints
 
 ### Metrics
@@ -214,3 +215,4 @@ kubectl apply -f Infrastructure/k8s/
 ## License
 
 Copyright (c) 2024 KoreNet Enterprise. All rights reserved.
+# Trigger container builds for version 2.0.5

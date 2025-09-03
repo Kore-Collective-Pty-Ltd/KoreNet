@@ -17,13 +17,15 @@ import time
 from datetime import datetime
 import uuid
 
-BASE_URL = "http://localhost:8081"
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 SOURCE_VAULT_ID = "12345678-1234-5678-9abc-123456789012"  # KCSA vault as source
 
 def check_api_availability():
     """Check if KoreNet API server is available"""
     try:
-        response = requests.get(f"{BASE_URL}/health", timeout=5)
+        response = requests.get(f"{API_BASE}/health", timeout=5)
         return response.status_code == 200
     except:
         return False
@@ -44,7 +46,7 @@ def create_koresafe_wallet():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/vault/paylockx",
+            f"{API_BASE}/vault/paylockx",
             json=koresafe_wallet_data,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -99,7 +101,7 @@ def execute_btc_transfer(source_vault_id, target_wallet_id, amount=100.0):
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/transfer/vault-transfer",
+            f"{API_BASE}/transfer/vault-transfer",
             json=transfer_payload,
             headers={"Content-Type": "application/json"},
             timeout=60
@@ -171,7 +173,7 @@ def execute_usdt_transfer(source_vault_id, target_wallet_id, amount=100000000.0)
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/transfer/vault-transfer",
+            f"{API_BASE}/transfer/vault-transfer",
             json=transfer_payload,
             headers={"Content-Type": "application/json"},
             timeout=60
@@ -227,7 +229,7 @@ def verify_wallet_balance(wallet_id):
     
     try:
         response = requests.get(
-            f"{BASE_URL}/api/vault/{wallet_id}/aggregated-balance",
+            f"{API_BASE}/vault/{wallet_id}/aggregated-balance",
             headers={"Content-Type": "application/json"},
             timeout=30
         )

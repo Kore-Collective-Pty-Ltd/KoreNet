@@ -5,6 +5,10 @@ import json
 import jwt
 import time
 from datetime import datetime, timezone
+import os
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def generate_jwt_token():
     """Generate JWT token for KoreNet API authentication"""
@@ -25,7 +29,7 @@ def generate_jwt_token():
 def test_api_connectivity():
     """Test basic API connectivity"""
     try:
-        response = requests.get('http://localhost:8081/health', timeout=5)
+        response = requests.get(f'{API_BASE}/health', timeout=5)
         print(f"✅ API Health Check: {response.status_code}")
         return True
     except requests.exceptions.RequestException as e:
@@ -85,7 +89,7 @@ def execute_settlement():
     try:
         print("📡 Sending settlement request to KoreNet API...")
         response = requests.post(
-            'http://localhost:8081/api/settlement/execute',
+            f'{API_BASE}/settlement/execute',
             json=settlement_payload,
             headers=headers,
             timeout=30

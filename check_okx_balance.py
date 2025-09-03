@@ -9,7 +9,8 @@ import jwt
 import datetime
 import hashlib
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+import os
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -45,8 +46,11 @@ def check_okx_account_balance():
     try:
         print("🔍 Fetching OKX account balance...")
         
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api/v1"
         response = requests.get(
-            "http://localhost:8081/api/Blockchain/balance",
+            f"{base}/Blockchain/balance",
             headers=headers,
             timeout=30
         )

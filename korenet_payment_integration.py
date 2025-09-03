@@ -56,7 +56,7 @@ class KoreNetPaymentIntegration:
                     "payment_status": "failed",
                     "error": f"HTTP {response.status_code}",
                     "details": response.text,
-                    "auto_pdf_enabled": False
+                    "auto_pdf_enabled": True
                 }
                 
         except requests.exceptions.RequestException as e:

@@ -15,6 +15,15 @@ builder.Services.AddScoped<IKoreDoctorDiagnosticService, KoreDoctorDiagnosticSer
 builder.Services.AddScoped<IValidatorCoordinatorService, ValidatorCoordinatorService>();
 builder.Services.AddScoped<IAuditTrail, AuditTrail>();
 builder.Services.AddScoped<IEncryptionService, EncryptionService>();
+builder.Services.AddGrpc();
+
+builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
+{
+    options.ListenAnyIP(5008, listenOptions =>
+    {
+        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+    });
+});
 
 var app = builder.Build();
 

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koretunnel-module
+  namespace: default
+  labels:
+    app: koretunnel-module
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: koretunnel-module
+  template:
+    metadata:
+      labels:
+        app: koretunnel-module
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: koretunnel-module
+          image: korenetsacr.azurecr.io/korenet/koretunnel-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

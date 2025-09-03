@@ -11,7 +11,11 @@ from datetime import datetime
 def execute_production_tron_usdt_transfer():
     """Execute production 1000 USDT transfer to Tron wallet"""
     
-    base_url = "http://localhost:8081/api/transfer"
+    import os
+    API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        API_BASE = "http://localhost:8081/api"
+    base_url = f"{API_BASE}/transfer"
     operational_vault_id = "12345678-1234-5678-9abc-123456789012"
     
     transfer_payload = {
@@ -57,7 +61,11 @@ def execute_production_tron_usdt_transfer():
 def execute_production_erc20_ovex_transfer():
     """Execute production ERC20 transfer via OVEX"""
     
-    base_url = "http://localhost:8081/api/transfer"
+    import os
+    API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        API_BASE = "http://localhost:8081/api"
+    base_url = f"{API_BASE}/transfer"
     operational_vault_id = "12345678-1234-5678-9abc-123456789012"
     
     erc20_address = "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6"

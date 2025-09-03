@@ -2,6 +2,7 @@
 import requests
 import json
 import uuid
+import os
 
 def execute_direct_wise_transfer():
     """Execute $50 USD transfer directly to Wise Business API"""
@@ -9,10 +10,14 @@ def execute_direct_wise_transfer():
     print("🏦 Direct Wise Business API Transfer - $50 USD to infiinnitepowersystemsllc")
     print("=" * 70)
     
-    wise_api_token = "9f6cefc1-4302-4d6c-b52e-274fb2337250"
-    profile_id = "Infinitepowersystemsllc"
-    euro_account_id = "458148146692943"
-    base_url = "https://api.wise.com"
+    wise_api_token = os.getenv("WiseBusiness__ApiToken") or os.getenv("WISE_BUSINESS_API_TOKEN") or ""
+    profile_id = os.getenv("WiseBusiness__ProfileId") or os.getenv("WISE_BUSINESS_PROFILE_ID") or "Infinitepowersystemsllc"
+    euro_account_id = os.getenv("WISE_EURO_ACCOUNT_ID", "458148146692943")
+    base_url = os.getenv("WISE_API_BASE_URL", "https://api.wise.com")
+    
+    if not wise_api_token:
+        print("❌ Missing Wise API token in env (WiseBusiness__ApiToken or WISE_BUSINESS_API_TOKEN)")
+        return False
     
     headers = {
         'Authorization': f'Bearer {wise_api_token}',

@@ -6,11 +6,14 @@ Test Morrison module card issuance integration
 import requests
 import json
 from datetime import datetime
+import os
 
 def test_morrison_card_issuance():
     """Test the complete Morrison card issuance workflow"""
     
-    base_url = "http://localhost:8081/api"
+    base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        base_url = "http://localhost:8081/api"
     
     print("🧪 Testing Morrison Card Issuance Integration")
     
@@ -117,7 +120,7 @@ def test_morrison_card_issuance():
     
     if vault_mgmt_response.status_code == 200:
         print("✅ Vault management interface accessible")
-        print("   Visit http://localhost:8081/api/vault/management to view")
+        print(f"   Visit {base_url}/vault/management to view")
     else:
         print("❌ Vault management interface failed")
         return False
@@ -127,7 +130,7 @@ def test_morrison_card_issuance():
     
     if payment_page_response.status_code == 200:
         print("✅ Payment page accessible")
-        print("   Visit http://localhost:8081/api/payment/page to view")
+        print(f"   Visit {base_url}/payment/page to view")
     else:
         print("❌ Payment page failed")
         return False
@@ -149,8 +152,8 @@ def test_morrison_card_issuance():
     print(f"   - Vault ID: {vault_id}")
     print(f"   - Bryan's Kore Black Card: {bryan_card_id}")
     print(f"   - Thabiso's Ambient Black Card: {thabiso_card_id}")
-    print(f"   - Management UI: http://localhost:8081/api/vault/management")
-    print(f"   - Payment Page: http://localhost:8081/api/payment/page")
+    print(f"   - Management UI: {base_url}/vault/management")
+    print(f"   - Payment Page: {base_url}/payment/page")
     
     return True
 

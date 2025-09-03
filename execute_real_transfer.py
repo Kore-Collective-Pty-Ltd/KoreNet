@@ -14,7 +14,10 @@ def execute_real_usdc_transfer():
     print(f"Timestamp: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
 
-    base_url = "http://localhost:8081"
+    import os
+    API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        API_BASE = "http://localhost:8081/api"
     
     transfer_request = {
         "fromVaultId": "12345678-1234-5678-9abc-123456789012",
@@ -30,7 +33,7 @@ def execute_real_usdc_transfer():
     try:
         print("Attempting transfer through crypto-transfer-legacy endpoint...")
         response = requests.post(
-            f"{base_url}/api/transfer/crypto-transfer-legacy",
+            f"{API_BASE}/transfer/crypto-transfer-legacy",
             json=transfer_request,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -72,7 +75,7 @@ def execute_real_usdc_transfer():
         }
         
         response = requests.post(
-            f"{base_url}/api/validator/ethereum/transfer",
+            f"{API_BASE}/validator/ethereum/transfer",
             json=validator_request,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -106,7 +109,7 @@ def execute_real_usdc_transfer():
         }
         
         response = requests.post(
-            f"{base_url}/api/bunkervault/command",
+            f"{API_BASE}/bunkervault/command",
             json=bunker_request,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -139,7 +142,7 @@ def execute_real_usdc_transfer():
         }
         
         response = requests.post(
-            f"{base_url}/api/blockchain/erc20/transfer",
+            f"{API_BASE}/blockchain/erc20/transfer",
             json=production_request,
             headers={"Content-Type": "application/json"},
             timeout=30

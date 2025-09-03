@@ -10,14 +10,15 @@ import datetime
 import hashlib
 import uuid
 import time
+import os
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
 def generate_production_jwt_token() -> str:
     """Generate production JWT token"""
-    key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest()
+    key_bytes = hashlib.sha256(JWT_SECRET.encode('utf-8')).digest() if JWT_SECRET else hashlib.sha256(b"").digest()
     
     payload = {
         'iss': JWT_ISSUER,
@@ -38,7 +39,7 @@ def wait_for_korenet_api():
     
     for attempt in range(30):  # Wait up to 30 seconds
         try:
-            response = requests.get("http://localhost:8081/health", timeout=5)
+            response = requests.get(f"{API_BASE}/health", timeout=5)
             if response.status_code == 200:
                 print("✅ KoreNet API is ready")
                 return True
@@ -89,7 +90,7 @@ def execute_27btc_transfer():
     try:
         print(f"\n🚀 Sending transfer request...")
         response = requests.post(
-            "http://localhost:8081/api/Transfer/bitcoin-transfer",
+            f"{API_BASE}/Transfer/bitcoin-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120  # Longer timeout for blockchain operations

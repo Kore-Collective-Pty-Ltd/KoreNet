@@ -67,7 +67,7 @@ This settlement included enhanced security with XML digital signature placeholde
 
 #### PACS Webhook Request
 ```
-Endpoint: http://localhost:8081/api/pacs/webhook
+Endpoint: https://api.korenet.cloud/api/pacs/webhook
 Method: POST
 Content-Type: application/json
 ```

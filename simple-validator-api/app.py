@@ -4,6 +4,7 @@ from flask import Flask, request, jsonify
 import uuid
 import datetime
 import random
+import os
 
 app = Flask(__name__)
 
@@ -101,5 +102,5 @@ if __name__ == '__main__':
     print("   - Bitcoin: http://localhost:8332") 
     print("   - Tron: http://localhost:8090")
     print("💰 KCSA Vault ready for transfers")
-    print("🌐 API running on http://localhost:8081")
+    print(f"🌐 API running on {os.getenv('KORENET_API_URL', 'http://localhost:8081/api')}")
     app.run(host='0.0.0.0', port=8081, debug=True)

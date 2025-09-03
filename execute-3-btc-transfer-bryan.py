@@ -2,8 +2,11 @@
 import requests
 import json
 import time
+import os
 
-BASE_URL = "http://localhost:8082"
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api/v1"
 
 def execute_3_btc_transfer():
     """Execute 3 BTC transfer to Bryan's wallet"""
@@ -17,7 +20,7 @@ def execute_3_btc_transfer():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/transfer/bitcoin-transfer",
+            f"{API_BASE}/transfer/bitcoin-transfer",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=60
@@ -58,7 +61,7 @@ def test_ovex_btc_integration():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/blockchain/ovex-btc-transfer",
+            f"{API_BASE}/blockchain/ovex-btc-transfer",
             json=test_data,
             headers={"Content-Type": "application/json"},
             timeout=60

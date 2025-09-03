@@ -11,8 +11,11 @@ import os
 
 def start_korenet_api():
     """Start KoreNet API if not running"""
+    API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        API_BASE = "http://localhost:8081/api"
     try:
-        response = requests.get("http://localhost:8081/health", timeout=5)
+        response = requests.get(f"{API_BASE}/health", timeout=5)
         if response.status_code == 200:
             print("✅ KoreNet API is already running")
             return True
@@ -28,7 +31,7 @@ def start_korenet_api():
     
     for i in range(30):
         try:
-            response = requests.get("http://localhost:8081/health", timeout=2)
+            response = requests.get(f"{API_BASE}/health", timeout=2)
             if response.status_code == 200:
                 print("✅ KoreNet API started successfully")
                 return True
@@ -44,16 +47,19 @@ def test_swagger_endpoints():
     print("\n📚 SWAGGER DOCUMENTATION TEST")
     print("=" * 60)
     
+    API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    if os.getenv("ENVIRONMENT") == "development":
+        API_BASE = "http://localhost:8081/api"
     endpoints = [
         {
             "name": "Complete KoreNet API",
-            "swagger_json": "http://localhost:8081/swagger/v1/swagger.json",
-            "swagger_ui": "http://localhost:8081/swagger/index.html"
+            "swagger_json": f"{API_BASE}/swagger/v1/swagger.json",
+            "swagger_ui": f"{API_BASE}/swagger/index.html"
         },
         {
             "name": "Open Banking API",
-            "swagger_json": "http://localhost:8081/swagger/openbanking/swagger.json", 
-            "swagger_ui": "http://localhost:8081/swagger/index.html"
+            "swagger_json": f"{API_BASE}/swagger/openbanking/swagger.json", 
+            "swagger_ui": f"{API_BASE}/swagger/index.html"
         }
     ]
     
@@ -87,10 +93,10 @@ def test_swagger_endpoints():
             print(f"❌ Swagger UI error: {e}")
     
     print(f"\n🌐 PUBLIC ACCESS URLS:")
-    print(f"📖 Complete API Documentation: http://localhost:8081/swagger/index.html")
-    print(f"📋 Complete API JSON: http://localhost:8081/swagger/v1/swagger.json")
-    print(f"🏦 Open Banking API JSON: http://localhost:8081/swagger/openbanking/swagger.json")
-    print(f"🔗 Interactive Swagger UI: http://localhost:8081/swagger")
+    print(f"📖 Complete API Documentation: {API_BASE}/swagger/index.html")
+    print(f"📋 Complete API JSON: {API_BASE}/swagger/v1/swagger.json")
+    print(f"🏦 Open Banking API JSON: {API_BASE}/swagger/openbanking/swagger.json")
+    print(f"🔗 Interactive Swagger UI: {API_BASE}/swagger")
     
     print("\n" + "=" * 60)
 

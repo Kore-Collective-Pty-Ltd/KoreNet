@@ -13,12 +13,15 @@ import time
 import hashlib
 from decimal import Decimal
 
-KORENET_API_BASE = "http://localhost:8081"
-SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
-WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/open-banking/webhooks/settlement"
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/api/pacs/webhook"
+import os
+KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    KORENET_API_BASE = "http://localhost:8081/api"
+SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
+WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/open-banking/webhooks/settlement"
+PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
-JWT_SECRET_KEY = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET", "")
 
 SETTLEMENT_DATA = {
     "messageId": "KORENET-SETTLEMENT-20250812",
@@ -35,7 +38,7 @@ SETTLEMENT_DATA = {
 def generate_proper_jwt_token():
     """Generate a proper JWT token using the exact same logic as KoreNet API"""
     try:
-        key_bytes = JWT_SECRET_KEY.encode('utf-8')
+        key_bytes = JWT_SECRET_KEY.encode('utf-8') if JWT_SECRET_KEY else b""
         print(f"JWT: UTF8 encoded secret, length: {len(key_bytes)} bytes")
         
         if len(key_bytes) != 16 and len(key_bytes) != 24 and len(key_bytes) != 32:
@@ -71,7 +74,7 @@ def test_api_connectivity():
     """Test API connectivity and authentication"""
     try:
         print("Testing API connectivity...")
-        response = requests.get(f"{KORENET_API_BASE}/api/test-auth", timeout=10)
+        response = requests.get(f"{KORENET_API_BASE}/test-auth", timeout=10)
         print(f"Test endpoint response: {response.status_code}")
         if response.status_code == 200:
             result = response.json()

@@ -3,6 +3,7 @@
 import requests
 import json
 from datetime import datetime
+import os
 
 def execute_10m_eur_settlement():
     """Execute €10M EUR settlement to Cyberdyn Inc. at Barclays Ghana"""
@@ -106,7 +107,10 @@ def execute_10m_eur_settlement():
     print(f"📧 Account: {settlement_data['creditorAccount']}")
     
     try:
-        webhook_url = "http://localhost:8081/api/pacs/webhook"
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api"
+        webhook_url = f"{base}/pacs/webhook"
         
         headers = {
             'Content-Type': 'application/json',
