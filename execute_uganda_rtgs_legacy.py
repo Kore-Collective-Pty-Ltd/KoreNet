@@ -16,7 +16,10 @@ import sys
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "https://api.korenet.cloud/api"
+import os
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
 def execute_uganda_rtgs_legacy():
@@ -24,7 +27,7 @@ def execute_uganda_rtgs_legacy():
     
     print("🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA (LEGACY ENDPOINT)")
     print("=" * 75)
-    print(f"Local API Endpoint: {LOCAL_API_URL}")
+    print(f"Local API Endpoint: {API_BASE}")
     print(f"Source Vault: KCSA ({KCSA_VAULT_ID})")
     print(f"Amount: 500,000.00 USD")
     print(f"Destination: NCBA Bank Uganda Limited")
@@ -68,7 +71,7 @@ def execute_uganda_rtgs_legacy():
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/crypto-transfer-legacy",
+            f"{API_BASE}/transfer/crypto-transfer-legacy",
             json=legacy_transfer_request,
             headers={
                 "Content-Type": "application/json"

@@ -3,7 +3,10 @@ import requests
 import json
 import time
 
-BASE_URL = "https://api.korenet.cloud/api"
+import os
+BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    BASE_URL = "http://localhost:8081/api"
 
 def execute_3_btc_transfer_with_debug():
     """Execute 3 BTC transfer to Bryan's wallet with detailed debugging"""
@@ -22,7 +25,7 @@ def execute_3_btc_transfer_with_debug():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/transfer/bitcoin-transfer",
+            f"{BASE_URL}/transfer/bitcoin-transfer",
             json=test_transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -46,7 +49,7 @@ def execute_3_btc_transfer_with_debug():
                 }
                 
                 response = requests.post(
-                    f"{BASE_URL}/api/transfer/bitcoin-transfer",
+                    f"{BASE_URL}/transfer/bitcoin-transfer",
                     json=main_transfer_data,
                     headers={"Content-Type": "application/json"},
                     timeout=60
@@ -99,7 +102,7 @@ def test_tron_transfer_with_fixed_parameters():
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/transfer/crypto-transfer-legacy",
+            f"{BASE_URL}/transfer/crypto-transfer-legacy",
             json={
                 "FromVaultId": "550e8400-e29b-41d4-a716-446655440000",
                 "ToAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",

@@ -168,10 +168,10 @@ def execute_liquidity_bridge_bitcoin_transfer():
             
             print("\n🔄 Trying alternative Bitcoin transfer endpoint...")
             alt_response = requests.post(
-                f"{WORKING_API_URL}/api/bitcoin/transfer",
+                f"{WORKING_API_URL.rstrip('/')}/api/bitcoin/transfer",
                 json={
                     "vaultId": "LIQUIDITY-BRIDGE",
-                    "toAddress": DESTINATION_ADDRESS,
+                    "toAddress": DESTINATION_ADDRESS",
                     "amount": TRANSFER_AMOUNT,
                     "signers": ["Bryan Wayne Maiden", "General Benjii"]
                 },

@@ -5,9 +5,10 @@ Generate JWT token using the exact secret key from appsettings.json
 
 import jwt
 import datetime
+import os
 
 def generate_jwt_token():
-    secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    secret_key = os.getenv("KORENET_JWT_SECRET", "")
     
     payload = {
         'iss': 'korenet.cloud',

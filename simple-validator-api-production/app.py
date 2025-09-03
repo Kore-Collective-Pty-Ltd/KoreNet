@@ -133,5 +133,5 @@ if __name__ == '__main__':
         print("   - Bitcoin: http://localhost:8332 (DEVELOPMENT)")
         print("   - Tron: http://localhost:8090 (DEVELOPMENT)")
     print("💰 KCSA Vault ready for transfers")
-    print("🌐 API running on https://api.korenet.cloud/api")
+    print(f"🌐 API running on {os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')}")
     app.run(host='0.0.0.0', port=8082, debug=False if PRODUCTION_MODE else True)

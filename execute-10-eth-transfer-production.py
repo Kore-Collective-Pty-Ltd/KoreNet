@@ -4,12 +4,16 @@ import requests
 import json
 import sys
 from datetime import datetime
+import os
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def check_validator_health():
     """Check if the validator service is healthy and in production mode"""
     try:
         print("🏥 Checking production validator service health...")
-        response = requests.get("https://api.korenet.cloud/api/validator/health", timeout=10)
+        response = requests.get(f"{API_BASE}/validator/health", timeout=10)
         
         if response.status_code == 200:
             health_data = response.json()
@@ -64,10 +68,10 @@ def execute_eth_transfer():
     print()
     
     try:
-        print("🚀 Sending PRODUCTION transfer request to https://api.korenet.cloud/api/validator/ethereum/transfer...")
+        print(f"🚀 Sending PRODUCTION transfer request to {API_BASE}/validator/ethereum/transfer...")
         
         response = requests.post(
-            "https://api.korenet.cloud/api/validator/ethereum/transfer",
+            f"{API_BASE}/validator/ethereum/transfer",
             json=transfer_payload,
             headers={"Content-Type": "application/json"},
             timeout=30
