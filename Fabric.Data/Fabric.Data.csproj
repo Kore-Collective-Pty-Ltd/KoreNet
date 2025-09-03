@@ -16,6 +16,7 @@
   <ItemGroup>
     <Protobuf Include="Protos/korefabric.proto" GrpcServices="Both" />
     <Protobuf Include="Protos/paylockx_vault_service.proto" GrpcServices="Client" />
+    <Protobuf Include="Protos/payments.proto" GrpcServices="Server" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
