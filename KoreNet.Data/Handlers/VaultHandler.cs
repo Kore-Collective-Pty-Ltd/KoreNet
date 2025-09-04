@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Fabric.Data.Protos;
+
 namespace KoreNet.Data.Handlers
 {
     public interface IVaultHandler
@@ -11,7 +13,10 @@ namespace KoreNet.Data.Handlers
     public class VaultHandler : IVaultHandler
     {
         private readonly FabricData.FabricDataClient _client;
-        public VaultHandler(FabricData.FabricDataClient client) => _client = client;
+        public VaultHandler(FabricData.FabricDataClient client)
+        {
+            _client = client;
+        }
 
         public async Task<double> GetBalanceAsync(Guid vaultId)
         {
