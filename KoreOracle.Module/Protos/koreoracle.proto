@@ -11,7 +11,6 @@ service KoreOracleService {
   rpc GetRealWorldData(RealWorldDataRequest) returns (RealWorldDataResponse);
   rpc UpdateDataFeed(UpdateDataFeedRequest) returns (UpdateDataFeedResponse);
   rpc PredictiveAnalysis(PredictiveAnalysisRequest) returns (PredictiveAnalysisResponse);
-  rpc GetRealWorldData(RealWorldDataRequest) returns (RealWorldDataResponse);
 }
 
 message FXRateRequest {
@@ -35,7 +34,7 @@ message AssetPricingRequest {
   string asset_kore_id = 1; // Asset KoreID
   string asset_type = 2; // "BOND", "CRYPTO", "COMMODITY", "EQUITY"
   string pricing_source = 3;
-  string pricing_model = 3;
+  string pricing_model = 4;
 }
 
 message AssetPricingResponse {
@@ -58,8 +57,8 @@ message PriceHistory {
 message BondMaturityRequest {
   string bond_kore_id = 1; // Bond KoreID
   string issuer_kore_id = 2; // Issuer KoreID
-  string issuer = 2;
-  string maturity_date = 3;
+  string issuer = 3;
+  string maturity_date = 4;
 }
 
 message BondMaturityResponse {
@@ -78,16 +77,19 @@ message RealWorldDataRequest {
   string location = 2;
   string metric = 3;
   string timeframe = 4;
+  string time_range = 5;
+  string data_kore_id = 6; // Data KoreID
 }
 
 message RealWorldDataResponse {
   string data_kore_id = 1; // Data KoreID
-  string data_type = 2;
-  string value = 3;
-  string unit = 4;
-  string timestamp = 5;
-  double reliability_score = 6;
-  string source = 7;
+  repeated DataPoint data_points = 2;
+  string data_type = 3;
+  string value = 4;
+  string unit = 5;
+  string timestamp = 6;
+  double reliability_score = 7;
+  string source = 8;
 }
 
 message UpdateDataFeedRequest {
@@ -103,11 +105,11 @@ message UpdateDataFeedResponse {
   string status_message = 3;
   string next_update = 4;
   int32 active_subscriptions = 5;
-  double yield_to_maturity = 2;
-  double duration = 3;
-  double convexity = 4;
-  string credit_rating = 5;
-  double default_probability = 6;
+  double yield_to_maturity = 6;
+  double duration = 7;
+  double convexity = 8;
+  string credit_rating = 9;
+  double default_probability = 10;
 }
 
 message PredictiveAnalysisRequest {
@@ -129,20 +131,6 @@ message Prediction {
   double predicted_value = 2;
   double probability = 3;
   string scenario = 4;
-}
-
-message RealWorldDataRequest {
-  string data_kore_id = 1; // Data KoreID
-  string data_type = 2; // "WEATHER", "ECONOMIC", "GEOPOLITICAL", "SUPPLY_CHAIN"
-  string location = 3;
-  string time_range = 4;
-}
-
-message RealWorldDataResponse {
-  string data_kore_id = 1; // Data KoreID
-  repeated DataPoint data_points = 2;
-  string source = 3;
-  double reliability_score = 4;
 }
 
 message DataPoint {

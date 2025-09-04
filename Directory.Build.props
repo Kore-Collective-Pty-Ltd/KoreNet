@@ -1,0 +1,32 @@
+﻿<Project>
+  <PropertyGroup>
+    <!-- Enforce consistent .NET version -->
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!-- Rules to prevent circular refs -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'KoreNet.Api'">
+    <ProjectReference Include="..\KoreNet.Data\KoreNet.Data.csproj" />
+    <ProjectReference Include="..\KoreNet.Contracts\KoreNet.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'KoreNet.Data'">
+    <ProjectReference Include="..\KoreNet.Contracts\KoreNet.Contracts.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Fabric.Data'">
+    <ProjectReference Include="..\KoreNet.Contracts\KoreNet.Contracts.csproj" />
+  </ItemGroup>
+
+  <Target Name="CheckForIllegalReferences" AfterTargets="ResolveProjectReferences">
+    <Message Text="Checking for illegal project references in $(MSBuildProjectName)..." Importance="high" />
+    <Error Text="❌ Illegal reference: KoreNet.Api should NOT reference KoreNet.Data directly here"
+           Condition="'$(MSBuildProjectName)' == 'Fabric.Data' and '%(ProjectReference.Identity)' == '..\KoreNet.Data\KoreNet.Data.csproj'" />
+    <Error Text="❌ Illegal reference: Fabric.Data should NOT depend on KoreNet.Api"
+           Condition="'$(MSBuildProjectName)' == 'Fabric.Data' and '%(ProjectReference.Identity)' == '..\KoreNet.Api\KoreNet.Api.csproj'" />
+    <Error Text="❌ Illegal reference: KoreNet.Data should NOT depend on KoreNet.Api"
+           Condition="'$(MSBuildProjectName)' == 'KoreNet.Data' and '%(ProjectReference.Identity)' == '..\KoreNet.Api\KoreNet.Api.csproj'" />
+  </Target>
+</Project>
