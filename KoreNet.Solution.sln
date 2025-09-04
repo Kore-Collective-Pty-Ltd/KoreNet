@@ -36,6 +36,16 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVaultDAO.Module", "Kore
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreDoctor.Module", "KoreDoctor.Module\KoreDoctor.Module.csproj", "{A7FB29E8-4564-4D5F-B61F-613E8FBC0580}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreChain.Validators", "KoreChain.Validators\KoreChain.Validators.csproj", "{E5491556-E277-7F4C-72C0-FCAFC7BBC8FA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreNet.Data", "KoreNet.Data\KoreNet.Data.csproj", "{2777396A-4022-4D6A-E286-A14B893C91C9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreTunnel.Module", "KoreTunnel.Module\KoreTunnel.Module.csproj", "{1F6767E0-FCF7-C8D9-BAE1-C10670BF099F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SentinelCLI", "SentinelCLI\SentinelCLI.csproj", "{526AAC63-83D7-DD6A-FBC3-963EA9474C18}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KoreVault.Master", "KoreVault.Master\KoreVault.Master.csproj", "{373153DB-E85E-914D-0CA7-20F1369F6C89}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -110,6 +120,26 @@ Global
 		{A7FB29E8-4564-4D5F-B61F-613E8FBC0580}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A7FB29E8-4564-4D5F-B61F-613E8FBC0580}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A7FB29E8-4564-4D5F-B61F-613E8FBC0580}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5491556-E277-7F4C-72C0-FCAFC7BBC8FA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5491556-E277-7F4C-72C0-FCAFC7BBC8FA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5491556-E277-7F4C-72C0-FCAFC7BBC8FA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5491556-E277-7F4C-72C0-FCAFC7BBC8FA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2777396A-4022-4D6A-E286-A14B893C91C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2777396A-4022-4D6A-E286-A14B893C91C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2777396A-4022-4D6A-E286-A14B893C91C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2777396A-4022-4D6A-E286-A14B893C91C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1F6767E0-FCF7-C8D9-BAE1-C10670BF099F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1F6767E0-FCF7-C8D9-BAE1-C10670BF099F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1F6767E0-FCF7-C8D9-BAE1-C10670BF099F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1F6767E0-FCF7-C8D9-BAE1-C10670BF099F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{526AAC63-83D7-DD6A-FBC3-963EA9474C18}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{526AAC63-83D7-DD6A-FBC3-963EA9474C18}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{526AAC63-83D7-DD6A-FBC3-963EA9474C18}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{526AAC63-83D7-DD6A-FBC3-963EA9474C18}.Release|Any CPU.Build.0 = Release|Any CPU
+		{373153DB-E85E-914D-0CA7-20F1369F6C89}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{373153DB-E85E-914D-0CA7-20F1369F6C89}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{373153DB-E85E-914D-0CA7-20F1369F6C89}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{373153DB-E85E-914D-0CA7-20F1369F6C89}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
