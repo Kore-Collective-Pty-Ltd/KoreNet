@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 using System.Collections.Generic;
 
 namespace LICK.Module.Models
@@ -12,16 +11,7 @@ namespace LICK.Module.Models
             AssetLiquidity = assetLiquidity;
             Scope = scope;
         }
-    }
-}
-||||||| merged common ancestors
-=======
-namespace LICK.Module.Models
-{
-    public class LiquidityPoolResult
-    {
         public double Total { get; set; }
         public int Institutions { get; set; }
     }
 }
->>>>>>> origin/main

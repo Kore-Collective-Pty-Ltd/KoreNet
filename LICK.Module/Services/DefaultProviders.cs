@@ -1,22 +1,7 @@
-<<<<<<< HEAD
+
 using System;
-using LICK.Module.Abstractions;
-
-namespace LICK.Module.Services
-{
-    public sealed class DefaultConsensusGammaProvider : IConsensusGammaProvider
-    {
-        public double Gamma(DateTime t) => 1.0;
-    }
-
-    public sealed class DefaultQuantumComplianceSigmaProvider : IQuantumComplianceSigmaProvider
-    {
-        public double GetSigma(string scope) => 0.1;
-    }
-}
-||||||| merged common ancestors
-=======
 using System.Collections.Generic;
+using System.Reflection.Metadata.Ecma335;
 using System.Threading;
 using System.Threading.Tasks;
 using LICK.Module.Abstractions;
@@ -42,7 +27,12 @@ namespace LICK.Module.Services
     {
         private readonly double _sigma;
         public DefaultQuantumComplianceSigmaProvider(double sigma = 0.15) { _sigma = sigma; }
+
+        public double GetSigma(string scope)
+        {
+            return _sigma;
+        }
+
         public Task<double> GetSigmaAsync(CancellationToken ct = default) => Task.FromResult(_sigma);
     }
 }
->>>>>>> origin/main
