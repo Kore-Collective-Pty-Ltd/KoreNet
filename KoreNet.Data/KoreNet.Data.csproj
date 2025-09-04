@@ -9,9 +9,6 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.8" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
-  </ItemGroup>
-  <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
   </ItemGroup>
 </Project>
