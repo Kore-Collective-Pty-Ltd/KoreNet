@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using KoreNet.Data.Handlers;
 using System;
 using Fabric.Data.Protos;
+using KoreNet.API.Handlers;
 
 namespace KoreNet.Data
 {
