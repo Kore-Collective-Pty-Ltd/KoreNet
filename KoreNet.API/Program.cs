@@ -29,6 +29,23 @@ using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
+{
+    var k = Environment.GetEnvironmentVariable("STRIPE_PROD_KEY");
+    if (!string.IsNullOrEmpty(k)) Environment.SetEnvironmentVariable("STRIPE_API_KEY", k);
+}
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_API_TOKEN")))
+{
+    var wt = Environment.GetEnvironmentVariable("WISE_API_TOKEN");
+    if (!string.IsNullOrEmpty(wt)) Environment.SetEnvironmentVariable("WISE_API_TOKEN", wt);
+}
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
+{
+    var wp = Environment.GetEnvironmentVariable("WISE_PROFILE_ID");
+    if (!string.IsNullOrEmpty(wp)) Environment.SetEnvironmentVariable("WISE_PROFILE_ID", wp);
+}
+
+
 builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
 builder.Services.AddApplicationInsightsTelemetry();
 
@@ -199,21 +216,16 @@ builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
-<<<<<<< HEAD
-builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
-builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
-builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
-builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
-||||||| merged common ancestors
-=======
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
->>>>>>> origin/main
+builder.Services.AddScoped<Common.Fabric.Payments.IPaymentGateway, Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
+builder.Services.AddScoped<Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
+builder.Services.AddScoped<Common.Fabric.Payments.IPaymentService, Common.Fabric.Payments.PaymentService>();
+
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
-<<<<<<< HEAD
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
