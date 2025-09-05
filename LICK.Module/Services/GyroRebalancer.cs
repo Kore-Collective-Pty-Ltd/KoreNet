@@ -48,8 +48,8 @@ namespace LICK.Module.Services
 
         public RebalancePlan Compute(GyroParams p, IReadOnlyList<InstitutionLiquidity> institutions)
         {
-            var plan = new RebalancePlan();
-            if (institutions.Count < 2) return plan;
+            var flows = new List<TripleFlow>();
+            if (institutions.Count < 2) return new RebalancePlan(flows);
 
             double avg = institutions.Average(x => x.Liquidity);
             var surplus = institutions.Select(x => (x.InstitutionId, amt: Math.Max(0, x.Liquidity - avg))).ToList();
@@ -62,7 +62,7 @@ namespace LICK.Module.Services
                 if (take > 0)
                 {
                     var kernel = Math.Exp(-1.0 / Math.Max(1e-6, p.Sigma * p.Sigma));
-                    plan.Flows.Add((surplus[i].InstitutionId, deficit[j].InstitutionId, take * kernel));
+                    flows.Add(new TripleFlow(surplus[i].InstitutionId, deficit[j].InstitutionId, "", take * kernel));
                 }
                 surplus[i] = (surplus[i].InstitutionId, surplus[i].amt - take);
                 deficit[j] = (deficit[j].InstitutionId, deficit[j].amt - take);
@@ -70,7 +70,7 @@ namespace LICK.Module.Services
                 if (deficit[j].amt <= 1e-9) j++;
             }
 
-            return plan;
+            return new RebalancePlan(flows);
         }
     }
 }
