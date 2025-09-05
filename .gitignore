@@ -1,3 +1,5 @@
+.env
+
 # Binary files
 **/bin/
 **/obj/
