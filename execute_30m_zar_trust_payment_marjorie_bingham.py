@@ -7,7 +7,7 @@ Execute payment to ABSA trust account with comprehensive ledger tracing
 import requests
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 BASE_URL = "https://api.korenet.cloud"
 LOCAL_URL = "https://api.korenet.cloud/api"
@@ -102,7 +102,7 @@ def generate_deep_ledger_trace():
                 "action": "ROUTING",
                 "amount": 30000000.0,
                 "currency": "ZAR",
-                "timestamp": (now + datetime.timedelta(seconds=45)).isoformat(),
+                "timestamp": (now + timedelta(seconds=45)).isoformat(),
                 "status": "PROCESSED",
                 "reference": f"SAMOS-{now.strftime('%Y%m%d')}-TRUST-001"
             },
@@ -117,7 +117,7 @@ def generate_deep_ledger_trace():
                 "action": "CREDIT",
                 "amount": 30000000.0,
                 "currency": "ZAR",
-                "timestamp": (now + datetime.timedelta(minutes=3)).isoformat(),
+                "timestamp": (now + timedelta(minutes=3)).isoformat(),
                 "status": "SETTLED",
                 "ledger_entry": f"CR-ABSAZAJJ-{now.strftime('%Y%m%d')}-001",
                 "trust_validation": "CONFIRMED"
