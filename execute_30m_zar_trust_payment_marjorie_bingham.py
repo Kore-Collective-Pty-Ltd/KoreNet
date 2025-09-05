@@ -32,7 +32,8 @@ def get_auth_token():
 
 def generate_trust_account_mt103():
     """Generate MT103 SWIFT message for ABSA trust account transfer"""
-    now = datetime.utcnow()
+    from datetime import datetime as dt, timezone
+    now = dt.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
     
@@ -63,7 +64,8 @@ MARJORIE BINGHAM ATTORNEYS
 
 def generate_deep_ledger_trace():
     """Generate comprehensive ledger trace for trust account payment"""
-    now = datetime.utcnow()
+    from datetime import datetime as dt, timezone
+    now = dt.now(timezone.utc)
     trace_id = f"ABSA-TRUST-{now.strftime('%Y%m%d%H%M%S')}"
     
     ledger_trace = {

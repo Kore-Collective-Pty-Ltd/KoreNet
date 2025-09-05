@@ -27,7 +27,7 @@ def get_auth_token():
 
 def generate_bper_mt103_message():
     """Generate MT103 SWIFT message for BPER Bank Italy transfer"""
-    now = datetime.utcnow()
+    now = datetime.datetime.now(datetime.timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
     
