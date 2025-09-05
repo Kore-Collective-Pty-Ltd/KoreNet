@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 KoreNet Automated Payment PDF Generation Service
@@ -435,20 +434,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-KoreNet Automated Payment PDF Generation Service
-Automatically generates comprehensive PDF documentation for every payment processed
-"""
-
-import json
-import datetime
-import os
-import logging
-from typing import Dict, Any, List, Optional
-from reportlab.lib.pagesizes import letter, A4
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
