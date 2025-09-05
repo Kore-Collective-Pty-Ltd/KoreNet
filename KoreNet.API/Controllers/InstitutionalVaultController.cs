@@ -545,6 +545,77 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("equity-uganda/create-institutional-vault")]
+        public async Task<IActionResult> CreateEquityUgandaInstitutionalVault([FromBody] EquityUgandaInstitutionalVaultRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreationInitiated", new
+                {
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit,
+                    accountName = request.AccountName,
+                    accountNumber = request.AccountNumber
+                });
+
+                var vaultResult = await _vaultHandler.CreateEquityUgandaInstitutionalVaultAsync(
+                    request.CustodianId,
+                    request.VaultAmount,
+                    request.VaultType,
+                    request.WeeklyLimit,
+                    request.AuthorizedSigners,
+                    request.MultiSignatureThreshold,
+                    request.AccountName,
+                    request.AccountNumber,
+                    request.EnableEscrow,
+                    request.EnableLedgerSync,
+                    request.EnableSTP
+                );
+
+                await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreated", new
+                {
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit,
+                    accountName = request.AccountName,
+                    accountNumber = request.AccountNumber
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    currency = "USD",
+                    bankName = "EQUITY BANK UGANDA",
+                    swiftCode = "EQBLUKA",
+                    country = "Uganda",
+                    vaultType = request.VaultType,
+                    authorizedSigners = request.AuthorizedSigners,
+                    multiSignatureThreshold = request.MultiSignatureThreshold,
+                    weeklyTransferLimit = request.WeeklyLimit,
+                    accountName = request.AccountName,
+                    accountNumber = request.AccountNumber,
+                    escrowEnabled = request.EnableEscrow,
+                    ledgerSyncEnabled = request.EnableLedgerSync,
+                    stpEnabled = request.EnableSTP,
+                    status = "active",
+                    message = "Equity Bank Uganda institutional vault created successfully with 10B USD capacity and trust account facilities",
+                    vaulted = "koreid"
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreationError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class DubaiPaymentRequest
@@ -670,5 +741,26 @@ namespace KoreNet.API.Controllers
         public string SwiftCode { get; set; } = "CITIUS33XXX";
         public string BankName { get; set; } = "Citibank NA";
         public string Currency { get; set; } = "USD";
+    }
+
+    public class EquityUgandaInstitutionalVaultRequest
+    {
+        public string CustodianId { get; set; } = "equity-uganda-lens-advocates@korenet.vip";
+        public double VaultAmount { get; set; } = 10000000000; // 10B USD
+        public string VaultType { get; set; } = "institutional";
+        public double WeeklyLimit { get; set; } = 2000000000; // 2B USD weekly
+        public string[] AuthorizedSigners { get; set; } = new[] { "Bryan Maiden", "General Benjii", "LENS ADVOCATES" };
+        public int MultiSignatureThreshold { get; set; } = 2;
+        public string SwiftCode { get; set; } = "EQBLUKA";
+        public string BankName { get; set; } = "EQUITY BANK UGANDA";
+        public string Currency { get; set; } = "USD";
+        public string AccountName { get; set; } = "LENS ADVOCATES - FIRM ACCOUNT";
+        public string AccountNumber { get; set; } = "1036203201906";
+        public bool EnableEscrow { get; set; } = true;
+        public bool EnableLedgerSync { get; set; } = true;
+        public bool EnableSTP { get; set; } = true;
+        public bool EnableMoneyCreation { get; set; } = false;
+        public bool EnableGoldCertificates { get; set; } = true;
+        public bool EnableInfinityFeatures { get; set; } = true;
     }
 }
