@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -46,20 +45,7 @@ namespace LICK.Module.Services
 
             return new RebalancePlan(flows);
         }
-    }
-}
-||||||| merged common ancestors
-=======
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using LICK.Module.Abstractions;
-using LICK.Module.Models;
 
-namespace LICK.Module.Services
-{
-    public class GyroRebalancer : IGyroRebalancer
-    {
         public RebalancePlan Compute(GyroParams p, IReadOnlyList<InstitutionLiquidity> institutions)
         {
             var plan = new RebalancePlan();
@@ -88,4 +74,3 @@ namespace LICK.Module.Services
         }
     }
 }
->>>>>>> origin/main
