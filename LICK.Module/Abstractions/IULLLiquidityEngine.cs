@@ -1,16 +1,3 @@
-<<<<<<< HEAD
-using System;
-using System.Collections.Generic;
-
-namespace LICK.Module.Abstractions
-{
-    public interface IULLLiquidityEngine
-    {
-        double ComputeLiquidity(DateTime t, IEnumerable<Models.AssetLiquidityInput> inputs, double sigmaQce, Func<DateTime, double> gamma);
-    }
-}
-||||||| merged common ancestors
-=======
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -28,4 +15,3 @@ namespace LICK.Module.Abstractions
             CancellationToken ct = default);
     }
 }
->>>>>>> origin/main
