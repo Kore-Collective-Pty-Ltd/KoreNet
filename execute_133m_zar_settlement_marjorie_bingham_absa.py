@@ -3,7 +3,7 @@
 import requests
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 def execute_133m_zar_settlement():
     """Execute R133M ZAR settlement to MARJORIE BINGHAM ATTORNEYS at ABSA Bank"""
@@ -33,7 +33,7 @@ def execute_133m_zar_settlement():
         "secondaryAuthority": "BW Maiden", 
         "systemAuthority": "settlement.executor@korenet.vip",
         "validationStatus": "APPROVED",
-        "validationTimestamp": datetime.utcnow().isoformat() + "Z"
+        "validationTimestamp": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
     }
     
     pacs_payload = {
