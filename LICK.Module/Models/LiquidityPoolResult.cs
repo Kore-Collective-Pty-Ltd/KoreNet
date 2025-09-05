@@ -15,3 +15,4 @@ namespace LICK.Module.Models
             Scope = scope;
         }
     }
+}
