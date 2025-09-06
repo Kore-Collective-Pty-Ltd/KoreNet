@@ -22,6 +22,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
+        Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress);
     }
 
     public class ProductionBlockchainService : IProductionBlockchainService
