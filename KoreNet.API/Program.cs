@@ -318,12 +318,6 @@ builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.AP
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
-||||||| merged common ancestors
-||||||||| ef005333
-=========
-builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
->>>>>>>>> Temporary merge branch 2
-=======
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
@@ -387,7 +381,6 @@ builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
->>>>>>> origin/main
 
 builder.Services.AddScoped(provider =>
 {
