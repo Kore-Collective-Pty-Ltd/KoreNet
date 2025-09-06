@@ -357,16 +357,16 @@ namespace KoreNet.API.Handlers
         public async Task<bool> ValidateMultiSignatureAsync(string vaultKoreId, string[] signers, int threshold)
         {
             await _auditTrail.LogAsync("ValidateMultiSignature", new { vaultKoreId, signerCount = signers.Length, threshold });
-            
+
             var httpContext = _serviceProvider.GetService<IHttpContextAccessor>()?.HttpContext;
             if (httpContext?.Items.ContainsKey("LICKAuthenticated") == true)
             {
                 return signers.Length >= threshold;
             }
-            
+
             var validSignatures = 0;
             var lickKeyService = _serviceProvider.GetService<Common.Fabric.Security.ILICKKeyService>();
-            
+
             foreach (var signer in signers)
             {
                 try
@@ -386,7 +386,7 @@ namespace KoreNet.API.Handlers
                     await _auditTrail.LogAsync("SignatureValidationError", new { signer, error = ex.Message });
                 }
             }
-            
+
             return validSignatures >= threshold;
         }
 
