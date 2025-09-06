@@ -331,10 +331,6 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
 Vault-to-OVEX 100 BTC Purchase Operation
 Executes Bitcoin purchase from OVEX using KoreNet vault funds
 """

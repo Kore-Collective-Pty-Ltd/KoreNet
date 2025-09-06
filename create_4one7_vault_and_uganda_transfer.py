@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Create NOMFC vault locally and execute 500K USD RTGS transfer to Uganda [registered: The 4one7 Movement NPO]
@@ -13,10 +12,13 @@ import json
 import urllib3
 from datetime import datetime
 import sys
+import os
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "https://api.korenet.cloud/api"
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def create_4one7_movement_vault():
     """Create NOMFC vault locally using PayLockX endpoint [registered: The 4one7 Movement NPO]"""
@@ -50,7 +52,7 @@ def create_4one7_movement_vault():
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/vault/paylockx",
+            f"{API_BASE}/vault/paylockx",
             json=vault_request,
             headers={
                 "Content-Type": "application/json"
@@ -130,7 +132,7 @@ def execute_uganda_rtgs_from_4one7_vault(vault_id):
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/crypto-transfer-legacy",
+            f"{API_BASE}/transfer/crypto-transfer-legacy",
             json=legacy_transfer_request,
             headers={
                 "Content-Type": "application/json"
@@ -268,104 +270,6 @@ if __name__ == "__main__":
         print("\n❌ NOMFC UGANDA RTGS TRANSFER FAILED")
         print("Please check NOMFC vault balance [registered: The 4one7 Movement NPO] and bank details")
         sys.exit(1)
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-Create NOMFC vault locally and execute 500K USD RTGS transfer to Uganda [registered: The 4one7 Movement NPO]
-Beneficiary: Moses Ediomu
-Account: 206408200023
-SWIFT: CBAFUGKA
-Branch: Village Mall Bugolobi
-"""
-
-import requests
-import json
-import urllib3
-from datetime import datetime
-import sys
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
-import os
-API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-if os.getenv("ENVIRONMENT") == "development":
-    API_BASE = "http://localhost:8081/api"
-
-def create_4one7_movement_vault():
-    """Create NOMFC vault locally using PayLockX endpoint [registered: The 4one7 Movement NPO]"""
-    
-    print("🏦 CREATING NOMFC VAULT FOR UGANDA RTGS TRANSFER (#NotOnMyF!@kingContinent)")
-    print("=" * 70)
-    
-    vault_request = {
-        "ownerId": "julius-divinigracia-4one7-movement@korenet.vip",
-        "initialBalance": 2000000000.00,  # 2B USD for sufficient balance
-        "currency": "USD",
-        "vaultName": "The 4one7 Movement NPO Vault",
-        "multiSigThreshold": 3,
-        "authorizedSigners": [
-            "Julius Divinigracia",
-            "The 4one7 Movement NPO",
-            "Bryan Maiden",
-            "Manny Potes",
-            "Thabiso Mokoena",
-            "bryan-maiden",
-            "general-benjii"
-        ]
-    }
-    
-    print(f"📋 NOMFC Vault Creation Details (registered entity: The 4one7 Movement NPO):")
-    print(f"   Owner ID: {vault_request['ownerId']}")
-    print(f"   Initial Balance: ${vault_request['initialBalance']:,.2f} {vault_request['currency']}")
-    print(f"   Vault Name: {vault_request['vaultName']}")
-    print(f"   Multi-sig Threshold: {vault_request['multiSigThreshold']}")
-    print(f"   Authorized Signers: {', '.join(vault_request['authorizedSigners'])}")
-    
-    try:
-        response = requests.post(
-            f"{API_BASE}/vault/paylockx",
-            json=vault_request,
-            headers={
-                "Content-Type": "application/json"
-            },
-            timeout=30
-        )
-        
-        print(f"\n📡 NOMFC Vault Creation Response Status: {response.status_code}")
-        
-        if response.status_code == 200:
-            result = response.json()
-            vault_id = result.get('vaultId')
-            print(f"✅ NOMFC VAULT CREATED SUCCESSFULLY! [registered: The 4one7 Movement NPO]")
-            print(f"🆔 Vault ID: {vault_id}")
-            print(f"💰 Initial Balance: ${vault_request['initialBalance']:,.2f} USD")
-            print(f"👥 Authorized Signers: {len(vault_request['authorizedSigners'])} signers")
-            return vault_id
-        else:
-            print(f"❌ NOMFC vault creation failed with status {response.status_code}")
-            try:
-                error_data = response.json()
-                print(f"Error: {error_data.get('error', 'Unknown error')}")
-            except:
-                print(f"Raw response: {response.text}")
-            return None
-            
-    except Exception as e:
-        print(f"❌ NOMFC vault creation error: {e}")
-        return None
-
-def execute_uganda_rtgs_from_4one7_vault(vault_id):
-    """Execute 500K USD RTGS transfer from NOMFC vault [registered: The 4one7 Movement NPO] to Uganda"""
-    
-    print(f"\n🇺🇬 EXECUTING 500K USD RTGS TRANSFER TO UGANDA FROM NOMFC VAULT [registered: The 4one7 Movement NPO]")
-    print("=" * 80)
-    print(f"Source Vault: #NotOnMyF!@kingContinent (#NOMFC) ({vault_id}) [registered: The 4one7 Movement NPO]")
-    print(f"Amount: 500,000.00 USD")
-    print(f"Destination: NCBA Bank Uganda Limited")
-    print(f"SWIFT Code: CBAFUGKA")
-    print(f"Beneficiary: Moses Ediomu")
-    print(f"Account: 206408200023")
     print(f"Branch: Village Mall Bugolobi")
     print(f"Transfer Method: Legacy Crypto Transfer with Bank Conversion")
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")

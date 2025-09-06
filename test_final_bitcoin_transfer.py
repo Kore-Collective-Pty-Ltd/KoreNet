@@ -276,9 +276,6 @@ def main():
 if __name__ == "__main__":
     success = main()
     sys.exit(0 if success else 1)
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
 """
 Final Bitcoin transfer test with correct payload format based on BitcoinTransferRequest model
 """

@@ -364,8 +364,7 @@ if __name__ == "__main__":
         print("\n🎉 System ready for real blockchain transactions!")
     else:
         print("\n💥 Production setup incomplete")
-||||||| merged common ancestors
-=======
+
 #!/usr/bin/env python3
 """
 Fix KoreNet production authentication and enable real Bitcoin transactions

@@ -198,10 +198,6 @@ if __name__ == "__main__":
     else:
         print(f"\n❌ FAILED: No real blockchain transaction was executed")
         sys.exit(1)
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-import requests
 import json
 import sys
 from datetime import datetime

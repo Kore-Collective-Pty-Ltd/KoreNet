@@ -122,8 +122,7 @@ if __name__ == "__main__":
     print("🚀 KoreNet Pairing Authentication Test")
     print("=" * 50)
     test_pairing_endpoints()
-||||||| merged common ancestors
-=======
+
 #!/usr/bin/env python3
 """
 Test script to verify Capitec pairing endpoints with proper JWT authentication
