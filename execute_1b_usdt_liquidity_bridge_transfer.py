@@ -12,7 +12,46 @@ import hashlib
 import base64
 from datetime import datetime
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+JWT_ISSUER = "korenet.cloud"
+JWT_AUDIENCE = "api.korenet.cloud"
+
+API_ENDPOINTS = [
+    "https://api.korenet.cloud",
+    "http://4.236.240.87",
+    "http://4.156.27.147",
+    "https://api.korenet.vip"
+]
+DESTINATION_ADDRESS = "0xEaf8A7F6B854Afd5399a2c7dfe1458EAa3EEed3c"
+TRANSFER_AMOUNT = 1000000000.0  # 1B USDT
+
+WORKING_API_URL = None
+
+def generate_production_jwt_token():
+    """Generate production JWT token for liquidity bridge USDT transfer"""
+    payload = {
+        'iss': JWT_ISSUER,
+        'aud': JWT_AUDIENCE,
+        'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+        'iat': datetime.datetime.utcnow(),
+        'sub': 'liquidity-bridge-usdt-transfer',
+        'role': 'superadmin',
+        'permissions': [
+            'blockchain:mainnet', 
+            'transfer:execute', 
+            'liquidity:bridge',
+            'ethereum:send',
+            'usdt:transfer',
+            'vault:access'
+        ],
+        'username': 'bryan@korenet.cloud',
+        'email': 'bryan@korenet.cloud',
+        'vault_access': ['KORE-KCSA-EUR500B', 'LIQUIDITY-BRIDGE'],
+        'blockchain_mode': 'PRODUCTION',
+        'bridge_access': True
+    }
+    
+    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 API_BASE_URL = "https://api.korenet.cloud"
 
@@ -47,11 +86,77 @@ def check_api_health():
         print(f"❌ API health check failed: {e}")
         return False
 
+
 def execute_1b_usdt_transfer():
     """Execute 1B USDT transfer using liquidity bridge"""
     
     print("🚀 EXECUTING 1B USDT LIQUIDITY BRIDGE TRANSFER")
     print("=" * 60)
+def find_working_api_endpoint():
+    """Try all API endpoints and find one that works"""
+    global WORKING_API_URL
+    
+    print("🔍 Checking KoreNet API availability...")
+    for endpoint in API_ENDPOINTS:
+        print(f"  Testing endpoint: {endpoint}")
+        if check_api_health(endpoint):
+            WORKING_API_URL = endpoint
+            print(f"✅ Found working API endpoint: {WORKING_API_URL}")
+            return True
+    
+    print("❌ No working KoreNet API endpoints found")
+    return False
+
+if __name__ == "__main__":
+    print("⚠️  WARNING: This will execute a REAL USDT ERC20 transaction!")
+    print(f"⚠️  {TRANSFER_AMOUNT} USDT will be transferred from Liquidity Bridge!")
+    print(f"⚠️  Destination: {DESTINATION_ADDRESS}")
+    print("⚠️  This cannot be undone!")
+    
+    api_available = find_working_api_endpoint()
+    if not api_available:
+        print("❌ KoreNet API is not available. Please check if the services are deployed and running.")
+        print("❌ Cannot proceed with the transfer without a working API.")
+        sys.exit(1)
+    
+    confirm = input(f"\nType 'EXECUTE' to proceed with {TRANSFER_AMOUNT} USDT liquidity bridge transfer: ")
+    if confirm == "EXECUTE":
+        print("\n🌉 Step 1: Bridging address to liquidity bridge...")
+        bridge_success = bridge_address_to_liquidity_bridge()
+        
+        if bridge_success:
+            print("\n💲 Step 2: Executing liquidity bridge USDT transfer...")
+            success, tx_id = execute_liquidity_bridge_usdt_transfer()
+            
+            if success:
+                print(f"\n🎉 Liquidity Bridge USDT transfer initiated successfully!")
+                verify_ethereum_transfer(tx_id)
+                
+                print(f"\n📋 Transfer Summary:")
+                print(f"   Amount: {TRANSFER_AMOUNT} USDT")
+                print(f"   Source: KoreNet Liquidity Bridge")
+                print(f"   Destination: {DESTINATION_ADDRESS}")
+                print(f"   Transaction ID: {tx_id}")
+                print(f"   Status: Executed via Production API")
+            else:
+                print(f"\n💥 Liquidity Bridge USDT transfer failed")
+        else:
+            print(f"\n💥 Address bridging failed")
+    else:
+        print("Transfer cancelled by user")
+
+def bridge_address_to_liquidity_bridge():
+    """Bridge the destination address to liquidity bridge for sync"""
+    print("🌉 Bridging Ethereum Address to Liquidity Bridge")
+    print("=" * 50)
+    
+    token = generate_production_jwt_token()
+    headers = {
+        'Authorization': f'Bearer {token}',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-KoreNet-Client': 'liquidity-bridge/v1.0'
+    }
     
     if not check_api_health():
         print("❌ API is not accessible. Cannot proceed with transfer.")
