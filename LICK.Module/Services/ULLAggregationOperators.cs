@@ -47,17 +47,16 @@ namespace LICK.Module.Services
             return new Models.LiquidityPoolResult(agg, "OP_PLUS");
         }
 
-        public Models.LiquidityPoolResult OpTimes(Models.LiquidityPoolResult a, Models.LiquidityPoolResult b)
+        public LICK.Module.Models.LiquidityPoolResult OpPlus(IReadOnlyCollection<LICK.Module.Models.InstitutionLiquidity> institutions, LICK.Module.Models.MASLParams masl)
         {
-            var res = new Dictionary<string, double>();
-            var keys = (a?.AssetLiquidity?.Keys ?? Enumerable.Empty<string>()).Union(b?.AssetLiquidity?.Keys ?? Enumerable.Empty<string>()).Distinct();
-            foreach (var k in keys)
-            {
-                var av = (a != null && a.AssetLiquidity.TryGetValue(k, out var avv)) ? avv : 0d;
-                var bv = (b != null && b.AssetLiquidity.TryGetValue(k, out var bvv)) ? bvv : 0d;
-                res[k] = av * bv;
-            }
-            return new Models.LiquidityPoolResult(res, "OP_TIMES");
+            var total = institutions.Sum(i => i.Liquidity * i.CapacityWeight * masl.AlphaWeight);
+            return new LICK.Module.Models.LiquidityPoolResult { Total = total, Institutions = institutions.Count };
+        }
+
+        public LICK.Module.Models.QceResult OpTimes(LICK.Module.Models.LiquidityPoolResult pooled, LICK.Module.Models.QceParams qce)
+        {
+            var adjusted = qce.Certified ? pooled.Total * (1.0 + qce.Sigma) : pooled.Total * qce.DegradeFactor;
+            return new LICK.Module.Models.QceResult { Adjusted = adjusted, Certified = qce.Certified };
         }
     }
 }

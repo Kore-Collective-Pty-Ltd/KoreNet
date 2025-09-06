@@ -4,4 +4,9 @@ namespace LICK.Module.Models
     {
         public double AmountUsd => L_t;
     }
+
+    public class AssetLiquidityInput
+    {
+        public double AmountUsd => L_t;
+    }
 }
