@@ -161,9 +161,6 @@ if __name__ == "__main__":
     else:
         print(f"\n❌ Vault creation failed")
         sys.exit(1)
-||||||| merged common ancestors
-=======
-import requests
 import json
 import sys
 from datetime import datetime
