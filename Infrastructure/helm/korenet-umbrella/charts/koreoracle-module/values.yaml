@@ -3,9 +3,9 @@ enabled: true
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/koreoracle-module
+  repository: korenetsacr.azurecr.io/koreoracle-module
   pullPolicy: Always
-  tag: "4.5.3"
+  tag: "4.5.2"
 
 nameOverride: ""
 fullnameOverride: ""
@@ -42,6 +42,8 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
   hosts:
     - host: koreoracle.korenet.cloud
       paths:
