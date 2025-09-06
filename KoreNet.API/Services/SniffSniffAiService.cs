@@ -107,7 +107,7 @@ namespace KoreNet.API.Services
 
             if (result.IsBlocked)
             {
-                result.Reason = sanctionedCountries.Contains(countryCode) 
+                result.Reason = sanctionedCountries.Contains(countryCode)
                     ? $"Country {countryCode} is on sanctions list"
                     : $"Entity {entityId} is on sanctions list";
                 result.MatchedSanctionsList.Add(sanctionedCountries.Contains(countryCode) ? "OFAC_COUNTRY" : "OFAC_ENTITY");

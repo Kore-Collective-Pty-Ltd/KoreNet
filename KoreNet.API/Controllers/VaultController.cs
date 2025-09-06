@@ -97,7 +97,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(userEmail);
-                
+
                 var vaults = new List<object>();
                 if (vaultGroups is System.Collections.IEnumerable groupEnumerable)
                 {
@@ -106,38 +106,38 @@ namespace KoreNet.API.Controllers
                         try
                         {
                             if (group?.Value is System.Collections.IEnumerable enumerable)
-                        {
-                            foreach (dynamic vault in enumerable)
                             {
-                                vaults.Add(new
+                                foreach (dynamic vault in enumerable)
                                 {
-                                    vaultId = vault?.VaultId ?? "unknown",
-                                    ownerId = vault?.OwnerId ?? "unknown",
-                                    vaultType = vault?.VaultType ?? "standard",
-                                    balance = vault?.Balance ?? 0.0,
-                                    currency = vault?.Currency ?? "EUR",
-                                    isCallable = true,
-                                    insurancePolicy = new
+                                    vaults.Add(new
                                     {
-                                        policyId = $"ins-{vault?.VaultId ?? "unknown"}",
-                                        coverageAmount = (vault?.Balance ?? 0.0) * 2,
-                                        policyType = "production_coverage"
-                                    },
-                                    suretyBond = new
-                                    {
-                                        bondId = $"bond-{vault?.VaultId ?? "unknown"}",
-                                        bondAmount = (vault?.Balance ?? 0.0) * 1.1,
-                                        bondType = "production_surety"
-                                    },
-                                    createdAt = DateTime.UtcNow.ToString("O")
-                                });
+                                        vaultId = vault?.VaultId ?? "unknown",
+                                        ownerId = vault?.OwnerId ?? "unknown",
+                                        vaultType = vault?.VaultType ?? "standard",
+                                        balance = vault?.Balance ?? 0.0,
+                                        currency = vault?.Currency ?? "EUR",
+                                        isCallable = true,
+                                        insurancePolicy = new
+                                        {
+                                            policyId = $"ins-{vault?.VaultId ?? "unknown"}",
+                                            coverageAmount = (vault?.Balance ?? 0.0) * 2,
+                                            policyType = "production_coverage"
+                                        },
+                                        suretyBond = new
+                                        {
+                                            bondId = $"bond-{vault?.VaultId ?? "unknown"}",
+                                            bondAmount = (vault?.Balance ?? 0.0) * 1.1,
+                                            bondType = "production_surety"
+                                        },
+                                        createdAt = DateTime.UtcNow.ToString("O")
+                                    });
+                                }
                             }
                         }
-                    }
-                    catch (Exception ex)
-                    {
-                        continue;
-                    }
+                        catch (Exception ex)
+                        {
+                            continue;
+                        }
                     }
                 }
 
@@ -169,10 +169,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 var cardId = await _vaultHandler.IssueVirtualCardAsync(
-                    vaultId, 
-                    request.CardType, 
-                    request.CardholderName, 
-                    request.VaultLinked, 
+                    vaultId,
+                    request.CardType,
+                    request.CardholderName,
+                    request.VaultLinked,
                     request.SpendingEnabled
                 );
                 return Ok(new { cardId, cardType = request.CardType, status = "issued", vaultLinked = request.VaultLinked });
@@ -189,10 +189,10 @@ namespace KoreNet.API.Controllers
             try
             {
                 var cardId = await _vaultHandler.PairExistingCardAsync(
-                    vaultId, 
-                    request.CardNumber, 
-                    request.ExpiryDate, 
-                    request.CVV, 
+                    vaultId,
+                    request.CardNumber,
+                    request.ExpiryDate,
+                    request.CVV,
                     request.CardholderName
                 );
                 return Ok(new { cardId, cardType = "existing_visa", status = "paired", vaultLinked = true });
@@ -223,9 +223,9 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _vaultHandler.CreateInstitutionalVaultAsync(
-                    request.OwnerId, 
-                    request.InitialBalance, 
-                    request.VaultType, 
+                    request.OwnerId,
+                    request.InitialBalance,
+                    request.VaultType,
                     request.Jurisdiction,
                     request.WeeklyLimit,
                     request.AuthorizedSigners,

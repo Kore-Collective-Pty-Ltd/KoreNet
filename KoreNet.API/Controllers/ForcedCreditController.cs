@@ -54,8 +54,9 @@ namespace KoreNet.API.Controllers
                     validationResult = rbzFicValidation
                 });
 
-                return BadRequest(new { 
-                    success = false, 
+                return BadRequest(new
+                {
+                    success = false,
                     error = "RBZ/FIC pre-authorization required for forced credit operations",
                     validationDetails = rbzFicValidation
                 });
@@ -86,8 +87,9 @@ namespace KoreNet.API.Controllers
                     detectedPatterns = sniffSniffAnalysis.DetectedPatterns
                 });
 
-                return BadRequest(new { 
-                    success = false, 
+                return BadRequest(new
+                {
+                    success = false,
                     error = "Forced credit blocked by SniffSniff AI - manual review required",
                     analysis = sniffSniffAnalysis
                 });
@@ -135,8 +137,9 @@ namespace KoreNet.API.Controllers
             var validation = await _complianceService.ValidateEmergencyOverrideAsync(request);
             if (!validation.IsValid)
             {
-                return BadRequest(new { 
-                    success = false, 
+                return BadRequest(new
+                {
+                    success = false,
                     error = "Emergency override validation failed",
                     details = validation
                 });
