@@ -208,6 +208,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
 });
 
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
