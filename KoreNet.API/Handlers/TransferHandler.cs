@@ -169,14 +169,8 @@ namespace KoreNet.API.Handlers
                 }
                 else
                 {
-                    var validSignatures = 0;
-                    foreach (var signer in request.Signers)
-                    {
-                        if (await _encryption.ValidateSignatureAsync(signer))
-                            validSignatures++;
-                    }
-
-                    if (validSignatures < 2)
+                    var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.FromVaultId, request.Signers, 2);
+                    if (!isValidSig)
                         return new TransferResult { Success = false, Error = "Insufficient valid signatures" };
                 }
 
