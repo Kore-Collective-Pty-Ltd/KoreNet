@@ -10,7 +10,7 @@ namespace LICK.Module.Models
             Flows = flows;
         }
     }
-  
+
     public sealed record InstitutionPosition(string InstitutionId, double RiskAdjustedLiquidity);
 
     public sealed record TripleFlow(string I, string J, string K, double Delta);
