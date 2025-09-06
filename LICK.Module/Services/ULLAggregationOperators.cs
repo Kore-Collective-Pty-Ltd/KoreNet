@@ -49,15 +49,12 @@ namespace LICK.Module.Services
 
         public Models.LiquidityPoolResult OpTimes(Models.LiquidityPoolResult a, Models.LiquidityPoolResult b)
         {
-            var agg = new Dictionary<string, double>();
-            foreach (var kv in a.AssetLiquidity)
-            {
-                if (b.AssetLiquidity.TryGetValue(kv.Key, out var bValue))
-                {
-                    agg[kv.Key] = kv.Value * bValue;
-                }
-            }
-            return new Models.LiquidityPoolResult(agg, "OP_TIMES");
+            var combinedAssets = new Dictionary<string, double>();
+            foreach (var asset in a.AssetLiquidity)
+                combinedAssets[asset.Key] = asset.Value;
+            foreach (var asset in b.AssetLiquidity)
+                combinedAssets[asset.Key] = combinedAssets.TryGetValue(asset.Key, out var existing) ? existing * asset.Value : asset.Value;
+            return new Models.LiquidityPoolResult(combinedAssets, "OP_TIMES");
         }
     }
 }
