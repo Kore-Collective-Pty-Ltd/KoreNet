@@ -18,7 +18,7 @@ from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 
-TRANSFER_AMOUNT = 374556.00
+TRANSFER_AMOUNT = 374556000.00
 CURRENCY = "USD"
 NUM_PAYMENTS = 2
 

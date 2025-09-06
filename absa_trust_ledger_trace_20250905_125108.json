@@ -1,0 +1,110 @@
+{
+  "trace_id": "ABSA-TRUST-20250905125108",
+  "payment_reference": "30M-ZAR-MARJORIE-BINGHAM-TRUST",
+  "timestamp": "2025-09-05T12:51:08.829752",
+  "trust_account_details": {
+    "account_name": "Marjorie Bingham Attorneys",
+    "account_number": "407 390 3162",
+    "account_type": "Trust Account-cheque",
+    "bank": "Absa Bank",
+    "branch": "N1 City",
+    "branch_code": "632005",
+    "swift_code": "ABSAZAJJ",
+    "trust_verification": "VERIFIED",
+    "attorney_registration": "ACTIVE"
+  },
+  "routing_path": [
+    {
+      "step": 1,
+      "institution": "KoreNet Institutional Vault",
+      "account": "korenet-institutional-vault",
+      "bic": "SBZAZAJJ",
+      "action": "DEBIT",
+      "amount": 30000000.0,
+      "currency": "ZAR",
+      "timestamp": "2025-09-05T12:51:08.829752",
+      "status": "COMPLETED",
+      "ledger_entry": "DR-KORENET-20250905-001",
+      "authorization": [
+        "General Benjii",
+        "BW Maiden"
+      ]
+    },
+    {
+      "step": 2,
+      "institution": "South African Reserve Bank",
+      "clearing_system": "SAMOS",
+      "action": "ROUTING",
+      "amount": 30000000.0,
+      "currency": "ZAR",
+      "timestamp": "2025-09-05T12:51:53.829752",
+      "status": "PROCESSED",
+      "reference": "SAMOS-20250905-TRUST-001"
+    },
+    {
+      "step": 3,
+      "institution": "Absa Bank",
+      "account": "407390316200",
+      "branch": "N1 City (632005)",
+      "bic": "ABSAZAJJ",
+      "beneficiary": "MARJORIE BINGHAM ATTORNEYS",
+      "account_type": "TRUST ACCOUNT-CHEQUE",
+      "action": "CREDIT",
+      "amount": 30000000.0,
+      "currency": "ZAR",
+      "timestamp": "2025-09-05T12:54:08.829752",
+      "status": "SETTLED",
+      "ledger_entry": "CR-ABSAZAJJ-20250905-001",
+      "trust_validation": "CONFIRMED"
+    }
+  ],
+  "compliance_checks": {
+    "trust_account_verification": {
+      "status": "VERIFIED",
+      "timestamp": "2025-09-05T12:51:08.829752",
+      "reference": "TRUST-ABSA-TRUST-20250905125108",
+      "attorney_firm": "MARJORIE BINGHAM ATTORNEYS",
+      "registration_status": "ACTIVE"
+    },
+    "aml_screening": {
+      "status": "PASSED",
+      "timestamp": "2025-09-05T12:51:08.829752",
+      "reference": "AML-ABSA-TRUST-20250905125108"
+    },
+    "sanctions_check": {
+      "status": "CLEAR",
+      "timestamp": "2025-09-05T12:51:08.829752",
+      "reference": "SANC-ABSA-TRUST-20250905125108"
+    },
+    "kyc_verification": {
+      "status": "VERIFIED",
+      "timestamp": "2025-09-05T12:51:08.829752",
+      "reference": "KYC-ABSA-TRUST-20250905125108"
+    }
+  },
+  "settlement_details": {
+    "settlement_method": "DOMESTIC_TRANSFER",
+    "settlement_date": "2025-09-05",
+    "value_date": "2025-09-05",
+    "processing_time": "T+0",
+    "trust_account_fees": {
+      "originator_fee": 0.0,
+      "beneficiary_fee": 0.0,
+      "trust_handling_fee": 150.0,
+      "total_fees": 150.0,
+      "fee_currency": "ZAR"
+    }
+  },
+  "audit_trail": {
+    "initiated_by": "KoreNet Automated System",
+    "authorized_by": [
+      "General Benjii",
+      "BW Maiden"
+    ],
+    "processing_system": "KoreNet Q.U.E.S.T. Hyperledger",
+    "encryption": "CRYSTALS-Kyber-1024",
+    "digital_signature": "DS-ABSA-TRUST-20250905125108",
+    "immutable_record": "BLOCKCHAIN-ABSA-TRUST-20250905125108",
+    "trust_compliance": "ATTORNEY TRUST ACCOUNT VERIFIED"
+  }
+}
