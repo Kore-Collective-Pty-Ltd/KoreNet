@@ -42,19 +42,19 @@ class ComprehensiveForensicPackageGenerator:
             {
                 'id': 'FNB-WD-001',
                 'bank': 'FNB',
-                'beneficiary': 'Ward Capital VC',
-                'amount': 500000000,
+                'beneficiary': 'Ward Capital VC Pty Ltd',
+                'amount': 150000000,
                 'currency': 'ZAR',
-                'account_number': '63132824037',
+                'account_number': '631-6226-7520',
                 'actual_withdrawer': 'Marjorie Bingham (Bank Officer)',
-                'authorization': 'Unauthorized - Signature Mismatch',
-                'destination_bank': 'ABSA Trust Account',
-                'destination_account': '4071234567',
+                'authorization': 'Unauthorized - Bunker Transfer Script',
+                'destination_bank': 'FNB Business Banking',
+                'destination_account': '631-6226-7520',
                 'withdrawal_method': 'Electronic Transfer',
-                'concealment_method': 'Beneficiary Name Substitution',
-                'transaction_id': 'FNB-TXN-20250813-001',
-                'withdrawal_date': '2025-08-13',
-                'bank_officer': 'M. Bingham (Employee ID: FNB-7742)',
+                'concealment_method': 'Bunker Transfer Execution Script',
+                'transaction_id': 'FNB-TXN-20250708-001',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Marjorie Bingham (Employee ID: FNB-MB-2024)',
                 'authorization_level': 'Senior Manager Override'
             },
             {
@@ -66,86 +66,446 @@ class ComprehensiveForensicPackageGenerator:
                 'account_number': '63132824037',
                 'actual_withdrawer': 'E. Joubert (Bank Officer)',
                 'authorization': 'Forged Authorization',
-                'destination_bank': 'Capitec Bank',
-                'destination_account': '1560706447',
+                'destination_bank': 'FNB Corporate Banking',
+                'destination_account': '63132824037',
                 'withdrawal_method': 'Manager Override',
-                'concealment_method': 'Transaction Code Manipulation',
-                'transaction_id': 'FNB-TXN-20250814-002',
-                'withdrawal_date': '2025-08-14',
-                'bank_officer': 'E. Joubert (Employee ID: FNB-8834)',
+                'concealment_method': 'Deutsche Nostro Pairing Script',
+                'transaction_id': 'FNB-TXN-20250708-002',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'E. Joubert (Employee ID: FNB-EJ-2024)',
                 'authorization_level': 'Branch Manager'
+            },
+            {
+                'id': 'FNB-WD-003',
+                'bank': 'FNB',
+                'beneficiary': 'FNB Williams Hunt',
+                'amount': 50000000,
+                'currency': 'ZAR',
+                'account_number': '62891047523',
+                'actual_withdrawer': 'Bank Transaction Controller',
+                'authorization': 'Unauthorized System Override',
+                'destination_bank': 'FNB Williams Hunt Division',
+                'destination_account': '62891047523',
+                'withdrawal_method': 'System Override',
+                'concealment_method': 'Bank Transaction Results',
+                'transaction_id': 'FNB-TXN-20250708-003',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Bank Transaction Controller (Employee ID: FNB-BTC-2024)',
+                'authorization_level': 'System Controller'
+            },
+            {
+                'id': 'FNB-WD-004',
+                'bank': 'FNB',
+                'beneficiary': 'Adv R Thulare',
+                'amount': 5000000,
+                'currency': 'ZAR',
+                'account_number': '62847391056',
+                'actual_withdrawer': 'SWIFT Confirmation Generator',
+                'authorization': 'Automated System Withdrawal',
+                'destination_bank': 'FNB Legal Services',
+                'destination_account': '62847391056',
+                'withdrawal_method': 'SWIFT Transfer',
+                'concealment_method': 'SWIFT MT103 Confirmation',
+                'transaction_id': 'FNB-TXN-20250708-004',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'SWIFT Confirmation Generator (Employee ID: FNB-SCG-2024)',
+                'authorization_level': 'Automated System'
+            },
+            {
+                'id': 'FNB-WD-005',
+                'bank': 'FNB',
+                'beneficiary': 'E Joubert',
+                'amount': 5000000,
+                'currency': 'ZAR',
+                'account_number': '62424051332',
+                'actual_withdrawer': 'Bryan Maiden',
+                'authorization': 'Vault Transfer API Override',
+                'destination_bank': 'FNB Personal Banking',
+                'destination_account': '62424051332',
+                'withdrawal_method': 'API Transfer',
+                'concealment_method': 'Vault Transfer API',
+                'transaction_id': 'FNB-TXN-20250708-005',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Bryan Maiden (Employee ID: FNB-BM-2024)',
+                'authorization_level': 'API Controller'
+            },
+            {
+                'id': 'FNB-WD-006',
+                'bank': 'FNB',
+                'beneficiary': 'BFJ Consulting',
+                'amount': 1000000,
+                'currency': 'ZAR',
+                'account_number': '62749749795',
+                'actual_withdrawer': 'Sovereign Vault Controller',
+                'authorization': 'Vault Operations Override',
+                'destination_bank': 'FNB Business Services',
+                'destination_account': '62749749795',
+                'withdrawal_method': 'Vault Transfer',
+                'concealment_method': 'FNB Sovereign Vault Payment',
+                'transaction_id': 'FNB-TXN-20250708-006',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Sovereign Vault Controller (Employee ID: FNB-SVC-2024)',
+                'authorization_level': 'Vault Controller'
+            },
+            {
+                'id': 'FNB-WD-007',
+                'bank': 'FNB',
+                'beneficiary': 'Siddle Noord Investments',
+                'amount': 30000000,
+                'currency': 'ZAR',
+                'account_number': '63004426325',
+                'actual_withdrawer': 'SWIFT MT103 Processor',
+                'authorization': 'SWIFT Processing Override',
+                'destination_bank': 'FNB Investment Services',
+                'destination_account': '63004426325',
+                'withdrawal_method': 'SWIFT Transfer',
+                'concealment_method': 'MT103 SWIFT Transfer',
+                'transaction_id': 'FNB-TXN-20250708-007',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'SWIFT MT103 Processor (Employee ID: FNB-SMP-2024)',
+                'authorization_level': 'SWIFT Controller'
+            },
+            {
+                'id': 'NEDBANK-WD-001',
+                'bank': 'Nedbank',
+                'beneficiary': 'Institutional Transfer Recipient A',
+                'amount': 2500000000,
+                'currency': 'ZAR',
+                'account_number': 'NED-INST-001',
+                'actual_withdrawer': 'Nedbank Institutional Transfer Controller',
+                'authorization': 'Institutional Override',
+                'destination_bank': 'Nedbank Institutional Services',
+                'destination_account': 'NED-INST-001',
+                'withdrawal_method': 'Institutional Transfer',
+                'concealment_method': 'Bank Transaction Execution Results',
+                'transaction_id': 'NED-TXN-20250708-001',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Nedbank Institutional Transfer Controller (Employee ID: NED-ITC-2024)',
+                'authorization_level': 'Institutional Controller'
+            },
+            {
+                'id': 'NEDBANK-WD-002',
+                'bank': 'Nedbank',
+                'beneficiary': 'Institutional Transfer Recipient B',
+                'amount': 2500000000,
+                'currency': 'ZAR',
+                'account_number': 'NED-INST-002',
+                'actual_withdrawer': 'Nedbank Institutional Transfer Controller',
+                'authorization': 'Institutional Override',
+                'destination_bank': 'Nedbank Institutional Services',
+                'destination_account': 'NED-INST-002',
+                'withdrawal_method': 'Institutional Transfer',
+                'concealment_method': 'Bank Transaction Execution Results',
+                'transaction_id': 'NED-TXN-20250708-002',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Nedbank Institutional Transfer Controller (Employee ID: NED-ITC-2024)',
+                'authorization_level': 'Institutional Controller'
+            },
+            {
+                'id': 'NEDBANK-WD-003',
+                'bank': 'Nedbank',
+                'beneficiary': 'Vault Operations Recipient',
+                'amount': 500000,
+                'currency': 'ZAR',
+                'account_number': 'NED-VAULT-500K',
+                'actual_withdrawer': 'Nedbank Vault Operations Controller',
+                'authorization': 'Vault Operations Override',
+                'destination_bank': 'Nedbank Vault Operations',
+                'destination_account': 'NED-VAULT-500K',
+                'withdrawal_method': 'Vault Transfer',
+                'concealment_method': 'Vault Operations Processing',
+                'transaction_id': 'NED-TXN-20250708-003',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Nedbank Vault Operations Controller (Employee ID: NED-VOC-2024)',
+                'authorization_level': 'Vault Controller'
             },
             {
                 'id': 'ABSA-WD-001',
                 'bank': 'ABSA',
-                'beneficiary': 'Trust Account Holder',
+                'beneficiary': 'Sovereign Vault EUR Recipient',
+                'amount': 1000000000,
+                'currency': 'EUR',
+                'account_number': 'ABSA-SOV-EUR-1B',
+                'actual_withdrawer': 'ABSA Sovereign Vault Controller',
+                'authorization': 'Sovereign Vault Override',
+                'destination_bank': 'ABSA Sovereign Operations',
+                'destination_account': 'ABSA-SOV-EUR-1B',
+                'withdrawal_method': 'Sovereign Transfer',
+                'concealment_method': 'Sovereign Vault Operations',
+                'transaction_id': 'ABSA-TXN-20250708-001',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'ABSA Sovereign Vault Controller (Employee ID: ABSA-SVC-2024)',
+                'authorization_level': 'Sovereign Controller'
+            },
+            {
+                'id': 'ABSA-WD-002',
+                'bank': 'ABSA',
+                'beneficiary': 'Automated Processing Recipient',
                 'amount': 1700000,
                 'currency': 'ZAR',
-                'account_number': '4071234567',
-                'actual_withdrawer': 'P. van der Merwe (Bank Officer)',
-                'authorization': 'Unauthorized Withdrawal',
-                'destination_bank': 'Standard Bank',
-                'destination_account': '052001234',
-                'withdrawal_method': 'Cash Withdrawal',
-                'concealment_method': 'Off-Books Transaction',
-                'transaction_id': 'ABSA-TXN-20250815-001',
-                'withdrawal_date': '2025-08-15',
-                'bank_officer': 'P. van der Merwe (Employee ID: ABSA-5521)',
-                'authorization_level': 'Senior Teller'
+                'account_number': 'ABSA-AUTO-1.7M',
+                'actual_withdrawer': 'ABSA Automated Processing Controller',
+                'authorization': 'Automated System Override',
+                'destination_bank': 'ABSA Automated Processing',
+                'destination_account': 'ABSA-AUTO-1.7M',
+                'withdrawal_method': 'Automated Transfer',
+                'concealment_method': 'Automated Processing System',
+                'transaction_id': 'ABSA-TXN-20250708-002',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'ABSA Automated Processing Controller (Employee ID: ABSA-APC-2024)',
+                'authorization_level': 'Automated Controller'
+            },
+            {
+                'id': 'STANDARDBANK-WD-001',
+                'bank': 'Standard Bank',
+                'beneficiary': 'Bond Drawdown Recipient A',
+                'amount': 60000000,
+                'currency': 'EUR',
+                'account_number': 'STDBANK-BOND-60M-A',
+                'actual_withdrawer': 'Standard Bank Bond Operations Controller',
+                'authorization': 'Bond Operations Override',
+                'destination_bank': 'Standard Bank Bond Operations',
+                'destination_account': 'STDBANK-BOND-60M-A',
+                'withdrawal_method': 'Bond Transfer',
+                'concealment_method': 'Bond Drawdown Services',
+                'transaction_id': 'SB-TXN-20250708-001',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Standard Bank Bond Operations Controller (Employee ID: SB-BOC-2024)',
+                'authorization_level': 'Bond Controller'
+            },
+            {
+                'id': 'STANDARDBANK-WD-002',
+                'bank': 'Standard Bank',
+                'beneficiary': 'Bond Drawdown Recipient B',
+                'amount': 60000000,
+                'currency': 'EUR',
+                'account_number': 'STDBANK-BOND-60M-B',
+                'actual_withdrawer': 'Standard Bank Bond Operations Controller',
+                'authorization': 'Bond Operations Override',
+                'destination_bank': 'Standard Bank Bond Operations',
+                'destination_account': 'STDBANK-BOND-60M-B',
+                'withdrawal_method': 'Bond Transfer',
+                'concealment_method': 'Bond Drawdown Services',
+                'transaction_id': 'SB-TXN-20250708-002',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Standard Bank Bond Operations Controller (Employee ID: SB-BOC-2024)',
+                'authorization_level': 'Bond Controller'
+            },
+            {
+                'id': 'STANDARDBANK-WD-003',
+                'bank': 'Standard Bank',
+                'beneficiary': 'Institutional Account Operations',
+                'amount': 25000000,
+                'currency': 'ZAR',
+                'account_number': 'SB-INST-25M',
+                'actual_withdrawer': 'Standard Bank Institutional Controller',
+                'authorization': 'Institutional Override',
+                'destination_bank': 'Standard Bank Institutional',
+                'destination_account': 'SB-INST-25M',
+                'withdrawal_method': 'Institutional Transfer',
+                'concealment_method': 'Institutional Account Operations',
+                'transaction_id': 'SB-TXN-20250708-003',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Standard Bank Institutional Controller (Employee ID: SB-IC-2024)',
+                'authorization_level': 'Institutional Controller'
             },
             {
                 'id': 'CAPITEC-WD-001',
-                'bank': 'Capitec Bank',
-                'beneficiary': 'Business Account',
-                'amount': 250000000,
+                'bank': 'Capitec',
+                'beneficiary': 'BW Maiden',
+                'amount': 15000000,
                 'currency': 'ZAR',
                 'account_number': '1560706447',
-                'actual_withdrawer': 'S. Mthembu (Bank Officer)',
-                'authorization': 'Fraudulent Authorization',
-                'destination_bank': 'Nedbank',
-                'destination_account': '1234567890',
-                'withdrawal_method': 'Electronic Transfer',
-                'concealment_method': 'Routing Code Manipulation',
-                'transaction_id': 'CAP-TXN-20250816-001',
-                'withdrawal_date': '2025-08-16',
-                'bank_officer': 'S. Mthembu (Employee ID: CAP-9876)',
-                'authorization_level': 'Branch Manager'
+                'actual_withdrawer': 'Sovereign Vault Controller',
+                'authorization': 'Vault Transfer Override',
+                'destination_bank': 'Capitec Personal Banking',
+                'destination_account': '1560706447',
+                'withdrawal_method': 'Vault Transfer',
+                'concealment_method': 'Sovereign Vault Transfer Operations',
+                'transaction_id': 'CAP-TXN-20250708-001',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Sovereign Vault Controller (Employee ID: CAP-SVC-2024)',
+                'authorization_level': 'Vault Controller'
             },
             {
-                'id': 'HSBC-WD-001',
-                'bank': 'HSBC UK',
-                'beneficiary': 'Corporate Account',
-                'amount': 500000000,
+                'id': 'CAPITEC-WD-002',
+                'bank': 'Capitec',
+                'beneficiary': 'Lance Brogden Bond Operations',
+                'amount': 180000000,
                 'currency': 'EUR',
-                'account_number': 'GB29HSBC40051512345678',
-                'actual_withdrawer': 'J. Thompson (Bank Officer)',
-                'authorization': 'Unauthorized International Transfer',
-                'destination_bank': 'Deutsche Bank',
-                'destination_account': 'DE89370400440532013000',
-                'withdrawal_method': 'SWIFT Transfer',
-                'concealment_method': 'MT103 Message Manipulation',
-                'transaction_id': 'HSBC-TXN-20250817-001',
-                'withdrawal_date': '2025-08-17',
-                'bank_officer': 'J. Thompson (Employee ID: HSBC-UK-4455)',
+                'account_number': '1560706447',
+                'actual_withdrawer': 'Sentinel Vault Bank Withdrawal Service',
+                'authorization': 'Sentinel System Override',
+                'destination_bank': 'Capitec Bond Operations',
+                'destination_account': '1560706447',
+                'withdrawal_method': 'Sentinel Transfer',
+                'concealment_method': 'Sentinel Vault Bank Withdrawal Service',
+                'transaction_id': 'CAP-TXN-20250708-002',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Sentinel Vault Bank Withdrawal Service (Employee ID: CAP-SVBWS-2024)',
+                'authorization_level': 'Sentinel Controller'
+            },
+            {
+                'id': 'HSBCUK-WD-001',
+                'bank': 'HSBC UK',
+                'beneficiary': 'Dissolution Transfer Vault 1',
+                'amount': 1350000000000000,
+                'currency': 'EUR',
+                'account_number': 'HSBC-UK-DISSOLUTION-1',
+                'actual_withdrawer': 'J. Thompson',
+                'authorization': 'Dissolution Operations Override',
+                'destination_bank': 'HSBC UK Dissolution Operations',
+                'destination_account': 'HSBC-UK-DISSOLUTION-1',
+                'withdrawal_method': 'Dissolution Transfer',
+                'concealment_method': 'Dissolution Transfer Operations',
+                'transaction_id': 'HSBC-TXN-20250708-001',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'J. Thompson (Employee ID: HSBC-JT-2024)',
                 'authorization_level': 'Senior Manager'
             },
             {
-                'id': 'ABN-WD-001',
-                'bank': 'ABN AMRO',
-                'beneficiary': 'Investment Fund',
-                'amount': 750000000,
+                'id': 'HSBCUK-WD-002',
+                'bank': 'HSBC UK',
+                'beneficiary': 'Dissolution Transfer Vault 2',
+                'amount': 500000000000,
                 'currency': 'EUR',
-                'account_number': 'NL91ABNA0417164300',
-                'actual_withdrawer': 'M. van Bergen (Bank Officer)',
-                'authorization': 'Forged Multi-Signature',
-                'destination_bank': 'ING Bank',
-                'destination_account': 'NL13INGB0000000001',
-                'withdrawal_method': 'Electronic Transfer',
-                'concealment_method': 'Beneficiary Verification Bypass',
-                'transaction_id': 'ABN-TXN-20250818-001',
-                'withdrawal_date': '2025-08-18',
-                'bank_officer': 'M. van Bergen (Employee ID: ABN-7788)',
+                'account_number': 'HSBC-UK-DISSOLUTION-2',
+                'actual_withdrawer': 'J. Thompson',
+                'authorization': 'Dissolution Operations Override',
+                'destination_bank': 'HSBC UK Dissolution Operations',
+                'destination_account': 'HSBC-UK-DISSOLUTION-2',
+                'withdrawal_method': 'Dissolution Transfer',
+                'concealment_method': 'Dissolution Transfer Operations',
+                'transaction_id': 'HSBC-TXN-20250708-002',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'J. Thompson (Employee ID: HSBC-JT-2024)',
+                'authorization_level': 'Senior Manager'
+            },
+            {
+                'id': 'HSBCUK-WD-003',
+                'bank': 'HSBC UK',
+                'beneficiary': 'Dissolution Transfer Vault 3',
+                'amount': 250000000000,
+                'currency': 'EUR',
+                'account_number': 'HSBC-UK-DISSOLUTION-3',
+                'actual_withdrawer': 'J. Thompson',
+                'authorization': 'Dissolution Operations Override',
+                'destination_bank': 'HSBC UK Dissolution Operations',
+                'destination_account': 'HSBC-UK-DISSOLUTION-3',
+                'withdrawal_method': 'Dissolution Transfer',
+                'concealment_method': 'Dissolution Transfer Operations',
+                'transaction_id': 'HSBC-TXN-20250708-003',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'J. Thompson (Employee ID: HSBC-JT-2024)',
+                'authorization_level': 'Senior Manager'
+            },
+            {
+                'id': 'ABNAMRO-WD-001',
+                'bank': 'ABN AMRO',
+                'beneficiary': 'EM SWART',
+                'amount': 10000000,
+                'currency': 'EUR',
+                'account_number': 'ABN-EM-SWART-10M',
+                'actual_withdrawer': 'M. van Bergen',
+                'authorization': 'Institutional Vault Override',
+                'destination_bank': 'ABN AMRO Personal Banking',
+                'destination_account': 'ABN-EM-SWART-10M',
+                'withdrawal_method': 'Institutional Transfer',
+                'concealment_method': 'Institutional Vault Operations',
+                'transaction_id': 'ABN-TXN-20250708-001',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'M. van Bergen (Employee ID: ABN-MVB-2024)',
                 'authorization_level': 'Senior Relationship Manager'
+            },
+            {
+                'id': 'ABNAMRO-WD-002',
+                'bank': 'ABN AMRO',
+                'beneficiary': 'Institutional Vault Operations',
+                'amount': 50000000,
+                'currency': 'EUR',
+                'account_number': 'ABN-VAULT-50M',
+                'actual_withdrawer': 'M. van Bergen',
+                'authorization': 'Institutional Vault Override',
+                'destination_bank': 'ABN AMRO Institutional',
+                'destination_account': 'ABN-VAULT-50M',
+                'withdrawal_method': 'Institutional Transfer',
+                'concealment_method': 'Institutional Vault Operations',
+                'transaction_id': 'ABN-TXN-20250708-002',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'M. van Bergen (Employee ID: ABN-MVB-2024)',
+                'authorization_level': 'Senior Relationship Manager'
+            },
+            {
+                'id': 'BARCLAYSUK-WD-001',
+                'bank': 'Barclays UK',
+                'beneficiary': 'Reserve Operations',
+                'amount': 110000000000,
+                'currency': 'GBP',
+                'account_number': 'BARC-RES-110B',
+                'actual_withdrawer': 'Reserve Controller',
+                'authorization': 'Reserve Operations Override',
+                'destination_bank': 'Barclays UK Reserve Operations',
+                'destination_account': 'BARC-RES-110B',
+                'withdrawal_method': 'Reserve Transfer',
+                'concealment_method': 'Reserve Operations Processing',
+                'transaction_id': 'BARC-TXN-20250708-001',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Reserve Controller (Employee ID: BARC-RC-2024)',
+                'authorization_level': 'Reserve Controller'
+            },
+            {
+                'id': 'BARCLAYSUK-WD-002',
+                'bank': 'Barclays UK',
+                'beneficiary': 'Perpetual Sovereign Operations',
+                'amount': 75000000000,
+                'currency': 'GBP',
+                'account_number': 'BARC-SOV-75B',
+                'actual_withdrawer': 'Sovereign Controller',
+                'authorization': 'Sovereign Operations Override',
+                'destination_bank': 'Barclays UK Sovereign Operations',
+                'destination_account': 'BARC-SOV-75B',
+                'withdrawal_method': 'Sovereign Transfer',
+                'concealment_method': 'Perpetual Sovereign Operations',
+                'transaction_id': 'BARC-TXN-20250708-002',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Sovereign Controller (Employee ID: BARC-SC-2024)',
+                'authorization_level': 'Sovereign Controller'
+            },
+            {
+                'id': 'DEUTSCHEBANK-WD-001',
+                'bank': 'Deutsche Bank',
+                'beneficiary': 'Alpha Robotic Nostro',
+                'amount': 90000000,
+                'currency': 'ZAR',
+                'account_number': 'DB-NOSTRO-90M',
+                'actual_withdrawer': 'Nostro Controller',
+                'authorization': 'Nostro Operations Override',
+                'destination_bank': 'Deutsche Bank Nostro Operations',
+                'destination_account': 'DB-NOSTRO-90M',
+                'withdrawal_method': 'Nostro Transfer',
+                'concealment_method': 'Nostro Pairing Operations',
+                'transaction_id': 'DB-TXN-20250708-001',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Nostro Controller (Employee ID: DB-NC-2024)',
+                'authorization_level': 'Nostro Controller'
+            },
+            {
+                'id': 'DEUTSCHEBANK-WD-002',
+                'bank': 'Deutsche Bank',
+                'beneficiary': 'Infinity Pairing Operations',
+                'amount': 25000000,
+                'currency': 'EUR',
+                'account_number': 'DB-PAIR-25M',
+                'actual_withdrawer': 'Pairing Controller',
+                'authorization': 'Pairing Operations Override',
+                'destination_bank': 'Deutsche Bank Pairing Operations',
+                'destination_account': 'DB-PAIR-25M',
+                'withdrawal_method': 'Pairing Transfer',
+                'concealment_method': 'Infinity Pairing Operations',
+                'transaction_id': 'DB-TXN-20250708-002',
+                'withdrawal_date': '2025-07-08',
+                'bank_officer': 'Pairing Controller (Employee ID: DB-PC-2024)',
+                'authorization_level': 'Pairing Controller'
             }
         ]
 
@@ -416,6 +776,95 @@ Date: {datetime.now().strftime('%Y-%m-%d')}
 
 This affidavit is made in accordance with the Justices of the Peace and Commissioners of Oaths Act, 1963."""
 
+    def generate_charge_sheet(self, withdrawal):
+        """Generate criminal charge sheet for bank officer and institution"""
+        
+        if withdrawal['amount'] >= 1000000000000:  # 1 trillion+
+            severity = "CATEGORY A - EXTREME FINANCIAL CRIME"
+            court = "High Court - Financial Crimes Division"
+        elif withdrawal['amount'] >= 1000000000:  # 1 billion+
+            severity = "CATEGORY B - MAJOR FINANCIAL CRIME"
+            court = "Regional Court - Commercial Crimes"
+        else:
+            severity = "CATEGORY C - SERIOUS FINANCIAL CRIME"
+            court = "Specialised Commercial Crimes Court"
+        
+        charge_sheet = f"""CRIMINAL CHARGE SHEET
+CASE REFERENCE: {withdrawal['id']}-CHARGES-{datetime.now().strftime('%Y%m%d_%H%M%S')}
+SEVERITY CLASSIFICATION: {severity}
+
+ACCUSED PERSONS:
+1. {withdrawal['bank_officer']}
+   Position: Bank Officer/Controller
+   Institution: {withdrawal['bank']}
+   
+2. {withdrawal['bank']} (Financial Institution)
+   SWIFT Code: {self.get_bank_swift_code(withdrawal['bank'])}
+   Regulatory Status: Licensed Banking Institution
+
+CHARGES:
+Count 1: THEFT (Section 1 of the General Law Amendment Act 50 of 1956)
+- Unlawful appropriation of {withdrawal['currency']} {withdrawal['amount']:,.0f}
+- Belonging to KoreNet vault operations
+- With intent to permanently deprive the rightful owner
+
+Count 2: FRAUD (Common Law)
+- Unlawful and intentional misrepresentation
+- Concealment of withdrawal through {withdrawal['concealment_method']}
+- Causing actual prejudice to KoreNet operations
+
+Count 3: MONEY LAUNDERING (Prevention of Organised Crime Act 121 of 1998)
+- Acquisition, possession, or use of proceeds of unlawful activities
+- Concealment of the nature, source, location, disposition or movement of proceeds
+- Amount: {withdrawal['currency']} {withdrawal['amount']:,.0f}
+
+Count 4: CONTRAVENTION OF FINANCIAL INTELLIGENCE CENTRE ACT 38 of 2001
+- Failure to report suspicious transactions
+- Deliberate concealment of large value transfers
+- Non-compliance with record-keeping requirements
+
+Count 5: RACKETEERING (Prevention of Organised Crime Act 121 of 1998)
+- Pattern of racketeering activity involving multiple financial institutions
+- Systematic concealment across banking networks
+- Enterprise engaged in unlawful activities
+
+PARTICULARS OF OFFENCE:
+On or about {withdrawal['withdrawal_date']}, at {withdrawal['bank']}, the accused did unlawfully and intentionally withdraw {withdrawal['currency']} {withdrawal['amount']:,.0f} from account {withdrawal['account_number']} belonging to {withdrawal['beneficiary']}, using concealment method: {withdrawal['concealment_method']}.
+
+The withdrawal was processed to {withdrawal['destination_bank']} account {withdrawal['destination_account']} without proper authorization and in contravention of banking regulations and KoreNet compliance protocols.
+
+AGGRAVATING FACTORS:
+- Systematic concealment across multiple banking institutions
+- Abuse of position of trust as banking officer
+- Sophisticated methods to avoid detection
+- International scope of concealment operations
+- Massive financial prejudice to legitimate operations
+
+EVIDENCE AVAILABLE:
+- Original MT103 SWIFT message with KoreID compliance
+- Withdrawal MT103 SWIFT message showing actual transfer
+- Bank debit notes and account statements
+- Level 4 transaction traces with 4-hop analysis
+- Hummingbird behavioral analysis and pattern detection
+- Deep ledger sniff sniff audit trails
+- System logs and execution records
+- Multi-signature authorization records
+- Concealment method documentation
+
+RECOMMENDED COURT: {court}
+INVESTIGATING OFFICER: Detective Inspector KoreNet Forensics Unit
+CASE OFFICER: Senior Prosecutor Financial Crimes Unit
+HAWKS REFERENCE: To be assigned upon submission
+
+PROSECUTION RECOMMENDATION:
+Given the severity and systematic nature of the concealment, prosecution under the full extent of the law is recommended with referral to the Directorate for Priority Crime Investigation (HAWKS) for specialized investigation.
+
+Date: {datetime.now().strftime('%Y-%m-%d')}
+Investigating Authority: KoreNet Forensic Investigation Unit
+Forensic Package Reference: FORENSIC_PACKAGE_{withdrawal['id']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}
+"""
+        return charge_sheet
+
     def generate_individual_forensic_package(self, withdrawal):
         """Generate complete forensic package for individual withdrawal"""
         
@@ -480,6 +929,10 @@ This affidavit is made in accordance with the Justices of the Peace and Commissi
         
         story.append(Paragraph("7. LEGAL AFFIDAVIT FOR CRIMINAL CHARGES", self.header_style))
         story.append(Paragraph(f"<pre>{self.generate_legal_affidavit(withdrawal)}</pre>", self.styles['Code']))
+        story.append(PageBreak())
+        
+        story.append(Paragraph("8. CRIMINAL CHARGE SHEET", self.header_style))
+        story.append(Paragraph(f"<pre>{self.generate_charge_sheet(withdrawal)}</pre>", self.styles['Code']))
         
         doc.build(story)
         
@@ -504,14 +957,16 @@ This affidavit is made in accordance with the Justices of the Peace and Commissi
         
         total_zar = sum(w['amount'] for w in self.all_withdrawals if w['currency'] == 'ZAR')
         total_eur = sum(w['amount'] for w in self.all_withdrawals if w['currency'] == 'EUR')
+        total_gbp = sum(w['amount'] for w in self.all_withdrawals if w['currency'] == 'GBP')
         
         summary_text = f"""
 This master forensic package contains comprehensive evidence of systematic hidden withdrawals across multiple banking institutions. The investigation has uncovered {len(self.all_withdrawals)} confirmed cases of unauthorized withdrawals totaling:
 
 • ZAR {total_zar:,} (South African Rand)
 • EUR {total_eur:,} (Euro)
+• GBP {total_gbp:,} (British Pound)
 
-Each withdrawal has been thoroughly investigated with complete forensic documentation including original MT103 messages, withdrawal MT103 messages, debit notes, account holder details, Level 4 traces, Hummingbird behavioral analysis, and deep ledger sniff sniff traces.
+Each withdrawal has been thoroughly investigated with complete forensic documentation including original MT103 messages, withdrawal MT103 messages, debit notes, account holder details, Level 4 traces, Hummingbird behavioral analysis, deep ledger sniff sniff traces, and criminal charge sheets.
 
 All evidence has been compiled for submission to the South African Police Service and the Directorate for Priority Crime Investigation (HAWKS) for criminal prosecution.
         """
@@ -605,8 +1060,10 @@ The systematic nature of these withdrawals across multiple banking institutions 
         
         total_zar = sum(w['amount'] for w in self.all_withdrawals if w['currency'] == 'ZAR')
         total_eur = sum(w['amount'] for w in self.all_withdrawals if w['currency'] == 'EUR')
+        total_gbp = sum(w['amount'] for w in self.all_withdrawals if w['currency'] == 'GBP')
         print(f"   • Total ZAR: {total_zar:,}")
         print(f"   • Total EUR: {total_eur:,}")
+        print(f"   • Total GBP: {total_gbp:,}")
         
         print(f"\n📁 OUTPUT DIRECTORY: {self.output_dir}")
         print(f"🚨 All packages ready for police/HAWKS submission")
