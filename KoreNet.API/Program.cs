@@ -320,17 +320,8 @@ builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.AP
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
-<<<<<<< HEAD
-||||||| parent of a8d20ecd (feat: Register HSBC/First Swiss PID codes for Sasfin treasury dissolution enforcement with 500B EUR limit)
-||||||| merged common ancestors
-||||||||| ef005333
-=========
+
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
->>>>>>>>> Temporary merge branch 2
-=======
-=======
-builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
->>>>>>> a8d20ecd (feat: Register HSBC/First Swiss PID codes for Sasfin treasury dissolution enforcement with 500B EUR limit)
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
