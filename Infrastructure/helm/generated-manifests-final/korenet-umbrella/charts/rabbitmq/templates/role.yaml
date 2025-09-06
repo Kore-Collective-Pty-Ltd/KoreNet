@@ -1,0 +1,19 @@
+---
+# Source: korenet-umbrella/charts/rabbitmq/templates/role.yaml
+kind: Role
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: korenet-enterprise-rabbitmq-endpoint-reader
+  namespace: "korenet"
+  labels:
+    app.kubernetes.io/name: rabbitmq
+    helm.sh/chart: rabbitmq-11.1.3
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/managed-by: Helm
+rules:
+  - apiGroups: [""]
+    resources: ["endpoints"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create"]
