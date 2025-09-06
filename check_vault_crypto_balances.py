@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 KoreNet Vault Cryptocurrency Balance Checker
