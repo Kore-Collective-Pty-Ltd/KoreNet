@@ -27,7 +27,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: paylockx-monitor-tls
+    - secretName: korenet-api-tls
       hosts:
         - monitor.korenet.cloud
 
@@ -46,6 +46,12 @@ env:
     value: "8000"
   - name: KORENET_BASE_URL
     value: "https://api.korenet.cloud"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: ConnectionStrings__DefaultConnection
+    value: "Host=postgresql;Port=5432;Database=korenet;Username=postgres;Password=changeme"
+  - name: ConnectionStrings__RabbitMQ
+    value: "amqp://korenet:korenet-prod-rabbitmq@rabbitmq:5672/"
 
 livenessProbe:
   httpGet:
