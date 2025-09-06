@@ -45,7 +45,7 @@ namespace Common.Fabric.Services
                 }
 
                 var updateResult = await _configMapVaultService.UpdateVaultStatusAsync(vaultName, mappedStatus);
-                
+
                 if (updateResult)
                 {
                     await _auditTrail.LogAsync("ConfigMapVaultStatusUpdated", new
@@ -82,7 +82,7 @@ namespace Common.Fabric.Services
                     {
                         var vaultId = message.VaultId?.ToString();
                         var operation = message.Operation?.ToString();
-                        
+
                         if (!string.IsNullOrEmpty(vaultId) && !string.IsNullOrEmpty(operation))
                         {
                             await HandleVaultStatusUpdateAsync(vaultId, operation, message.Data);

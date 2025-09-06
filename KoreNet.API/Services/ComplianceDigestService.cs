@@ -118,7 +118,7 @@ namespace KoreNet.API.Services
             {
                 var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
                 var institutionalMappings = await ConvertToInstitutionalMappingsAsync(vaultMappings);
-                
+
                 var complianceRequest = new KoreVault.Master.Models.ComplianceRequest
                 {
                     TransactionId = _koreIdService.GenerateTransactionKoreId(),
@@ -157,7 +157,7 @@ namespace KoreNet.API.Services
             {
                 var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
                 var institutionalMappings = await ConvertToInstitutionalMappingsAsync(vaultMappings);
-                
+
                 if (!institutionalMappings.ContainsKey(vaultId))
                     return null;
 
@@ -201,13 +201,13 @@ namespace KoreNet.API.Services
         {
             var currency = GetVaultCurrency(vaultName);
             var koreId = await _koreIdService.GenerateKoreIdDisplayAsync("01", null, currency);
-            
+
             if (!_koreIdService.ValidateKoreId(koreId))
             {
                 _logger.LogWarning($"Generated invalid KoreId for vault {vaultName}: {koreId}");
                 return await _koreIdService.GenerateKoreIdDisplayAsync("01", null, "USD");
             }
-            
+
             return koreId;
         }
 
@@ -217,7 +217,7 @@ namespace KoreNet.API.Services
             {
                 "NBD" => "AED",
                 "Sasfin" => "ZAR",
-                "Capitec" => "ZAR", 
+                "Capitec" => "ZAR",
                 "Investec" => "ZAR",
                 "Garland_Holdings" => "ZAR",
                 "BNYM" => "USD",
@@ -229,7 +229,7 @@ namespace KoreNet.API.Services
         private async Task<string[]> GenerateLocalIdsAsync(string vaultName, InstitutionalVaultMapping mapping)
         {
             var baseId = $"{mapping.LocalIdPrefix}-{DateTime.UtcNow:yyyyMM}";
-            
+
             return vaultName switch
             {
                 "NBD" => new[] { $"{baseId}-0097745-{mapping.Jurisdiction}" },
@@ -296,12 +296,12 @@ namespace KoreNet.API.Services
         private async Task<Dictionary<string, InstitutionalVaultMapping>> ConvertToInstitutionalMappingsAsync(Dictionary<string, VaultConfigEntry> vaultMappings)
         {
             var institutionalMappings = new Dictionary<string, InstitutionalVaultMapping>();
-            
+
             foreach (var kvp in vaultMappings)
             {
                 var vaultName = kvp.Key;
                 var configEntry = kvp.Value;
-                
+
                 institutionalMappings[vaultName] = new InstitutionalVaultMapping
                 {
                     BankName = GetBankNameFromVaultName(vaultName),
@@ -311,7 +311,7 @@ namespace KoreNet.API.Services
                     ExpectedStatus = configEntry.Status
                 };
             }
-            
+
             return institutionalMappings;
         }
 

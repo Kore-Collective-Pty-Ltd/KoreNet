@@ -1246,63 +1246,63 @@ namespace KoreVaultDAO.Module.Services
     }
 
     public class RealWorldAssetRequest
-{
-    public string AssetType { get; set; } = string.Empty;
-    public decimal Value { get; set; }
-    public string Currency { get; set; } = string.Empty;
-    public string Location { get; set; } = string.Empty;
-    public Dictionary<string, object> Metadata { get; set; } = new();
-}
+    {
+        public string AssetType { get; set; } = string.Empty;
+        public decimal Value { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
 
-public class AssetTokenizationResult
-{
-    public string KoreId { get; set; } = string.Empty;
-    public string AssetType { get; set; } = string.Empty;
-    public decimal TokenizedValue { get; set; }
-    public string Currency { get; set; } = string.Empty;
-    public DateTime IssuanceDate { get; set; }
-    public string Status { get; set; } = string.Empty;
-    public string ComplianceStatus { get; set; } = string.Empty;
-    public string CustodianSignature { get; set; } = string.Empty;
-    public string GeofenceHash { get; set; } = string.Empty;
-    public string LiquidityPoolId { get; set; } = string.Empty;
-}
+    public class AssetTokenizationResult
+    {
+        public string KoreId { get; set; } = string.Empty;
+        public string AssetType { get; set; } = string.Empty;
+        public decimal TokenizedValue { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public DateTime IssuanceDate { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public string CustodianSignature { get; set; } = string.Empty;
+        public string GeofenceHash { get; set; } = string.Empty;
+        public string LiquidityPoolId { get; set; } = string.Empty;
+    }
 
-public class SovereignLockRequest
-{
-    public string AssetKoreId { get; set; } = string.Empty;
-    public string Jurisdiction { get; set; } = string.Empty;
-    public string GpsCoordinates { get; set; } = string.Empty;
-    public List<string> UnlockConditions { get; set; } = new();
-}
+    public class SovereignLockRequest
+    {
+        public string AssetKoreId { get; set; } = string.Empty;
+        public string Jurisdiction { get; set; } = string.Empty;
+        public string GpsCoordinates { get; set; } = string.Empty;
+        public List<string> UnlockConditions { get; set; } = new();
+    }
 
-public class MultiSovereignLockResult
-{
-    public string LockKoreId { get; set; } = string.Empty;
-    public string AssetKoreId { get; set; } = string.Empty;
-    public string SovereignJurisdiction { get; set; } = string.Empty;
-    public string LocationHash { get; set; } = string.Empty;
-    public DateTime LockTimestamp { get; set; }
-    public List<string> UnlockConditions { get; set; } = new();
-    public string Status { get; set; } = string.Empty;
-}
+    public class MultiSovereignLockResult
+    {
+        public string LockKoreId { get; set; } = string.Empty;
+        public string AssetKoreId { get; set; } = string.Empty;
+        public string SovereignJurisdiction { get; set; } = string.Empty;
+        public string LocationHash { get; set; } = string.Empty;
+        public DateTime LockTimestamp { get; set; }
+        public List<string> UnlockConditions { get; set; } = new();
+        public string Status { get; set; } = string.Empty;
+    }
 
-public class CrossLiquidityRequest
-{
-    public List<string> SourceAssets { get; set; } = new();
-    public string TargetAsset { get; set; } = string.Empty;
-    public List<string> Networks { get; set; } = new();
-}
+    public class CrossLiquidityRequest
+    {
+        public List<string> SourceAssets { get; set; } = new();
+        public string TargetAsset { get; set; } = string.Empty;
+        public List<string> Networks { get; set; } = new();
+    }
 
-public class CrossLiquidityFusionResult
-{
-    public string FusionKoreId { get; set; } = string.Empty;
-    public List<string> SourceAssets { get; set; } = new();
-    public string TargetAsset { get; set; } = string.Empty;
-    public decimal ExchangeRate { get; set; }
-    public DateTime FusionTimestamp { get; set; }
-    public List<string> BridgeNetworks { get; set; } = new();
-    public string Status { get; set; } = string.Empty;
-}
+    public class CrossLiquidityFusionResult
+    {
+        public string FusionKoreId { get; set; } = string.Empty;
+        public List<string> SourceAssets { get; set; } = new();
+        public string TargetAsset { get; set; } = string.Empty;
+        public decimal ExchangeRate { get; set; }
+        public DateTime FusionTimestamp { get; set; }
+        public List<string> BridgeNetworks { get; set; } = new();
+        public string Status { get; set; } = string.Empty;
+    }
 
 }

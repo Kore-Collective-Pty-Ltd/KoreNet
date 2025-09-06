@@ -11,9 +11,9 @@ namespace Fabric.Data.Services
     {
         private readonly IIdentityRepository _repo;
         private readonly IKoreIdService _koreIdService;
-        public IdentityGrpcService(IIdentityRepository repo, IKoreIdService koreIdService) 
-        { 
-            _repo = repo; 
+        public IdentityGrpcService(IIdentityRepository repo, IKoreIdService koreIdService)
+        {
+            _repo = repo;
             _koreIdService = koreIdService;
         }
 

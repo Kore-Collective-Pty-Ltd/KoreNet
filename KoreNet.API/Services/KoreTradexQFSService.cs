@@ -320,33 +320,33 @@ namespace KoreNet.API.Services
         private async Task<decimal> CalculateMurabahaPricingAsync(decimal amount, string currency)
         {
             await Task.Delay(10);
-            
+
             var costBase = amount;
             var quantumRiskFactor = 0.02m;
             var halalProfitMargin = 0.05m;
-            
+
             var quantumVerifiedCost = costBase * (1 + quantumRiskFactor);
             var murabahaPricing = quantumVerifiedCost * (1 + halalProfitMargin);
-            
+
             return murabahaPricing;
         }
 
         private async Task<decimal> CalculateLiquidityOptimizationAsync(decimal amount)
         {
             await Task.Delay(10);
-            
+
             var baseOptimization = amount * 0.98m;
             var quantumEntanglementFactor = 0.02m;
-            
+
             var liquidityOptimal = baseOptimization * (1 + quantumEntanglementFactor);
-            
+
             return liquidityOptimal;
         }
 
         private async Task<bool> ValidateRibaComplianceAsync(IslamicComplianceRequest request)
         {
             await Task.Delay(5);
-            return request.TransactionType != "INTEREST_BASED_LOAN" && 
+            return request.TransactionType != "INTEREST_BASED_LOAN" &&
                    request.TransactionType != "CONVENTIONAL_BOND";
         }
 
@@ -387,7 +387,7 @@ namespace KoreNet.API.Services
         private async Task<decimal> GetQuantumOptimizedExchangeRateAsync(string sourceCurrency, string targetCurrency)
         {
             await Task.Delay(5);
-            
+
             var baseRates = new Dictionary<string, decimal>
             {
                 { "USD", 1.0m },
@@ -402,20 +402,20 @@ namespace KoreNet.API.Services
 
             var sourceRate = baseRates.GetValueOrDefault(sourceCurrency, 1.0m);
             var targetRate = baseRates.GetValueOrDefault(targetCurrency, 1.0m);
-            
+
             var quantumOptimization = 0.999m;
-            
+
             return (targetRate / sourceRate) * quantumOptimization;
         }
 
         private async Task<double> CalculateQuantumEnhancementFactorAsync(QuantumFinalityRequest request)
         {
             await Task.Delay(5);
-            
+
             var baseEnhancement = 0.1;
             var valueBonus = Math.Min(0.05, request.TransactionValue / 10000000.0);
             var networkBonus = Math.Min(0.02, request.NetworkRedundancyNodes / 50000.0);
-            
+
             return baseEnhancement + valueBonus + networkBonus;
         }
 

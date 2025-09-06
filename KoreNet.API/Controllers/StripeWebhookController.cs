@@ -62,12 +62,12 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var webhookSecret = _configuration["Stripe:WebhookSecret"] ?? 
+                var webhookSecret = _configuration["Stripe:WebhookSecret"] ??
                                   Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET");
-                
+
                 var stripeEvent = EventUtility.ConstructEvent(payload, signature, webhookSecret);
-                
-                _logger.LogInformation("Processing Stripe webhook event: {EventId} ({EventType})", 
+
+                _logger.LogInformation("Processing Stripe webhook event: {EventId} ({EventType})",
                     stripeEvent.Id, stripeEvent.Type);
 
                 await _stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
@@ -116,7 +116,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Test webhook endpoint called");
-                
+
                 return Ok(new
                 {
                     message = "Test webhook received",
@@ -151,18 +151,18 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing Benjii ledger webhook for vault: {VaultName} with status: {Status}", 
+                _logger.LogInformation("Processing Benjii ledger webhook for vault: {VaultName} with status: {Status}",
                     payload.VaultName, payload.NewStatus);
 
                 await _auditTrail.LogVaultOperationAsync(payload.VaultName, "LEDGER_UPDATE", payload);
-                
+
                 await _messageBus.PublishVaultOperationAsync(payload.VaultName, "PENDING_BANK_ID", payload);
-                
+
                 _logger.LogInformation("Successfully processed Benjii ledger webhook for vault: {VaultName}", payload.VaultName);
-                
-                return Ok(new BenjiiWebhookResponse 
-                { 
-                    VaultName = payload.VaultName, 
+
+                return Ok(new BenjiiWebhookResponse
+                {
+                    VaultName = payload.VaultName,
                     Status = payload.NewStatus,
                     Message = "Ledger webhook processed successfully"
                 });
@@ -179,18 +179,18 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing Benjii bank webhook for vault: {VaultName} with bank ID issued: {BankIdIssued}", 
+                _logger.LogInformation("Processing Benjii bank webhook for vault: {VaultName} with bank ID issued: {BankIdIssued}",
                     payload.VaultName, payload.BankIdIssued);
 
                 await _auditTrail.LogVaultOperationAsync(payload.VaultName, "BANK_ID_ISSUED", payload);
-                
+
                 await _messageBus.PublishVaultOperationAsync(payload.VaultName, "BANK_ID_CONFIRMED", payload);
-                
+
                 _logger.LogInformation("Successfully processed Benjii bank webhook for vault: {VaultName}", payload.VaultName);
-                
-                return Ok(new BenjiiWebhookResponse 
-                { 
-                    VaultName = payload.VaultName, 
+
+                return Ok(new BenjiiWebhookResponse
+                {
+                    VaultName = payload.VaultName,
                     Status = payload.BankIdIssued ? "BANK_ID_CONFIRMED" : "BANK_ID_PENDING",
                     Message = "Bank webhook processed successfully"
                 });
@@ -207,18 +207,18 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing Benjii signature webhook for vault: {VaultName} with signature confirmed: {SignatureConfirmed}", 
+                _logger.LogInformation("Processing Benjii signature webhook for vault: {VaultName} with signature confirmed: {SignatureConfirmed}",
                     payload.VaultName, payload.SignatureConfirmed);
 
                 await _auditTrail.LogVaultOperationAsync(payload.VaultName, "SIGNATURE_CONFIRMED", payload);
-                
+
                 await _messageBus.PublishVaultOperationAsync(payload.VaultName, "SIGNATURE_COMPLETE", payload);
-                
+
                 _logger.LogInformation("Successfully processed Benjii signature webhook for vault: {VaultName}", payload.VaultName);
-                
-                return Ok(new BenjiiWebhookResponse 
-                { 
-                    VaultName = payload.VaultName, 
+
+                return Ok(new BenjiiWebhookResponse
+                {
+                    VaultName = payload.VaultName,
                     Status = payload.SignatureConfirmed ? "SIGNATURE_COMPLETE" : "SIGNATURE_PENDING",
                     Message = "Signature webhook processed successfully"
                 });

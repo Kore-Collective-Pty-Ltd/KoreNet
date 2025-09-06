@@ -325,7 +325,7 @@ namespace KoreNet.API.Controllers
             Response.Headers["Retry-After"] = "10";
             return Accepted(new { status = "queued", message = res.message });
         }
- 
+
         [HttpGet("test-auth")]
         public async Task<IActionResult> TestAuth()
         {
