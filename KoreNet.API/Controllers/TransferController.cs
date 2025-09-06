@@ -1649,6 +1649,47 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("sasfin-treasury-dissolution")]
+        [Authorize]
+        public async Task<IActionResult> SasfinTreasuryDissolution([FromBody] SasfinTreasuryDissolutionRequest request)
+        {
+            try
+            {
+                var complianceService = HttpContext.RequestServices.GetRequiredService<Common.Fabric.Compliance.IRegulatoryComplianceService>();
+
+                var isCompliant = await complianceService.ValidateSasfinTreasuryDissolutionAsync(
+                    request.Amount,
+                    request.Currency,
+                    request.RequiredPidCodes);
+
+                if (!isCompliant)
+                {
+                    return BadRequest(new { error = "Sasfin treasury dissolution compliance validation failed" });
+                }
+
+                var liquidityService = HttpContext.RequestServices.GetRequiredService<LICK.Module.Services.LiquidityService>();
+                var newVaultId = await liquidityService.DissolveVaultAsync(
+                    request.SourceVaultId,
+                    request.Amount,
+                    request.AuthorizedSigners);
+
+                return Ok(new
+                {
+                    newVaultId,
+                    status = "sasfin_treasury_dissolved",
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    dissolutionType = "SASFIN_TREASURY_DISSOLUTION",
+                    pidCodesValidated = request.RequiredPidCodes.Length,
+                    complianceStatus = "VALIDATED"
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
         [HttpPost("straight-bank-transfer")]
         public async Task<IActionResult> StraightBankTransfer([FromBody] StraightBankTransferRequest request)
         {
@@ -4404,6 +4445,26 @@ namespace KoreNet.API.Controllers
 
             [Required]
             public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+
+            public string? Reference { get; set; }
+        }
+
+        public class SasfinTreasuryDissolutionRequest
+        {
+            [Required]
+            public string SourceVaultId { get; set; } = string.Empty;
+
+            [Required]
+            public double Amount { get; set; }
+
+            [Required]
+            public string Currency { get; set; } = "EUR";
+
+            [Required]
+            public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+
+            [Required]
+            public string[] RequiredPidCodes { get; set; } = Array.Empty<string>();
 
             public string? Reference { get; set; }
         }
