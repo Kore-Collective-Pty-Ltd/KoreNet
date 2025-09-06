@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,6 +8,7 @@ namespace LICK.Module.Abstractions
 {
     public interface IULLLiquidityEngine
     {
+        double ComputeLiquidity(DateTime t, IEnumerable<AssetLiquidityInput> inputs, double sigmaQce, Func<DateTime, double> gamma);
         Task<double> ComputeSnapshotAsync(
             IReadOnlyCollection<AssetLiquidityInput> inputs,
             double sigmaQce,
