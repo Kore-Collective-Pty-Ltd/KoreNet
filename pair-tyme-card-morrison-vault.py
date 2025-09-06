@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Pair Tyme card with Morrison bank vault and sync/initialize
@@ -13,6 +12,8 @@ import os
 class TymeCardMorrisonPairing:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        if os.getenv("ENVIRONMENT") == "development":
+            self.api_base_url = "http://localhost:8081/api"
         self.headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"

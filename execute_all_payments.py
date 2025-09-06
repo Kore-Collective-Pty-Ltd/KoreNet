@@ -269,9 +269,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
 """
 KoreNet Master Payment Execution Script
 Execute all requested payment transfers through KoreNet infrastructure
