@@ -9,9 +9,7 @@ namespace LICK.Module.Models
         public string Scope { get; set; }
         public double Total { get; set; }
         public int Institutions { get; set; }
-        
-        public LiquidityPoolResult() { }
-        
+
         public LiquidityPoolResult(IReadOnlyDictionary<string, double> assetLiquidity, string scope)
         {
             AssetLiquidity = assetLiquidity;
