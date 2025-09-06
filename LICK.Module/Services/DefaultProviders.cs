@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -5,8 +6,10 @@ using LICK.Module.Abstractions;
 
 namespace LICK.Module.Services
 {
-    public class DefaultConsensusGammaProvider : IConsensusGammaProvider
+    public sealed class DefaultConsensusGammaProvider : IConsensusGammaProvider
     {
+        public double Gamma(DateTime t) => 1.0;
+        
         public Task<IReadOnlyList<(double t, double gamma)>> GetSeriesAsync(double sinceT, double untilT, CancellationToken ct = default)
         {
             var series = new List<(double t, double gamma)>
@@ -20,10 +23,12 @@ namespace LICK.Module.Services
         public Task<double> GetRollingEstimateAsync(CancellationToken ct = default) => Task.FromResult(0.0);
     }
 
-    public class DefaultQuantumComplianceSigmaProvider : IQuantumComplianceSigmaProvider
+    public sealed class DefaultQuantumComplianceSigmaProvider : IQuantumComplianceSigmaProvider
     {
         private readonly double _sigma;
         public DefaultQuantumComplianceSigmaProvider(double sigma = 0.15) { _sigma = sigma; }
+        
+        public double GetSigma(string scope) => 0.1;
         public Task<double> GetSigmaAsync(CancellationToken ct = default) => Task.FromResult(_sigma);
     }
 }
