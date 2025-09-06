@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute $280K USD FIToFI Customer Credit Transfer to Bank of America

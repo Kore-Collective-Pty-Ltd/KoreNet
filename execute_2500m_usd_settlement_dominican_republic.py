@@ -180,8 +180,6 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Check KoreNet API configuration and try again")
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Execute $2.5B USD FIToFI Customer Credit Transfer to MANUEL PORTES MEDINA at Banco de Reservas Dominican Republic

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Fix JWT authentication by exactly matching Program.cs logic and configuration
