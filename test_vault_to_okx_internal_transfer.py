@@ -190,8 +190,6 @@ if __name__ == "__main__":
         print(f"\n❌ Small amount test failed")
         print(f"📋 Cannot proceed with 27 BTC transfer")
         print(f"📋 Need to fix OKX API integration first")
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Test vault to OKX internal transfer with real API calls

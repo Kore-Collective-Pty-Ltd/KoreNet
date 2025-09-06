@@ -253,9 +253,6 @@ def test_all_104_validators():
 if __name__ == "__main__":
     success = test_all_104_validators()
     exit(0 if success else 1)
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
 """
 Test All 104 KoreChain Validators (83 existing + 21 Bitcoin)
 Verifies that all validator services are properly registered and functional

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Comprehensive KoreNet Service Status Checker
@@ -18,7 +17,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 SERVICES = {
     "KoreNet.API": {
-        "url": "https://api.korenet.cloud/api",
+        "url": os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"),
         "health_endpoint": "/health",
         "port": 8081,
         "description": "Main API Gateway"
@@ -399,111 +398,6 @@ if __name__ == "__main__":
     else:
         print("\n✅ ALL SERVICES OPERATIONAL")
         sys.exit(0)
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-Comprehensive KoreNet Service Status Checker
-Checks all modules, components, and services across the entire ecosystem
-"""
-
-import requests
-import json
-import urllib3
-import subprocess
-import os
-from datetime import datetime
-import sys
-import socket
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
-SERVICES = {
-    "KoreNet.API": {
-        "url": os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"),
-        "health_endpoint": "/health",
-        "port": 8081,
-        "description": "Main API Gateway"
-    },
-    "Fabric.Data": {
-        "url": "grpc://localhost:5002",
-        "health_endpoint": None,
-        "port": 5002,
-        "description": "Data Access Layer (gRPC)"
-    },
-    "KoreID.Module": {
-        "url": "http://localhost:5003",
-        "health_endpoint": "/health",
-        "port": 5003,
-        "description": "Identity Management"
-    },
-    "KoreValues.Module": {
-        "url": "http://localhost:5004",
-        "health_endpoint": "/health",
-        "port": 5004,
-        "description": "Financial Value Processing"
-    },
-    "LICK.Module": {
-        "url": "http://localhost:5005",
-        "health_endpoint": "/health",
-        "port": 5005,
-        "description": "Liquidity Contracts"
-    },
-    "KorePulse.Module": {
-        "url": "http://localhost:5006",
-        "health_endpoint": "/health",
-        "port": 5006,
-        "description": "Real-time Monitoring"
-    },
-    "Stablecoin.Module": {
-        "url": "http://localhost:5007",
-        "health_endpoint": "/health",
-        "port": 5007,
-        "description": "EURC Basket Management"
-    },
-    "KoreDoctor.Module": {
-        "url": "http://localhost:5008",
-        "health_endpoint": "/health",
-        "port": 5008,
-        "description": "Health Diagnostics"
-    }
-}
-
-PRODUCTION_SERVICES = {
-    "KoreNet Production API": "https://api.korenet.cloud",
-    "Vault Service": "https://vault.korenet.cloud",
-    "Settlement Service": "https://settlement.korenet.cloud",
-    "Open Banking": "https://openbanking.korenet.cloud",
-    "Control Panel": "https://control.korenet.cloud",
-    "Monitor Dashboard": "https://monitor.korenet.cloud"
-}
-
-def check_port_availability(port):
-    """Check if a port is open and listening"""
-    try:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.settimeout(1)
-        result = sock.connect_ex(('localhost', port))
-        sock.close()
-        return result == 0
-    except Exception:
-        return False
-
-def check_service_health(service_name, service_config):
-    """Check health of a specific service"""
-    
-    print(f"\n🔍 Checking {service_name}...")
-    
-    port = service_config['port']
-    port_open = check_port_availability(port)
-    
-    status = {
-        "service_name": service_name,
-        "description": service_config['description'],
-        "port": port,
-        "port_open": port_open,
-        "health_status": "UNKNOWN",
-        "response_time_ms": 0,
         "error": None
     }
     

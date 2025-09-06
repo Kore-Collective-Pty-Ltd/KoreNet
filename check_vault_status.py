@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Check vault status for 4one7 Movement vault and other configured vaults
@@ -10,10 +9,13 @@ import json
 import urllib3
 from datetime import datetime
 import sys
+import os
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "https://api.korenet.cloud/api"
+LOCAL_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    LOCAL_API_URL = "http://localhost:8081/api"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # KCSA vault used as 4one7 Movement vault
 
 def check_api_connectivity():
@@ -340,8 +342,6 @@ if __name__ == "__main__":
         print("   Start KoreNet API and Fabric.Data services first")
     
     sys.exit(0 if api_online else 1)
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Check vault status for 4one7 Movement vault and other configured vaults
