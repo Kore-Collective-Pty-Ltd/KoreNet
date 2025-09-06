@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
@@ -20,13 +19,13 @@ namespace KoreDoctor.Module.Services
 
     public class TreatmentProtocolService : ITreatmentProtocolService
     {
-        private readonly KoreChain.Validators.Services.IValidatorCoordinatorService _validatorCoordinator;
+        private readonly IValidatorCoordinatorService _validatorCoordinator;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<TreatmentProtocolService> _logger;
         private readonly Dictionary<string, Func<DiagnosisResult, Task<List<TreatmentOption>>>> _treatmentGenerators;
 
         public TreatmentProtocolService(
-            KoreChain.Validators.Services.IValidatorCoordinatorService validatorCoordinator,
+            IValidatorCoordinatorService validatorCoordinator,
             IAuditTrail auditTrail,
             ILogger<TreatmentProtocolService> logger)
         {
