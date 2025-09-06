@@ -16,5 +16,5 @@ namespace LICK.Module.Models
             Scope = scope;
             Adjusted = adjusted;
         }
-   }
+    }
 }

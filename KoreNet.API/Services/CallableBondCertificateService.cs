@@ -302,7 +302,8 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
             var blockchainAddress = $"0x{sukukId.Replace("-", "")[..40]}";
             var koreId = $"KID-{beneficiaryName.Replace(" ", "").ToUpper()}-{issueDate:yyyyMMdd}";
 
-            await _auditTrail.LogAsync("sukuk_certificate_generated", new { 
+            await _auditTrail.LogAsync("sukuk_certificate_generated", new
+            {
                 certificateNumber,
                 sukukId,
                 beneficiaryName,
@@ -443,7 +444,8 @@ This certificate represents a Sharia-compliant investment in {sukukAmount:C} {cu
             var blockchainAddress = $"0x{certificateId.Replace("-", "")[..40]}";
             var certificateHash = certificateId.Replace("-", "")[..32];
 
-            await _auditTrail.LogAsync("gold_certificate_generated", new { 
+            await _auditTrail.LogAsync("gold_certificate_generated", new
+            {
                 certificateNumber,
                 certificateId,
                 beneficiaryName,
@@ -532,7 +534,8 @@ This certificate represents legal ownership of {goldAmount:N4} {goldUnit.ToUpper
             var certificateHash = vaultId.Replace("-", "")[..32];
             var infinityId = $"INF-{_koreIdService.GenerateEntityKoreId()}";
 
-            await _auditTrail.LogAsync("infinity_account_certificate_generated", new { 
+            await _auditTrail.LogAsync("infinity_account_certificate_generated", new
+            {
                 certificateNumber,
                 vaultId,
                 accountHolderName,

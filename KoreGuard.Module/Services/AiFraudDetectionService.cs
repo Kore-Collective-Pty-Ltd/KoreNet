@@ -647,9 +647,9 @@ namespace KoreGuard.Module.Services
         private async Task<RegulatorySandboxTestResult> ValidateRegulatorySandboxAsync(RegulatoryAdaptationRequest request)
         {
             await Task.Delay(100);
-            
+
             var testResults = new Dictionary<string, object>();
-            
+
             if (request.Jurisdiction == "SG" || request.RegulatoryFramework.Contains("MAS"))
             {
                 testResults["mas_simulation"] = new
@@ -661,7 +661,7 @@ namespace KoreGuard.Module.Services
                     }
                 };
             }
-            
+
             if (request.Jurisdiction == "EU" || request.RegulatoryFramework.Contains("AMLD"))
             {
                 testResults["eu_aml_stress_test"] = new
@@ -670,7 +670,7 @@ namespace KoreGuard.Module.Services
                     sar_detection = "99.3%"
                 };
             }
-            
+
             return new RegulatorySandboxTestResult
             {
                 TestsPassed = testResults.Count > 0,
