@@ -686,6 +686,16 @@ common-fabric:
 postgresql:
   enabled: true
   auth:
+    postgresPassword: "changeme"
+    username: "postgres"
+    password: "changeme"
+    database: "korenet"
+  primary:
+    service:
+      type: ClusterIP
+      ports:
+        postgresql: 5432
+  auth:
     postgresPassword: ""  # Set via environment variable POSTGRES_PASSWORD
     username: "korenet"
     password: ""  # Set via environment variable POSTGRES_USER_PASSWORD
@@ -1433,6 +1443,68 @@ bitcoin-service:
 cryptohost-service:
   enabled: true
 
+korenet-api:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "4.5.2"
+    pullPolicy: Always
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:8080"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: JWT__Issuer
+      value: "korenet.cloud"
+    - name: JWT__Audience
+      value: "api.korenet.cloud"
+    - name: ConnectionStrings__DefaultConnection
+      value: "Host=postgresql;Port=5432;Database=korenet;Username=postgres;Password=changeme"
+    - name: ConnectionStrings__RabbitMQ
+      value: "amqp://korenet:korenet-prod-rabbitmq@rabbitmq:5672/"
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/rate-limit: "1000"
+      nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    hosts:
+      - host: api.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: hooks.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: openbanking.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: settlement.korenet.cloud
+        paths:
+          - path: /api/open-banking/webhooks
+            pathType: Prefix
+      - host: auth.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - api.korenet.cloud
+          - hooks.korenet.cloud
+          - openbanking.korenet.cloud
+          - settlement.korenet.cloud
+          - auth.korenet.cloud
+
 payblockx-module:
   enabled: true
   
@@ -1504,6 +1576,16 @@ isdo-module:
 
 postgresql:
   enabled: true
+  auth:
+    postgresPassword: "changeme"
+    username: "postgres"
+    password: "changeme"
+    database: "korenet"
+  primary:
+    service:
+      type: ClusterIP
+      ports:
+        postgresql: 5432
   auth:
     postgresPassword: ""  # Set via environment variable POSTGRES_PASSWORD
     username: "korenet"
@@ -1608,6 +1690,16 @@ isdo-module:
 
 postgresql:
   enabled: true
+  auth:
+    postgresPassword: "changeme"
+    username: "postgres"
+    password: "changeme"
+    database: "korenet"
+  primary:
+    service:
+      type: ClusterIP
+      ports:
+        postgresql: 5432
   auth:
     postgresPassword: "korenet-postgres-password"
     database: "korenet"
@@ -2287,3 +2379,8 @@ stripe-webhook:
       value: "https://api.korenet.cloud/api/v1"
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
+korenet-api:
+  enabled: true
+  replicaCount: 2
+  image:
+    tag: "4.5.2"
