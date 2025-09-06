@@ -663,11 +663,6 @@ namespace KoreDoctor.Module.Services
         public List<TreatmentStep> RollbackSteps { get; set; } = new();
     }
 }
-||||||| merged common ancestors
-=======
-using System;
-using System.Threading.Tasks;
-using System.Collections.Generic;
 using System.Linq;
 using Common.Fabric.Audit;
 using KoreChain.Validators.Services;
