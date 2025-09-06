@@ -197,7 +197,6 @@ builder.Services.AddSwaggerGen(c =>
     });
 
 });
-<<<<<<< HEAD
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
@@ -206,11 +205,6 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
 });
-
-||||||| merged common ancestors
->>>>>>>>> Temporary merge branch 2
-=======
->>>>>>> origin/main
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
