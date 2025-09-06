@@ -21,14 +21,14 @@ namespace KoreNet.API.Services
         private readonly List<string> _quantumResolvers = new()
         {
             "8.8.8.8",
-            "1.1.1.1", 
+            "1.1.1.1",
             "9.9.9.9"
         };
 
         private readonly List<string> _supportedTLDs = new()
         {
             ".qfx",
-            ".skr", 
+            ".skr",
             ".kore"
         };
 
@@ -93,7 +93,7 @@ namespace KoreNet.API.Services
             return domain.ToLower() switch
             {
                 var d when d.Contains("freedom.qhs.korenet") => "192.0.2.1",
-                var d when d.Contains("api.qhs.korenet") => "192.0.2.2", 
+                var d when d.Contains("api.qhs.korenet") => "192.0.2.2",
                 var d when d.Contains("postman-sandbox.qhs.korenet") => "192.0.2.3",
                 var d when d.Contains("status.korenet") => "192.0.2.4",
                 _ => "192.0.2.100"

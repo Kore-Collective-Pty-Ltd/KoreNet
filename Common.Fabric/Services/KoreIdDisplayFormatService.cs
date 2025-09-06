@@ -15,13 +15,13 @@ namespace Common.Fabric.Services
     {
         private readonly ILogger<KoreIdDisplayFormatService> _logger;
         private readonly IAuditTrail _auditTrail;
-        
+
         // IMMUTABLE DISPLAY FORMAT RULES - NEVER CHANGE THESE
         private static readonly string DISPLAY_FORMAT_PATTERN = @"^KoreID\s+[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$";
         private static readonly string ID_FORMAT_PATTERN = @"^koreid-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$";
         private static readonly Regex DISPLAY_REGEX = new(DISPLAY_FORMAT_PATTERN, RegexOptions.Compiled);
         private static readonly Regex ID_REGEX = new(ID_FORMAT_PATTERN, RegexOptions.Compiled);
-        
+
         public KoreIdDisplayFormatService(ILogger<KoreIdDisplayFormatService> logger, IAuditTrail auditTrail)
         {
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -37,15 +37,15 @@ namespace Common.Fabric.Services
         {
             var timestamp = DateTime.UtcNow;
             var random = new Random();
-            
+
             // Generate 12 character segments (4-4-4)
             var segment1 = GenerateSegment(random);
             var segment2 = GenerateSegment(random);
             var segment3 = GenerateSegment(random);
-            
+
             var displayFormat = $"KoreID {segment1}-{segment2}-{segment3}";
             var idFormat = $"koreid-{segment1.ToLowerInvariant()}-{segment2.ToLowerInvariant()}-{segment3.ToLowerInvariant()}";
-            
+
             var koreIdPair = new KoreIdPair
             {
                 DisplayFormat = displayFormat,
@@ -54,7 +54,7 @@ namespace Common.Fabric.Services
                 GeneratedBy = context,
                 IsValid = true
             };
-            
+
             // IMMUTABLE AUDIT TRAIL
             await _auditTrail.LogAsync("KoreIdGenerated", new
             {
@@ -64,10 +64,10 @@ namespace Common.Fabric.Services
                 Timestamp = timestamp,
                 Source = "KoreIdDisplayFormatService.GenerateKoreIdAsync"
             });
-            
-            _logger.LogInformation("Generated KoreID: Display='{DisplayFormat}', ID='{IdFormat}', Context='{Context}'", 
+
+            _logger.LogInformation("Generated KoreID: Display='{DisplayFormat}', ID='{IdFormat}', Context='{Context}'",
                 displayFormat, idFormat, context);
-            
+
             return koreIdPair;
         }
 
@@ -83,7 +83,7 @@ namespace Common.Fabric.Services
                 VerifiedAt = DateTime.UtcNow,
                 VerifiedBy = context
             };
-            
+
             // Validate display format
             if (string.IsNullOrWhiteSpace(displayFormat))
             {
@@ -93,7 +93,7 @@ namespace Common.Fabric.Services
             {
                 result.Errors.Add($"Display format '{displayFormat}' does not match required pattern 'KoreID XXXX-XXXX-XXXX'");
             }
-            
+
             // Validate ID format
             if (string.IsNullOrWhiteSpace(idFormat))
             {
@@ -103,13 +103,13 @@ namespace Common.Fabric.Services
             {
                 result.Errors.Add($"ID format '{idFormat}' does not match required pattern 'koreid-xxxx-xxxx-xxxx'");
             }
-            
+
             // Validate correspondence between display and ID formats
             if (result.Errors.Count == 0)
             {
                 var displaySegments = ExtractSegmentsFromDisplay(displayFormat);
                 var idSegments = ExtractSegmentsFromId(idFormat);
-                
+
                 if (displaySegments == null || idSegments == null)
                 {
                     result.Errors.Add("Failed to extract segments from formats");
@@ -119,9 +119,9 @@ namespace Common.Fabric.Services
                     result.Errors.Add("Display format and ID format segments do not correspond");
                 }
             }
-            
+
             result.IsValid = result.Errors.Count == 0;
-            
+
             // IMMUTABLE AUDIT TRAIL
             await _auditTrail.LogAsync("KoreIdVerified", new
             {
@@ -133,18 +133,18 @@ namespace Common.Fabric.Services
                 Timestamp = result.VerifiedAt,
                 Source = "KoreIdDisplayFormatService.VerifyKoreIdAsync"
             });
-            
+
             if (result.IsValid)
             {
-                _logger.LogInformation("KoreID verification PASSED: Display='{DisplayFormat}', ID='{IdFormat}'", 
+                _logger.LogInformation("KoreID verification PASSED: Display='{DisplayFormat}', ID='{IdFormat}'",
                     displayFormat, idFormat);
             }
             else
             {
-                _logger.LogWarning("KoreID verification FAILED: Display='{DisplayFormat}', ID='{IdFormat}', Errors='{Errors}'", 
+                _logger.LogWarning("KoreID verification FAILED: Display='{DisplayFormat}', ID='{IdFormat}', Errors='{Errors}'",
                     displayFormat, idFormat, string.Join("; ", result.Errors));
             }
-            
+
             return result;
         }
 
@@ -163,8 +163,8 @@ namespace Common.Fabric.Services
                 Timestamp = DateTime.UtcNow,
                 Source = "KoreIdDisplayFormatService.TraceKoreIdUsageAsync"
             });
-            
-            _logger.LogInformation("KoreID traced: Display='{DisplayFormat}', ID='{IdFormat}', Component='{Component}', Operation='{Operation}'", 
+
+            _logger.LogInformation("KoreID traced: Display='{DisplayFormat}', ID='{IdFormat}', Component='{Component}', Operation='{Operation}'",
                 displayFormat, idFormat, component, operation);
         }
 
@@ -184,12 +184,12 @@ namespace Common.Fabric.Services
                 });
                 return null;
             }
-            
+
             var segments = ExtractSegmentsFromDisplay(displayFormat);
             if (segments == null) return null;
-            
+
             var idFormat = $"koreid-{segments[0].ToLowerInvariant()}-{segments[1].ToLowerInvariant()}-{segments[2].ToLowerInvariant()}";
-            
+
             await _auditTrail.LogAsync("KoreIdConverted", new
             {
                 From = displayFormat,
@@ -197,7 +197,7 @@ namespace Common.Fabric.Services
                 Type = "DisplayToId",
                 Timestamp = DateTime.UtcNow
             });
-            
+
             return idFormat;
         }
 
@@ -217,12 +217,12 @@ namespace Common.Fabric.Services
                 });
                 return null;
             }
-            
+
             var segments = ExtractSegmentsFromId(idFormat);
             if (segments == null) return null;
-            
+
             var displayFormat = $"KoreID {segments[0].ToUpperInvariant()}-{segments[1].ToUpperInvariant()}-{segments[2].ToUpperInvariant()}";
-            
+
             await _auditTrail.LogAsync("KoreIdConverted", new
             {
                 From = idFormat,
@@ -230,7 +230,7 @@ namespace Common.Fabric.Services
                 Type = "IdToDisplay",
                 Timestamp = DateTime.UtcNow
             });
-            
+
             return displayFormat;
         }
 
@@ -250,7 +250,7 @@ namespace Common.Fabric.Services
         {
             var match = DISPLAY_REGEX.Match(displayFormat);
             if (!match.Success) return null;
-            
+
             var segmentsPart = displayFormat.Substring(7); // Remove "KoreID "
             return segmentsPart.Split('-');
         }
@@ -259,7 +259,7 @@ namespace Common.Fabric.Services
         {
             var match = ID_REGEX.Match(idFormat);
             if (!match.Success) return null;
-            
+
             var segmentsPart = idFormat.Substring(7); // Remove "koreid-"
             return segmentsPart.Split('-');
         }
@@ -267,7 +267,7 @@ namespace Common.Fabric.Services
         private static bool SegmentsMatch(string[] displaySegments, string[] idSegments)
         {
             if (displaySegments.Length != 3 || idSegments.Length != 3) return false;
-            
+
             for (int i = 0; i < 3; i++)
             {
                 if (!string.Equals(displaySegments[i], idSegments[i], StringComparison.OrdinalIgnoreCase))
@@ -275,7 +275,7 @@ namespace Common.Fabric.Services
                     return false;
                 }
             }
-            
+
             return true;
         }
     }

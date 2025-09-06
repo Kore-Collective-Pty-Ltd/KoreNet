@@ -149,7 +149,7 @@ namespace Common.Fabric.Services
         public string GenerateSpecialKoreId(string prefix, string typeCode)
         {
             var baseKoreId = GenerateKoreIdDisplay(typeCode, null, "USD");
-            return baseKoreId.Replace(baseKoreId.Substring(0, 8), 
+            return baseKoreId.Replace(baseKoreId.Substring(0, 8),
                 DateTime.UtcNow.ToString("ddMMyy") + prefix.Substring(0, Math.Min(2, prefix.Length)).ToUpper());
         }
 
@@ -257,10 +257,10 @@ namespace Common.Fabric.Services
             var s6 = $"{sequences.ParentSeq:x4}{currentTreasury}{sequences.CurrentSeq:x4}{nonce:x3}";
 
             var displayId = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
-            
+
             var fullGuid = Guid.NewGuid();
             await StoreGuidLinkageAsync(displayId, fullGuid);
-            
+
             return displayId;
         }
 
@@ -273,7 +273,7 @@ namespace Common.Fabric.Services
         {
             if (string.IsNullOrEmpty(parentKoreId))
                 return "01";
-            
+
             await Task.Delay(1);
             return "01";
         }
@@ -282,7 +282,7 @@ namespace Common.Fabric.Services
         {
             if (string.IsNullOrEmpty(parentKoreId))
                 return "1";
-            
+
             await Task.Delay(1);
             return "1";
         }
@@ -291,7 +291,7 @@ namespace Common.Fabric.Services
         {
             if (string.IsNullOrEmpty(parentKoreId))
                 return "40001";
-            
+
             await Task.Delay(1);
             return "40001";
         }
@@ -360,7 +360,7 @@ namespace Common.Fabric.Services
         private int CalculateXorChecksum(string currencyHex)
         {
             if (currencyHex.Length != 3) return 0;
-            
+
             return int.Parse(currencyHex[0].ToString(), System.Globalization.NumberStyles.HexNumber) ^
                    int.Parse(currencyHex[1].ToString(), System.Globalization.NumberStyles.HexNumber) ^
                    int.Parse(currencyHex[2].ToString(), System.Globalization.NumberStyles.HexNumber);
