@@ -8,7 +8,9 @@ import subprocess
 import json
 import time
 import uuid
-from datetime import datetime
+import os
+import jwt
+from datetime import datetime, timedelta
 
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
@@ -27,7 +29,11 @@ def get_jwt_secret_from_pod(pod_name):
     return None
 
 def get_korenet_api_pod():
-    """Get the name of a running korenet-api pod"""
+    """Get the name of a running korenet-api or korevault-module-api pod"""
+    cmd = "kubectl get pods -n default | grep korevault-module-api | grep Running | head -1 | awk '{print $1}'"
+    stdout, stderr, code = run_kubectl_command(cmd)
+    if code == 0 and stdout:
+        return stdout
     cmd = "kubectl get pods -n korenet | grep korenet-api | grep Running | head -1 | awk '{print $1}'"
     stdout, stderr, code = run_kubectl_command(cmd)
     if code == 0 and stdout:
@@ -63,10 +69,10 @@ token = jwt.encode(payload, secret.encode('utf-8'), algorithm="HS256")
 print(token)
 '''
     
-    write_cmd = f"kubectl exec -n korenet {pod_name} -- sh -c 'cat > /tmp/gen_jwt.py << \"EOF\"\n{jwt_script}\nEOF'"
+    write_cmd = f"kubectl exec -n default {pod_name} -- sh -c 'cat > /tmp/gen_jwt.py << \"EOF\"\n{jwt_script}\nEOF'"
     run_kubectl_command(write_cmd)
     
-    exec_cmd = f"kubectl exec -n korenet {pod_name} -- python3 /tmp/gen_jwt.py"
+    exec_cmd = f"kubectl exec -n default {pod_name} -- python3 /tmp/gen_jwt.py"
     stdout, stderr, code = run_kubectl_command(exec_cmd)
     
     if code == 0 and stdout:
@@ -108,8 +114,12 @@ def main():
     print("📋 Getting JWT secret from pod environment...")
     jwt_secret = get_jwt_secret_from_pod(pod_name)
     if not jwt_secret:
-        print("❌ Failed to get JWT secret from pod environment")
-        return False
+        print("⚠️ Pod JWT secret not found, trying environment variable...")
+        jwt_secret = os.environ.get('JWT_SECRET')
+        if not jwt_secret:
+            print("❌ Failed to get JWT secret from pod or environment")
+            return False
+        print("✅ Using JWT secret from environment variable")
     print(f"✅ JWT secret retrieved: {len(jwt_secret)} characters")
     
     print("🔑 Generating JWT token server-side...")
