@@ -176,10 +176,6 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Check KoreNet API configuration and try again")
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
 Execute $8.5M USD FIToFI Customer Credit Transfer to Bank of America
 Real settlement from KORENET-INF01-USD8500K-20250813 to Bank of America account 138135116634
 Using PACS webhook endpoint that bypassed authentication successfully in previous settlements

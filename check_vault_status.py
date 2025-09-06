@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Check vault status for 4one7 Movement vault and other configured vaults
@@ -10,10 +9,13 @@ import json
 import urllib3
 from datetime import datetime
 import sys
+import os
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "https://api.korenet.cloud/api"
+LOCAL_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    LOCAL_API_URL = "http://localhost:8081/api"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # KCSA vault used as 4one7 Movement vault
 
 def check_api_connectivity():
@@ -24,7 +26,7 @@ def check_api_connectivity():
     
     try:
         response = requests.get(
-            f"{LOCAL_API_URL}/api/health",
+            f"{LOCAL_API_URL}/health",
             timeout=5
         )
         
@@ -49,7 +51,7 @@ def get_all_vaults():
     
     try:
         response = requests.get(
-            f"{LOCAL_API_URL}/api/vault/all",
+            f"{LOCAL_API_URL}/vault/all",
             headers={
                 "Content-Type": "application/json"
             },
@@ -100,7 +102,7 @@ def get_vault_balance(vault_id):
     
     try:
         response = requests.get(
-            f"{LOCAL_API_URL}/api/vault/{vault_id}/balance",
+            f"{LOCAL_API_URL}/vault/{vault_id}/balance",
             headers={
                 "Content-Type": "application/json"
             },
@@ -148,7 +150,7 @@ def get_4one7_vault_details():
     
     try:
         response = requests.get(
-            f"{LOCAL_API_URL}/api/vault/{KCSA_VAULT_ID}",
+            f"{LOCAL_API_URL}/vault/{KCSA_VAULT_ID}",
             headers={
                 "Content-Type": "application/json"
             },
@@ -213,8 +215,8 @@ def check_infrastructure_services():
         "KoreNet API": f"{LOCAL_API_URL}",
         "Fabric.Data gRPC": "korenet-fabric-data:5001",
         "QuantumPostman": f"{LOCAL_API_URL}/qpm/v3",
-        "Transfer Service": f"{LOCAL_API_URL}/api/transfer",
-        "Vault Service": f"{LOCAL_API_URL}/api/vault"
+        "Transfer Service": f"{LOCAL_API_URL}/transfer",
+        "Vault Service": f"{LOCAL_API_URL}/vault"
     }
     
     service_status = {}
@@ -340,128 +342,6 @@ if __name__ == "__main__":
         print("   Start KoreNet API and Fabric.Data services first")
     
     sys.exit(0 if api_online else 1)
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-Check vault status for 4one7 Movement vault and other configured vaults
-Provides comprehensive vault balance, configuration, and operational status
-"""
-
-import requests
-import json
-import urllib3
-from datetime import datetime
-import sys
-
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
-import os
-LOCAL_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-if os.getenv("ENVIRONMENT") == "development":
-    LOCAL_API_URL = "http://localhost:8081/api"
-KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # KCSA vault used as 4one7 Movement vault
-
-def check_api_connectivity():
-    """Check if the KoreNet API is accessible"""
-    
-    print("🔌 CHECKING KORENET API CONNECTIVITY")
-    print("=" * 50)
-    
-    try:
-        response = requests.get(
-            f"{LOCAL_API_URL}/health",
-            timeout=5
-        )
-        
-        if response.status_code == 200:
-            print(f"✅ KoreNet API is ONLINE at {LOCAL_API_URL}")
-            return True
-        else:
-            print(f"⚠️  KoreNet API responded with status {response.status_code}")
-            return False
-            
-    except Exception as e:
-        print(f"❌ KoreNet API is OFFLINE: {e}")
-        print(f"   Connection refused to {LOCAL_API_URL}")
-        print(f"   Infrastructure services are not running")
-        return False
-
-def get_all_vaults():
-    """Retrieve all configured vaults"""
-    
-    print(f"\n🏦 RETRIEVING ALL CONFIGURED VAULTS")
-    print("=" * 50)
-    
-    try:
-        response = requests.get(
-            f"{LOCAL_API_URL}/vault/all",
-            headers={
-                "Content-Type": "application/json"
-            },
-            timeout=10
-        )
-        
-        print(f"📡 API Response Status: {response.status_code}")
-        
-        if response.status_code == 200:
-            vaults = response.json()
-            
-            print(f"✅ FOUND {len(vaults)} CONFIGURED VAULTS")
-            
-            for i, vault in enumerate(vaults, 1):
-                vault_id = vault.get('vaultId', 'N/A')
-                owner = vault.get('ownerId', 'N/A')
-                balance = vault.get('balance', 0)
-                currency = vault.get('currency', 'USD')
-                vault_type = vault.get('vaultType', 'Unknown')
-                
-                print(f"\n   {i}. Vault ID: {vault_id}")
-                print(f"      Owner: {owner}")
-                print(f"      Balance: {balance:,.2f} {currency}")
-                print(f"      Type: {vault_type}")
-                
-                if vault_id == KCSA_VAULT_ID:
-                    print(f"      🎯 THIS IS THE 4ONE7 MOVEMENT VAULT")
-            
-            return vaults
-        else:
-            print(f"❌ Failed to retrieve vaults with status {response.status_code}")
-            try:
-                error_data = response.json()
-                print(f"Error: {error_data.get('error', 'Unknown error')}")
-            except:
-                print(f"Raw response: {response.text}")
-            return None
-            
-    except Exception as e:
-        print(f"❌ Vault retrieval error: {e}")
-        return None
-
-def get_vault_balance(vault_id):
-    """Get detailed balance for a specific vault"""
-    
-    print(f"\n💰 CHECKING VAULT BALANCE: {vault_id}")
-    print("=" * 60)
-    
-    try:
-        response = requests.get(
-            f"{LOCAL_API_URL}/vault/{vault_id}/balance",
-            headers={
-                "Content-Type": "application/json"
-            },
-            timeout=10
-        )
-        
-        print(f"📡 Balance Check Response Status: {response.status_code}")
-        
-        if response.status_code == 200:
-            balance_info = response.json()
-            
-            balance = balance_info.get('balance', 0)
-            currency = balance_info.get('currency', 'USD')
-            available_balance = balance_info.get('availableBalance', balance)
-            escrow_balance = balance_info.get('escrowBalance', 0)
             
             print(f"✅ VAULT BALANCE RETRIEVED")
             print(f"   Total Balance: {balance:,.2f} {currency}")

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 KoreNet Additional PACS.008.001.08 Messages Processing
@@ -401,11 +400,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-KoreNet Additional PACS.008.001.08 Messages Processing
 Process all additional payment messages shared by user and generate comprehensive PDFs
 """
 

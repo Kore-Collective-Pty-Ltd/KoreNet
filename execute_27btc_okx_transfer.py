@@ -153,10 +153,7 @@ def main():
 
 if __name__ == "__main__":
     main()
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
+
 Execute the actual 27 BTC transfer from KCSA vault to OKX exchange account
 """
 
