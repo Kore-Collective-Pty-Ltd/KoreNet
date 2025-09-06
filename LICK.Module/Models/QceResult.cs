@@ -2,13 +2,11 @@ namespace LICK.Module.Models
 {
     public sealed class QceResult
     {
-        public bool Certified { get; set; }
-        public double SigmaApplied { get; set; }
-        public string Scope { get; set; }
-        public double Adjusted { get; set; }
-        
-        public QceResult() { }
-        
+        public bool Certified { get; init; }
+        public double SigmaApplied { get; init; }
+        public string Scope { get; init; }
+        public double Adjusted { get; init; }
+
         public QceResult(bool certified, double sigmaApplied, string scope, double adjusted)
         {
             Certified = certified;
