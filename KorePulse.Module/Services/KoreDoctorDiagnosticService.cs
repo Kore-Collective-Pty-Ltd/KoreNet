@@ -311,21 +311,21 @@ namespace KorePulse.Module.Services
         private async Task LogDiagnosisAsync(DiagnosisResult diagnosis)
         {
 
-                _logger.LogInformation("KoreDoctorDiagnosis: {DiagnosisId} {DiagnosisType} Score:{OverallHealthScore} Severity:{Severity} Time:{DiagnosisTimeMs}ms Anomalies:{AnomalyCount} Compliance:{ComplianceIssueCount} Treatments:{TreatmentCount}",
-                diagnosis.DiagnosisId,
-                diagnosis.DiagnosisType,
-                diagnosis.OverallHealthScore,
-                diagnosis.Severity,
-                diagnosis.DiagnosisTimeMs,
-                diagnosis.DetectedAnomalies?.Count ?? 0,
-                diagnosis.ComplianceIssues?.Count ?? 0,
-                diagnosis.RecommendedTreatments?.Count ?? 0);
+            _logger.LogInformation("KoreDoctorDiagnosis: {DiagnosisId} {DiagnosisType} Score:{OverallHealthScore} Severity:{Severity} Time:{DiagnosisTimeMs}ms Anomalies:{AnomalyCount} Compliance:{ComplianceIssueCount} Treatments:{TreatmentCount}",
+            diagnosis.DiagnosisId,
+            diagnosis.DiagnosisType,
+            diagnosis.OverallHealthScore,
+            diagnosis.Severity,
+            diagnosis.DiagnosisTimeMs,
+            diagnosis.DetectedAnomalies?.Count ?? 0,
+            diagnosis.ComplianceIssues?.Count ?? 0,
+            diagnosis.RecommendedTreatments?.Count ?? 0);
             await Task.CompletedTask;
         }
 
         private async Task LogAnomalyAsync(SystemAnomaly anomaly)
         {
-            _logger.LogWarning("SystemAnomaly: {AnomalyId} {Type} {Description} {Severity}", 
+            _logger.LogWarning("SystemAnomaly: {AnomalyId} {Type} {Description} {Severity}",
                 anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
             await Task.CompletedTask;
         }

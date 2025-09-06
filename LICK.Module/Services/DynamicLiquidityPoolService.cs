@@ -35,7 +35,7 @@ namespace LICK.Module.Services
         public async Task<LiquidityPoolResult> CalculateDynamicPoolAsync(DynamicPoolRequest request)
         {
             var calculationId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("DynamicPoolCalculationStarted", new
             {
                 calculationId,
@@ -87,37 +87,37 @@ namespace LICK.Module.Services
         private async Task<List<string>> CheckArbitrageTriggers(DynamicPoolRequest request)
         {
             await Task.Delay(50);
-            
+
             var triggers = new List<string>();
-            
+
             foreach (var vault in request.VaultBalances)
             {
                 var vaultId = vault.Key;
                 var balance = vault.Value;
-                
+
                 if (vaultId.Contains("EUR") && balance < 50000000000.0)
                 {
                     triggers.Add($"EUR vault {vaultId} below minimum reserve");
                 }
-                
+
                 if (vaultId.Contains("USD") && balance < 40000000000.0)
                 {
                     triggers.Add($"USD vault {vaultId} below minimum reserve");
                 }
-                
+
                 var imbalanceRatio = Math.Abs(balance - request.TotalDebits / request.VaultBalances.Count) / balance;
                 if (imbalanceRatio > 0.15)
                 {
                     triggers.Add($"Vault {vaultId} liquidity imbalance > 15%");
                 }
             }
-            
+
             var currentHour = DateTime.UtcNow.Hour;
             if (currentHour >= 8 && currentHour <= 16)
             {
                 triggers.Add("ECB FX window active - arbitrage opportunities available");
             }
-            
+
             return triggers;
         }
 
@@ -125,7 +125,7 @@ namespace LICK.Module.Services
         {
             var rebalancingId = Guid.NewGuid().ToString();
             var startTime = DateTime.UtcNow;
-            
+
             await _auditTrail.LogAsync("RebalancingStarted", new
             {
                 rebalancingId,
@@ -219,7 +219,7 @@ namespace LICK.Module.Services
         {
             var testId = Guid.NewGuid().ToString();
             var startTime = DateTime.UtcNow;
-            
+
             await _auditTrail.LogAsync("StressTestStarted", new
             {
                 testId,
@@ -290,7 +290,7 @@ namespace LICK.Module.Services
         {
             var optimizationId = Guid.NewGuid().ToString();
             var startTime = DateTime.UtcNow;
-            
+
             await _auditTrail.LogAsync("LiquidityOptimizationStarted", new
             {
                 optimizationId,
@@ -389,8 +389,8 @@ namespace LICK.Module.Services
         {
             foreach (var action in actions)
             {
-                await _auditTrail.LogAsync("RebalancingActionExecuted", new 
-                { 
+                await _auditTrail.LogAsync("RebalancingActionExecuted", new
+                {
                     actionType = action.Type,
                     amount = action.Amount,
                     description = action.Description
@@ -408,7 +408,7 @@ namespace LICK.Module.Services
         private List<string> GenerateStressTestRecommendations(bool isStable, double margin, double stressRatio)
         {
             var recommendations = new List<string>();
-            
+
             if (!isStable)
             {
                 recommendations.Add("CRITICAL: Increase reserve capacity immediately");
@@ -449,7 +449,7 @@ namespace LICK.Module.Services
         private async Task<List<OptimizationStep>> GenerateOptimizationStepsAsync(LiquidityOptimizationRequest request, double currentEfficiency)
         {
             await Task.Delay(50);
-            
+
             var steps = new List<OptimizationStep>();
             var efficiencyGap = request.TargetEfficiency - currentEfficiency;
 

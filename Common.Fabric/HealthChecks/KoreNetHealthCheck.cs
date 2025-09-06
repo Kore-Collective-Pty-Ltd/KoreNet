@@ -10,7 +10,7 @@ namespace Common.Fabric.HealthChecks
         private readonly IOptionsMonitor<BankingOptions> _bankingOptions;
         private readonly IOptionsMonitor<GovernanceOptions> _governanceOptions;
         private readonly ILogger<KoreNetHealthCheck> _logger;
-        
+
         public KoreNetHealthCheck(
             IOptionsMonitor<BankingOptions> bankingOptions,
             IOptionsMonitor<GovernanceOptions> governanceOptions,
@@ -20,16 +20,16 @@ namespace Common.Fabric.HealthChecks
             _governanceOptions = governanceOptions;
             _logger = logger;
         }
-        
+
         public async Task<HealthCheckResult> CheckHealthAsync(
-            HealthCheckContext context, 
+            HealthCheckContext context,
             CancellationToken cancellationToken = default)
         {
             try
             {
                 var banking = _bankingOptions.CurrentValue;
                 var governance = _governanceOptions.CurrentValue;
-                
+
                 var data = new Dictionary<string, object>
                 {
                     ["banking_features_enabled"] = banking.Features.EscrowEnabled && banking.Features.STPEnabled,
@@ -39,7 +39,7 @@ namespace Common.Fabric.HealthChecks
                     ["production_mode"] = true,
                     ["timestamp"] = DateTime.UtcNow
                 };
-                
+
                 return HealthCheckResult.Healthy("KoreNet services operational", data);
             }
             catch (Exception ex)

@@ -390,12 +390,12 @@ namespace KoreChain.Validators.Services
             try
             {
                 var mempoolResponse = await _httpClient.GetAsync($"{_mempoolApiUrl}/v1/fees/recommended");
-                
+
                 if (mempoolResponse.IsSuccessStatusCode)
                 {
                     var mempoolContent = await mempoolResponse.Content.ReadAsStringAsync();
                     var feeData = JsonConvert.DeserializeObject<dynamic>(mempoolContent);
-                    
+
                     int recommendedFee = priority.ToLower() switch
                     {
                         "economy" => (int)(feeData?.economyFee ?? 1),
@@ -537,7 +537,7 @@ namespace KoreChain.Validators.Services
                 }
 
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
@@ -629,7 +629,7 @@ namespace KoreChain.Validators.Services
                 }
 
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
@@ -639,7 +639,7 @@ namespace KoreChain.Validators.Services
                     if (utxos != null && utxos.Count >= minUtxoCount)
                     {
                         var consolidationAddress = _configuration["KoreChain:Validators:Bitcoin:VaultAddress"] ?? "bc1qkcsa7vault8address9example0000000000000";
-                        
+
                         var totalAmount = 0.0;
                         foreach (var utxo in utxos)
                         {
@@ -651,7 +651,7 @@ namespace KoreChain.Validators.Services
                         if (consolidationAmount > 0)
                         {
                             var consolidationResult = await CreateBitcoinTransactionAsync(consolidationAddress, consolidationAmount, "BTC");
-                            
+
                             await _auditTrail.LogAsync("BitcoinUtxoConsolidation", new
                             {
                                 utxoCount = utxos.Count,
@@ -737,7 +737,7 @@ namespace KoreChain.Validators.Services
                 }
 
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
@@ -765,7 +765,7 @@ namespace KoreChain.Validators.Services
                 }
 
                 var basicValidation = address.StartsWith("1") || address.StartsWith("3") || address.StartsWith("bc1");
-                
+
                 return new KoreChain.Validators.Types.AddressValidationResult
                 {
                     Success = true,
@@ -812,7 +812,7 @@ namespace KoreChain.Validators.Services
                 }
 
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
@@ -877,7 +877,7 @@ namespace KoreChain.Validators.Services
                 }
 
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
@@ -963,7 +963,7 @@ namespace KoreChain.Validators.Services
                 }
 
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();

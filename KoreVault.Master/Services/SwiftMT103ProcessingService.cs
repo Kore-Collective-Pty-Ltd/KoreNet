@@ -35,7 +35,7 @@ namespace KoreVault.Master.Services
         public async Task<SwiftMT103Result> ProcessMT103MessageAsync(SwiftMT103Request request)
         {
             var messageId = $"MT103-KORE-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
-            
+
             await _auditTrail.LogAsync("SwiftMT103ProcessingStarted", new
             {
                 messageId,
@@ -74,7 +74,7 @@ namespace KoreVault.Master.Services
         public async Task<SwiftMXResult> ProcessMXMessageAsync(SwiftMXRequest request)
         {
             var messageId = $"PACS.008.001.08-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
-            
+
             await _auditTrail.LogAsync("SwiftMXProcessingStarted", new
             {
                 messageId,
@@ -110,7 +110,7 @@ namespace KoreVault.Master.Services
         public async Task<SwiftRoutingResult> RoutePaymentAsync(SwiftRoutingRequest request)
         {
             var routingId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("SwiftRoutingStarted", new
             {
                 routingId,
@@ -198,9 +198,9 @@ AUTHORIZATION: {request.Authorization}
         private async Task<List<SwiftRoutingHop>> CalculateOptimalRoutingAsync(SwiftRoutingRequest request)
         {
             await Task.Delay(100);
-            
+
             var hops = new List<SwiftRoutingHop>();
-            
+
             hops.Add(new SwiftRoutingHop
             {
                 HopNumber = 1,
@@ -256,7 +256,7 @@ AUTHORIZATION: {request.Authorization}
         private async Task<ComplianceScreeningResult> ApplyComplianceScreeningAsync(SwiftMT103Request request)
         {
             await Task.Delay(50);
-            
+
             return new ComplianceScreeningResult
             {
                 Status = "PASSED",
@@ -270,10 +270,10 @@ AUTHORIZATION: {request.Authorization}
         private async Task<QuantumEncryptionResult> ApplyQuantumEncryptionAsync(string message)
         {
             await Task.Delay(100);
-            
+
             var signature = $"CRYSTALS_DILITHIUM_{DateTime.UtcNow.Ticks}";
             var encryptedHash = await _encryption.GenerateHashAsync(message + signature);
-            
+
             return new QuantumEncryptionResult
             {
                 IsEncrypted = true,
@@ -301,7 +301,7 @@ AUTHORIZATION: {request.Authorization}
                     "BOFAUS3N" => 65.0,
                     _ => 125.0
                 };
-                
+
                 feeBreakdown[hop.BankName] = fee;
                 totalFees += fee;
             }

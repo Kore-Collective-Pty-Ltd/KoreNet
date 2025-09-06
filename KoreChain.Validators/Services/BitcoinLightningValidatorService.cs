@@ -114,7 +114,7 @@ namespace KoreChain.Validators.Services
                 });
 
                 var channelId = $"channel_{DateTime.UtcNow.Ticks}";
-                
+
                 return new KoreChain.Validators.Types.LightningChannelResult
                 {
                     Success = true,
