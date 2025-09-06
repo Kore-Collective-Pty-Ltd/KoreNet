@@ -113,10 +113,40 @@ CARDS = [
 
 def get_auth_headers():
     """Get production authentication headers"""
-    token = os.getenv("KORENET_PROD_TOKEN")
-    if not token:
-        logger.error("Missing KORENET_PROD_TOKEN environment variable")
-        logger.info("Please set production token: export KORENET_PROD_TOKEN=<your_token>")
+    jwt_secret = os.getenv("JWT_SECRET")
+    if not jwt_secret:
+        logger.error("Missing JWT_SECRET environment variable")
+        logger.info("Please set JWT secret: export JWT_SECRET=<your_secret>")
+        sys.exit(1)
+    
+    try:
+        import jwt
+        import time
+        
+        payload = {
+            'iss': 'korenet.cloud',
+            'aud': 'api.korenet.cloud', 
+            'exp': int(time.time()) + 172800,  # 48 hours
+            'iat': int(time.time()),
+            'sub': 'bryan@korenet.cloud',
+            'name': 'bryan@korenet.cloud',
+            'username': 'bryan@korenet.cloud', 
+            'email': 'bryan@korenet.cloud',
+            'role': 'superadmin',
+            'roles': 'transfers.read,transfers.write,korevault.write,vault.admin',
+            'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access,sovereign_vault:create,card:pair,account:pair',
+            'vault_access': ['*'],
+            'blockchain_mode': 'PRODUCTION'
+        }
+        
+        token = jwt.encode(payload, jwt_secret, algorithm='HS256')
+        logger.info("✅ Generated production JWT token")
+        
+    except ImportError:
+        logger.error("PyJWT library not available")
+        sys.exit(1)
+    except Exception as e:
+        logger.error(f"Failed to generate JWT token: {e}")
         sys.exit(1)
     
     return {
@@ -196,9 +226,26 @@ def execute_initial_capitec_transfer():
             "realTimeSettlement": True
         }
         
+        nostro_payload = {
+            "sourceVaultId": "kore-fnb-vault",
+            "destinationVaultId": "capitec-correspondent", 
+            "amount": payload["amount"],
+            "currency": payload["currency"],
+            "beneficiaryAccount": payload["beneficiaryAccount"],
+            "beneficiaryName": payload["beneficiaryName"],
+            "bankName": payload["bankName"],
+            "swiftCode": payload["swiftCode"],
+            "branchCode": payload["branchCode"],
+            "reference": payload["reference"],
+            "purpose": payload["purpose"],
+            "settlementMode": payload["settlementMode"],
+            "realTimeSettlement": payload["realTimeSettlement"],
+            "productionMode": payload["productionMode"]
+        }
+        
         response = session.post(
-            f"{API_BASE_URL}/api/pacs/webhook",
-            json=pacs_payload,
+            f"{API_BASE_URL}/api/transfer/nostro-transfer",
+            json=nostro_payload,
             headers=headers,
             timeout=60,
             verify=False

@@ -32,12 +32,12 @@ def get_korenet_api_pod():
     """Get the name of a running korenet-api or korevault-module-api pod"""
     cmd = "kubectl get pods -n default | grep korevault-module-api | grep Running | head -1 | awk '{print $1}'"
     stdout, stderr, code = run_kubectl_command(cmd)
-    if code == 0 and stdout:
-        return stdout
+    if code == 0 and stdout.strip():
+        return stdout.strip()
     cmd = "kubectl get pods -n korenet | grep korenet-api | grep Running | head -1 | awk '{print $1}'"
     stdout, stderr, code = run_kubectl_command(cmd)
-    if code == 0 and stdout:
-        return stdout
+    if code == 0 and stdout.strip():
+        return stdout.strip()
     return None
 
 def generate_jwt_token_server_side(pod_name, jwt_secret):
