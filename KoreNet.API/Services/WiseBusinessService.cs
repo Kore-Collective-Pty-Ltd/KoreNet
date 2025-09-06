@@ -923,6 +923,7 @@ namespace KoreNet.API.Services
         public string TargetCurrency { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+<<<<<<< HEAD
 }
 <<<<<<< HEAD
 ||||||| parent of 19cb9f30 (fix: Complete merge conflict resolution in WiseBusinessService.cs and other files)
@@ -1491,12 +1492,28 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Initiating Wise Business transfer from vault {VaultId} to Euro account for {Amount} {Currency}",
                     request.VaultId, request.Amount, request.Currency);
+||||||| parent of 18bd6eb1 (fix: Resolve LICK.Module interface implementation and WiseBusinessService syntax errors for CI build)
+}
+        {
+            try
+            {
+                _logger.LogInformation("Initiating Wise Business transfer from vault {VaultId} to Euro account for {Amount} {Currency}",
+                    request.VaultId, request.Amount, request.Currency);
+=======
+>>>>>>> 18bd6eb1 (fix: Resolve LICK.Module interface implementation and WiseBusinessService syntax errors for CI build)
 
-                var quote = await GetTransferQuoteAsync(request.Amount, request.Currency);
-                if (!quote.Success)
-                {
-                    throw new InvalidOperationException($"Failed to get transfer quote: {quote.Error}");
-                }
+    public async Task<WiseBusinessTransferResult> TransferToEuroAccountAsync(WiseBusinessTransferRequest request)
+    {
+        try
+        {
+            _logger.LogInformation("Initiating Wise Business transfer from vault {VaultId} to Euro account for {Amount} {Currency}",
+                request.VaultId, request.Amount, request.Currency);
+
+            var quote = await GetTransferQuoteAsync(request.Amount, request.Currency);
+            if (!quote.Success)
+            {
+                throw new InvalidOperationException($"Failed to get transfer quote: {quote.Error}");
+            }
 
                 var transferPayload = new
                 {
@@ -1540,6 +1557,23 @@ namespace KoreNet.API.Services
                     _logger.LogError("Wise Business transfer funding failed: {StatusCode} - {Content}", fundingResponse.StatusCode, fundingError);
                     throw new HttpRequestException($"Wise funding error: {fundingResponse.StatusCode} - {fundingError}");
                 }
+
+                return new WiseBusinessTransferResult
+                {
+                    Success = true,
+                    TransferId = "transfer_completed",
+                    QuoteId = quote.QuoteId,
+                    Status = "completed",
+                    Amount = request.Amount,
+                    Currency = request.Currency
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in TransferToEuroAccountAsync");
+                return new WiseBusinessTransferResult { Success = false, Error = ex.Message };
+            }
+        }
 
         public async Task<WiseAccountBalance> GetEuroAccountBalanceAsync()
         {
