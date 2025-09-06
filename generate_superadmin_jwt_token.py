@@ -315,9 +315,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
 """
 Generate JWT superadmin token for KoreNet API production use
 Replacement for broken benjii dashboard API key creation

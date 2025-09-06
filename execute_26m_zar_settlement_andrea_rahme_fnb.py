@@ -176,10 +176,6 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Check KoreNet API configuration and try again")
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
 Execute R26M ZAR FIToFI Customer Credit Transfer to Andrea Rahme at First National Bank
 Real settlement from KORENET-INF01-ZAR26M-20250813 to Andrea Rahme account 62780639319
 Using PACS webhook endpoint that bypassed authentication successfully in previous settlements

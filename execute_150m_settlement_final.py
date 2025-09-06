@@ -189,8 +189,6 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Check KoreNet API configuration and authentication")
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Execute $150M USD FIToFI Customer Credit Transfer
