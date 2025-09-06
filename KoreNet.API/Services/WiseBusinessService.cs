@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 using System.Text;
 using System.Text.Json;
 using Common.Fabric.Audit;
@@ -43,105 +42,6 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiToken}");
             _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Enterprise/1.0");
-        }
-
-        public async Task<WiseBusinessTransferResult> TransferFromVaultToEuroAccountAsync(WiseBusinessTransferRequest request)
-        {
-            try
-            {
-                _logger.LogInformation("Initiating Wise Business transfer from vault {VaultId} to Euro account for {Amount} {Currency}",
-                    request.VaultId, request.Amount, request.Currency);
-
-                var quote = await GetTransferQuoteAsync(request.Amount, request.Currency);
-                if (!quote.Success)
-                {
-                    throw new InvalidOperationException($"Failed to get transfer quote: {quote.Error}");
-                }
-
-                var transferPayload = new
-                {
-                    targetAccount = _euroAccountId,
-                    quoteUuid = quote.QuoteId,
-                    customerTransactionId = request.TransactionId,
-                    details = new
-                    {
-                        reference = $"KoreNet Vault Transfer - {request.VaultId}",
-                        transferPurpose = "verification.transfers.purpose.pay.bills",
-                        sourceOfFunds = "verification.source.of.funds.other"
-                    }
-                };
-
-                var jsonPayload = JsonSerializer.Serialize(transferPayload);
-                var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
-
-                var response = await _httpClient.PostAsync($"{_baseUrl}/v1/transfers", content);
-                var responseContent = await response.Content.ReadAsStringAsync();
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    _logger.LogError("Wise Business transfer failed: {StatusCode} - {Content}", response.StatusCode, responseContent);
-                    throw new HttpRequestException($"Wise API error: {response.StatusCode} - {responseContent}");
-                }
-
-                var transferResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                var transferId = transferResponse.GetProperty("id").GetInt32();
-
-                var fundingPayload = new
-                {
-                    type = "BALANCE"
-                };
-
-                var fundingContent = new StringContent(JsonSerializer.Serialize(fundingPayload), Encoding.UTF8, "application/json");
-                var fundingResponse = await _httpClient.PostAsync($"{_baseUrl}/v3/profiles/{_profileId}/transfers/{transferId}/payments", fundingContent);
-
-                if (!fundingResponse.IsSuccessStatusCode)
-                {
-                    var fundingError = await fundingResponse.Content.ReadAsStringAsync();
-                    _logger.LogError("Wise Business transfer funding failed: {StatusCode} - {Content}", fundingResponse.StatusCode, fundingError);
-                    throw new HttpRequestException($"Wise funding error: {fundingResponse.StatusCode} - {fundingError}");
-                }
-
-                await _auditTrail.LogAsync("WiseBusinessTransfer", new
-                {
-                    vaultId = request.VaultId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    wiseTransferId = transferId,
-                    quoteId = quote.QuoteId,
-                    euroAccountId = _euroAccountId
-                });
-
-                _logger.LogInformation("Wise Business transfer completed successfully: Transfer ID {TransferId}", transferId);
-
-                return new WiseBusinessTransferResult
-                {
-                    Success = true,
-                    TransferId = transferId.ToString(),
-                    QuoteId = quote.QuoteId,
-                    Status = "transfer_initiated",
-                    EuroAccountId = _euroAccountId,
-                    Amount = request.Amount,
-                    Currency = request.Currency
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing Wise Business transfer from vault {VaultId}", request.VaultId);
-
-                await _auditTrail.LogAsync("WiseBusinessTransferError", new
-                {
-                    vaultId = request.VaultId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    error = ex.Message
-                });
-
-                return new WiseBusinessTransferResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
-            }
         }
 
         public async Task<WiseAccountBalance> GetEuroAccountBalanceAsync()
@@ -307,55 +207,6 @@ namespace KoreNet.API.Services
         public string Error { get; set; } = string.Empty;
     }
 }
-||||||| merged common ancestors
-=======
-using System.Text;
-using System.Text.Json;
-using Common.Fabric.Audit;
-using KoreNet.API.Models;
-
-namespace KoreNet.API.Services
-{
-    public interface IWiseBusinessService
-    {
-        Task<WiseBusinessTransferResult> TransferFromVaultToEuroAccountAsync(WiseBusinessTransferRequest request);
-        Task<WiseAccountBalance> GetEuroAccountBalanceAsync();
-        Task<WiseTransferQuote> GetTransferQuoteAsync(decimal amount, string sourceCurrency);
-        Task<WiseBusinessTransferResult> TransferToBeneficiaryAsync(WiseBeneficiaryRequest req, CancellationToken ct = default);
-    }
-
-    public class WiseBusinessService : IWiseBusinessService
-    {
-        private readonly HttpClient _httpClient;
-        private readonly IConfiguration _configuration;
-        private readonly IAuditTrail _auditTrail;
-        private readonly ILogger<WiseBusinessService> _logger;
-        private readonly string _apiToken;
-        private readonly string _profileId;
-        private readonly string _euroAccountId;
-        private readonly string _baseUrl;
-
-        public WiseBusinessService(
-            HttpClient httpClient,
-            IConfiguration configuration,
-            IAuditTrail auditTrail,
-            ILogger<WiseBusinessService> logger)
-        {
-            _httpClient = httpClient;
-            _configuration = configuration;
-            _auditTrail = auditTrail;
-            _logger = logger;
-
-            _apiToken = _configuration["WiseBusiness:ApiToken"] ?? throw new InvalidOperationException("Wise Business API token not configured");
-            _profileId = _configuration["WiseBusiness:ProfileId"] ?? throw new InvalidOperationException("Wise Business Profile ID not configured");
-            _euroAccountId = _configuration["WiseBusiness:EuroAccountId"] ?? throw new InvalidOperationException("Wise Business Euro Account ID not configured");
-            _baseUrl = _configuration["WiseBusiness:BaseUrl"] ?? "https://api.wise.com";
-
-            _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiToken}");
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Enterprise/1.0");
-        }
-
-        public async Task<WiseBusinessTransferResult> TransferFromVaultToEuroAccountAsync(WiseBusinessTransferRequest request)
         {
             try
             {
@@ -410,49 +261,6 @@ namespace KoreNet.API.Services
                     _logger.LogError("Wise Business transfer funding failed: {StatusCode} - {Content}", fundingResponse.StatusCode, fundingError);
                     throw new HttpRequestException($"Wise funding error: {fundingResponse.StatusCode} - {fundingError}");
                 }
-
-                await _auditTrail.LogAsync("WiseBusinessTransfer", new
-                {
-                    vaultId = request.VaultId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    wiseTransferId = transferId,
-                    quoteId = quote.QuoteId,
-                    euroAccountId = _euroAccountId
-                });
-
-                _logger.LogInformation("Wise Business transfer completed successfully: Transfer ID {TransferId}", transferId);
-
-                return new WiseBusinessTransferResult
-                {
-                    Success = true,
-                    TransferId = transferId.ToString(),
-                    QuoteId = quote.QuoteId,
-                    Status = "transfer_initiated",
-                    EuroAccountId = _euroAccountId,
-                    Amount = request.Amount,
-                    Currency = request.Currency
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing Wise Business transfer from vault {VaultId}", request.VaultId);
-
-                await _auditTrail.LogAsync("WiseBusinessTransferError", new
-                {
-                    vaultId = request.VaultId,
-                    amount = request.Amount,
-                    currency = request.Currency,
-                    error = ex.Message
-                });
-
-                return new WiseBusinessTransferResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
-            }
-        }
 
         public async Task<WiseAccountBalance> GetEuroAccountBalanceAsync()
         {
@@ -858,4 +666,3 @@ namespace KoreNet.API.Services
         public string Error { get; set; } = string.Empty;
     }
 }
->>>>>>> origin/main
