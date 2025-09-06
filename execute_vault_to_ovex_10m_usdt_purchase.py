@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Vault-to-OVEX 10M USDT Purchase Operation

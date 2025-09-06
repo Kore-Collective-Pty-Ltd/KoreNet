@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # KoreNet API Connectivity Status Report
 
 ## DNS Migration Status
@@ -57,8 +56,7 @@ curl -s https://api.korenet.cloud/api/health
 
 ## Infrastructure Ready ✅
 The KoreNet infrastructure is fully deployed and ready. DNS propagation is the only remaining step for full external accessibility.
-||||||| merged common ancestors
-=======
+
 # KoreNet API Connectivity Status Report
 
 ## DNS Migration Status
@@ -127,4 +125,3 @@ bash Infrastructure/helm/scripts/ssl-certificate-manager.sh korenet korenet-kv
 
 ## Infrastructure Ready ✅
 The KoreNet infrastructure is fully deployed and ready. DNS propagation is the only remaining step for full external accessibility.
->>>>>>> origin/main

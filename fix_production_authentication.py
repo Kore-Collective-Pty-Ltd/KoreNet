@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Fix KoreNet production authentication and enable real Bitcoin transactions

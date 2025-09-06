@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute 30 BTC transfer from KoreNet Liquidity Bridge to bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7
