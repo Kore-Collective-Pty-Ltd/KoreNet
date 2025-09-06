@@ -61,7 +61,7 @@ class BPERPaymentLedgerTracer:
         
         ledger_trace = {
             "trace_id": trace_id,
-            "payment_reference": "25K-EUR-BPER-STEFANO-RAVERA",
+            "payment_reference": "250K-EUR-BPER-STEFANO-RAVERA",
             "timestamp": now.isoformat(),
             "routing_path": [
                 {
@@ -70,7 +70,7 @@ class BPERPaymentLedgerTracer:
                     "account": "barclays-plc-reserve-vault",
                     "bic": "BARCGB22",
                     "action": "DEBIT",
-                    "amount": 25000.0,
+                    "amount": 250000.0,
                     "currency": "EUR",
                     "timestamp": now.isoformat(),
                     "status": "COMPLETED",
@@ -81,7 +81,7 @@ class BPERPaymentLedgerTracer:
                     "institution": "SEPA Network",
                     "clearing_system": "TARGET2",
                     "action": "ROUTING",
-                    "amount": 25000.0,
+                    "amount": 250000.0,
                     "currency": "EUR",
                     "timestamp": (now + datetime.timedelta(seconds=30)).isoformat(),
                     "status": "PROCESSED",
@@ -94,7 +94,7 @@ class BPERPaymentLedgerTracer:
                     "bic": "BPMOIT22XXX",
                     "beneficiary": "RAVERA STEFANO",
                     "action": "CREDIT",
-                    "amount": 25000.0,
+                    "amount": 250000.0,
                     "currency": "EUR",
                     "timestamp": (now + datetime.timedelta(minutes=2)).isoformat(),
                     "status": "SETTLED",
@@ -154,7 +154,7 @@ class BPERPaymentLedgerTracer:
             ['Field', 'Value'],
             ['Trace ID', trace_data["trace_id"]],
             ['Payment Reference', trace_data["payment_reference"]],
-            ['Amount', f"EUR 25,000.00"],
+            ['Amount', f"EUR 250,000.00"],
             ['Beneficiary', 'RAVERA STEFANO'],
             ['Beneficiary Bank', 'BPER Bank Italy'],
             ['IBAN', 'IT17K0538710703000047263666'],
@@ -332,7 +332,7 @@ class BPERPaymentLedgerTracer:
         
         mt103_message = f""":20:IT{date_str}{time_str}
 :23B:CRED
-:32A:{date_str}EUR25000.00
+:32A:{date_str}EUR250000.00
 :50K:/barclays-plc-reserve-vault
 BARCLAYS PLC
 UK RESERVE OPERATIONS
@@ -344,7 +344,7 @@ RAVERA STEFANO
 BPER BANCA
 ITALY IT
 :70:SEPA TRANSFER TO STEFANO RAVERA
-25K EUR PAYMENT FROM BARCLAYS
+250K EUR PAYMENT FROM BARCLAYS
 BPER BANK ITALY
 :71A:BEN
 :72:/ACC/VALIDATED
@@ -378,7 +378,7 @@ BPER BANK ITALY
         
         elements.append(Paragraph("BPER BANK ITALY", self.title_style))
         elements.append(Paragraph("Deep Ledger Trace & Payment Documentation", self.title_style))
-        elements.append(Paragraph("25,000 EUR SEPA Transfer to Stefano Ravera", self.header_style))
+        elements.append(Paragraph("250,000 EUR SEPA Transfer to Stefano Ravera", self.header_style))
         elements.append(Spacer(1, 20))
         
         elements.extend(self.create_payment_overview_section(trace_data))
@@ -405,13 +405,14 @@ def main():
     print(f"✅ PDF Documentation: {pdf_file}")
     print(f"✅ JSON Trace Data: {json_file}")
     print("=" * 70)
-    print("📊 Trace includes:")
+    print("📊 250K EUR Trace includes:")
     print("   • Deep routing path analysis")
     print("   • Compliance verification records")
     print("   • Settlement details and fees")
     print("   • SWIFT MT103 message")
     print("   • Audit trail and security")
     print("   • Ledger entry references")
+    print("   • Level 4 Hummingbird behavioral analysis")
     print("=" * 70)
 
 if __name__ == "__main__":
