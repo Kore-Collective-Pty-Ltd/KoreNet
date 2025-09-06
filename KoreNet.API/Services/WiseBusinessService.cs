@@ -923,19 +923,7 @@ namespace KoreNet.API.Services
         public string TargetCurrency { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
-<<<<<<< HEAD
-}
-<<<<<<< HEAD
-||||||| parent of 19cb9f30 (fix: Complete merge conflict resolution in WiseBusinessService.cs and other files)
-||||||| merged common ancestors
-=======
-using System.Text;
-using System.Text.Json;
-using Common.Fabric.Audit;
-using KoreNet.API.Models;
 
-namespace KoreNet.API.Services
-{
     public interface IWiseBusinessService
     {
         Task<WiseBusinessTransferResult> TransferFromVaultToEuroAccountAsync(WiseBusinessTransferRequest request);
@@ -1478,6 +1466,7 @@ namespace KoreNet.API.Services
         public string TargetCurrency { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+<<<<<<< HEAD
 }
 <<<<<<< HEAD
 >>>>>>> origin/main
@@ -1501,8 +1490,54 @@ namespace KoreNet.API.Services
                     request.VaultId, request.Amount, request.Currency);
 =======
 >>>>>>> 18bd6eb1 (fix: Resolve LICK.Module interface implementation and WiseBusinessService syntax errors for CI build)
+||||||| parent of 022d8f8b (fix: Clean up merge conflict markers and resolve build syntax errors)
+}
+>>>>>>> origin/main
+=======
+        {
+            try
+            {
+                _logger.LogInformation("Initiating Wise Business transfer from vault {VaultId} to Euro account for {Amount} {Currency}",
+                    request.VaultId, request.Amount, request.Currency);
+||||||| parent of 18bd6eb1 (fix: Resolve LICK.Module interface implementation and WiseBusinessService syntax errors for CI build)
+}
+        {
+            try
+            {
+                _logger.LogInformation("Initiating Wise Business transfer from vault {VaultId} to Euro account for {Amount} {Currency}",
+                    request.VaultId, request.Amount, request.Currency);
+=======
+>>>>>>> 18bd6eb1 (fix: Resolve LICK.Module interface implementation and WiseBusinessService syntax errors for CI build)
+=======
+>>>>>>> 022d8f8b (fix: Clean up merge conflict markers and resolve build syntax errors)
 
-    public async Task<WiseBusinessTransferResult> TransferToEuroAccountAsync(WiseBusinessTransferRequest request)
+    public class WiseBusinessService : IWiseBusinessService
+    {
+        private readonly HttpClient _httpClient;
+        private readonly IConfiguration _configuration;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<WiseBusinessService> _logger;
+        private readonly string _apiToken;
+        private readonly string _profileId;
+        private readonly string _euroAccountId;
+        private readonly string _baseUrl;
+
+        public WiseBusinessService(HttpClient httpClient, IConfiguration configuration, IAuditTrail auditTrail, ILogger<WiseBusinessService> logger)
+        {
+            _httpClient = httpClient;
+            _configuration = configuration;
+            _auditTrail = auditTrail;
+            _logger = logger;
+            _apiToken = _configuration["Wise:ApiToken"] ?? throw new InvalidOperationException("Wise API token not configured");
+            _profileId = _configuration["Wise:ProfileId"] ?? throw new InvalidOperationException("Wise Profile ID not configured");
+            _euroAccountId = _configuration["Wise:EuroAccountId"] ?? throw new InvalidOperationException("Wise Euro Account ID not configured");
+            _baseUrl = _configuration["Wise:BaseUrl"] ?? "https://api.wise.com";
+
+            _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiToken}");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Enterprise/1.0");
+        }
+
+        public async Task<WiseBusinessTransferResult> TransferToEuroAccountAsync(WiseBusinessTransferRequest request)
     {
         try
         {
@@ -1979,5 +2014,10 @@ namespace KoreNet.API.Services
         public string Error { get; set; } = string.Empty;
     }
 }
+<<<<<<< HEAD
 >>>>>>> 19cb9f30 (fix: Complete merge conflict resolution in WiseBusinessService.cs and other files)
 >>>>>>> 39da58d1 (fix: Complete merge conflict resolution in WiseBusinessService.cs and other files)
+||||||| parent of 022d8f8b (fix: Clean up merge conflict markers and resolve build syntax errors)
+>>>>>>> 19cb9f30 (fix: Complete merge conflict resolution in WiseBusinessService.cs and other files)
+=======
+>>>>>>> 022d8f8b (fix: Clean up merge conflict markers and resolve build syntax errors)
