@@ -25,6 +25,7 @@ namespace Fabric.Data.Data
 
         public DbSet<KoreSequence> KoreSequences { get; set; }
         public DbSet<KoreGuidRegistry> KoreGuidRegistry { get; set; }
+        public DbSet<TreasuryPidCode> TreasuryPidCodes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder model)
         {
@@ -99,6 +100,13 @@ namespace Fabric.Data.Data
                 b.Property(p => p.UllValue).HasPrecision(38, 18);
                 b.Property(p => p.Aggregated).HasPrecision(38, 18);
             });
+
+            model.Entity<TreasuryPidCode>()
+                .HasKey(t => t.Id);
+
+            model.Entity<TreasuryPidCode>()
+                .Property(t => t.Id)
+                .HasMaxLength(34);
         }
     }
 }
