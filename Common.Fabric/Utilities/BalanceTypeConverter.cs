@@ -18,7 +18,7 @@ namespace Common.Fabric.Utilities
         {
             return ToDecimal(doubleBalance) < decimalAmount;
         }
-        
+
         public static bool IsBalanceLessThanAmount(double doubleBalance, double doubleAmount)
         {
             return ToDecimal(doubleBalance) < ToDecimal(doubleAmount);
@@ -28,7 +28,7 @@ namespace Common.Fabric.Utilities
         {
             return ToDecimal(doubleBalance) >= decimalAmount;
         }
-        
+
         public static bool IsBalanceGreaterOrEqualToAmount(double doubleBalance, double doubleAmount)
         {
             return ToDecimal(doubleBalance) >= ToDecimal(doubleAmount);

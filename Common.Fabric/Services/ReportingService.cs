@@ -34,7 +34,7 @@ namespace Common.Fabric.Services
             try
             {
                 var reportId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-                
+
                 await _auditTrail.LogAsync("transaction_report_generation", new
                 {
                     reportId,
@@ -82,7 +82,7 @@ namespace Common.Fabric.Services
             try
             {
                 var reportId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-                
+
                 await _auditTrail.LogAsync("compliance_report_generation", new
                 {
                     reportId,
@@ -122,7 +122,7 @@ namespace Common.Fabric.Services
             try
             {
                 var reportId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-                
+
                 await _auditTrail.LogAsync("vault_status_report_generation", new
                 {
                     reportId,
@@ -162,7 +162,7 @@ namespace Common.Fabric.Services
             try
             {
                 var reportId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-                
+
                 await _auditTrail.LogAsync("audit_report_generation", new
                 {
                     reportId,
@@ -325,7 +325,7 @@ namespace Common.Fabric.Services
         private async Task<byte[]> GenerateTransactionReportContent(TransactionReportRequest request)
         {
             await Task.Delay(100);
-            
+
             var content = $@"
 KORENET TRANSACTION REPORT
 Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
@@ -348,7 +348,7 @@ In production, this would contain actual transaction data from the vault system.
         private async Task<byte[]> GenerateComplianceReportContent(ComplianceReportRequest request)
         {
             await Task.Delay(100);
-            
+
             var content = $@"
 KORENET COMPLIANCE REPORT
 Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
@@ -370,7 +370,7 @@ In production, this would contain actual compliance data and regulatory status.
         private async Task<byte[]> GenerateVaultStatusReportContent(VaultStatusReportRequest request)
         {
             await Task.Delay(100);
-            
+
             var content = $@"
 KORENET VAULT STATUS REPORT
 Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
@@ -392,7 +392,7 @@ In production, this would contain actual vault data and balances.
         private async Task<byte[]> GenerateAuditReportContent(AuditReportRequest request)
         {
             await Task.Delay(100);
-            
+
             var content = $@"
 KORENET AUDIT REPORT
 Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
