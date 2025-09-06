@@ -42,6 +42,7 @@ namespace KoreNet.API.Handlers
         Task<LedgerVerificationResult> VerifyStandardBankLedgerAsync(string vaultId, string transactionId, double amount);
         Task<VaultCreationResult> CreateNedbankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
         Task<VaultCreationResult> CreateCitibankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
+        Task<VaultCreationResult> CreateEquityUgandaInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, string accountName, string accountNumber, bool enableEscrow, bool enableLedgerSync, bool enableSTP);
         Task<InvestecNostroVaultResult> CreateInvestecNostroVaultAsync(string custodianId, decimal vaultAmount, string vaultType, string bondType, string insuranceType, string sovereignAccountNumber, string[] globalCollateralAccounts, string[] authorizedSigners, int multiSignatureThreshold, bool enableEscrow, bool enableLedgerSync, bool enableSTP, bool enableMoneyCreation, bool enableGoldCertificates, bool enableInfinityFeatures);
         Task<string> PairGlobalCollateralAccountAsync(string vaultKoreId, string accountHolderName, string accountNumber, string collateralType);
         Task<GoldCertificateResult> GenerateGoldCertificateAsync(string vaultId, string beneficiaryName, decimal goldAmount, string goldUnit, string certificateType, string backingVault);
@@ -867,6 +868,95 @@ namespace KoreNet.API.Handlers
                 weeklyLimit,
                 authorizedSigners,
                 multiSignatureThreshold
+            });
+
+            return new VaultCreationResult
+            {
+                VaultId = vaultId,
+                SuretyBondId = suretyBondId,
+                InsurancePolicyId = insurancePolicyId
+            };
+        }
+
+        public async Task<VaultCreationResult> CreateEquityUgandaInstitutionalVaultAsync(
+            string custodianId,
+            double vaultAmount,
+            string vaultType,
+            double weeklyLimit,
+            string[] authorizedSigners,
+            int multiSignatureThreshold,
+            string accountName,
+            string accountNumber,
+            bool enableEscrow,
+            bool enableLedgerSync,
+            bool enableSTP)
+        {
+            var vaultId = $"equity-uganda-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+
+            await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreation", new
+            {
+                vaultId,
+                custodianId,
+                vaultAmount,
+                vaultType,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold,
+                accountName,
+                accountNumber,
+                bankName = "EQUITY BANK UGANDA",
+                swiftCode = "EQBLUKA",
+                currency = "USD",
+                country = "Uganda",
+                enableEscrow,
+                enableLedgerSync,
+                enableSTP,
+                vaulted = "koreid",
+                timestamp = DateTime.UtcNow
+            });
+
+            var suretyBondId = _koreIdService.GenerateEntityKoreId();
+            var suretyBond = new Models.SovereignSuretyBond
+            {
+                BondId = suretyBondId,
+                VaultId = vaultId,
+                CustodianId = custodianId,
+                BondAmount = (decimal)vaultAmount,
+                BondType = "institutional_surety",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(5),
+                NotarisedBy = "Equity Bank Uganda Institutional Authority",
+                Status = "active"
+            };
+
+            var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+            var insurancePolicy = new Models.VaultInsurancePolicy
+            {
+                PolicyId = insurancePolicyId,
+                VaultId = vaultId,
+                CoverageAmount = (decimal)vaultAmount,
+                PolicyType = "institutional_coverage",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(3),
+                Underwriter = "Equity Bank Uganda Institutional Insurance",
+                Status = "active"
+            };
+
+            await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreated", new
+            {
+                vaultId,
+                suretyBondId,
+                insurancePolicyId,
+                custodianId,
+                vaultAmount,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold,
+                accountName,
+                accountNumber,
+                escrowEnabled = enableEscrow,
+                ledgerSyncEnabled = enableLedgerSync,
+                stpEnabled = enableSTP
             });
 
             return new VaultCreationResult
