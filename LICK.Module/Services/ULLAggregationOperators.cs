@@ -49,14 +49,26 @@ namespace LICK.Module.Services
 
         public LICK.Module.Models.LiquidityPoolResult OpPlus(IReadOnlyCollection<LICK.Module.Models.InstitutionLiquidity> institutions, LICK.Module.Models.MASLParams masl)
         {
-            var total = institutions.Sum(i => i.Liquidity * i.CapacityWeight * masl.AlphaWeight);
-            return new LICK.Module.Models.LiquidityPoolResult { Total = total, Institutions = institutions.Count };
+            var aggregatedAssets = new Dictionary<string, double>();
+            foreach (var institution in institutions)
+            {
+                foreach (var asset in institution.AssetLiquidity)
+                {
+                    var weightedValue = asset.Value * institution.CapacityWeight * masl.AlphaWeight;
+                    aggregatedAssets[asset.Key] = aggregatedAssets.TryGetValue(asset.Key, out var existing) ? existing + weightedValue : weightedValue;
+                }
+            }
+            return new LICK.Module.Models.LiquidityPoolResult(aggregatedAssets, "OP_PLUS_INSTITUTIONS");
         }
 
-        public LICK.Module.Models.QceResult OpTimes(LICK.Module.Models.LiquidityPoolResult pooled, LICK.Module.Models.QceParams qce)
+        public LICK.Module.Models.LiquidityPoolResult OpTimes(LICK.Module.Models.LiquidityPoolResult a, LICK.Module.Models.LiquidityPoolResult b)
         {
-            var adjusted = qce.Certified ? pooled.Total * (1.0 + qce.Sigma) : pooled.Total * qce.DegradeFactor;
-            return new LICK.Module.Models.QceResult { Adjusted = adjusted, Certified = qce.Certified };
+            var combinedAssets = new Dictionary<string, double>();
+            foreach (var asset in a.AssetLiquidity)
+                combinedAssets[asset.Key] = asset.Value;
+            foreach (var asset in b.AssetLiquidity)
+                combinedAssets[asset.Key] = combinedAssets.TryGetValue(asset.Key, out var existing) ? existing * asset.Value : asset.Value;
+            return new LICK.Module.Models.LiquidityPoolResult(combinedAssets, "OP_TIMES");
         }
     }
 }
