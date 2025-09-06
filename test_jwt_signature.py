@@ -74,10 +74,6 @@ if __name__ == "__main__":
     for method, token in tokens:
         print(f"\n{method}:")
         print(f"export KORENET_PROD_TOKEN='{token}'")
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
 Test JWT signature generation to match API server expectations
 """
 

@@ -159,7 +159,7 @@ def create_kore_sasfin_vault():
     
     session = get_session()
     try:
-        logger.info(f"Creating Sasfin vault via {VAULT_URL}/create-sasfin-vault")
+        logger.info(f"Creating Sasfin vault via {API_BASE_URL}/bank-registration/sovereign-vault")
         sasfin_payload = {
             "accountNumber": SASFIN_ACCOUNT["accountNumber"],
             "initialBalance": VAULT_AMOUNT,
@@ -173,7 +173,7 @@ def create_kore_sasfin_vault():
             "productionMode": True
         }
         response = session.post(
-            f"{VAULT_URL}/create-sasfin-vault",
+            f"{API_BASE_URL}/bank-registration/sovereign-vault",
             json=sasfin_payload,
             headers=headers,
             timeout=60,

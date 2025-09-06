@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Sasfin Bank Vault Escrow Workflow Implementation
@@ -530,11 +529,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-Sasfin Bank Vault Escrow Workflow Implementation
 Implements: Vault creation → Bank pairing → Joint escrow → 2M ZAR deposit → T+0 drawdown
 """
 
