@@ -11,9 +11,9 @@ namespace Fabric.Data.Repositories.Impl
     {
         private readonly FabricDbContext _db;
         private readonly IKoreIdService _koreIdService;
-        public IdentityRepository(FabricDbContext db, IKoreIdService koreIdService) 
-        { 
-            _db = db; 
+        public IdentityRepository(FabricDbContext db, IKoreIdService koreIdService)
+        {
+            _db = db;
             _koreIdService = koreIdService;
         }
 

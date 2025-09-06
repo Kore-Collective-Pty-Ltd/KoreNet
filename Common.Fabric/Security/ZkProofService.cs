@@ -31,7 +31,7 @@ namespace Common.Fabric.Security
         public async Task<ZkProofResult> GenerateGroth16ProofAsync(Groth16Request request)
         {
             var proofId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("Groth16ProofGenerationStarted", new
             {
                 proofId,
@@ -41,11 +41,11 @@ namespace Common.Fabric.Security
             });
 
             await Task.Delay(100);
-            
+
             var proof = $"GROTH16_PROOF_{proofId}_{DateTime.UtcNow.Ticks}";
             var publicInputs = GeneratePublicInputs(request.CircuitInputs);
             var proofHash = await _encryption.GenerateHashAsync($"{proof}:{string.Join(",", publicInputs)}");
-            
+
             await _auditTrail.LogAsync("Groth16ProofGenerated", new
             {
                 proofId,
@@ -70,7 +70,7 @@ namespace Common.Fabric.Security
         public async Task<ZkProofResult> GeneratePlonkProofAsync(PlonkRequest request)
         {
             var proofId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("PlonkProofGenerationStarted", new
             {
                 proofId,
@@ -80,11 +80,11 @@ namespace Common.Fabric.Security
             });
 
             await Task.Delay(150);
-            
+
             var proof = $"PLONK_PROOF_{proofId}_{DateTime.UtcNow.Ticks}";
             var publicInputs = GeneratePublicInputs(request.CircuitInputs);
             var proofHash = await _encryption.GenerateHashAsync($"{proof}:{string.Join(",", publicInputs)}");
-            
+
             await _auditTrail.LogAsync("PlonkProofGenerated", new
             {
                 proofId,
@@ -116,12 +116,12 @@ namespace Common.Fabric.Security
             });
 
             await Task.Delay(50);
-            
-            var isValid = !string.IsNullOrEmpty(request.Proof) && 
-                         request.Proof.Length > 32 && 
+
+            var isValid = !string.IsNullOrEmpty(request.Proof) &&
+                         request.Proof.Length > 32 &&
                          (request.ProofType == "Groth16" || request.ProofType == "Plonk") &&
                          request.PublicInputs.Length > 0;
-            
+
             await _auditTrail.LogAsync("ZkProofVerificationCompleted", new
             {
                 proofId = request.ProofId,
@@ -136,7 +136,7 @@ namespace Common.Fabric.Security
         public async Task<QuantumResistantProofResult> GenerateQuantumResistantProofAsync(QuantumResistantProofRequest request)
         {
             var proofId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("QuantumResistantProofGenerationStarted", new
             {
                 proofId,

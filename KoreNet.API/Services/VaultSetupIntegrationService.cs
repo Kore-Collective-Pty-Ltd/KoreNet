@@ -249,8 +249,8 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Configuring nostro ledger sync for vault {VaultId}", vaultId);
 
-                await _auditTrail.LogAsync("ConfigureNostroLedgerSync", new 
-                { 
+                await _auditTrail.LogAsync("ConfigureNostroLedgerSync", new
+                {
                     vaultId,
                     enableRealTimeSync,
                     timestamp = DateTime.UtcNow
@@ -271,8 +271,8 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Configuring STP processing for vault {VaultId}", vaultId);
 
-                await _auditTrail.LogAsync("ConfigureSTPProcessing", new 
-                { 
+                await _auditTrail.LogAsync("ConfigureSTPProcessing", new
+                {
                     vaultId,
                     enableSTP,
                     processingType = "straight_through",
@@ -294,8 +294,8 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Configuring infinity account features for vault {VaultId}", vaultId);
 
-                await _auditTrail.LogAsync("ConfigureInfinityAccountFeatures", new 
-                { 
+                await _auditTrail.LogAsync("ConfigureInfinityAccountFeatures", new
+                {
                     vaultId,
                     enableMoneyCreation,
                     enableGoldCertificates,

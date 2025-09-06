@@ -25,12 +25,12 @@ namespace Common.Fabric.Middleware
         public async Task InvokeAsync(HttpContext context)
         {
             var governance = _governanceOptions.CurrentValue;
-            
+
             if (governance.Risk.Geofencing.Any())
             {
                 var clientIp = GetClientIpAddress(context);
                 var countryCode = await GetCountryCodeFromIp(clientIp);
-                
+
                 if (!string.IsNullOrEmpty(countryCode) && !governance.Risk.Geofencing.Contains(countryCode))
                 {
                     _logger.LogWarning("Request blocked due to geofencing. IP: {ClientIp}, Country: {CountryCode}", clientIp, countryCode);
@@ -48,7 +48,7 @@ namespace Common.Fabric.Middleware
             var ipAddress = context.Request.Headers["CF-Connecting-IP"].FirstOrDefault() ??
                            context.Request.Headers["X-Forwarded-For"].FirstOrDefault() ??
                            context.Connection.RemoteIpAddress?.ToString();
-            
+
             return ipAddress ?? "unknown";
         }
 
