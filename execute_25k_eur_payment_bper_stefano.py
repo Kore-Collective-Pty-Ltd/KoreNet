@@ -2,7 +2,7 @@
 import requests
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 BASE_URL = "https://api.korenet.cloud"
 LOCAL_URL = "https://api.korenet.cloud/api"
@@ -27,7 +27,7 @@ def get_auth_token():
 
 def generate_bper_mt103_message():
     """Generate MT103 SWIFT message for BPER Bank Italy transfer"""
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
     
