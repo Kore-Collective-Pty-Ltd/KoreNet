@@ -13,6 +13,8 @@ namespace Common.Fabric.Compliance
         Task<bool> ValidateIthalaBankComplianceAsync(double amount, double weeklyLimit);
         Task<bool> ValidateBarclaysComplianceAsync(string operationType, double amount);
         Task<bool> ValidateInternationalComplianceAsync(JurisdictionType jurisdiction, double amount);
+        Task<bool> ValidateTreasuryPidCodeAsync(string pidCode, string operation, double amount, string currency);
+        Task<bool> ValidateSasfinTreasuryDissolutionAsync(double amount, string currency, string[] pidCodes);
         Task LogComplianceEventAsync(JurisdictionType jurisdiction, string operationType, object details);
     }
 }
