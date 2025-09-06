@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Fix KoreNet production authentication and enable real Bitcoin transactions
@@ -13,7 +12,7 @@ import subprocess
 import time
 from typing import Dict, Any
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
@@ -22,7 +21,7 @@ def generate_production_jwt_token() -> str:
     """Generate production-grade JWT token for KoreNet API"""
     import hashlib
     
-    secret_bytes = JWT_SECRET.encode('utf-8')
+    secret_bytes = (JWT_SECRET or "").encode('utf-8')
     
     if len(secret_bytes) not in [16, 24, 32]:
         secret_bytes = hashlib.sha256(secret_bytes).digest()
@@ -47,7 +46,7 @@ def generate_production_jwt_token() -> str:
         'test_mode': False
     }
     
-    token = jwt.encode(payload, secret_bytes.decode('utf-8'), algorithm='HS256')
+    token = jwt.encode(payload, secret_bytes, algorithm='HS256')
     return token
 
 def test_korenet_authentication():
@@ -364,8 +363,6 @@ if __name__ == "__main__":
         print("\n🎉 System ready for real blockchain transactions!")
     else:
         print("\n💥 Production setup incomplete")
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Fix KoreNet production authentication and enable real Bitcoin transactions

@@ -220,8 +220,6 @@ if __name__ == "__main__":
         print("\n❌ NOMFC UGANDA RTGS TRANSFER FAILED")
         print("Please check vault configuration and infrastructure services")
         sys.exit(1)
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Execute 500K USD RTGS transfer to Uganda using existing KCSA vault

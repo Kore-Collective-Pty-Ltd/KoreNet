@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Retry TRC20 USDT and Bitcoin Transfers
@@ -8,6 +7,7 @@ Executes the original transfers requested by Bryan using existing validator infr
 import requests
 import json
 import time
+import os
 from datetime import datetime
 
 TRANSFERS = [
@@ -31,7 +31,11 @@ TRANSFERS = [
     }
 ]
 
-BASE_URL = "https://api.korenet.cloud/api"
+BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+if BASE_URL.endswith("/api") or BASE_URL.endswith("/api/"):
+    BASE_URL = BASE_URL.rsplit("/api", 1)[0]
+if os.getenv("ENVIRONMENT") == "development":
+    BASE_URL = "http://localhost:8081"
 
 def execute_tron_validator_transfer(transfer):
     """Execute TRC20 USDT transfer using TronValidatorService"""

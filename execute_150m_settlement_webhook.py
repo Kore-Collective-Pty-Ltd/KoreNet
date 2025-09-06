@@ -167,8 +167,7 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("All webhook endpoints failed - check KoreNet API configuration")
-||||||| merged common ancestors
-=======
+
 #!/usr/bin/env python3
 """
 Execute $150M USD FIToFI Customer Credit Transfer via Webhook Endpoints

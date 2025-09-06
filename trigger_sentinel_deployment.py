@@ -175,8 +175,6 @@ if __name__ == "__main__":
     else:
         print("\n❌ Failed to trigger Sentinel deployment")
         sys.exit(1)
-||||||| merged common ancestors
-=======
 import requests
 import json
 import sys
