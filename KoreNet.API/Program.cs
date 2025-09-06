@@ -53,6 +53,7 @@ builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fab
 builder.Services.AddScoped<Common.Fabric.Security.ILICKKeyService, Common.Fabric.Security.LICKKeyService>();
 builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
 builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
+builder.Services.AddScoped<Common.Fabric.Services.ITreasuryPidRegistrationService, Common.Fabric.Services.TreasuryPidRegistrationService>();
 builder.Services.AddScoped<Common.Fabric.Logging.IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
 builder.Services.AddScoped<Common.Fabric.Messaging.IMessageBus, Common.Fabric.Messaging.MessageBus>();
 builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
@@ -197,7 +198,7 @@ builder.Services.AddSwaggerGen(c =>
     });
 
 });
-<<<<<<< HEAD
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
@@ -206,11 +207,6 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
 });
-
-||||||| merged common ancestors
->>>>>>>>> Temporary merge branch 2
-=======
->>>>>>> origin/main
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
@@ -324,12 +320,7 @@ builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.AP
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
-||||||| merged common ancestors
-||||||||| ef005333
-=========
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
->>>>>>>>> Temporary merge branch 2
-=======
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
@@ -393,7 +384,6 @@ builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
->>>>>>> origin/main
 
 builder.Services.AddScoped(provider =>
 {
@@ -538,10 +528,10 @@ app.Use(async (context, next) =>
             context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
 
             var signingString = body + lickTs;
-            var expectedSig = lickKeyService.GenerateSignature(signingString);
+            var expectedSig = await lickKeyService.GenerateSignature(signingString, "default-lick-key");
 
-            if (expectedSig.Equals(lickSig, StringComparison.OrdinalIgnoreCase) ||
-                Convert.ToHexString(Convert.FromBase64String(expectedSig)).Equals(lickSig, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(expectedSig, lickSig, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(Convert.ToHexString(Convert.FromBase64String(expectedSig)), lickSig, StringComparison.OrdinalIgnoreCase))
             {
                 context.Items["LICKAuthenticated"] = true;
                 context.Items["LICKTimestamp"] = lickTs;
