@@ -332,6 +332,8 @@ namespace KoreOracle.Module.Services
                 "DAILY" => 1440,
                 _ => 60
             };
+        }
+
         public OracleDataService(
             ILogger<OracleDataService> logger,
             IAuditTrail auditTrail,
