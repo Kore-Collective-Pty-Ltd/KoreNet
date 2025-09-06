@@ -125,29 +125,26 @@ def create_kore_sasfin_vault():
     
     session = get_session()
     try:
-        logger.info(f"Creating sovereign vault via {API_BASE_URL}/bank-registration/sovereign-vault")
+        logger.info(f"Creating Sasfin vault via {VAULT_URL}/create-sasfin-vault")
+        sasfin_payload = {
+            "accountNumber": SASFIN_ACCOUNT["accountNumber"],
+            "initialBalance": VAULT_AMOUNT,
+            "vaultType": "sovereign_perpetual_vault",
+            "enableEscrow": True,
+            "enableSTP": True,
+            "enableLedgerSync": True,
+            "enableKoreNow": True,
+            "enableKoreHQ": True,
+            "enableKoreNation": True,
+            "productionMode": True
+        }
         response = session.post(
-            f"{API_BASE_URL}/bank-registration/sovereign-vault",
-            json=payload,
+            f"{VAULT_URL}/create-sasfin-vault",
+            json=sasfin_payload,
             headers=headers,
             timeout=60,
             verify=False
         )
-        
-        if response.status_code != 200:
-            logger.info(f"Fallback to Sasfin-specific endpoint: {VAULT_URL}/create-sasfin-vault")
-            sasfin_payload = {
-                "accountNumber": SASFIN_ACCOUNT["accountNumber"],
-                "initialBalance": VAULT_AMOUNT,
-                "vaultType": "sovereign_perpetual_vault"
-            }
-            response = session.post(
-                f"{VAULT_URL}/create-sasfin-vault",
-                json=sasfin_payload,
-                headers=headers,
-                timeout=60,
-                verify=False
-            )
         
         response.raise_for_status()
         result = response.json()
@@ -206,10 +203,22 @@ def create_kore_capitec_vault():
     
     session = get_session()
     try:
-        logger.info(f"Creating sovereign vault via {API_BASE_URL}/bank-registration/sovereign-vault")
+        logger.info(f"Creating Capitec vault via {INSTITUTIONAL_VAULT_URL}/capitec/create-vault")
+        capitec_payload = {
+            "accountNumber": CAPITEC_ACCOUNT["accountNumber"],
+            "initialBalance": VAULT_AMOUNT,
+            "vaultType": "sovereign_perpetual_vault",
+            "enableEscrow": True,
+            "enableSTP": True,
+            "enableLedgerSync": True,
+            "enableKoreNow": True,
+            "enableKoreHQ": True,
+            "enableKoreNation": True,
+            "productionMode": True
+        }
         response = session.post(
-            f"{API_BASE_URL}/bank-registration/sovereign-vault",
-            json=payload,
+            f"{INSTITUTIONAL_VAULT_URL}/capitec/create-vault",
+            json=capitec_payload,
             headers=headers,
             timeout=60,
             verify=False
