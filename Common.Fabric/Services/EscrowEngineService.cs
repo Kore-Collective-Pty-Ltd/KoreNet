@@ -28,7 +28,7 @@ namespace Common.Fabric.Services
             try
             {
                 var escrowId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-                
+
                 await _auditTrail.LogAsync("escrow_creation", new
                 {
                     escrowId,
@@ -45,7 +45,7 @@ namespace Common.Fabric.Services
                 {
                     var conditionId = _koreIdService.GenerateKoreId(KoreIdType.Message);
                     conditionIds.Add(conditionId);
-                    
+
                     await _auditTrail.LogAsync("escrow_condition_created", new
                     {
                         escrowId,
@@ -84,7 +84,7 @@ namespace Common.Fabric.Services
             try
             {
                 var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                
+
                 await _auditTrail.LogAsync("escrow_release", new
                 {
                     request.EscrowId,
@@ -95,7 +95,7 @@ namespace Common.Fabric.Services
                 });
 
                 var conditionResult = await EvaluateConditionsAsync(request.EscrowId);
-                
+
                 if (!conditionResult.AllConditionsMet && request.ReleaseType != "force_release")
                 {
                     return new EscrowReleaseResult
@@ -107,7 +107,7 @@ namespace Common.Fabric.Services
                 }
 
                 var escrowStatus = await GetEscrowStatusAsync(request.EscrowId);
-                
+
                 _logger.LogInformation("Escrow released: {EscrowId} - Amount: {Amount} {Currency}",
                     request.EscrowId, escrowStatus.Amount, escrowStatus.Currency);
 

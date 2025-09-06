@@ -638,7 +638,7 @@ namespace KoreMesh.Module.Services
         public async Task<SatelliteNodeResponse> RegisterSatelliteNodeAsync(SatelliteNodeRequest request)
         {
             var nodeKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             _logger.LogInformation($"Registering satellite node {nodeKoreId}");
 
             await _auditTrail.LogAsync("SATELLITE_NODE_REGISTRATION", nodeKoreId);
@@ -654,7 +654,7 @@ namespace KoreMesh.Module.Services
         public async Task<MeshStatusResponse> GetMeshStatusAsync(MeshStatusRequest request)
         {
             var statusKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             _logger.LogInformation($"Getting mesh status {statusKoreId}");
 
             return new MeshStatusResponse
@@ -668,7 +668,7 @@ namespace KoreMesh.Module.Services
         public async Task<GeofenceResponse> EstablishGeofenceAsync(GeofenceRequest request)
         {
             var geofenceKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             _logger.LogInformation($"Establishing geofence {geofenceKoreId}");
 
             await _auditTrail.LogAsync("GEOFENCE_ESTABLISHED", geofenceKoreId);
@@ -684,7 +684,7 @@ namespace KoreMesh.Module.Services
         public async Task<EdgeNodeResponse> GetEdgeNodeStatusAsync(EdgeNodeRequest request)
         {
             var edgeKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
+
             _logger.LogInformation($"Getting edge node status {edgeKoreId}");
 
             return new EdgeNodeResponse

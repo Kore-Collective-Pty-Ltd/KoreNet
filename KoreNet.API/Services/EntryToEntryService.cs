@@ -192,7 +192,7 @@ namespace KoreNet.API.Services
         private decimal CalculateTotalAssetValue(Dictionary<string, object> assets)
         {
             decimal total = 0;
-            
+
             foreach (var asset in assets)
             {
                 if (decimal.TryParse(asset.Value.ToString(), out var value))
@@ -200,14 +200,14 @@ namespace KoreNet.API.Services
                     total += value;
                 }
             }
-            
+
             return total;
         }
 
         private List<string> ExtractInstruments(Dictionary<string, object> assets)
         {
             var instruments = new List<string>();
-            
+
             foreach (var asset in assets)
             {
                 if (asset.Key.Contains("NFT") || asset.Key.Contains("Bond") || asset.Key.Contains("Certificate"))
@@ -215,7 +215,7 @@ namespace KoreNet.API.Services
                     instruments.Add($"{asset.Key}_{asset.Value}");
                 }
             }
-            
+
             return instruments;
         }
 
@@ -228,7 +228,7 @@ namespace KoreNet.API.Services
         private async Task<FreedomCertificate> GenerateFreedomCertificateAsync(string e2eId)
         {
             await Task.Delay(1);
-            
+
             return new FreedomCertificate
             {
                 NonReversible = $"Quantum_Proof_{e2eId}",
@@ -241,7 +241,7 @@ namespace KoreNet.API.Services
         private async Task<ValuePreservation> CalculateValuePreservationAsync(string e2eId)
         {
             await Task.Delay(1);
-            
+
             return new ValuePreservation
             {
                 SKREquivalent = "601000 SKR",
@@ -271,7 +271,7 @@ namespace KoreNet.API.Services
         private async Task<TripleVerification> PerformTripleVerificationAsync(string e2eId)
         {
             await Task.Delay(1);
-            
+
             return new TripleVerification
             {
                 QuantumSignatureReversal = $"QSR_PROOF_{e2eId}",

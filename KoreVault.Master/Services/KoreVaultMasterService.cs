@@ -111,7 +111,7 @@ namespace KoreVault.Master.Services
         public async Task<VaultInitializationResult> InitializeMasterVaultAsync(MasterVaultRequest request)
         {
             var initId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("MasterVaultInitializationStarted", new
             {
                 initId,
@@ -121,11 +121,11 @@ namespace KoreVault.Master.Services
             });
 
             var vaultCreation = await CreateMasterVaultAsync(request);
-            
+
             var moduleActivation = await EnablePaymentModulesAsync(request.Modules);
-            
+
             var complianceSetup = await SetupComplianceControlsAsync();
-            
+
             var quantumInit = await InitializeQuantumSecurityAsync();
 
             await _auditTrail.LogAsync("MasterVaultInitializationCompleted", new
@@ -157,7 +157,7 @@ namespace KoreVault.Master.Services
         public async Task<CrossVaultArbitrageResult> ExecuteArbitrageAsync(ArbitrageRequest request)
         {
             var arbitrageId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("CrossVaultArbitrageStarted", new
             {
                 arbitrageId,
@@ -167,7 +167,7 @@ namespace KoreVault.Master.Services
             });
 
             var opportunityDetection = await DetectArbitrageOpportunityAsync(request);
-            
+
             if (!opportunityDetection.OpportunityExists)
             {
                 return new CrossVaultArbitrageResult
@@ -179,7 +179,7 @@ namespace KoreVault.Master.Services
             }
 
             var preApproval = await GetArbitragePreApprovalAsync(request);
-            
+
             if (!preApproval.IsApproved)
             {
                 return new CrossVaultArbitrageResult
@@ -191,7 +191,7 @@ namespace KoreVault.Master.Services
             }
 
             var atomicSwaps = await ExecuteAtomicSwapsAsync(request);
-            
+
             var settlementVerification = await VerifyKoreChainSettlementAsync(atomicSwaps);
 
             var profitRealized = CalculateProfitRealized(atomicSwaps);
@@ -220,7 +220,7 @@ namespace KoreVault.Master.Services
         public async Task<ComplianceValidationResult> ValidateComplianceAsync(ComplianceRequest request)
         {
             var validationId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("ComplianceValidationStarted", new
             {
                 validationId,

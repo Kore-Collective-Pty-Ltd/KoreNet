@@ -82,7 +82,7 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetQFSStatus()
         {
             var systemMetrics = await _qfsService.GetSystemMetricsAsync();
-            
+
             var qfsStatus = new
             {
                 version = "QHS-6.0-GLOBAL",
