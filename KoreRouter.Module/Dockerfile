@@ -14,7 +14,7 @@ WORKDIR "/src/KoreRouter.Module"
 RUN dotnet build "KoreRouter.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "KoreRouter.Module.csproj" -c Release -o /app/publish
+RUN dotnet publish "KoreRouter.Module.csproj" -c Release -o /app/publish --no-restore --self-contained false
 
 FROM base AS final
 WORKDIR /app
