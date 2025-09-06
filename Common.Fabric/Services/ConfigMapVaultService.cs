@@ -76,7 +76,7 @@ namespace Common.Fabric.Services
             try
             {
                 var vaultMappings = await LoadVaultMappingsAsync();
-                
+
                 if (!vaultMappings.ContainsKey(vaultName))
                 {
                     _logger.LogWarning("Vault {VaultName} not found in ConfigMap", vaultName);
@@ -90,7 +90,7 @@ namespace Common.Fabric.Services
 
                 _cachedVaultMappings[vaultName] = vaultEntry;
 
-                _logger.LogInformation("Updated vault {VaultName} status from {OldStatus} to {NewStatus}", 
+                _logger.LogInformation("Updated vault {VaultName} status from {OldStatus} to {NewStatus}",
                     vaultName, oldStatus, newStatus);
 
                 return true;

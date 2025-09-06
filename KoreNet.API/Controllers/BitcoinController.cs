@@ -41,14 +41,14 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var nodeUrl = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"] ?? 
-                             _configuration["BitcoinNode:Url"] ?? 
+                var nodeUrl = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"] ??
+                             _configuration["BitcoinNode:Url"] ??
                              "http://bitcoin-node:8332";
 
-                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"] ?? 
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"] ??
                              _configuration["BitcoinNode:RpcUser"] ?? "bitcoin";
-                
-                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"] ?? 
+
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"] ??
                                  _configuration["BitcoinNode:RpcPassword"] ?? "bitcoin123";
 
                 var blockchainInfoData = new
@@ -65,7 +65,7 @@ namespace KoreNet.API.Controllers
                 if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
                 {
                     var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
-                    _httpClient.DefaultRequestHeaders.Authorization = 
+                    _httpClient.DefaultRequestHeaders.Authorization =
                         new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
                 }
 
@@ -105,7 +105,7 @@ namespace KoreNet.API.Controllers
                 else
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    
+
                     await _auditTrail.LogAsync("BitcoinNodeStatusError", new
                     {
                         statusCode = response.StatusCode,
@@ -149,12 +149,12 @@ namespace KoreNet.API.Controllers
                 }
 
                 var nodeStatus = await GetNodeStatusInternal();
-                
+
                 if (nodeStatus.Status == "synced")
                 {
                     var validatorResult = await _bitcoinValidator.CreateBitcoinTransactionAsync(
-                        request.ToAddress, 
-                        request.AmountBTC, 
+                        request.ToAddress,
+                        request.AmountBTC,
                         "BTC");
 
                     if (validatorResult.Success)
@@ -341,7 +341,7 @@ namespace KoreNet.API.Controllers
                 if (network == "bitcoin" || network == "full_node")
                 {
                     var bitcoinStatusResult = await _bitcoinValidator.GetTransactionStatusAsync(txId);
-                    
+
                     return Ok(new
                     {
                         txid = txId,
@@ -354,7 +354,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 var statusResult = await _blockchainService.GetTransactionStatusAsync(txId, network);
-                
+
                 return Ok(new
                 {
                     txid = txId,
@@ -401,7 +401,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var feeEstimate = await _bitcoinValidator.EstimateDynamicFeeAsync(priority);
-                
+
                 if (feeEstimate.Success)
                 {
                     return Ok(new
@@ -412,7 +412,7 @@ namespace KoreNet.API.Controllers
                         timestamp = feeEstimate.Timestamp
                     });
                 }
-                
+
                 return StatusCode(500, new { error = feeEstimate.Error });
             }
             catch (Exception ex)
@@ -429,7 +429,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var consolidationResult = await _bitcoinValidator.ConsolidateUtxosAsync(minUtxoCount);
-                
+
                 if (consolidationResult.Success)
                 {
                     return Ok(new
@@ -440,7 +440,7 @@ namespace KoreNet.API.Controllers
                         estimatedFeeSaved = consolidationResult.EstimatedFeeSaved
                     });
                 }
-                
+
                 return StatusCode(500, new { error = consolidationResult.Error });
             }
             catch (Exception ex)
@@ -457,7 +457,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var validationResult = await _bitcoinValidator.ValidateBitcoinAddressAsync(address);
-                
+
                 return Ok(new
                 {
                     address = validationResult.Address,
@@ -480,7 +480,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var balanceResult = await _bitcoinValidator.GetWalletBalanceAsync();
-                
+
                 if (balanceResult.Success)
                 {
                     return Ok(new
@@ -490,7 +490,7 @@ namespace KoreNet.API.Controllers
                         totalBalance = balanceResult.TotalBalance
                     });
                 }
-                
+
                 return StatusCode(500, new { error = balanceResult.Error });
             }
             catch (Exception ex)
@@ -507,7 +507,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var mempoolResult = await _bitcoinValidator.GetMempoolInfoAsync();
-                
+
                 if (mempoolResult.Success)
                 {
                     return Ok(new
@@ -517,7 +517,7 @@ namespace KoreNet.API.Controllers
                         minimumFeeRate = mempoolResult.MinimumFeeRate
                     });
                 }
-                
+
                 return StatusCode(500, new { error = mempoolResult.Error });
             }
             catch (Exception ex)
@@ -539,9 +539,9 @@ namespace KoreNet.API.Controllers
                 }
 
                 var result = await _bitcoinValidator.CreateBitcoinTransactionWithCustomFeeAsync(
-                    request.ToAddress, 
-                    request.AmountBTC, 
-                    "BTC", 
+                    request.ToAddress,
+                    request.AmountBTC,
+                    "BTC",
                     request.FeeRate);
 
                 if (result.Success)

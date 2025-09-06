@@ -371,8 +371,8 @@ namespace Fabric.Data.Services
             try
             {
                 var encryptedOwnerId = await _encryption.EncryptAsync(req.OwnerId);
-                var vaultKoreId = req.OwnerId == "KV-MASTER" ? 
-                    _koreIdService.GenerateSpecialKoreId("MASTER", "01") : 
+                var vaultKoreId = req.OwnerId == "KV-MASTER" ?
+                    _koreIdService.GenerateSpecialKoreId("MASTER", "01") :
                     _koreIdService.GenerateVaultKoreId();
 
                 var vaultType = Enum.Parse<VaultType>(req.VaultType, true);
