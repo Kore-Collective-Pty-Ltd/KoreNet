@@ -157,8 +157,8 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                await _auditTrail.LogAsync("RegisterGlobalCollateralAccount", new 
-                { 
+                await _auditTrail.LogAsync("RegisterGlobalCollateralAccount", new
+                {
                     vaultId,
                     accountHolderName,
                     accountNumber,
@@ -190,8 +190,8 @@ namespace KoreNet.API.Handlers
 
                 var result = await _bankAccountRepository.CreateAsync(pairing);
 
-                await _auditTrail.LogAsync("GlobalCollateralAccountRegistered", new 
-                { 
+                await _auditTrail.LogAsync("GlobalCollateralAccountRegistered", new
+                {
                     pairingId = result.Id,
                     vaultId,
                     accountHolderName,
@@ -212,8 +212,8 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                await _auditTrail.LogAsync("RegisterNostroAccount", new 
-                { 
+                await _auditTrail.LogAsync("RegisterNostroAccount", new
+                {
                     vaultId,
                     bankName,
                     nostroAccountNumber,
@@ -245,8 +245,8 @@ namespace KoreNet.API.Handlers
 
                 var result = await _bankAccountRepository.CreateAsync(pairing);
 
-                await _auditTrail.LogAsync("NostroAccountRegistered", new 
-                { 
+                await _auditTrail.LogAsync("NostroAccountRegistered", new
+                {
                     pairingId = result.Id,
                     vaultId,
                     nostroAccountNumber,
