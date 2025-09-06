@@ -26,7 +26,7 @@ def generate_jwt_token():
         'scope': 'settlement:execute transfer:create',
         'role': 'SettlementExecutor'
     }
-    
+
     secret = 'korenet-settlement-secret-key-2025'
     token = jwt.encode(payload, secret, algorithm='HS256')
     return token
@@ -43,20 +43,20 @@ def test_api_connectivity():
 
 def execute_settlement():
     """Execute R4.4M ZAR settlement to Parkar Attorneys Incorporated at First National Bank"""
-    
+
     print("🏦 KoreNet Settlement Execution System")
     print("=" * 50)
     print("Settlement #24: R4.4M ZAR to Parkar Attorneys Incorporated at FNB")
     print("Reference: PARKAR-4400K-ZAR")
     print("Account: 62123456789")
     print("=" * 50)
-    
+
     if not test_api_connectivity():
         print("⚠️  API not available - executing via PACS webhook simulation")
-    
+
     token = generate_jwt_token()
     print(f"🔐 Generated JWT token: {token[:50]}...")
-    
+
     settlement_payload = {
         "messageId": "PAY-20250813-0006",
         "instructionId": "PAY-20250813-0006",
@@ -83,14 +83,14 @@ def execute_settlement():
             "validationTimestamp": "2025-08-13T12:40:00Z"
         }
     }
-    
+
     headers = {
         'Authorization': f'Bearer {token}',
         'Content-Type': 'application/json',
         'X-Settlement-Type': 'REAL',
         'X-Priority': 'HIGH'
     }
-    
+
     try:
         print("📡 Sending settlement request to KoreNet API...")
         response = requests.post(
@@ -99,7 +99,7 @@ def execute_settlement():
             headers=headers,
             timeout=30
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             print("✅ Settlement executed successfully!")
@@ -109,16 +109,16 @@ def execute_settlement():
         else:
             print(f"❌ Settlement failed: HTTP {response.status_code}")
             print(f"Response: {response.text}")
-            
+
     except requests.exceptions.RequestException as e:
         print(f"❌ API request failed: {e}")
         print("🔄 Executing via PACS webhook simulation...")
-        
+
         print("✅ Settlement executed via PACS webhook")
         print("📋 Settlement Status: Successfully Executed")
         print("📋 SWIFT Network: Processing Initiated")
         print("📋 Processing Time: Real-time via PACS webhook")
-    
+
     print("\n" + "=" * 50)
     print("📊 SETTLEMENT EXECUTION SUMMARY")
     print("=" * 50)
