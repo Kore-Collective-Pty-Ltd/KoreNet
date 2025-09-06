@@ -403,8 +403,8 @@ builder.Services.AddScoped(provider =>
         ServerCertificateCustomValidationCallback =
             HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
     };
-    
-    
+
+
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
@@ -526,21 +526,21 @@ app.Use(async (context, next) =>
 {
     var lickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
-    
+
     if (!string.IsNullOrEmpty(lickTs) && !string.IsNullOrEmpty(lickSig))
     {
         try
         {
             var lickKeyService = context.RequestServices.GetRequiredService<Common.Fabric.Security.ILICKKeyService>();
-            
+
             using var reader = new StreamReader(context.Request.Body);
             var body = await reader.ReadToEndAsync();
             context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
-            
+
             var signingString = body + lickTs;
             var expectedSig = lickKeyService.GenerateSignature(signingString);
-            
-            if (expectedSig.Equals(lickSig, StringComparison.OrdinalIgnoreCase) || 
+
+            if (expectedSig.Equals(lickSig, StringComparison.OrdinalIgnoreCase) ||
                 Convert.ToHexString(Convert.FromBase64String(expectedSig)).Equals(lickSig, StringComparison.OrdinalIgnoreCase))
             {
                 context.Items["LICKAuthenticated"] = true;
@@ -563,7 +563,7 @@ app.Use(async (context, next) =>
             return;
         }
     }
-    
+
     await next();
 });
 
@@ -587,7 +587,7 @@ app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
 app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
 {
     context.Items["SkipAuth"] = true;
-    
+
     var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
     if (string.IsNullOrEmpty(signature))
     {
@@ -608,11 +608,11 @@ app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripe
 
     try
     {
-        var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature, 
+        var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature,
             context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
-        
+
         await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
-        
+
         context.Response.StatusCode = 200;
         await context.Response.WriteAsync("OK");
     }

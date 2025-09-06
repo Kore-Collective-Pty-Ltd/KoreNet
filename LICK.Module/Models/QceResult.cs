@@ -6,7 +6,7 @@ namespace LICK.Module.Models
         public double SigmaApplied { get; init; }
         public string Scope { get; init; }
         public double Adjusted { get; init; }
-        
+
         public QceResult(bool certified, double sigmaApplied, string scope, double adjusted)
         {
             Certified = certified;
@@ -14,5 +14,5 @@ namespace LICK.Module.Models
             Scope = scope;
             Adjusted = adjusted;
         }
-   }
+    }
 }

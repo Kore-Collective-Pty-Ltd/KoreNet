@@ -32,7 +32,7 @@ namespace Common.Fabric.Services
                 try
                 {
                     var bankingConfig = _bankingOptions.CurrentValue;
-                    
+
                     if (bankingConfig.Escrow.AutoReleaseEnabled)
                     {
                         await ProcessAutoReleaseEscrows();
@@ -51,10 +51,10 @@ namespace Common.Fabric.Services
         {
             var bankingConfig = _bankingOptions.CurrentValue;
             var timeoutHours = bankingConfig.Escrow.TimeoutHours;
-            
+
             _logger.LogInformation("Processing escrow auto-release with timeout: {TimeoutHours} hours", timeoutHours);
-            
-            
+
+
             _logger.LogInformation("Escrow auto-release processing completed");
         }
     }

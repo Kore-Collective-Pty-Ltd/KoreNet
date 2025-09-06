@@ -8,7 +8,7 @@ namespace Fabric.Data.Data
     {
         public FabricDbContext CreateDbContext(string[] args)
         {
-            var cs = Environment.GetEnvironmentVariable("KORENET_SQLSERVER_CONNECTION") 
+            var cs = Environment.GetEnvironmentVariable("KORENET_SQLSERVER_CONNECTION")
                      ?? "Server=localhost;Database=korenet;User Id=sa;Password=Your_strong_password123;TrustServerCertificate=True;";
             var opts = new DbContextOptionsBuilder<FabricDbContext>()
                 .UseSqlServer(cs)
