@@ -278,8 +278,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                await _auditTrail.LogAsync("InvestecNostroVaultCreationInitiated", new 
-                { 
+                await _auditTrail.LogAsync("InvestecNostroVaultCreationInitiated", new
+                {
                     custodianId = request.CustodianId,
                     vaultAmount = request.VaultAmount,
                     vaultType = request.VaultType,
@@ -306,8 +306,8 @@ namespace KoreNet.API.Controllers
                     request.EnableInfinityFeatures
                 );
 
-                await _auditTrail.LogAsync("InvestecNostroVaultCreated", new 
-                { 
+                await _auditTrail.LogAsync("InvestecNostroVaultCreated", new
+                {
                     vaultId = vaultResult.VaultId,
                     custodianId = request.CustodianId,
                     vaultAmount = request.VaultAmount,
@@ -317,7 +317,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 return Ok(new Models.InvestecNostroVaultResult
-                { 
+                {
                     Success = true,
                     VaultId = vaultResult.VaultId,
                     SovereignAccountNumber = request.SovereignAccountNumber,

@@ -28,11 +28,11 @@ namespace KoreNet.API.Services
             _httpClient = httpClient;
             _configuration = configuration;
             _logger = logger;
-            
+
             _baseUrl = _configuration["SentinelServices:BaseUrl"] ?? "https://sentinelapi.korenet.cloud";
             _timeout = _configuration.GetValue<int>("SentinelServices:Timeout", 30);
             _retryAttempts = _configuration.GetValue<int>("SentinelServices:RetryAttempts", 3);
-            
+
             _httpClient.BaseAddress = new Uri(_baseUrl);
             _httpClient.Timeout = TimeSpan.FromSeconds(_timeout);
             _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-API/1.0");
@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
             {
                 var json = JsonSerializer.Serialize(data);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
-                
+
                 var response = await _httpClient.PostAsync(endpoint, content);
                 response.EnsureSuccessStatusCode();
                 var responseContent = await response.Content.ReadAsStringAsync();
@@ -75,7 +75,7 @@ namespace KoreNet.API.Services
             {
                 var json = JsonSerializer.Serialize(data);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
-                
+
                 var response = await _httpClient.PutAsync(endpoint, content);
                 response.EnsureSuccessStatusCode();
                 var responseContent = await response.Content.ReadAsStringAsync();
@@ -99,7 +99,7 @@ namespace KoreNet.API.Services
         private async Task<T> ExecuteWithRetryAsync<T>(Func<Task<T>> operation)
         {
             Exception lastException = null;
-            
+
             for (int attempt = 1; attempt <= _retryAttempts; attempt++)
             {
                 try
@@ -110,7 +110,7 @@ namespace KoreNet.API.Services
                 {
                     lastException = ex;
                     _logger.LogWarning($"Sentinel API call failed (attempt {attempt}/{_retryAttempts}): {ex.Message}");
-                    
+
                     if (attempt < _retryAttempts)
                     {
                         var delay = TimeSpan.FromSeconds(Math.Pow(2, attempt));
@@ -118,7 +118,7 @@ namespace KoreNet.API.Services
                     }
                 }
             }
-            
+
             _logger.LogError($"Sentinel API call failed after {_retryAttempts} attempts: {lastException?.Message}");
             throw lastException ?? new Exception("Unknown error occurred during Sentinel API call");
         }

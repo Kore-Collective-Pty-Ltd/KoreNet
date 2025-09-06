@@ -11,7 +11,7 @@ namespace KoreVault.Master.Extensions
             services.AddScoped<ISwiftMT103ProcessingService, SwiftMT103ProcessingService>();
             services.AddScoped<IQuantumKeyRotationService, QuantumKeyRotationService>();
             services.AddScoped<ICrossVaultArbitrageService, CrossVaultArbitrageService>();
-            
+
             return services;
         }
     }

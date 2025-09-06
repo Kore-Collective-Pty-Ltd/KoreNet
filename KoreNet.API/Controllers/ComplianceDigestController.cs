@@ -33,7 +33,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-                
+
                 await _auditTrail.LogAsync("ComplianceDigestRequested", new
                 {
                     requestedBy = userId,
@@ -64,7 +64,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-                
+
                 await _auditTrail.LogAsync("VaultStatusRequested", new
                 {
                     vaultName,
@@ -96,7 +96,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-                
+
                 await _auditTrail.LogAsync("ComplianceDigestExportRequested", new
                 {
                     requestedBy = userId,
@@ -106,30 +106,30 @@ namespace KoreNet.API.Controllers
                 });
 
                 var digest = await _complianceDigestService.GenerateComplianceDigestAsync();
-                
+
                 var fileName = $"korevault_compliance_digest_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
-                
+
                 switch (request.Format.ToLower())
                 {
                     case "json":
-                        var jsonContent = JsonSerializer.Serialize(digest, new JsonSerializerOptions 
-                        { 
-                            WriteIndented = true 
+                        var jsonContent = JsonSerializer.Serialize(digest, new JsonSerializerOptions
+                        {
+                            WriteIndented = true
                         });
-                        return File(System.Text.Encoding.UTF8.GetBytes(jsonContent), 
-                                  "application/json", 
+                        return File(System.Text.Encoding.UTF8.GetBytes(jsonContent),
+                                  "application/json",
                                   $"{fileName}.json");
 
                     case "text":
                         var textContent = GenerateTextDigest(digest);
-                        return File(System.Text.Encoding.UTF8.GetBytes(textContent), 
-                                  "text/plain", 
+                        return File(System.Text.Encoding.UTF8.GetBytes(textContent),
+                                  "text/plain",
                                   $"{fileName}.txt");
 
                     case "csv":
                         var csvContent = GenerateCsvDigest(digest);
-                        return File(System.Text.Encoding.UTF8.GetBytes(csvContent), 
-                                  "text/csv", 
+                        return File(System.Text.Encoding.UTF8.GetBytes(csvContent),
+                                  "text/csv",
                                   $"{fileName}.csv");
 
                     default:
@@ -149,7 +149,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var userId = User.Identity?.Name ?? "unknown";
-                
+
                 await _auditTrail.LogAsync("ComplianceSummaryRequested", new
                 {
                     requestedBy = userId,
@@ -193,7 +193,7 @@ namespace KoreNet.API.Controllers
                 var vaultType = GetVaultType(vault.VaultName);
                 var koreCertLevel = GetKoreCertLevel((double)vault.ComplianceScore);
                 var vaultId = vault.KoreId ?? string.Join(", ", vault.LocalIds);
-                
+
                 text += $@"
 | {vault.BankName} | {vaultId} | {vaultType} | {vault.LastUpdated:yyyy-MM-ddTHH:mm:ssZ} | {koreCertLevel} |";
             }
@@ -209,12 +209,12 @@ graph TD";
 
                 foreach (var vault in pendingVaults)
                 {
-                    var tempId = vault.ActualStatus == "PENDING_BANK_ID" ? 
-                        $"TempID: {string.Join(", ", vault.LocalIds)}" : 
+                    var tempId = vault.ActualStatus == "PENDING_BANK_ID" ?
+                        $"TempID: {string.Join(", ", vault.LocalIds)}" :
                         $"KoreID: {vault.KoreId ?? "BLOCKED"}";
-                    
+
                     var targetNode = vault.ActualStatus == "PENDING_BANK_ID" ? "Compliance" : "TreasuryOps";
-                    
+
                     text += $@"
     {vault.VaultName}-->|{tempId}|{targetNode}";
                 }
@@ -277,7 +277,7 @@ graph TD";
         private string GenerateCsvDigest(ComplianceDigestResult digest)
         {
             var csv = "VaultName,BankName,SwiftCode,KoreId,LocalIds,ActualStatus,ComplianceScore,Jurisdiction,LastUpdated,BankPairingId\n";
-            
+
             foreach (var vault in digest.VaultEntries)
             {
                 csv += $"{vault.VaultName}," +
