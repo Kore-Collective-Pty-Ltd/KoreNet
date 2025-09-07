@@ -71,7 +71,7 @@ namespace KoreNet.API.Handlers
         {
 
             var transferId = _koreIdService.GenerateTransactionKoreId();
-            
+
             var policyRequest = new Common.Fabric.Services.TransferPolicyRequest
             {
                 FromVaultId = fromVaultId.ToString(),
@@ -81,7 +81,7 @@ namespace KoreNet.API.Handlers
                 TransferType = "vault_to_vault",
                 UserId = signers.FirstOrDefault() ?? "system"
             };
-            
+
             var policyResult = await _policyEngine.ValidateTransferAsync(policyRequest);
             if (!policyResult.IsValid)
             {
@@ -358,7 +358,7 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var result = await _blockchainService.CreateOvexErc20TransferAsync("USDT", amount, toAddress);
+            var result = await _blockchainService.CreateSpectrocoinErc20TransferAsync("USDT", amount, toAddress);
 
             if (!result.Success)
             {
@@ -403,7 +403,7 @@ namespace KoreNet.API.Handlers
                 Message = $"USDT ERC20 sent from {sourceBridge}"
             };
         }
- 
+
         public async Task<TransferResult> ProcessFiatConversionAsync(string vaultId, double amount, string fromCurrency, string toCurrency, string[] signers)
         {
             var transferId = _koreIdService.GenerateTransactionKoreId();
@@ -1559,7 +1559,7 @@ namespace KoreNet.API.Handlers
                     }
                 }
 
-                if (!request.ToAddress.Equals("OKX_EXCHANGE_ACCOUNT", StringComparison.OrdinalIgnoreCase) && 
+                if (!request.ToAddress.Equals("OKX_EXCHANGE_ACCOUNT", StringComparison.OrdinalIgnoreCase) &&
                     !IsValidCryptoAddress(request.ToAddress, "BTC"))
                 {
                     _transferStatuses[transferId].Status = "Failed";
@@ -1573,7 +1573,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var valrResult = await _blockchainService.CreateVALRBitcoinTransferAsync("BTC", (double)request.Amount, request.ToAddress);
-                
+
                 if (valrResult.Success)
                 {
                     await _auditTrail.LogAsync("BitcoinTransferSuccess", new
@@ -1585,8 +1585,8 @@ namespace KoreNet.API.Handlers
                         vaultId = request.VaultId
                     });
 
-                    await _auditTrail.LogAsync("BitcoinTransfer", new 
-                    { 
+                    await _auditTrail.LogAsync("BitcoinTransfer", new
+                    {
                         transferId,
                         toAddress = request.ToAddress,
                         amount = request.Amount,
@@ -1600,9 +1600,9 @@ namespace KoreNet.API.Handlers
                     _transferStatuses[transferId].Status = "Completed";
                     _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                    return new TransferResult 
-                    { 
-                        Success = true, 
+                    return new TransferResult
+                    {
+                        Success = true,
                         TransferId = transferId,
                         BlockchainTxId = valrResult.TransactionId,
                         Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via VALR"
@@ -1637,7 +1637,7 @@ namespace KoreNet.API.Handlers
                 });
 
                 var binanceResult = await _blockchainService.CreateBinanceBitcoinTransferAsync("BTC", (double)request.Amount, request.ToAddress);
-                
+
                 if (binanceResult.Success)
                 {
                     await _auditTrail.LogAsync("BitcoinTransferSuccess", new
@@ -1649,8 +1649,8 @@ namespace KoreNet.API.Handlers
                         vaultId = request.VaultId
                     });
 
-                    await _auditTrail.LogAsync("BitcoinTransfer", new 
-                    { 
+                    await _auditTrail.LogAsync("BitcoinTransfer", new
+                    {
                         transferId,
                         toAddress = request.ToAddress,
                         amount = request.Amount,
@@ -1664,9 +1664,9 @@ namespace KoreNet.API.Handlers
                     _transferStatuses[transferId].Status = "Completed";
                     _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                    return new TransferResult 
-                    { 
-                        Success = true, 
+                    return new TransferResult
+                    {
+                        Success = true,
                         TransferId = transferId,
                         BlockchainTxId = binanceResult.TransactionId,
                         Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via Binance"
@@ -1682,7 +1682,7 @@ namespace KoreNet.API.Handlers
                 });
 
                 var okxResult = await _blockchainService.CreateOKXBitcoinTransferAsync("BTC", (double)request.Amount, request.ToAddress);
-                
+
                 if (okxResult.Success)
                 {
                     await _auditTrail.LogAsync("BitcoinTransferSuccess", new
@@ -1694,8 +1694,8 @@ namespace KoreNet.API.Handlers
                         vaultId = request.VaultId
                     });
 
-                    await _auditTrail.LogAsync("BitcoinTransfer", new 
-                    { 
+                    await _auditTrail.LogAsync("BitcoinTransfer", new
+                    {
                         transferId,
                         toAddress = request.ToAddress,
                         amount = request.Amount,
@@ -1709,9 +1709,9 @@ namespace KoreNet.API.Handlers
                     _transferStatuses[transferId].Status = "Completed";
                     _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                    return new TransferResult 
-                    { 
-                        Success = true, 
+                    return new TransferResult
+                    {
+                        Success = true,
                         TransferId = transferId,
                         BlockchainTxId = okxResult.TransactionId,
                         Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via OKX"
@@ -1727,7 +1727,7 @@ namespace KoreNet.API.Handlers
                 });
 
                 var ovexResult = await _blockchainService.CreateOvexBitcoinTransferAsync("BTC", (double)request.Amount, request.ToAddress);
-                
+
                 if (ovexResult.Success)
                 {
                     await _auditTrail.LogAsync("BitcoinTransferSuccess", new
@@ -1740,8 +1740,8 @@ namespace KoreNet.API.Handlers
                         fallbackUsed = true
                     });
 
-                    await _auditTrail.LogAsync("BitcoinTransfer", new 
-                    { 
+                    await _auditTrail.LogAsync("BitcoinTransfer", new
+                    {
                         transferId,
                         toAddress = request.ToAddress,
                         amount = request.Amount,
@@ -1755,9 +1755,9 @@ namespace KoreNet.API.Handlers
                     _transferStatuses[transferId].Status = "Completed";
                     _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                    return new TransferResult 
-                    { 
-                        Success = true, 
+                    return new TransferResult
+                    {
+                        Success = true,
                         TransferId = transferId,
                         BlockchainTxId = ovexResult.TransactionId,
                         Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via OVEX (fallback provider)"
@@ -1776,11 +1776,11 @@ namespace KoreNet.API.Handlers
 
                 _transferStatuses[transferId].Status = "Failed";
                 _transferStatuses[transferId].Error = $"All Bitcoin providers failed. Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}";
-                return new TransferResult 
-                { 
-                    Success = false, 
-                    Error = $"All Bitcoin providers failed. Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}", 
-                    TransferId = transferId 
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = $"All Bitcoin providers failed. Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}",
+                    TransferId = transferId
                 };
 
             }

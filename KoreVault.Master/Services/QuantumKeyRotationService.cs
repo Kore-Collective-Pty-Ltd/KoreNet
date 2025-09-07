@@ -34,7 +34,7 @@ namespace KoreVault.Master.Services
         public async Task<QuantumKeyRotationResult> ExecuteKeyRotationAsync(KeyRotationRequest request)
         {
             var rotationId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("QuantumKeyRotationStarted", new
             {
                 rotationId,
@@ -129,7 +129,7 @@ namespace KoreVault.Master.Services
         public async Task<KeyMigrationResult> ExecuteKeyMigrationAsync(KeyMigrationRequest request)
         {
             var migrationId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("KeyMigrationStarted", new
             {
                 migrationId,
@@ -146,11 +146,11 @@ namespace KoreVault.Master.Services
                 case "PHASE1_NEW_KEY_GENERATION":
                     migrationSteps.AddRange(await ExecutePhase1NewKeyGenerationAsync(request));
                     break;
-                    
+
                 case "PHASE2_DUAL_SIGNING":
                     migrationSteps.AddRange(await ExecutePhase2DualSigningAsync(request));
                     break;
-                    
+
                 case "PHASE3_LEGACY_RETIREMENT":
                     migrationSteps.AddRange(await ExecutePhase3LegacyRetirementAsync(request));
                     migrationStatus = "COMPLETED";
@@ -181,7 +181,7 @@ namespace KoreVault.Master.Services
         private async Task<QuantumKeyGenerationResult> GenerateQuantumResistantKeysAsync(KeyRotationRequest request)
         {
             await Task.Delay(200);
-            
+
             var keyIds = new List<string>();
             var keyCount = request.KeyType switch
             {
@@ -209,7 +209,7 @@ namespace KoreVault.Master.Services
         private async Task<DualSigningSetupResult> SetupDualSigningPeriodAsync(QuantumKeyGenerationResult newKeys, KeyRotationRequest request)
         {
             await Task.Delay(100);
-            
+
             var dualSigningPeriod = request.KeyType switch
             {
                 "root_keys" => TimeSpan.FromDays(18),
@@ -230,7 +230,7 @@ namespace KoreVault.Master.Services
         private async Task<KeyDistributionResult> DistributeKeysToVaultNodesAsync(QuantumKeyGenerationResult newKeys)
         {
             await Task.Delay(150);
-            
+
             var distributionNodes = new List<string>
             {
                 "KV-MASTER-EUR-500B",
@@ -257,7 +257,7 @@ namespace KoreVault.Master.Services
         private async Task<KeyValidationResult> ValidateKeyRotationAsync(QuantumKeyGenerationResult newKeys)
         {
             await Task.Delay(100);
-            
+
             var validationTests = new List<string>
             {
                 "Key strength validation",

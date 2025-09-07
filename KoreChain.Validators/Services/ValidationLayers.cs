@@ -42,7 +42,7 @@ namespace KoreChain.Validators.Services
 
             if (string.IsNullOrWhiteSpace(block.Header?.ValidatorKoreId))
                 result.Errors.Add("Validator KoreID is required");
-            
+
             if (!IsValidPdfKoreIdFormat(block.Header?.ValidatorKoreId))
                 result.Errors.Add("Validator KoreID must follow PDF specification format");
 

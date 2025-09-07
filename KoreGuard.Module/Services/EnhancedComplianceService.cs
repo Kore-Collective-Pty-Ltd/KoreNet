@@ -29,7 +29,7 @@ namespace KoreGuard.Module.Services
         public async Task<FatfXComplianceResult> ValidateFatfXComplianceAsync(FatfXComplianceRequest request)
         {
             var validationId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("FatfXValidationStarted", new
             {
                 validationId,
@@ -76,7 +76,7 @@ namespace KoreGuard.Module.Services
         public async Task<BaselIVComplianceResult> ValidateBaselIVComplianceAsync(BaselIVComplianceRequest request)
         {
             var validationId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("BaselIVValidationStarted", new
             {
                 validationId,
@@ -125,7 +125,7 @@ namespace KoreGuard.Module.Services
         public async Task<MultiJurisdictionalResult> ProcessMultiJurisdictionalComplianceAsync(MultiJurisdictionalRequest request)
         {
             var processId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("MultiJurisdictionalProcessingStarted", new
             {
                 processId,
@@ -172,7 +172,7 @@ namespace KoreGuard.Module.Services
         public async Task<CBDCBridgeComplianceResult> ValidateCBDCBridgeComplianceAsync(CBDCBridgeComplianceRequest request)
         {
             var validationId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("CBDCBridgeComplianceStarted", new
             {
                 validationId,
@@ -343,7 +343,7 @@ namespace KoreGuard.Module.Services
         private async Task<JurisdictionComplianceResult> ProcessJurisdictionComplianceAsync(string jurisdiction, MultiJurisdictionalRequest request)
         {
             await Task.Delay(150);
-            
+
             var complianceScore = jurisdiction switch
             {
                 "USA" => 0.96,
@@ -371,7 +371,7 @@ namespace KoreGuard.Module.Services
         private async Task<ConflictResolution> ResolveJurisdictionalConflictsAsync(List<JurisdictionComplianceResult> results)
         {
             await Task.Delay(100);
-            
+
             var conflicts = results.Where(r => !r.IsCompliant).ToList();
             var conflictsResolved = conflicts.Count;
 
@@ -380,7 +380,7 @@ namespace KoreGuard.Module.Services
                 ConflictsDetected = conflicts.Count,
                 ConflictsResolved = conflictsResolved,
                 ResolutionStrategy = "Quantum-Enhanced Conflict Resolution",
-                ResolutionDetails = conflicts.Count > 0 
+                ResolutionDetails = conflicts.Count > 0
                     ? $"Resolved {conflictsResolved} jurisdictional conflicts using quantum compliance algorithms"
                     : "No jurisdictional conflicts detected"
             };

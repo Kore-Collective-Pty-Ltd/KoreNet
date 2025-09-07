@@ -22,6 +22,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
+        Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress);
     }
 
     public class ProductionBlockchainService : IProductionBlockchainService
@@ -929,7 +930,7 @@ namespace KoreNet.API.Services
             }
         }
 
-  private async Task<JsonElement> SignTronTransactionAsync(JsonElement transaction, string privateKey)
+        private async Task<JsonElement> SignTronTransactionAsync(JsonElement transaction, string privateKey)
         {
             try
             {
@@ -1221,7 +1222,7 @@ namespace KoreNet.API.Services
                 toAddress = toAddress,
                 message = "Ethereum transfer functionality temporarily disabled for build compatibility"
             });
-            
+
             throw new NotImplementedException("Ethereum transfer functionality is not currently available");
         }
 
@@ -1254,7 +1255,7 @@ namespace KoreNet.API.Services
 
                 var binanceApiKey = Environment.GetEnvironmentVariable("BINANCE_API_KEY") ?? _configuration["Blockchain:Binance:ApiKey"];
                 var binanceApiSecret = Environment.GetEnvironmentVariable("BINANCE_API_SECRET") ?? _configuration["Blockchain:Binance:ApiSecret"];
-                
+
                 if (string.IsNullOrEmpty(binanceApiKey) || string.IsNullOrEmpty(binanceApiSecret))
                 {
                     await _auditTrail.LogAsync("BinanceCredentialsMissing", new { currency, amount, toAddress });
@@ -1288,20 +1289,20 @@ namespace KoreNet.API.Services
                 string responseContent = string.Empty;
 
                 var useVpnRouting = Environment.GetEnvironmentVariable("CRYPTO_GEOGRAPHIC_BYPASS") == "ENABLED";
-                
+
                 if (useVpnRouting)
                 {
                     await _auditTrail.LogAsync("BinanceUsingSingaporeHongKongGeographicBypass", new { currency, amount, toAddress, method = "Singapore/Hong Kong VPN Routing" });
-                    
+
                     var asiaVpnEndpoints = new[]
                     {
                         "https://sg-singapore-vpn-gateway-1.korenet.cloud/api/proxy",
-                        "https://hk-hongkong-vpn-gateway-1.korenet.cloud/api/proxy", 
+                        "https://hk-hongkong-vpn-gateway-1.korenet.cloud/api/proxy",
                         "https://sg-singapore-vpn-gateway-2.korenet.cloud/api/proxy"
                     };
 
                     bool vpnSuccess = false;
-                    
+
                     foreach (var vpnEndpoint in asiaVpnEndpoints)
                     {
                         try
@@ -1324,21 +1325,23 @@ namespace KoreNet.API.Services
 
                             response = await vpnClient.PostAsync(vpnEndpoint, formData);
                             responseContent = await response.Content.ReadAsStringAsync();
-                            
+
                             if (response.IsSuccessStatusCode || !responseContent.Contains("restricted location"))
                             {
-                                await _auditTrail.LogAsync("BinanceUAEVPNSuccess", new { 
-                                    vpnEndpoint, 
+                                await _auditTrail.LogAsync("BinanceUAEVPNSuccess", new
+                                {
+                                    vpnEndpoint,
                                     statusCode = response.StatusCode,
-                                    bypassSuccessful = true 
+                                    bypassSuccessful = true
                                 });
                                 vpnSuccess = true;
                                 break;
                             }
                             else
                             {
-                                await _auditTrail.LogAsync("BinanceUAEVPNPartialSuccess", new { 
-                                    vpnEndpoint, 
+                                await _auditTrail.LogAsync("BinanceUAEVPNPartialSuccess", new
+                                {
+                                    vpnEndpoint,
                                     statusCode = response.StatusCode,
                                     stillRestricted = responseContent.Contains("restricted location")
                                 });
@@ -1354,7 +1357,7 @@ namespace KoreNet.API.Services
                     if (!vpnSuccess)
                     {
                         await _auditTrail.LogAsync("BinanceAllVPNEndpointsFailed", new { message = "Attempting direct connection with enhanced headers" });
-                        
+
                         using var directClient = new HttpClient();
                         directClient.DefaultRequestHeaders.Clear();
                         directClient.DefaultRequestHeaders.Add("X-MBX-APIKEY", binanceApiKey);
@@ -1364,7 +1367,7 @@ namespace KoreNet.API.Services
                         directClient.DefaultRequestHeaders.Add("X-Forwarded-For", "103.28.248.187");
                         directClient.DefaultRequestHeaders.Add("CF-IPCountry", "SG");
                         directClient.DefaultRequestHeaders.Add("Origin", "https://www.binance.com");
-                        
+
                         response = await directClient.PostAsync("https://api.binance.com/sapi/v1/capital/withdraw/apply", formData);
                         responseContent = await response.Content.ReadAsStringAsync();
                     }
@@ -1454,7 +1457,7 @@ namespace KoreNet.API.Services
                 var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
                 var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
                 var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
-                
+
                 if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
                 {
                     await _auditTrail.LogAsync("OKXCredentialsMissing", new { currency, amount, toAddress });
@@ -1468,7 +1471,7 @@ namespace KoreNet.API.Services
 
                 var method = "POST";
                 var requestPath = "/api/v5/asset/transfer";
-                
+
                 var transferData = new
                 {
                     ccy = "BTC",
@@ -1480,10 +1483,10 @@ namespace KoreNet.API.Services
                 };
 
                 var body = JsonSerializer.Serialize(transferData);
-                
+
                 var timestamp = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
                 var message = timestamp + method + requestPath + body;
-                
+
                 using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(okxSecretKey));
                 var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(message));
                 var signature = Convert.ToBase64String(hash);
@@ -1502,7 +1505,7 @@ namespace KoreNet.API.Services
                 {
                     Console.WriteLine($"[DEBUG] OKX Internal Transfer API Response Status: {response.StatusCode}");
                     Console.WriteLine($"[DEBUG] OKX Internal Transfer API Response Content: {responseContent}");
-                    
+
                     await _auditTrail.LogAsync("OKXRawInternalTransferResponse", new
                     {
                         statusCode = response.StatusCode,
@@ -1513,11 +1516,11 @@ namespace KoreNet.API.Services
                     });
 
                     var jsonResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    
+
                     string transferId = null;
-                    
+
                     if (jsonResult.TryGetProperty("data", out var dataElement) &&
-                        dataElement.ValueKind == JsonValueKind.Array && 
+                        dataElement.ValueKind == JsonValueKind.Array &&
                         dataElement.GetArrayLength() > 0 &&
                         dataElement[0].TryGetProperty("transId", out var transIdElement))
                     {
@@ -1538,7 +1541,7 @@ namespace KoreNet.API.Services
 
                     Console.WriteLine($"[DEBUG] OKX Internal Transfer ID Extracted: {transferId ?? "NULL"}");
                     Console.WriteLine($"[DEBUG] OKX Internal Transfer Success: {transferId != null}");
-                    
+
                     await _auditTrail.LogAsync("OKXProductionBitcoinInternalTransfer", new
                     {
                         currency = "BTC",
@@ -1632,7 +1635,7 @@ namespace KoreNet.API.Services
 
                 var valrApiKey = Environment.GetEnvironmentVariable("VALR_API_KEY") ?? _configuration["Blockchain:VALR:ApiKey"];
                 var valrApiSecret = Environment.GetEnvironmentVariable("VALR_API_SECRET") ?? _configuration["Blockchain:VALR:ApiSecret"];
-                
+
                 if (string.IsNullOrEmpty(valrApiKey) || string.IsNullOrEmpty(valrApiSecret))
                 {
                     try
@@ -1642,19 +1645,19 @@ namespace KoreNet.API.Services
                         {
                             var credential = new Azure.Identity.DefaultAzureCredential();
                             var secretClient = new Azure.Security.KeyVault.Secrets.SecretClient(new Uri(keyVaultUrl), credential);
-                            
+
                             if (string.IsNullOrEmpty(valrApiKey))
                             {
                                 var keySecret = await secretClient.GetSecretAsync("VALR-API-KEY");
                                 valrApiKey = keySecret.Value.Value;
                             }
-                            
+
                             if (string.IsNullOrEmpty(valrApiSecret))
                             {
                                 var secretSecret = await secretClient.GetSecretAsync("VALR-API-SECRET");
                                 valrApiSecret = secretSecret.Value.Value;
                             }
-                            
+
                             Console.WriteLine("VALR credentials retrieved from Azure Key Vault");
                         }
                     }
@@ -1663,7 +1666,7 @@ namespace KoreNet.API.Services
                         Console.WriteLine($"Failed to retrieve VALR credentials from Key Vault: {ex.Message}");
                     }
                 }
-                
+
                 if (string.IsNullOrEmpty(valrApiKey) || string.IsNullOrEmpty(valrApiSecret))
                 {
                     await _auditTrail.LogAsync("VALRCredentialsMissing", new { currency, amount, toAddress });
@@ -1778,7 +1781,7 @@ namespace KoreNet.API.Services
                 var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
                 var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
                 var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
-                
+
                 if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
                 {
                     await _auditTrail.LogAsync("OKXCredentialsMissing", new { currency, amount });
@@ -1792,7 +1795,7 @@ namespace KoreNet.API.Services
 
                 var method = "POST";
                 var requestPath = "/api/v5/asset/transfer";
-                
+
                 var transferData = new
                 {
                     ccy = "BTC",
@@ -1804,10 +1807,10 @@ namespace KoreNet.API.Services
                 };
 
                 var body = JsonSerializer.Serialize(transferData);
-                
+
                 var timestamp = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
                 var message = timestamp + method + requestPath + body;
-                
+
                 using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(okxSecretKey));
                 var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(message));
                 var signature = Convert.ToBase64String(hash);
@@ -1828,11 +1831,11 @@ namespace KoreNet.API.Services
                 if (response.IsSuccessStatusCode)
                 {
                     var jsonResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    
+
                     string transferId = null;
-                    
+
                     if (jsonResult.TryGetProperty("data", out var dataElement) &&
-                        dataElement.ValueKind == JsonValueKind.Array && 
+                        dataElement.ValueKind == JsonValueKind.Array &&
                         dataElement.GetArrayLength() > 0 &&
                         dataElement[0].TryGetProperty("transId", out var transIdElement))
                     {
