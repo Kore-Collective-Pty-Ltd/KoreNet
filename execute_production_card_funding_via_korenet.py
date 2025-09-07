@@ -102,6 +102,7 @@ class KoreNetProductionCardFunding:
             "cardholder": "SARAH BETH THOMPSON",
             "card_number": "4466166301626824",
             "expiry_date": "09/30",
+            "cvv": "828",
             "represents": "Infinite Power Systems, LLC"
         }
         
