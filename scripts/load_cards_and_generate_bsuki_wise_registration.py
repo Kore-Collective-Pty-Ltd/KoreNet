@@ -29,7 +29,7 @@ class BSUKIWiseCardLoadingAndRegistration:
             "represents": "Blackstone UK Investments Limited",
             "card_number": "****-****-****-0722",
             "expiry_date": "**/**",
-            "cvv": "***",
+            "cvv": "828",
             "funding_source": "BSUKI_WISE_VAULT",
             "loading_operations": {
                 "eur_loading": {
@@ -83,7 +83,7 @@ class BSUKIWiseCardLoadingAndRegistration:
             "account_iban": "BE** **** **** ****",
             "expiry_date": "09/30",
             "card_number": "4466166301626824",
-            "cvv": "***",
+            "cvv": "828",
             "funding_source": "BSUKI_WISE_VAULT",
             "loading_operations": {
                 "eur_loading": {
