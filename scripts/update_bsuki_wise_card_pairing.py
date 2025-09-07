@@ -68,8 +68,8 @@ class BSUKIWiseCardPairingUpdate:
                 "cardholder_name": card["cardholder_name"],
                 "associated_account": card["associated_account"],
                 "currency": card["currency"],
-                "primary_funding_source": False,  # ZAHEER SHEIKH is primary
-                "secondary_funding_source": True,
+                "primary_funding_source": True,  # Updated to primary for production
+                "secondary_funding_source": False,
                 "enable_shadow_balance": True,
                 "enable_ledger_sync": True,
                 "enable_card_sync": True,
@@ -162,7 +162,7 @@ class BSUKIWiseCardPairingUpdate:
             print(f"   - Account: {result['associated_account']}")
             print(f"   - Currency: {result['currency']}")
             print(f"   - Status: {result['status']}")
-            print(f"   - Role: Secondary Funding Source")
+            print(f"   - Role: Primary Funding Source")
         
         print(f"\n🔄 NEXT STEPS REQUIRED:")
         print(f"⚠️  Card details needed for Blackstone and Infinity cards")

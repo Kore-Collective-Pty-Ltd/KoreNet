@@ -60,7 +60,7 @@ class BSUKIWisePrimaryFundingConfig:
                     "cardholder": "INFINITE POWER SYSTEMS LLC",
                     "represents": "Infinite Power Systems, LLC",
                     "funding_source": "BSUKI_WISE_VAULT",
-                    "funding_priority": "SECONDARY",
+                    "funding_priority": "PRIMARY",
                     "status": "READY_FOR_PAIRING",
                     "card_details_needed": True
                 }
@@ -123,7 +123,7 @@ class BSUKIWisePrimaryFundingConfig:
             "account_swift": "TRWIBEB1XXX",
             "currency": "EUR",
             "funding_source": "BSUKI_WISE_VAULT",
-            "funding_priority": "SECONDARY",
+            "funding_priority": "PRIMARY",
             "card_configuration": {
                 "card_number": "4466166301626824",
                 "expiry_date": "09/30",
@@ -265,7 +265,7 @@ class BSUKIWisePrimaryFundingConfig:
         
         print(f"\n2. ⏳ INFINITE POWER SYSTEMS LLC")
         print(f"   - Account: BE** **** **** ****")
-        print(f"   - Funding: BSUKI_wise vault (SECONDARY)")
+        print(f"   - Funding: BSUKI_wise vault (PRIMARY)")
         print(f"   - Status: READY FOR PAIRING")
         print(f"   - Currency: EUR")
         print(f"   - ⚠️  Card details needed")

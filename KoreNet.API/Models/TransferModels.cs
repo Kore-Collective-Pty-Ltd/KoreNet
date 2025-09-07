@@ -702,7 +702,7 @@ namespace KoreNet.API.Models
         public string PayoutRoute { get; set; } = "boc->wise-gbp";
         public string[] Signers { get; set; } = Array.Empty<string>();
         public bool ApprovedExecution { get; set; } = false;
-        public bool DryRun { get; set; } = true;
+        public bool DryRun { get; set; } = false;
     }
 
     public class WiseBeneficiaryResult
