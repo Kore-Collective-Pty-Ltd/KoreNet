@@ -58,7 +58,7 @@ POST /api/transfer/wise-gbp
   "payoutRoute": "boc->wise-gbp",
   "flashSettle": true,
   "anchoring": true,
-  "dryRun": true,
+  "dryRun": false,
   "approvedExecution": false,
   "signers": ["bryan-maiden", "general-benjii"]
 }

@@ -9,13 +9,11 @@ namespace KoreID.Module.Services
 {
     public class IdentityService : FabricData.FabricDataBase
     {
-        private readonly IAuthenticationService _authService;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
 
-        public IdentityService(IAuthenticationService authService, IEncryptionService encryption, IAuditTrail auditTrail)
+        public IdentityService(IEncryptionService encryption, IAuditTrail auditTrail)
         {
-            _authService = authService;
             _encryption = encryption;
             _auditTrail = auditTrail;
         }

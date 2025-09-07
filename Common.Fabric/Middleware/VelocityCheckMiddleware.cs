@@ -28,25 +28,25 @@ namespace Common.Fabric.Middleware
 
         public async Task InvokeAsync(HttpContext context)
         {
-            if (context.Request.Path.StartsWithSegments("/api/transfer") && 
+            if (context.Request.Path.StartsWithSegments("/api/transfer") &&
                 context.Request.Method == "POST")
             {
                 var governance = _governanceOptions.CurrentValue;
-                
+
                 var transferData = await ExtractTransferData(context);
-                
+
                 if (transferData != null)
                 {
                     var velocityCheck = await CheckVelocityRules(transferData, governance.Risk.VelocityRules);
-                    
+
                     if (!velocityCheck.IsAllowed)
                     {
-                        _logger.LogWarning("Transfer blocked due to velocity rules. Currency: {Currency}, Amount: {Amount}", 
+                        _logger.LogWarning("Transfer blocked due to velocity rules. Currency: {Currency}, Amount: {Amount}",
                             transferData.Currency, transferData.Amount);
-                        
+
                         context.Response.StatusCode = 429;
-                        await context.Response.WriteAsync(JsonSerializer.Serialize(new 
-                        { 
+                        await context.Response.WriteAsync(JsonSerializer.Serialize(new
+                        {
                             error = "Transfer blocked due to velocity limits",
                             reason = velocityCheck.Reason
                         }));
@@ -71,8 +71,8 @@ namespace Common.Fabric.Middleware
 
             var cacheKey = $"velocity:{transfer.Currency}:{DateTime.UtcNow:yyyyMMddHH}";
             var cachedData = await _cache.GetStringAsync(cacheKey);
-            
-            var velocityData = cachedData != null 
+
+            var velocityData = cachedData != null
                 ? JsonSerializer.Deserialize<VelocityData>(cachedData)
                 : new VelocityData();
 
@@ -81,26 +81,26 @@ namespace Common.Fabric.Middleware
 
             if (velocityData.Count > applicableRule.MaxCount)
             {
-                return new VelocityCheckResult 
-                { 
-                    IsAllowed = false, 
-                    Reason = $"Exceeded maximum transaction count ({applicableRule.MaxCount}) for {transfer.Currency}" 
+                return new VelocityCheckResult
+                {
+                    IsAllowed = false,
+                    Reason = $"Exceeded maximum transaction count ({applicableRule.MaxCount}) for {transfer.Currency}"
                 };
             }
 
             if (velocityData.TotalAmount > applicableRule.MaxSum)
             {
-                return new VelocityCheckResult 
-                { 
-                    IsAllowed = false, 
-                    Reason = $"Exceeded maximum amount ({applicableRule.MaxSum}) for {transfer.Currency}" 
+                return new VelocityCheckResult
+                {
+                    IsAllowed = false,
+                    Reason = $"Exceeded maximum amount ({applicableRule.MaxSum}) for {transfer.Currency}"
                 };
             }
 
-            await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(velocityData), 
-                new DistributedCacheEntryOptions 
-                { 
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(applicableRule.WindowMinutes) 
+            await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(velocityData),
+                new DistributedCacheEntryOptions
+                {
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(applicableRule.WindowMinutes)
                 });
 
             return new VelocityCheckResult { IsAllowed = true };

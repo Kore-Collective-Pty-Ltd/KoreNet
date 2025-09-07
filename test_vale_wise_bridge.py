@@ -71,7 +71,7 @@ def test_endpoint(api_url, token):
         "payoutRoute": "boc->wise-gbp",
         "flashSettle": True,
         "anchoring": True,
-        "dryRun": True,
+        "dryRun": False,
         "approvedExecution": False,
         "signers": ["bryan-maiden", "general-benjii"]
     }

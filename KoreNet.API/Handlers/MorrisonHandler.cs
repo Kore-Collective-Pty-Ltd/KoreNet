@@ -175,12 +175,12 @@ namespace KoreNet.API.Handlers
             }
 
             var cardId = _koreIdService.GenerateEntityKoreId();
-            
+
             try
             {
                 var encryptedCardNumber = await _encryption.EncryptAsync(cardNumber);
                 var encryptedCvv = await _encryption.EncryptAsync(cvv);
-                
+
                 var cardInfo = new
                 {
                     CardId = cardId,

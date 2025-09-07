@@ -25,6 +25,7 @@ namespace Fabric.Data.Data
 
         public DbSet<KoreSequence> KoreSequences { get; set; }
         public DbSet<KoreGuidRegistry> KoreGuidRegistry { get; set; }
+        public DbSet<TreasuryPidCode> TreasuryPidCodes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder model)
         {
@@ -33,7 +34,7 @@ namespace Fabric.Data.Data
 
             model.Entity<VaultRecord>()
                 .HasKey(v => v.Id);
-            
+
             model.Entity<VaultRecord>()
                 .Property(v => v.Id)
                 .HasMaxLength(34);
@@ -46,11 +47,11 @@ namespace Fabric.Data.Data
 
             model.Entity<BankAccountPairing>()
                 .HasKey(b => b.Id);
-            
+
             model.Entity<BankAccountPairing>()
                 .Property(b => b.Id)
                 .HasMaxLength(34);
-            
+
             model.Entity<BankAccountPairing>()
                 .Property(b => b.VaultId)
                 .HasMaxLength(34);
@@ -68,14 +69,14 @@ namespace Fabric.Data.Data
 
             model.Entity<IdentityRecord>()
                 .HasKey(i => i.Id);
-            
+
             model.Entity<IdentityRecord>()
                 .Property(i => i.Id)
                 .HasMaxLength(34);
 
             model.Entity<KoreGuidRegistry>()
                 .HasKey(k => k.DisplayId);
-            
+
             model.Entity<KoreGuidRegistry>()
                 .Property(k => k.DisplayId)
                 .HasMaxLength(34);
@@ -84,13 +85,13 @@ namespace Fabric.Data.Data
                  .HasKey(s => new { s.MonthYear, s.CurrentType, s.Treasury, s.Network, s.Currency });
 
             model.Entity<VaultRecord>()
-                .ToTable(v => v.HasCheckConstraint("CK_Vault_Limits_Positive", 
+                .ToTable(v => v.HasCheckConstraint("CK_Vault_Limits_Positive",
                     "WeeklyLimit > 0 AND DailyLimit > 0 AND PerTxLimit > 0"));
-            
+
             model.Entity<BankAccountPairing>()
                 .ToTable(b => b.HasCheckConstraint("CK_Banking_Features_Valid",
                     "EscrowEnabled IN (0,1) AND LedgerSyncEnabled IN (0,1) AND STPEnabled IN (0,1)"));
-            
+
             model.Entity<VaultRecord>()
                 .ToTable(v => v.HasCheckConstraint("CK_Vault_Amount_Ceiling",
                     "WeeklyLimit <= 10000000 AND DailyLimit <= 2000000"));
@@ -99,6 +100,13 @@ namespace Fabric.Data.Data
                 b.Property(p => p.UllValue).HasPrecision(38, 18);
                 b.Property(p => p.Aggregated).HasPrecision(38, 18);
             });
+
+            model.Entity<TreasuryPidCode>()
+                .HasKey(t => t.Id);
+
+            model.Entity<TreasuryPidCode>()
+                .Property(t => t.Id)
+                .HasMaxLength(34);
         }
     }
 }
