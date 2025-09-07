@@ -143,7 +143,7 @@ class ConsolidatedPDFGenerator:
             ['MT103 Reference', transfer_data.get('mt103_reference', 'N/A')],
             ['Amount', f"{transfer_data.get('currency', 'USD')} {transfer_data.get('amount', 0):,.2f}"],
             ['Beneficiary Name', transfer_data.get('beneficiary', 'N/A')],
-            ['Beneficiary Account', transfer_data.get('account', 'N/A')],
+            ['Beneficiary Account', transfer_data.get('account_number', 'N/A')],
             ['Bank SWIFT Code', transfer_data.get('bank_swift', 'N/A')],
             ['Settlement Type', transfer_data.get('settlement', 'T+0')],
             ['Processing Status', transfer_data.get('status', 'PENDING')],
@@ -183,7 +183,7 @@ class ConsolidatedPDFGenerator:
             ['Ordering Customer', '50K:', 'KoreNet INF-01-SOV Vault Custody'],
             ['Ordering Institution', '52A:', 'KORENETVXXX'],
             ['Beneficiary Bank', '57A:', transfer_data.get('bank_swift', 'N/A')],
-            ['Beneficiary', '59:', f"/{transfer_data.get('account', 'N/A')} {transfer_data.get('beneficiary', 'N/A')}"],
+            ['Beneficiary', '59:', f"/{transfer_data.get('account_number', 'N/A')} {transfer_data.get('beneficiary', 'N/A')}"],
             ['Remittance Information', '70:', f"T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION\\nKoreID: {transfer_data.get('kore_id', 'N/A')}\\nAUTHORIZATION: LICK-APPROVED"],
             ['Details of Charges', '71A:', 'OUR']
         ]
@@ -221,7 +221,7 @@ class ConsolidatedPDFGenerator:
             ['1', 'KoreNet Settlement Node', 'KORENETVXXX', 'Originator'],
             ['2', 'Citibank N.A.', 'CITIUS33XXX', 'Intermediary'],
             ['3', transfer_data.get('bank_name', 'Stanbic Bank Uganda'), transfer_data.get('bank_swift', 'SBICUGKX'), 'Beneficiary Bank'],
-            ['4', transfer_data.get('beneficiary', 'N/A'), transfer_data.get('account', 'N/A'), 'Final Beneficiary']
+            ['4', transfer_data.get('beneficiary', 'N/A'), transfer_data.get('account_number', 'N/A'), 'Final Beneficiary']
         ]
         
         routing_table = Table(routing_data, colWidths=[0.8*inch, 2.5*inch, 1.5*inch, 1.2*inch])
