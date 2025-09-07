@@ -89,7 +89,7 @@ def test_authorization_policies():
                     "payoutRoute": "boc->wise-gbp",
                     "sortCode": "040075",
                     "accountNumber": "12345678",
-                    "dryRun": True,
+                    "dryRun": False,
                     "approvedExecution": True,
                     "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
                 }
