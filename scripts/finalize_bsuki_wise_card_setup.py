@@ -43,9 +43,9 @@ class BSUKIWiseFinalCardSetup:
             "account_iban": "BE** **** **** ****",  # From PDF
             "account_swift": "TRWIBEB1XXX",
             "currency": "EUR",
-            "card_number": "INFINITY_CARD_NUMBER_NEEDED",
-            "expiry_date": "INFINITY_EXPIRY_NEEDED",
-            "cvv": "INFINITY_CVV_NEEDED",
+            "card_number": "4466166301626824",
+            "expiry_date": "09/30",
+            "cvv": "828",
             "primary_funding_source": False,  # ZAHEER SHEIKH/Blackstone is primary
             "secondary_funding_source": True,
             "enable_shadow_balance": True,

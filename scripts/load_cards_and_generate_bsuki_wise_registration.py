@@ -29,7 +29,7 @@ class BSUKIWiseCardLoadingAndRegistration:
             "represents": "Blackstone UK Investments Limited",
             "card_number": "****-****-****-0722",
             "expiry_date": "**/**",
-            "cvv": "***",
+            "cvv": "828",
             "funding_source": "BSUKI_WISE_VAULT",
             "loading_operations": {
                 "eur_loading": {
@@ -81,9 +81,9 @@ class BSUKIWiseCardLoadingAndRegistration:
             "cardholder": "SARAH BETH THOMPSON",
             "represents": "Infinite Power Systems, LLC",
             "account_iban": "BE** **** **** ****",
-            "expiry_date": "**/**",
-            "card_number": "SARAH_CARD_NUMBER_REQUIRED",
-            "cvv": "SARAH_CVV_REQUIRED",
+            "expiry_date": "09/30",
+            "card_number": "4466166301626824",
+            "cvv": "828",
             "funding_source": "BSUKI_WISE_VAULT",
             "loading_operations": {
                 "eur_loading": {

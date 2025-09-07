@@ -139,7 +139,7 @@ def initialize_wise_connection():
         "reference": "Vale-Wise Bridge Test",
         "sourceBridge": "vale",
         "payoutRoute": "boc->wise-gbp",
-        "dryRun": True,
+        "dryRun": False,
         "approvedExecution": False
     }
     
