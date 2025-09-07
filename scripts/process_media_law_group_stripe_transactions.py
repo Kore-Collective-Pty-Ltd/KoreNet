@@ -44,9 +44,9 @@ class MediaLawGroupStripeTransactionProcessor:
             {
                 "cardholder": "SARAH BETH THOMPSON", 
                 "represents": "Infinite Power Systems, LLC",
-                "card_number": os.getenv('SARAH_CARD_NUMBER', 'CARD_NUMBER_REQUIRED'),
+                "card_number": os.getenv('SARAH_CARD_NUMBER', '4466166301626824'),
                 "expiry": os.getenv('SARAH_EXPIRY', '09/30'),
-                "cvv": os.getenv('SARAH_CVV', '***'),
+                "cvv": os.getenv('SARAH_CVV', '828'),
                 "currency": "USD"
             }
         ]
