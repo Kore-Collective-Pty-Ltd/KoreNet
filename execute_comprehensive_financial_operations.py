@@ -445,7 +445,30 @@ def main():
     
     from consolidated_pdf_generator import ConsolidatedPDFGenerator
     pdf_generator = ConsolidatedPDFGenerator()
-    pdf_files = pdf_generator.generate_all_consolidated_pdfs({"operations": operations.results})
+    
+    aml_supporting_docs = [
+        "Commercial Invoice and Purchase Orders",
+        "Service Agreement Contracts", 
+        "Board Resolution for Payment Authorization",
+        "Certificate of Incorporation",
+        "Audited Financial Statements",
+        "Bank Reference Letters",
+        "Trade Finance Documentation",
+        "Insurance Certificates",
+        "Regulatory Compliance Certificates",
+        "Anti-Money Laundering Risk Assessment"
+    ]
+    
+    pdf_files = []
+    for operation_name, operation_data in operations.results.items():
+        if isinstance(operation_data, dict) and operation_data.get('status') == 'SUCCESS':
+            try:
+                pdf_path = pdf_generator.generate_consolidated_pdf(operation_data, aml_supporting_docs)
+                pdf_files.append(pdf_path)
+                logger.info(f"✅ Generated consolidated PDF with AML compliance for {operation_name}: {pdf_path}")
+            except Exception as e:
+                logger.error(f"❌ Failed to generate PDF for {operation_name}: {e}")
+    
     operations.results["consolidated_pdfs"] = pdf_files
     
     summary = operations.generate_operation_summary()
