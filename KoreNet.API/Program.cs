@@ -29,10 +29,44 @@ using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
+{
+    var k = Environment.GetEnvironmentVariable("STRIPE_PROD_KEY");
+    if (!string.IsNullOrEmpty(k)) Environment.SetEnvironmentVariable("STRIPE_API_KEY", k);
+}
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_API_TOKEN")))
+{
+    var wt = Environment.GetEnvironmentVariable("WISE_API_TOKEN");
+    if (!string.IsNullOrEmpty(wt)) Environment.SetEnvironmentVariable("WISE_API_TOKEN", wt);
+}
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
+{
+    var wp = Environment.GetEnvironmentVariable("WISE_PROFILE_ID");
+    if (!string.IsNullOrEmpty(wp)) Environment.SetEnvironmentVariable("WISE_PROFILE_ID", wp);
+}
+
+
 builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
 builder.Services.AddApplicationInsightsTelemetry();
 
-builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
+builder.Services.AddScoped<Common.Fabric.Security.ILICKKeyService, Common.Fabric.Security.LICKKeyService>();
+builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
+builder.Services.AddScoped<Common.Fabric.Services.ITreasuryPidRegistrationService, Common.Fabric.Services.TreasuryPidRegistrationService>();
+builder.Services.AddScoped<Common.Fabric.Logging.IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
+builder.Services.AddScoped<Common.Fabric.Messaging.IMessageBus, Common.Fabric.Messaging.MessageBus>();
+builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddScoped<Common.Fabric.Services.IKoreIdService, Common.Fabric.Services.KoreIdService>();
+builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayGenerator, Common.Fabric.Services.KoreIdDisplayGenerator>();
+builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReportingService, Common.Fabric.Services.ReportingService>();
+builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabric.Services.CardZoneService>();
+builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
+builder.Services.AddScoped<Common.Fabric.Services.IConfigMapVaultService, Common.Fabric.Services.ConfigMapVaultService>();
+builder.Services.AddScoped<Common.Fabric.Services.IConfigMapUpdateService, Common.Fabric.Services.ConfigMapUpdateService>();
+
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
@@ -164,7 +198,7 @@ builder.Services.AddSwaggerGen(c =>
     });
 
 });
-<<<<<<< HEAD
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
@@ -173,11 +207,6 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
 });
-
-||||||| merged common ancestors
->>>>>>>>> Temporary merge branch 2
-=======
->>>>>>> origin/main
 
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
@@ -199,21 +228,16 @@ builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNe
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingService, KoreNet.API.Services.OpenBankingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IRegionalComplianceService, KoreNet.API.Services.RegionalComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet.API.Services.SettlementRelayService>();
-<<<<<<< HEAD
-builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
-builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
-builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
-builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
-||||||| merged common ancestors
-=======
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
->>>>>>> origin/main
+builder.Services.AddScoped<Common.Fabric.Payments.IPaymentGateway, Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
+builder.Services.AddScoped<Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
+builder.Services.AddScoped<Common.Fabric.Payments.IPaymentService, Common.Fabric.Payments.PaymentService>();
+
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
-<<<<<<< HEAD
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
@@ -296,12 +320,7 @@ builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.AP
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
-||||||| merged common ancestors
-||||||||| ef005333
-=========
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
->>>>>>>>> Temporary merge branch 2
-=======
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
@@ -365,7 +384,6 @@ builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
->>>>>>> origin/main
 
 builder.Services.AddScoped(provider =>
 {
@@ -375,8 +393,8 @@ builder.Services.AddScoped(provider =>
         ServerCertificateCustomValidationCallback =
             HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
     };
-    
-    
+
+
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
@@ -484,25 +502,6 @@ app.UseSwaggerUI(c =>
 });
 
 app.UseHttpsRedirection();
-<<<<<<< HEAD
-
-if (Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")))
-{
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")),
-        RequestPath = "",
-        ServeUnknownFileTypes = true,
-        DefaultContentType = "application/octet-stream"
-    });
-}
-else
-{
-    app.UseStaticFiles();
-}
-
-||||||| merged common ancestors
-=======
 
 app.UseStaticFiles(new StaticFileOptions
 {
@@ -511,35 +510,58 @@ app.UseStaticFiles(new StaticFileOptions
     ServeUnknownFileTypes = true,
     DefaultContentType = "application/octet-stream"
 });
-
->>>>>>> origin/main
 app.UseRateLimiter();
+
+app.Use(async (context, next) =>
+{
+    var lickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
+    var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+
+    if (!string.IsNullOrEmpty(lickTs) && !string.IsNullOrEmpty(lickSig))
+    {
+        try
+        {
+            var lickKeyService = context.RequestServices.GetRequiredService<Common.Fabric.Security.ILICKKeyService>();
+
+            using var reader = new StreamReader(context.Request.Body);
+            var body = await reader.ReadToEndAsync();
+            context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
+
+            var signingString = body + lickTs;
+            var expectedSig = await lickKeyService.GenerateSignature(signingString, "default-lick-key");
+
+            if (string.Equals(expectedSig, lickSig, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(Convert.ToHexString(Convert.FromBase64String(expectedSig)), lickSig, StringComparison.OrdinalIgnoreCase))
+            {
+                context.Items["LICKAuthenticated"] = true;
+                context.Items["LICKTimestamp"] = lickTs;
+                Console.WriteLine($"LICK: Authentication successful for timestamp {lickTs}");
+            }
+            else
+            {
+                Console.WriteLine($"LICK: Authentication failed - signature mismatch");
+                context.Response.StatusCode = 401;
+                await context.Response.WriteAsync("LICK authentication failed");
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"LICK: Authentication error: {ex.Message}");
+            context.Response.StatusCode = 401;
+            await context.Response.WriteAsync("LICK authentication error");
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
 
-<<<<<<< HEAD
-app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
-{
-    context.Items["SkipAuth"] = true;
-    await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
-}).AllowAnonymous();
-
-app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
-{
-    context.Items["SkipAuth"] = true;
-    await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
-}).AllowAnonymous();
-
-
-app.MapGet("/health", () => Results.Ok(new
-{
-    status = "healthy",
-||||||| merged common ancestors
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-=======
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
     context.Items["SkipAuth"] = true;
@@ -555,7 +577,7 @@ app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
 app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
 {
     context.Items["SkipAuth"] = true;
-    
+
     var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
     if (string.IsNullOrEmpty(signature))
     {
@@ -576,11 +598,11 @@ app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripe
 
     try
     {
-        var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature, 
+        var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature,
             context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
-        
+
         await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
-        
+
         context.Response.StatusCode = 200;
         await context.Response.WriteAsync("OK");
     }
@@ -594,15 +616,8 @@ app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripe
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
->>>>>>> origin/main
     timestamp = DateTime.UtcNow,
-<<<<<<< HEAD
-    version = "4.5.2",
-||||||| merged common ancestors
-    version = "1.0.0",
-=======
-    version = "2.0.1",
->>>>>>> origin/main
+    version = "4.5.3",
     environment = app.Environment.EnvironmentName
 }));
 
@@ -621,13 +636,7 @@ app.MapGet("/health/live", () => Results.Ok(new
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-<<<<<<< HEAD
-    version = "4.5.2",
-||||||| merged common ancestors
-    version = "1.0.0",
-=======
-    version = "2.0.1",
->>>>>>> origin/main
+    version = "4.5.3",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));
@@ -643,18 +652,12 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
         secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
     }
 }));
-<<<<<<< HEAD
+
 app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/swagger", () => Results.Redirect("/swagger/index.html"));
 app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/index.html"));
-||||||| merged common ancestors
-=======
-app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
-app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
->>>>>>> origin/main
 
-<<<<<<< HEAD
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
@@ -672,13 +675,6 @@ app.MapHealthChecks("/health", new HealthCheckOptions
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 });
 
-app.Run(); // Version 4.5.2 deployment trigger
-
-public partial class Program { }
-||||||| merged common ancestors
-app.Run();
-=======
 app.Run();
 
 public partial class Program { }
->>>>>>> origin/main

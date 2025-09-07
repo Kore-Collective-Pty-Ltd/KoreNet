@@ -1,4 +1,3 @@
-
 global:
   region: "eastus"
   nodeCount: 6

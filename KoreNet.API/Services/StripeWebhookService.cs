@@ -40,12 +40,12 @@ namespace KoreNet.API.Services
             _messageBus = messageBus;
             _logger = logger;
             _configuration = configuration;
-            _webhookSecret = configuration["Stripe:WebhookSecret"] ?? 
-                           Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET") ?? 
+            _webhookSecret = configuration["Stripe:WebhookSecret"] ??
+                           Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET") ??
                            throw new InvalidOperationException("Stripe webhook secret not configured");
 
-            StripeConfiguration.ApiKey = configuration["Stripe:SecretKey"] ?? 
-                                       Environment.GetEnvironmentVariable("STRIPE_API_KEY") ?? 
+            StripeConfiguration.ApiKey = configuration["Stripe:SecretKey"] ??
+                                       Environment.GetEnvironmentVariable("STRIPE_API_KEY") ??
                                        throw new InvalidOperationException("Stripe API key not configured");
         }
 
@@ -54,7 +54,7 @@ namespace KoreNet.API.Services
             try
             {
                 EventUtility.ConstructEvent(payload, signature, _webhookSecret);
-                
+
                 await _auditTrail.LogAsync("stripe_webhook_signature_validation", new
                 {
                     isValid = true,
@@ -66,7 +66,7 @@ namespace KoreNet.API.Services
             catch (StripeException ex)
             {
                 _logger.LogWarning(ex, "Invalid Stripe webhook signature");
-                
+
                 await _auditTrail.LogAsync("stripe_webhook_signature_validation", new
                 {
                     isValid = false,
@@ -138,7 +138,7 @@ namespace KoreNet.API.Services
 
                 await ForwardToSettlementRelayAsync(stripeEvent, rawPayload);
 
-                _logger.LogInformation("Processed Stripe webhook event: {EventId} ({EventType})", 
+                _logger.LogInformation("Processed Stripe webhook event: {EventId} ({EventType})",
                     stripeEvent.Id, stripeEvent.Type);
             }
             catch (Exception ex)
@@ -270,7 +270,7 @@ namespace KoreNet.API.Services
                     Timestamp = DateTime.UtcNow
                 });
 
-                _logger.LogWarning("Handled failed Stripe payment: {PaymentIntentId} - {Error}", 
+                _logger.LogWarning("Handled failed Stripe payment: {PaymentIntentId} - {Error}",
                     paymentIntent.Id, paymentIntent.LastPaymentError?.Message);
             }
             catch (Exception ex)

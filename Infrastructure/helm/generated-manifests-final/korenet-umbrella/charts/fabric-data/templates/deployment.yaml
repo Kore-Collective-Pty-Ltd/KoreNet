@@ -1,0 +1,89 @@
+---
+# Source: korenet-umbrella/charts/fabric-data/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-enterprise-fabric-data
+  labels:
+    helm.sh/chart: fabric-data-1.0.0
+    app.kubernetes.io/name: fabric-data
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fabric-data
+      app.kubernetes.io/instance: korenet-enterprise
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fabric-data
+        app.kubernetes.io/instance: korenet-enterprise
+    spec:
+      serviceAccountName: korenet-enterprise-fabric-data
+      securityContext:
+        fsGroup: 2000
+      containers:
+        - name: fabric-data
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          image: "korenetsacr.azurecr.io/fabric-data:latest"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: grpc
+              containerPort: 5001
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:5001
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: Encryption__Key
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 5001
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 5001
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

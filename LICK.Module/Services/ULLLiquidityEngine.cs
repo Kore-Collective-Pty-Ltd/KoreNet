@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using LICK.Module.Abstractions;
 using LICK.Module.Models;
 
@@ -12,6 +10,12 @@ namespace LICK.Module.Services
     {
         private readonly IConsensusGammaProvider _gamma;
         private readonly IQuantumComplianceSigmaProvider _sigma;
+
+        public ULLLiquidityEngine(IConsensusGammaProvider gamma, IQuantumComplianceSigmaProvider sigma)
+        {
+            _gamma = gamma;
+            _sigma = sigma;
+        }
 
         public double ComputeLiquidity(DateTime t, IEnumerable<AssetLiquidityInput> inputs, double sigmaQce, Func<DateTime, double> gamma)
         {
@@ -48,11 +52,6 @@ namespace LICK.Module.Services
             }
 
             return sum;
-        }
-        public ULLLiquidityEngine(IConsensusGammaProvider gamma, IQuantumComplianceSigmaProvider sigma)
-        {
-            _gamma = gamma;
-            _sigma = sigma;
         }
 
         public async Task<double> ComputeSnapshotAsync(

@@ -42,6 +42,7 @@ namespace KoreNet.API.Handlers
         Task<LedgerVerificationResult> VerifyStandardBankLedgerAsync(string vaultId, string transactionId, double amount);
         Task<VaultCreationResult> CreateNedbankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
         Task<VaultCreationResult> CreateCitibankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
+        Task<VaultCreationResult> CreateEquityUgandaInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, string accountName, string accountNumber, bool enableEscrow, bool enableLedgerSync, bool enableSTP);
         Task<InvestecNostroVaultResult> CreateInvestecNostroVaultAsync(string custodianId, decimal vaultAmount, string vaultType, string bondType, string insuranceType, string sovereignAccountNumber, string[] globalCollateralAccounts, string[] authorizedSigners, int multiSignatureThreshold, bool enableEscrow, bool enableLedgerSync, bool enableSTP, bool enableMoneyCreation, bool enableGoldCertificates, bool enableInfinityFeatures);
         Task<string> PairGlobalCollateralAccountAsync(string vaultKoreId, string accountHolderName, string accountNumber, string collateralType);
         Task<GoldCertificateResult> GenerateGoldCertificateAsync(string vaultId, string beneficiaryName, decimal goldAmount, string goldUnit, string certificateType, string backingVault);
@@ -169,11 +170,12 @@ namespace KoreNet.API.Handlers
             var cardId = _koreIdService.GenerateEntityKoreId();
             var cardDescription = $"{System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(cardType.Replace("_", " "))} ({cardholderName})";
 
-            await _auditTrail.LogAsync("IssueVirtualCard", new { 
-                vaultKoreId, 
-                cardId, 
-                cardType, 
-                cardholderName, 
+            await _auditTrail.LogAsync("IssueVirtualCard", new
+            {
+                vaultKoreId,
+                cardId,
+                cardType,
+                cardholderName,
                 cardDescription,
                 vaultLinked,
                 spendingEnabled
@@ -190,10 +192,10 @@ namespace KoreNet.API.Handlers
         public async Task<string> PairExistingCardAsync(string vaultKoreId, string cardNumber, string expiryDate, string cvv, string cardholderName)
         {
             var cardId = _koreIdService.GenerateEntityKoreId();
-            
+
             var encryptedCardNumber = await _encryption.EncryptAsync(cardNumber);
             var encryptedCvv = await _encryption.EncryptAsync(cvv);
-            
+
             var cardInfo = new
             {
                 CardId = cardId,
@@ -207,17 +209,18 @@ namespace KoreNet.API.Handlers
                 Provider = "Visa",
                 IsExistingCard = true
             };
-            
+
             var cardDescription = $"Visa Card (****{cardNumber.Substring(cardNumber.Length - 4)}) - {cardholderName}";
-            
-            await _auditTrail.LogAsync("PairExistingCard", new { 
-                vaultKoreId, 
-                cardId, 
-                cardholderName, 
+
+            await _auditTrail.LogAsync("PairExistingCard", new
+            {
+                vaultKoreId,
+                cardId,
+                cardholderName,
                 maskedCardNumber = $"****{cardNumber.Substring(cardNumber.Length - 4)}",
                 pairedAt = DateTime.UtcNow
             });
-            
+
             return cardId;
         }
 
@@ -877,12 +880,101 @@ namespace KoreNet.API.Handlers
             };
         }
 
+        public async Task<VaultCreationResult> CreateEquityUgandaInstitutionalVaultAsync(
+            string custodianId,
+            double vaultAmount,
+            string vaultType,
+            double weeklyLimit,
+            string[] authorizedSigners,
+            int multiSignatureThreshold,
+            string accountName,
+            string accountNumber,
+            bool enableEscrow,
+            bool enableLedgerSync,
+            bool enableSTP)
+        {
+            var vaultId = $"equity-uganda-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+
+            await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreation", new
+            {
+                vaultId,
+                custodianId,
+                vaultAmount,
+                vaultType,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold,
+                accountName,
+                accountNumber,
+                bankName = "EQUITY BANK UGANDA",
+                swiftCode = "EQBLUKA",
+                currency = "USD",
+                country = "Uganda",
+                enableEscrow,
+                enableLedgerSync,
+                enableSTP,
+                vaulted = "koreid",
+                timestamp = DateTime.UtcNow
+            });
+
+            var suretyBondId = _koreIdService.GenerateEntityKoreId();
+            var suretyBond = new Models.SovereignSuretyBond
+            {
+                BondId = suretyBondId,
+                VaultId = vaultId,
+                CustodianId = custodianId,
+                BondAmount = (decimal)vaultAmount,
+                BondType = "institutional_surety",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(5),
+                NotarisedBy = "Equity Bank Uganda Institutional Authority",
+                Status = "active"
+            };
+
+            var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+            var insurancePolicy = new Models.VaultInsurancePolicy
+            {
+                PolicyId = insurancePolicyId,
+                VaultId = vaultId,
+                CoverageAmount = (decimal)vaultAmount,
+                PolicyType = "institutional_coverage",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(3),
+                Underwriter = "Equity Bank Uganda Institutional Insurance",
+                Status = "active"
+            };
+
+            await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreated", new
+            {
+                vaultId,
+                suretyBondId,
+                insurancePolicyId,
+                custodianId,
+                vaultAmount,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold,
+                accountName,
+                accountNumber,
+                escrowEnabled = enableEscrow,
+                ledgerSyncEnabled = enableLedgerSync,
+                stpEnabled = enableSTP
+            });
+
+            return new VaultCreationResult
+            {
+                VaultId = vaultId,
+                SuretyBondId = suretyBondId,
+                InsurancePolicyId = insurancePolicyId
+            };
+        }
+
         public async Task<InvestecNostroVaultResult> CreateInvestecNostroVaultAsync(string custodianId, decimal vaultAmount, string vaultType, string bondType, string insuranceType, string sovereignAccountNumber, string[] globalCollateralAccounts, string[] authorizedSigners, int multiSignatureThreshold, bool enableEscrow, bool enableLedgerSync, bool enableSTP, bool enableMoneyCreation, bool enableGoldCertificates, bool enableInfinityFeatures)
         {
             try
             {
-                await _auditTrail.LogAsync("CreateInvestecNostroVault", new 
-                { 
+                await _auditTrail.LogAsync("CreateInvestecNostroVault", new
+                {
                     custodianId,
                     vaultAmount,
                     vaultType,
@@ -907,7 +999,7 @@ namespace KoreNet.API.Handlers
                 createSovereignRequest.AuthorizedSigners.AddRange(authorizedSigners);
 
                 var vaultResponse = await _client.CreateSovereignVaultAsync(createSovereignRequest);
-                
+
                 if (!vaultResponse.Success)
                 {
                     throw new Exception($"Failed to create sovereign vault: {vaultResponse.Error}");
@@ -916,9 +1008,9 @@ namespace KoreNet.API.Handlers
                 var pairedAccounts = new List<string>();
 
                 var sovereignPairingId = await PairGlobalCollateralAccountAsync(
-                    vaultResponse.VaultId, 
-                    "Investec Sovereign Account", 
-                    sovereignAccountNumber, 
+                    vaultResponse.VaultId,
+                    "Investec Sovereign Account",
+                    sovereignAccountNumber,
                     "sovereign_nostro"
                 );
                 pairedAccounts.Add($"Sovereign: {sovereignAccountNumber}");
@@ -933,9 +1025,9 @@ namespace KoreNet.API.Handlers
                     };
 
                     var pairingId = await PairGlobalCollateralAccountAsync(
-                        vaultResponse.VaultId, 
-                        accountHolderName, 
-                        account, 
+                        vaultResponse.VaultId,
+                        accountHolderName,
+                        account,
                         "global_collateral"
                     );
                     pairedAccounts.Add($"Global Collateral: {accountHolderName} ({account})");
@@ -954,8 +1046,8 @@ namespace KoreNet.API.Handlers
                     goldCertificateId = goldCertResult.CertificateId;
                 }
 
-                await _auditTrail.LogAsync("InvestecNostroVaultCreated", new 
-                { 
+                await _auditTrail.LogAsync("InvestecNostroVaultCreated", new
+                {
                     vaultId = vaultResponse.VaultId,
                     sovereignAccountNumber,
                     pairedGlobalCollateralAccounts = pairedAccounts,
@@ -984,8 +1076,8 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                await _auditTrail.LogAsync("PairGlobalCollateralAccount", new 
-                { 
+                await _auditTrail.LogAsync("PairGlobalCollateralAccount", new
+                {
                     vaultKoreId,
                     accountHolderName,
                     accountNumber,
@@ -1007,8 +1099,8 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                await _auditTrail.LogAsync("GenerateGoldCertificate", new 
-                { 
+                await _auditTrail.LogAsync("GenerateGoldCertificate", new
+                {
                     vaultId,
                     beneficiaryName,
                     goldAmount,
@@ -1041,9 +1133,9 @@ namespace KoreNet.API.Handlers
         }
 
         public async Task<VaultCreationResult> CreateInstitutionalVaultAsync(
-            string ownerId, 
-            double initialBalance, 
-            string vaultType, 
+            string ownerId,
+            double initialBalance,
+            string vaultType,
             string jurisdiction,
             double weeklyLimit,
             string[] authorizedSigners,
@@ -1065,7 +1157,7 @@ namespace KoreNet.API.Handlers
                 request.AuthorizedSigners.AddRange(authorizedSigners);
 
                 var response = await _client.CreateInstitutionalVaultAsync(request);
-                
+
                 if (!response.Success)
                 {
                     throw new Exception($"Failed to create institutional vault: {response.Error}");
@@ -1097,7 +1189,7 @@ namespace KoreNet.API.Handlers
             try
             {
                 var pairingId = _koreIdService.GenerateEntityKoreId();
-                
+
                 await _auditTrail.LogAsync("BankAccountPaired", new
                 {
                     vaultKoreId,
@@ -1138,7 +1230,7 @@ namespace KoreNet.API.Handlers
                 await UpdateBalanceAsync(vaultKoreId, -(double)request.Amount);
 
                 var transactionId = _koreIdService.GenerateTransactionKoreId();
-                
+
                 await _auditTrail.LogAsync("CardTransaction", new
                 {
                     vaultKoreId,
