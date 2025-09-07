@@ -46,8 +46,8 @@ class BSUKIWiseFinalCardSetup:
             "card_number": "4466166301626824",
             "expiry_date": "09/30",
             "cvv": "828",
-            "primary_funding_source": False,  # ZAHEER SHEIKH/Blackstone is primary
-            "secondary_funding_source": True,
+            "primary_funding_source": True,  # Updated to primary funding source
+            "secondary_funding_source": False,
             "enable_shadow_balance": True,
             "enable_ledger_sync": True,
             "enable_card_sync": True,
@@ -93,7 +93,7 @@ class BSUKIWiseFinalCardSetup:
                     "represents": "Infinite Power Systems, LLC",
                     "account_iban": "BE** **** **** ****",
                     "account_swift": "TRWIBEB1XXX",
-                    "role": "Secondary Funding Source",
+                    "role": "Primary Funding Source",
                     "currency": "EUR",
                     "status": "READY_FOR_PAIRING",
                     "card_details_needed": True
@@ -191,7 +191,7 @@ class BSUKIWiseFinalCardSetup:
         print(f"   - SWIFT: TRWIBEB1XXX")
         print(f"   - Currency: EUR")
         print(f"   - Status: READY FOR PAIRING")
-        print(f"   - Role: Secondary Funding Source")
+        print(f"   - Role: Primary Funding Source")
         print(f"   - ⚠️  Card details needed for final pairing")
         
         print(f"\n💰 JOINT ESCROW PAYMENTS EXECUTED:")
