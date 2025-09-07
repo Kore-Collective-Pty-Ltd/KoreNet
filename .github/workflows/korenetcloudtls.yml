@@ -1,6 +1,7 @@
 name: Configure Ingress TLS (Wildcard korenetcloud)
 
 on:
+  # Allow manual runs with customizable inputs
   workflow_dispatch:
     inputs:
       aksResourceGroup:
@@ -18,7 +19,8 @@ on:
       certificateSecretName:
         description: "Key Vault certificate (secret) name"
         required: true
-        default: "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+        # Default to the wildcard certificate rather than a specific versioned secret
+        default: "korenetcloud-wildcard"
       k8sTlsSecretName:
         description: "K8s TLS secret name to create/update in each namespace"
         required: true
@@ -32,16 +34,21 @@ on:
         type: boolean
         default: false
 
+  # Nightly trigger to rotate TLS automatically when certificates update in Key Vault
+  schedule:
+    - cron: "17 2 * * *"  # 02:17 UTC every day
+
 permissions:
   id-token: write
   contents: read
 
+# Ensure that only one run of this workflow executes per ref at a time
 concurrency:
-  group: ingress-tls-${{ github.ref }}
+  group: configure-tls-${{ github.ref }}
   cancel-in-progress: true
 
+# Expose inputs as environment variables for easier reuse in steps
 env:
-  # Defaults; can be overridden by workflow_dispatch inputs
   KEYVAULT_NAME: ${{ inputs.keyVaultName }}
   CERT_SECRET_NAME: ${{ inputs.certificateSecretName }}
   K8S_TLS_SECRET_NAME: ${{ inputs.k8sTlsSecretName }}
@@ -49,14 +56,14 @@ env:
 jobs:
   configure-tls:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Azure Login (OIDC)
+      - name: Azure Login
         uses: azure/login@v2
         with:
+          # Use a federated credential if configured; otherwise fallback to service principal secrets
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
@@ -67,7 +74,7 @@ jobs:
           resource-group: ${{ inputs.aksResourceGroup }}
           cluster-name: ${{ inputs.aksClusterName }}
 
-      - name: Install tools (kubectl, jq, openssl, azure-cli already present)
+      - name: Install CLI tools
         run: |
           kubectl version --client
           jq --version || sudo apt-get update && sudo apt-get install -y jq
@@ -82,7 +89,6 @@ jobs:
         run: |
           set -euo pipefail
           echo "Downloading PFX from Key Vault: ${KEYVAULT_NAME}/${CERT_SECRET_NAME}"
-          # Prefer secret download to obtain private key (must be exportable in KV policy)
           az keyvault secret download \
             --vault-name "${KEYVAULT_NAME}" \
             --name "${CERT_SECRET_NAME}" \
@@ -93,7 +99,7 @@ jobs:
         id: convert
         shell: bash
         env:
-          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }} # optional
+          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}
         run: |
           set -euo pipefail
           if [ -s cert.pfx ]; then
@@ -103,14 +109,12 @@ jobs:
               openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:"$CERT_PFX_PASSWORD"
             else
               echo "Converting with NO PFX password."
-              # Some PFX from KV have no password; use empty pass
               openssl pkcs12 -in cert.pfx -clcerts -nokeys -out tls.crt -passin pass:
               openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:
             fi
           else
             echo "cert.pfx missing or empty"; exit 1
           fi
-          # Basic sanity checks
           test -s tls.crt && test -s tls.key
           echo "tls.crt / tls.key generated."
 
@@ -121,7 +125,6 @@ jobs:
           set -euo pipefail
           if [ -n "${{ inputs.namespaceFilter }}" ]; then
             echo "Using namespace filter provided by user."
-            # Normalize to newline-separated list
             echo "${{ inputs.namespaceFilter }}" | tr ' ' '\n' | sed '/^$/d' | sort -u > ns.txt
           else
             echo "Discovering namespaces that have Ingress resources."
@@ -131,8 +134,6 @@ jobs:
           fi
           echo "Namespaces to process:"
           cat ns.txt
-          NS_LIST="$(paste -sd' ' ns.txt)"
-          echo "ns_list=$NS_LIST" >> $GITHUB_OUTPUT
 
       - name: Create/Update TLS secret in each namespace
         if: ${{ inputs.dryRun == false }}
@@ -173,12 +174,12 @@ jobs:
             echo "Patching Ingresses in namespace: $NS"
             kubectl get ingress -n "$NS" -o json \
               | jq -r '.items[].metadata.name' | while read -r ING; do
-                  [ -z "$ING" ] && continue
-                  echo " - $NS/$ING -> spec.tls[0].secretName=${K8S_TLS_SECRET_NAME}"
-                  kubectl patch ingress "$ING" -n "$NS" \
-                    --type merge \
-                    -p "{\"spec\": {\"tls\": [{\"secretName\": \"${K8S_TLS_SECRET_NAME}\"}]}}"
-                done
+                [ -z "$ING" ] && continue
+                echo " - $NS/$ING -> spec.tls[0].secretName=${K8S_TLS_SECRET_NAME}"
+                kubectl patch ingress "$ING" -n "$NS" \
+                  --type merge \
+                  -p "{\"spec\": {\"tls\": [{\"secretName\": \"${K8S_TLS_SECRET_NAME}\"}]}}"
+              done
           done < ns.txt
 
       - name: DRY RUN — Show patch commands
@@ -193,7 +194,7 @@ jobs:
             echo "Would patch ingresses in namespace: $NS"
             kubectl get ingress -n "$NS" -o json \
               | jq -r '.items[].metadata.name' | while read -r ING; do
-                  [ -z "$ING" ] && continue
-                  echo "kubectl patch ingress ${ING} -n ${NS} --type merge -p '{\"spec\":{\"tls\":[{\"secretName\":\"${K8S_TLS_SECRET_NAME}\"}]}}'"
-                done
+                [ -z "$ING" ] && continue
+                echo "kubectl patch ingress ${ING} -n ${NS} --type merge -p '{\"spec\":{\"tls\":[{\"secretName\":\"${K8S_TLS_SECRET_NAME}\"}]}}'"
+              done
           done < ns.txt
