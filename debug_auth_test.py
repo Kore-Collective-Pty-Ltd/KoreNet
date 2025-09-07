@@ -88,7 +88,7 @@ def test_api_endpoints():
         "payoutRoute": "boc->wise-gbp",
         "sortCode": "040075",
         "accountNumber": "12345678",
-        "dryRun": True,
+        "dryRun": false,
         "approvedExecution": True,
         "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"]
     }

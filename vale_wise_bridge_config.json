@@ -49,7 +49,7 @@
       "defaultCurrency": "GBP",
       "flashSettle": true,
       "anchoring": true,
-      "dryRunDefault": true,
+      "dryRunDefault": false,
       "requiresApproval": true,
       "signers": ["bryan-maiden", "general-benjii"]
     },
