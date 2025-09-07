@@ -18,8 +18,3 @@ namespace Common.Fabric.Configuration
         public Dictionary<string, double> DecayLambdas { get; set; } = new Dictionary<string, double>();
     }
 }
-        public double DefaultSigmaQce { get; set; } = 0.1;
-        public Dictionary<string, double> BaselRiskWeights { get; set; } = new Dictionary<string, double>();
-        public Dictionary<string, double> DecayLambdas { get; set; } = new Dictionary<string, double>();
-    }
-}
