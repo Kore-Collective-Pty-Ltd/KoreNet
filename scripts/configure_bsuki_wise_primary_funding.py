@@ -125,8 +125,8 @@ class BSUKIWisePrimaryFundingConfig:
             "funding_source": "BSUKI_WISE_VAULT",
             "funding_priority": "SECONDARY",
             "card_configuration": {
-                "card_number": "INFINITY_CARD_NUMBER_REQUIRED",
-                "expiry_date": "INFINITY_EXPIRY_REQUIRED", 
+                "card_number": "4466166301626824",
+                "expiry_date": "09/30",
                 "cvv": "INFINITY_CVV_REQUIRED",
                 "billing_address": "TBD",
                 "enable_shadow_balance": True,
