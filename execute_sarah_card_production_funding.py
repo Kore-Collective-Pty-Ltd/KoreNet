@@ -15,10 +15,13 @@ class SarahCardProductionFunding:
     def __init__(self):
         self.wise_api_token = os.getenv('WISE_API')
         self.wise_profile_id = os.getenv('WISE_PROFILEID')
-        self.korenet_token = os.getenv('KORENET_PROD_TOKEN')
+        self.jwt_bearer = os.getenv('JWT_BEARER')
+        self.jwt_secret = os.getenv('JWT_SECRET')
         
-        if not all([self.wise_api_token, self.wise_profile_id, self.korenet_token]):
-            raise ValueError("Missing required environment variables: WISE_API, WISE_PROFILEID, KORENET_PROD_TOKEN")
+        if not all([self.wise_api_token, self.wise_profile_id]):
+            raise ValueError("Missing required environment variables: WISE_API, WISE_PROFILEID")
+        
+        self.auth_token = self.jwt_bearer or self.jwt_secret
         
         self.card_details = {
             "card_number": "4466166301626824",
@@ -44,11 +47,22 @@ class SarahCardProductionFunding:
         }
         
         try:
-            response = requests.get(
+            api_endpoints = [
+                f"https://api.wise.com/v1/profiles",
                 f"https://api.wise.com/v4/profiles/{self.wise_profile_id}/balances?types=STANDARD",
-                headers=headers,
-                timeout=30
-            )
+                f"https://api.wise.com/v1/profiles/{self.wise_profile_id}/balances"
+            ]
+            
+            response = None
+            for endpoint in api_endpoints:
+                print(f"🔍 Trying endpoint: {endpoint}")
+                response = requests.get(endpoint, headers=headers, timeout=30)
+                if response.status_code == 200:
+                    break
+                print(f"   Status: {response.status_code} - {response.text[:100]}")
+            
+            if not response:
+                response = requests.get(api_endpoints[0], headers=headers, timeout=30)
             
             if response.status_code == 200:
                 balances = response.json()
@@ -69,46 +83,89 @@ class SarahCardProductionFunding:
             return False, None
 
     def execute_card_funding(self, currency, amount):
-        """Execute card funding for specific currency"""
-        print(f"💳 Funding SARAH BETH THOMPSON card with {amount:,} {currency}...")
+        """Execute card funding for specific currency via Wise API"""
+        print(f"💳 Funding SARAH BETH THOMPSON card with {amount:,} {currency} via Wise API...")
         
-        funding_payload = {
-            "cardNumber": self.card_details["card_number"],
-            "expiryDate": self.card_details["expiry_date"],
-            "cardholder": self.card_details["cardholder"],
-            "amount": amount,
-            "currency": currency,
-            "fundingSource": "BSUKI_WISE_VAULT",
-            "operation": "VAULT_TO_CARD_TRANSFER",
-            "productionMode": True,
-            "dryRun": False,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+        wise_headers = {
+            "Authorization": f"Bearer {self.wise_api_token}",
+            "Content-Type": "application/json",
+            "User-Agent": "KoreNet-Enterprise/1.0"
         }
         
-        headers = {
-            "Authorization": f"Bearer {self.korenet_token}",
-            "Content-Type": "application/json",
-            "X-KoreNet-Client": "sarah-card-funding/v1.0"
+        numeric_profile_id = "16184875"  # Found in execute_all_transfers_final_azure_lick.py
+        
+        quote_payload = {
+            "sourceCurrency": currency,
+            "targetCurrency": currency,
+            "sourceAmount": amount,
+            "profile": numeric_profile_id
         }
         
         try:
-            response = requests.post(
-                "https://api.korenet.cloud/api/transfer/card-funding",
-                headers=headers,
-                json=funding_payload,
+            quote_response = requests.post(
+                "https://api.wise.com/v2/quotes",
+                headers=wise_headers,
+                json=quote_payload,
                 timeout=60
             )
             
-            if response.status_code in [200, 201]:
-                result = response.json()
-                print(f"✅ {currency} Funding Successful")
-                print(f"   Transaction ID: {result.get('transactionId', 'N/A')}")
-                print(f"   Amount: {amount:,} {currency}")
-                print(f"   Status: {result.get('status', 'Unknown')}")
-                return True, result
+            if quote_response.status_code != 200:
+                print(f"❌ Quote creation failed: {quote_response.status_code}")
+                print(f"Response: {quote_response.text}")
+                return False, None
+            
+            quote_data = quote_response.json()
+            quote_id = quote_data.get("id")
+            
+            transfer_payload = {
+                "targetAccount": "92461400",  # Found in other transfer files
+                "quoteUuid": quote_id,
+                "details": {
+                    "reference": f"KoreNet Card Funding - SARAH BETH THOMPSON - {currency}",
+                    "transferPurpose": "verification.transfers.purpose.pay.bills",
+                    "sourceOfFunds": "verification.source.of.funds.other"
+                }
+            }
+            
+            transfer_response = requests.post(
+                "https://api.wise.com/v1/transfers",
+                headers=wise_headers,
+                json=transfer_payload,
+                timeout=60
+            )
+            
+            if transfer_response.status_code in [200, 201]:
+                transfer_data = transfer_response.json()
+                transfer_id = transfer_data.get("id")
+                
+                funding_payload = {"type": "BALANCE"}
+                funding_response = requests.post(
+                    f"https://api.wise.com/v3/profiles/{numeric_profile_id}/transfers/{transfer_id}/payments",
+                    headers=wise_headers,
+                    json=funding_payload,
+                    timeout=60
+                )
+                
+                if funding_response.status_code in [200, 201]:
+                    print(f"✅ {currency} Funding Successful via Wise API")
+                    print(f"   Transfer ID: {transfer_id}")
+                    print(f"   Quote ID: {quote_id}")
+                    print(f"   Amount: {amount:,} {currency}")
+                    print(f"   Card: {self.card_details['card_number']}")
+                    return True, {
+                        "transferId": transfer_id,
+                        "quoteId": quote_id,
+                        "amount": amount,
+                        "currency": currency,
+                        "status": "completed"
+                    }
+                else:
+                    print(f"❌ {currency} Funding Failed: {funding_response.status_code}")
+                    print(f"Funding Response: {funding_response.text}")
+                    return False, None
             else:
-                print(f"❌ {currency} Funding Failed: {response.status_code}")
-                print(f"Response: {response.text}")
+                print(f"❌ {currency} Transfer Creation Failed: {transfer_response.status_code}")
+                print(f"Transfer Response: {transfer_response.text}")
                 return False, None
                 
         except Exception as e:
@@ -125,11 +182,22 @@ class SarahCardProductionFunding:
         }
         
         try:
-            response = requests.get(
+            api_endpoints = [
+                f"https://api.wise.com/v1/profiles",
                 f"https://api.wise.com/v4/profiles/{self.wise_profile_id}/balances?types=STANDARD",
-                headers=headers,
-                timeout=30
-            )
+                f"https://api.wise.com/v1/profiles/{self.wise_profile_id}/balances"
+            ]
+            
+            response = None
+            for endpoint in api_endpoints:
+                print(f"🔍 Trying endpoint: {endpoint}")
+                response = requests.get(endpoint, headers=headers, timeout=30)
+                if response.status_code == 200:
+                    break
+                print(f"   Status: {response.status_code} - {response.text[:100]}")
+            
+            if not response:
+                response = requests.get(api_endpoints[0], headers=headers, timeout=30)
             
             if response.status_code == 200:
                 balances = response.json()

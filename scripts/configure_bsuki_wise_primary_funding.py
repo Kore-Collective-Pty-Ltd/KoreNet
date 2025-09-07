@@ -127,7 +127,7 @@ class BSUKIWisePrimaryFundingConfig:
             "card_configuration": {
                 "card_number": "4466166301626824",
                 "expiry_date": "09/30",
-                "cvv": "INFINITY_CVV_REQUIRED",
+                "cvv": "***",
                 "billing_address": "TBD",
                 "enable_shadow_balance": True,
                 "enable_ledger_sync": True,

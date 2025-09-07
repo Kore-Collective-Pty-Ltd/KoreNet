@@ -33,7 +33,7 @@ class BSUKIWiseInfinityCardCompletion:
             "account_swift": "TRWIBEB1XXX",
             "expiry_date": "09/30",
             "card_number": "4466166301626824",
-            "cvv": "SARAH_CVV_NEEDED",
+            "cvv": "***",
             "currency": "EUR",
             "funding_source": "BSUKI_WISE_VAULT",
             "funding_relationship": "VAULT_FUNDS_CARD",

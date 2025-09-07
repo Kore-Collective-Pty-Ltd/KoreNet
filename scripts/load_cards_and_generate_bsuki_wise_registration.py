@@ -83,7 +83,7 @@ class BSUKIWiseCardLoadingAndRegistration:
             "account_iban": "BE** **** **** ****",
             "expiry_date": "09/30",
             "card_number": "4466166301626824",
-            "cvv": "SARAH_CVV_REQUIRED",
+            "cvv": "***",
             "funding_source": "BSUKI_WISE_VAULT",
             "loading_operations": {
                 "eur_loading": {
