@@ -38,8 +38,8 @@ class BSUKIWiseInfinityCardCompletion:
             "funding_source": "BSUKI_WISE_VAULT",
             "funding_relationship": "VAULT_FUNDS_CARD",
             "card_configuration": {
-                "primary_funding_source": False,  # ZAHEER SHEIKH is primary
-                "secondary_funding_source": True,
+                "primary_funding_source": True,  # Updated to primary for production
+                "secondary_funding_source": False,
                 "enable_shadow_balance": True,
                 "enable_ledger_sync": True,
                 "enable_card_sync": True,
@@ -47,7 +47,7 @@ class BSUKIWiseInfinityCardCompletion:
                 "enable_wise_integration": True,
                 "enable_vault_funding": True,
                 "auto_funding_from_vault": True,
-                "funding_priority": "SECONDARY"
+                "funding_priority": "PRIMARY"
             },
             "pairing_features": {
                 "enable_escrow": True,
@@ -106,7 +106,7 @@ class BSUKIWiseInfinityCardCompletion:
                     "expiry_date": "**/**",
                     "account_iban": "BE** **** **** ****",
                     "funding_source": "BSUKI_WISE_VAULT",
-                    "funding_priority": "SECONDARY",
+                    "funding_priority": "PRIMARY",
                     "status": "CONFIGURED_PENDING_CARD_DETAILS",
                     "currency": "EUR"
                 }
