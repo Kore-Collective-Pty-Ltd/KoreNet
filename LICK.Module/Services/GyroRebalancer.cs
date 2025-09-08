@@ -52,8 +52,8 @@ namespace LICK.Module.Services
             if (institutions.Count < 2) return new RebalancePlan(flows);
 
             double avg = institutions.Average(x => x.Liquidity);
-            var surplus = institutions.Select(x => (x.InstitutionId, amt: Math.Max(0, x.Liquidity - avg))).ToList();
-            var deficit = institutions.Select(x => (x.InstitutionId, amt: Math.Max(0, avg - x.Liquidity))).ToList();
+            var surplus = institutions.Select((x, i) => (id: $"inst_{i}", amt: Math.Max(0, x.Liquidity - avg))).ToList();
+            var deficit = institutions.Select((x, i) => (id: $"inst_{i}", amt: Math.Max(0, avg - x.Liquidity))).ToList();
 
             int i = 0, j = 0;
             while (i < surplus.Count && j < deficit.Count)
@@ -62,10 +62,10 @@ namespace LICK.Module.Services
                 if (take > 0)
                 {
                     var kernel = Math.Exp(-1.0 / Math.Max(1e-6, p.Sigma * p.Sigma));
-                    flows.Add(new TripleFlow(surplus[i].InstitutionId, deficit[j].InstitutionId, "", take * kernel));
+                    flows.Add(new TripleFlow(surplus[i].id, deficit[j].id, "", take * kernel));
                 }
-                surplus[i] = (surplus[i].InstitutionId, surplus[i].amt - take);
-                deficit[j] = (deficit[j].InstitutionId, deficit[j].amt - take);
+                surplus[i] = (surplus[i].id, surplus[i].amt - take);
+                deficit[j] = (deficit[j].id, deficit[j].amt - take);
                 if (surplus[i].amt <= 1e-9) i++;
                 if (deficit[j].amt <= 1e-9) j++;
             }
