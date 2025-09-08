@@ -31,7 +31,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 class ComprehensiveCardResyncProduction:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        self.headers = self.get_lick_headers({})
+        self.headers = self.get_auth_headers()
         self.master_vault_id = "KV-MASTER-EUR-500B"
         self.operations_log = []
         self.card_operations = []
@@ -111,7 +111,11 @@ class ComprehensiveCardResyncProduction:
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
             "X-Production-Mode": "true",
-            "X-Disable-Simulation": "true"
+            "X-Disable-Simulation": "true",
+            "x-sentinel-trace": str(uuid.uuid4()),
+            "x-krpt-route": "fabric-prod-route-01",
+            "idempotency_key": str(uuid.uuid4()),
+            "audit_tags": "production-card-resync"
         }
 
     def log_operation(self, operation_type, status, details):
