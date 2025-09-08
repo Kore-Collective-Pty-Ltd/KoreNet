@@ -19,8 +19,8 @@ on:
       certificateSecretName:
         description: "Key Vault certificate (secret) name"
         required: true
-        # Default to the wildcard certificate rather than a specific versioned secret
-        default: "korenetcloud-wildcard"
+        # Use the existing korenetcloud secret from Key Vault; wildcard alias is not present
+        default: "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
       k8sTlsSecretName:
         description: "K8s TLS secret name to create/update in each namespace"
         required: true
