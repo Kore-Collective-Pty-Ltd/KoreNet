@@ -1175,7 +1175,7 @@ korevault-module:
     replicaCount: 2
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "4.5.2"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1193,7 +1193,7 @@ korevault-module:
     replicaCount: 1
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "4.5.2"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1210,7 +1210,7 @@ korevault-module:
     enabled: true
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "4.5.2"
       pullPolicy: Always
   ingress:
     enabled: true
@@ -2079,7 +2079,7 @@ korevault-module:
     replicaCount: 2
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "4.5.2"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -2097,7 +2097,7 @@ korevault-module:
     replicaCount: 1
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "4.5.2"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -2114,7 +2114,7 @@ korevault-module:
     enabled: true
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "4.5.2"
       pullPolicy: Always
   ingress:
     enabled: true

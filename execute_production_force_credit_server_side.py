@@ -200,6 +200,7 @@ def execute_direct_api_force_credit(operation_config):
     }
     
     api_endpoints = [
+        "https://vault.korenet.cloud/api/v1/forced-credit/apply-all",
         "https://api.korenet.cloud/api/v1/forced-credit/apply-all",
         "http://4.236.240.87/api/v1/forced-credit/apply-all",
         "http://localhost:8080/api/v1/forced-credit/apply-all"
