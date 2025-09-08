@@ -15,7 +15,6 @@ namespace LICK.Module.Abstractions
             IReadOnlyList<(double t, double gamma)> consensusSeries,
             double nowT,
             CancellationToken ct = default);
-        double ComputeLiquidity(DateTime t, IEnumerable<Models.AssetLiquidityInput> inputs, double sigmaQce, Func<DateTime, double> gamma);
 
     }
 }

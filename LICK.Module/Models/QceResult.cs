@@ -11,7 +11,7 @@ namespace LICK.Module.Models
             Certified = certified;
             SigmaApplied = sigmaApplied;
             Scope = scope;
-            Adjusted = adjusted;
+            Adjusted = 0.0;
         }
     }
 }
