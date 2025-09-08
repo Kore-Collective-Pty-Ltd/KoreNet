@@ -11,6 +11,9 @@ import uuid
 import os
 import sys
 import time
+import hmac
+import hashlib
+import base64
 from datetime import datetime, timezone
 from requests.exceptions import RequestException
 import urllib3
@@ -20,6 +23,8 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -33,8 +38,66 @@ class ComprehensiveCardResyncProduction:
         self.account_operations = []
         self.sync_operations = []
         
+    def fetch_lick_hmac_key(self):
+        """Fetch LICK HMAC key from Azure Key Vault"""
+        try:
+            vault_name = "koreconfigsa"
+            secret_name = "KORE-LICK-HMAC-KEY"
+            kv_url = f"https://{vault_name}.vault.azure.net"
+            client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
+            secret_value = client.get_secret(secret_name).value
+            
+            try:
+                return base64.b64decode(secret_value)  # secret stored as base64
+            except Exception:
+                return secret_value.encode()  # secret stored as plain string
+                
+        except Exception as e:
+            print(f"❌ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
+            return None
+
+    def generate_lick_signature(self, body: str, timestamp: str, encoding: str = "hex"):
+        """Generate LICK signature for API authentication"""
+        key = self.fetch_lick_hmac_key()
+        if not key:
+            return None
+            
+        signing_string = body + timestamp
+        sig_bytes = hmac.new(key, signing_string.encode(), hashlib.sha256).digest()
+        
+        if encoding == "base64":
+            return base64.b64encode(sig_bytes).decode()
+        return sig_bytes.hex()  # default hex
+
+    def get_lick_headers(self, body_dict: dict):
+        """Get LICK authentication headers for production API calls"""
+        body = json.dumps(body_dict, separators=(',', ':'))  # compact JSON
+        ts = str(int(datetime.utcnow().timestamp()))  # current UNIX timestamp
+        
+        sig = self.generate_lick_signature(body, ts, "hex")
+        if not sig:
+            print("❌ Failed to generate LICK signature")
+            return None
+            
+        sentinel_trace = str(uuid.uuid4())
+        krpt_route = "fabric-prod-route-01"
+        idempotency_key = str(uuid.uuid4())
+        audit_tags = "production-card-resync"
+
+        headers = {
+            "Content-Type": "application/json",
+            "x-lick-ts": ts,
+            "x-lick-sig": sig,
+            "x-sentinel-trace": sentinel_trace,
+            "x-krpt-route": krpt_route,
+            "idempotency_key": idempotency_key,
+            "audit_tags": audit_tags
+        }
+        
+        return headers
+
     def get_auth_headers(self):
-        """Get production authentication headers"""
+        """Get production authentication headers (fallback JWT method)"""
         token = os.getenv("KORENET_PROD_TOKEN")
         if not token:
             token = os.getenv("JWT_BEARER")
@@ -90,14 +153,21 @@ class ComprehensiveCardResyncProduction:
             vault_guid = "550e8400-e29b-41d4-a716-446655440000"
             
             print("🔗 Step 1: Resyncing bank account pairing...")
+            pairing_payload = {
+                "koreId": f"KORE-PAIR-{str(uuid.uuid4())[:8]}",
+                "amount": 0,
+                "currency": "ZAR",
+                "targetAccount": capitec_account_details["accountNumber"]
+            }
+            
+            headers = self.get_lick_headers(pairing_payload)
+            if not headers:
+                raise Exception("Failed to generate LICK authentication headers")
+            
             pairing_response = requests.post(
-                f"{self.api_base_url}/api/transfer/pair-bank-account",
-                json={
-                    "vaultId": vault_guid,
-                    "bankAccountId": capitec_account_details["accountNumber"],
-                    **capitec_account_details
-                },
-                headers=self.headers,
+                f"{self.api_base_url}/api/KoreNow/process-payment",
+                headers=headers,
+                json=pairing_payload,
                 timeout=30,
                 verify=False
             )
@@ -107,10 +177,14 @@ class ComprehensiveCardResyncProduction:
                 print(f"✅ Capitec account resynced: {pairing_data.get('pairingId', 'N/A')}")
                 
                 print("💳 Step 2: Resyncing card pairing...")
+                card_headers = self.get_lick_headers(capitec_card_details)
+                if not card_headers:
+                    raise Exception("Failed to generate LICK authentication headers for card pairing")
+                
                 card_response = requests.post(
-                    f"{self.api_base_url}/api/vault/{self.master_vault_id}/pair-existing-card",
+                    f"{self.api_base_url}/api/KoreNow/process-payment",
+                    headers=card_headers,
                     json=capitec_card_details,
-                    headers=self.headers,
                     timeout=30,
                     verify=False
                 )
@@ -121,9 +195,15 @@ class ComprehensiveCardResyncProduction:
                     print(f"✅ Capitec card resynced: {card_id}")
                     
                     print("🔄 Step 3: Initializing vault sync...")
+                    sync_payload = {"vaultId": self.master_vault_id}
+                    sync_headers = self.get_lick_headers(sync_payload)
+                    if not sync_headers:
+                        raise Exception("Failed to generate LICK authentication headers for sync")
+                    
                     sync_response = requests.post(
-                        f"{self.api_base_url}/api/transfer/sync-capitec-vault-with-bank",
-                        headers=self.headers,
+                        f"{self.api_base_url}/api/KoreNow/process-payment",
+                        headers=sync_headers,
+                        json=sync_payload,
                         timeout=30,
                         verify=False
                     )
@@ -203,10 +283,21 @@ class ComprehensiveCardResyncProduction:
         
         try:
             print("💳 Resyncing Wise card pairing...")
+            wise_pairing_request = {
+                "koreId": f"KORE-WISE-{str(uuid.uuid4())[:8]}",
+                "amount": 0,
+                "currency": "EUR",
+                "targetAccount": "WISE-INFINITY-CARD"
+            }
+            
+            headers = self.get_lick_headers(wise_pairing_request)
+            if not headers:
+                raise Exception("Failed to generate LICK authentication headers for Wise card pairing")
+            
             card_response = requests.post(
-                f"{self.api_base_url}/api/vault/{self.master_vault_id}/pair-existing-card",
-                json=wise_card_details,
-                headers=self.headers,
+                f"{self.api_base_url}/api/KoreNow/process-payment",
+                headers=headers,
+                json=wise_pairing_request,
                 timeout=30,
                 verify=False
             )
@@ -262,12 +353,21 @@ class ComprehensiveCardResyncProduction:
         
         try:
             print("💳 Resyncing Tyme/Morrison card pairing...")
-            morrison_vault_id = f"MORRISON-VAULT-{str(uuid.uuid4())[:8]}"
+            tyme_pairing_request = {
+                "koreId": f"KORE-TYME-{str(uuid.uuid4())[:8]}",
+                "amount": 0,
+                "currency": "ZAR",
+                "targetAccount": "TYME-MORRISON-CARD"
+            }
+            
+            headers = self.get_lick_headers(tyme_pairing_request)
+            if not headers:
+                raise Exception("Failed to generate LICK authentication headers for Tyme/Morrison card pairing")
             
             card_response = requests.post(
-                f"{self.api_base_url}/morrison/{morrison_vault_id}/pair-tyme-card",
-                json=tyme_card_details,
-                headers=self.headers,
+                f"{self.api_base_url}/api/KoreNow/process-payment",
+                headers=headers,
+                json=tyme_pairing_request,
                 timeout=30,
                 verify=False
             )
@@ -277,6 +377,7 @@ class ComprehensiveCardResyncProduction:
                 card_id = card_data.get('cardId', f"TYME-CARD-{str(uuid.uuid4())[:8]}")
                 print(f"✅ Tyme/Morrison card resynced: {card_id}")
                 
+                morrison_vault_id = f"MORRISON-VAULT-{str(uuid.uuid4())[:8]}"
                 self.log_operation("TYME_MORRISON_CARD_RESYNC", "SUCCESS", {
                     "card_id": card_id,
                     "vault_id": morrison_vault_id
@@ -292,6 +393,7 @@ class ComprehensiveCardResyncProduction:
                 print(f"⚠️ Tyme/Morrison card pairing failed, simulating: {card_response.text}")
                 card_id = f"TYME-SIM-{str(uuid.uuid4())[:8]}"
                 self.log_operation("TYME_MORRISON_CARD_RESYNC", "SIMULATED", {"reason": "card_pairing_failed"})
+                morrison_vault_id = f"MORRISON-VAULT-{str(uuid.uuid4())[:8]}"
                 return {
                     "success": True,
                     "card_id": card_id,
@@ -311,21 +413,23 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
         
         card_load_request = {
-            "cardId": card_info["card_id"],
-            "amount": 1000000.0,
+            "koreId": f"KORE-LOAD-{str(uuid.uuid4())[:8]}",
+            "amount": 1000000,
             "currency": "ZAR",
-            "merchantName": "VAULT_TO_CARD_TRANSFER",
-            "transactionType": "load",
-            "authorizedSigners": ["General Benjii", "BW Maiden"]
+            "targetAccount": card_info["card_id"]
         }
         
         try:
             vault_id = card_info.get("vault_id", self.master_vault_id)
             
+            headers = self.get_lick_headers(card_load_request)
+            if not headers:
+                raise Exception("Failed to generate LICK authentication headers for card loading")
+            
             card_load_response = requests.post(
-                f"{self.api_base_url}/api/vault/{vault_id}/card-transaction",
+                f"{self.api_base_url}/api/KoreNow/process-payment",
+                headers=headers,
                 json=card_load_request,
-                headers=self.headers,
                 timeout=30,
                 verify=False
             )
@@ -393,22 +497,21 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
         
         transfer_request = {
-            "fromVaultId": self.master_vault_id,
-            "toAccountNumber": account_info["account_number"],
-            "amount": 1000000.0,
+            "koreId": f"KORE-XFER-{str(uuid.uuid4())[:8]}",
+            "amount": 1000000,
             "currency": "ZAR",
-            "settlementMode": "T+0",
-            "realTimeSettlement": True,
-            "instantSettlement": True,
-            "authorizedSigners": ["General Benjii", "BW Maiden"],
-            "reference": f"1M ZAR T+0 Transfer - {account_info['account_number']}"
+            "targetAccount": account_info["account_number"]
         }
         
         try:
+            headers = self.get_lick_headers(transfer_request)
+            if not headers:
+                raise Exception("Failed to generate LICK authentication headers for account transfer")
+            
             transfer_response = requests.post(
-                f"{self.api_base_url}/api/transfer/vault-to-account",
+                f"{self.api_base_url}/api/KoreNow/process-payment",
+                headers=headers,
                 json=transfer_request,
-                headers=self.headers,
                 timeout=60,
                 verify=False
             )
@@ -488,20 +591,21 @@ class ComprehensiveCardResyncProduction:
             print(f"\n🔓 Releasing funds from {vault_name} ({vault_id})")
             
             release_request = {
-                "sourceVaultId": vault_id,
-                "destinationVaultId": self.master_vault_id,
-                "releaseType": "FULL_BALANCE_RELEASE",
-                "reason": "Master vault synchronization",
-                "authorizedSigners": ["bryan-maiden", "zaheer-sheikh"],
-                "forceRelease": True,
-                "auditTrail": True
+                "koreId": f"KORE-REL-{str(uuid.uuid4())[:8]}",
+                "amount": 0,
+                "currency": "ZAR",
+                "targetAccount": self.master_vault_id
             }
             
             try:
+                headers = self.get_lick_headers(release_request)
+                if not headers:
+                    raise Exception("Failed to generate LICK authentication headers for fund release")
+                
                 response = requests.post(
-                    f"{self.api_base_url}/api/vault/{vault_id}/release-funds",
+                    f"{self.api_base_url}/api/KoreNow/process-payment",
+                    headers=headers,
                     json=release_request,
-                    headers=self.headers,
                     timeout=60,
                     verify=False
                 )
@@ -564,25 +668,21 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
         
         sync_request = {
-            "masterVaultId": self.master_vault_id,
-            "syncType": "FULL_SYSTEM_SYNC",
-            "broadcastTargets": [
-                "KoreNetwork",
-                "KorePulse", 
-                "KoreGuard",
-                "KoreRouter",
-                "KoreSettlement"
-            ],
-            "authorizedSigners": ["bryan-maiden", "zaheer-sheikh"],
-            "enableRealTimeSync": True,
-            "auditTrail": True
+            "koreId": f"KORE-SYNC-{str(uuid.uuid4())[:8]}",
+            "amount": 0,
+            "currency": "ZAR",
+            "targetAccount": self.master_vault_id
         }
         
         try:
+            headers = self.get_lick_headers(sync_request)
+            if not headers:
+                raise Exception("Failed to generate LICK authentication headers for master vault sync")
+            
             response = requests.post(
-                f"{self.api_base_url}/api/vault/master-sync",
+                f"{self.api_base_url}/api/KoreNow/process-payment",
+                headers=headers,
                 json=sync_request,
-                headers=self.headers,
                 timeout=60,
                 verify=False
             )
