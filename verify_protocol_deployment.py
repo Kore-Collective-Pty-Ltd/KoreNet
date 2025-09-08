@@ -74,10 +74,10 @@ def verify_grpc_services():
     print("=" * 50)
     
     grpc_services = [
-        "fabric-grpc.korenet-prod.svc.cluster.local:50051",
-        "korevault.korenet-prod.svc.cluster.local:50051",
-        "koreledger.korenet-prod.svc.cluster.local:50051",
-        "treasury.korenet-prod.svc.cluster.local:50051"
+        "fabric-data.korenet.svc.cluster.local:50051",
+        "korevault.korenet.svc.cluster.local:50051",
+        "koreledger-module.korenet.svc.cluster.local:50051",
+        "treasury-module.korenet.svc.cluster.local:50051"
     ]
     
     accessible_services = 0
@@ -175,10 +175,10 @@ def verify_service_mesh_connectivity():
     print("=" * 50)
     
     internal_services = [
-        "korenet-api.korenet-prod.svc.cluster.local",
-        "fabric-grpc.korenet-prod.svc.cluster.local",
-        "postgresql.korenet-prod.svc.cluster.local",
-        "rabbitmq.korenet-prod.svc.cluster.local"
+        "korenet-api.korenet.svc.cluster.local",
+        "fabric-data.korenet.svc.cluster.local",
+        "postgresql.korenet.svc.cluster.local",
+        "rabbitmq.korenet.svc.cluster.local"
     ]
     
     accessible_internal = 0
