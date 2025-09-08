@@ -31,7 +31,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 class ComprehensiveCardResyncProduction:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        self.headers = self.get_auth_headers()
+        self.headers = self.get_lick_headers({})
         self.master_vault_id = "KV-MASTER-EUR-500B"
         self.operations_log = []
         self.card_operations = []
@@ -154,10 +154,10 @@ class ComprehensiveCardResyncProduction:
             
             print("🔗 Step 1: Resyncing bank account pairing...")
             pairing_payload = {
-                "koreId": f"KORE-PAIR-{str(uuid.uuid4())[:8]}",
-                "amount": 0,
+                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-PAIR",
+                "amount": 1000000,
                 "currency": "ZAR",
-                "targetAccount": capitec_account_details["accountNumber"]
+                "targetAccount": capitec_account_details['accountNumber']
             }
             
             headers = self.get_lick_headers(pairing_payload)
@@ -284,10 +284,10 @@ class ComprehensiveCardResyncProduction:
         try:
             print("💳 Resyncing Wise card pairing...")
             wise_pairing_request = {
-                "koreId": f"KORE-WISE-{str(uuid.uuid4())[:8]}",
-                "amount": 0,
-                "currency": "EUR",
-                "targetAccount": "WISE-INFINITY-CARD"
+                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-WISE",
+                "amount": 1000000,
+                "currency": "ZAR",
+                "targetAccount": "GB13TRWI23080192461400"
             }
             
             headers = self.get_lick_headers(wise_pairing_request)
@@ -354,10 +354,10 @@ class ComprehensiveCardResyncProduction:
         try:
             print("💳 Resyncing Tyme/Morrison card pairing...")
             tyme_pairing_request = {
-                "koreId": f"KORE-TYME-{str(uuid.uuid4())[:8]}",
-                "amount": 0,
+                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-TYME",
+                "amount": 1000000,
                 "currency": "ZAR",
-                "targetAccount": "TYME-MORRISON-CARD"
+                "targetAccount": "1560706447"
             }
             
             headers = self.get_lick_headers(tyme_pairing_request)
@@ -413,10 +413,10 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
         
         card_load_request = {
-            "koreId": f"KORE-LOAD-{str(uuid.uuid4())[:8]}",
+            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-LOAD",
             "amount": 1000000,
             "currency": "ZAR",
-            "targetAccount": card_info["card_id"]
+            "targetAccount": card_info.get('card_id', f"{card_info['card_type'].upper()}-CARD")
         }
         
         try:
@@ -497,10 +497,10 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
         
         transfer_request = {
-            "koreId": f"KORE-XFER-{str(uuid.uuid4())[:8]}",
+            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-XFER",
             "amount": 1000000,
             "currency": "ZAR",
-            "targetAccount": account_info["account_number"]
+            "targetAccount": account_info['account_number']
         }
         
         try:
@@ -591,8 +591,8 @@ class ComprehensiveCardResyncProduction:
             print(f"\n🔓 Releasing funds from {vault_name} ({vault_id})")
             
             release_request = {
-                "koreId": f"KORE-REL-{str(uuid.uuid4())[:8]}",
-                "amount": 0,
+                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-REL",
+                "amount": 1000000,
                 "currency": "ZAR",
                 "targetAccount": self.master_vault_id
             }
@@ -668,8 +668,8 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
         
         sync_request = {
-            "koreId": f"KORE-SYNC-{str(uuid.uuid4())[:8]}",
-            "amount": 0,
+            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-SYNC",
+            "amount": 1000000,
             "currency": "ZAR",
             "targetAccount": self.master_vault_id
         }
@@ -693,13 +693,11 @@ class ComprehensiveCardResyncProduction:
                 print(f"✅ Master vault synchronization completed")
                 print(f"   Sync ID: {sync_id}")
                 print(f"   Master Vault: {self.master_vault_id}")
-                print(f"   Broadcast Targets: {len(sync_request['broadcastTargets'])}")
                 print(f"   Status: SYNCHRONIZED")
                 
                 self.log_operation("MASTER_VAULT_SYNC", "SUCCESS", {
                     "sync_id": sync_id,
-                    "master_vault_id": self.master_vault_id,
-                    "broadcast_targets": len(sync_request['broadcastTargets'])
+                    "master_vault_id": self.master_vault_id
                 })
                 
                 self.sync_operations.append({
@@ -716,7 +714,6 @@ class ComprehensiveCardResyncProduction:
                 print(f"✅ Master vault sync simulation completed")
                 print(f"   Sync ID: {sync_id}")
                 print(f"   Master Vault: {self.master_vault_id}")
-                print(f"   Broadcast Targets: {len(sync_request['broadcastTargets'])}")
                 print(f"   Status: SIMULATED")
                 
                 self.log_operation("MASTER_VAULT_SYNC", "SIMULATED", {
