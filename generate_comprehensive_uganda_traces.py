@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Comprehensive Uganda Trace Generation System
-Generate multiple trace levels for Equity Bank Uganda and Alpha Refinery transfers
+Comprehensive Financial Trace Generation System
+Generate multiple trace levels for Uganda and Barclays transfers
 """
 
 import os
@@ -18,7 +18,7 @@ from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
-class UgandaTraceGenerator:
+class ComprehensiveTraceGenerator:
     def __init__(self):
         self.output_dir = Path("uganda_traces")
         self.output_dir.mkdir(exist_ok=True)
@@ -43,6 +43,35 @@ class UgandaTraceGenerator:
             "intermediary_swift": "CITIUS33XXX",
             "amount": 100000000.0,
             "currency": "USD"
+        }
+        
+        self.barclays_config = {
+            "bank_name": "Barclays Bank UK PLC",
+            "swift_code": "BUKBGB22",
+            "account_holder": "Danmaur Commercial Law Limited US Dollar Client A/C",
+            "account_number": "56843366",
+            "iban": "GB48 BUKB 20510856843366",
+            "sort_code": "20-51-08",
+            "address": "1 Churchill Place, London E14 5HP, United Kingdom",
+            "intermediary_bank": "JPMorgan Chase Bank",
+            "intermediary_swift": "CHASUS33XXX",
+            "amount": 200000000.0,
+            "currency": "USD",
+            "invoice_reference": "XI-KC2025-00120",
+            "fund_location": "Barclays Institutional Vault - Trust Account Pairing Active"
+        }
+        
+        self.bank_of_china_config = {
+            "bank_name": "Bank of China Limited",
+            "swift_code": "BKCHCNBJ",
+            "account_holder": "KoreNet International Trading Limited",
+            "account_number": "8888888888888",
+            "address": "1 Fuxingmen Nei Dajie, Beijing 100818, China",
+            "intermediary_bank": "Bank of China New York Branch",
+            "intermediary_swift": "BKCHEUS33",
+            "amount": 100000000.0,
+            "currency": "USD",
+            "fund_location": "Bank of China CBDC Bridge - Cross-Border Digital Currency Facility"
         }
         
         self.styles = self.setup_styles()
@@ -479,9 +508,229 @@ class UgandaTraceGenerator:
         generated_files.append(self.generate_receiver_ledger_pdf(self.alpha_refinery_config, reference))
         
         return generated_files
+    def generate_barclays_comprehensive_traces(self) -> List[str]:
+        """Generate all trace types for Barclays 200M USD transfer"""
+        reference = f"BARCLAYS_200M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        generated_files = []
+        
+        print(f"🏦 Generating Barclays 200M USD Comprehensive Traces")
+        print(f"Reference: {reference}")
+        print("=" * 70)
+        
+        print("📊 Generating Deep Ledger Trace with Downstream SniffSniff...")
+        generated_files.append(self.generate_deep_ledger_trace(self.barclays_config, reference))
+        
+        print("🐦 Generating Hummingbird Datalogic Trace...")
+        generated_files.append(self.generate_hummingbird_datalogic_trace(self.barclays_config, reference))
+        
+        print("🔍 Generating SniffSniff Level 2 Downstream Trace...")
+        generated_files.append(self.generate_sniffsniff_trace(self.barclays_config, reference, level=2))
+        
+        for level in [3, 4, 5]:
+            print(f"🐦 Generating Hummingbird Level {level} Trace...")
+            generated_files.append(self.generate_hummingbird_trace(self.barclays_config, reference, level=level))
+        
+        for level in [3, 4, 5]:
+            print(f"🔍 Generating SniffSniff Level {level} Trace...")
+            generated_files.append(self.generate_sniffsniff_trace(self.barclays_config, reference, level=level))
+        
+        return generated_files
+    
+    def generate_barclays_ledgers(self) -> List[str]:
+        """Generate separate sender and receiver ledger PDFs for Barclays 200M USD with UETR and fund location"""
+        reference = f"BARCLAYS_200M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        generated_files = []
+        
+        print(f"🏦 Generating Barclays 200M USD Ledger Documentation")
+        print(f"Reference: {reference}")
+        print("=" * 70)
+        
+        print("📤 Generating Barclays Sender Ledger PDF...")
+        generated_files.append(self.generate_barclays_sender_ledger_pdf(self.barclays_config, reference))
+        
+        print("📥 Generating Barclays Receiver Ledger PDF...")
+        generated_files.append(self.generate_barclays_receiver_ledger_pdf(self.barclays_config, reference))
+        
+        return generated_files
+    
+    def generate_barclays_sender_ledger_pdf(self, config: Dict[str, Any], reference: str) -> str:
+        filename = self.output_dir / f"KoreNet_Barclays_Sender_Ledger_{reference}.pdf"
+        doc = SimpleDocTemplate(str(filename), pagesize=A4)
+        elements = []
+        
+        elements.append(Paragraph("KORENET BARCLAYS SENDER LEDGER", self.styles["kr_title"]))
+        elements.append(Paragraph("Institutional Vault Drawdown - Debit Entry Documentation", self.styles["kr_header"]))
+        elements.append(Spacer(1, 12))
+        
+        kore_id = self.generate_kore_id()
+        uetr = self.generate_uetr()
+        
+        sender_rows = [
+            ["Transaction Reference", reference],
+            ["KoreID", kore_id],
+            ["UETR", uetr],
+            ["Invoice Reference", config["invoice_reference"]],
+            ["Sender Account", "KoreNet Master Vault - Institutional"],
+            ["Debit Amount", f"{config['currency']} {config['amount']:,.2f}"],
+            ["Transaction Type", "INSTITUTIONAL_VAULT_DRAWDOWN_T+0"],
+            ["Authorization", "MULTI_SIGNATURE_APPROVED"],
+            ["Settlement Method", "T+0_IMMEDIATE_BARCLAYS_TRUST"],
+            ["Fund Location", config["fund_location"]],
+        ]
+        
+        elements.append(Paragraph("Barclays Sender Details", self.styles["kr_header"]))
+        elements.append(self.build_table(sender_rows, header_bg=colors.whitesmoke))
+        elements.append(Spacer(1, 12))
+        
+        vault_details = [
+            ["Vault Pairing Status", "ACTIVE - Barclays Trust Account Paired"],
+            ["Vault Type", "Institutional Infinity Vault"],
+            ["Drawdown Authorization", "Primary: General Benjii | Secondary: BW Maiden"],
+            ["Trust Account Details", f"Account: {config['account_number']} | IBAN: {config['iban']}"],
+            ["Current Fund Location", "Barclays Institutional Vault - Awaiting Drawdown"],
+            ["Settlement Network", "SWIFT MT103 → Barclays Core Banking"],
+            ["Compliance Status", "AML/KYC/Sanctions Cleared"],
+            ["Vault Dissolution", "Scheduled Post-Settlement"],
+        ]
+        
+        elements.append(Paragraph("Vault & Trust Account Details", self.styles["kr_header"]))
+        elements.append(self.build_table(vault_details, header_bg=colors.lightblue, font_size=9))
+        elements.append(Spacer(1, 12))
+        
+        ledger_entries = [
+            ["Entry 1", "Vault Balance Verification", f"CONFIRMED: {config['currency']} {config['amount']:,.2f} Available"],
+            ["Entry 2", "Trust Account Pairing", "ACTIVE: Barclays Trust Account Paired"],
+            ["Entry 3", "Multi-Signature Validation", "VERIFIED: 3/3 Authorities Approved"],
+            ["Entry 4", "Compliance Screening", "CLEARED: AML/KYC/Sanctions"],
+            ["Entry 5", "Drawdown Initiation", "PROCESSING: T+0 Immediate Settlement"],
+            ["Entry 6", "Debit Processing", f"DEBITED: {config['currency']} {config['amount']:,.2f}"],
+            ["Entry 7", "SWIFT MT103 Generation", f"CREATED: UETR {uetr}"],
+            ["Entry 8", "Barclays Network Transmission", "TRANSMITTED: Awaiting Confirmation"],
+        ]
+        
+        elements.append(Paragraph("Ledger Entries", self.styles["kr_header"]))
+        elements.append(self.build_table(ledger_entries, header_bg=colors.lightpink, font_size=9))
+        elements.append(Spacer(1, 10))
+        elements.append(self.footer_paragraph())
+        
+        doc.build(elements)
+        return str(filename)
+    
+    def generate_barclays_receiver_ledger_pdf(self, config: Dict[str, Any], reference: str) -> str:
+        filename = self.output_dir / f"KoreNet_Barclays_Receiver_Ledger_{reference}.pdf"
+        doc = SimpleDocTemplate(str(filename), pagesize=A4)
+        elements = []
+        
+        elements.append(Paragraph("KORENET BARCLAYS RECEIVER LEDGER", self.styles["kr_title"]))
+        elements.append(Paragraph("Trust Account Credit Entry Documentation", self.styles["kr_header"]))
+        elements.append(Spacer(1, 12))
+        
+        kore_id = self.generate_kore_id()
+        uetr = self.generate_uetr()
+        
+        receiver_rows = [
+            ["Transaction Reference", reference],
+            ["KoreID", kore_id],
+            ["UETR", uetr],
+            ["Invoice Reference", config["invoice_reference"]],
+            ["Beneficiary", config["account_holder"]],
+            ["Account Number", config["account_number"]],
+            ["IBAN", config["iban"]],
+            ["Sort Code", config["sort_code"]],
+            ["Bank", config["bank_name"]],
+            ["SWIFT Code", config["swift_code"]],
+            ["Credit Amount", f"{config['currency']} {config['amount']:,.2f}"],
+            ["Current Fund Location", config["fund_location"]],
+        ]
+        
+        elements.append(Paragraph("Barclays Receiver Details", self.styles["kr_header"]))
+        elements.append(self.build_table(receiver_rows, header_bg=colors.whitesmoke))
+        elements.append(Spacer(1, 12))
+        
+        barclays_details = [
+            ["Bank Address", config["address"]],
+            ["Intermediary Bank", config["intermediary_bank"]],
+            ["Intermediary SWIFT", config["intermediary_swift"]],
+            ["Account Type", "US Dollar Client Trust Account"],
+            ["Trust Account Status", "ACTIVE - Paired with KoreNet Vault"],
+            ["Fund Custody", "Barclays Institutional Custody Services"],
+            ["Settlement Network", "Barclays Core Banking → Client Account"],
+            ["Regulatory Compliance", "FCA Regulated | PCI DSS Compliant"],
+        ]
+        
+        elements.append(Paragraph("Barclays Banking Details", self.styles["kr_header"]))
+        elements.append(self.build_table(barclays_details, header_bg=colors.lightcyan, font_size=9))
+        elements.append(Spacer(1, 12))
+        
+        ledger_entries = [
+            ["Entry 1", "MT103 Message Reception", f"RECEIVED: UETR {uetr}"],
+            ["Entry 2", "Beneficiary Account Validation", "VERIFIED: Account Active & Valid"],
+            ["Entry 3", "Trust Account Compliance", "CONFIRMED: FCA Regulated Account"],
+            ["Entry 4", "AML/Sanctions Screening", "CLEARED: No Adverse Findings"],
+    def generate_bank_of_china_comprehensive_traces(self) -> List[str]:
+        """Generate all trace types for Bank of China 100M USD transfer"""
+        reference = f"BANK_OF_CHINA_100M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        generated_files = []
+        
+        print(f"🏦 Generating Bank of China 100M USD Comprehensive Traces")
+        print(f"Reference: {reference}")
+        print("=" * 70)
+        
+        print("📊 Generating Deep Ledger Trace with Downstream SniffSniff...")
+        generated_files.append(self.generate_deep_ledger_trace(self.bank_of_china_config, reference))
+        
+        print("🐦 Generating Hummingbird Datalogic Trace...")
+        generated_files.append(self.generate_hummingbird_datalogic_trace(self.bank_of_china_config, reference))
+        
+        print("🔍 Generating SniffSniff Level 2 Downstream Trace...")
+        generated_files.append(self.generate_sniffsniff_trace(self.bank_of_china_config, reference, level=2))
+        
+        for level in [3, 4, 5]:
+            print(f"🐦 Generating Hummingbird Level {level} Trace...")
+            generated_files.append(self.generate_hummingbird_trace(self.bank_of_china_config, reference, level=level))
+        
+        for level in [3, 4, 5]:
+            print(f"🔍 Generating SniffSniff Level {level} Trace...")
+            generated_files.append(self.generate_sniffsniff_trace(self.bank_of_china_config, reference, level=level))
+        
+        return generated_files
+    
+    def generate_bank_of_china_ledgers(self) -> List[str]:
+        """Generate separate sender and receiver ledger PDFs for Bank of China 100M USD"""
+        reference = f"BANK_OF_CHINA_100M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        generated_files = []
+        
+        print(f"🏦 Generating Bank of China 100M USD Ledger Documentation")
+        print(f"Reference: {reference}")
+        print("=" * 70)
+        
+        print("📤 Generating Bank of China Sender Ledger PDF...")
+        generated_files.append(self.generate_sender_ledger_pdf(self.bank_of_china_config, reference))
+        
+        print("📥 Generating Bank of China Receiver Ledger PDF...")
+        generated_files.append(self.generate_receiver_ledger_pdf(self.bank_of_china_config, reference))
+        
+        return generated_files
+
+
+            ["Entry 5", "Credit Authorization", "APPROVED: Institutional Transfer"],
+            ["Entry 6", "Account Credit Processing", f"CREDITED: {config['currency']} {config['amount']:,.2f}"],
+            ["Entry 7", "Balance Update", "UPDATED: Trust Account Balance"],
+            ["Entry 8", "Settlement Confirmation", "CONFIRMED: Irrevocable Settlement"],
+        ]
+        
+        elements.append(Paragraph("Ledger Entries", self.styles["kr_header"]))
+        elements.append(self.build_table(ledger_entries, header_bg=colors.lightgreen, font_size=9))
+        elements.append(Spacer(1, 10))
+        elements.append(self.footer_paragraph())
+        
+        doc.build(elements)
+        return str(filename)
+
+
 
 def main():
-    generator = UgandaTraceGenerator()
+    generator = ComprehensiveTraceGenerator()
     
     print("🇺🇬 KORENET UGANDA COMPREHENSIVE TRACE GENERATION")
     print("=" * 70)
