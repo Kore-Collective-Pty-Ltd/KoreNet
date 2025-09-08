@@ -22,8 +22,8 @@ from requests.exceptions import RequestException
 
 class ProductionComprehensiveForceCredit:
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-        self.output_dir = Path("production_comprehensive_force_credit")
+        self.api_base_url = os.getenv("KORENET_API_URL", "https://4.236.240.87/api/v1")
+        self.output_dir = Path("production_comprehensive_force_credit_direct_ip")
         self.output_dir.mkdir(exist_ok=True)
         
         self.headers = {
@@ -183,13 +183,16 @@ class ProductionComprehensiveForceCredit:
         }
         
         try:
-            print("📤 Making production API call...")
+            print("📤 Making production API call via direct IP...")
+            headers_with_host = self.headers.copy()
+            headers_with_host["Host"] = "api.korenet.cloud"
+            
             response = requests.post(
                 f"{self.api_base_url}/transfer/force-execute-approved-payments",
                 json=payload,
-                headers=self.headers,
+                headers=headers_with_host,
                 timeout=60,
-                verify=True
+                verify=False  # Skip SSL verification for direct IP
             )
             
             print(f"API Response Status: {response.status_code}")
@@ -227,13 +230,14 @@ class ProductionComprehensiveForceCredit:
                 }
                 
         except requests.exceptions.SSLError as e:
-            print(f"⚠ SSL Error: {e}")
+            print(f"⚠ SSL Error with direct IP: {e}")
             try:
-                print("🔄 Retrying without SSL verification...")
+                print("🔄 Retrying with domain name fallback...")
+                fallback_headers = self.headers.copy()
                 response = requests.post(
-                    f"{self.api_base_url}/transfer/force-execute-approved-payments",
+                    "https://api.korenet.cloud/api/v1/transfer/force-execute-approved-payments",
                     json=payload,
-                    headers=self.headers,
+                    headers=fallback_headers,
                     timeout=60,
                     verify=False
                 )
