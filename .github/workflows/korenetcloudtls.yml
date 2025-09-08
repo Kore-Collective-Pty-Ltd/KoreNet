@@ -1,4 +1,4 @@
-      - name: Fetch certificate from Key Vault (handles certificate or secret)
+      - name: Fetch certificate from Key Vault
         id: pullcert
         shell: bash
         env:
