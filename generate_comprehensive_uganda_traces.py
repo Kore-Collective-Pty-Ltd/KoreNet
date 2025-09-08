@@ -29,7 +29,7 @@ class ComprehensiveTraceGenerator:
             "account_name": "LENS ADVOCATES - FIRM ACCOUNT",
             "account_number": "1036203201906",
             "country": "UGANDA",
-            "amount": 109000000.0,
+            "amount": 10000000.0,
             "currency": "USD"
         }
         
@@ -465,11 +465,11 @@ class ComprehensiveTraceGenerator:
         return str(filename)
     
     def generate_equity_uganda_comprehensive_traces(self) -> List[str]:
-        """Generate all trace types for Equity Bank Uganda 109M USD transfer"""
-        reference = f"EQUITY_UGANDA_109M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        """Generate all trace types for Equity Bank Uganda 10M USD transfer"""
+        reference = f"EQUITY_UGANDA_10M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
         generated_files = []
         
-        print(f"🇺🇬 Generating Equity Bank Uganda 109M USD Comprehensive Traces")
+        print(f"🇺🇬 Generating Equity Bank Uganda 10M USD Comprehensive Traces")
         print(f"Reference: {reference}")
         print("=" * 70)
         
@@ -667,52 +667,6 @@ class ComprehensiveTraceGenerator:
             ["Entry 2", "Beneficiary Account Validation", "VERIFIED: Account Active & Valid"],
             ["Entry 3", "Trust Account Compliance", "CONFIRMED: FCA Regulated Account"],
             ["Entry 4", "AML/Sanctions Screening", "CLEARED: No Adverse Findings"],
-    def generate_bank_of_china_comprehensive_traces(self) -> List[str]:
-        """Generate all trace types for Bank of China 100M USD transfer"""
-        reference = f"BANK_OF_CHINA_100M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        generated_files = []
-        
-        print(f"🏦 Generating Bank of China 100M USD Comprehensive Traces")
-        print(f"Reference: {reference}")
-        print("=" * 70)
-        
-        print("📊 Generating Deep Ledger Trace with Downstream SniffSniff...")
-        generated_files.append(self.generate_deep_ledger_trace(self.bank_of_china_config, reference))
-        
-        print("🐦 Generating Hummingbird Datalogic Trace...")
-        generated_files.append(self.generate_hummingbird_datalogic_trace(self.bank_of_china_config, reference))
-        
-        print("🔍 Generating SniffSniff Level 2 Downstream Trace...")
-        generated_files.append(self.generate_sniffsniff_trace(self.bank_of_china_config, reference, level=2))
-        
-        for level in [3, 4, 5]:
-            print(f"🐦 Generating Hummingbird Level {level} Trace...")
-            generated_files.append(self.generate_hummingbird_trace(self.bank_of_china_config, reference, level=level))
-        
-        for level in [3, 4, 5]:
-            print(f"🔍 Generating SniffSniff Level {level} Trace...")
-            generated_files.append(self.generate_sniffsniff_trace(self.bank_of_china_config, reference, level=level))
-        
-        return generated_files
-    
-    def generate_bank_of_china_ledgers(self) -> List[str]:
-        """Generate separate sender and receiver ledger PDFs for Bank of China 100M USD"""
-        reference = f"BANK_OF_CHINA_100M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        generated_files = []
-        
-        print(f"🏦 Generating Bank of China 100M USD Ledger Documentation")
-        print(f"Reference: {reference}")
-        print("=" * 70)
-        
-        print("📤 Generating Bank of China Sender Ledger PDF...")
-        generated_files.append(self.generate_sender_ledger_pdf(self.bank_of_china_config, reference))
-        
-        print("📥 Generating Bank of China Receiver Ledger PDF...")
-        generated_files.append(self.generate_receiver_ledger_pdf(self.bank_of_china_config, reference))
-        
-        return generated_files
-
-
             ["Entry 5", "Credit Authorization", "APPROVED: Institutional Transfer"],
             ["Entry 6", "Account Credit Processing", f"CREDITED: {config['currency']} {config['amount']:,.2f}"],
             ["Entry 7", "Balance Update", "UPDATED: Trust Account Balance"],
@@ -735,7 +689,7 @@ def main():
     print("🇺🇬 KORENET UGANDA COMPREHENSIVE TRACE GENERATION")
     print("=" * 70)
     print("Generating comprehensive trace documentation for:")
-    print("1. Equity Bank Uganda 109M USD - All trace levels")
+    print("1. Equity Bank Uganda 10M USD - All trace levels")
     print("2. Alpha Refinery 100M USD - Sender/Receiver ledgers")
     print("=" * 70)
     
