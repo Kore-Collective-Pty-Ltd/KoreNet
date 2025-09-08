@@ -1,0 +1,17 @@
+# Missing DNS A Records for GoDaddy Configuration
+# Target IP: 4.156.27.147 (Kubernetes Ingress Controller)
+
+Required A Records:
+korehq.korenet.cloud     → 4.156.27.147
+quest.korenet.cloud      → 4.156.27.147  
+one.korenet.cloud        → 4.156.27.147
+watchdog.korenet.cloud   → 4.156.27.147
+command.korenet.cloud    → 4.156.27.147
+sentinel.korenet.cloud   → 4.156.27.147
+doctor.korenet.cloud     → 4.156.27.147
+
+Current Working Records:
+api.korenet.cloud        → 20.87.80.64 (Azure App Service)
+vault.korenet.cloud      → 4.236.240.87 (Current Load Balancer)
+
+Note: All subdomains should point to 4.156.27.147 for consistent ingress routing
