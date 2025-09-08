@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Fabric.Data.Protos;
+using static Fabric.Data.Protos.FabricData;
 namespace KoreNet.Data.Handlers
 {
     public interface ISequenceHandler
@@ -8,13 +9,14 @@ namespace KoreNet.Data.Handlers
     }
     public class SequenceHandler : ISequenceHandler
     {
-        private readonly FabricData.FabricDataClient _client;
-        public SequenceHandler(FabricData.FabricDataClient client) => _client = client;
+        private readonly FabricDataClient _client;
+        public SequenceHandler(FabricDataClient client) => _client = client;
 
         public async Task<int> NextAsync(string type, string monthYear)
         {
-            var rsp = await _client.NextSequenceAsync(new NextSeqRequest { Type = type, MonthYear = monthYear });
-            return rsp.NextId;
+            var sequenceName = $"{type}_{monthYear}";
+            var rsp = await _client.NextSeqAsync(new NextSeqRequest { SequenceName = sequenceName });
+            return (int)rsp.NextValue;
         }
     }
 }
