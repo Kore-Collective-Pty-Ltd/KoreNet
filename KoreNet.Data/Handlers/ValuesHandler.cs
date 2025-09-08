@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Fabric.Data.Protos;
 using static Fabric.Data.Protos.FabricData;
 namespace KoreNet.Data.Handlers
 {
@@ -11,7 +12,7 @@ namespace KoreNet.Data.Handlers
     public class ValuesHandler : IValuesHandler
     {
         private readonly FabricDataClient _client;
-        public ValuesHandler(FabricData.FabricDataClient client) => _client = client;
+        public ValuesHandler(FabricDataClient client) => _client = client;
 
         public async Task SetValueAsync(string key, string value, string owner)
         {
