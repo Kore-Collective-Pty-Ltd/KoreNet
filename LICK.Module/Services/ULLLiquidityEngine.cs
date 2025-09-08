@@ -61,7 +61,7 @@ namespace LICK.Module.Services
             double nowT,
             CancellationToken ct = default)
         {
-            var baseSum = inputs.Sum(i => i.Beta * i.AmountUsd * Math.Exp(-i.Lambda * nowT));
+            var baseSum = inputs.Sum(i => i.Beta * i.L_t * Math.Exp(-i.Lambda * nowT));
             double sigma = sigmaQce > 0 ? sigmaQce : await _sigma.GetSigmaAsync(ct);
             var series = consensusSeries;
             if (series == null || series.Count == 0)
