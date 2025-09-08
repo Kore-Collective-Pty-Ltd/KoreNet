@@ -139,12 +139,22 @@ The KoreNet platform shows strong configuration management and version consisten
 ### Post-Cleanup DNS Status
 The DNS infrastructure is now "clean" from an Azure perspective. The resolution failures persist because the missing DNS records need to be created at the GoDaddy registrar level, not in Azure DNS zones.
 
+**Target Configuration:** All korenet.cloud subdomains should point to the ingress controller IP **4.156.27.147** to ensure consistent routing to the production infrastructure.
+
 ## Recommendations (Priority Order)
 
 ### Immediate Actions (Within 24 Hours)
 1. **Create Missing DNS Records at GoDaddy**
    - Add A records for all missing korenet.cloud subdomains
-   - Point records to appropriate Azure Load Balancer IPs (4.236.240.87 or 20.87.80.64)
+   - Point all records to ingress controller IP: **4.156.27.147**
+   - Missing subdomains requiring A records:
+     - korehq.korenet.cloud → 4.156.27.147
+     - quest.korenet.cloud → 4.156.27.147
+     - one.korenet.cloud → 4.156.27.147
+     - watchdog.korenet.cloud → 4.156.27.147
+     - command.korenet.cloud → 4.156.27.147
+     - sentinel.korenet.cloud → 4.156.27.147
+     - doctor.korenet.cloud → 4.156.27.147
    - Verify DNS propagation across multiple resolvers
 
 2. **Establish Infrastructure Access**
