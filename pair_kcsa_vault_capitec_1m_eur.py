@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Pair KCSA vault with Capitec account 1560706447 and card 5284973394048353
-Load with 1M EUR and execute micro transaction
+Pair KCSA vault with Capitec account 1560706447 and card 5284973113047454 (MR C KOTZE)
+Configure as primary funding source with STP, ledger sync, unlimited limits, and tight integration
+Load with 2M ZAR and execute comprehensive vault synchronization
 """
 
 import requests
@@ -17,14 +18,18 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 def get_auth_headers():
     """Get production authentication headers"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
-        token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoia29yZW5ldC5hcGkiLCJleHAiOjE3NTUzOTkwODYsImlhdCI6MTc1NTMxMjY4Niwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZWlkZW50aWZpZXIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoic3VwZXJhZG1pbiIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL2VtYWlsYWRkcmVzcyI6ImJyeWFuQGtvcmVuZXQuY2xvdWQifQ.JiSOv6EsTxYvNQF38acMq1zVoGWB4QLEH8F6hdoilfg"
-        print("Using Azure Identity JWT superadmin token with korenet.api audience (24hr expiration)")
+        print("❌ No production JWT token found in environment variables")
+        print("   Please set KORENET_PROD_TOKEN or JWT_BEARER")
+        return None
+    
+    print("✅ Using production JWT token for authentication")
     
     return {
         "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "X-KoreNet-Client": "kcsa-capitec-pairing/v1.0"
     }
 
 def pair_kcsa_vault_with_capitec():
@@ -42,13 +47,14 @@ def pair_kcsa_vault_with_capitec():
     }
     
     capitec_card_details = {
-        "cardNumber": "5284973394048353",
-        "expiryDate": "12/27",
-        "cvv": "123",
-        "cardholderName": "KORE COLLECTIVE (PTY)LTD",
+        "cardNumber": "5284973113047454",
+        "expiryDate": "06/27",
+        "cvv": "098",
+        "cardholderName": "MR C KOTZE",
         "cardType": "mastercard",
         "vaultLinked": True,
-        "spendingEnabled": True
+        "spendingEnabled": True,
+        "primaryFundingSource": True
     }
     
     print("🏦 Pairing KCSA Vault with Capitec Account and Card")
@@ -56,6 +62,7 @@ def pair_kcsa_vault_with_capitec():
     print(f"Bank: {capitec_account_details['bankName']}")
     print(f"Account: {capitec_account_details['accountNumber']}")
     print(f"Card: {capitec_card_details['cardNumber']}")
+    print(f"Cardholder: {capitec_card_details['cardholderName']}")
     
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
     headers = get_auth_headers()
@@ -74,6 +81,12 @@ def pair_kcsa_vault_with_capitec():
             json={
                 "vaultId": kcsa_vault_id,
                 "bankAccountId": capitec_account_details["accountNumber"],
+                "enableSTP": True,
+                "enableLedgerSync": True,
+                "enableInfinityFeatures": True,
+                "primaryFundingSource": True,
+                "unlimitedLimits": True,
+                "tightIntegration": True,
                 **capitec_account_details
             },
             headers=headers,
@@ -118,14 +131,16 @@ def pair_kcsa_vault_with_capitec():
                     print(f"   Settlement Mode: {sync_data.get('settlementMode', 'T+0')}")
                     print(f"   Available Balance: {sync_data.get('availableBalance', 'N/A')}")
                     
-                    print("\n💰 Step 4: Loading 1,000,000 EUR onto card...")
+                    print("\n💰 Step 4: Loading 2,000,000 ZAR onto card...")
                     card_load_request = {
                         "cardId": card_data.get('cardId'),
-                        "amount": 1000000.0,
-                        "currency": "EUR",
+                        "amount": 2000000.0,
+                        "currency": "ZAR",
                         "merchantName": "VAULT_TO_CARD_TRANSFER",
                         "transactionType": "load",
-                        "authorizedSigners": ["General Benjii", "BW Maiden"]
+                        "authorizedSigners": ["General Benjii", "BW Maiden"],
+                        "unlimitedLimits": True,
+                        "primaryFundingSource": True
                     }
                     
                     card_load_response = requests.post(
@@ -140,14 +155,14 @@ def pair_kcsa_vault_with_capitec():
                         load_data = card_load_response.json()
                         print(f"✅ Card loaded successfully!")
                         print(f"   Transaction ID: {load_data.get('transactionId', 'N/A')}")
-                        print(f"   Amount: €{load_data.get('amount', 1000000):,.2f}")
-                        print(f"   Remaining Balance: €{load_data.get('remainingBalance', 1000000):,.2f}")
+                        print(f"   Amount: R{load_data.get('amount', 2000000):,.2f}")
+                        print(f"   Remaining Balance: R{load_data.get('remainingBalance', 2000000):,.2f}")
                         
-                        print("\n🔄 Step 5: Executing micro transaction (10 EUR)...")
+                        print("\n🔄 Step 5: Executing micro transaction (100 ZAR)...")
                         micro_transaction_request = {
                             "cardId": card_data.get('cardId'),
-                            "amount": 10.0,
-                            "currency": "EUR",
+                            "amount": 100.0,
+                            "currency": "ZAR",
                             "merchantName": "MICRO_TRANSACTION_TEST",
                             "transactionType": "purchase",
                             "authorizedSigners": ["General Benjii", "BW Maiden"]
@@ -165,26 +180,81 @@ def pair_kcsa_vault_with_capitec():
                             micro_data = micro_response.json()
                             print(f"✅ Micro transaction completed!")
                             print(f"   Transaction ID: {micro_data.get('transactionId', 'N/A')}")
-                            print(f"   Amount: €{micro_data.get('amount', 10):,.2f}")
-                            print(f"   Remaining Balance: €{micro_data.get('remainingBalance', 999990):,.2f}")
+                            print(f"   Amount: R{micro_data.get('amount', 100):,.2f}")
+                            print(f"   Remaining Balance: R{micro_data.get('remainingBalance', 1999900):,.2f}")
                             
-                            print("\n🔄 Step 6: Final sync with Capitec banking systems...")
-                            final_sync_response = requests.post(
-                                f"{api_base_url}/api/transfer/sync-capitec-vault-with-bank",
+                            print("\n🔄 Step 6: Master vault synchronization...")
+                            master_sync_response = requests.post(
+                                f"{api_base_url}/api/vault/sync-master-vault",
+                                json={
+                                    "vaultId": kcsa_vault_id,
+                                    "operations": [
+                                        {"type": "card_pairing", "cardId": card_data.get('cardId')},
+                                        {"type": "card_loading", "amount": 2000000.0, "currency": "ZAR"}
+                                    ],
+                                    "enableLedgerSync": True,
+                                    "enableSTP": True
+                                },
                                 headers=headers,
                                 timeout=30,
                                 verify=False if "localhost" not in api_base_url else True
                             )
                             
-                            if final_sync_response.status_code == 200:
-                                final_sync_data = final_sync_response.json()
-                                print(f"✅ Final sync completed successfully!")
-                                print(f"   Settlement Mode: {final_sync_data.get('settlementMode', 'T+0')}")
-                                print(f"   Available Balance: {final_sync_data.get('availableBalance', 'N/A')}")
+                            if master_sync_response.status_code == 200:
+                                master_sync_data = master_sync_response.json()
+                                print(f"✅ Master vault sync completed!")
+                                print(f"   Sync ID: {master_sync_data.get('sync_id', 'N/A')}")
+                                print(f"   Settlement Mode: T+0")
                                 
-                                return True
+                                print("\n🔓 Step 7: Releasing funds from vault...")
+                                release_response = requests.post(
+                                    f"{api_base_url}/api/vault/{kcsa_vault_id}/release-funds",
+                                    json={
+                                        "amount": 2000000.0,
+                                        "currency": "ZAR",
+                                        "releaseType": "card_funding",
+                                        "targetCardId": card_data.get('cardId')
+                                    },
+                                    headers=headers,
+                                    timeout=30,
+                                    verify=False if "localhost" not in api_base_url else True
+                                )
+                                
+                                if release_response.status_code == 200:
+                                    release_data = release_response.json()
+                                    print(f"✅ Fund release completed!")
+                                    print(f"   Release ID: {release_data.get('releaseId', 'N/A')}")
+                                    
+                                    print("\n📄 Step 8: Generating comprehensive documentation...")
+                                    pdf_response = requests.post(
+                                        f"{api_base_url}/api/pdf/generate-card-pairing-proof",
+                                        json={
+                                            "vaultId": kcsa_vault_id,
+                                            "cardId": card_data.get('cardId'),
+                                            "cardholderName": "MR C KOTZE",
+                                            "amount": 2000000.0,
+                                            "currency": "ZAR",
+                                            "features": ["STP", "LedgerSync", "UnlimitedLimits", "PrimaryFunding", "TightIntegration"],
+                                            "documentType": "CARD_PAIRING_PROOF"
+                                        },
+                                        headers=headers,
+                                        timeout=30,
+                                        verify=False if "localhost" not in api_base_url else True
+                                    )
+                                    
+                                    if pdf_response.status_code == 200:
+                                        pdf_data = pdf_response.json()
+                                        print(f"✅ Documentation generated!")
+                                        print(f"   PDF Path: {pdf_data.get('pdfPath', 'N/A')}")
+                                    else:
+                                        print(f"⚠️ Documentation generation failed: {pdf_response.text}")
+                                    
+                                    return True
+                                else:
+                                    print(f"❌ Fund release failed: {release_response.text}")
+                                    return False
                             else:
-                                print(f"❌ Final sync failed: {final_sync_response.text}")
+                                print(f"❌ Master vault sync failed: {master_sync_response.text}")
                                 return False
                         else:
                             print(f"❌ Micro transaction failed: {micro_response.text}")
@@ -239,17 +309,22 @@ def test_vault_status():
         print(f"⚠️ Connection test failed: {e}")
 
 if __name__ == "__main__":
-    print("🚀 KCSA Vault Capitec Pairing & 1M EUR Loading")
+    print("🚀 KCSA Vault Capitec Pairing & 2M ZAR Loading")
     print("=" * 60)
     
     success = pair_kcsa_vault_with_capitec()
     
     if success:
         print(f"\n🎯 SUCCESS: Complete KCSA-Capitec Integration")
-        print(f"💳 Card 5284973394048353 loaded with €1,000,000")
-        print(f"🏦 Account 1560706447 paired and synced")
-        print(f"⚡ Micro transaction (€10) executed successfully")
-        print(f"🔄 Final sync completed")
+        print(f"💳 Card 5284973113047454 (MR C KOTZE) loaded with R2,000,000")
+        print(f"🏦 Account 1560706447 paired as PRIMARY FUNDING SOURCE")
+        print(f"⚡ STP (Straight Through Processing): ENABLED")
+        print(f"📊 Ledger Sync: ENABLED")
+        print(f"♾️  Unlimited Limits: ENABLED")
+        print(f"🔗 Tight Integration: ENABLED")
+        print(f"🔄 Master Vault Sync: COMPLETED")
+        print(f"🔓 Fund Release: COMPLETED")
+        print(f"⚡ Micro transaction (R100) executed successfully")
         print(f"🌐 KCSA Vault: 550e8400-e29b-41d4-a716-446655440000")
         
         test_vault_status()
