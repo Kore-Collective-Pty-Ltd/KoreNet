@@ -1,86 +1,4 @@
-name: Configure Ingress TLS (Wildcard korenetcloud)
-
-on:
-  # Allow manual runs with customizable inputs
-  workflow_dispatch:
-    inputs:
-      aksResourceGroup:
-        description: "AKS resource group"
-        required: true
-        default: "korenetprod"
-      aksClusterName:
-        description: "AKS cluster name"
-        required: true
-        default: "akskoreneet"
-      keyVaultName:
-        description: "Azure Key Vault name"
-        required: true
-        default: "korenet-kv"
-      certificateSecretName:
-        description: "Key Vault certificate (secret) name"
-        required: true
-        # Use the existing korenetcloud secret from Key Vault; wildcard alias is not present
-        default: "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
-      k8sTlsSecretName:
-        description: "K8s TLS secret name to create/update in each namespace"
-        required: true
-        default: "korenetcloud-tls"
-      namespaceFilter:
-        description: "Optional space-separated list of namespaces to target (blank = all with Ingress)"
-        required: false
-        default: ""
-      dryRun:
-        description: "If true, only print actions without applying"
-        type: boolean
-        default: false
-
-  # Nightly trigger to rotate TLS automatically when certificates update in Key Vault
-  schedule:
-    - cron: "17 2 * * *"  # 02:17 UTC every day
-
-permissions:
-  id-token: write
-  contents: read
-
-# Ensure that only one run of this workflow executes per ref at a time
-concurrency:
-  group: configure-tls-${{ github.ref }}
-  cancel-in-progress: true
-
-# Expose inputs as environment variables for easier reuse in steps
-env:
-  KEYVAULT_NAME: ${{ inputs.keyVaultName }}
-  CERT_SECRET_NAME: ${{ inputs.certificateSecretName }}
-  K8S_TLS_SECRET_NAME: ${{ inputs.k8sTlsSecretName }}
-
-jobs:
-  configure-tls:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Azure Login
-        uses: azure/login@v2
-        with:
-          # Use a federated credential if configured; otherwise fallback to service principal secrets
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Set AKS context
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: ${{ inputs.aksResourceGroup }}
-          cluster-name: ${{ inputs.aksClusterName }}
-
-      - name: Install CLI tools
-        run: |
-          kubectl version --client
-          jq --version || sudo apt-get update && sudo apt-get install -y jq
-          openssl version
-
-      - name: Pull certificate (PFX) from Key Vault
+      - name: Fetch certificate from Key Vault (handles certificate or secret)
         id: pullcert
         shell: bash
         env:
@@ -88,113 +6,62 @@ jobs:
           CERT_SECRET_NAME: ${{ env.CERT_SECRET_NAME }}
         run: |
           set -euo pipefail
-          echo "Downloading PFX from Key Vault: ${KEYVAULT_NAME}/${CERT_SECRET_NAME}"
-          az keyvault secret download \
-            --vault-name "${KEYVAULT_NAME}" \
-            --name "${CERT_SECRET_NAME}" \
-            --file cert.pfx
-          ls -lh cert.pfx
+          echo "Resolving cert from Key Vault: ${KEYVAULT_NAME}/${CERT_SECRET_NAME}"
+          rm -f cert.pfx
+
+          # 1) Try KV certificate object -> PFX
+          if az keyvault certificate show --vault-name "$KEYVAULT_NAME" -n "$CERT_SECRET_NAME" >/dev/null 2>&1; then
+            echo "Found Key Vault certificate object. Downloading as PFX…"
+            az keyvault certificate download \
+              --vault-name "$KEYVAULT_NAME" \
+              --name "$CERT_SECRET_NAME" \
+              --encoding PFX \
+              --file cert.pfx
+          else
+            echo "No certificate object; falling back to secret value…"
+            val="$(az keyvault secret show --vault-name "$KEYVAULT_NAME" -n "$CERT_SECRET_NAME" --query value -o tsv)"
+            if [ -z "${val:-}" ]; then
+              echo "ERROR: Secret value is empty. Check vault and secret name." >&2
+              exit 1
+            fi
+            # If it's base64 PFX, decode; otherwise write raw bytes.
+            set +e
+            printf '%s' "$val" | base64 -d > cert.pfx 2>/dev/null
+            dec_rc=$?
+            set -e
+            if [ $dec_rc -ne 0 ]; then
+              echo "Secret did not decode as base64; writing raw bytes."
+              # Some tenants store the binary via secret API; write as-is.
+              # Use printf to avoid newline mangling.
+              printf '%s' "$val" > cert.pfx
+            fi
+          fi
+
+          ls -l cert.pfx
+          test -s cert.pfx || { echo "Downloaded cert.pfx is empty"; exit 1; }
 
       - name: Convert PFX -> tls.crt / tls.key
         id: convert
         shell: bash
         env:
-          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}
+          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}  # optional
         run: |
           set -euo pipefail
-          if [ -s cert.pfx ]; then
-            if [ -n "${CERT_PFX_PASSWORD:-}" ]; then
-              echo "Converting with PFX password."
-              openssl pkcs12 -in cert.pfx -clcerts -nokeys -out tls.crt -passin pass:"$CERT_PFX_PASSWORD"
-              openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:"$CERT_PFX_PASSWORD"
-            else
-              echo "Converting with NO PFX password."
-              openssl pkcs12 -in cert.pfx -clcerts -nokeys -out tls.crt -passin pass:
-              openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:
-            fi
-          else
-            echo "cert.pfx missing or empty"; exit 1
+          echo "Validating PKCS#12 container…"
+          if ! openssl pkcs12 -in cert.pfx -info -nokeys -passin pass:"${CERT_PFX_PASSWORD:-}" >/dev/null 2>&1; then
+            echo "ERROR: cert.pfx is not a valid PKCS#12 or the password is wrong." >&2
+            exit 1
           fi
+
+          if [ -n "${CERT_PFX_PASSWORD:-}" ]; then
+            echo "Converting with PFX password."
+            openssl pkcs12 -in cert.pfx -clcerts -nokeys -out tls.crt -passin pass:"$CERT_PFX_PASSWORD"
+            openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:"$CERT_PFX_PASSWORD"
+          else
+            echo "Converting with NO PFX password."
+            openssl pkcs12 -in cert.pfx -clcerts -nokeys -out tls.crt -passin pass:
+            openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:
+          fi
+
           test -s tls.crt && test -s tls.key
           echo "tls.crt / tls.key generated."
-
-      - name: Determine target namespaces
-        id: ns
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -n "${{ inputs.namespaceFilter }}" ]; then
-            echo "Using namespace filter provided by user."
-            echo "${{ inputs.namespaceFilter }}" | tr ' ' '\n' | sed '/^$/d' | sort -u > ns.txt
-          else
-            echo "Discovering namespaces that have Ingress resources."
-            kubectl get ingress --all-namespaces -o json \
-              | jq -r '.items[].metadata.namespace' \
-              | sort -u > ns.txt
-          fi
-          echo "Namespaces to process:"
-          cat ns.txt
-
-      - name: Create/Update TLS secret in each namespace
-        if: ${{ inputs.dryRun == false }}
-        shell: bash
-        env:
-          K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
-        run: |
-          set -euo pipefail
-          while read -r NS; do
-            [ -z "$NS" ] && continue
-            echo "Applying TLS secret '${K8S_TLS_SECRET_NAME}' in namespace: $NS"
-            kubectl create secret tls "${K8S_TLS_SECRET_NAME}" \
-              --cert=tls.crt --key=tls.key -n "$NS" \
-              --dry-run=client -o yaml | kubectl apply -f -
-          done < ns.txt
-
-      - name: DRY RUN — Show secret apply commands
-        if: ${{ inputs.dryRun == true }}
-        shell: bash
-        env:
-          K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
-        run: |
-          set -euo pipefail
-          while read -r NS; do
-            [ -z "$NS" ] && continue
-            echo "kubectl create secret tls ${K8S_TLS_SECRET_NAME} --cert=tls.crt --key=tls.key -n ${NS} --dry-run=client -o yaml | kubectl apply -f -"
-          done < ns.txt
-
-      - name: Patch all Ingresses to use the TLS secret
-        if: ${{ inputs.dryRun == false }}
-        shell: bash
-        env:
-          K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
-        run: |
-          set -euo pipefail
-          while read -r NS; do
-            [ -z "$NS" ] && continue
-            echo "Patching Ingresses in namespace: $NS"
-            kubectl get ingress -n "$NS" -o json \
-              | jq -r '.items[].metadata.name' | while read -r ING; do
-                [ -z "$ING" ] && continue
-                echo " - $NS/$ING -> spec.tls[0].secretName=${K8S_TLS_SECRET_NAME}"
-                kubectl patch ingress "$ING" -n "$NS" \
-                  --type merge \
-                  -p "{\"spec\": {\"tls\": [{\"secretName\": \"${K8S_TLS_SECRET_NAME}\"}]}}"
-              done
-          done < ns.txt
-
-      - name: DRY RUN — Show patch commands
-        if: ${{ inputs.dryRun == true }}
-        shell: bash
-        env:
-          K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
-        run: |
-          set -euo pipefail
-          while read -r NS; do
-            [ -z "$NS" ] && continue
-            echo "Would patch ingresses in namespace: $NS"
-            kubectl get ingress -n "$NS" -o json \
-              | jq -r '.items[].metadata.name' | while read -r ING; do
-                [ -z "$ING" ] && continue
-                echo "kubectl patch ingress ${ING} -n ${NS} --type merge -p '{\"spec\":{\"tls\":[{\"secretName\":\"${K8S_TLS_SECRET_NAME}\"}]}}'"
-              done
-          done < ns.txt
