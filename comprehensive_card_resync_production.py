@@ -96,17 +96,46 @@ class ComprehensiveCardResyncProduction:
         
         return headers
 
+    def fetch_jwt_token_from_azure(self):
+        """Fetch JWT token from koreconfigsa Azure Key Vault"""
+        try:
+            vault_name = "koreconfigsa"
+            secret_name = "JWT-API-KEY"
+            kv_url = f"https://{vault_name}.vault.azure.net"
+            client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
+            secret_value = client.get_secret(secret_name).value
+            print("✅ Successfully retrieved JWT token from koreconfigsa Azure Key Vault")
+            return secret_value
+        except Exception as e:
+            print(f"⚠️ Failed to fetch JWT token from Azure Key Vault: {e}")
+            try:
+                for alt_name in ["JWT-SECRET-KEY", "JWT__SecretKey"]:
+                    secret_value = client.get_secret(alt_name).value
+                    print(f"✅ Retrieved JWT token from {alt_name} in koreconfigsa")
+                    return secret_value
+            except:
+                pass
+            return None
+
     def get_auth_headers(self):
-        """Get production authentication headers (fallback JWT method)"""
-        token = os.getenv("KORENET_PROD_TOKEN")
+        """Get production authentication headers (JWT Bearer method)"""
+        token = os.getenv("JWT_BEARER")
         if not token:
-            token = os.getenv("JWT_BEARER")
+            token = os.getenv("KORENET_PROD_TOKEN")
         if not token:
             token = os.getenv("JWT_SECRET")
-        if not token:
-            token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY5NzM5ODIsImlhdCI6MTc1NjgwMTE4Miwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6InRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxrb3JldmF1bHQud3JpdGUiLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiJ9.-uEyEFkh8GBBYFmGP_Tbst-oPUP2o63n6aZR4tnlT0Y"
-            print("Using production JWT token from koreconfigsa Azure Key Vault (api.korenet.cloud audience)")
         
+        if not token:
+            token = self.fetch_jwt_token_from_azure()
+            
+        if not token:
+            print("❌ No JWT token available from environment or Azure Key Vault")
+            return {
+                "Content-Type": "application/json",
+                "x-sentinel-trace": str(uuid.uuid4())
+            }
+        
+        print("🔐 Using production JWT token for KoreNet API authentication")
         return {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
