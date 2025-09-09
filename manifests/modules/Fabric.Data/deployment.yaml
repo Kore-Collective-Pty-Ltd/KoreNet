@@ -1,32 +1,77 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: Fabric.Data
-  namespace: default
+  name: fabric-data
+  namespace: korenet
   labels:
-    app: Fabric.Data
+    app.kubernetes.io/instance: fabric-data
+    app.kubernetes.io/name: fabric-data
+    app.kubernetes.io/version: 4.5.2
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
-      app: Fabric.Data
+      app.kubernetes.io/instance: fabric-data
+      app.kubernetes.io/name: fabric-data
   template:
     metadata:
       labels:
-        app: Fabric.Data
+        app.kubernetes.io/instance: fabric-data
+        app.kubernetes.io/name: fabric-data
     spec:
-      serviceAccountName: Korenet-deploy
+      serviceAccountName: fabric-data
+      imagePullSecrets:
+      - name: korenetsacr-secret
       containers:
-        - name: Fabric.Data
-          image: korenetsacr.azurecr.io/korenet/korenet-fabric-data:4.5.2
+        - name: fabric-data
+          image: korenetsacr.azurecr.io/fabric-data:4.5.2
           imagePullPolicy: Always
           ports:
+            - name: http
+              containerPort: 5001
+              protocol: TCP
             - name: grpc
               containerPort: 50051
               protocol: TCP
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
+            - name: ASPNETCORE_URLS
+              value: "http://+:5001"
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: Encryption__Key
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: hmac-key
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: hmac-key
+          livenessProbe:
+            tcpSocket:
+              port: 5001
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: 5001
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
           resources:
             requests:
               cpu: "300m"
