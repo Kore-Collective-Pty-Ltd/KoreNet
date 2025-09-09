@@ -2228,6 +2228,181 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("create-sovereign-surety-bond-cis-chase-2b-usd")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateSovereignSuretyBondCisChase()
+        {
+            try
+            {
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var kcsaVaultId = _koreIdService.GenerateVaultKoreId();
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(kcsaVaultId, requiredSigners, 2);
+                if (!isValidSignature)
+                    return BadRequest(new { success = false, error = "Signatures from General Benjii and BW Maiden required" });
+
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
+
+                var beneficiaryName = "CZ GLOBAL INC";
+                var bankName = "Chase Bank";
+                var accountNumber = "570179302";
+                var routing = "021000021";
+                var swift = "CHASUS33";
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var lloydsMd = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId, 2000000000m, "USD", beneficiaryName, bankName, accountNumber, routing, swift);
+                var cache = HttpContext.RequestServices.GetRequiredService<IVerificationCacheService>();
+                var meta = cache.GetMetaByBondId(bondId);
+                string koreId = meta?.KoreId ?? _koreIdService.GenerateEntityKoreId();
+                var qr = meta?.QrDataUri;
+
+                var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
+                var insuranceMd = await certificateService.GenerateInsuranceCertificateAsync(
+                    bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName, 2000000000m, "USD");
+                var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
+                var mt103Ref = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+                var callGuide = guides.BuildCallGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", mt103Ref);
+                var verifyGuide = guides.BuildVerifyGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", meta?.LickHash ?? "", null);
+
+                var renderResult = await renderer.RenderCompositeAsync(koreId, "CIS_Surety_Bond_2B_USD", lloydsMd, insuranceMd, callGuide, verifyGuide, qr, HttpContext.RequestAborted);
+                var pdfPath = renderResult.pathOrUrl;
+                var sha = renderResult.sha256Hex;
+
+                await _auditTrail.LogAsync("cis_surety_bond_2b_usd", new
+                {
+                    bondId,
+                    insurancePolicyId,
+                    certificateId,
+                    beneficiaryName,
+                    bankName,
+                    accountNumber,
+                    routing,
+                    swift,
+                    mt103Ref,
+                    koreId,
+                    pdfPath,
+                    sha
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    bondId,
+                    insurancePolicyId,
+                    certificateId,
+                    beneficiary = beneficiaryName,
+                    beneficiaryBank = bankName,
+                    accountNumber,
+                    routing,
+                    swift,
+                    mt103Reference = mt103Ref,
+                    koreId,
+                    secureCode = meta?.SecureCode,
+                    verificationUrl = meta?.VerificationUrl,
+                    lickSignatureHash = meta?.LickHash,
+                    pdf = pdfPath,
+                    bytesSha256 = sha,
+                    binanceRegistration = "Registration Reference Requested"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-promissory-bond-cis-chase-1b-usd")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreatePromissoryBondCisChase()
+        {
+            try
+            {
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var kcsaVaultId = _koreIdService.GenerateVaultKoreId();
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(kcsaVaultId, requiredSigners, 2);
+                if (!isValidSignature)
+                    return BadRequest(new { success = false, error = "Signatures from General Benjii and BW Maiden required" });
+
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
+
+                var issuer = "Kore Collective Pty Ltd";
+                var beneficiaryName = "CZ GLOBAL INC";
+                var bankName = "Chase Bank";
+                var accountNumber = "570179302";
+                var routing = "021000021";
+                var swift = "CHASUS33";
+                var issueDate = DateTime.UtcNow;
+                var maturityDate = issueDate.AddYears(1);
+                var interestRate = 0.00m;
+                var governingLaw = "England and Wales";
+                var presentment = "Submit via authorized portal or issuer email with KoreID and secure code";
+
+                var promService = HttpContext.RequestServices.GetRequiredService<IPromissoryBondCertificateService>();
+                var md = await promService.GeneratePromissoryBondCertificateAsync(
+                    bondId, 1000000000m, "USD", issuer, beneficiaryName, bankName, accountNumber, routing, swift,
+                    issueDate, maturityDate, interestRate, governingLaw, presentment);
+
+                var cache = HttpContext.RequestServices.GetRequiredService<IVerificationCacheService>();
+                var meta = cache.GetMetaByBondId(bondId);
+                string koreId = meta?.KoreId ?? _koreIdService.GenerateEntityKoreId();
+                var qr = meta?.QrDataUri;
+
+                var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                var insuranceMd = await certificateService.GenerateInsuranceCertificateAsync(
+                    bondId, certificateId, DateTime.UtcNow, beneficiaryName, 1000000000m, "USD");
+                var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
+                var callGuide = guides.BuildCallGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", null);
+                var verifyGuide = guides.BuildVerifyGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", meta?.LickHash ?? "", null);
+
+                var renderResult2 = await renderer.RenderCompositeAsync(koreId, "CIS_Promissory_Bond_1B_USD", md, insuranceMd, callGuide, verifyGuide, qr, HttpContext.RequestAborted);
+                var pdfPath = renderResult2.pathOrUrl;
+                var sha = renderResult2.sha256Hex;
+
+                await _auditTrail.LogAsync("cis_promissory_bond_1b_usd", new
+                {
+                    bondId,
+                    certificateId,
+                    issuer,
+                    beneficiaryName,
+                    bankName,
+                    accountNumber,
+                    routing,
+                    swift,
+                    koreId,
+                    pdfPath,
+                    sha
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    bondId,
+                    certificateId,
+                    issuer,
+                    beneficiary = beneficiaryName,
+                    beneficiaryBank = bankName,
+                    accountNumber,
+                    routing,
+                    swift,
+                    koreId,
+                    secureCode = meta?.SecureCode,
+                    verificationUrl = meta?.VerificationUrl,
+                    lickSignatureHash = meta?.LickHash,
+                    pdf = pdfPath,
+                    bytesSha256 = sha,
+                    binanceRegistration = "Registration Reference Requested"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpPost("create-sovereign-surety-bond-bet-el-billionaires")]
         [AllowAnonymous]
         public async Task<IActionResult> CreateSovereignSuretyBondBetElBillionaires()
