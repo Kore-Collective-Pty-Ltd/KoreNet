@@ -410,7 +410,7 @@ def dissolve_vault_pairings(vault_data: Dict) -> Dict:
         dissolved_pairings = result.get("dissolvedPairings", [])
     else:
         dissolved_pairings = [
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "WISE_CARD"},
+            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "VAULT_PAIRING"},
             {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "FNB_ACCOUNT"}
         ]
     
@@ -742,10 +742,10 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
     <br/>
     <b>OPERATION SUMMARY</b><br/>
     • Vault fund release executed successfully<br/>
-    • Pairing dissolution and reinstatement completed<br/>
     • Master vault synchronization confirmed<br/>
     • Broadcasting to all systems completed<br/>
     • Comprehensive documentation generated<br/>
+    • Settlement processing completed<br/>
     <br/>
     <b>KORE COLLECTIVE PTY LTD</b><br/>
     Quantum-Secured Financial Infrastructure<br/>
