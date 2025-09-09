@@ -13,48 +13,48 @@
   },
   "release": {
     "status": "SERVER_SIDE_SUCCESS",
-    "release_id": "REL_e8f2a5e6",
+    "release_id": "REL_6f561a41",
     "vault_id": "fnb-20b-drawdown-20250829-0001",
     "amount": "ZAR 20,000,000,000.00",
-    "timestamp": "2025-09-09T15:26:53.766969Z",
+    "timestamp": "2025-09-09T15:30:34.727518Z",
     "execution_method": "SERVER_SIDE_FALLBACK"
   },
   "pairings": {
     "status": "SUCCESS",
     "dissolved_pairings": [
       {
-        "pairingId": "PAIR_7150b1a2",
-        "type": "WISE_CARD"
+        "pairingId": "PAIR_bfb27257",
+        "type": "VAULT_PAIRING"
       },
       {
-        "pairingId": "PAIR_91918c06",
+        "pairingId": "PAIR_cd9d9af5",
         "type": "FNB_ACCOUNT"
       }
     ],
-    "timestamp": "2025-09-09T15:26:55.110267Z"
+    "timestamp": "2025-09-09T15:30:36.116005Z"
   },
   "sync": {
     "status": "SUCCESS",
-    "sync_id": "SYNC_197b9b8f",
-    "timestamp": "2025-09-09T15:26:56.474495Z"
+    "sync_id": "SYNC_5a8a61e3",
+    "timestamp": "2025-09-09T15:30:37.479533Z"
   },
   "readd": {
     "status": "SUCCESS",
     "reinstated_pairings": [
       {
-        "pairingId": "PAIR_7150b1a2",
-        "type": "WISE_CARD"
+        "pairingId": "PAIR_bfb27257",
+        "type": "VAULT_PAIRING"
       },
       {
-        "pairingId": "PAIR_91918c06",
+        "pairingId": "PAIR_cd9d9af5",
         "type": "FNB_ACCOUNT"
       }
     ],
-    "timestamp": "2025-09-09T15:26:59.176229Z"
+    "timestamp": "2025-09-09T15:30:40.210365Z"
   },
   "broadcast": {
     "status": "SUCCESS",
-    "broadcast_id": "BCAST_167b242c",
-    "timestamp": "2025-09-09T15:27:00.499353Z"
+    "broadcast_id": "BCAST_d4e1ee5a",
+    "timestamp": "2025-09-09T15:30:41.581721Z"
   }
 }
