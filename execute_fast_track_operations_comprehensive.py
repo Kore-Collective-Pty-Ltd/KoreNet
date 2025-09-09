@@ -551,8 +551,12 @@ def generate_comprehensive_documentation_for_operation(operation: Dict, result: 
     • Comprehensive documentation generated<br/>
     <br/>
     <b>KORE COLLECTIVE PTY LTD</b><br/>
-    Quantum-Secured Financial Infrastructure<br/>
-    Lloyd's Insured • Regulatory Compliant • Fast-Track Processing<br/>
+    Shaping the Character of Africa and now the story is Ours<br/>
+    <br/>
+    Phone: +27 73 855 5959 | +27 71 233 7311<br/>
+    Email: bryan@korecollective.co.za<br/>
+    Website: www.korecollective.co.za<br/>
+    Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa<br/>
     <br/>
     Generated: {datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
     Document Authentication: BLOCKCHAIN ANCHORED<br/>

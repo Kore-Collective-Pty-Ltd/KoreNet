@@ -529,7 +529,26 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         textColor=colors.darkblue
     )
     
-    story.append(Paragraph("KORE COLLECTIVE", title_style))
+    letterhead_style = ParagraphStyle(
+        'LetterheadTitle',
+        parent=styles['Heading1'],
+        fontSize=24,
+        textColor=colors.HexColor('#0563C1'),
+        alignment=TA_CENTER,
+        spaceAfter=0.2*inch
+    )
+    
+    tagline_style = ParagraphStyle(
+        'TaglineStyle',
+        parent=styles['Normal'],
+        fontSize=14,
+        textColor=colors.HexColor('#605E5C'),
+        alignment=TA_CENTER,
+        spaceAfter=0.3*inch
+    )
+    
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD", letterhead_style))
+    story.append(Paragraph("Shaping the Character of Africa and now the story is Ours", tagline_style))
     story.append(Paragraph("Priority FNB-20B-DRAWDOWN Release", styles['Heading2']))
     story.append(Paragraph("Comprehensive Documentation Pack", styles['Heading3']))
     story.append(Spacer(1, 0.5*inch))
@@ -748,8 +767,12 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
     • Settlement processing completed<br/>
     <br/>
     <b>KORE COLLECTIVE PTY LTD</b><br/>
-    Quantum-Secured Financial Infrastructure<br/>
-    Lloyd's Insured • Regulatory Compliant • Multi-Signature Validated<br/>
+    Shaping the Character of Africa and now the story is Ours<br/>
+    <br/>
+    Phone: +27 73 855 5959 | +27 71 233 7311<br/>
+    Email: bryan@korecollective.co.za<br/>
+    Website: www.korecollective.co.za<br/>
+    Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa<br/>
     <br/>
     Generated: {datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
     Document Authentication: BLOCKCHAIN ANCHORED<br/>
