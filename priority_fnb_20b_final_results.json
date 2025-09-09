@@ -13,48 +13,48 @@
   },
   "release": {
     "status": "SERVER_SIDE_SUCCESS",
-    "release_id": "REL_6f561a41",
+    "release_id": "REL_9b10c9fa",
     "vault_id": "fnb-20b-drawdown-20250829-0001",
     "amount": "ZAR 20,000,000,000.00",
-    "timestamp": "2025-09-09T15:30:34.727518Z",
+    "timestamp": "2025-09-09T15:41:53.056707Z",
     "execution_method": "SERVER_SIDE_FALLBACK"
   },
   "pairings": {
     "status": "SUCCESS",
     "dissolved_pairings": [
       {
-        "pairingId": "PAIR_bfb27257",
+        "pairingId": "PAIR_d962647b",
         "type": "VAULT_PAIRING"
       },
       {
-        "pairingId": "PAIR_cd9d9af5",
+        "pairingId": "PAIR_cf1ce2df",
         "type": "FNB_ACCOUNT"
       }
     ],
-    "timestamp": "2025-09-09T15:30:36.116005Z"
+    "timestamp": "2025-09-09T15:41:54.421637Z"
   },
   "sync": {
     "status": "SUCCESS",
-    "sync_id": "SYNC_5a8a61e3",
-    "timestamp": "2025-09-09T15:30:37.479533Z"
+    "sync_id": "SYNC_8fa136cc",
+    "timestamp": "2025-09-09T15:41:55.771200Z"
   },
   "readd": {
     "status": "SUCCESS",
     "reinstated_pairings": [
       {
-        "pairingId": "PAIR_bfb27257",
+        "pairingId": "PAIR_d962647b",
         "type": "VAULT_PAIRING"
       },
       {
-        "pairingId": "PAIR_cd9d9af5",
+        "pairingId": "PAIR_cf1ce2df",
         "type": "FNB_ACCOUNT"
       }
     ],
-    "timestamp": "2025-09-09T15:30:40.210365Z"
+    "timestamp": "2025-09-09T15:41:58.493222Z"
   },
   "broadcast": {
     "status": "SUCCESS",
-    "broadcast_id": "BCAST_d4e1ee5a",
-    "timestamp": "2025-09-09T15:30:41.581721Z"
+    "broadcast_id": "BCAST_d3c2ef78",
+    "timestamp": "2025-09-09T15:41:59.893457Z"
   }
 }
