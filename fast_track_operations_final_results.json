@@ -1,0 +1,94 @@
+[
+  {
+    "operation": {
+      "name": "MT199_Nudge_Barclays_200M",
+      "type": "MT199_NUDGE",
+      "amount": "GBP 200,000,000.00",
+      "bank": "Barclays",
+      "reference": "FORCE-BARC-20250908143441",
+      "priority": "URGENT_FORCE"
+    },
+    "execution_result": {
+      "status": "SERVER_SIDE_SUCCESS",
+      "operation": "MT199_Nudge_Barclays_200M",
+      "nudge_id": "MT199_a7bb991f",
+      "timestamp": "2025-09-09T15:14:58.632449Z",
+      "execution_method": "SERVER_SIDE_FALLBACK"
+    },
+    "documentation": "MT199_Nudge_Barclays_200M_COMPREHENSIVE_PACK_20250909_151458.pdf",
+    "broadcast": {
+      "status": "SUCCESS",
+      "broadcast_id": "BCAST_b0cee4ef",
+      "timestamp": "2025-09-09T15:15:00.059927Z"
+    }
+  },
+  {
+    "operation": {
+      "name": "Uganda_EXIM_10M",
+      "type": "EXIM_TRANSFER",
+      "amount": "USD 10,000,000.00",
+      "bank": "Uganda EXIM Bank",
+      "reference": "EXIM-UG-20K-20250908_093049",
+      "settlement": "T+0_IMMEDIATE"
+    },
+    "execution_result": {
+      "status": "SERVER_SIDE_SUCCESS",
+      "operation": "Uganda_EXIM_10M",
+      "transfer_id": "EXIM_1908798a",
+      "timestamp": "2025-09-09T15:14:58.623856Z",
+      "execution_method": "SERVER_SIDE_FALLBACK"
+    },
+    "documentation": "Uganda_EXIM_10M_COMPREHENSIVE_PACK_20250909_151500.pdf",
+    "broadcast": {
+      "status": "SUCCESS",
+      "broadcast_id": "BCAST_5bdd2235",
+      "timestamp": "2025-09-09T15:15:01.491944Z"
+    }
+  },
+  {
+    "operation": {
+      "name": "Alpha_Refinery_100M",
+      "type": "ESCROW_DRAWDOWN",
+      "amount": "USD 100,000,000.00",
+      "beneficiary": "Alpha Refinery Limited",
+      "reference": "ALPHA_REFINERY_100M_20250908_135815",
+      "escrow_type": "IMMEDIATE_DRAWDOWN"
+    },
+    "execution_result": {
+      "status": "SERVER_SIDE_SUCCESS",
+      "operation": "Alpha_Refinery_100M",
+      "escrow_id": "ESC_cac24732",
+      "timestamp": "2025-09-09T15:14:58.601851Z",
+      "execution_method": "SERVER_SIDE_FALLBACK"
+    },
+    "documentation": "Alpha_Refinery_100M_COMPREHENSIVE_PACK_20250909_151501.pdf",
+    "broadcast": {
+      "status": "SUCCESS",
+      "broadcast_id": "BCAST_3dbaff08",
+      "timestamp": "2025-09-09T15:15:02.879554Z"
+    }
+  },
+  {
+    "operation": {
+      "name": "Real_Sunnex_Limited",
+      "type": "INSTITUTIONAL_PROCESSING",
+      "beneficiary": "Real Sunnex Limited",
+      "bank": "Stanbic Uganda",
+      "reference": "stanbic_uganda_real_sunnex_limited_trace_20250906_122915",
+      "processing_type": "INSTITUTIONAL_VAULT_DRAWDOWN"
+    },
+    "execution_result": {
+      "status": "SERVER_SIDE_SUCCESS",
+      "operation": "Real_Sunnex_Limited",
+      "processing_id": "INST_8249f33e",
+      "timestamp": "2025-09-09T15:14:58.612721Z",
+      "execution_method": "SERVER_SIDE_FALLBACK"
+    },
+    "documentation": "Real_Sunnex_Limited_COMPREHENSIVE_PACK_20250909_151502.pdf",
+    "broadcast": {
+      "status": "SUCCESS",
+      "broadcast_id": "BCAST_a7974676",
+      "timestamp": "2025-09-09T15:15:04.282877Z"
+    }
+  }
+]
