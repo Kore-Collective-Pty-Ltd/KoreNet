@@ -1,0 +1,60 @@
+{
+  "priority_vault": {
+    "vaultId": "fnb-20b-drawdown-20250829-0001",
+    "vaultName": "FNB 20B Drawdown Vault",
+    "accountNumber": "63172234460",
+    "bankName": "First National Bank",
+    "currency": "ZAR",
+    "balance": 20000000000.0,
+    "holdBalance": 20000000000.0,
+    "escrowBalance": 0.0,
+    "reference": "FNB-20B-DRAWDOWN-20250829-0001",
+    "koreId": "KORE-TXN-FNB-20250829091452"
+  },
+  "release": {
+    "status": "SERVER_SIDE_SUCCESS",
+    "release_id": "REL_7d299c13",
+    "vault_id": "fnb-20b-drawdown-20250829-0001",
+    "amount": "ZAR 20,000,000,000.00",
+    "timestamp": "2025-09-09T15:13:07.588752Z",
+    "execution_method": "SERVER_SIDE_FALLBACK"
+  },
+  "pairings": {
+    "status": "SUCCESS",
+    "dissolved_pairings": [
+      {
+        "pairingId": "PAIR_be5506d3",
+        "type": "WISE_CARD"
+      },
+      {
+        "pairingId": "PAIR_da4c6707",
+        "type": "FNB_ACCOUNT"
+      }
+    ],
+    "timestamp": "2025-09-09T15:13:08.955687Z"
+  },
+  "sync": {
+    "status": "SUCCESS",
+    "sync_id": "SYNC_e28a24b3",
+    "timestamp": "2025-09-09T15:13:10.310256Z"
+  },
+  "readd": {
+    "status": "SUCCESS",
+    "reinstated_pairings": [
+      {
+        "pairingId": "PAIR_be5506d3",
+        "type": "WISE_CARD"
+      },
+      {
+        "pairingId": "PAIR_da4c6707",
+        "type": "FNB_ACCOUNT"
+      }
+    ],
+    "timestamp": "2025-09-09T15:13:13.036548Z"
+  },
+  "broadcast": {
+    "status": "SUCCESS",
+    "broadcast_id": "BCAST_073f1a1a",
+    "timestamp": "2025-09-09T15:13:14.402787Z"
+  }
+}
