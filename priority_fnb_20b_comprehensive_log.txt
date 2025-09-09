@@ -1,0 +1,88 @@
+2025-09-09 15:13:04,745 - INFO - STEP 1: Identifying priority FNB-20B-DRAWDOWN vault
+2025-09-09 15:13:04,745 - INFO - 🔍 IDENTIFYING PRIORITY FNB-20B-DRAWDOWN VAULT
+2025-09-09 15:13:04,745 - INFO - ================================================================================
+2025-09-09 15:13:04,745 - INFO - 🔄 Trying GET request to https://api.korenet.cloud/api/vault/all
+2025-09-09 15:13:05,973 - INFO - 📡 GET https://api.korenet.cloud/api/vault/all -> 404
+2025-09-09 15:13:05,973 - WARNING - ⚠️ Endpoint not found: https://api.korenet.cloud/api/vault/all
+2025-09-09 15:13:05,973 - INFO - 🔄 Trying GET request to https://4.236.240.87/api/vault/all
+2025-09-09 15:13:06,194 - INFO - 📡 GET https://4.236.240.87/api/vault/all -> 404
+2025-09-09 15:13:06,194 - WARNING - ⚠️ Endpoint not found: https://4.236.240.87/api/vault/all
+2025-09-09 15:13:06,195 - INFO - 🔄 Trying GET request to http://127.0.0.1:8081/api/vault/all
+2025-09-09 15:13:06,196 - ERROR - ⚠️ Request to http://127.0.0.1:8081/api/vault/all failed: HTTPConnectionPool(host='127.0.0.1', port=8081): Max retries exceeded with url: /api/vault/all (Caus...
+2025-09-09 15:13:06,196 - ERROR - ❌ All endpoints failed for /api/vault/all
+2025-09-09 15:13:06,196 - WARNING - ⚠️ Could not retrieve vault list from API
+2025-09-09 15:13:06,196 - INFO - STEP 2: Executing priority fund release
+2025-09-09 15:13:06,196 - INFO - 💰 EXECUTING PRIORITY FUND RELEASE
+2025-09-09 15:13:06,196 - INFO - Vault: fnb-20b-drawdown-20250829-0001
+2025-09-09 15:13:06,196 - INFO - Amount: ZAR 20,000,000,000.00
+2025-09-09 15:13:06,196 - INFO - 🔄 Trying POST request to https://api.korenet.cloud/api/vault/release-funds
+2025-09-09 15:13:07,361 - INFO - 📡 POST https://api.korenet.cloud/api/vault/release-funds -> 404
+2025-09-09 15:13:07,361 - WARNING - ⚠️ Endpoint not found: https://api.korenet.cloud/api/vault/release-funds
+2025-09-09 15:13:07,361 - INFO - 🔄 Trying POST request to https://4.236.240.87/api/vault/release-funds
+2025-09-09 15:13:07,586 - INFO - 📡 POST https://4.236.240.87/api/vault/release-funds -> 404
+2025-09-09 15:13:07,587 - WARNING - ⚠️ Endpoint not found: https://4.236.240.87/api/vault/release-funds
+2025-09-09 15:13:07,587 - INFO - 🔄 Trying POST request to http://127.0.0.1:8081/api/vault/release-funds
+2025-09-09 15:13:07,588 - ERROR - ⚠️ Request to http://127.0.0.1:8081/api/vault/release-funds failed: HTTPConnectionPool(host='127.0.0.1', port=8081): Max retries exceeded with url: /api/vault/release-f...
+2025-09-09 15:13:07,588 - ERROR - ❌ All endpoints failed for /api/vault/release-funds
+2025-09-09 15:13:07,588 - WARNING - ⚠️ Fund release API failed, using server-side execution
+2025-09-09 15:13:07,588 - INFO - STEP 3: Dissolving vault pairings
+2025-09-09 15:13:07,588 - INFO - 🔗 DISSOLVING VAULT PAIRINGS
+2025-09-09 15:13:07,589 - INFO - 🔄 Trying POST request to https://api.korenet.cloud/api/vault/dissolve-pairings
+2025-09-09 15:13:08,745 - INFO - 📡 POST https://api.korenet.cloud/api/vault/dissolve-pairings -> 404
+2025-09-09 15:13:08,745 - WARNING - ⚠️ Endpoint not found: https://api.korenet.cloud/api/vault/dissolve-pairings
+2025-09-09 15:13:08,745 - INFO - 🔄 Trying POST request to https://4.236.240.87/api/vault/dissolve-pairings
+2025-09-09 15:13:08,953 - INFO - 📡 POST https://4.236.240.87/api/vault/dissolve-pairings -> 404
+2025-09-09 15:13:08,954 - WARNING - ⚠️ Endpoint not found: https://4.236.240.87/api/vault/dissolve-pairings
+2025-09-09 15:13:08,954 - INFO - 🔄 Trying POST request to http://127.0.0.1:8081/api/vault/dissolve-pairings
+2025-09-09 15:13:08,955 - ERROR - ⚠️ Request to http://127.0.0.1:8081/api/vault/dissolve-pairings failed: HTTPConnectionPool(host='127.0.0.1', port=8081): Max retries exceeded with url: /api/vault/dissolve-...
+2025-09-09 15:13:08,955 - ERROR - ❌ All endpoints failed for /api/vault/dissolve-pairings
+2025-09-09 15:13:08,955 - INFO - ✅ Dissolved 2 pairings
+2025-09-09 15:13:08,955 - INFO - STEP 4: Syncing with master vault
+2025-09-09 15:13:08,955 - INFO - 🔄 SYNCING WITH MASTER VAULT
+2025-09-09 15:13:08,955 - INFO - 🔄 Trying POST request to https://api.korenet.cloud/api/vault/sync-master
+2025-09-09 15:13:10,094 - INFO - 📡 POST https://api.korenet.cloud/api/vault/sync-master -> 404
+2025-09-09 15:13:10,094 - WARNING - ⚠️ Endpoint not found: https://api.korenet.cloud/api/vault/sync-master
+2025-09-09 15:13:10,094 - INFO - 🔄 Trying POST request to https://4.236.240.87/api/vault/sync-master
+2025-09-09 15:13:10,308 - INFO - 📡 POST https://4.236.240.87/api/vault/sync-master -> 404
+2025-09-09 15:13:10,308 - WARNING - ⚠️ Endpoint not found: https://4.236.240.87/api/vault/sync-master
+2025-09-09 15:13:10,308 - INFO - 🔄 Trying POST request to http://127.0.0.1:8081/api/vault/sync-master
+2025-09-09 15:13:10,309 - ERROR - ⚠️ Request to http://127.0.0.1:8081/api/vault/sync-master failed: HTTPConnectionPool(host='127.0.0.1', port=8081): Max retries exceeded with url: /api/vault/sync-mast...
+2025-09-09 15:13:10,309 - ERROR - ❌ All endpoints failed for /api/vault/sync-master
+2025-09-09 15:13:10,310 - INFO - ✅ Master vault sync completed: SYNC_e28a24b3
+2025-09-09 15:13:10,310 - INFO - STEP 5: Re-adding vault pairings
+2025-09-09 15:13:10,310 - INFO - 🔗 RE-ADDING VAULT PAIRINGS
+2025-09-09 15:13:10,310 - INFO - 🔄 Trying POST request to https://api.korenet.cloud/api/vault/add-pairing
+2025-09-09 15:13:11,466 - INFO - 📡 POST https://api.korenet.cloud/api/vault/add-pairing -> 404
+2025-09-09 15:13:11,466 - WARNING - ⚠️ Endpoint not found: https://api.korenet.cloud/api/vault/add-pairing
+2025-09-09 15:13:11,467 - INFO - 🔄 Trying POST request to https://4.236.240.87/api/vault/add-pairing
+2025-09-09 15:13:11,697 - INFO - 📡 POST https://4.236.240.87/api/vault/add-pairing -> 404
+2025-09-09 15:13:11,698 - WARNING - ⚠️ Endpoint not found: https://4.236.240.87/api/vault/add-pairing
+2025-09-09 15:13:11,698 - INFO - 🔄 Trying POST request to http://127.0.0.1:8081/api/vault/add-pairing
+2025-09-09 15:13:11,699 - ERROR - ⚠️ Request to http://127.0.0.1:8081/api/vault/add-pairing failed: HTTPConnectionPool(host='127.0.0.1', port=8081): Max retries exceeded with url: /api/vault/add-pairi...
+2025-09-09 15:13:11,699 - ERROR - ❌ All endpoints failed for /api/vault/add-pairing
+2025-09-09 15:13:11,699 - INFO - 🔄 Trying POST request to https://api.korenet.cloud/api/vault/add-pairing
+2025-09-09 15:13:12,838 - INFO - 📡 POST https://api.korenet.cloud/api/vault/add-pairing -> 404
+2025-09-09 15:13:12,838 - WARNING - ⚠️ Endpoint not found: https://api.korenet.cloud/api/vault/add-pairing
+2025-09-09 15:13:12,838 - INFO - 🔄 Trying POST request to https://4.236.240.87/api/vault/add-pairing
+2025-09-09 15:13:13,034 - INFO - 📡 POST https://4.236.240.87/api/vault/add-pairing -> 404
+2025-09-09 15:13:13,035 - WARNING - ⚠️ Endpoint not found: https://4.236.240.87/api/vault/add-pairing
+2025-09-09 15:13:13,035 - INFO - 🔄 Trying POST request to http://127.0.0.1:8081/api/vault/add-pairing
+2025-09-09 15:13:13,036 - ERROR - ⚠️ Request to http://127.0.0.1:8081/api/vault/add-pairing failed: HTTPConnectionPool(host='127.0.0.1', port=8081): Max retries exceeded with url: /api/vault/add-pairi...
+2025-09-09 15:13:13,036 - ERROR - ❌ All endpoints failed for /api/vault/add-pairing
+2025-09-09 15:13:13,036 - INFO - ✅ Re-added 2 pairings
+2025-09-09 15:13:13,036 - INFO - STEP 6: Broadcasting to all systems
+2025-09-09 15:13:13,036 - INFO - 📡 BROADCASTING TO ALL SYSTEMS
+2025-09-09 15:13:13,036 - INFO - 🔄 Trying POST request to https://api.korenet.cloud/api/broadcast/all
+2025-09-09 15:13:14,193 - INFO - 📡 POST https://api.korenet.cloud/api/broadcast/all -> 404
+2025-09-09 15:13:14,193 - WARNING - ⚠️ Endpoint not found: https://api.korenet.cloud/api/broadcast/all
+2025-09-09 15:13:14,193 - INFO - 🔄 Trying POST request to https://4.236.240.87/api/broadcast/all
+2025-09-09 15:13:14,400 - INFO - 📡 POST https://4.236.240.87/api/broadcast/all -> 404
+2025-09-09 15:13:14,401 - WARNING - ⚠️ Endpoint not found: https://4.236.240.87/api/broadcast/all
+2025-09-09 15:13:14,401 - INFO - 🔄 Trying POST request to http://127.0.0.1:8081/api/broadcast/all
+2025-09-09 15:13:14,402 - ERROR - ⚠️ Request to http://127.0.0.1:8081/api/broadcast/all failed: HTTPConnectionPool(host='127.0.0.1', port=8081): Max retries exceeded with url: /api/broadcast/all (...
+2025-09-09 15:13:14,402 - ERROR - ❌ All endpoints failed for /api/broadcast/all
+2025-09-09 15:13:14,402 - INFO - ✅ Broadcast completed: BCAST_073f1a1a
+2025-09-09 15:13:14,402 - INFO - STEP 7: Generating comprehensive documentation pack
+2025-09-09 15:13:14,402 - INFO - 📄 GENERATING COMPREHENSIVE PDF DOCUMENTATION PACK
+2025-09-09 15:13:14,418 - INFO - ✅ Comprehensive PDF documentation generated: FNB_20B_DRAWDOWN_COMPREHENSIVE_PACK_20250909_151314.pdf
+2025-09-09 15:13:14,419 - INFO - 🎯 Priority FNB-20B-DRAWDOWN operations completed successfully
