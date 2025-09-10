@@ -413,43 +413,34 @@ builder.Services.AddScoped(provider =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                        ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
+        var cfgSecret = builder.Configuration["JWT:SecretKey"];
+        var jwtSecret = envSecret ?? cfgSecret ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
         byte[] keyBytes;
-
-        Console.WriteLine($"JWT: Raw secret from config: {jwtSecret}");
 
         try
         {
             var decodedSecret = Convert.FromBase64String(jwtSecret);
-
             var secretString = Encoding.UTF8.GetString(decodedSecret);
-            Console.WriteLine($"JWT: Decoded K8s secret: {secretString}");
-
             keyBytes = Convert.FromBase64String(secretString);
-            Console.WriteLine($"JWT: Successfully decoded double base64 secret, final length: {keyBytes.Length} bytes");
         }
-        catch (Exception ex)
+        catch
         {
-            Console.WriteLine($"JWT: Failed to decode double base64, trying single decode: {ex.Message}");
             try
             {
                 keyBytes = Convert.FromBase64String(jwtSecret);
-                Console.WriteLine($"JWT: Successfully decoded single base64 secret, length: {keyBytes.Length} bytes");
             }
-            catch (Exception ex2)
+            catch
             {
-                Console.WriteLine($"JWT: Failed to decode base64, using UTF8: {ex2.Message}");
                 keyBytes = Encoding.UTF8.GetBytes(jwtSecret);
-                Console.WriteLine($"JWT: Using UTF8 secret, length: {keyBytes.Length} bytes");
             }
         }
 
         if (keyBytes.Length != 16 && keyBytes.Length != 24 && keyBytes.Length != 32)
         {
-            Console.WriteLine($"JWT: Invalid key size {keyBytes.Length}, using SHA256 hash");
             using var sha256 = System.Security.Cryptography.SHA256.Create();
             keyBytes = sha256.ComputeHash(keyBytes);
-            Console.WriteLine($"JWT: Final key size after SHA256: {keyBytes.Length} bytes");
         }
 
         options.TokenValidationParameters = new TokenValidationParameters
@@ -463,8 +454,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(5)
         };
-
-        Console.WriteLine($"JWT: Configuration complete - Issuer: {options.TokenValidationParameters.ValidIssuer}, Audience: {options.TokenValidationParameters.ValidAudience}");
     });
 
 builder.Services.AddRateLimiter(options =>
@@ -527,33 +516,65 @@ app.Use(async (context, next) =>
     {
         try
         {
-            var lickKeyService = context.RequestServices.GetRequiredService<Common.Fabric.Security.ILICKKeyService>();
-
-            using var reader = new StreamReader(context.Request.Body);
-            var body = await reader.ReadToEndAsync();
-            context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
-
-            var signingString = body + lickTs;
-            var expectedSig = await lickKeyService.GenerateSignature(signingString, "default-lick-key");
-
-            if (string.Equals(expectedSig, lickSig, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(Convert.ToHexString(Convert.FromBase64String(expectedSig)), lickSig, StringComparison.OrdinalIgnoreCase))
+            context.Request.EnableBuffering();
+            string body;
+            using (var reader = new StreamReader(context.Request.Body, Encoding.UTF8, leaveOpen: true))
             {
-                context.Items["LICKAuthenticated"] = true;
-                context.Items["LICKTimestamp"] = lickTs;
-                Console.WriteLine($"LICK: Authentication successful for timestamp {lickTs}");
+                body = await reader.ReadToEndAsync();
+                context.Request.Body.Position = 0;
             }
-            else
+
+            if (!long.TryParse(lickTs, out var tsMs))
             {
-                Console.WriteLine($"LICK: Authentication failed - signature mismatch");
                 context.Response.StatusCode = 401;
                 await context.Response.WriteAsync("LICK authentication failed");
                 return;
             }
+            var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var skew = Math.Abs(nowMs - tsMs);
+            if (skew > 120000)
+            {
+                context.Response.StatusCode = 401;
+                await context.Response.WriteAsync("LICK authentication failed");
+                return;
+            }
+
+            var canonical = Common.Fabric.Security.LickHmac.Canonicalize(body);
+            var secret = context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"]
+                         ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+            if (string.IsNullOrWhiteSpace(secret))
+            {
+                context.Response.StatusCode = 500;
+                await context.Response.WriteAsync("LICK authentication error");
+                return;
+            }
+
+            byte[] keyBytes;
+            try
+            {
+                keyBytes = Convert.FromBase64String(secret);
+            }
+            catch
+            {
+                keyBytes = Encoding.UTF8.GetBytes(secret);
+            }
+
+            var expectedHex = Common.Fabric.Security.LickHmac.ComputeHexHmac(canonical, lickTs, keyBytes);
+
+            if (Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig))
+            {
+                context.Items["LICKAuthenticated"] = true;
+                context.Items["LICKTimestamp"] = lickTs;
+                await next();
+                return;
+            }
+
+            context.Response.StatusCode = 401;
+            await context.Response.WriteAsync("LICK authentication failed");
+            return;
         }
-        catch (Exception ex)
+        catch
         {
-            Console.WriteLine($"LICK: Authentication error: {ex.Message}");
             context.Response.StatusCode = 401;
             await context.Response.WriteAsync("LICK authentication error");
             return;
