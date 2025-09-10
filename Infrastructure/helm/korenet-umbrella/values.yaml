@@ -750,8 +750,8 @@ bitcoin-node:
   enabled: true
   replicaCount: 1
   image:
-    repository: bitcoin/bitcoin
-    tag: "latest"
+    repository: korenetsacr.azurecr.io/korenet/bitcoin-node
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1654,8 +1654,8 @@ bitcoin-node:
   enabled: true
   replicaCount: 1
   image:
-    repository: bitcoin/bitcoin
-    tag: "latest"
+    repository: korenetsacr.azurecr.io/korenet/bitcoin-node
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
