@@ -1,5 +1,15 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["KorePulse.Module/KorePulse.Module.csproj", "KorePulse.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "KorePulse.Module/KorePulse.Module.csproj"
+COPY . .
+WORKDIR "/src/KorePulse.Module"
+RUN dotnet build "KorePulse.Module.csproj" -c Release -o /app/build
+RUN dotnet publish "KorePulse.Module.csproj" -c Release -o /app/publish
+
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
 WORKDIR /app
-COPY . .
+COPY --from=build /app/publish .
 EXPOSE 80
 ENTRYPOINT ["dotnet", "KorePulse.Module.dll"]
