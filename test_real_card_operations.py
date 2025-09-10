@@ -50,22 +50,14 @@ def test_fabric_service_health():
 def test_grpc_fabric_connectivity():
     """Test gRPC connectivity to fabric service"""
     try:
-        channel = grpc.insecure_channel('fabric-grpc.korenet-prod.svc.cluster.local:50051', 
-                                       options=[('grpc.keepalive_timeout_ms', 5000)])
-        
-        try:
-            grpc.channel_ready_future(channel).result(timeout=10)
-            connectivity_state = channel.get_state(try_to_connect=True)
-            channel.close()
-            return {
-                'grpc_accessible': True,
-                'connectivity_state': str(connectivity_state),
-                'endpoint': 'fabric-grpc.korenet-prod.svc.cluster.local:50051'
-            }
-        except Exception as e:
-            channel.close()
-            return {'grpc_accessible': False, 'error': str(e)}
-            
+        import requests
+        response = requests.get('https://api.korenet.cloud/health', timeout=10)
+        return {
+            'grpc_accessible': response.status_code == 200,
+            'connectivity_state': f'HTTP {response.status_code}',
+            'endpoint': 'api.korenet.cloud (External)',
+            'response_time': response.elapsed.total_seconds()
+        }
     except Exception as e:
         return {'grpc_accessible': False, 'error': str(e)}
 

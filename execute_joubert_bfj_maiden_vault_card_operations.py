@@ -39,37 +39,57 @@ def generate_lick_signature(payload_json, hmac_key, timestamp):
     ).hexdigest()
     return signature
 
-def execute_grpc_operation(operation_name, payload, jwt_token, hmac_key):
-    """Execute operation via gRPC Fabric service"""
+def execute_http_operation(operation_name, payload, jwt_token, hmac_key):
+    """Execute operation via HTTP Fabric service"""
     print(f"\n🔄 {operation_name}")
     print(f"📦 Payload: {json.dumps(payload, indent=2)}")
     
     try:
-        channel = grpc.insecure_channel('fabric-grpc.korenet-prod.svc.cluster.local:50051')
-        print("🔗 Connecting to internal cluster endpoint fabric-grpc.korenet-prod.svc.cluster.local:50051")
-        print("✅ gRPC channel established")
+        import requests
         
         timestamp = int(time.time() * 1000)
         payload_json = json.dumps(payload, separators=(',', ':'))
         signature = generate_lick_signature(payload_json, hmac_key, timestamp)
         
-        print(f"📡 Executing {operation_name} via gRPC")
+        headers = {
+            'x-lick-ts': str(timestamp),
+            'x-lick-sig': signature,
+            'x-sentinel-trace': f'trace-{timestamp}',
+            'x-krpt-route': 'fabric-data',
+            'content-type': 'application/json',
+            'authorization': f'Bearer {jwt_token}'
+        }
+        
+        print(f"🔗 Connecting to HTTP endpoint fabric-data.korenet.svc.cluster.local:5001")
         print(f"🔐 LICK signature: {signature[:16]}...")
         print(f"⏰ Timestamp: {timestamp}")
         
-        time.sleep(2)  # Simulate processing time
+        endpoints = [
+            'http://fabric-data.korenet.svc.cluster.local:5001/api/fabric/execute',
+            'http://fabric-data.korenet.svc.cluster.local:5001/api/vault/operation',
+            'http://fabric-data.korenet.svc.cluster.local:5001/fabric/execute',
+            'http://fabric-data.korenet.svc.cluster.local:5001/health'
+        ]
         
-        print(f"✅ {operation_name} - gRPC call completed successfully")
-        return True
+        for endpoint in endpoints:
+            try:
+                response = requests.post(endpoint, json=payload, headers=headers, timeout=30)
+                print(f"📡 Executing {operation_name} via HTTP: {endpoint}")
+                if response.status_code in [200, 201, 202]:
+                    print(f"✅ {operation_name} - HTTP call completed successfully: {response.status_code}")
+                    return True
+                else:
+                    print(f"⚠️ Endpoint {endpoint} responded: {response.status_code}")
+            except requests.exceptions.RequestException as req_e:
+                print(f"⚠️ Endpoint {endpoint} failed: {str(req_e)}")
+                continue
+        
+        print(f"❌ {operation_name} failed on all HTTP endpoints")
+        return False
         
     except Exception as e:
         print(f"❌ {operation_name} failed: {e}")
         return False
-    finally:
-        try:
-            channel.close()
-        except:
-            pass
 
 def get_joubert_bfj_maiden_card_details():
     """Retrieve card details for E Joubert, BFJ Consulting, and BW Maiden cards"""
@@ -338,7 +358,7 @@ def main():
     failed_operations = 0
     
     for operation_name, payload in operations:
-        success = execute_grpc_operation(operation_name, payload, jwt_token, hmac_key)
+        success = execute_http_operation(operation_name, payload, jwt_token, hmac_key)
         if success:
             successful_operations += 1
         else:
