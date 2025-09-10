@@ -81,3 +81,11 @@ readinessProbe:
   periodSeconds: 5
   timeoutSeconds: 3
   failureThreshold: 3
+
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "fabric-data.korenet.cloud"
+  tls:
+    enabled: true
+    secretName: korenet-wildcard-cloud-tls

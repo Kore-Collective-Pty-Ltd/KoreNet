@@ -50,13 +50,35 @@ def test_fabric_service_health():
 def test_grpc_fabric_connectivity():
     """Test gRPC connectivity to fabric service"""
     try:
-        import requests
         response = requests.get('https://api.korenet.cloud/health', timeout=10)
+        api_accessible = response.status_code == 200
+        
+        try:
+            fabric_response = requests.get('https://fabric-data.korenet.cloud/health', timeout=10)
+            fabric_accessible = fabric_response.status_code == 200
+        except:
+            fabric_accessible = False
+        
+        try:
+            result = subprocess.run(['kubectl', 'get', 'svc', 'fabric-data', '-n', 'korenet', '-o', 'json'], 
+                                  capture_output=True, text=True, timeout=10)
+            if result.returncode == 0:
+                svc_data = json.loads(result.stdout)
+                ports = svc_data.get('spec', {}).get('ports', [])
+                grpc_port_found = any(p.get('port') == 50051 for p in ports)
+            else:
+                grpc_port_found = False
+        except:
+            grpc_port_found = False
+        
         return {
-            'grpc_accessible': response.status_code == 200,
-            'connectivity_state': f'HTTP {response.status_code}',
-            'endpoint': 'api.korenet.cloud (External)',
-            'response_time': response.elapsed.total_seconds()
+            'grpc_accessible': api_accessible and grpc_port_found,
+            'api_accessible': api_accessible,
+            'fabric_accessible': fabric_accessible,
+            'grpc_port_configured': grpc_port_found,
+            'connectivity_state': f'API: {response.status_code if api_accessible else "Failed"}',
+            'endpoint': 'api.korenet.cloud + fabric-data service',
+            'response_time': response.elapsed.total_seconds() if api_accessible else 0
         }
     except Exception as e:
         return {'grpc_accessible': False, 'error': str(e)}
@@ -67,7 +89,9 @@ def test_card_endpoints():
         'https://api.korenet.cloud/api/v1/transfer/capitec-transfer',
         'https://api.korenet.cloud/api/v1/admin/vaults/fnb_vault/execute-straight-transfer',
         'https://api.korenet.cloud/api/v1/admin/vaults/fnb/pay-e-joubert',
-        'https://api.korenet.cloud/api/v1/admin/vaults/capitec/pay-bw-maiden-5000'
+        'https://api.korenet.cloud/api/v1/admin/vaults/capitec/pay-bw-maiden-5000',
+        'https://api.korenet.cloud/health',
+        'https://fabric-data.korenet.cloud/health'
     ]
     
     results = {}
