@@ -35,6 +35,7 @@ def build_and_push_image(module_info):
                 'korenet-api': 'KoreNet.API/Dockerfile',
                 'fabric-data': 'Fabric.Data/Dockerfile',
                 'bitcoin-service': 'BitcoinService.Module/Dockerfile',
+                'bitcoin-node': 'BitcoinService.Module/Dockerfile',
                 'cryptohost-service': 'CryptoHostService.Module/Dockerfile',
                 'koredoctor-module': 'KoreDoctor.Module/Dockerfile',
                 'koreid-module': 'KoreID.Module/Dockerfile',
@@ -49,7 +50,19 @@ def build_and_push_image(module_info):
                 'stablecoin-module': 'Stablecoin.Module/Dockerfile',
                 'stripe-webhook': 'KoreNet.StripeWebhook/Dockerfile',
                 'globalmesh-dashboard': 'GlobalMesh.Dashboard/Dockerfile',
-                'koresettlement-module': 'KoreSettlement.Module/Dockerfile'
+                'koresettlement-module': 'KoreSettlement.Module/Dockerfile',
+                'charts-module': 'KoreNet.API/Dockerfile',
+                'security-module': 'KoreNet.API/Dockerfile',
+                'compliance-module': 'KoreNet.API/Dockerfile',
+                'koretunnel-module': 'KoreNet.API/Dockerfile',
+                'flashloan-module': 'KoreNet.API/Dockerfile',
+                'flashmint-module': 'KoreNet.API/Dockerfile',
+                'unify-module': 'KoreNet.API/Dockerfile',
+                'isdo-module': 'KoreNet.API/Dockerfile',
+                'keymanager-module': 'KoreNet.API/Dockerfile',
+                'smartcontract-module': 'KoreNet.API/Dockerfile',
+                'governance-module': 'KoreNet.API/Dockerfile',
+                'docs-module': 'KoreNet.API/Dockerfile'
             }
             
             if name in dockerfile_mappings:
