@@ -464,6 +464,60 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
+
+        [HttpPost("create-hsbc-hk-50b")]
+        public async Task<IActionResult> CreateHSBCHK50BVault([FromBody] CreateHSBCHKVaultRequest request)
+        {
+            try
+            {
+                var result = await _vaultHandler.CreateInstitutionalVaultAsync(
+                    "hsbc-hong-kong",
+                    (double)50000000000m, // 50B USD
+                    "institutional_reserve",
+                    "HongKong",
+                    (double)5000000000m, // 10% weekly limit (5B USD)
+                    new[] { "morrison-bank-director", "hsbc-hk-cfo", "bryan-maiden" },
+                    2,
+                    "institutional"
+                );
+
+                var bridgeConfig = new
+                {
+                    sourceBridge = "vale",
+                    payoutRoute = "boc->wise-gbp",
+                    multiBankSetup = new
+                    {
+                        citibank = new { swift = "CITIUS33", role = "primary_liquidity" },
+                        capitec = new { swift = "CABLZAJJ", role = "secondary_liquidity" },
+                        jpMorgan = new { swift = "CHASUS33", role = "tertiary_liquidity" },
+                        bankOfChina = new { swift = "BKCHCNBJ", role = "payout_processor" }
+                    },
+                    vaultIntegration = new
+                    {
+                        hsbcHkVault = true,
+                        flashSettle = true,
+                        anchoring = true,
+                        realTimeSettlement = true
+                    }
+                };
+
+                return Ok(new
+                {
+                    success = true,
+                    vaultId = result.VaultId,
+                    amount = "50,000,000,000 USD",
+                    bankName = "HSBC Hong Kong",
+                    swiftCode = "HSBCHKHH",
+                    jurisdiction = "Hong Kong",
+                    bocBridgeConfig = bridgeConfig,
+                    status = "created_and_initialized"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
     }
 
     public class UpdateBalanceRequest
@@ -531,5 +585,12 @@ namespace KoreNet.API.Controllers
         public string CardType { get; set; } = "visa";
         public bool VaultLinked { get; set; } = true;
         public bool SpendingEnabled { get; set; } = true;
+    }
+
+    public class CreateHSBCHKVaultRequest
+    {
+        public string Purpose { get; set; } = "HSBC Hong Kong 50B USD Institutional Vault";
+        public bool EnableBOCBridge { get; set; } = true;
+        public bool EnableMasterVaultSync { get; set; } = true;
     }
 }
