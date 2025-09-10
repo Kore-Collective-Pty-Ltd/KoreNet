@@ -27,15 +27,15 @@ def sync_ledgers_after_repair():
         "results": []
     }
     
-    logger.info("📋 Syncing master vault ledgers...")
+    logger.info("📋 Syncing master vault ledgers using distributed-ledger-sync...")
     try:
         response = requests.post(
-            'https://api.korenet.cloud/api/vault/sync-ledgers', 
+            'https://api.korenet.cloud/api/koretunnel/distributed-ledger-sync', 
             headers=headers, 
             json={
-                'sync_type': 'master_vault', 
-                'repair_mode': True,
-                'force_reconciliation': True
+                'Nodes': ['master-vault-node-1', 'master-vault-node-2', 'master-vault-node-3'],
+                'SyncType': 'master_vault', 
+                'TargetBlockHeight': 1000000
             },
             timeout=60
         )
@@ -63,15 +63,15 @@ def sync_ledgers_after_repair():
             "error": str(e)
         })
     
-    logger.info("📋 Syncing HSBC HK vault ledgers...")
+    logger.info("📋 Syncing HSBC HK vault ledgers using distributed-ledger-sync...")
     try:
         response = requests.post(
-            'https://api.korenet.cloud/api/vault/hsbc-hk/sync-ledgers',
+            'https://api.korenet.cloud/api/koretunnel/distributed-ledger-sync',
             headers=headers,
             json={
-                'repair_mode': True, 
-                'force_reconciliation': True,
-                'vault_id': 'hsbc-hk-50b-vault'
+                'Nodes': ['hsbc-hk-node-1', 'hsbc-hk-node-2'],
+                'SyncType': 'hsbc_hk_vault',
+                'TargetBlockHeight': 1000000
             },
             timeout=60
         )
@@ -99,16 +99,12 @@ def sync_ledgers_after_repair():
             "error": str(e)
         })
     
-    logger.info("📋 Syncing Investec nostro ledgers...")
+    logger.info("📋 Syncing Investec nostro ledgers using sync-capitec-vault-with-bank...")
     try:
         response = requests.post(
-            'https://api.korenet.cloud/api/vault/investec-nostro/sync-ledgers',
+            'https://api.korenet.cloud/api/transfer/sync-capitec-vault-with-bank',
             headers=headers,
-            json={
-                'repair_mode': True, 
-                'account_type': 'nostro',
-                'account_holder': 'marjorie_bingham'
-            },
+            json={},
             timeout=60
         )
         logger.info(f'Investec nostro ledger sync: {response.status_code}')
