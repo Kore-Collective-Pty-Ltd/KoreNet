@@ -177,15 +177,9 @@ def identify_all_vaults_comprehensive():
             continue
     
     if not all_vaults:
-        logger.info("🔄 Simulating vault identification (API unavailable)")
-        all_vaults = [
-            {"vaultId": f"VAULT-STD-{uuid.uuid4().hex[:8]}", "identified_category": "standard"},
-            {"vaultId": f"VAULT-INF-{uuid.uuid4().hex[:8]}", "identified_category": "infinity"},
-            {"vaultId": f"VAULT-EXC-{uuid.uuid4().hex[:8]}", "identified_category": "exchange"},
-            {"vaultId": f"VAULT-MIR-{uuid.uuid4().hex[:8]}", "identified_category": "mirror"},
-            {"vaultId": f"VAULT-INS-{uuid.uuid4().hex[:8]}", "identified_category": "institutional"}
-        ]
-        logger.info(f"✅ Simulated identification of {len(all_vaults)} vaults")
+        logger.error("🚨 CRITICAL: NO REAL VAULTS FOUND - PRODUCTION API REQUIRED")
+        logger.error("🚨 REAL VAULT IDENTIFICATION REQUIRES LIVE KORENET INFRASTRUCTURE")
+        raise Exception("No real vaults found - production API endpoints required for vault identification")
     
     logger.info(f"📋 Total vaults identified for release: {len(all_vaults)}")
     
@@ -241,15 +235,9 @@ def dissolve_all_vault_pairings():
             logger.warning(f"⚠️ Pairing dissolution failed for {endpoint[0]}")
     
     if not dissolved_pairings:
-        logger.info("🔄 Simulating pairing dissolution (API unavailable)")
-        dissolved_pairings = [
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "VAULT_PAIRING", "category": "standard"},
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "INFINITY_PAIRING", "category": "infinity"},
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "EXCHANGE_PAIRING", "category": "exchange"},
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "MIRROR_PAIRING", "category": "mirror"},
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "INSTITUTIONAL_PAIRING", "category": "institutional"}
-        ]
-        logger.info(f"✅ Simulated dissolution of {len(dissolved_pairings)} pairings")
+        logger.error("🚨 CRITICAL: PAIRING DISSOLUTION FAILED - PRODUCTION API REQUIRED")
+        logger.error("🚨 REAL PAIRING OPERATIONS REQUIRE LIVE KORENET INFRASTRUCTURE")
+        raise Exception("Pairing dissolution failed - production API endpoints required")
     
     return {
         "status": "SUCCESS",
