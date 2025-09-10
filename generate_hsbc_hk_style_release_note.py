@@ -243,7 +243,7 @@ class HSBCHKStyleReleaseNote:
         print(f"🏦 Generating HSBC-style release note for Investec to Citibank payment: {filename}")
         
         doc = SimpleDocTemplate(filepath, pagesize=A4, 
-                              topMargin=0.5*inch, bottomMargin=0.5*inch,
+                              topMargin=0.75*inch, bottomMargin=0.75*inch,
                               leftMargin=0.75*inch, rightMargin=0.75*inch)
         
         story = []
@@ -252,6 +252,7 @@ class HSBCHKStyleReleaseNote:
         
         story = self._create_hsbc_header(story, styles)
         story = self._create_release_details(story, styles)
+        story.append(PageBreak())  # Force page break before vault operations
         story = self._create_vault_operations_summary(story, styles)
         story = self._create_digital_notarization(story, styles)
         story = self._create_hsbc_footer(story, styles)
