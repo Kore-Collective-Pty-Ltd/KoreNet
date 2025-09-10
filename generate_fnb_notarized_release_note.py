@@ -67,7 +67,7 @@ def generate_fnb_notarized_release_note():
     story.append(Spacer(1, 20))
     
     letterhead_data = [
-        ["Registration Number:", "2023/123456/07", "Date:", datetime.datetime.now().strftime("%d %B %Y")],
+        ["Registration Number:", "2020/118214/07", "Date:", datetime.datetime.now().strftime("%d %B %Y")],
         ["Address:", "Midrand, Gauteng, South Africa", "Time:", datetime.datetime.now().strftime("%H:%M:%S UTC")],
         ["Phone:", "+27 73 855 5959", "Reference:", results['priority_vault']['reference']],
         ["Email:", "bryan@korecollective.co.za", "KoreID:", results['priority_vault']['koreId']]
@@ -228,15 +228,15 @@ def generate_fnb_notarized_release_note():
     story.append(Spacer(1, 30))
     
     signature_data = [
-        ["", "", ""],
-        ["_________________________", "_________________________", "_________________________"],
-        ["Bryan Kore", "System Authority", "Notary Public"],
-        ["Chief Executive Officer", "settlement.executor@korenet.vip", "Registration: NP-2024-SA-001"],
-        ["Kore Collective (Pty) Ltd", "KoreNet Enterprise System", "Republic of South Africa"],
-        ["Date: " + datetime.datetime.now().strftime("%d/%m/%Y"), "Date: " + datetime.datetime.now().strftime("%d/%m/%Y"), "Date: " + datetime.datetime.now().strftime("%d/%m/%Y")]
+        ["", "", "", ""],
+        ["_________________________", "_________________________", "_________________________", "_________________________"],
+        ["Bryan Kore", "BW Maiden", "General Benjii", "Governor Kore Society"],
+        ["Chief Executive Officer", "Governor", "Primary Authority", "Sovereign DAO Cooperative"],
+        ["Kore Collective (Pty) Ltd", "Kore Society", "KoreNet Enterprise System", "Digital Sovereignty Zone"],
+        ["Date: " + datetime.datetime.now().strftime("%d/%m/%Y"), "Date: " + datetime.datetime.now().strftime("%d/%m/%Y"), "Date: " + datetime.datetime.now().strftime("%d/%m/%Y"), "Date: " + datetime.datetime.now().strftime("%d/%m/%Y")]
     ]
     
-    signature_table = Table(signature_data, colWidths=[2.3*inch, 2.3*inch, 2.3*inch])
+    signature_table = Table(signature_data, colWidths=[1.75*inch, 1.75*inch, 1.75*inch, 1.75*inch])
     signature_table.setStyle(TableStyle([
         ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
         ('FONTSIZE', (0, 0), (-1, -1), 9),
