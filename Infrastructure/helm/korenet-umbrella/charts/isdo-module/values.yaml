@@ -70,3 +70,11 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
+
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "isdo-module.korenet.cloud"
+  tls:
+    enabled: true
+    secretName: korenet-wildcard-cloud-tls
