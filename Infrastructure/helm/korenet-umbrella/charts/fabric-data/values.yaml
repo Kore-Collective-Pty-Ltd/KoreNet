@@ -58,13 +58,9 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://+:5001"
-  - name: Kestrel__Endpoints__Http__Url
-    value: "http://+:5001"
-  - name: Kestrel__Endpoints__Http__Protocols
-    value: "Http1AndHttp2"
-  - name: GRPC_PORT
-    value: "50051"
+    value: "http://0.0.0.0:5001"
+  - name: DOTNET_RUNNING_IN_CONTAINER
+    value: "true"
 
 livenessProbe:
   tcpSocket:
