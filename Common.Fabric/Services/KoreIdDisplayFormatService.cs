@@ -17,8 +17,8 @@ namespace Common.Fabric.Services
         private readonly IAuditTrail _auditTrail;
 
         // IMMUTABLE DISPLAY FORMAT RULES - NEVER CHANGE THESE
-        private static readonly string DISPLAY_FORMAT_PATTERN = @"^KoreID\s+[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$";
-        private static readonly string ID_FORMAT_PATTERN = @"^koreid-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$";
+        private static readonly string DISPLAY_FORMAT_PATTERN = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
+        private static readonly string ID_FORMAT_PATTERN = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
         private static readonly Regex DISPLAY_REGEX = new(DISPLAY_FORMAT_PATTERN, RegexOptions.Compiled);
         private static readonly Regex ID_REGEX = new(ID_FORMAT_PATTERN, RegexOptions.Compiled);
 
@@ -30,21 +30,27 @@ namespace Common.Fabric.Services
 
         /// <summary>
         /// SINGLE POINT: Generate a new KoreID with proper display format
-        /// Display Format: "KoreID XXXX-XXXX-XXXX"
-        /// ID Format: "koreid-xxxx-xxxx-xxxx"
+        /// Display Format: "DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+        /// ID Format: "DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
         /// </summary>
         public async Task<KoreIdPair> GenerateKoreIdAsync(string context = "system")
         {
             var timestamp = DateTime.UtcNow;
             var random = new Random();
 
-            // Generate 12 character segments (4-4-4)
-            var segment1 = GenerateSegment(random);
-            var segment2 = GenerateSegment(random);
-            var segment3 = GenerateSegment(random);
+            // Generate 34-character KoreID following official specification
+            var datePrefix = timestamp.ToString("ddMMyy");
+            var typeCode = "01"; // Default vault type
+            var s1 = $"{datePrefix}{typeCode}";
+            
+            var s2 = GenerateHexSegment(random, 8);
+            var s3 = GenerateHexSegment(random, 4);
+            var s4 = GenerateHexSegment(random, 4);
+            var s5 = GenerateHexSegment(random, 4);
+            var s6 = GenerateHexSegment(random, 12);
 
-            var displayFormat = $"KoreID {segment1}-{segment2}-{segment3}";
-            var idFormat = $"koreid-{segment1.ToLowerInvariant()}-{segment2.ToLowerInvariant()}-{segment3.ToLowerInvariant()}";
+            var displayFormat = $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
+            var idFormat = displayFormat;
 
             var koreIdPair = new KoreIdPair
             {
@@ -91,7 +97,7 @@ namespace Common.Fabric.Services
             }
             else if (!DISPLAY_REGEX.IsMatch(displayFormat))
             {
-                result.Errors.Add($"Display format '{displayFormat}' does not match required pattern 'KoreID XXXX-XXXX-XXXX'");
+                result.Errors.Add($"Display format '{displayFormat}' does not match required pattern 'DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX'");
             }
 
             // Validate ID format
@@ -101,7 +107,7 @@ namespace Common.Fabric.Services
             }
             else if (!ID_REGEX.IsMatch(idFormat))
             {
-                result.Errors.Add($"ID format '{idFormat}' does not match required pattern 'koreid-xxxx-xxxx-xxxx'");
+                result.Errors.Add($"ID format '{idFormat}' does not match required pattern 'DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX'");
             }
 
             // Validate correspondence between display and ID formats
@@ -188,7 +194,7 @@ namespace Common.Fabric.Services
             var segments = ExtractSegmentsFromDisplay(displayFormat);
             if (segments == null) return null;
 
-            var idFormat = $"koreid-{segments[0].ToLowerInvariant()}-{segments[1].ToLowerInvariant()}-{segments[2].ToLowerInvariant()}";
+            var idFormat = displayFormat;
 
             await _auditTrail.LogAsync("KoreIdConverted", new
             {
@@ -221,7 +227,7 @@ namespace Common.Fabric.Services
             var segments = ExtractSegmentsFromId(idFormat);
             if (segments == null) return null;
 
-            var displayFormat = $"KoreID {segments[0].ToUpperInvariant()}-{segments[1].ToUpperInvariant()}-{segments[2].ToUpperInvariant()}";
+            var displayFormat = idFormat;
 
             await _auditTrail.LogAsync("KoreIdConverted", new
             {
@@ -235,15 +241,20 @@ namespace Common.Fabric.Services
         }
 
         // PRIVATE HELPER METHODS
-        private static string GenerateSegment(Random random)
+        private static string GenerateHexSegment(Random random, int length)
         {
-            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            var segment = new char[4];
-            for (int i = 0; i < 4; i++)
+            const string hexChars = "0123456789abcdef";
+            var segment = new char[length];
+            for (int i = 0; i < length; i++)
             {
-                segment[i] = chars[random.Next(chars.Length)];
+                segment[i] = hexChars[random.Next(hexChars.Length)];
             }
             return new string(segment);
+        }
+        
+        private static string GenerateSegment(Random random)
+        {
+            return GenerateHexSegment(random, 4);
         }
 
         private static string[]? ExtractSegmentsFromDisplay(string displayFormat)
@@ -251,24 +262,32 @@ namespace Common.Fabric.Services
             var match = DISPLAY_REGEX.Match(displayFormat);
             if (!match.Success) return null;
 
-            var segmentsPart = displayFormat.Substring(7); // Remove "KoreID "
-            return segmentsPart.Split('-');
+            var parts = displayFormat.Split('/');
+            if (parts.Length != 2) return null;
+            
+            var s1 = parts[0];
+            var remaining = parts[1].Split('-');
+            
+            var segments = new string[6];
+            segments[0] = s1;
+            for (int i = 0; i < remaining.Length && i < 5; i++)
+            {
+                segments[i + 1] = remaining[i];
+            }
+            
+            return segments;
         }
 
         private static string[]? ExtractSegmentsFromId(string idFormat)
         {
-            var match = ID_REGEX.Match(idFormat);
-            if (!match.Success) return null;
-
-            var segmentsPart = idFormat.Substring(7); // Remove "koreid-"
-            return segmentsPart.Split('-');
+            return ExtractSegmentsFromDisplay(idFormat);
         }
 
         private static bool SegmentsMatch(string[] displaySegments, string[] idSegments)
         {
-            if (displaySegments.Length != 3 || idSegments.Length != 3) return false;
+            if (displaySegments.Length != 6 || idSegments.Length != 6) return false;
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 6; i++)
             {
                 if (!string.Equals(displaySegments[i], idSegments[i], StringComparison.OrdinalIgnoreCase))
                 {

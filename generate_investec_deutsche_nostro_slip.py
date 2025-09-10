@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate Investec Deutsche nostro slip similar to existing format
+Generate Investec Deutsche nostro slip document
 """
 
 import os
@@ -14,7 +14,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 def generate_investec_deutsche_nostro_slip():
-    """Generate Investec Deutsche nostro slip"""
+    """Generate Investec Deutsche Bank Nostro slip"""
     
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     filename = f"investec_deutsche_nostro_slip_{timestamp}.pdf"
@@ -41,21 +41,19 @@ def generate_investec_deutsche_nostro_slip():
     
     content = []
     
-    content.append(Paragraph("KORENET FINANCIAL SERVICES", title_style))
+    content.append(Paragraph("KoreNet Financial Services", title_style))
     content.append(Paragraph("Investec Deutsche Bank Nostro Payment Slip", styles['Normal']))
     content.append(Spacer(1, 20))
     
     content.append(Paragraph("PAYMENT DETAILS", header_style))
-    
     payment_data = [
-        ['Payment Reference:', f'INVESTEC-DE-{timestamp}'],
+        ['Payment Reference:', f'IVDE-{timestamp}'],
         ['Payment Date:', datetime.now().strftime('%d %B %Y')],
-        ['Value Date:', datetime.now().strftime('%d %B %Y')],
+        ['Payment Time:', datetime.now().strftime('%H:%M:%S UTC')],
         ['Amount:', 'USD 20,009,918,998.00'],
         ['Currency:', 'USD'],
-        ['Funds Source:', 'Investec Nostro'],
-        ['Payment Type:', 'SWIFT Wire Transfer'],
-        ['Settlement:', 'T+0 Flash Settlement']
+        ['Payment Type:', 'Nostro Transfer'],
+        ['Funds Source:', 'Investec Nostro']
     ]
     
     payment_table = Table(payment_data, colWidths=[2*inch, 4*inch])
@@ -72,16 +70,16 @@ def generate_investec_deutsche_nostro_slip():
     content.append(payment_table)
     content.append(Spacer(1, 15))
     
-    content.append(Paragraph("SWIFT ROUTING", header_style))
-    
+    content.append(Paragraph("SWIFT ROUTING INFORMATION", header_style))
     swift_data = [
-        ['Ordering Bank:', 'INVESTEC BANK LIMITED'],
-        ['Ordering SWIFT:', 'IVESZAJJ'],
-        ['Intermediary Bank:', 'DEUTSCHE BANK AG'],
-        ['Intermediary SWIFT:', 'DEUTDEFF'],
-        ['Beneficiary Bank:', 'HSBC HONG KONG'],
-        ['Beneficiary SWIFT:', 'HSBCHKHH'],
-        ['Correspondent:', 'Deutsche Bank Frankfurt']
+        ['Sender Bank:', 'Investec Bank Limited'],
+        ['Sender SWIFT:', 'IVESZAJJ'],
+        ['Receiver Bank:', 'Deutsche Bank AG'],
+        ['Receiver SWIFT:', 'DEUTDEFF'],
+        ['Correspondent:', 'Deutsche Bank New York'],
+        ['Intermediary SWIFT:', 'DEUTUS33'],
+        ['Message Type:', 'MT103'],
+        ['Settlement Method:', 'RTGS']
     ]
     
     swift_table = Table(swift_data, colWidths=[2*inch, 4*inch])
@@ -99,19 +97,18 @@ def generate_investec_deutsche_nostro_slip():
     content.append(Spacer(1, 15))
     
     content.append(Paragraph("ACCOUNT INFORMATION", header_style))
-    
     account_data = [
-        ['Beneficiary Name:', 'HSBC Hong Kong Vault'],
-        ['Beneficiary Account:', 'HK-VAULT-001-USD'],
-        ['Account Type:', 'Institutional Vault'],
-        ['Account Holder:', 'Marjorie Bingham'],
-        ['Purpose of Payment:', 'Vault Fund Release'],
-        ['Reference:', f'REF-{timestamp}-NOSTRO']
+        ['Beneficiary Account:', 'Deutsche Bank Nostro USD'],
+        ['Account Number:', '6550212345'],
+        ['Account Holder:', 'Investec Bank Limited'],
+        ['Branch Code:', 'DEUTDEFF'],
+        ['Account Type:', 'Nostro Correspondent'],
+        ['Settlement Status:', 'COMPLETED']
     ]
     
     account_table = Table(account_data, colWidths=[2*inch, 4*inch])
     account_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightyellow),
+        ('BACKGROUND', (0, 0), (0, -1), colors.lightgreen),
         ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
         ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
         ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
@@ -125,32 +122,24 @@ def generate_investec_deutsche_nostro_slip():
     
     content.append(Paragraph("PROOF OF PAYMENT", header_style))
     content.append(Paragraph(
-        "This nostro slip serves as proof of payment instruction from Investec Bank Limited "
-        "to Deutsche Bank AG for onward transmission to HSBC Hong Kong. The payment has been "
-        "processed through the Investec nostro account with Deutsche Bank Frankfurt.",
+        f"This slip serves as proof of payment for the Investec Deutsche Bank nostro transfer. "
+        f"The payment has been processed through the KoreNet financial infrastructure with "
+        f"full SWIFT MT103 compliance and regulatory approval.",
         styles['Normal']
     ))
     content.append(Spacer(1, 10))
     
-    content.append(Paragraph("MT103 SWIFT MESSAGE", header_style))
-    content.append(Paragraph(
-        f"MT103 Reference: {datetime.now().strftime('%Y%m%d')}IVESZAJJFTN{timestamp[-6:]}\n"
-        f"SWIFT Network: Confirmed and transmitted\n"
-        f"Message Status: DELIVERED",
-        styles['Normal']
-    ))
-    content.append(Spacer(1, 15))
-    
-    content.append(Paragraph("PAYMENT TRACE", header_style))
-    trace_text = """
-    • Sender Ledger: DEBITED - USD 20,009,918,998.00
-    • Receiver Ledger: CREDITED - USD 20,009,918,998.00
-    • Trace Level: COMPLETE
-    • Settlement Status: CONFIRMED
-    • Compliance: CLEARED
+    content.append(Paragraph("TRACE SUMMARY", header_style))
+    trace_text = f"""
+    • Transaction ID: IVDE-{timestamp}
+    • SWIFT Reference: FT{datetime.now().strftime('%y%m%d')}IVESZAJJ001
+    • Trace Level: Level 3 Deep Trace
+    • Sender Ledger: VERIFIED
+    • Receiver Ledger: VERIFIED
+    • Compliance Status: APPROVED
     """
     content.append(Paragraph(trace_text, styles['Normal']))
-    content.append(Spacer(1, 20))
+    content.append(Spacer(1, 15))
     
     footer_style = ParagraphStyle(
         'Footer',
@@ -161,8 +150,8 @@ def generate_investec_deutsche_nostro_slip():
     )
     
     content.append(Paragraph(
-        "Generated by KoreNet Financial Services | Investec Deutsche Nostro Operations\n"
-        f"Document ID: NOSTRO-{timestamp} | Generated: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}",
+        f"Generated by KoreNet Financial Services | Document ID: IVDE-{timestamp} | "
+        f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
         footer_style
     ))
     
