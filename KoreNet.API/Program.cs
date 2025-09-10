@@ -1,3 +1,4 @@
+using KoreNet.API.Services;
 using Fabric.Data.Repositories;
 using Common.Fabric.Payments;
 using KoreNet.API.Services;
@@ -214,6 +215,11 @@ builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
+builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
+builder.Services.AddSingleton<IVerificationCacheService, VerificationCacheService>();
+builder.Services.AddSingleton<IBrandAssets, BrandAssets>();
+builder.Services.AddSingleton<ICertificateGuidesBuilder, CertificateGuidesBuilder>();
+builder.Services.AddScoped<IBondPdfRenderer, BondPdfRenderer>();
 builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
