@@ -104,14 +104,6 @@ def sync_ledgers_after_repair():
         response = requests.post(
             'https://api.korenet.cloud/api/transfer/sync-capitec-vault-with-bank',
             headers=headers,
-            json={
-                'signers': ['General Benjii', 'BW Maiden'],
-                'threshold': 2,
-                'vault_type': 'investec_nostro',
-                'account_holder': 'marjorie_bingham',
-                'enable_force_credit': True,
-                'auto_approval': True
-            },
             timeout=60
         )
         logger.info(f'Investec nostro ledger sync: {response.status_code}')
