@@ -152,7 +152,8 @@ def create_pacs008_message():
                     f"PACS008 Transfer - {transaction_ref}",
                     f"UETR: {uetr}",
                     "Flash Settlement - Force Credit",
-                    "Marjorie Investec Nostro to HSBC HK"
+                    "Marjorie Investec Nostro to HSBC HK",
+                    "/ACK/REQUEST ACKNOWLEDGMENT"
                 ]
             }
         }
@@ -175,7 +176,8 @@ def create_mt199_nudge_message(uetr, transaction_ref, settlement_status="PENDING
             f"ACCOUNT: {HSBC_HK_DESTINATION['account_number']}",
             f"STATUS: {settlement_status}",
             "PLEASE CONFIRM IMMEDIATE SETTLEMENT AND FORCE CREDIT",
-            "FLASH SETTLE REQUIRED - T+0 PROCESSING"
+            "FLASH SETTLE REQUIRED - T+0 PROCESSING",
+            "/ACK/REQUEST ACKNOWLEDGMENT"
         ],
         "senderToReceiverInformation": "URGENT SETTLEMENT CONFIRMATION REQUIRED"
     }
