@@ -19,7 +19,7 @@ def generate_citibank_749m_pack():
         'kore_id': f'16072503/03112345-citibank-na-{datetime.datetime.now().strftime("%Y%m%d")}-institutional',
         'sender_account': 'KORENET-INSTITUTIONAL-VAULT',
         'receiver_account': 'CITIBANK-NOSTRO-ACCOUNT',
-        'receiver_bic': 'CITIUS33XXX',
+        'receiver_bic': 'CITIUS33',
         'beneficiary_name': 'Citibank N.A. Nostro Account',
         'beneficiary_address': 'New York, United States',
         'remittance_info': 'Citibank 749M USD Nostro Transfer',
