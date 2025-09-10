@@ -59,14 +59,52 @@ def deploy_module(module_info):
     name = module_info['name']
     namespace = 'korenet'
     
+    chart_name_mappings = {
+        'Fabric.Common': 'common-fabric',
+        'Fabric.Data': 'fabric-data', 
+        'Fabric.Core': 'fabric-core',
+        'KoreBridge': 'korebridge-module',
+        'KoreLedger': 'koreledger-module',
+        'KoreChainExplorer': 'korechainexplorer-module',
+        'FlashLoans': 'flashloan-module',
+        'FlashMint': 'flashmint-module',
+        'KoreNow': 'korenow-module',
+        'KoreRouter': 'korerouter-module',
+        'KoreNation': 'korenation-module',
+        'KorePulse': 'korepulse-module',
+        'KoreValues': 'korevalues-module',
+        'KoreVault': 'korevault-module',
+        'KoreVaultDAO': 'korevaultdao-module',
+        'KorePay': 'korepay-module',
+        'PayLockX': 'paylockx-monitor',
+        'PayBlockX': 'payblockx-module',
+        'Sentinel': 'sentinel-module',
+        'Monitoring': 'monitoring-module',
+        'KoreDoctor': 'koredoctor-module',
+        'KoreGuard': 'koreguard-module',
+        'Benjii': 'benjii',
+        'VIP': 'vip-module',
+        'Treasury': 'treasury-module',
+        'Admin': 'admin-module',
+        'Card': 'card-module',
+        'Morrison': 'morrison-module',
+        'SaharaSands': 'saharasands-module',
+        'RRR': 'rrr-module'
+    }
+    
+    if name in chart_name_mappings:
+        chart_name = chart_name_mappings[name]
+    else:
+        chart_name = name
+    
     start_time = time.time()
     
     try:
-        chart_path = f"./Infrastructure/helm/korenet-umbrella/charts/{name}"
+        chart_path = f"./Infrastructure/helm/korenet-umbrella/charts/{chart_name}"
         if not os.path.exists(chart_path):
             return f"⚠️ {name}: Chart not found at {chart_path}"
         
-        helm_cmd = f"helm template {name} {chart_path} --namespace {namespace} --set image.tag=4.5.2"
+        helm_cmd = f"helm template {chart_name} {chart_path} --namespace {namespace} --set image.tag=4.5.2"
         result = subprocess.run(helm_cmd, shell=True, capture_output=True, text=True)
         
         if result.returncode != 0:
