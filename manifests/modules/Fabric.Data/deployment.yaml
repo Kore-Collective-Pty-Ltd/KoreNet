@@ -38,6 +38,10 @@ spec:
               value: Production
             - name: ASPNETCORE_URLS
               value: "http://+:5001"
+            - name: GRPC_PORT
+              value: "50051"
+            - name: HTTP_PORT
+              value: "5001"
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:

@@ -32,8 +32,13 @@ securityContext:
 
 service:
   type: ClusterIP
-  port: 5001
-  targetPort: 5001
+  ports:
+    - name: http
+      port: 5001
+      targetPort: 5001
+    - name: grpc
+      port: 50051
+      targetPort: 50051
 
 resources:
   limits:
@@ -56,8 +61,7 @@ env:
     value: "http://+:5001"
 
 livenessProbe:
-  httpGet:
-    path: /health
+  tcpSocket:
     port: 5001
   initialDelaySeconds: 15
   periodSeconds: 10
@@ -65,8 +69,7 @@ livenessProbe:
   failureThreshold: 3
 
 readinessProbe:
-  httpGet:
-    path: /health
+  tcpSocket:
     port: 5001
   initialDelaySeconds: 3
   periodSeconds: 5
