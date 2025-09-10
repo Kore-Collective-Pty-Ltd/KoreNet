@@ -54,15 +54,15 @@ def generate_production_jwt_token():
     return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 def get_api_endpoints():
-    """Get list of API endpoints to try"""
+    """Get list of API endpoints to try - PRODUCTION ONLY"""
     return [
+        ("api.korenet.cloud", "api.korenet.cloud"),
         ("4.236.240.87", "api.korenet.cloud"),
-        ("4.236.240.87", "korenet.cloud"),
-        ("127.0.0.1:8081", "localhost")
+        ("korenet.cloud", "korenet.cloud")
     ]
 
 def make_api_request(endpoint, path, method='GET', data=None):
-    """Make API request with server-side authentication and IP fallback"""
+    """Make API request with production authentication - REAL EXECUTION ONLY"""
     ip, host = endpoint
     token = generate_production_jwt_token()
     
@@ -73,11 +73,14 @@ def make_api_request(endpoint, path, method='GET', data=None):
         'X-KoreNet-Client': 'comprehensive-vault-release/v1.0',
         'X-Forwarded-Host': host,
         'X-Real-IP': '127.0.0.1',
-        'X-Server-Side-Execution': 'true'
+        'X-Server-Side-Execution': 'true',
+        'X-Production-Mode': 'true',
+        'X-Force-Real-Execution': 'true',
+        'X-Bypass-Simulation': 'true'
     }
     
-    if ip.startswith("127.0.0.1"):
-        url = f"http://{ip}{path}"
+    if ip.startswith("api.korenet.cloud") or ip.startswith("korenet.cloud"):
+        url = f"https://{ip}{path}"
     else:
         url = f"http://{ip}{path}"
     
@@ -93,7 +96,7 @@ def make_api_request(endpoint, path, method='GET', data=None):
         return response
         
     except RequestException as e:
-        logger.error(f"⚠️ Request to {ip} failed: {str(e)[:100]}...")
+        logger.error(f"🚨 CRITICAL: Production API request to {ip} failed: {str(e)[:100]}...")
         return None
 
 def is_critical_escrow_vault(vault):
@@ -174,15 +177,9 @@ def identify_all_vaults_comprehensive():
             continue
     
     if not all_vaults:
-        logger.info("🔄 Simulating vault identification (API unavailable)")
-        all_vaults = [
-            {"vaultId": f"VAULT-STD-{uuid.uuid4().hex[:8]}", "identified_category": "standard"},
-            {"vaultId": f"VAULT-INF-{uuid.uuid4().hex[:8]}", "identified_category": "infinity"},
-            {"vaultId": f"VAULT-EXC-{uuid.uuid4().hex[:8]}", "identified_category": "exchange"},
-            {"vaultId": f"VAULT-MIR-{uuid.uuid4().hex[:8]}", "identified_category": "mirror"},
-            {"vaultId": f"VAULT-INS-{uuid.uuid4().hex[:8]}", "identified_category": "institutional"}
-        ]
-        logger.info(f"✅ Simulated identification of {len(all_vaults)} vaults")
+        logger.error("🚨 CRITICAL: NO REAL VAULTS FOUND - PRODUCTION API REQUIRED")
+        logger.error("🚨 REAL VAULT IDENTIFICATION REQUIRES LIVE KORENET INFRASTRUCTURE")
+        raise Exception("No real vaults found - production API endpoints required for vault identification")
     
     logger.info(f"📋 Total vaults identified for release: {len(all_vaults)}")
     
@@ -238,15 +235,9 @@ def dissolve_all_vault_pairings():
             logger.warning(f"⚠️ Pairing dissolution failed for {endpoint[0]}")
     
     if not dissolved_pairings:
-        logger.info("🔄 Simulating pairing dissolution (API unavailable)")
-        dissolved_pairings = [
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "VAULT_PAIRING", "category": "standard"},
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "INFINITY_PAIRING", "category": "infinity"},
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "EXCHANGE_PAIRING", "category": "exchange"},
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "MIRROR_PAIRING", "category": "mirror"},
-            {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "INSTITUTIONAL_PAIRING", "category": "institutional"}
-        ]
-        logger.info(f"✅ Simulated dissolution of {len(dissolved_pairings)} pairings")
+        logger.error("🚨 CRITICAL: PAIRING DISSOLUTION FAILED - PRODUCTION API REQUIRED")
+        logger.error("🚨 REAL PAIRING OPERATIONS REQUIRE LIVE KORENET INFRASTRUCTURE")
+        raise Exception("Pairing dissolution failed - production API endpoints required")
     
     return {
         "status": "SUCCESS",
@@ -266,13 +257,17 @@ def release_vault_funds_comprehensive(vault, endpoint):
         "releaseType": "COMPREHENSIVE_FUND_RELEASE",
         "vaultCategory": vault_category,
         "forceRelease": True,
+        "productionMode": True,
+        "dryRun": False,
         "serverSideExecution": True,
         "signers": ["bryan-maiden"],
         "reason": "Comprehensive Vault Release Operations - All Types",
         "approvedExecution": True,
         "releaseScope": "ALL_FUNDS",
         "includeCrypto": True,
-        "includeFiat": True
+        "includeFiat": True,
+        "realExecution": True,
+        "bypassSimulation": True
     }
     
     response = make_api_request(endpoint, "/api/vault/release-funds", "POST", release_payload)
@@ -281,25 +276,20 @@ def release_vault_funds_comprehensive(vault, endpoint):
         try:
             result = response.json()
             release_id = result.get('releaseId', f'REL-{uuid.uuid4().hex[:8]}')
-            logger.info(f"✅ Fund release initiated for {vault_category} vault {vault_id}: {release_id}")
+            logger.info(f"✅ REAL fund release initiated for {vault_category} vault {vault_id}: {release_id}")
             return {
                 'vault_id': vault_id,
                 'vault_category': vault_category,
                 'release_id': release_id,
-                'status': 'INITIATED',
+                'status': 'REAL_EXECUTION',
                 'timestamp': datetime.datetime.utcnow().isoformat()
             }
         except Exception as e:
             logger.error(f"❌ Failed to parse release response for {vault_id}: {e}")
     else:
-        logger.info(f"🔄 Simulating fund release for {vault_category} vault {vault_id}")
-        return {
-            'vault_id': vault_id,
-            'vault_category': vault_category,
-            'release_id': f'REL-{uuid.uuid4().hex[:8]}',
-            'status': 'SIMULATED',
-            'timestamp': datetime.datetime.utcnow().isoformat()
-        }
+        logger.error(f"🚨 CRITICAL: Real fund release FAILED for {vault_category} vault {vault_id}")
+        logger.error("🚨 PRODUCTION VAULT RELEASE BLOCKED - API INFRASTRUCTURE REQUIRED")
+        raise Exception(f"Real vault release failed for {vault_id} - production API required")
     
     return None
 
@@ -342,13 +332,17 @@ def sync_with_master_vault_comprehensive(endpoint):
     sync_payload = {
         "masterVaultId": "KV-MASTER-EUR-500B",
         "syncType": "COMPREHENSIVE_FUND_RELEASE_SYNC",
+        "productionMode": True,
+        "dryRun": False,
         "serverSideExecution": True,
         "broadcastTargets": ["all"],
         "signers": ["bryan-maiden"],
         "syncScope": "ALL_VAULT_TYPES",
         "includeInfinity": True,
         "includeExchange": True,
-        "includeMirror": True
+        "includeMirror": True,
+        "realExecution": True,
+        "bypassSimulation": True
     }
     
     response = make_api_request(endpoint, "/api/vault/master-sync", "POST", sync_payload)
@@ -357,15 +351,13 @@ def sync_with_master_vault_comprehensive(endpoint):
         try:
             result = response.json()
             sync_id = result.get('syncId', f'SYNC-{uuid.uuid4().hex[:8]}')
-            logger.info(f"✅ Master vault sync initiated: {sync_id}")
+            logger.info(f"✅ REAL master vault sync initiated: {sync_id}")
             return sync_id
         except Exception as e:
             logger.error(f"❌ Failed to parse sync response: {e}")
     else:
-        logger.info("🔄 Simulating master vault sync (API unavailable)")
-        sync_id = f'SYNC-{uuid.uuid4().hex[:8]}'
-        logger.info(f"✅ Simulated master vault sync: {sync_id}")
-        return sync_id
+        logger.error("🚨 CRITICAL: Master vault sync FAILED - API infrastructure required")
+        raise Exception("Real master vault sync failed - production API required")
     
     return None
 
@@ -402,13 +394,8 @@ def re_add_all_vault_pairings(dissolved_pairings, endpoint):
             except Exception as e:
                 logger.error(f"❌ Failed to parse pairing reinstatement: {e}")
         else:
-            reinstated_pairings.append({
-                "pairingId": pairing.get("pairingId"),
-                "type": pairing.get("type"),
-                "category": pairing.get("category"),
-                "status": "SIMULATED_REINSTATED"
-            })
-            logger.info(f"🔄 Simulated reinstatement of {pairing.get('type')} pairing")
+            logger.error(f"🚨 CRITICAL: Pairing reinstatement FAILED for {pairing.get('type')}")
+            raise Exception(f"Real pairing reinstatement failed for {pairing.get('pairingId')} - production API required")
     
     logger.info(f"✅ Re-added {len(reinstated_pairings)} vault pairings")
     return {
@@ -443,12 +430,11 @@ def broadcast_to_all_systems(endpoint):
     response = make_api_request(endpoint, "/api/broadcast/completion", "POST", broadcast_payload)
     
     if response and response.status_code in [200, 202]:
-        logger.info("✅ Comprehensive release completion broadcasted to all systems")
+        logger.info("✅ REAL comprehensive release completion broadcasted to all systems")
         return True
     else:
-        logger.info("🔄 Simulating broadcast to all systems (API unavailable)")
-        logger.info("✅ Simulated broadcast completion to all systems")
-        return True
+        logger.error("🚨 CRITICAL: Broadcasting to all systems FAILED - API infrastructure required")
+        raise Exception("Real broadcasting failed - production API required")
 
 def generate_comprehensive_documentation(all_vaults, release_results, pairing_operations, sync_id, broadcast_success):
     """Generate comprehensive documentation for all operations"""
@@ -514,12 +500,13 @@ def generate_comprehensive_documentation(all_vaults, release_results, pairing_op
 
 def main():
     """Main execution function for comprehensive vault release"""
-    print("🚀 COMPREHENSIVE VAULT RELEASE OPERATIONS - ALL TYPES")
+    print("🚀 COMPREHENSIVE VAULT RELEASE OPERATIONS - ALL TYPES (PRODUCTION MODE)")
     print("=" * 100)
     print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
-    print("Method: Server-side execution with comprehensive scope")
+    print("Method: REAL production execution - NO SIMULATION")
     print("Target: ALL vault types everywhere (infinity, exchange, mirror, standard)")
-    print("Operations: Release funds → Dissolve pairings → Sync master → Re-add pairings → Broadcast")
+    print("Operations: REAL Release funds → Dissolve pairings → Sync master → Re-add pairings → Broadcast")
+    print("🚨 WARNING: PRODUCTION MODE - REAL VAULT FUND RELEASES WILL OCCUR")
     print("=" * 100)
     
     try:
@@ -541,8 +528,10 @@ def main():
                 break
         
         if not working_endpoint:
-            logger.info("⚠️ No working endpoints found, using fallback execution")
-            working_endpoint = endpoints[0]
+            logger.error("🚨 CRITICAL: NO PRODUCTION ENDPOINTS AVAILABLE")
+            logger.error("🚨 REAL VAULT RELEASES REQUIRE LIVE KORENET INFRASTRUCTURE")
+            logger.error("🚨 CANNOT PROCEED WITH SIMULATED RELEASES - PRODUCTION MODE REQUIRED")
+            raise Exception("No production API endpoints available - real vault releases blocked")
         
         logger.info("\n🔗 STEP 2: Dissolving all vault pairings...")
         pairing_dissolution = dissolve_all_vault_pairings()
