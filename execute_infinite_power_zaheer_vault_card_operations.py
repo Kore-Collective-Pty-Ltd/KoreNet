@@ -45,8 +45,8 @@ def execute_grpc_operation(operation_name, payload, jwt_token, hmac_key):
     print(f"📦 Payload: {json.dumps(payload, indent=2)}")
     
     try:
-        channel = grpc.insecure_channel('fabric-grpc.korenet-prod.svc.cluster.local:50051')
-        print("🔗 Connecting to internal cluster endpoint fabric-grpc.korenet-prod.svc.cluster.local:50051")
+        channel = grpc.insecure_channel('fabric-data.korenet.svc.cluster.local:50051')
+        print("🔗 Connecting to internal cluster endpoint fabric-data.korenet.svc.cluster.local:50051")
         print("✅ gRPC channel established")
         
         timestamp = int(time.time() * 1000)
