@@ -125,8 +125,12 @@ jobs:
                 exit 0
               fi
               ;;
-            # Services without Dockerfiles - skip gracefully
-            "atomicswap-module"|"bitcoin-node"|"charts-module"|"common-fabric"|"compliance-module"|"controlcenter"|"docs-module"|"flashloan-module"|"flashmint-module"|"governance-module"|"isdo-module"|"keymanager-module"|"korebridge-module"|"korehq-module"|"koreledger-module"|"korenow-module"|"koreoracle-module"|"korerouter-module"|"koretunnel-module"|"korevault-master-module"|"korevault-module"|"paylockx-monitor"|"quest-module"|"security-module"|"smartcontract-module"|"treasury-module"|"unify-module")
+            # Services with new Dockerfiles in charts/ directories
+            "atomicswap-module"|"bitcoin-node"|"charts-module"|"common-fabric"|"compliance-module"|"controlcenter"|"docs-module"|"flashloan-module"|"flashmint-module"|"governance-module"|"isdo-module"|"keymanager-module"|"korebridge-module"|"korehq-module"|"koreledger-module"|"korenow-module"|"koreoracle-module"|"korerouter-module"|"koretunnel-module"|"korevault-master-module"|"paylockx-monitor"|"quest-module"|"security-module"|"smartcontract-module"|"treasury-module"|"unify-module")
+              BUILD_CONTEXT="./charts/$SERVICE"
+              ;;
+            # Services without Dockerfiles - skip gracefully  
+            "korevault-module")
               echo "Skipping Docker build for $SERVICE (service has no Dockerfile - chart-only deployment)"
               exit 0
               ;;
@@ -137,7 +141,7 @@ jobs:
           esac
 
           if [[ -f "$BUILD_CONTEXT/Dockerfile" ]]; then
-            IMAGE_NAME=${{ env.REGISTRY }}/$SERVICE:$VERSION
+            IMAGE_NAME=${{ env.REGISTRY }}/korenet/$SERVICE:$VERSION
             echo "Building Docker image $IMAGE_NAME from $BUILD_CONTEXT"
             docker build -t $IMAGE_NAME $BUILD_CONTEXT
             docker push $IMAGE_NAME
@@ -235,9 +239,9 @@ jobs:
             echo "Deploying $RELEASE with Helm chart from $CHART_DIR"
             
             # Check if container image exists for services that need it
-            if [[ "$RELEASE" =~ ^(korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse-module|koreid-module|korevalues-module|stripe-webhook|koredoctor-module|stablecoin-module|lick-module|mesh-module)$ ]]; then
+            if [[ "$RELEASE" =~ ^(korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse-module|koreid-module|korevalues-module|stripe-webhook|koredoctor-module|stablecoin-module|lick-module|mesh-module|atomicswap-module|bitcoin-node|charts-module|common-fabric|compliance-module|controlcenter|docs-module|flashloan-module|flashmint-module|governance-module|isdo-module|keymanager-module|korebridge-module|korehq-module|koreledger-module|korenow-module|koreoracle-module|korerouter-module|koretunnel-module|korevault-master-module|paylockx-monitor|quest-module|security-module|smartcontract-module|treasury-module|unify-module)$ ]]; then
               echo "Verifying container image exists for $RELEASE"
-              if ! docker manifest inspect ${{ env.REGISTRY }}/$RELEASE:${{ steps.chart-version.outputs.version }} > /dev/null 2>&1; then
+              if ! docker manifest inspect ${{ env.REGISTRY }}/korenet/$RELEASE:${{ steps.chart-version.outputs.version }} > /dev/null 2>&1; then
                 echo "Warning: Container image not found for $RELEASE, but proceeding with Helm deployment"
               fi
             fi
@@ -247,7 +251,7 @@ jobs:
               --namespace $NAMESPACE \
               --create-namespace \
               --values $CHART_DIR/values.yaml \
-              --set image.repository=${{ env.REGISTRY }}/$RELEASE \
+              --set image.repository=${{ env.REGISTRY }}/korenet/$RELEASE \
               --set image.tag=${{ steps.chart-version.outputs.version }} \
               --timeout 20m \
               --wait \
