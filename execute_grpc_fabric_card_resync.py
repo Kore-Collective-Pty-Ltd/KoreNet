@@ -83,9 +83,9 @@ def execute_grpc_fabric_transfer(operation_name, payload):
             ('audit_tags', 'org=KORE,env=prod,team=payments')
         ]
         
-        print(f"🔗 Connecting to internal cluster endpoint fabric-grpc.korenet-prod.svc.cluster.local:50051")
+        print(f"🔗 Connecting to internal cluster endpoint fabric-data.korenet.svc.cluster.local:50051")
         
-        with grpc.insecure_channel('fabric-grpc.korenet-prod.svc.cluster.local:50051') as channel:
+        with grpc.insecure_channel('fabric-data.korenet.svc.cluster.local:50051') as channel:
             print(f"✅ gRPC channel established")
             
             print(f"📡 Executing {operation_name} via gRPC")
