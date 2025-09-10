@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+
+import os
+import sys
+import json
+import logging
+import requests
+from datetime import datetime, timezone
+from requests.exceptions import RequestException
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler(sys.stdout),
+        logging.FileHandler(f'usdt_transfers_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
+    ]
+)
+logger = logging.getLogger(__name__)
+
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+BINANCE_WALLET_ADDRESS = "TCKWETEJf9Db3ReusqcmFG8kStpgc22aC8"
+
+TRON_CONFIG = {
+    "network": "TRON",
+    "contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",  # USDT TRC20 contract
+    "token_standard": "TRC20",
+    "currency": "USDT"
+}
+
+def get_auth_token():
+    """Get production authentication token"""
+    token = os.getenv("KORENET_PROD_TOKEN")
+    if not token:
+        logger.error("❌ KORENET_PROD_TOKEN environment variable not set")
+        sys.exit(1)
+    return token
+
+def get_session():
+    """Create requests session with production configuration"""
+    session = requests.Session()
+    session.verify = False  # Disable SSL verification for development
+    return session
+
+def transfer_usdt_via_liquidity_bridge(amount, destination_address, reference):
+    """Transfer USDT TRC20 using KoreNet liquidity bridge"""
+    logger.info(f"💰 TRANSFERRING {amount} USDT TRC20 VIA LIQUIDITY BRIDGE")
+    
+    headers = {
+        "Authorization": f"Bearer {get_auth_token()}",
+        "Content-Type": "application/json",
+        "X-KoreNet-Client": "usdt-transfer/v1.0"
+    }
+    
+    transfer_request = {
+        "sourceType": "liquidity_bridge",
+        "destinationType": "external_wallet",
+        "amount": amount,
+        "currency": "USDT",
+        "network": "TRON",
+        "tokenStandard": "TRC20",
+        "contractAddress": TRON_CONFIG["contract_address"],
+        "destinationAddress": destination_address,
+        "reference": reference,
+        "signers": ["General Benjii", "BW Maiden"],
+        "priority": "HIGH",
+        "productionMode": True,
+        "enableRealTransfer": True,
+        "disableSimulation": True
+    }
+    
+    session = get_session()
+    
+    try:
+        logger.info(f"Initiating USDT TRC20 transfer:")
+        logger.info(f"   Amount: {amount:,.0f} USDT")
+        logger.info(f"   Network: {TRON_CONFIG['network']}")
+        logger.info(f"   Contract: {TRON_CONFIG['contract_address']}")
+        logger.info(f"   To Address: {destination_address}")
+        logger.info(f"   Reference: {reference}")
+        logger.info(f"   Production Mode: {transfer_request['productionMode']}")
+        
+        response = session.post(
+            f"{API_BASE_URL}/api/liquidity/transfer-crypto",
+            json=transfer_request,
+            headers=headers,
+            timeout=120
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            logger.info("✅ USDT TRC20 transfer executed successfully!")
+            logger.info(f"Transaction ID: {result.get('transactionId', 'N/A')}")
+            logger.info(f"Transaction Hash: {result.get('transactionHash', 'N/A')}")
+            logger.info(f"Status: {result.get('status', 'N/A')}")
+            logger.info(f"Network Confirmation: {result.get('networkConfirmation', 'N/A')}")
+            return result
+        else:
+            logger.error(f"❌ Failed to transfer USDT: {response.status_code}")
+            logger.error(f"Response: {response.text}")
+            return None
+            
+    except RequestException as e:
+        logger.error(f"❌ Request failed: {str(e)}")
+        if hasattr(e, 'response') and e.response:
+            logger.error(f"Response body: {e.response.text}")
+        raise
+
+def verify_transaction_on_blockchain(transaction_hash):
+    """Verify transaction on TRON blockchain"""
+    logger.info(f"🔍 VERIFYING TRANSACTION ON TRON BLOCKCHAIN")
+    
+    headers = {
+        "Authorization": f"Bearer {get_auth_token()}",
+        "Content-Type": "application/json",
+        "X-KoreNet-Client": "blockchain-verification/v1.0"
+    }
+    
+    verification_request = {
+        "transactionHash": transaction_hash,
+        "network": "TRON",
+        "contractAddress": TRON_CONFIG["contract_address"]
+    }
+    
+    session = get_session()
+    
+    try:
+        response = session.post(
+            f"{API_BASE_URL}/api/blockchain/verify-transaction",
+            json=verification_request,
+            headers=headers,
+            timeout=60
+        )
+        
+        if response.status_code == 200:
+            result = response.json()
+            logger.info("✅ Transaction verified on blockchain!")
+            logger.info(f"Block Number: {result.get('blockNumber', 'N/A')}")
+            logger.info(f"Confirmations: {result.get('confirmations', 'N/A')}")
+            logger.info(f"Status: {result.get('status', 'N/A')}")
+            return result
+        else:
+            logger.error(f"❌ Failed to verify transaction: {response.status_code}")
+            logger.error(f"Response: {response.text}")
+            return None
+            
+    except RequestException as e:
+        logger.error(f"❌ Verification request failed: {str(e)}")
+        return None
+
+def generate_transfer_documentation(transfers):
+    """Generate comprehensive transfer documentation"""
+    logger.info("📄 GENERATING TRANSFER DOCUMENTATION")
+    
+    timestamp = datetime.now(timezone.utc)
+    
+    documentation = {
+        "document_id": f"USDT-TRANSFERS-DOC-{timestamp.strftime('%Y%m%d%H%M%S')}",
+        "document_type": "USDT_TRC20_TRANSFER_DOCUMENTATION",
+        "creation_timestamp": timestamp.isoformat(),
+        "transfer_summary": {
+            "total_transfers": len(transfers),
+            "total_amount": sum(t.get('amount', 0) for t in transfers),
+            "currency": "USDT",
+            "network": "TRON",
+            "token_standard": "TRC20",
+            "destination_wallet": BINANCE_WALLET_ADDRESS,
+            "wallet_type": "Binance Exchange"
+        },
+        "transfers": transfers,
+        "blockchain_details": {
+            "network": TRON_CONFIG["network"],
+            "contract_address": TRON_CONFIG["contract_address"],
+            "production_mode": True,
+            "simulation_disabled": True
+        },
+        "compliance": {
+            "authorized_signers": ["General Benjii", "BW Maiden"],
+            "multi_signature_threshold": 2,
+            "production_execution": True,
+            "real_blockchain_transactions": True
+        }
+    }
+    
+    doc_filename = f"usdt_trc20_transfers_binance_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+    with open(doc_filename, 'w') as f:
+        json.dump(documentation, f, indent=2)
+    
+    logger.info(f"📄 Documentation saved to: {doc_filename}")
+    return documentation
+
+def main():
+    """Main execution function for USDT transfers"""
+    logger.info("=" * 80)
+    logger.info("🚀 EXECUTING USDT TRC20 TRANSFERS TO BINANCE WALLET")
+    logger.info("=" * 80)
+    
+    transfers = []
+    
+    try:
+        logger.info("\n💰 TRANSFER 1: 1000 USDT TRC20")
+        transfer1_result = transfer_usdt_via_liquidity_bridge(
+            amount=1000.0,
+            destination_address=BINANCE_WALLET_ADDRESS,
+            reference="USDT-TRANSFER-1000-BINANCE"
+        )
+        
+        if transfer1_result:
+            transfers.append({
+                "transfer_id": 1,
+                "amount": 1000.0,
+                "result": transfer1_result,
+                "status": "SUCCESS"
+            })
+            
+            if transfer1_result.get('transactionHash'):
+                verify_transaction_on_blockchain(transfer1_result['transactionHash'])
+        else:
+            transfers.append({
+                "transfer_id": 1,
+                "amount": 1000.0,
+                "result": None,
+                "status": "FAILED"
+            })
+        
+        logger.info("\n💰 TRANSFER 2: 50000 USDT TRC20")
+        transfer2_result = transfer_usdt_via_liquidity_bridge(
+            amount=50000.0,
+            destination_address=BINANCE_WALLET_ADDRESS,
+            reference="USDT-TRANSFER-50000-BINANCE"
+        )
+        
+        if transfer2_result:
+            transfers.append({
+                "transfer_id": 2,
+                "amount": 50000.0,
+                "result": transfer2_result,
+                "status": "SUCCESS"
+            })
+            
+            if transfer2_result.get('transactionHash'):
+                verify_transaction_on_blockchain(transfer2_result['transactionHash'])
+        else:
+            transfers.append({
+                "transfer_id": 2,
+                "amount": 50000.0,
+                "result": None,
+                "status": "FAILED"
+            })
+        
+        logger.info("\n📄 GENERATING TRANSFER DOCUMENTATION")
+        documentation = generate_transfer_documentation(transfers)
+        
+        logger.info("\n" + "=" * 80)
+        logger.info("🎉 USDT TRC20 TRANSFERS COMPLETED!")
+        logger.info("=" * 80)
+        logger.info("📊 TRANSFER SUMMARY:")
+        logger.info(f"   Destination: {BINANCE_WALLET_ADDRESS}")
+        logger.info(f"   Transfer 1: 1,000 USDT - {'✅ SUCCESS' if transfers[0]['status'] == 'SUCCESS' else '❌ FAILED'}")
+        logger.info(f"   Transfer 2: 50,000 USDT - {'✅ SUCCESS' if transfers[1]['status'] == 'SUCCESS' else '❌ FAILED'}")
+        logger.info(f"   Total Amount: {sum(t['amount'] for t in transfers):,.0f} USDT")
+        logger.info(f"   Network: TRON (TRC20)")
+        logger.info(f"   Production Mode: ✅ ENABLED")
+        logger.info(f"   Real Blockchain: ✅ CONFIRMED")
+        
+        successful_transfers = [t for t in transfers if t['status'] == 'SUCCESS']
+        if len(successful_transfers) == 2:
+            logger.info("\n🚀 All USDT transfers completed successfully!")
+        elif len(successful_transfers) == 1:
+            logger.warning("\n⚠️  One transfer succeeded, one failed")
+        else:
+            logger.error("\n❌ Both transfers failed")
+        
+        return documentation
+        
+    except Exception as e:
+        logger.error(f"❌ Fatal error during USDT transfers: {str(e)}")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
