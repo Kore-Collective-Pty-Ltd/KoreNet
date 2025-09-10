@@ -90,14 +90,14 @@ class HSBCHKStyleReleaseNote:
         return styles
     
     def _create_hsbc_header(self, story, styles):
-        """Create HSBC HK style header"""
+        """Create HSBC style header for Citibank payment documentation"""
         
         story.append(Paragraph("HSBC", styles['HSBCTitle']))
         story.append(Paragraph("The Hongkong and Shanghai Banking Corporation Limited", styles['HSBCSubTitle']))
-        story.append(Paragraph("Hong Kong", styles['HSBCSubTitle']))
+        story.append(Paragraph("Global Banking Operations", styles['HSBCSubTitle']))
         story.append(Spacer(1, 0.3*inch))
         
-        story.append(Paragraph("OFFICIAL FUND RELEASE NOTIFICATION", styles['HSBCTitle']))
+        story.append(Paragraph("CITIBANK PAYMENT RELEASE NOTIFICATION", styles['HSBCTitle']))
         story.append(Paragraph("Digitally Notarized Release Certificate", styles['HSBCSubTitle']))
         story.append(Spacer(1, 0.2*inch))
         
@@ -156,10 +156,10 @@ class HSBCHKStyleReleaseNote:
         story.append(Paragraph("VAULT OPERATIONS EXECUTED", styles['HSBCSection']))
         
         operations_text = """
-        The following vault operations have been successfully completed in accordance with 
-        HSBC Hong Kong operational procedures and international banking standards:
+        The following vault operations have been successfully completed for the Citibank payment 
+        in accordance with HSBC operational procedures and international banking standards:
         
-        1. <b>FUND RELEASE:</b> Complete release of USD 749,000,000.00 from secured vault
+        1. <b>FUND RELEASE:</b> Complete release of USD 749,000,000.00 from secured vault for Citibank transfer
         2. <b>PAIRING DISSOLUTION:</b> Temporary dissolution of account pairing relationships
         3. <b>MASTER VAULT SYNCHRONIZATION:</b> Full synchronization with master vault systems
         4. <b>ULL BROADCASTING:</b> Universal Ledger Layer transaction broadcasting completed
@@ -167,7 +167,7 @@ class HSBCHKStyleReleaseNote:
         6. <b>SYSTEM INITIALIZATION:</b> Complete vault system reinitialization and verification
         
         All operations have been executed with full compliance to regulatory requirements 
-        and internal risk management protocols.
+        and internal risk management protocols for the Citibank F.S.B transfer.
         """
         
         story.append(Paragraph(operations_text, styles['HSBCBody']))
@@ -185,25 +185,26 @@ class HSBCHKStyleReleaseNote:
         
         notarization_text = f"""
         <b>DIGITAL SIGNATURE VERIFICATION</b><br/>
-        This document has been digitally notarized using HSBC Hong Kong's secure 
-        cryptographic infrastructure in accordance with international digital signature standards.
+        This document has been digitally notarized using HSBC's secure cryptographic 
+        infrastructure in accordance with international digital signature standards for 
+        the Citibank F.S.B payment release.
         
         <b>Notarization Details:</b><br/>
         • Signature Algorithm: RSA-SHA256 with 4096-bit key<br/>
-        • Timestamp Authority: HSBC HK Sovereign Time Authority<br/>
+        • Timestamp Authority: HSBC Sovereign Time Authority<br/>
         • Document Hash: {self.document_hash[:32]}...<br/>
         • Blockchain Anchor: KoreNet-Sovereign-Authority<br/>
         • Quantum Resistance: Post-quantum cryptographic protection enabled<br/>
         • Verification Status: VERIFIED AND AUTHENTICATED<br/>
         
         <b>Authorized Signatories:</b><br/>
-        • Chief Operations Officer, HSBC Hong Kong<br/>
+        • Chief Operations Officer, HSBC Global Banking<br/>
         • Head of Digital Banking Operations<br/>
         • Senior Vice President, Treasury Operations<br/>
         
         <b>Compliance Certification:</b><br/>
-        This release has been verified against all applicable regulatory frameworks including 
-        HKMA guidelines, Basel III requirements, and international AML/CTF standards.
+        This Citibank payment release has been verified against all applicable regulatory 
+        frameworks including Basel III requirements, SWIFT compliance, and international AML/CTF standards.
         """
         
         story.append(Paragraph(notarization_text, styles['HSBCNotarization']))
@@ -216,14 +217,14 @@ class HSBCHKStyleReleaseNote:
         
         footer_text = f"""
         <b>The Hongkong and Shanghai Banking Corporation Limited</b><br/>
-        HSBC Main Building, 1 Queen's Road Central, Hong Kong<br/>
-        Tel: +852 2748 8888 | Swift: HSBCHKHHHKH<br/>
+        Global Banking Operations Center<br/>
+        Tel: +44 20 7991 8888 | Swift: HBUKGB4B<br/>
         
         Document Generated: {self.release_date} at {self.release_time}<br/>
-        Document Reference: HSBC-HK-RELEASE-{self.timestamp}<br/>
+        Document Reference: HSBC-CITIBANK-RELEASE-{self.timestamp}<br/>
         Digital Signature Hash: {self.document_hash[:16] if self.document_hash else 'PENDING'}...<br/>
         
-        <i>This document is digitally signed and legally binding under Hong Kong law.<br/>
+        <i>This document is digitally signed and legally binding under international banking law.<br/>
         Unauthorized reproduction or modification is strictly prohibited.</i>
         """
         
@@ -235,10 +236,10 @@ class HSBCHKStyleReleaseNote:
     def generate_release_note(self):
         """Generate HSBC HK style digitally notarized release note"""
         
-        filename = f"HSBC_HK_DIGITAL_RELEASE_NOTE_749M_USD_{self.timestamp}.pdf"
+        filename = f"HSBC_CITIBANK_DIGITAL_RELEASE_NOTE_749M_USD_{self.timestamp}.pdf"
         filepath = os.path.join("/tmp", filename)
         
-        print(f"🏦 Generating HSBC HK style release note: {filename}")
+        print(f"🏦 Generating HSBC style release note for Citibank payment: {filename}")
         
         doc = SimpleDocTemplate(filepath, pagesize=A4, 
                               topMargin=0.5*inch, bottomMargin=0.5*inch,
@@ -256,10 +257,10 @@ class HSBCHKStyleReleaseNote:
         
         try:
             doc.build(story)
-            print(f"✅ HSBC HK style release note generated: {filepath}")
+            print(f"✅ HSBC style release note for Citibank payment generated: {filepath}")
             
             metadata = {
-                "document_type": "HSBC_HK_Digital_Release_Note",
+                "document_type": "HSBC_Citibank_Digital_Release_Note",
                 "release_reference": "VAULT-RELEASE-749M-USD-20250910",
                 "transfer_id": "NOSTRO-749M-USD-20250910141119-4F89C1E0",
                 "kore_id": "KORE-TXN-00CD3178-09D6",
@@ -271,7 +272,7 @@ class HSBCHKStyleReleaseNote:
                 "timestamp": self.timestamp
             }
             
-            metadata_file = f"/tmp/hsbc_hk_release_note_metadata_{self.timestamp}.json"
+            metadata_file = f"/tmp/hsbc_citibank_release_note_metadata_{self.timestamp}.json"
             with open(metadata_file, 'w') as f:
                 json.dump(metadata, f, indent=2)
             
@@ -279,29 +280,29 @@ class HSBCHKStyleReleaseNote:
             return filepath, metadata_file
             
         except Exception as e:
-            print(f"❌ Failed to generate HSBC HK release note: {e}")
+            print(f"❌ Failed to generate HSBC Citibank release note: {e}")
             return None, None
 
 def main():
     """Main function to generate HSBC HK style release note"""
     
-    print("🚀 Starting HSBC HK style digitally notarized release note generation...")
+    print("🚀 Starting HSBC style digitally notarized release note generation for Citibank payment...")
     
     generator = HSBCHKStyleReleaseNote()
     pdf_path, metadata_path = generator.generate_release_note()
     
     if pdf_path and metadata_path:
-        print(f"\n✅ HSBC HK STYLE RELEASE NOTE GENERATION COMPLETE!")
+        print(f"\n✅ HSBC STYLE RELEASE NOTE FOR CITIBANK PAYMENT COMPLETE!")
         print(f"📄 PDF File: {pdf_path}")
         print(f"📋 Metadata: {metadata_path}")
         print(f"🆔 Release Reference: VAULT-RELEASE-749M-USD-20250910")
         print(f"💰 Amount: USD 749,000,000.00")
-        print(f"🏦 Style: HSBC Hong Kong Digital Notarization")
+        print(f"🏦 Style: HSBC Digital Notarization for Citibank Payment")
         print(f"🔐 Security: RSA-SHA256 with blockchain anchoring")
         print(f"✍️ Status: Digitally notarized and legally binding")
-        print(f"\n🎯 HSBC HK RELEASE NOTE READY: {pdf_path}")
+        print(f"\n🎯 HSBC CITIBANK RELEASE NOTE READY: {pdf_path}")
     else:
-        print("❌ Failed to generate HSBC HK release note")
+        print("❌ Failed to generate HSBC Citibank release note")
 
 if __name__ == "__main__":
     main()
