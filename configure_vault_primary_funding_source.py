@@ -65,16 +65,16 @@ def execute_vault_primary_funding_operation(operation_name, payload, jwt_token, 
             'authorization': f'Bearer {jwt_token}'
         }
         
-        print(f"🔗 Connecting to HTTP endpoint fabric-data.korenet.svc.cluster.local:5001")
+        print(f"🔗 Connecting to external API endpoint api.korenet.cloud")
         print(f"🔐 LICK signature: {signature[:16]}...")
         print(f"⏰ Timestamp: {timestamp}")
         
-        # Try different HTTP endpoints for fabric operations
+        # Try different external API endpoints for fabric operations
         endpoints = [
-            'http://fabric-data.korenet.svc.cluster.local:5001/api/fabric/execute',
-            'http://fabric-data.korenet.svc.cluster.local:5001/api/vault/operation',
-            'http://fabric-data.korenet.svc.cluster.local:5001/fabric/execute',
-            'http://fabric-data.korenet.svc.cluster.local:5001/health'
+            'https://api.korenet.cloud/api/v1/fabric/execute',
+            'https://api.korenet.cloud/api/v1/vault/operation',
+            'https://api.korenet.cloud/api/v1/transfer/execute',
+            'https://api.korenet.cloud/api/v1/admin/vaults/execute'
         ]
         
         for endpoint in endpoints:
