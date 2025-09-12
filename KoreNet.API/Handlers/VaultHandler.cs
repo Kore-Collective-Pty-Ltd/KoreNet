@@ -1488,7 +1488,9 @@ namespace KoreNet.API.Handlers
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
-}
+
+    public partial class VaultHandler
+    {
         public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(
             string custodianId,
             double vaultAmount,
