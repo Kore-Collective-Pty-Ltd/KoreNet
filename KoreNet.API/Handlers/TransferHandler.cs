@@ -1224,8 +1224,6 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        }
-
         public async Task<TransferResult> ProcessCapitecFromVaultTransferAsync(Models.CapitecFromVaultTransferRequest request)
         {
             try
@@ -2397,9 +2395,8 @@ namespace KoreNet.API.Handlers
                 Message = "Wise GBP transfer executed"
             };
         }
-
-
     }
+
     public class BankTransferResult
     {
         public bool Success { get; set; }
@@ -2411,6 +2408,5 @@ namespace KoreNet.API.Handlers
         public string BankName { get; set; } = string.Empty;
         public string SwiftCode { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
-
     }
 }

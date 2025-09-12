@@ -22,6 +22,7 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ProcessAfricanBankFromVaultTransferAsync(Models.AfricanBankFromVaultTransferRequest request);
         Task<TransferResult> ProcessIthalaFromVaultTransferAsync(Models.IthalaFromVaultTransferRequest request);
         Task<TransferResult> ProcessFnbFromVaultTransferAsync(Models.FnbFromVaultTransferRequest request);
+        Task<TransferResult> ProcessFNBFromVaultTransferAsync(FNBFromVaultTransferRequest request);
         Task<TransferResult> ProcessCapitecFromVaultTransferAsync(Models.CapitecFromVaultTransferRequest request);
         Task<TransferResult> ProcessStanlibFromVaultTransferAsync(Models.StanlibFromVaultTransferRequest request);
         Task<string> PairBankAccountAsync(string vaultId, string bankAccountId, string bankName, string swiftCode);

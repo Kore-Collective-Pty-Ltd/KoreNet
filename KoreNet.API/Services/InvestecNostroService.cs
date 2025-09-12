@@ -1,4 +1,5 @@
 using KoreNet.API.Controllers;
+using KoreNet.API.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Services;
@@ -46,7 +47,7 @@ namespace KoreNet.API.Services
             }
 
             var dailyTotal = await GetDailyInvestecTotalAsync();
-            if (dailyTotal + request.Amount > 10000000000)
+            if (dailyTotal + (double)request.Amount > 10000000000)
             {
                 return new InvestecTransferResult
                 {
@@ -66,7 +67,7 @@ namespace KoreNet.API.Services
                 Priority = request.Priority,
                 SettlementMode = request.SettlementMode,
                 ExecutionReference = executionReference,
-                Timestamp = DateTime.UtcNow.ToString("O")
+                Timestamp = DateTime.UtcNow
             };
 
             await _auditTrail.LogAsync("InvestecTransferCompleted", new
