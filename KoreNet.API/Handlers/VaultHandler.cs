@@ -1487,8 +1487,6 @@ namespace KoreNet.API.Handlers
         public string SmartContractHash { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
-    }
-}
         public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(
             string custodianId,
             double vaultAmount,
