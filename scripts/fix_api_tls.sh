@@ -5,11 +5,16 @@ SP_JSON="${Azure_Service_Principal:-}"
 SUBSCRIPTION="${AZURE_SUBSCRIPTION_ID:-}"
 RESOURCE_GROUP="${AKS_RESOURCE_GROUP:-korenetprod}"
 CLUSTER_NAME="${AKS_CLUSTER_NAME:-akskoreneet}"
-NAMESPACE="${KORENET_API_NAMESPACE:-default}"
+NAMESPACE="${KORENET_API_NAMESPACE:-korenet}"
 ISSUER_KIND="${CERT_ISSUER_KIND:-ClusterIssuer}"
-ISSUER_NAME="${CERT_ISSUER_NAME:-akv-issuer}"
+ISSUER_NAME="${CERT_ISSUER_NAME:-letsencrypt-prod}"
 TLS_SECRET="${KORENET_API_TLS_SECRET:-korenet-api-tls}"
 HOSTNAME="${KORENET_API_HOST:-api.korenet.cloud}"
+
+if [[ "${HOSTNAME}" == "api.korenet.cloud" ]] || [[ "${HOSTNAME}" == hooks.*.korenet.cloud ]]; then
+  echo "Skipping TLS/Ingress binding for ${HOSTNAME} by policy. api.korenet.cloud and hooks.* are not served by AKS."
+  exit 0
+fi
 
 if [[ -z "${SP_JSON}" ]]; then
   echo "Missing Azure_Service_Principal secret in environment"
