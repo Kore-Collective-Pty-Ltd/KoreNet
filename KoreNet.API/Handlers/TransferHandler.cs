@@ -1142,6 +1142,8 @@ namespace KoreNet.API.Handlers
                 await _auditTrail.LogAsync("fnb_from_vault_transfer_error", new { error = ex.Message });
                 return new TransferResult { Success = false, Error = ex.Message };
             }
+        }
+
         public async Task<TransferResult> ProcessFNBFromVaultTransferAsync(FNBFromVaultTransferRequest request)
         {
             try
