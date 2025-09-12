@@ -50,8 +50,7 @@ python3 tools/mt199_nudge_generic.py \
   --beneficiary-account "${WF_ACCOUNT_NUMBER}" \
   --bank-name "${WF_BANK_NAME}" \
   --reference "${WF_REFERENCE}" \
-  --ack true \
-  --save "${WELLS_JSON}"
+  --out-json "${WELLS_JSON}"
 
 python3 execute_release_workflow_for_transfer.py \
   --context "${WELLS_JSON}" \
@@ -70,9 +69,8 @@ python3 tools/mt199_nudge_generic.py \
   --beneficiary-account "${EQ_ACCOUNT_NUMBER}" \
   --bank-name "${EQ_BANK_NAME}" \
   --reference "${EQ_REFERENCE}" \
-  --ack true \
   --vault-id "${EQ_VAULT_ID}" \
-  --save "${EQUITY_JSON}"
+  --out-json "${EQUITY_JSON}"
 
 python3 execute_release_workflow_for_transfer.py \
   --context "${EQUITY_JSON}" \
