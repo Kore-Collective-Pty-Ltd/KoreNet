@@ -35,7 +35,7 @@ SURETY_BOND_NET = SURETY_BOND_GROSS * (1 - DEDUCTION_RATE)  # 1.8B USD
 PROMISSORY_BOND_NET = PROMISSORY_BOND_GROSS * (1 - DEDUCTION_RATE)  # 900M USD
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-INVESTEC_NOSTRO_ACCOUNT = "50023258486"
+WELLS_FARGO_VAULT = "wells-fargo-institutional-vault-10b"
 
 def get_auth_headers():
     """Get authentication headers for KoreNet API"""
@@ -51,7 +51,7 @@ def create_escrow_contract(bond_payload, bond_type):
     print(f"🔒 Creating escrow contract for {bond_type}...")
     
     escrow_payload = {
-        "party_a": f"marjorie-investec-nostro-{INVESTEC_NOSTRO_ACCOUNT}",
+        "party_a": f"wells-fargo-vault-{WELLS_FARGO_VAULT}",
         "party_b": f"cis-cz-global-chase-{bond_payload['accountNumber']}",
         "asset_type": "USD",
         "amount": bond_payload["netAmount"],
@@ -108,7 +108,7 @@ def execute_surety_bond_call():
         "deductionRate": DEDUCTION_RATE,
         "netAmount": SURETY_BOND_NET,
         "currency": "USD",
-        "sourceVault": f"marjorie-investec-nostro-{INVESTEC_NOSTRO_ACCOUNT}",
+        "sourceVault": WELLS_FARGO_VAULT,
         "beneficiaryName": CIS_CZ_GLOBAL_BENEFICIARY["company_name"],
         "beneficiaryBank": CIS_CZ_GLOBAL_BENEFICIARY["bank_name"],
         "accountNumber": CIS_CZ_GLOBAL_BENEFICIARY["account_number"],
@@ -144,7 +144,7 @@ def execute_surety_bond_call():
         --gross-amount "{SURETY_BOND_GROSS}" \
         --net-amount "{SURETY_BOND_NET}" \
         --currency "USD" \
-        --source-vault "marjorie-investec-nostro-{INVESTEC_NOSTRO_ACCOUNT}" \
+        --source-vault "{WELLS_FARGO_VAULT}" \
         --beneficiary "{CIS_CZ_GLOBAL_BENEFICIARY['company_name']}" \
         --account-number "{CIS_CZ_GLOBAL_BENEFICIARY['account_number']}" \
         --swift-code "{CIS_CZ_GLOBAL_BENEFICIARY['swift_code']}" \
@@ -202,7 +202,7 @@ def execute_promissory_bond_call():
         "deductionRate": DEDUCTION_RATE,
         "netAmount": PROMISSORY_BOND_NET,
         "currency": "USD",
-        "sourceVault": f"marjorie-investec-nostro-{INVESTEC_NOSTRO_ACCOUNT}",
+        "sourceVault": WELLS_FARGO_VAULT,
         "beneficiaryName": CIS_CZ_GLOBAL_BENEFICIARY["company_name"],
         "beneficiaryBank": CIS_CZ_GLOBAL_BENEFICIARY["bank_name"],
         "accountNumber": CIS_CZ_GLOBAL_BENEFICIARY["account_number"],
@@ -241,7 +241,7 @@ def execute_promissory_bond_call():
         --gross-amount "{PROMISSORY_BOND_GROSS}" \
         --net-amount "{PROMISSORY_BOND_NET}" \
         --currency "USD" \
-        --source-vault "marjorie-investec-nostro-{INVESTEC_NOSTRO_ACCOUNT}" \
+        --source-vault "{WELLS_FARGO_VAULT}" \
         --beneficiary "{CIS_CZ_GLOBAL_BENEFICIARY['company_name']}" \
         --account-number "{CIS_CZ_GLOBAL_BENEFICIARY['account_number']}" \
         --swift-code "{CIS_CZ_GLOBAL_BENEFICIARY['swift_code']}" \
@@ -421,7 +421,7 @@ def main():
     print(f"Beneficiary: {CIS_CZ_GLOBAL_BENEFICIARY['company_name']}")
     print(f"Chase Account: {CIS_CZ_GLOBAL_BENEFICIARY['account_number']}")
     print(f"SWIFT Code: {CIS_CZ_GLOBAL_BENEFICIARY['swift_code']}")
-    print(f"Source: Investec Nostro Account {INVESTEC_NOSTRO_ACCOUNT}")
+    print(f"Source: Wells Fargo Vault {WELLS_FARGO_VAULT}")
     print("=" * 80)
     
     try:
