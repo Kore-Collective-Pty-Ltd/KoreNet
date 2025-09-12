@@ -1,25 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-API_BASE="${KORENET_API_URL:-https://api.korenet.cloud/api}"
-TOKEN="${KORENET_PROD_TOKEN:-}"
-TOKEN_FILE="${1:-/tmp/korenet_prod_jwt.txt}"
+API="${KORENET_API_BASE:-https://api.korenet.cloud}"
+HOST="${KORENET_API_HOST:-api.korenet.cloud}"
+IP="${KORENET_API_IP:-4.236.240.87}"
+VERIFY="${KORENET_VERIFY_TLS:-1}"
+TOKEN="${KORENET_PROD_TOKEN:-${JWT_BEARER:-}}"
+TOKEN_FILE="${1:-}"
 
-if [[ -z "${TOKEN}" ]]; then
-  if [[ -f "${TOKEN_FILE}" ]]; then
-    TOKEN="$(cat "${TOKEN_FILE}")"
-  fi
+if [[ -z "${TOKEN}" && -n "${TOKEN_FILE}" && -f "${TOKEN_FILE}" ]]; then
+  TOKEN="$(cat "${TOKEN_FILE}")"
 fi
 
-if [[ -z "${TOKEN}" ]]; then
-  echo "Missing Bearer token. Pass KORENET_PROD_TOKEN or a token file path as arg."
-  exit 1
+curl_opts=()
+if [[ "$VERIFY" == "0" || "$VERIFY" == "false" ]]; then
+  curl_opts+=("-k")
 fi
 
-echo "GET ${API_BASE%/}/health"
-code=$(curl -sS -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${TOKEN}" "${API_BASE%/}/health" || true)
-echo "-> ${code}"
+echo "GET ${API%/}/health"
+curl "${curl_opts[@]}" -sS "${API%/}/health" || true
+echo
 
-echo "GET ${API_BASE%/}/info"
-code=$(curl -sS -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${TOKEN}" "${API_BASE%/}/info" || true)
-echo "-> ${code}"
+echo "GET ${API%/}/api/version"
+curl "${curl_opts[@]}" -sS "${API%/}/api/version" || true
+echo
+
+echo "GET IP ${IP} /health with Host ${HOST}"
+curl "${curl_opts[@]}" -sS -H "Host: ${HOST}" "https://${IP}/health" || true
+echo
+
+echo "GET IP ${IP} /api/vault/health with Host ${HOST}"
+curl "${curl_opts[@]}" -sS -H "Host: ${HOST}" "https://${IP}/api/vault/health" || true
+echo
+
+if [[ -n "${TOKEN}" ]]; then
+  echo "GET Auth ${API%/}/api/vault/health"
+  curl "${curl_opts[@]}" -sS -H "Authorization: Bearer ${TOKEN}" "${API%/}/api/vault/health" || true
+  echo
+fi
