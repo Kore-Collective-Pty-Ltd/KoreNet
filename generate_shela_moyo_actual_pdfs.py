@@ -244,27 +244,24 @@ def main():
         
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         
-        json_files = [
-            f"Shela_Moyo_10M_ZAR_Comprehensive_PDF_Package_{timestamp}.json"
-        ]
+        import glob
+        json_files = glob.glob("Shela_Moyo_10M_ZAR_Comprehensive_PDF_Package_*.json")
         
-        for json_file in json_files:
-            try:
-                with open(json_file, 'r') as f:
-                    data = json.load(f)
-                
-                base_name = json_file.replace('.json', '')
-                
-                generate_citibank_style_pdf(data, f"Shela_Moyo_Citibank_Style_Comprehensive_{timestamp}.pdf")
-                generate_hsbc_style_pdf(data, f"Shela_Moyo_HSBC_Style_Comprehensive_{timestamp}.pdf")
-                generate_blackscreen_pdf(data, f"Shela_Moyo_Blackscreen_Terminal_{timestamp}.pdf")
-                generate_ack_request_pdf(data, f"Shela_Moyo_ACK_Request_{timestamp}.pdf")
-                generate_release_notes_pdf(data, f"Shela_Moyo_Notarized_Release_Notes_{timestamp}.pdf")
-                
-                break
-                
-            except FileNotFoundError:
-                continue
+        if not json_files:
+            logger.error("❌ No comprehensive PDF package JSON files found")
+            return
+            
+        json_file = sorted(json_files)[-1]
+        logger.info(f"📄 Using JSON file: {json_file}")
+        
+        with open(json_file, 'r') as f:
+            data = json.load(f)
+        
+        generate_citibank_style_pdf(data, f"Shela_Moyo_Citibank_Style_Comprehensive_{timestamp}.pdf")
+        generate_hsbc_style_pdf(data, f"Shela_Moyo_HSBC_Style_Comprehensive_{timestamp}.pdf")
+        generate_blackscreen_pdf(data, f"Shela_Moyo_Blackscreen_Terminal_{timestamp}.pdf")
+        generate_ack_request_pdf(data, f"Shela_Moyo_ACK_Request_{timestamp}.pdf")
+        generate_release_notes_pdf(data, f"Shela_Moyo_Notarized_Release_Notes_{timestamp}.pdf")
         
         generated_pdfs = [
             f"Shela_Moyo_Citibank_Style_Comprehensive_{timestamp}.pdf",
