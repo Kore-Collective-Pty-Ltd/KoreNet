@@ -22,13 +22,33 @@ fi
 
 python3 - "$SP_JSON" <<'PY'
 import json, sys, subprocess, os
-data = json.loads(sys.argv[1])
+raw = sys.argv[1]
+data = None
+try:
+    data = json.loads(raw)
+except Exception:
+    kv = {}
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        kv[k.strip()] = v.strip()
+    if kv:
+        data = {
+            "clientId": kv.get("clientId") or kv.get("appId") or kv.get("AZURE_CLIENT_ID"),
+            "tenantId": kv.get("tenantId") or kv.get("AZURE_TENANT_ID"),
+            "clientSecret": kv.get("clientSecret") or kv.get("password") or kv.get("AZURE_CLIENT_SECRET"),
+            "subscriptionId": kv.get("subscriptionId") or kv.get("AZURE_SUBSCRIPTION_ID"),
+        }
+if not isinstance(data, dict):
+    print("ERROR: Azure service principal not JSON or key=value format", file=sys.stderr); sys.exit(1)
 app = data.get("clientId") or data.get("appId") or data.get("AZURE_CLIENT_ID")
 tenant = data.get("tenantId") or data.get("AZURE_TENANT_ID")
 secret = data.get("clientSecret") or data.get("password") or data.get("AZURE_CLIENT_SECRET")
 sub = data.get("subscriptionId") or data.get("AZURE_SUBSCRIPTION_ID") or os.environ.get("AZURE_SUBSCRIPTION_ID")
 if not all([app, tenant, secret, sub]):
-    print("Missing fields in Azure_Service_Principal JSON", file=sys.stderr); sys.exit(1)
+    print("ERROR: Missing fields for Azure SP login", file=sys.stderr); sys.exit(1)
 subprocess.check_call(["az","login","--service-principal","-u",app,"-p",secret,"--tenant",tenant,"--output","none"])
 subprocess.check_call(["az","account","set","--subscription",sub,"--output","none"])
 PY
