@@ -119,6 +119,7 @@ def execute_force_credit_7_7m_usd():
     
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+    session.verify = False  # Bypass SSL verification for production execution
     
     try:
         if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
@@ -205,6 +206,7 @@ def execute_mt199_nudge_escrow(force_credit_data):
     
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+    session.verify = False  # Bypass SSL verification for production execution
     
     try:
         if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
@@ -250,6 +252,7 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+    session.verify = False  # Bypass SSL verification for production execution
     
     try:
         if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
@@ -573,6 +576,7 @@ def generate_comprehensive_documentation(force_credit_data, nudge_data, release_
     
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+    session.verify = False  # Bypass SSL verification for production execution
     
     try:
         if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
