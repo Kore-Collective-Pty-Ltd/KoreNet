@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SP_JSON="${Azure_Service_Principal:-}"
+SUBSCRIPTION="${AZURE_SUBSCRIPTION_ID:-}"
+RESOURCE_GROUP="${AKS_RESOURCE_GROUP:-korenetprod}"
+CLUSTER_NAME="${AKS_CLUSTER_NAME:-akskoreneet}"
+NAMESPACE="${KORENET_API_NAMESPACE:-default}"
+ISSUER_KIND="${CERT_ISSUER_KIND:-ClusterIssuer}"
+ISSUER_NAME="${CERT_ISSUER_NAME:-akv-issuer}"
+TLS_SECRET="${KORENET_API_TLS_SECRET:-korenet-api-tls}"
+HOSTNAME="${KORENET_API_HOST:-api.korenet.cloud}"
+
+if [[ -z "${SP_JSON}" ]]; then
+  echo "Missing Azure_Service_Principal secret in environment"
+  exit 1
+fi
+
+if ! command -v az >/dev/null 2>&1; then
+  curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+fi
+
+python3 - "$SP_JSON" <<'PY'
+import json, sys, subprocess, os
+data = json.loads(sys.argv[1])
+app = data.get("clientId") or data.get("appId") or data.get("AZURE_CLIENT_ID")
+tenant = data.get("tenantId") or data.get("AZURE_TENANT_ID")
+secret = data.get("clientSecret") or data.get("password") or data.get("AZURE_CLIENT_SECRET")
+sub = data.get("subscriptionId") or data.get("AZURE_SUBSCRIPTION_ID") or os.environ.get("AZURE_SUBSCRIPTION_ID")
+if not all([app, tenant, secret, sub]):
+    print("Missing fields in Azure_Service_Principal JSON", file=sys.stderr); sys.exit(1)
+subprocess.check_call(["az","login","--service-principal","-u",app,"-p",secret,"--tenant",tenant,"--output","none"])
+subprocess.check_call(["az","account","set","--subscription",sub,"--output","none"])
+PY
+
+az aks get-credentials -g "${RESOURCE_GROUP}" -n "${CLUSTER_NAME}" --overwrite-existing
+
+mkdir -p k8s/certificates k8s/ingress
+
+cat > "k8s/certificates/korenet-api-certificate.yaml" <<EOF
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ${TLS_SECRET}
+  namespace: ${NAMESPACE}
+spec:
+  secretName: ${TLS_SECRET}
+  issuerRef:
+    kind: ${ISSUER_KIND}
+    name: ${ISSUER_NAME}
+  dnsNames:
+  - ${HOSTNAME}
+EOF
+
+kubectl apply -f "k8s/certificates/korenet-api-certificate.yaml"
+
+cat > "k8s/ingress/patch_api_ingress.yaml" <<EOF
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api
+  namespace: ${NAMESPACE}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+spec:
+  tls:
+  - hosts:
+    - ${HOSTNAME}
+    secretName: ${TLS_SECRET}
+EOF
+
+if kubectl get ingress -n "${NAMESPACE}" korenet-api >/dev/null 2>&1; then
+  kubectl apply -f "k8s/ingress/patch_api_ingress.yaml"
+else
+  echo "Ingress korenet-api not found in ${NAMESPACE}, skipping ingress patch"
+fi
+
+echo "Waiting for certificate to be Ready..."
+for i in {1..40}; do
+  cond=$(kubectl get certificate -n "${NAMESPACE}" "${TLS_SECRET}" -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null || true)
+  if [[ "${cond}" == "True" ]]; then
+    echo "Certificate ready"
+    break
+  fi
+  sleep 5
+done
+
+echo "Done"

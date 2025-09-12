@@ -24,6 +24,9 @@ echo
 echo "GET ${API%/}/api/version"
 curl "${curl_opts[@]}" -sS "${API%/}/api/version" || true
 echo
+echo "OpenSSL SAN check for api.korenet.cloud"
+echo | openssl s_client -connect "api.korenet.cloud:443" -servername "api.korenet.cloud" 2>/dev/null | openssl x509 -noout -text | grep -E "Subject:|DNS:" || true
+
 
 echo "GET IP ${IP} /health with Host ${HOST}"
 curl "${curl_opts[@]}" -sS -H "Host: ${HOST}" "https://${IP}/health" || true
