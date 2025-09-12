@@ -18,32 +18,32 @@ from reportlab.lib.units import inch
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 
-TRANSFER_AMOUNT = 374556000.00
+TRANSFER_AMOUNT = 374000000.00
 CURRENCY = "USD"
 NUM_PAYMENTS = 2
 
 PAYMENT_1 = {
-    "beneficiary_name": "BANKING CIRCLE S.A.",
-    "account_number": "FRACTAL-USD-001",
-    "bank_name": "Banking Circle S.A.",
-    "swift_code": "BCSLLULL",
-    "country": "Luxembourg",
-    "purpose": "Commercial Payment for Fractal Pty Ltd - Transfer 1"
+    "beneficiary_name": "CITIBANK N.A.",
+    "account_number": "3200708998",
+    "bank_name": "Citibank N.A.",
+    "swift_code": "CITIUS33",
+    "country": "United States",
+    "purpose": "Banking Circle to Citibank Transfer 1 - 374M USD"
 }
 
 PAYMENT_2 = {
-    "beneficiary_name": "BANKING CIRCLE S.A.", 
-    "account_number": "FRACTAL-USD-002",
-    "bank_name": "Banking Circle S.A.",
-    "swift_code": "BCSLLULL",
-    "country": "Luxembourg",
-    "purpose": "Commercial Payment for Fractal Pty Ltd - Transfer 2"
+    "beneficiary_name": "CITIBANK N.A.", 
+    "account_number": "3200708998",
+    "bank_name": "Citibank N.A.",
+    "swift_code": "CITIUS33",
+    "country": "United States",
+    "purpose": "Banking Circle to Citibank Transfer 2 - 374M USD"
 }
 
 ORDERING_BANK = {
-    "name": "KoreNet Banking Services",
-    "swift_code": "KORENETX",
-    "country": "International"
+    "name": "Banking Circle S.A.",
+    "swift_code": "BCSLLULL",
+    "country": "Luxembourg"
 }
 
 CORRESPONDENT_BANK = {
