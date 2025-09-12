@@ -11,20 +11,20 @@ def generate_citibank_749m_pack():
     """Generate Citibank 749M USD comprehensive document pack"""
     
     transaction_data = {
-        'transaction_id': 'CITIBANK-749M-USD-NOSTRO',
+        'transaction_id': 'CITIBANK-749M-USD-TRANSFER',
         'amount': 749000000.00,
         'currency': 'USD',
         'bank_name': 'Citibank N.A.',
         'swift_reference': f'CITI749M{datetime.datetime.now().strftime("%Y%m%d")}',
         'kore_id': f'16072503/03112345-citibank-na-{datetime.datetime.now().strftime("%Y%m%d")}-institutional',
-        'sender_account': 'KORENET-INSTITUTIONAL-VAULT',
-        'receiver_account': 'CITIBANK-NOSTRO-ACCOUNT',
+        'sender_account': 'CITIBANK-INSTITUTIONAL-VAULT',
+        'receiver_account': '3200708998',
         'receiver_bic': 'CITIUS33',
-        'beneficiary_name': 'Citibank N.A. Nostro Account',
-        'beneficiary_address': 'New York, United States',
-        'remittance_info': 'Citibank 749M USD Nostro Transfer',
-        'reference': 'CITI-749M-NOSTRO',
-        'purpose': 'Nostro Account Transfer',
+        'beneficiary_name': 'EMPRESA TEJEDA MONTILLA, SRL',
+        'beneficiary_address': '8750 DORAL BLVD, MIAMI, FLORIDA 33178, UNITED STATES',
+        'remittance_info': 'Citibank 749M USD Transfer to EMPRESA TEJEDA MONTILLA, SRL',
+        'reference': 'CITI-749M-TRANSFER',
+        'purpose': 'Commercial Transfer',
         'message_id': f'CITI749M{datetime.datetime.now().strftime("%Y%m%d%H%M")}',
         'instruction_id': f'INST749M{datetime.datetime.now().strftime("%Y%m%d%H%M")}',
         'payment_reference': f'PAY-CITI-749M-{datetime.datetime.now().strftime("%Y%m%d")}'
