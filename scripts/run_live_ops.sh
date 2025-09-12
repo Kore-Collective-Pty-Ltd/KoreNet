@@ -52,9 +52,11 @@ python3 tools/mt199_nudge_generic.py \
   --reference "${WF_REFERENCE}" \
   --out-json "${WELLS_JSON}"
 
+WELLS_KORE_ID="${WELLS_KORE_ID:-KORE-TXN-1757654314-66}"
 python3 execute_release_workflow_for_transfer.py \
-  --context "${WELLS_JSON}" \
-  --save "${WELLS_RELEASE_JSON}"
+  --vault-id "${WF_VAULT_ID}" \
+  --kore-id "${WELLS_KORE_ID}" \
+  --out-json "${WELLS_RELEASE_JSON}"
 
 python3 generate_full_comprehensive_pack.py \
   --artifacts "${WELLS_JSON}" \
@@ -72,9 +74,12 @@ python3 tools/mt199_nudge_generic.py \
   --vault-id "${EQ_VAULT_ID}" \
   --out-json "${EQUITY_JSON}"
 
+EQUITY_KORE_ID="${EQUITY_KORE_ID:-}"
 python3 execute_release_workflow_for_transfer.py \
-  --context "${EQUITY_JSON}" \
-  --save "${EQUITY_RELEASE_JSON}"
+  --vault-id "${EQ_VAULT_ID}" \
+  --kore-id "${EQUITY_KORE_ID}" \
+  --preserve-escrow \
+  --out-json "${EQUITY_RELEASE_JSON}"
 
 python3 generate_full_comprehensive_pack.py \
   --artifacts "${EQUITY_JSON}" \
