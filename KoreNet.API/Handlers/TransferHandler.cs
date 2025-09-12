@@ -1142,6 +1142,86 @@ namespace KoreNet.API.Handlers
                 await _auditTrail.LogAsync("fnb_from_vault_transfer_error", new { error = ex.Message });
                 return new TransferResult { Success = false, Error = ex.Message };
             }
+        public async Task<TransferResult> ProcessFNBFromVaultTransferAsync(FNBFromVaultTransferRequest request)
+        {
+            try
+            {
+                var transferId = _koreIdService.GenerateEntityKoreId();
+                
+                await _auditTrail.LogAsync("fnb_from_vault_transfer_initiated", new
+                {
+                    request.VaultId,
+                    request.AccountId,
+                    request.Amount,
+                    request.Currency,
+                    request.Signers,
+                    excludeInvestec = request.ExcludeInvestec,
+                    vaultSource = request.VaultSource
+                });
+
+                var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
+                if (!isValidSig)
+                {
+                    return new TransferResult { Success = false, Error = "Invalid signatures for FNB institutional vault transfer" };
+                }
+
+                var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
+                {
+                    return new TransferResult { Success = false, Error = "Insufficient FNB institutional vault balance" };
+                }
+
+                var fnbApiService = _serviceProvider.GetService<Services.IFnbApiService>();
+                if (fnbApiService == null)
+                {
+                    return new TransferResult { Success = false, Error = "FNB institutional API service not available" };
+                }
+
+                var fnbRequest = new Models.FnbVaultToAccountRequest
+                {
+                    VaultId = request.VaultId,
+                    AccountId = request.AccountId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = request.Reference,
+                    VaultSource = request.VaultSource,
+                    ExcludeInvestec = request.ExcludeInvestec
+                };
+
+                var fnbResult = await fnbApiService.TransferFromVaultToAccountAsync(fnbRequest);
+
+                if (fnbResult.Success)
+                {
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
+
+                    await _auditTrail.LogAsync("fnb_institutional_vault_transfer_completed", new
+                    {
+                        request.VaultId,
+                        transferId = fnbResult.TransferId,
+                        request.Amount,
+                        request.Currency,
+                        vaultSource = request.VaultSource,
+                        investecExcluded = request.ExcludeInvestec
+                    });
+
+                    return new TransferResult
+                    {
+                        Success = true,
+                        TransferId = fnbResult.TransferId,
+                        Message = fnbResult.Message
+                    };
+                }
+                else
+                {
+                    return new TransferResult { Success = false, Error = fnbResult.Error };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new TransferResult { Success = false, Error = ex.Message };
+            }
+        }
+
         }
 
         public async Task<TransferResult> ProcessCapitecFromVaultTransferAsync(Models.CapitecFromVaultTransferRequest request)
