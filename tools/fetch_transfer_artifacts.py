@@ -45,11 +45,38 @@ def fetch_mt103_pdf_path(transfer_id: str):
     data = r.json()
     return data.get("pdfPath")
 
+def fetch_transfer_by_koreid(kore_id: str):
+    url = f"{API_BASE}/api/transfer/lookup?koreId={kore_id}"
+    r = requests.get(url, headers=_headers(), timeout=60)
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    return r.json()
+
+def fetch_transfer_by_trn(trn: str):
+    url = f"{API_BASE}/api/transfer/lookup?trn={trn}"
+    r = requests.get(url, headers=_headers(), timeout=60)
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    return r.json()
+
+def fetch_transfer_by_uetr(uetr: str):
+    url = f"{API_BASE}/api/transfer/lookup?uetr={uetr}"
+    r = requests.get(url, headers=_headers(), timeout=60)
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    return r.json()
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--action", required=True)
     p.add_argument("--payload", type=str)
     p.add_argument("--transfer-id")
+    p.add_argument("--kore-id")
+    p.add_argument("--trn")
+    p.add_argument("--uetr")
     args = p.parse_args()
     if not TOKEN:
         raise SystemExit("Missing KORENET_PROD_TOKEN or JWT_BEARER")
@@ -70,6 +97,21 @@ def main():
         if not args.transfer_id:
             raise SystemExit("transfer-id required")
         print(fetch_mt103_pdf_path(args.transfer_id) or "")
+    elif args.action == "lookup":
+        if not args.kore_id:
+            raise SystemExit("kore-id required")
+        res = fetch_transfer_by_koreid(args.kore_id)
+        print(json.dumps(res) if res is not None else "")
+    elif args.action == "lookup_by_trn":
+        if not args.trn:
+            raise SystemExit("trn required")
+        res = fetch_transfer_by_trn(args.trn)
+        print(json.dumps(res) if res is not None else "")
+    elif args.action == "lookup_by_uetr":
+        if not args.uetr:
+            raise SystemExit("uetr required")
+        res = fetch_transfer_by_uetr(args.uetr)
+        print(json.dumps(res) if res is not None else "")
     else:
         raise SystemExit("unknown action")
 
