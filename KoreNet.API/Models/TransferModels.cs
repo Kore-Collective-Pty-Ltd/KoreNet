@@ -380,6 +380,8 @@ namespace KoreNet.API.Models
         public bool ImmediateDrawdownExecuted { get; set; }
         public bool InsuranceWrapped { get; set; }
         public bool CallableStatus { get; set; }
+        public bool LloydsWrapped { get; set; }
+        public bool BinanceRegistered { get; set; }
         public DateTime IssuedAt { get; set; }
         public string Error { get; set; } = string.Empty;
     }
@@ -714,5 +716,28 @@ namespace KoreNet.API.Models
         public string Error { get; set; } = string.Empty;
         public string? PdfPath { get; set; }
         public string Mt103Base64 { get; set; } = string.Empty;
+    }
+
+    public class BOCBridgeTransferRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string SourceBridge { get; set; } = "vale";
+        public string PayoutRoute { get; set; } = "boc->wise-gbp";
+        public bool FlashSettle { get; set; } = true;
+        public bool Anchoring { get; set; } = true;
+        public bool RealTimeSettlement { get; set; } = true;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class HSBCHKVaultSyncRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string MasterVaultId { get; set; } = "KV-MASTER-EUR-500B";
+        public string[] SyncTargets { get; set; } = new[] { "fabric-data", "quantum-postman", "lick-engine" };
+        public string SyncMode { get; set; } = "full_initialization";
+        public string Jurisdiction { get; set; } = "HongKong";
     }
 }

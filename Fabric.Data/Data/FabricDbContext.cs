@@ -1,6 +1,7 @@
 using Fabric.Data.Entities;
 
 using System;
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data.Models;
 
@@ -43,7 +44,11 @@ namespace Fabric.Data.Data
                 .Property(e => e.AuthorizedSigners)
                 .HasConversion(
                     v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries));
+                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
+                    (c1, c2) => c1.SequenceEqual(c2),
+                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                    c => c.ToArray()));
 
             model.Entity<BankAccountPairing>()
                 .HasKey(b => b.Id);
@@ -60,7 +65,11 @@ namespace Fabric.Data.Data
                 .Property(e => e.AuthorizedSigners)
                 .HasConversion(
                     v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries));
+                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                .Metadata.SetValueComparer(new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<string[]>(
+                    (c1, c2) => c1.SequenceEqual(c2),
+                    c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                    c => c.ToArray()));
 
             model.Entity<BankAccountPairing>()
                 .HasOne(b => b.Vault)
