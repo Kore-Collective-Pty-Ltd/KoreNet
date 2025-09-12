@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Http;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("FabricDb") ?? "Server=localhost;Database=FabricDb;Trusted_Connection=true;"));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("FabricDb") ?? "Host=localhost;Database=FabricDb;Username=postgres;Password=postgres;"));
 
 builder.Services.AddGrpc();
 

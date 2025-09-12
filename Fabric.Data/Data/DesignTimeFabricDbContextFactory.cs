@@ -8,10 +8,10 @@ namespace Fabric.Data.Data
     {
         public FabricDbContext CreateDbContext(string[] args)
         {
-            var cs = Environment.GetEnvironmentVariable("KORENET_SQLSERVER_CONNECTION")
-                     ?? "Server=localhost;Database=korenet;User Id=sa;Password=Your_strong_password123;TrustServerCertificate=True;";
+            var cs = Environment.GetEnvironmentVariable("KORENET_POSTGRESQL_CONNECTION")
+                     ?? "Host=localhost;Database=korenet;Username=postgres;Password=postgres123;";
             var opts = new DbContextOptionsBuilder<FabricDbContext>()
-                .UseSqlServer(cs)
+                .UseNpgsql(cs)
                 .Options;
             return new FabricDbContext(opts);
         }
