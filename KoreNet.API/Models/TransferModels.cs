@@ -380,6 +380,8 @@ namespace KoreNet.API.Models
         public bool ImmediateDrawdownExecuted { get; set; }
         public bool InsuranceWrapped { get; set; }
         public bool CallableStatus { get; set; }
+        public bool LloydsWrapped { get; set; }
+        public bool BinanceRegistered { get; set; }
         public DateTime IssuedAt { get; set; }
         public string Error { get; set; } = string.Empty;
     }
