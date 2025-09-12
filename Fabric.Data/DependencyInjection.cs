@@ -15,7 +15,7 @@ namespace Fabric.Data
         {
 
             services.AddDbContext<FabricDbContext>(o =>
-                o.UseSqlServer(cfg.GetConnectionString("FabricDb")));
+                o.UseNpgsql(cfg.GetConnectionString("FabricDb")));
             services.AddScoped<IVaultRepository, VaultRepository>();
             services.AddScoped<IIdentityRepository, IdentityRepository>();
             services.AddScoped<IValueRepository, ValueRepository>();

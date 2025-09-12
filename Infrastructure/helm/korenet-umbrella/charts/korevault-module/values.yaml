@@ -2,7 +2,7 @@ api:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korevault-services
+    repository: korenetsacr.azurecr.io/korenet/korevault-services
     pullPolicy: Always
     tag: "4.5.2"
   service:
@@ -21,7 +21,7 @@ worker:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korevault-services
+    repository: korenetsacr.azurecr.io/korenet/korevault-services
     pullPolicy: Always
     tag: "4.5.2"
   service:
@@ -39,7 +39,7 @@ worker:
 migration:
   enabled: false
   image:
-    repository: korenetsacr.azurecr.io/korevault-services
+    repository: korenetsacr.azurecr.io/korenet/korevault-services
     pullPolicy: Always
     tag: "4.5.2"
 
