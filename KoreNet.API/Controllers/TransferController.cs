@@ -1474,12 +1474,12 @@ namespace KoreNet.API.Controllers
                 var bankTransferRequest = new VaultToBankTransferRequest
                 {
                     VaultId = request.VaultId,
-                    BankAccountId = "1560706447",
+                    BankAccountId = "63143136273",
                     Amount = request.Amount,
                     Currency = request.Currency,
                     Reference = $"Capitec Sovereign Vault Transfer - {request.Purpose}",
                     Signers = request.Signers,
-                    SwiftCode = "CABLZAJJ",
+                    SwiftCode = "FIRNZAJJ",
                     BeneficiaryName = "BW Maiden"
                 };
 
@@ -1495,7 +1495,7 @@ namespace KoreNet.API.Controllers
                         currency = request.Currency,
                         beneficiary = "BW Maiden",
                         bankName = "Capitec Bank",
-                        accountNumber = "1560706447",
+                        accountNumber = "63143136273",
                         branchCode = "250655",
                         bankCode = "470010",
                         complianceReference = request.ComplianceReference
@@ -1519,12 +1519,12 @@ namespace KoreNet.API.Controllers
                 var bankTransferRequest = new VaultToBankTransferRequest
                 {
                     VaultId = request.VaultId,
-                    BankAccountId = "1560706447",
+                    BankAccountId = "63143136273",
                     Amount = request.Amount,
                     Currency = request.Currency,
                     Reference = $"TEST Capitec Transfer - {request.Purpose}",
                     Signers = request.Signers,
-                    SwiftCode = "CABLZAJJ",
+                    SwiftCode = "FIRNZAJJ",
                     BeneficiaryName = "BW Maiden"
                 };
 
@@ -4838,64 +4838,68 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpPost("execute-bryan-maiden-capitec-drawdown")]
+        [HttpPost("execute-bryan-maiden-fnb-drawdown")]
         [AllowAnonymous]
-        public async Task<IActionResult> ExecuteBryanMaidenCapitecDrawdown()
+        public async Task<IActionResult> ExecuteBryanMaidenFNBDrawdown()
         {
             try
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
-                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB";
+                var fnbInstitutionalVaultId = "151225/01-02-ZAR-FNB-INST-E5F6789012AB";
 
                 var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                 var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
-                    kcsaVaultId,
+                    fnbInstitutionalVaultId,
                     requiredSigners,
                     2
                 );
 
                 if (!isValidSignature)
                 {
-                    return BadRequest(new { success = false, error = "Bryan Maiden Capitec drawdown requires signatures from General Benjii and BW Maiden" });
+                    return BadRequest(new { success = false, error = "Bryan Maiden FNB drawdown requires signatures from General Benjii and BW Maiden" });
                 }
 
                 var transferId = _koreIdService.GenerateEntityKoreId();
 
-                var capitecTransferRequest = new CapitecFromVaultTransferRequest
+                var fnbTransferRequest = new FNBFromVaultTransferRequest
                 {
-                    VaultId = kcsaVaultId,
-                    AccountId = "1560706447",
+                    VaultId = fnbInstitutionalVaultId,
+                    AccountId = "63143136273",
                     Amount = 100000000.0M,
                     Currency = "ZAR",
-                    Reference = $"Bryan Maiden Capitec Drawdown {transferId} - T+0 Immediate Settlement - Bond Invoice Payment Approved",
-                    Signers = new[] { "General Benjii", "BW Maiden" }
+                    Reference = $"Bryan Maiden FNB Drawdown {transferId} - T+0 Immediate Settlement - Bond Invoice Payment Approved",
+                    Signers = new[] { "General Benjii", "BW Maiden" },
+                    VaultSource = "FNB_INSTITUTIONAL",
+                    ExcludeInvestec = true
                 };
 
-                var transferResult = await _transferHandler.ProcessCapitecFromVaultTransferAsync(capitecTransferRequest);
+                var transferResult = await _transferHandler.ProcessFNBFromVaultTransferAsync(fnbTransferRequest);
 
                 if (!transferResult.Success)
                 {
-                    return BadRequest(new { success = false, error = $"Bryan Maiden Capitec drawdown failed: {transferResult.Error}" });
+                    return BadRequest(new { success = false, error = $"Bryan Maiden FNB drawdown failed: {transferResult.Error}" });
                 }
 
                 var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{transferId[..8].ToUpper()}";
 
-                await _auditTrail.LogAsync("bryan_maiden_capitec_drawdown", new
+                await _auditTrail.LogAsync("bryan_maiden_fnb_drawdown", new
                 {
                     transferId,
-                    beneficiary = "Bryan Maiden",
-                    beneficiaryBank = "Capitec Bank",
-                    beneficiaryAccountNumber = "1560706447",
-                    swiftCode = "CABLZAJJ",
-                    branchCode = "470010",
+                    beneficiary = "BW MAIDEN",
+                    beneficiaryBank = "FIRST NATIONAL BANK",
+                    beneficiaryAccountNumber = "63143136273",
+                    swiftCode = "FIRNZAJJ",
+                    branchCode = "210835",
                     amount = 100000000m,
                     currency = "ZAR",
                     transferResultId = transferResult.TransferId,
-                    sourceVaultId = kcsaVaultId,
+                    sourceVaultId = fnbInstitutionalVaultId,
                     mt103Reference,
                     settlementType = "T+0",
                     immediateSettlement = true,
-                    invoicePaymentApproved = true
+                    invoicePaymentApproved = true,
+                    vaultSource = "FNB_INSTITUTIONAL",
+                    investecExcluded = true
                 });
 
                 return Ok(new
@@ -4903,14 +4907,15 @@ namespace KoreNet.API.Controllers
                     Success = true,
                     TransferId = transferResult.TransferId,
                     KoreId = transferId,
-                    BeneficiaryName = "Bryan Maiden",
-                    BeneficiaryBank = "Capitec Bank",
-                    AccountNumber = "1560706447",
+                    BeneficiaryName = "BW MAIDEN",
+                    BeneficiaryBank = "FIRST NATIONAL BANK",
+                    AccountNumber = "63143136273",
                     Amount = 100000000m,
                     Currency = "ZAR",
                     MT103Reference = mt103Reference,
                     SettlementType = "T+0",
                     Status = "completed",
+                    VaultSource = "FNB_INSTITUTIONAL",
                     ProcessedAt = DateTime.UtcNow
                 });
             }
