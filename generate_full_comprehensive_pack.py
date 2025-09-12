@@ -143,6 +143,25 @@ def build_pdf(output_path, transfer, artifacts, release_summary):
             story.append(Spacer(1, 6))
     else:
         story.append(Paragraph("No black screen screenshots provided.", styles["CustomBody"] if "CustomBody" in styles else styles["Normal"]))
+        story.append(Spacer(1, 6))
+        blk = f"""
+        ================================================================================
+        KORENET TRANSFER BLACK SCREEN SUMMARY
+        ================================================================================
+        OPERATION: {transfer.get("trn","N/A")}
+        TIMESTAMP: {datetime.datetime.utcnow().isoformat()}Z
+        BENEFICIARY: {transfer.get("beneficiary_name","")}
+        ACCOUNT: {transfer.get("beneficiary_account","")}
+        BANK: {transfer.get("bank_name","")}
+        SWIFT: {transfer.get("swift","")}
+        UETR: {transfer.get("uetr","")}
+        TRN: {transfer.get("trn","")}
+        KOREID: {transfer.get("kore_id","")}
+        STATUS: {transfer.get("inner_status","Executed")} • STATE OF FUNDS: {transfer.get("state_of_funds","Released")}
+        INTERFACE: {transfer.get("nearest_interface","KoreNet Portal > Transfers > Details")}
+        ================================================================================
+        """
+        story.append(Preformatted(blk, styles["Mono"]))
     story.append(Spacer(1, 8))
     story.append(_sub_title("Deep Ledger Levels 3–4", styles))
     story.append(_pre_block(artifacts.get("trace_ledger",""), styles))
