@@ -7,7 +7,7 @@ Bank Details:
 - Bank: EQUITY BANK UGANDA
 - Account Name: LENS ADVOCATES - FIRM ACCOUNT
 - Account Number: 1036203201906
-- SWIFT Code: EQBLUKA
+- SWIFT Code: EQBLUGKA
 - Currency: USD
 """
 
@@ -31,7 +31,7 @@ EQUITY_UGANDA_ACCOUNT = {
     "bank_name": "EQUITY BANK UGANDA",
     "account_name": "LENS ADVOCATES - FIRM ACCOUNT",
     "account_number": "1036203201906",
-    "swift_code": "EQBLUKA",
+    "swift_code": "EQBLUGKA",
     "currency": "USD",
     "country": "Uganda"
 }
@@ -51,7 +51,7 @@ def execute_10m_usd_drawdown():
         "endToEndId": f"LENS-ADVOCATES-{datetime.now().strftime('%Y%m%d-%H%M%S')}",
         "amount": 10000000.00,
         "currency": "USD",
-        "sourceVault": "equity-uganda-institutional-vault",
+        "sourceVault": "equity-uganda-institutional-20250905-114922",
         "sourceEscrow": "equity-uganda-joint-escrow",
         "destinationBank": EQUITY_UGANDA_ACCOUNT["bank_name"],
         "destinationAccount": EQUITY_UGANDA_ACCOUNT["account_number"],
