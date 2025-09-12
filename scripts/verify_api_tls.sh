@@ -13,11 +13,8 @@ OUT="${VERIFY_TLS_OUT:-/tmp/verify_tls.out}"
   echo "GET ${BASE%/}/health"
   curl -fsS "${BASE%/}/health" | sed -e 's/[[:cntrl:]]//g' || true
   echo
-  echo "GET ${BASE%/}/api/version"
-  curl -fsS "${BASE%/}/api/version" | sed -e 's/[[:cntrl:]]//g' || true
-  echo
-  echo "GET ${BASE%/}/api/vault/health"
-  curl -fsS "${BASE%/}/api/vault/health" | sed -e 's/[[:cntrl:]]//g' || true
+  echo "GET ${BASE%/}/api/info"
+  curl -fsS "${BASE%/}/api/info" | sed -e 's/[[:cntrl:]]//g' || true
   echo
 } | tee "${OUT}"
 echo "Saved verification output to ${OUT}"
