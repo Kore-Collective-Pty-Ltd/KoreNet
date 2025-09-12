@@ -73,9 +73,11 @@ def build_pdf(output_path, transfer, artifacts, release_summary):
         ("UETR", transfer.get("uetr","")),
         ("TRN", transfer.get("trn","")),
         ("KoreID", transfer.get("kore_id","")),
+        ("Transfer ID", transfer.get("transfer_id","") or artifacts.get("transfer_id","")),
         ("Inner Status", transfer.get("inner_status","Executed")),
         ("State of Funds", transfer.get("state_of_funds","Released")),
-        ("Nearest Interface", transfer.get("nearest_interface","KoreNet Portal > Transfers > Details"))
+        ("Nearest Interface", transfer.get("nearest_interface","KoreNet Portal > Transfers > Details")),
+        ("Receiver Reference", transfer.get("receiver_reference","") or artifacts.get("receiver_reference",""))
     ]))
     story.append(Spacer(1, 8))
 
@@ -91,6 +93,16 @@ def build_pdf(output_path, transfer, artifacts, release_summary):
 
     story.append(_section_title("Official PACS.008 Confirmation", styles))
     story.append(_pre_block(artifacts.get("pacs008",""), styles))
+    story.append(Spacer(1, 8))
+
+    story.append(_section_title("ISO 20022 / MT199 Nudge", styles))
+    story.append(_kv_table([
+        ("MT199 PDF Path", artifacts.get("mt199_pdf_path","")),
+        ("MT199 JSON Path", artifacts.get("mt199_json_path",""))
+    ]))
+    mt199_text = artifacts.get("mt199_text","")
+    if mt199_text:
+        story.append(_pre_block(mt199_text, styles))
     story.append(Spacer(1, 8))
 
     story.append(_section_title("Branded Payment Confirmation", styles))
@@ -119,6 +131,15 @@ def build_pdf(output_path, transfer, artifacts, release_summary):
     t = Table(slip_rows, colWidths=[60*mm, 110*mm])
     t.setStyle(TableStyle([("GRID",(0,0),(-1,-1),0.25,colors.grey),("BACKGROUND",(0,0),(-1,0),colors.whitesmoke)]))
     story.append(t)
+    story.append(Spacer(1, 8))
+
+    story.append(_section_title("Wire Confirmation", styles))
+    story.append(_kv_table([
+        ("Remittance ID", transfer.get("remittance_id","") or artifacts.get("remittance_id","")),
+        ("Receiver Reference", transfer.get("receiver_reference","") or artifacts.get("receiver_reference","")),
+        ("MT103 PDF Path", artifacts.get("mt103_pdf_path","")),
+        ("Release Code Needed", str(transfer.get("release_code_needed", False)))
+    ]))
     story.append(Spacer(1, 8))
 
     story.append(_section_title("OTT, Approvals, PIDs, Clearances", styles))
