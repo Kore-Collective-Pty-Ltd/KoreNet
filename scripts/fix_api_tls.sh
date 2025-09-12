@@ -21,28 +21,37 @@ if ! command -v az >/dev/null 2>&1; then
 fi
 
 python3 - "$SP_JSON" <<'PY'
-import json, sys, subprocess, os
+import json, sys, subprocess, os, base64
 raw = sys.argv[1]
-data = None
-try:
-    data = json.loads(raw)
-except Exception:
+def parse_sp(val: str):
+    try:
+        return json.loads(val)
+    except Exception:
+        pass
     kv = {}
-    for line in raw.splitlines():
+    for line in val.splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         k, v = line.split("=", 1)
         kv[k.strip()] = v.strip()
     if kv:
-        data = {
+        return {
             "clientId": kv.get("clientId") or kv.get("appId") or kv.get("AZURE_CLIENT_ID"),
             "tenantId": kv.get("tenantId") or kv.get("AZURE_TENANT_ID"),
             "clientSecret": kv.get("clientSecret") or kv.get("password") or kv.get("AZURE_CLIENT_SECRET"),
             "subscriptionId": kv.get("subscriptionId") or kv.get("AZURE_SUBSCRIPTION_ID"),
         }
+    return None
+data = parse_sp(raw)
 if not isinstance(data, dict):
-    print("ERROR: Azure service principal not JSON or key=value format", file=sys.stderr); sys.exit(1)
+    try:
+        decoded = base64.b64decode(raw).decode("utf-8", "ignore")
+        data = parse_sp(decoded)
+    except Exception:
+        data = None
+if not isinstance(data, dict):
+    print("ERROR: Azure service principal not JSON, key=value, or base64-encoded JSON", file=sys.stderr); sys.exit(1)
 app = data.get("clientId") or data.get("appId") or data.get("AZURE_CLIENT_ID")
 tenant = data.get("tenantId") or data.get("AZURE_TENANT_ID")
 secret = data.get("clientSecret") or data.get("password") or data.get("AZURE_CLIENT_SECRET")
