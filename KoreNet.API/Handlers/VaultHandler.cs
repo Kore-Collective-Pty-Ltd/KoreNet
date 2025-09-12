@@ -43,7 +43,7 @@ namespace KoreNet.API.Handlers
         Task<VaultCreationResult> CreateNedbankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
         Task<VaultCreationResult> CreateCitibankInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold);
         Task<VaultCreationResult> CreateEquityUgandaInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, string accountName, string accountNumber, bool enableEscrow, bool enableLedgerSync, bool enableSTP);
-        Task<InvestecNostroVaultResult> CreateInvestecNostroVaultAsync(string custodianId, decimal vaultAmount, string vaultType, string bondType, string insuranceType, string sovereignAccountNumber, string[] globalCollateralAccounts, string[] authorizedSigners, int multiSignatureThreshold, bool enableEscrow, bool enableLedgerSync, bool enableSTP, bool enableMoneyCreation, bool enableGoldCertificates, bool enableInfinityFeatures);
+        Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool excludeInvestec);
         Task<string> PairGlobalCollateralAccountAsync(string vaultKoreId, string accountHolderName, string accountNumber, string collateralType);
         Task<GoldCertificateResult> GenerateGoldCertificateAsync(string vaultId, string beneficiaryName, decimal goldAmount, string goldUnit, string certificateType, string backingVault);
         Task<VaultCreationResult> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, double weeklyLimit, string[] authorizedSigners, int multiSigThreshold, string regulatoryComplianceLevel);
@@ -116,13 +116,13 @@ namespace KoreNet.API.Handlers
                 },
                 new VaultSummary
                 {
-                    VaultId = "investec-nostro-sovereign-vault",
-                    VaultName = "Investec Nostro Sovereign Vault",
-                    Balance = (double)decimal.MaxValue,
+                    VaultId = "fnb-institutional-sovereign-vault",
+                    VaultName = "FNB Institutional Sovereign Vault",
+                    Balance = 50000000000.0,
                     Currency = "ZAR",
-                    Owner = "investec-nostro-custodian",
-                    IssuedCards = new[] { "Sovereign Gold Certificate", "Infinity Account Card" },
-                    PairedWallets = new[] { "Nostro: 77762534AM-519", "Global Collateral: Spiritual Wonder Boy", "Global Collateral: 2398521453", "Global Collateral: 103.357.777" },
+                    Owner = "fnb-institutional-custodian",
+                    IssuedCards = new[] { "Institutional Gold Certificate", "FNB Corporate Card" },
+                    PairedWallets = new[] { "FNB: 63143136273", "Institutional Collateral: BW Maiden", "Institutional Collateral: General Benjii" },
                     CreatedAt = DateTime.UtcNow
                 }
             };
@@ -969,11 +969,11 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        public async Task<InvestecNostroVaultResult> CreateInvestecNostroVaultAsync(string custodianId, decimal vaultAmount, string vaultType, string bondType, string insuranceType, string sovereignAccountNumber, string[] globalCollateralAccounts, string[] authorizedSigners, int multiSignatureThreshold, bool enableEscrow, bool enableLedgerSync, bool enableSTP, bool enableMoneyCreation, bool enableGoldCertificates, bool enableInfinityFeatures)
+        public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool excludeInvestec)
         {
             try
             {
-                await _auditTrail.LogAsync("CreateInvestecNostroVault", new
+                await _auditTrail.LogAsync("CreateFNBInstitutionalVault", new
                 {
                     custodianId,
                     vaultAmount,
@@ -1037,7 +1037,7 @@ namespace KoreNet.API.Handlers
                 {
                     var goldCertResult = await GenerateGoldCertificateAsync(
                         vaultResponse.VaultId,
-                        "Investec Nostro Sovereign Vault",
+                        "FNB Institutional Sovereign Vault",
                         1000m,
                         "oz",
                         "sovereign_gold",
@@ -1046,7 +1046,7 @@ namespace KoreNet.API.Handlers
                     goldCertificateId = goldCertResult.CertificateId;
                 }
 
-                await _auditTrail.LogAsync("InvestecNostroVaultCreated", new
+                await _auditTrail.LogAsync("FNBInstitutionalVaultCreated", new
                 {
                     vaultId = vaultResponse.VaultId,
                     sovereignAccountNumber,
@@ -1056,7 +1056,7 @@ namespace KoreNet.API.Handlers
                     infinityFeatures = enableInfinityFeatures
                 });
 
-                return new InvestecNostroVaultResult
+                return new VaultCreationResult
                 {
                     Success = true,
                     VaultId = vaultResponse.VaultId,
@@ -1067,8 +1067,8 @@ namespace KoreNet.API.Handlers
             }
             catch (Exception ex)
             {
-                await _auditTrail.LogAsync("CreateInvestecNostroVaultError", new { error = ex.Message });
-                return new InvestecNostroVaultResult { Success = false, Error = ex.Message };
+                await _auditTrail.LogAsync("CreateFNBInstitutionalVaultError", new { error = ex.Message });
+                return new VaultCreationResult { Success = false, Error = ex.Message };
             }
         }
 
@@ -1489,3 +1489,64 @@ namespace KoreNet.API.Handlers
         public string Error { get; set; } = string.Empty;
     }
 }
+        public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(
+            string custodianId,
+            double vaultAmount,
+            string vaultType,
+            double weeklyLimit,
+            string[] authorizedSigners,
+            int multiSignatureThreshold,
+            bool excludeInvestec)
+        {
+            try
+            {
+                var vaultId = _koreIdService.GenerateEntityKoreId();
+                
+                var vaultConfig = new VaultConfiguration
+                {
+                    VaultId = vaultId,
+                    CustodianId = custodianId,
+                    VaultAmount = vaultAmount,
+                    VaultType = vaultType,
+                    BankName = "First National Bank",
+                    SwiftCode = "FIRNZAJJ",
+                    Currency = "ZAR",
+                    AuthorizedSigners = authorizedSigners,
+                    MultiSignatureThreshold = multiSignatureThreshold,
+                    WeeklyTransferLimit = weeklyLimit,
+                    ExcludeInvestec = excludeInvestec,
+                    InstitutionalVault = true,
+                    ComplianceLevel = "INSTITUTIONAL",
+                    SARBCompliant = true
+                };
+
+                var creationResult = await _vaultService.CreateVaultAsync(vaultConfig);
+                
+                if (!creationResult.Success)
+                {
+                    return new VaultCreationResult
+                    {
+                        Success = false,
+                        Error = creationResult.Error
+                    };
+                }
+
+                return new VaultCreationResult
+                {
+                    Success = true,
+                    VaultId = vaultId,
+                    BankName = "First National Bank",
+                    SwiftCode = "FIRNZAJJ",
+                    Currency = "ZAR",
+                    VaultType = "INSTITUTIONAL"
+                };
+            }
+            catch (Exception ex)
+            {
+                return new VaultCreationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
