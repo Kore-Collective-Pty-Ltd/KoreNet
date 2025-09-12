@@ -116,14 +116,17 @@ class GlobalReleaseComprehensivePDFGenerator:
             ("korenet.cloud", "korenet.cloud")
         ]
 
-    def make_api_request(self, endpoint, path, method="GET", payload=None):
-        """Make API request with proper error handling"""
+    def make_api_request(self, endpoint, path, method="GET", payload=None, host_header=None):
+        """Make API request with proper error handling and Host header support"""
         url = f"https://{endpoint}{path}"
         headers = {
             "Authorization": f"Bearer {self.generate_production_jwt_token()}",
             "Content-Type": "application/json",
             "X-KoreNet-Client": "global-release-comprehensive/v1.0"
         }
+        
+        if host_header:
+            headers["Host"] = host_header
         
         try:
             if method == "GET":
@@ -147,13 +150,15 @@ class GlobalReleaseComprehensivePDFGenerator:
         
         for endpoint_name, endpoint_host in endpoints:
             logger.info(f"🔄 Trying global vault listing via {endpoint_name} ({endpoint_host})")
-            response = self.make_api_request(endpoint_name, "/api/vault/all")
+            
+            host_header = endpoint_host if endpoint_name != endpoint_host else None
+            response = self.make_api_request(endpoint_name, "/api/vault/all", host_header=host_header)
             
             if response and response.status_code == 200:
                 try:
                     vaults = response.json()
-                    logger.info(f"✅ Found {len(vaults)} vaults for global release")
-                    return vaults
+                    logger.info(f"✅ Found {len(vaults.get('vaults', []))} vaults for global release")
+                    return vaults.get('vaults', [])
                 except Exception as e:
                     logger.error(f"❌ Failed to parse vault response: {e}")
             else:
