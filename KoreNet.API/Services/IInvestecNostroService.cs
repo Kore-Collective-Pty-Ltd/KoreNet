@@ -1,4 +1,5 @@
 using KoreNet.API.Controllers;
+using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
 {
