@@ -27,12 +27,12 @@ CIS_CZ_GLOBAL_BENEFICIARY = {
     "business_activity": "Real Estate, Oil & Gas, Financing"
 }
 
-SURETY_BOND_GROSS = 1800000000.0  # 1.8B USD
-PROMISSORY_BOND_GROSS = 900000000.0  # 900M USD
+SURETY_BOND_GROSS = 2000000000.0  # 2B USD
+PROMISSORY_BOND_GROSS = 1000000000.0  # 1B USD
 DEDUCTION_RATE = 0.10  # 10% total (2 x 5%)
 
-SURETY_BOND_NET = SURETY_BOND_GROSS * (1 - DEDUCTION_RATE)  # 1.62B USD
-PROMISSORY_BOND_NET = PROMISSORY_BOND_GROSS * (1 - DEDUCTION_RATE)  # 810M USD
+SURETY_BOND_NET = SURETY_BOND_GROSS * (1 - DEDUCTION_RATE)  # 1.8B USD
+PROMISSORY_BOND_NET = PROMISSORY_BOND_GROSS * (1 - DEDUCTION_RATE)  # 900M USD
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 INVESTEC_NOSTRO_ACCOUNT = "50023258486"
@@ -413,8 +413,9 @@ def main():
     """Execute both bond calls with complete workflow"""
     print("🚀 EXECUTING BOND CALLS TO CIS CZ GLOBAL INC CHASE")
     print("=" * 80)
-    print(f"Surety Bond Call: USD {SURETY_BOND_NET:,.2f} (after 10% deduction)")
-    print(f"Promissory Bond Call: USD {PROMISSORY_BOND_NET:,.2f} (after 10% deduction)")
+    print(f"Surety Bond Call: USD {SURETY_BOND_GROSS:,.2f} gross → USD {SURETY_BOND_NET:,.2f} net (after 10% deduction)")
+    print(f"Promissory Bond Call: USD {PROMISSORY_BOND_GROSS:,.2f} gross → USD {PROMISSORY_BOND_NET:,.2f} net (after 10% deduction)")
+    print(f"Total Gross Amount: USD {SURETY_BOND_GROSS + PROMISSORY_BOND_GROSS:,.2f}")
     print(f"Total Net Amount: USD {SURETY_BOND_NET + PROMISSORY_BOND_NET:,.2f}")
     print(f"Total Deductions: USD {(SURETY_BOND_GROSS + PROMISSORY_BOND_GROSS) * DEDUCTION_RATE:,.2f}")
     print(f"Beneficiary: {CIS_CZ_GLOBAL_BENEFICIARY['company_name']}")
@@ -441,12 +442,12 @@ def main():
         print("\n" + "=" * 80)
         print("🎉 BOND CALLS EXECUTION COMPLETED SUCCESSFULLY!")
         print("=" * 80)
-        print(f"✅ Surety Bond Call: USD {SURETY_BOND_NET:,.2f} → CIS CZ Global Chase")
+        print(f"✅ Surety Bond Call: USD {SURETY_BOND_GROSS:,.2f} gross → USD {SURETY_BOND_NET:,.2f} net → CIS CZ Global Chase")
         print(f"   Transfer ID: {surety_data['transfer_id']}")
         print(f"   KoreID: {surety_data['kore_id']}")
         print(f"   Escrow: {surety_data['escrow_contract']['escrow_id']}")
         print(f"   MT99 Nudge: {surety_nudge['nudge_id']}")
-        print(f"✅ Promissory Bond Call: USD {PROMISSORY_BOND_NET:,.2f} → CIS CZ Global Chase")
+        print(f"✅ Promissory Bond Call: USD {PROMISSORY_BOND_GROSS:,.2f} gross → USD {PROMISSORY_BOND_NET:,.2f} net → CIS CZ Global Chase")
         print(f"   Transfer ID: {promissory_data['transfer_id']}")
         print(f"   KoreID: {promissory_data['kore_id']}")
         print(f"   Escrow: {promissory_data['escrow_contract']['escrow_id']}")
