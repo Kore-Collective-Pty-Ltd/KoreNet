@@ -108,10 +108,10 @@ def execute_749m_usd_nostro_transfer(auth_token):
     }
     
     transfer_payload = {
-        "sourceAccountId": "50023258486",
-        "sourceAccountName": "MARJORIE BINGHAM ATTORNEYS",
-        "sourceBankName": "INVESTEC BANK LIMITED",
-        "sourceSwiftCode": "IVESZAJJ",
+        "sourceAccountId": "CITIBANK-INSTITUTIONAL-VAULT",
+        "sourceAccountName": "CITIBANK INSTITUTIONAL VAULT",
+        "sourceBankName": "CITIBANK N.A.",
+        "sourceSwiftCode": "CITIUS33",
         "destinationAccountId": "3200708998",
         "destinationAccountName": "EMPRESA TEJEDA MONTILLA, SRL",
         "destinationBankName": "CITIBANK F.S.B",
