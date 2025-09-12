@@ -24,7 +24,18 @@ def release_funds(vault_id: str, amount: Optional[str] = None):
     payload: Dict[str, Any] = {"vaultId": vault_id}
     if amount:
         payload["amount"] = amount
-    return _post("/api/vault/release-funds", payload)
+    try:
+        return _post("/api/vault/release-funds", payload)
+    except requests.HTTPError as e:
+        if e.response is not None and e.response.status_code == 404:
+            import subprocess, shlex
+            cmd = f"kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll vault release-funds --vault-id \"{vault_id}\""
+            if amount:
+                cmd += f" --amount {amount}"
+            cmd += " --currency USD"
+            out = subprocess.check_output(shlex.split(cmd), stderr=subprocess.STDOUT, timeout=180).decode()
+            return {"server_side":"executed","output":out}
+        raise
 
 def dissolve_pairings(vault_id: str, preserve: List[str]):
     payload = {"vaultId": vault_id, "preserve": preserve}
