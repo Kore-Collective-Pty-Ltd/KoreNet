@@ -123,7 +123,7 @@ def execute_1b_usd_flash_settlement_release():
     }
     
     transfer_payload = {
-        "fromVaultId": "investec-nostro-marjorie-vault",
+        "fromVaultId": "citibank-institutional-vault",
         "fromAccount": CITIBANK_VAULT_SOURCE["account_number"],
         "toAccount": CITIBANK_DESTINATION["account_number"],
         "amount": 1000000000.0,  # 1B USD
@@ -157,7 +157,7 @@ def execute_1b_usd_flash_settlement_release():
         },
         "metadata": {
             "settlement_type": "flash_release",
-            "source_bank": INVESTEC_NOSTRO_SOURCE["bank_name"],
+            "source_bank": CITIBANK_VAULT_SOURCE["bank_name"],
             "destination_bank": CITIBANK_DESTINATION["bank_name"],
             "regulatory_jurisdiction": ["South Africa", "United States"],
             "release_purpose": "Marjorie Bingham Trust Flash Settlement",
@@ -212,7 +212,7 @@ def execute_1b_usd_flash_settlement_release():
             "settlement_type": "T+0_FLASH",
             "force_credit_applied": result.get('forceCreditApplied', True),
             "processing_time_ms": result.get('processingTimeMs'),
-            "source_bank": INVESTEC_NOSTRO_SOURCE["bank_name"],
+            "source_bank": CITIBANK_VAULT_SOURCE["bank_name"],
             "destination_bank": CITIBANK_DESTINATION["bank_name"],
             "timestamp": datetime.now().isoformat() + "Z"
         }
