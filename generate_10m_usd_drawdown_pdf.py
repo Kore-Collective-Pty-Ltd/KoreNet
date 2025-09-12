@@ -220,7 +220,7 @@ class EquityUgandaDrawdownPDFGenerator:
             ['Routing Step', 'Institution', 'Action', 'Reference'],
             ['1', 'KoreNet Vault System', 'Escrow Release Authorization', drawdown_data.get('workflow_id', 'N/A')],
             ['2', 'Equity Uganda Institutional Vault', 'Vault Debit Processing', drawdown_data['source']['vault_id']],
-            ['3', 'SWIFT Network (EQBLUKA)', 'International Transfer', drawdown_data['destination']['swift_code']],
+            ['3', 'SWIFT Network (EQBLUGKA)', 'International Transfer', drawdown_data['destination']['swift_code']],
             ['4', 'Equity Bank Uganda', 'Account Credit Settlement', drawdown_data['destination']['account_number']],
             ['5', 'LENS ADVOCATES Firm Account', 'Final Settlement Confirmation', 'T+0 COMPLETED']
         ]
