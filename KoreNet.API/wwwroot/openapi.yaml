@@ -1179,7 +1179,7 @@ paths:
           description: Forbidden
 
     post:
-      summary: Receive external webhooks (e.g., payment network callbacks)
+      summary: Receive external webhooks2 (e.g., payment network callbacks)
       description: Endpoint for receiving external webhook notifications
       security:
         - MutualTLS: []
