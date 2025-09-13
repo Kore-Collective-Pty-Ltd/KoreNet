@@ -1,0 +1,22 @@
+---
+# Source: korenet-umbrella/charts/koreid-module/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-enterprise-koreid-module
+  labels:
+    helm.sh/chart: koreid-module-1.0.0
+    app.kubernetes.io/name: koreid-module
+    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5002
+      targetPort: 5002
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: koreid-module
+    app.kubernetes.io/instance: korenet-enterprise
