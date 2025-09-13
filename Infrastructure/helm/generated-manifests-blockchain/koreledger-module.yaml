@@ -1,0 +1,162 @@
+---
+# Source: koreledger-module/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: koreledger-module
+  labels:
+    helm.sh/chart: koreledger-module-1.0.0
+    app.kubernetes.io/name: koreledger-module
+    app.kubernetes.io/instance: koreledger-module
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+---
+# Source: koreledger-module/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreledger-module
+  labels:
+    helm.sh/chart: koreledger-module-1.0.0
+    app.kubernetes.io/name: koreledger-module
+    app.kubernetes.io/instance: koreledger-module
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: koreledger-module
+    app.kubernetes.io/instance: koreledger-module
+---
+# Source: koreledger-module/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreledger-module
+  labels:
+    helm.sh/chart: koreledger-module-1.0.0
+    app.kubernetes.io/name: koreledger-module
+    app.kubernetes.io/instance: koreledger-module
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: koreledger-module
+      app.kubernetes.io/instance: koreledger-module
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: koreledger-module
+        app.kubernetes.io/instance: koreledger-module
+    spec:
+      serviceAccountName: koreledger-module
+      securityContext:
+        {}
+      containers:
+        - name: koreledger-module
+          securityContext:
+            {}
+          image: "korenetsacr.azurecr.io/korenet/api:1.0.8"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 5019
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:5019
+            - name: LEDGER_MODE
+              value: production
+            - name: BLOCKCHAIN_MODE
+              value: PRODUCTION
+            - name: DISTRIBUTED_LEDGER_ENABLED
+              value: "true"
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 5019
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 5019
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 300m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+---
+# Source: koreledger-module/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: koreledger-module
+  labels:
+    helm.sh/chart: koreledger-module-1.0.0
+    app.kubernetes.io/name: koreledger-module
+    app.kubernetes.io/instance: koreledger-module
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: koreledger-module
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 80
+---
+# Source: koreledger-module/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: koreledger-module
+  labels:
+    helm.sh/chart: koreledger-module-1.0.0
+    app.kubernetes.io/name: koreledger-module
+    app.kubernetes.io/instance: koreledger-module
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "ledger.korenet.cloud"
+      secretName: korenet-api-tls
+  rules:
+    - host: "ledger.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: koreledger-module
+                port:
+                  number: 80
