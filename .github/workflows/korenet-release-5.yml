@@ -242,7 +242,7 @@ jobs:
           else
             echo "All running images are on ${TAG}"
           fi
-
+    
       - name: Post-deploy: no simulation flags
         run: |
           kubectl get cm,secret -n "${{ env.NS }}" -o yaml \
