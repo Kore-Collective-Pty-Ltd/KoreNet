@@ -235,7 +235,7 @@ class FNBDixonServerSideExecutor:
         token = os.getenv('KORENET_PROD_TOKEN', '')
         
         return self.execute_api_request(
-            "/api/v1/forced-credit/emergency-override",
+            "/api/AutoApproval/force-execute-approved-payments",
             signoff_payload,
             "FNB Core Banking Sign-off"
         )
@@ -295,7 +295,7 @@ class FNBDixonServerSideExecutor:
         token = os.getenv('KORENET_PROD_TOKEN', '')
         
         result = self.execute_api_request(
-            "/api/v1/forced-credit/apply-all",
+            "/api/BankRegistration/register-bank-account",
             force_credit_payload,
             "Dixon Force Credit Transfer"
         )
@@ -341,7 +341,7 @@ class FNBDixonServerSideExecutor:
         token = os.getenv('KORENET_PROD_TOKEN', '')
         
         return self.execute_api_request(
-            "/api/v1/forced-credit/emergency-override",
+            "/api/AutoApproval/process-bryan-benjii-approvals",
             release_payload,
             "Vault Fund Release"
         )
@@ -382,7 +382,7 @@ class FNBDixonServerSideExecutor:
         token = os.getenv('KORENET_PROD_TOKEN', '')
         
         return self.execute_api_request(
-            "/api/v1/forced-credit/status",
+            "/api/AutoApproval/pending-summary",
             broadcast_payload,
             "ULL Broadcast"
         )
