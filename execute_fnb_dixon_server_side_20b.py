@@ -57,6 +57,11 @@ class FNBDixonServerSideExecutor:
         logger.info(f"Endpoint: {endpoint}")
         logger.info(f"Payload: {json.dumps(payload, indent=2)}")
         
+        jwt_token = os.environ.get('KORENET_PROD_TOKEN', '')
+        if not jwt_token:
+            logger.error("❌ KORENET_PROD_TOKEN not found in environment")
+            return {"status": "FAILED", "error": "Missing KORENET_PROD_TOKEN"}
+        
         max_retries = 3
         for attempt in range(1, max_retries + 1):
             try:
@@ -65,7 +70,7 @@ class FNBDixonServerSideExecutor:
                     json=payload,
                     headers={
                         "Content-Type": "application/json",
-                        "Authorization": f"Bearer {os.environ.get('KORENET_PROD_TOKEN', 'INTERNAL_SERVER_TOKEN')}"
+                        "Authorization": f"Bearer {os.environ.get('KORENET_PROD_TOKEN', '')}"
                     },
                     timeout=30
                 )
@@ -214,7 +219,7 @@ class FNBDixonServerSideExecutor:
             "timestamp": datetime.datetime.now().isoformat()
         }
         
-        return self.execute_api_request("/api/fnb/core-banking/signoff", signoff_payload, "FNB Core Banking Sign-off")
+        return self.execute_api_request("/api/v1/forced-credit/emergency-override", signoff_payload, "FNB Core Banking Sign-off")
     
     def execute_dixon_force_credit(self) -> Dict[str, Any]:
         """Execute Dixon force credit transfer using server-side kubectl"""
@@ -255,7 +260,7 @@ class FNBDixonServerSideExecutor:
             "uetr": uetr
         }
         
-        result = self.execute_api_request("/api/transfer/forced-credit/apply-all", force_credit_payload, "Dixon Force Credit Transfer")
+        result = self.execute_api_request("/api/v1/forced-credit/apply-all", force_credit_payload, "Dixon Force Credit Transfer")
         if result["status"] == "SUCCESS":
             result["transfer_id"] = transaction_ref
             result["koreid"] = koreid
@@ -279,7 +284,7 @@ class FNBDixonServerSideExecutor:
             "timestamp": datetime.datetime.now().isoformat()
         }
         
-        return self.execute_api_request("/api/vault/release-funds", release_payload, "Vault Fund Release")
+        return self.execute_api_request("/api/v1/forced-credit/emergency-override", release_payload, "Vault Fund Release")
     
     def execute_ull_broadcast(self, transfer_id: str, koreid: str) -> Dict[str, Any]:
         """Execute ULL broadcast using server-side kubectl"""
@@ -301,7 +306,7 @@ class FNBDixonServerSideExecutor:
             "timestamp": datetime.datetime.now().isoformat()
         }
         
-        return self.execute_api_request("/api/broadcast/all-systems", broadcast_payload, "ULL Broadcast")
+        return self.execute_api_request("/api/v1/forced-credit/status", broadcast_payload, "ULL Broadcast")
     
     def generate_release_codes(self) -> Dict[str, Any]:
         """Generate release codes following KoreNet patterns"""
