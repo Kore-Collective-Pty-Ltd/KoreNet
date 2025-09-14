@@ -39,7 +39,7 @@ def test_vip_user_onboarding():
     print("🔐 Testing VIP User Onboarding (@korenet.vip)")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     
     print("\n📝 Step 1: Register VIP User")
     registration_response = requests.post(
@@ -70,7 +70,7 @@ def test_standard_user_onboarding():
     print("\n🌐 Testing Standard User Onboarding (@korenet.cloud)")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     
     registration_response = requests.post(
         f"{base_url}/api/onboarding/register",
@@ -99,7 +99,7 @@ def test_signature_generation(user_data):
     print("\n✍️ Testing Signature Generation")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     user_id = user_data.get('userId')
     username = user_data.get('username')
     
@@ -182,7 +182,7 @@ def test_username_collision_handling():
     print("\n🔄 Testing Username Collision Handling")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     
     first_response = requests.post(
         f"{base_url}/api/onboarding/register",

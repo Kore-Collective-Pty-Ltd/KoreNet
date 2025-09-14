@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VAULT_NAME="koreconfigsa"
-CLOUD_CERT_NAME="wildcardcloudcert"
-VIP_CERT_NAME="wildcardvipcert"
+VAULT_NAME="korenet-kv"
+CLOUD_CERT_NAME="korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
+VIP_CERT_NAME="korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c"
 PFX_PASSWORD=""
 NAMESPACE="korenet"
 API_TLS_SECRET="korenet-api-tls"
@@ -43,8 +43,8 @@ if [ -z "$PFX_PASSWORD" ]; then
 fi
 
 if [ -z "$PFX_PASSWORD" ]; then
-  echo "Missing PFX password"
-  exit 2
+  echo "Warning: PFX password not provided, trying empty password for KoreNet wildcard certificates"
+  PFX_PASSWORD=""
 fi
 
 download_pfx() {

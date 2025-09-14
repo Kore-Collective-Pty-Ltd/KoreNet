@@ -2,7 +2,8 @@
 
 import requests
 import json
-from datetime import datetime
+import os
+from datetime import datetime, timezone
 
 def execute_133m_zar_settlement():
     """Execute R133M ZAR settlement to MARJORIE BINGHAM ATTORNEYS at ABSA Bank"""
@@ -32,7 +33,7 @@ def execute_133m_zar_settlement():
         "secondaryAuthority": "BW Maiden", 
         "systemAuthority": "settlement.executor@korenet.vip",
         "validationStatus": "APPROVED",
-        "validationTimestamp": datetime.utcnow().isoformat() + "Z"
+        "validationTimestamp": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
     }
     
     pacs_payload = {
@@ -93,7 +94,10 @@ def execute_133m_zar_settlement():
     print(f"📧 Account: {settlement_data['creditorAccount']}")
     
     try:
-        webhook_url = "http://localhost:8081/api/pacs/webhook"
+        base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        if os.getenv("ENVIRONMENT") == "development":
+            base = "http://localhost:8081/api"
+        webhook_url = f"{base}/pacs/webhook"
         
         headers = {
             'Content-Type': 'application/json',

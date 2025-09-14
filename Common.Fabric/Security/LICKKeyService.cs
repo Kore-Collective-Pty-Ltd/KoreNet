@@ -147,5 +147,10 @@ namespace Common.Fabric.Security
                 throw;
             }
         }
+
+        public async Task<string> GenerateSignature(string data, string keyId)
+        {
+            return await SignWithLICKKeyAsync(keyId, data);
+        }
     }
 }

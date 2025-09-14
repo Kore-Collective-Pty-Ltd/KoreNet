@@ -17,18 +17,18 @@ namespace Fabric.Data.Data.Models
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
-        
+
         public bool IsGlobalCollateralAccount { get; set; } = false;
         public bool IsNostroAccount { get; set; } = false;
         public bool IsInfinityAccount { get; set; } = false;
         public string CollateralAccountType { get; set; } = string.Empty;
         public string NostroAccountReference { get; set; } = string.Empty;
-        public bool EscrowEnabled { get; set; } = false;
-        public bool LedgerSyncEnabled { get; set; } = false;
-        public bool STPEnabled { get; set; } = false;
-        public bool MoneyCreationEnabled { get; set; } = false;
-        public bool GoldCertificatesEnabled { get; set; } = false;
-        
+        public bool EscrowEnabled { get; set; } = true;
+        public bool LedgerSyncEnabled { get; set; } = true;
+        public bool STPEnabled { get; set; } = true;
+        public bool MoneyCreationEnabled { get; set; } = true;
+        public bool GoldCertificatesEnabled { get; set; } = true;
+
         public VaultRecord Vault { get; set; }
     }
 }

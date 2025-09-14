@@ -122,7 +122,7 @@ namespace KoreNet.API.Controllers
                 await Task.Delay(150);
 
                 var tradeId = _koreIdService.GenerateTransactionKoreId();
-                
+
                 var result = new
                 {
                     trade_id = tradeId,

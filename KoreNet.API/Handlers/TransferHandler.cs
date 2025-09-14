@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Common.Fabric.Utilities;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -70,7 +71,7 @@ namespace KoreNet.API.Handlers
         {
 
             var transferId = _koreIdService.GenerateTransactionKoreId();
-            
+
             var policyRequest = new Common.Fabric.Services.TransferPolicyRequest
             {
                 FromVaultId = fromVaultId.ToString(),
@@ -80,7 +81,7 @@ namespace KoreNet.API.Handlers
                 TransferType = "vault_to_vault",
                 UserId = signers.FirstOrDefault() ?? "system"
             };
-            
+
             var policyResult = await _policyEngine.ValidateTransferAsync(policyRequest);
             if (!policyResult.IsValid)
             {
@@ -110,7 +111,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var sourceBalance = await _vaultHandler.GetBalanceAsync(fromVaultId);
-                if (sourceBalance < (double)amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(sourceBalance, amount))
                 {
                     _transferStatuses[transferId].Status = "Failed";
                     _transferStatuses[transferId].Error = "Insufficient balance";
@@ -180,7 +181,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var vaultBalance = await _vaultHandler.GetBalanceAsync(request.FromVaultId);
-                if (vaultBalance < (double)request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(vaultBalance, request.Amount))
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
 
                 await _auditTrail.LogAsync("CryptoTransfer", new
@@ -299,6 +300,108 @@ namespace KoreNet.API.Handlers
                 await _auditTrail.LogAsync("CryptoTransferError", new { transferId, error = ex.Message });
                 return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
             }
+        }
+        public async Task<TransferResult> ProcessLiquidityBridgeCryptoTransferAsync(string sourceBridge, string toAddress, double amount, string currency, string network, string[] signers, bool approvedExecution)
+        {
+            var transferId = _koreIdService.GenerateTransactionKoreId();
+
+            if (!approvedExecution || !signers.Contains("bryan-maiden") || !signers.Contains("general-benjii"))
+            {
+                await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferRejected", new
+                {
+                    transferId,
+                    sourceBridge,
+                    toAddress,
+                    amount,
+                    currency,
+                    network,
+                    reason = "Approved execution and required signers not satisfied",
+                    signers,
+                    timestamp = DateTime.UtcNow
+                });
+                return new TransferResult { Success = false, Error = "Approved execution with required signers is mandatory", TransferId = transferId };
+            }
+
+            if (!IsValidCryptoAddress(toAddress, "USDT"))
+            {
+                await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferInvalidAddress", new
+                {
+                    transferId,
+                    sourceBridge,
+                    toAddress,
+                    amount,
+                    currency,
+                    network,
+                    signers,
+                    timestamp = DateTime.UtcNow
+                });
+                return new TransferResult { Success = false, Error = "Invalid destination address", TransferId = transferId };
+            }
+
+            _transferStatuses[transferId] = new TransferStatus
+            {
+                TransferId = transferId,
+                Status = "Processing",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferInitiated", new
+            {
+                transferId,
+                sourceBridge,
+                toAddress,
+                amount,
+                currency,
+                network,
+                approvedExecution = true,
+                signers,
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = await _blockchainService.CreateSpectrocoinErc20TransferAsync("USDT", amount, toAddress);
+
+            if (!result.Success)
+            {
+                _transferStatuses[transferId].Status = "Failed";
+                _transferStatuses[transferId].Error = result.Error;
+                await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferFailed", new
+                {
+                    transferId,
+                    sourceBridge,
+                    toAddress,
+                    amount,
+                    currency,
+                    network,
+                    error = result.Error,
+                    timestamp = DateTime.UtcNow
+                });
+                return new TransferResult { Success = false, Error = result.Error, TransferId = transferId };
+            }
+
+            _transferStatuses[transferId].Status = "Completed";
+            _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+
+            await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferCompleted", new
+            {
+                transferId,
+                sourceBridge,
+                toAddress,
+                amount,
+                currency,
+                network = "ethereum",
+                txId = result.TransactionId,
+                withdrawalId = result.WithdrawalId,
+                timestamp = DateTime.UtcNow
+            });
+
+            return new TransferResult
+            {
+                Success = true,
+                TransferId = transferId,
+                BlockchainTxId = result.TransactionId,
+                ExternalAddress = toAddress,
+                Message = $"USDT ERC20 sent from {sourceBridge}"
+            };
         }
 
         public async Task<TransferResult> ProcessFiatConversionAsync(string vaultId, double amount, string fromCurrency, string toCurrency, string[] signers)
@@ -477,7 +580,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if ((decimal)balance < request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -496,7 +599,7 @@ namespace KoreNet.API.Handlers
                     transferId = await ProcessStandardBankTransferAsync(request);
                 }
 
-                await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                 await _auditTrail.LogAsync("vault_to_bank_transfer_completed", new
                 {
@@ -623,7 +726,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if ((decimal)balance < request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -647,7 +750,7 @@ namespace KoreNet.API.Handlers
 
                 if (absaResult.Success)
                 {
-                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                     await _auditTrail.LogAsync("absa_from_vault_transfer_completed", new
                     {
@@ -696,7 +799,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if ((decimal)balance < request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -720,7 +823,7 @@ namespace KoreNet.API.Handlers
 
                 if (nedbankResult.Success)
                 {
-                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                     await _auditTrail.LogAsync("nedbank_from_vault_transfer_completed", new
                     {
@@ -769,7 +872,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if ((decimal)balance < request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -793,7 +896,7 @@ namespace KoreNet.API.Handlers
 
                 if (tymebankResult.Success)
                 {
-                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                     await _auditTrail.LogAsync("tymebank_from_vault_transfer_completed", new
                     {
@@ -842,7 +945,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if ((decimal)balance < request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -866,7 +969,7 @@ namespace KoreNet.API.Handlers
 
                 if (africanbankResult.Success)
                 {
-                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                     await _auditTrail.LogAsync("africanbank_from_vault_transfer_completed", new
                     {
@@ -915,7 +1018,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if ((decimal)balance < request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -939,7 +1042,7 @@ namespace KoreNet.API.Handlers
 
                 if (ithalaResult.Success)
                 {
-                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                     await _auditTrail.LogAsync("ithala_from_vault_transfer_completed", new
                     {
@@ -988,7 +1091,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if ((decimal)balance < request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -1012,7 +1115,7 @@ namespace KoreNet.API.Handlers
 
                 if (fnbResult.Success)
                 {
-                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                     await _auditTrail.LogAsync("fnb_from_vault_transfer_completed", new
                     {
@@ -1041,6 +1144,86 @@ namespace KoreNet.API.Handlers
             }
         }
 
+        public async Task<TransferResult> ProcessFNBFromVaultTransferAsync(FNBFromVaultTransferRequest request)
+        {
+            try
+            {
+                var transferId = _koreIdService.GenerateEntityKoreId();
+                
+                await _auditTrail.LogAsync("fnb_from_vault_transfer_initiated", new
+                {
+                    request.VaultId,
+                    request.AccountId,
+                    request.Amount,
+                    request.Currency,
+                    request.Signers,
+                    excludeInvestec = request.ExcludeInvestec,
+                    vaultSource = request.VaultSource
+                });
+
+                var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
+                if (!isValidSig)
+                {
+                    return new TransferResult { Success = false, Error = "Invalid signatures for FNB institutional vault transfer" };
+                }
+
+                var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
+                {
+                    return new TransferResult { Success = false, Error = "Insufficient FNB institutional vault balance" };
+                }
+
+                var fnbApiService = _serviceProvider.GetService<Services.IFnbApiService>();
+                if (fnbApiService == null)
+                {
+                    return new TransferResult { Success = false, Error = "FNB institutional API service not available" };
+                }
+
+                var fnbRequest = new Models.FnbVaultToAccountRequest
+                {
+                    VaultId = request.VaultId,
+                    AccountId = request.AccountId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = request.Reference,
+                    VaultSource = request.VaultSource,
+                    ExcludeInvestec = request.ExcludeInvestec
+                };
+
+                var fnbResult = await fnbApiService.TransferFromVaultToAccountAsync(fnbRequest);
+
+                if (fnbResult.Success)
+                {
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
+
+                    await _auditTrail.LogAsync("fnb_institutional_vault_transfer_completed", new
+                    {
+                        request.VaultId,
+                        transferId = fnbResult.TransferId,
+                        request.Amount,
+                        request.Currency,
+                        vaultSource = request.VaultSource,
+                        investecExcluded = request.ExcludeInvestec
+                    });
+
+                    return new TransferResult
+                    {
+                        Success = true,
+                        TransferId = fnbResult.TransferId,
+                        Message = fnbResult.Message
+                    };
+                }
+                else
+                {
+                    return new TransferResult { Success = false, Error = fnbResult.Error };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new TransferResult { Success = false, Error = ex.Message };
+            }
+        }
+
         public async Task<TransferResult> ProcessCapitecFromVaultTransferAsync(Models.CapitecFromVaultTransferRequest request)
         {
             try
@@ -1063,7 +1246,7 @@ namespace KoreNet.API.Handlers
                 await Task.Delay(10000);
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if ((decimal)balance < request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -1087,7 +1270,7 @@ namespace KoreNet.API.Handlers
 
                 if (capitecResult.Success)
                 {
-                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                     await _auditTrail.LogAsync("capitec_from_vault_transfer_completed", new
                     {
@@ -1456,7 +1639,7 @@ namespace KoreNet.API.Handlers
                     }
                 }
 
-                if (!request.ToAddress.Equals("OKX_EXCHANGE_ACCOUNT", StringComparison.OrdinalIgnoreCase) && 
+                if (!request.ToAddress.Equals("OKX_EXCHANGE_ACCOUNT", StringComparison.OrdinalIgnoreCase) &&
                     !IsValidCryptoAddress(request.ToAddress, "BTC"))
                 {
                     _transferStatuses[transferId].Status = "Failed";
@@ -1470,7 +1653,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var valrResult = await _blockchainService.CreateVALRBitcoinTransferAsync("BTC", (double)request.Amount, request.ToAddress);
-                
+
                 if (valrResult.Success)
                 {
                     await _auditTrail.LogAsync("BitcoinTransferSuccess", new
@@ -1482,8 +1665,8 @@ namespace KoreNet.API.Handlers
                         vaultId = request.VaultId
                     });
 
-                    await _auditTrail.LogAsync("BitcoinTransfer", new 
-                    { 
+                    await _auditTrail.LogAsync("BitcoinTransfer", new
+                    {
                         transferId,
                         toAddress = request.ToAddress,
                         amount = request.Amount,
@@ -1497,9 +1680,9 @@ namespace KoreNet.API.Handlers
                     _transferStatuses[transferId].Status = "Completed";
                     _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                    return new TransferResult 
-                    { 
-                        Success = true, 
+                    return new TransferResult
+                    {
+                        Success = true,
                         TransferId = transferId,
                         BlockchainTxId = valrResult.TransactionId,
                         Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via VALR"
@@ -1534,7 +1717,7 @@ namespace KoreNet.API.Handlers
                 });
 
                 var binanceResult = await _blockchainService.CreateBinanceBitcoinTransferAsync("BTC", (double)request.Amount, request.ToAddress);
-                
+
                 if (binanceResult.Success)
                 {
                     await _auditTrail.LogAsync("BitcoinTransferSuccess", new
@@ -1546,8 +1729,8 @@ namespace KoreNet.API.Handlers
                         vaultId = request.VaultId
                     });
 
-                    await _auditTrail.LogAsync("BitcoinTransfer", new 
-                    { 
+                    await _auditTrail.LogAsync("BitcoinTransfer", new
+                    {
                         transferId,
                         toAddress = request.ToAddress,
                         amount = request.Amount,
@@ -1561,9 +1744,9 @@ namespace KoreNet.API.Handlers
                     _transferStatuses[transferId].Status = "Completed";
                     _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                    return new TransferResult 
-                    { 
-                        Success = true, 
+                    return new TransferResult
+                    {
+                        Success = true,
                         TransferId = transferId,
                         BlockchainTxId = binanceResult.TransactionId,
                         Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via Binance"
@@ -1579,7 +1762,7 @@ namespace KoreNet.API.Handlers
                 });
 
                 var okxResult = await _blockchainService.CreateOKXBitcoinTransferAsync("BTC", (double)request.Amount, request.ToAddress);
-                
+
                 if (okxResult.Success)
                 {
                     await _auditTrail.LogAsync("BitcoinTransferSuccess", new
@@ -1591,8 +1774,8 @@ namespace KoreNet.API.Handlers
                         vaultId = request.VaultId
                     });
 
-                    await _auditTrail.LogAsync("BitcoinTransfer", new 
-                    { 
+                    await _auditTrail.LogAsync("BitcoinTransfer", new
+                    {
                         transferId,
                         toAddress = request.ToAddress,
                         amount = request.Amount,
@@ -1606,9 +1789,9 @@ namespace KoreNet.API.Handlers
                     _transferStatuses[transferId].Status = "Completed";
                     _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                    return new TransferResult 
-                    { 
-                        Success = true, 
+                    return new TransferResult
+                    {
+                        Success = true,
                         TransferId = transferId,
                         BlockchainTxId = okxResult.TransactionId,
                         Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via OKX"
@@ -1624,7 +1807,7 @@ namespace KoreNet.API.Handlers
                 });
 
                 var ovexResult = await _blockchainService.CreateOvexBitcoinTransferAsync("BTC", (double)request.Amount, request.ToAddress);
-                
+
                 if (ovexResult.Success)
                 {
                     await _auditTrail.LogAsync("BitcoinTransferSuccess", new
@@ -1637,8 +1820,8 @@ namespace KoreNet.API.Handlers
                         fallbackUsed = true
                     });
 
-                    await _auditTrail.LogAsync("BitcoinTransfer", new 
-                    { 
+                    await _auditTrail.LogAsync("BitcoinTransfer", new
+                    {
                         transferId,
                         toAddress = request.ToAddress,
                         amount = request.Amount,
@@ -1652,9 +1835,9 @@ namespace KoreNet.API.Handlers
                     _transferStatuses[transferId].Status = "Completed";
                     _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                    return new TransferResult 
-                    { 
-                        Success = true, 
+                    return new TransferResult
+                    {
+                        Success = true,
                         TransferId = transferId,
                         BlockchainTxId = ovexResult.TransactionId,
                         Message = $"Bitcoin transfer of {request.Amount} BTC to {request.ToAddress} completed successfully via OVEX (fallback provider)"
@@ -1673,11 +1856,11 @@ namespace KoreNet.API.Handlers
 
                 _transferStatuses[transferId].Status = "Failed";
                 _transferStatuses[transferId].Error = $"All Bitcoin providers failed. Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}";
-                return new TransferResult 
-                { 
-                    Success = false, 
-                    Error = $"All Bitcoin providers failed. Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}", 
-                    TransferId = transferId 
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = $"All Bitcoin providers failed. Binance: {binanceResult.Error}, VALR: {valrResult.Error}, OKX: {okxResult.Error}, OVEX: {ovexResult.Error}",
+                    TransferId = transferId
                 };
 
             }
@@ -1798,7 +1981,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if ((decimal)balance < request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -1822,7 +2005,7 @@ namespace KoreNet.API.Handlers
 
                 if (stanlibResult.Success)
                 {
-                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                     await _auditTrail.LogAsync("stanlib_from_vault_transfer_completed", new
                     {
@@ -1878,7 +2061,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if (balance < (double)request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
                 {
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
@@ -1899,7 +2082,7 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = wiseResult.Error };
                 }
 
-                await _vaultHandler.UpdateBalanceAsync(request.VaultId, -(double)request.Amount);
+                await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
 
                 await _auditTrail.LogAsync("wise_business_transfer_completed", new
                 {
@@ -2037,7 +2220,7 @@ namespace KoreNet.API.Handlers
                 }
 
                 var sourceBalance = await _vaultHandler.GetBalanceAsync(request.SourceVaultId);
-                if (sourceBalance < (double)request.Amount)
+                if (BalanceTypeConverter.IsBalanceLessThanAmount(sourceBalance, request.Amount))
                 {
                     return new Models.NostroTransferResult
                     {
@@ -2047,14 +2230,14 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
-                await _vaultHandler.UpdateBalanceAsync(request.SourceVaultId, -(double)request.Amount);
-                await _vaultHandler.UpdateBalanceAsync(request.DestinationVaultId, (double)request.Amount);
+                await _vaultHandler.UpdateBalanceAsync(request.SourceVaultId, -BalanceTypeConverter.ToDouble(request.Amount));
+                await _vaultHandler.UpdateBalanceAsync(request.DestinationVaultId, BalanceTypeConverter.ToDouble(request.Amount));
 
                 string swiftMT103Reference = "";
                 string? pdfPath = null;
                 if (request.GenerateSwiftMT103)
                 {
-                    var isDomestic = false;
+                    var isDomestic = string.Equals(request.BeneficiaryCountry?.Trim(), "SOUTH AFRICA", StringComparison.OrdinalIgnoreCase);
                     var mtService = new KoreNet.API.Services.SwiftMt103Service();
                     var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
                         request.Currency,
@@ -2133,6 +2316,84 @@ namespace KoreNet.API.Handlers
                     TransferId = transferId
                 };
             }
+        }
+
+        public async Task<Models.WiseBeneficiaryResult> ProcessWiseBusinessTransferAsync(Models.WiseBeneficiaryRequest request)
+        {
+            if (request == null)
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Invalid request" };
+            if (string.IsNullOrWhiteSpace(request.Currency) || request.Currency.ToUpper() != "GBP")
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Currency must be GBP" };
+            if (request.Amount <= 0)
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Amount must be greater than zero" };
+            if (!request.ApprovedExecution)
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Approved execution required" };
+            var required = new[] { "General Benjii", "BW Maiden", "settlement.executor@korenet.vip" };
+            if (request.Signers == null || !required.All(s => request.Signers.Contains(s)))
+                return new Models.WiseBeneficiaryResult { Success = false, Error = "Required signers missing" };
+            var koreId = _koreIdService.GenerateTransactionKoreId();
+            await _auditTrail.LogAsync("WiseGbpInitiated", new
+            {
+                koreId,
+                request.Amount,
+                request.Currency,
+                request.AccountHolder,
+                request.Iban,
+                request.SortCode,
+                request.AccountNumber,
+                request.SourceBridge,
+                request.PayoutRoute,
+                request.FlashSettle,
+                request.Anchoring,
+                approvedExecution = true,
+                signers = request.Signers,
+                timestamp = DateTime.UtcNow
+            });
+            if (request.DryRun)
+            {
+                await _auditTrail.LogAsync("WiseGbpDryRun", new
+                {
+                    koreId,
+                    reference = request.Reference,
+                    mt103 = new
+                    {
+                        field20 = $"PAY-{DateTime.UtcNow:yyyyMMdd}-0001",
+                        field32A = $"{DateTime.UtcNow:yyMMdd} GBP {request.Amount:0.00}",
+                        field50K = "KoreNet INF-01-SOV Vault Custody / KoreNet Primary Settlement Node",
+                        field52A = "KORENETVXXX",
+                        field70 = $"{request.Reference}\n{koreId}",
+                        field71A = "OUR",
+                        beneficiaryType = "international"
+                    }
+                });
+                return new Models.WiseBeneficiaryResult
+                {
+                    Success = true,
+                    TransferId = koreId,
+                    Status = "initiated",
+                    Message = "Dry-run MT103 composed and audit logged"
+                };
+            }
+            var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(request, CancellationToken.None);
+            if (!exec.Success)
+            {
+                await _auditTrail.LogAsync("WiseGbpExecutionFailed", new { koreId, error = exec.Error });
+                return new Models.WiseBeneficiaryResult { Success = false, Error = exec.Error, TransferId = koreId, Status = "failed" };
+            }
+            await _auditTrail.LogAsync("WiseGbpExecuted", new
+            {
+                koreId,
+                wiseTransferId = exec.TransferId,
+                amount = request.Amount,
+                currency = request.Currency
+            });
+            return new Models.WiseBeneficiaryResult
+            {
+                Success = true,
+                TransferId = exec.TransferId,
+                Status = exec.Status,
+                Message = "Wise GBP transfer executed"
+            };
         }
 
 

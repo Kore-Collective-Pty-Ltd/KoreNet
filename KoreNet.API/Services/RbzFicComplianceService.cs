@@ -84,7 +84,7 @@ namespace KoreNet.API.Services
 
             if (!result.IsValid)
             {
-                result.RejectionReason = !isValidAuthCode 
+                result.RejectionReason = !isValidAuthCode
                     ? "Invalid regulatory authorization code format"
                     : "Insufficient authorized signers for emergency override";
             }

@@ -38,7 +38,7 @@ def test_open_banking_workflow():
         "User-Agent": "KoreNet-OpenBanking-Test/1.0"
     }
     
-    base_url = "http://localhost:8081/api/open-banking"
+    base_url = "https://api.korenet.cloud/api/open-banking"
     
     print("🔍 Testing regional compliance...")
     compliance_response = requests.get(

@@ -54,7 +54,7 @@ def test_callable_vault_insurance():
     print(f"Custodian: {vault_request['custodianId']}")
     
     response = requests.post(
-        "http://localhost:8081/api/onboarding/create-callable-vault",
+        "https://api.korenet.cloud/api/onboarding/create-callable-vault",
         json=vault_request,
         headers=headers
     )

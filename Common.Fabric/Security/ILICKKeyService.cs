@@ -10,5 +10,6 @@ namespace Common.Fabric.Security
         Task<KeyVaultKey> GetLICKKeyAsync(string keyId);
         Task<bool> RotateLICKKeyAsync(string keyId);
         Task<List<string>> ListLICKKeysAsync();
+        Task<string> GenerateSignature(string data, string keyId);
     }
 }

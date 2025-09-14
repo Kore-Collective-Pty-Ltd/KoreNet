@@ -273,81 +273,6 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpPost("investec/create-nostro-vault")]
-        public async Task<IActionResult> CreateInvestecNostroVault([FromBody] Models.InvestecNostroVaultRequest request)
-        {
-            try
-            {
-                await _auditTrail.LogAsync("InvestecNostroVaultCreationInitiated", new 
-                { 
-                    custodianId = request.CustodianId,
-                    vaultAmount = request.VaultAmount,
-                    vaultType = request.VaultType,
-                    sovereignAccountNumber = request.SovereignAccountNumber,
-                    globalCollateralAccounts = request.GlobalCollateralAccounts,
-                    infinityFeatures = request.EnableInfinityFeatures
-                });
-
-                var vaultResult = await _vaultHandler.CreateInvestecNostroVaultAsync(
-                    request.CustodianId,
-                    request.VaultAmount,
-                    request.VaultType,
-                    request.BondType,
-                    request.InsuranceType,
-                    request.SovereignAccountNumber,
-                    request.GlobalCollateralAccounts,
-                    request.AuthorizedSigners,
-                    request.MultiSignatureThreshold,
-                    request.EnableEscrow,
-                    request.EnableLedgerSync,
-                    request.EnableSTP,
-                    request.EnableMoneyCreation,
-                    request.EnableGoldCertificates,
-                    request.EnableInfinityFeatures
-                );
-
-                await _auditTrail.LogAsync("InvestecNostroVaultCreated", new 
-                { 
-                    vaultId = vaultResult.VaultId,
-                    custodianId = request.CustodianId,
-                    vaultAmount = request.VaultAmount,
-                    vaultType = request.VaultType,
-                    sovereignAccountNumber = request.SovereignAccountNumber,
-                    pairedGlobalCollateralAccounts = vaultResult.PairedGlobalCollateralAccounts
-                });
-
-                return Ok(new Models.InvestecNostroVaultResult
-                { 
-                    Success = true,
-                    VaultId = vaultResult.VaultId,
-                    SovereignAccountNumber = request.SovereignAccountNumber,
-                    PairedGlobalCollateralAccounts = vaultResult.PairedGlobalCollateralAccounts,
-                    BankName = "Investec Bank Limited",
-                    SwiftCode = "IVESZAJJ",
-                    VaultType = request.VaultType,
-                    BondType = request.BondType,
-                    InsuranceType = request.InsuranceType,
-                    AuthorizedSigners = request.AuthorizedSigners,
-                    MultiSignatureThreshold = request.MultiSignatureThreshold,
-                    WeeklyTransferLimit = decimal.MaxValue,
-                    Status = "active",
-                    Message = "Investec nostro vault created successfully with sovereign and global collateral account integration",
-                    CallableInsuranceBondId = vaultResult.CallableInsuranceBondId,
-                    GoldCertificateId = vaultResult.GoldCertificateId,
-                    EscrowEnabled = request.EnableEscrow,
-                    LedgerSyncEnabled = request.EnableLedgerSync,
-                    STPEnabled = request.EnableSTP,
-                    MoneyCreationEnabled = request.EnableMoneyCreation,
-                    GoldCertificatesEnabled = request.EnableGoldCertificates,
-                    InfinityFeaturesEnabled = request.EnableInfinityFeatures
-                });
-            }
-            catch (Exception ex)
-            {
-                await _auditTrail.LogAsync("InvestecNostroVaultCreationError", new { error = ex.Message, request });
-                return BadRequest(new Models.InvestecNostroVaultResult { Success = false, Error = ex.Message });
-            }
-        }
 
         [HttpPost("ecobank-ghana/create-vault")]
         public async Task<IActionResult> CreateEcobankGhanaVault([FromBody] EcobankGhanaVaultRequest request)
@@ -428,6 +353,67 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("FNBBankTransferError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("fnb/create-institutional-vault")]
+        public async Task<IActionResult> CreateFNBInstitutionalVault([FromBody] FNBInstitutionalVaultRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("FNBInstitutionalVaultCreationInitiated", new
+                {
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit,
+                    excludeInvestec = true
+                });
+
+                var vaultResult = await _vaultHandler.CreateFNBInstitutionalVaultAsync(
+                    request.CustodianId,
+                    request.VaultAmount,
+                    request.VaultType,
+                    request.WeeklyLimit,
+                    request.AuthorizedSigners,
+                    request.MultiSignatureThreshold,
+                    request.ExcludeInvestec
+                );
+
+                await _auditTrail.LogAsync("FNBInstitutionalVaultCreated", new
+                {
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit,
+                    investecExcluded = true
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    currency = "ZAR",
+                    bankName = "First National Bank",
+                    swiftCode = "FIRNZAJJ",
+                    country = "South Africa",
+                    vaultType = request.VaultType,
+                    authorizedSigners = request.AuthorizedSigners,
+                    multiSignatureThreshold = request.MultiSignatureThreshold,
+                    weeklyTransferLimit = request.WeeklyLimit,
+                    investecExcluded = true,
+                    status = "active",
+                    message = "FNB institutional vault created successfully with 50B ZAR capacity (Investec excluded)",
+                    vaulted = "koreid"
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("FNBInstitutionalVaultCreationError", new { error = ex.Message, request });
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
@@ -542,6 +528,77 @@ namespace KoreNet.API.Controllers
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("CitibankInstitutionalVaultCreationError", new { error = ex.Message, request });
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("equity-uganda/create-institutional-vault")]
+        public async Task<IActionResult> CreateEquityUgandaInstitutionalVault([FromBody] EquityUgandaInstitutionalVaultRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreationInitiated", new
+                {
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit,
+                    accountName = request.AccountName,
+                    accountNumber = request.AccountNumber
+                });
+
+                var vaultResult = await _vaultHandler.CreateEquityUgandaInstitutionalVaultAsync(
+                    request.CustodianId,
+                    request.VaultAmount,
+                    request.VaultType,
+                    request.WeeklyLimit,
+                    request.AuthorizedSigners,
+                    request.MultiSignatureThreshold,
+                    request.AccountName,
+                    request.AccountNumber,
+                    request.EnableEscrow,
+                    request.EnableLedgerSync,
+                    request.EnableSTP
+                );
+
+                await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreated", new
+                {
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    vaultType = request.VaultType,
+                    weeklyLimit = request.WeeklyLimit,
+                    accountName = request.AccountName,
+                    accountNumber = request.AccountNumber
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    vaultId = vaultResult.VaultId,
+                    custodianId = request.CustodianId,
+                    vaultAmount = request.VaultAmount,
+                    currency = "USD",
+                    bankName = "EQUITY BANK UGANDA",
+                    swiftCode = "EQBLUKA",
+                    country = "Uganda",
+                    vaultType = request.VaultType,
+                    authorizedSigners = request.AuthorizedSigners,
+                    multiSignatureThreshold = request.MultiSignatureThreshold,
+                    weeklyTransferLimit = request.WeeklyLimit,
+                    accountName = request.AccountName,
+                    accountNumber = request.AccountNumber,
+                    escrowEnabled = request.EnableEscrow,
+                    ledgerSyncEnabled = request.EnableLedgerSync,
+                    stpEnabled = request.EnableSTP,
+                    status = "active",
+                    message = "Equity Bank Uganda institutional vault created successfully with 10B USD capacity and trust account facilities",
+                    vaulted = "koreid"
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("EquityUgandaInstitutionalVaultCreationError", new { error = ex.Message, request });
                 return BadRequest(new { success = false, error = ex.Message });
             }
         }
@@ -670,5 +727,52 @@ namespace KoreNet.API.Controllers
         public string SwiftCode { get; set; } = "CITIUS33XXX";
         public string BankName { get; set; } = "Citibank NA";
         public string Currency { get; set; } = "USD";
+    }
+
+    public class EquityUgandaInstitutionalVaultRequest
+    {
+        public string CustodianId { get; set; } = "equity-uganda-lens-advocates@korenet.vip";
+        public double VaultAmount { get; set; } = 10000000000; // 10B USD
+        public string VaultType { get; set; } = "institutional";
+        public double WeeklyLimit { get; set; } = 2000000000; // 2B USD weekly
+        public string[] AuthorizedSigners { get; set; } = new[] { "Bryan Maiden", "General Benjii", "LENS ADVOCATES" };
+        public int MultiSignatureThreshold { get; set; } = 2;
+        public string SwiftCode { get; set; } = "EQBLUKA";
+        public string BankName { get; set; } = "EQUITY BANK UGANDA";
+        public string Currency { get; set; } = "USD";
+        public string AccountName { get; set; } = "LENS ADVOCATES - FIRM ACCOUNT";
+        public string AccountNumber { get; set; } = "1036203201906";
+        public bool EnableEscrow { get; set; } = true;
+        public bool EnableLedgerSync { get; set; } = true;
+        public bool EnableSTP { get; set; } = true;
+        public bool EnableMoneyCreation { get; set; } = false;
+        public bool EnableGoldCertificates { get; set; } = true;
+        public bool EnableInfinityFeatures { get; set; } = true;
+    }
+
+    public class FNBInstitutionalVaultRequest
+    {
+        public string CustodianId { get; set; } = "fnb-institutional-custodian@korenet.vip";
+        public double VaultAmount { get; set; } = 50000000000; // 50B ZAR
+        public string VaultType { get; set; } = "institutional";
+        public double WeeklyLimit { get; set; } = 5000000000; // 5B ZAR weekly
+        public string[] AuthorizedSigners { get; set; } = new[] { "Bryan Maiden", "General Benjii" };
+        public int MultiSignatureThreshold { get; set; } = 2;
+        public string SwiftCode { get; set; } = "FIRNZAJJ";
+        public string BankName { get; set; } = "First National Bank";
+        public string Currency { get; set; } = "ZAR";
+        public bool ExcludeInvestec { get; set; } = true;
+    }
+
+    public class FNBFromVaultTransferRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string AccountId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string Reference { get; set; } = string.Empty;
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public string VaultSource { get; set; } = "FNB_INSTITUTIONAL";
+        public bool ExcludeInvestec { get; set; } = true;
     }
 }

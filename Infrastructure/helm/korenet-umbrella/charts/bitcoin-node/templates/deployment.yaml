@@ -44,6 +44,9 @@ spec:
             - -txindex={{ .Values.bitcoin.txIndex | int }}
             - -daemon={{ .Values.bitcoin.daemon | int }}
             - -printtoconsole={{ .Values.bitcoin.printToConsole | int }}
+            - -dbcache={{ .Values.bitcoin.dbCache | default 4096 }}
+            - -maxmempool={{ .Values.bitcoin.maxMempool | default 2048 }}
+            - -maxconnections={{ .Values.bitcoin.maxConnections | default 125 }}
           ports:
             - name: rpc
               containerPort: {{ .Values.service.rpcPort }}

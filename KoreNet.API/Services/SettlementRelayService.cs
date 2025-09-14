@@ -447,7 +447,7 @@ namespace KoreNet.API.Services
 
         public async Task ProcessStripeWebhookAsync(Stripe.Event stripeEvent, string payload)
         {
-            _logger.LogInformation("Processing Stripe webhook in settlement relay: {EventType} - {EventId}", 
+            _logger.LogInformation("Processing Stripe webhook in settlement relay: {EventType} - {EventId}",
                 stripeEvent.Type, stripeEvent.Id);
 
             try

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: Fabric.Core
+  namespace: default
+  labels:
+    app: Fabric.Core
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: Fabric.Core
+  template:
+    metadata:
+      labels:
+        app: Fabric.Core
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: Fabric.Core
+          image: korenetsacr.azurecr.io/korenet/korenet-fabric-core:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: grpc
+              containerPort: 50051
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"

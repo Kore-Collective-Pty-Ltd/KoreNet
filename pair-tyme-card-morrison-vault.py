@@ -2,6 +2,7 @@
 """
 Pair Tyme card with Morrison bank vault and sync/initialize
 Card Details: TM Mokoena, 4847 9560 0811 5208, EXP 04/28, CVV 482
+Production mode enabled
 """
 
 import requests
@@ -11,10 +12,10 @@ import os
 
 class TymeCardMorrisonPairing:
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "http://localhost:8081/api")
+        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         self.headers = {
             "Content-Type": "application/json",
-            "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"
+            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', os.getenv('KORENET_API_TOKEN', 'dev-token'))}"
         }
         
     def create_morrison_vault(self):
@@ -26,7 +27,8 @@ class TymeCardMorrisonPairing:
             "currency": "ZAR",
             "vaultName": "Morrison Vault - TM Mokoena - 50M ZAR",
             "multiSigThreshold": 2,
-            "authorizedSigners": ["bryan-maiden", "general-benjii", "thabiso-mokoena"]
+            "authorizedSigners": ["bryan-maiden", "general-benjii", "thabiso-mokoena"],
+            "productionMode": True
         }
         
         print("1. Creating Morrison vault for TM Mokoena...")
@@ -45,6 +47,7 @@ class TymeCardMorrisonPairing:
                 print(f"   Owner: {vault_payload['ownerId']}")
                 print(f"   Balance: {vault_payload['initialBalance']:,.2f} {vault_payload['currency']}")
                 print(f"   Signers: {', '.join(vault_payload['authorizedSigners'])}")
+                print(f"   Production Mode: {vault_payload['productionMode']}")
                 return vault_id
             else:
                 print(f"❌ Vault creation failed: {response.status_code} - {response.text}")
@@ -61,7 +64,9 @@ class TymeCardMorrisonPairing:
             "cardNumber": "4847956008115208",
             "expiryDate": "04/28",
             "cvv": "482",
-            "cardholderName": "TM Mokoena"
+            "cardholderName": "TM Mokoena",
+            "vaultPrimarySource": True,
+            "productionMode": True
         }
         
         print("2. Pairing Tyme card with Morrison vault...")
@@ -162,10 +167,11 @@ def main():
     pairing_service = TymeCardMorrisonPairing()
     
     print("=" * 80)
-    print("TYME CARD MORRISON VAULT PAIRING & SYNC INITIALIZATION")
+    print("TYME CARD MORRISON VAULT PAIRING & SYNC INITIALIZATION - PRODUCTION MODE")
     print("=" * 80)
     print("Card: TM Mokoena, 4847 9560 0811 5208, EXP 04/28, CVV 482")
     print("Target: Morrison Bank Vault with TymeBank Integration")
+    print("Mode: PRODUCTION")
     print("=" * 80)
     print()
     
@@ -197,6 +203,7 @@ def main():
         print(f"   - Bank Account: 510-022-85785 (TymeBank)")
         print(f"   - Branch Code: 678910")
         print(f"   - Status: Paired, Synchronized, and Initialized")
+        print(f"   - Production Mode: ENABLED")
         print()
         print("✅ Card is ready for transactions through Morrison vault")
         
@@ -208,6 +215,7 @@ def main():
             "bank_account": "510-022-85785",
             "branch_code": "678910",
             "status": "paired_synchronized_initialized",
+            "production_mode": True,
             "timestamp": datetime.now().isoformat()
         }
         

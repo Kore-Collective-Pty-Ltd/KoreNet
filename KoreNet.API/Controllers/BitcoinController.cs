@@ -41,14 +41,14 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var nodeUrl = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"] ?? 
-                             _configuration["BitcoinNode:Url"] ?? 
+                var nodeUrl = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"] ??
+                             _configuration["BitcoinNode:Url"] ??
                              "http://bitcoin-node:8332";
 
-                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"] ?? 
+                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"] ??
                              _configuration["BitcoinNode:RpcUser"] ?? "bitcoin";
-                
-                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"] ?? 
+
+                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"] ??
                                  _configuration["BitcoinNode:RpcPassword"] ?? "bitcoin123";
 
                 var blockchainInfoData = new
@@ -65,7 +65,7 @@ namespace KoreNet.API.Controllers
                 if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
                 {
                     var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
-                    _httpClient.DefaultRequestHeaders.Authorization = 
+                    _httpClient.DefaultRequestHeaders.Authorization =
                         new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
                 }
 
@@ -105,7 +105,7 @@ namespace KoreNet.API.Controllers
                 else
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    
+
                     await _auditTrail.LogAsync("BitcoinNodeStatusError", new
                     {
                         statusCode = response.StatusCode,
@@ -149,12 +149,12 @@ namespace KoreNet.API.Controllers
                 }
 
                 var nodeStatus = await GetNodeStatusInternal();
-                
+
                 if (nodeStatus.Status == "synced")
                 {
                     var validatorResult = await _bitcoinValidator.CreateBitcoinTransactionAsync(
-                        request.ToAddress, 
-                        request.AmountBTC, 
+                        request.ToAddress,
+                        request.AmountBTC,
                         "BTC");
 
                     if (validatorResult.Success)
@@ -340,17 +340,21 @@ namespace KoreNet.API.Controllers
 
                 if (network == "bitcoin" || network == "full_node")
                 {
+                    var bitcoinStatusResult = await _bitcoinValidator.GetTransactionStatusAsync(txId);
+
                     return Ok(new
                     {
                         txid = txId,
-                        status = "pending",
-                        confirmations = 0,
+                        status = bitcoinStatusResult.Status,
+                        confirmations = bitcoinStatusResult.Confirmations,
+                        amount = bitcoinStatusResult.Amount,
+                        fee = bitcoinStatusResult.Fee,
                         network = "bitcoin"
                     });
                 }
 
                 var statusResult = await _blockchainService.GetTransactionStatusAsync(txId, network);
-                
+
                 return Ok(new
                 {
                     txid = txId,
@@ -389,6 +393,192 @@ namespace KoreNet.API.Controllers
                 return ("error", 0);
             }
         }
+
+        [HttpGet("fees/estimate")]
+        [AllowAnonymous]
+        public async Task<IActionResult> EstimateFees([FromQuery] string priority = "standard")
+        {
+            try
+            {
+                var feeEstimate = await _bitcoinValidator.EstimateDynamicFeeAsync(priority);
+
+                if (feeEstimate.Success)
+                {
+                    return Ok(new
+                    {
+                        priority = feeEstimate.Priority,
+                        recommendedFeeRate = feeEstimate.RecommendedFeeRate,
+                        estimatedConfirmationTime = feeEstimate.EstimatedConfirmationTime,
+                        timestamp = feeEstimate.Timestamp
+                    });
+                }
+
+                return StatusCode(500, new { error = feeEstimate.Error });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinFeeEstimationEndpointError", new { error = ex.Message, priority });
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("utxo/consolidate")]
+        [Authorize]
+        public async Task<IActionResult> ConsolidateUtxos([FromQuery] int minUtxoCount = 10)
+        {
+            try
+            {
+                var consolidationResult = await _bitcoinValidator.ConsolidateUtxosAsync(minUtxoCount);
+
+                if (consolidationResult.Success)
+                {
+                    return Ok(new
+                    {
+                        consolidatedUtxoCount = consolidationResult.ConsolidatedUtxoCount,
+                        totalAmountConsolidated = consolidationResult.TotalAmountConsolidated,
+                        consolidationTxHash = consolidationResult.ConsolidationTxHash,
+                        estimatedFeeSaved = consolidationResult.EstimatedFeeSaved
+                    });
+                }
+
+                return StatusCode(500, new { error = consolidationResult.Error });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinUtxoConsolidationEndpointError", new { error = ex.Message, minUtxoCount });
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("address/{address}/validate")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ValidateAddress(string address)
+        {
+            try
+            {
+                var validationResult = await _bitcoinValidator.ValidateBitcoinAddressAsync(address);
+
+                return Ok(new
+                {
+                    address = validationResult.Address,
+                    isValid = validationResult.IsValid,
+                    addressType = validationResult.AddressType,
+                    success = validationResult.Success
+                });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinAddressValidationEndpointError", new { error = ex.Message, address });
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("wallet/balance")]
+        [Authorize]
+        public async Task<IActionResult> GetWalletBalance()
+        {
+            try
+            {
+                var balanceResult = await _bitcoinValidator.GetWalletBalanceAsync();
+
+                if (balanceResult.Success)
+                {
+                    return Ok(new
+                    {
+                        confirmedBalance = balanceResult.ConfirmedBalance,
+                        unconfirmedBalance = balanceResult.UnconfirmedBalance,
+                        totalBalance = balanceResult.TotalBalance
+                    });
+                }
+
+                return StatusCode(500, new { error = balanceResult.Error });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinWalletBalanceEndpointError", new { error = ex.Message });
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("mempool/info")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetMempoolInfo()
+        {
+            try
+            {
+                var mempoolResult = await _bitcoinValidator.GetMempoolInfoAsync();
+
+                if (mempoolResult.Success)
+                {
+                    return Ok(new
+                    {
+                        transactionCount = mempoolResult.TransactionCount,
+                        mempoolSizeBytes = mempoolResult.MempoolSizeBytes,
+                        minimumFeeRate = mempoolResult.MinimumFeeRate
+                    });
+                }
+
+                return StatusCode(500, new { error = mempoolResult.Error });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinMempoolInfoEndpointError", new { error = ex.Message });
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("send/custom-fee")]
+        [Authorize]
+        public async Task<IActionResult> SendBitcoinWithCustomFee([FromBody] BitcoinCustomFeeRequest request)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(request.ToAddress) || request.AmountBTC <= 0 || request.FeeRate <= 0)
+                {
+                    return BadRequest(new { error = "Invalid request parameters" });
+                }
+
+                var result = await _bitcoinValidator.CreateBitcoinTransactionWithCustomFeeAsync(
+                    request.ToAddress,
+                    request.AmountBTC,
+                    "BTC",
+                    request.FeeRate);
+
+                if (result.Success)
+                {
+                    await _auditTrail.LogAsync("BitcoinCustomFeeTransactionSuccess", new
+                    {
+                        toAddress = request.ToAddress,
+                        amountBTC = request.AmountBTC,
+                        customFeeRate = request.FeeRate,
+                        txId = result.TransactionHash,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return Ok(new
+                    {
+                        txid = result.TransactionHash,
+                        status = "broadcasted",
+                        feeRate = request.FeeRate
+                    });
+                }
+
+                return StatusCode(500, new { error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("BitcoinCustomFeeTransactionError", new
+                {
+                    error = ex.Message,
+                    toAddress = request.ToAddress,
+                    amountBTC = request.AmountBTC,
+                    feeRate = request.FeeRate,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
     }
 
     public class BitcoinSendRequest
@@ -397,5 +587,13 @@ namespace KoreNet.API.Controllers
         public string ToAddress { get; set; } = string.Empty;
         public double AmountBTC { get; set; }
         public string Priority { get; set; } = "standard";
+    }
+
+    public class BitcoinCustomFeeRequest
+    {
+        public string FromAccount { get; set; } = string.Empty;
+        public string ToAddress { get; set; } = string.Empty;
+        public double AmountBTC { get; set; }
+        public int FeeRate { get; set; }
     }
 }

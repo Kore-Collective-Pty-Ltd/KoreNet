@@ -3,14 +3,17 @@ import requests
 import json
 import jwt
 import datetime
+import os
 from typing import Dict, Any
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
 
-API_BASE_URL = "https://api.korenet.cloud/api/transfer"
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE_URL = "http://localhost:8081/api"
 
 def generate_jwt_token() -> str:
     """Generate a JWT token for authentication"""
@@ -49,7 +52,7 @@ def make_transfer_request(endpoint: str, payload: Dict[str, Any]) -> Dict[str, A
         }
     ]
     
-    url = f"{API_BASE_URL}/{endpoint}"
+    url = f"{API_BASE_URL}/transfer/{endpoint}"
     
     for approach in approaches:
         try:
@@ -78,12 +81,12 @@ def make_transfer_request(endpoint: str, payload: Dict[str, Any]) -> Dict[str, A
 def test_api_connectivity():
     """Test basic API connectivity"""
     try:
-        health_response = requests.get("https://api.korenet.cloud/health", timeout=10)
+        health_response = requests.get(API_BASE_URL.replace("/api", "") + "/health", timeout=10)
         print(f"Health check: {health_response.status_code}")
         
         test_urls = [
-            "https://api.korenet.cloud/api/transfer/nedbank-from-vault",
-            "https://api.korenet.cloud/api/transfer/capitec-from-vault"
+            f"{API_BASE_URL}/transfer/nedbank-from-vault",
+            f"{API_BASE_URL}/transfer/capitec-from-vault"
         ]
         
         for url in test_urls:
@@ -177,7 +180,7 @@ def main():
         "Signers": ["Bryan Maiden"],
         "SwiftCode": "TRWIBEB1XXX",
         "BeneficiaryName": "infiinnitepowersystemsllc",
-        "WiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"
+        "WiseApiToken": os.getenv("WiseBusiness__ApiToken") or os.getenv("WISE_BUSINESS_API_TOKEN") or ""
     }
     
     results = []

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: isdo-module
+  namespace: default
+  labels:
+    app: isdo-module
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: isdo-module
+  template:
+    metadata:
+      labels:
+        app: isdo-module
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: isdo-module
+          image: korenetsacr.azurecr.io/korenet/isdo-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"

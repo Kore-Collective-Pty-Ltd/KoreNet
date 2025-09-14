@@ -332,6 +332,8 @@ namespace KoreOracle.Module.Services
                 "DAILY" => 1440,
                 _ => 60
             };
+        }
+
         public OracleDataService(
             ILogger<OracleDataService> logger,
             IAuditTrail auditTrail,
@@ -380,7 +382,7 @@ namespace KoreOracle.Module.Services
             return response;
         }
 
-        public async Task<AssetPricingResponse> GetAssetPricingAsync(AssetPricingRequest request)
+        public async Task<AssetPricingResponse> GetAssetPricingAsync(KoreOracle.Module.Protos.AssetPricingRequest request)
         {
             _logger.LogInformation("Processing asset pricing request for {AssetKoreId} of type {AssetType}",
                 request.AssetKoreId, request.AssetType);
@@ -408,7 +410,7 @@ namespace KoreOracle.Module.Services
             return response;
         }
 
-        public async Task<BondMaturityResponse> GetBondMaturityAsync(BondMaturityRequest request)
+        public async Task<BondMaturityResponse> GetBondMaturityAsync(KoreOracle.Module.Protos.BondMaturityRequest request)
         {
             _logger.LogInformation("Processing bond maturity analysis for {BondKoreId}", request.BondKoreId);
 
@@ -458,7 +460,7 @@ namespace KoreOracle.Module.Services
             return response;
         }
 
-        public async Task<RealWorldDataResponse> GetRealWorldDataAsync(RealWorldDataRequest request)
+        public async Task<RealWorldDataResponse> GetRealWorldDataAsync(KoreOracle.Module.Protos.RealWorldDataRequest request)
         {
             _logger.LogInformation("Processing real-world data request for {DataKoreId} of type {DataType}",
                 request.DataKoreId, request.DataType);
@@ -505,7 +507,7 @@ namespace KoreOracle.Module.Services
             return targetRate / baseRate;
         }
 
-        private async Task<(double CurrentPrice, double FairValue, double Volatility, List<PriceComponent> Components)> CalculateAssetPricing(AssetPricingRequest request)
+        private async Task<(double CurrentPrice, double FairValue, double Volatility, List<PriceComponent> Components)> CalculateAssetPricing(KoreOracle.Module.Protos.AssetPricingRequest request)
         {
             await Task.Delay(100);
 
@@ -532,7 +534,7 @@ namespace KoreOracle.Module.Services
             return (currentPrice, fairValue, volatility, components);
         }
 
-        private async Task<(double YieldToMaturity, double Duration, double Convexity, string CreditRating, double DefaultProbability)> AnalyzeBondMaturity(BondMaturityRequest request)
+        private async Task<(double YieldToMaturity, double Duration, double Convexity, string CreditRating, double DefaultProbability)> AnalyzeBondMaturity(KoreOracle.Module.Protos.BondMaturityRequest request)
         {
             await Task.Delay(75);
 
@@ -571,7 +573,7 @@ namespace KoreOracle.Module.Services
             return predictions;
         }
 
-        private async Task<List<DataPoint>> FetchRealWorldData(RealWorldDataRequest request)
+        private async Task<List<DataPoint>> FetchRealWorldData(KoreOracle.Module.Protos.RealWorldDataRequest request)
         {
             await Task.Delay(150);
 
