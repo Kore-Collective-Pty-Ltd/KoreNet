@@ -382,6 +382,7 @@ def generate_comprehensive_pdf_documentation(result, pacs008_message, uetr, tran
     
     try:
         from generate_99m_pacs008_comprehensive_pdf import ComprehensivePACS008PDFGenerator
+        from implement_blackscreen_capture import generate_blackscreen_capture_data
         
         transfer_data = {
             "transfer_summary": {
@@ -400,13 +401,20 @@ def generate_comprehensive_pdf_documentation(result, pacs008_message, uetr, tran
                 "real_time_settlement": True,
                 "settlement_mode": "T+0",
                 "mt199_nudge_capability": True
-            }
+            },
+            "transfer_id": transaction_ref,
+            "from_account": MARJORIE_INVESTEC_NOSTRO,
+            "to_account": HSBC_HK_DESTINATION
         }
+        
+        logger.info("📸 Capturing blackscreen data...")
+        blackscreen_data = generate_blackscreen_capture_data(transfer_data)
         
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         pdf_filename = f"comprehensive_16b_pacs008_transfer_documentation_{timestamp}.pdf"
         
         generator = ComprehensivePACS008PDFGenerator(transfer_data)
+        generator.blackscreen_data = blackscreen_data.get('blackscreen_capture', {})
         generator.generate_comprehensive_pdf(pdf_filename)
         
         logger.info(f"✅ Comprehensive PDF generated: {pdf_filename}")
