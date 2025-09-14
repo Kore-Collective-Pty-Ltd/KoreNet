@@ -190,7 +190,6 @@ namespace KoreNet.API.Controllers
             foreach (var vault in syncedVaults)
             {
                 var vaultType = GetVaultType(vault.VaultName);
-                var koreCertLevel = GetKoreCertLevel((decimal)vault.ComplianceScore);
                 var koreCertLevel = (double)vault.ComplianceScore switch
                 {
                     >= 95.0 => "A1 (Verified)",
