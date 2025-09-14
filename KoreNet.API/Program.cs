@@ -27,6 +27,9 @@ using KoreVault.Master.Extensions;
 using System.Net;
 using System.Net.Http;
 using System.Linq;
+using Common.Fabric.KoreChain;
+using System;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -107,6 +110,15 @@ builder.Services.Configure<BankingOptions>(
 
 builder.Services.Configure<GovernanceOptions>(
     builder.Configuration.GetSection(GovernanceOptions.SectionName));
+
+builder.Services.AddSingleton<IKoreChainClient>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var opts = new KoreChainOptions();
+    cfg.GetSection("KoreChain").Bind(opts);
+    var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
+    return new KoreChainHttpClient(http, opts);
+});
 
 builder.Services.AddKoreVaultMasterServices();
 builder.Services.AddUllServices(builder.Configuration);
