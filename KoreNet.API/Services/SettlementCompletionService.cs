@@ -9,6 +9,7 @@ using KoreNet.API.Services.Idempotency;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Fabric.Data.Repositories;
 
 namespace KoreNet.API.Services
 {
@@ -18,13 +19,17 @@ namespace KoreNet.API.Services
         private readonly IEventPublisher _events;
         private readonly ISettlementIdempotencyStore _idemp;
         private readonly IConfiguration _config;
+        private readonly IHostEnvironment _env;
+        private readonly IULLRepository _ull;
 
-        public SettlementCompletionService(ILogger<SettlementCompletionService> logger, IEventPublisher events, ISettlementIdempotencyStore idemp, IConfiguration config)
+        public SettlementCompletionService(ILogger<SettlementCompletionService> logger, IEventPublisher events, ISettlementIdempotencyStore idemp, IConfiguration config, IHostEnvironment env, IULLRepository ull)
         {
             _logger = logger;
             _events = events;
             _idemp = idemp;
             _config = config;
+            _env = env;
+            _ull = ull;
         }
 
         public async Task<OrchestrationResult> CompleteAsync(SettlementCompleteRequest req, CancellationToken ct = default)
@@ -52,8 +57,14 @@ namespace KoreNet.API.Services
             await _events.PublishAsync("settlement.completion", new { type = SettlementEventNames.RecipientAvailableConfirmed, uetr = req.Uetr, pid = req.Pid, koreId }, ct);
             events.Add(SettlementEventNames.RecipientAvailableConfirmed);
 
-            await _events.PublishAsync("settlement.completion", new { type = SettlementEventNames.AntiTamperLocked, uetr = req.Uetr, pid = req.Pid, koreId }, ct);
-            events.Add(SettlementEventNames.AntiTamperLocked);
+            if (string.Equals(_env.EnvironmentName, "Production", StringComparison.OrdinalIgnoreCase))
+            {
+                var anchor = await _ull.AnchorTamperLockAsync(req.Uetr, req.Pid, koreId, Array.Empty<(string, string, string)>(), ct);
+                artifacts.Add(new ArtifactRecord(Guid.NewGuid().ToString("N"), ArtifactType.TamperLockCertJson.ToString(), $"urn:korechain:tx:{anchor.TxId}", anchor.AnchorHash, koreId, anchor.Timestamp));
+                await _events.PublishAsync("settlement.completion", new { type = SettlementEventNames.AntiTamperLocked, uetr = req.Uetr, pid = req.Pid, koreId, anchor.AnchorHash, anchor.TxId, anchor.Network }, ct);
+                events.Add(SettlementEventNames.AntiTamperLocked);
+                await _ull.BroadcastAsync(koreId, req.Uetr, req.Pid, anchor.TxId, ct);
+            }
 
             await _events.PublishAsync("settlement.completion", new { type = SettlementEventNames.ReportPackReady, uetr = req.Uetr, pid = req.Pid, koreId }, ct);
             events.Add(SettlementEventNames.ReportPackReady);
