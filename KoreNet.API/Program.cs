@@ -112,6 +112,23 @@ builder.Services.AddKoreVaultMasterServices();
 builder.Services.AddUllServices(builder.Configuration);
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var rabbitLogger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Messaging.RabbitMqEventPublisher>>();
+    var redisLogger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Messaging.RedisEventPublisher>>();
+    var grpcLogger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Messaging.GrpcEventPublisher>>();
+    var failLogger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Messaging.FailoverEventPublisher>>();
+
+    var providers = new System.Collections.Generic.List<KoreNet.API.Messaging.IEventPublisher>
+    {
+        new KoreNet.API.Messaging.RabbitMqEventPublisher(cfg, rabbitLogger),
+        new KoreNet.API.Messaging.RedisEventPublisher(cfg, redisLogger),
+        new KoreNet.API.Messaging.GrpcEventPublisher(cfg, grpcLogger)
+    };
+    return new KoreNet.API.Messaging.FailoverEventPublisher(failLogger, providers);
+});
+builder.Services.AddScoped<KoreNet.API.Services.SettlementCompletionService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -260,7 +277,12 @@ builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, Kore
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfJobQueue, KoreNet.API.Services.InMemoryPdfJobQueue>();
 builder.Services.AddHostedService<KoreNet.API.Services.PdfJobWorker>();
 builder.Services.AddSingleton<KoreNet.API.Services.IWalletService, KoreNet.API.Services.WalletService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IIdempotencyStore, KoreNet.API.Services.InMemoryIdempotencyStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Idempotency.ISettlementIdempotencyStore>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var primary = new KoreNet.API.Services.Idempotency.RedisIdempotencyStore(cfg);
+    return new KoreNet.API.Services.Idempotency.BlobBackupIdempotencyStore(cfg, primary);
+});
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
