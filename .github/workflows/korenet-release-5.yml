@@ -1,0 +1,134 @@
+name: KoreNet Release Deploy
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'charts/**'
+      - '**/values*.yml'
+      - '**/values*.yaml'
+      - 'korenet*/**'
+      - 'base_images.json'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to deploy"
+        required: true
+        default: "5.0.0"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RG:  korenetprod
+  AKS: akskoreneet
+  NS:  korenet
+  ACR_NAME:  korenetsacr
+  ACR_LOGIN: korenetsacr.azurecr.io
+
+  # Use AZURE_* secrets per your repo configuration
+  AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  AZ_TENANT_ID:       ${{ secrets.AZURE_TENANT_ID }}
+  AZ_CLIENT_ID:       ${{ secrets.AZURE_CLIENT_ID }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZ_CLIENT_ID }}
+          tenant-id: ${{ env.AZ_TENANT_ID }}
+          subscription-id: ${{ env.AZ_SUBSCRIPTION_ID }}
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RG }}
+          cluster-name: ${{ env.AKS }}
+
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: ACR login
+        run: az acr login --name "${{ env.ACR_NAME }}"
+
+      - name: Use base_images.json if present, else derive from tree (+ seed)
+        id: images
+        env:
+          TAG: ${{ github.event.inputs.tag || '5.0.0' }}
+        run: |
+          set -euo pipefail
+          if [[ -f base_images.json ]]; then
+            jq -r '.[]' base_images.json > names.txt
+          else
+            find . -maxdepth 1 -type d -name 'korenet*' -printf '%f\n' \
+              | sed -E 's/^korenet//' | sort -u > names.txt
+            printf "%s\n" kip kip-workflow kip-sync sync sync-workflow wise vale stripe-webhook >> names.txt
+            sort -u names.txt -o names.txt
+            jq -R . < names.txt | jq -s . > base_images.json
+          fi
+          cat names.txt
+
+      - name: Build & Push images
+        env:
+          TAG: ${{ github.event.inputs.tag || '5.0.0' }}
+        run: |
+          set -euo pipefail
+          while read -r name; do
+            dir="korenet${name}"
+            image="${{ env.ACR_LOGIN }}/korenet${name}:${TAG}"
+            if [[ -d "$dir" ]]; then
+              echo "Building $image"
+              docker build -t "$image" "$dir"
+              docker push "$image"
+            else
+              echo "::warning::Missing module dir $dir; skipping"
+            fi
+          done < names.txt
+
+      - name: Helm upgrade/install (atomic)
+        run: |
+          set -euo pipefail
+          kubectl get ns "${{ env.NS }}" >/dev/null 2>&1 || kubectl create ns "${{ env.NS }}"
+          if [[ -d charts ]]; then
+            find ./charts -maxdepth 1 -mindepth 1 -type d | while read -r chart; do
+              rel="$(basename "$chart")"
+              echo "Upgrading ${rel}"
+              helm upgrade --install "${rel}" "${chart}" \
+                -n "${{ env.NS }}" --atomic --wait --timeout 15m
+            done
+          else
+            echo "::warning::No charts directory found."
+          fi
+
+      - name: Post-deploy checks
+        env:
+          TAG: ${{ github.event.inputs.tag || '5.0.0' }}
+        run: |
+          set -euo pipefail
+          echo "== Running images =="
+          kubectl get pods -n "${{ env.NS }}" -o jsonpath='{..image}' \
+            | tr -s '[:space:]' '\n' | sort -u | tee running_images.txt
+
+          echo
+          echo "== Images not on ${TAG} (if any) =="
+          if grep -v ":${TAG}$" running_images.txt; then
+            echo "::warning::Found images not on ${TAG}"
+          else
+            echo "All running images are on ${TAG}"
+          fi
+
+          echo
+          echo "== Simulation flags check (should be off) =="
+          kubectl get cm,secret -n "${{ env.NS }}" -o yaml \
+            | grep -Ei 'simulate|mock|stub|testmode' | grep -E 'true|1' \
+              && echo "::warning::Simulation flags detected" \
+              || echo "No simulation flags enabled"
