@@ -270,6 +270,8 @@ namespace KoreNet.API.Models
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
+        public string VaultSource { get; set; } = string.Empty;
+        public bool ExcludeInvestec { get; set; } = false;
     }
 
     public class FnbTransferResult
@@ -739,5 +741,35 @@ namespace KoreNet.API.Models
         public string[] SyncTargets { get; set; } = new[] { "fabric-data", "quantum-postman", "lick-engine" };
         public string SyncMode { get; set; } = "full_initialization";
         public string Jurisdiction { get; set; } = "HongKong";
+    }
+
+    public class InvestecTransferRequest
+    {
+        public string TransferId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "ZAR";
+        public string SourceAccount { get; set; } = string.Empty;
+        public string DestinationAccount { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+        public string Priority { get; set; } = "HIGH";
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public bool FlashSettlement { get; set; } = true;
+        public string SettlementMode { get; set; } = "FLASH";
+    }
+
+    public class InvestecTransferResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string ExecutionReference { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public DateTime ProcessedAt { get; set; }
+        public decimal ProcessedAmount { get; set; }
+        public string SwiftReference { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Priority { get; set; } = string.Empty;
+        public string SettlementMode { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
     }
 }
