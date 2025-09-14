@@ -25,24 +25,24 @@ env:
   ACR_NAME:  korenetsacr
   ACR_LOGIN: korenetsacr.azurecr.io
 
+  # IMPORTANT: umbrella + module chart paths
   UMBRELLA_DIR: infrastructure/helm/KoreNet-umbrella
   MODULES_CHARTS_DIR: infrastructure/helm/KoreNet-umbrella/charts
 
+  # AZURE_* secrets (as you requested)
   AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
   AZ_TENANT_ID:       ${{ secrets.AZURE_TENANT_ID }}
   AZ_CLIENT_ID:       ${{ secrets.AZURE_CLIENT_ID }}
 
 jobs:
-  plan:
+  plan-images:
     runs-on: ubuntu-latest
     outputs:
       images: ${{ steps.collect.outputs.images }}
     steps:
       - uses: actions/checkout@v4
-
       - name: Install jq
         run: sudo apt-get update && sudo apt-get install -y jq
-
       - name: Collect image names (from base_images.json OR module charts dirs)
         id: collect
         run: |
@@ -62,11 +62,11 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
-    needs: plan
+    needs: plan-images
     strategy:
       fail-fast: false
       matrix:
-        name: ${{ fromJSON(needs.plan.outputs.images) }}
+        name: ${{ fromJSON(needs.plan-images.outputs.images) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -99,9 +99,39 @@ jobs:
             echo "::warning::Missing module dir $DIR; skipping"
           fi
 
-  deploy:
+  plan-charts:
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: build
+    outputs:
+      charts: ${{ steps.collect.outputs.charts }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+      - name: Collect module chart paths under umbrella
+        id: collect
+        run: |
+          set -euo pipefail
+          if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
+            # Only keep folders that actually look like Helm charts (have Chart.yaml)
+            CHARTS=$(find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d \
+              -exec test -f "{}/Chart.yaml" ';' -print \
+              | sort -u)
+            if [[ -n "$CHARTS" ]]; then
+              printf "%s\n" "$CHARTS" | jq -R . | jq -s . > charts.json
+            else
+              echo "[]" > charts.json
+            fi
+          else
+            echo "[]" > charts.json
+          fi
+          echo "charts=$(cat charts.json)" >> "$GITHUB_OUTPUT"
+          echo "Module charts:"
+          cat charts.json
+
+  deploy-umbrella:
+    runs-on: ubuntu-latest
+    needs: build
     steps:
       - uses: actions/checkout@v4
 
@@ -124,6 +154,13 @@ jobs:
       - name: Ensure namespace
         run: kubectl get ns "${{ env.NS }}" >/dev/null 2>&1 || kubectl create ns "${{ env.NS }}"
 
+      - name: Helm dependency build (umbrella)
+        run: |
+          set -euo pipefail
+          if [[ -d "${UMBRELLA_DIR}" ]]; then
+            helm dependency build "${UMBRELLA_DIR}" || true
+          fi
+
       - name: Helm upgrade/install umbrella (atomic)
         run: |
           set -euo pipefail
@@ -134,26 +171,77 @@ jobs:
             echo "::warning::Umbrella chart dir not found at ${UMBRELLA_DIR}"
           fi
 
-      - name: Post-deploy checks
+  deploy-modules:
+    runs-on: ubuntu-latest
+    needs: [deploy-umbrella, plan-charts]
+    strategy:
+      fail-fast: false
+      matrix:
+        chart_path: ${{ fromJSON(needs.plan-charts.outputs.charts) }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZ_CLIENT_ID }}
+          tenant-id: ${{ env.AZ_TENANT_ID }}
+          subscription-id: ${{ env.AZ_SUBSCRIPTION_ID }}
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RG }}
+          cluster-name: ${{ env.AKS }}
+
+      - name: Install Helm
+        run: curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+      - name: Deploy module chart (non-fatal)
         env:
-          TAG: ${{ github.event.inputs.tag || '5.0.0' }}
+          NS: ${{ env.NS }}
         run: |
           set -euo pipefail
-          echo "== Running images =="
+          CHART="${{ matrix.chart_path }}"
+          if [[ ! -f "${CHART}/Chart.yaml" ]]; then
+            echo "::warning::Skipping ${CHART} (no Chart.yaml)"
+            exit 0
+          fi
+          REL="korenet-$(basename "${CHART}")"
+          echo "Upgrading ${REL} from ${CHART}"
+          # Non-fatal deploy: if it fails, log and continue this matrix run
+          helm upgrade --install "${REL}" "${CHART}" -n "${NS}" --wait --timeout 10m \
+            || { echo "::warning::Module deploy failed for ${REL}"; exit 0; }
+
+  post-checks:
+    runs-on: ubuntu-latest
+    needs: [deploy-umbrella, deploy-modules]
+    steps:
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RG }}
+          cluster-name: ${{ env.AKS }}
+
+      - name: Post-deploy: list running images
+        run: |
           kubectl get pods -n "${{ env.NS }}" -o jsonpath='{..image}' \
             | tr -s '[:space:]' '\n' | sort -u | tee running_images.txt
 
-          echo
-          echo "== Images not on ${TAG} (if any) =="
+      - name: Post-deploy: check all on target tag
+        env:
+          TAG: ${{ github.event.inputs.tag || '5.0.0' }}
+        run: |
           if grep -v ":${TAG}$" running_images.txt; then
             echo "::warning::Found images not on ${TAG}"
           else
             echo "All running images are on ${TAG}"
           fi
 
-          echo
-          echo "== Simulation flags check (should be off) =="
+      - name: Post-deploy: no simulation flags
+        run: |
           kubectl get cm,secret -n "${{ env.NS }}" -o yaml \
             | grep -Ei 'simulate|mock|stub|testmode' | grep -E 'true|1' \
-              && echo "::warning::Simulation flags detected" \
-              || echo "No simulation flags enabled"
+            && echo "::warning::Simulation flags detected" \
+            || echo "No simulation flags enabled"
