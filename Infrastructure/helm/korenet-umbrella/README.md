@@ -231,7 +231,7 @@ curl https://hooks.korenet.cloud/health
 
 2. **Service Communication**:
    ```bash
-   kubectl exec -it <pod-name> -n korenet -- curl http://fabric-data:5001/health
+   kubectl exec -it <pod-name> -n korenet -- curl http://korenet-fabric-data:5001/health
    ```
 
 3. **DNS Configuration**:

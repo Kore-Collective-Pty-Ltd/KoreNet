@@ -33,7 +33,7 @@ def execute_tron_transfer():
     
     try:
         response = requests.post(
-            "http://localhost:8081/api/transfer/crypto-transfer-legacy",
+            "https://api.korenet.cloud/api/transfer/crypto-transfer-legacy",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=30
@@ -74,7 +74,7 @@ def execute_ovex_transfer():
     
     try:
         response = requests.post(
-            "http://localhost:8081/api/transfer/crypto-transfer-legacy",
+            "https://api.korenet.cloud/api/transfer/crypto-transfer-legacy",
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=30

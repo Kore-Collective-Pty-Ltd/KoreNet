@@ -5,7 +5,7 @@ import re
 import time
 import sys
 
-BASE_URL = "http://localhost:8082"
+BASE_URL = "https://api.korenet.cloud/api"
 
 def test_tron_real_transaction():
     """Test that Tron transfers generate real blockchain transactions"""

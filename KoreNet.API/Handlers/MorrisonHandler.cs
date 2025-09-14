@@ -93,7 +93,7 @@ namespace KoreNet.API.Handlers
                 ExpiryDate = expiryDate,
                 CVV = cvv,
                 Provider = "Ultra Virtual Cards",
-                TestMode = true
+                TestMode = false
             };
 
             await _auditTrail.LogAsync("MorrisonUltraCardRequest", new
@@ -175,12 +175,12 @@ namespace KoreNet.API.Handlers
             }
 
             var cardId = _koreIdService.GenerateEntityKoreId();
-            
+
             try
             {
                 var encryptedCardNumber = await _encryption.EncryptAsync(cardNumber);
                 var encryptedCvv = await _encryption.EncryptAsync(cvv);
-                
+
                 var cardInfo = new
                 {
                     CardId = cardId,

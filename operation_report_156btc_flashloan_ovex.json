@@ -1,0 +1,16 @@
+{
+  "operation_id": "eabebd08-5189-4f09-bb46-38c521e6a95e",
+  "env": "production",
+  "blockchain_mode": "PRODUCTION",
+  "network": "mainnet",
+  "steps": [
+    {
+      "action": "flashloan_initiate",
+      "status_code": 404,
+      "response": ""
+    }
+  ],
+  "success": false,
+  "node_status_code": 200,
+  "node_status": "{\"status\":\"synced\",\"blockHeight\":912469}"
+}

@@ -537,7 +537,7 @@ namespace KoreBridge.Module.Services
         public async Task<AtomicSwapResponse> ExecuteAtomicSwapAsync(AtomicSwapRequest request)
         {
             var swapKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            
+
             _logger.LogInformation($"Executing atomic swap {swapKoreId} from {request.PartyAChain} to {request.PartyBChain}");
 
             await _auditTrail.LogAsync("ATOMIC_SWAP_INITIATED", swapKoreId);
@@ -556,7 +556,7 @@ namespace KoreBridge.Module.Services
         private async Task<bool> ValidateBridgeParametersAsync(BridgeValidationRequest request)
         {
             await Task.Delay(10);
-            
+
             var supportedChains = new[] { "ETHEREUM", "SOLANA", "ALGORAND", "KORECHAIN" };
             return Array.Exists(supportedChains, c => c == request.SourceChain) &&
                    Array.Exists(supportedChains, c => c == request.TargetChain) &&

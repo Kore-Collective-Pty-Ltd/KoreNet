@@ -11,7 +11,7 @@ from datetime import datetime
 def test_hsbc_vault_dissolution():
     """Test complete HSBC vault dissolution workflow"""
     
-    base_url = "http://localhost:8081/api/transfer"
+    base_url = "https://api.korenet.cloud/api/transfer"
     
     print("🧪 Testing HSBC Vault Dissolution")
     

@@ -69,7 +69,7 @@ API Health: {
 ```
 
 ### PACS Webhook Execution
-**Endpoint**: `http://localhost:8081/api/pacs/webhook`
+**Endpoint**: `https://api.korenet.cloud/api/pacs/webhook`
 
 **Request Headers**:
 ```
@@ -109,7 +109,7 @@ PACS Webhook Response: {"success":true,"message":"PACS webhook received successf
 ## Technical Infrastructure
 
 ### KoreNet API Configuration
-- **API Endpoint**: http://localhost:8081
+- **API Endpoint**: https://api.korenet.cloud/api
 - **Environment**: Production
 - **Version**: 1.0.0
 - **Server**: Kestrel

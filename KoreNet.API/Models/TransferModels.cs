@@ -380,6 +380,8 @@ namespace KoreNet.API.Models
         public bool ImmediateDrawdownExecuted { get; set; }
         public bool InsuranceWrapped { get; set; }
         public bool CallableStatus { get; set; }
+        public bool LloydsWrapped { get; set; }
+        public bool BinanceRegistered { get; set; }
         public DateTime IssuedAt { get; set; }
         public string Error { get; set; } = string.Empty;
     }
@@ -623,6 +625,8 @@ namespace KoreNet.API.Models
 
     public class BankAccountPairingRequest
     {
+        public string VaultId { get; set; } = string.Empty;
+        public string BankAccountId { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
         public string SwiftCode { get; set; } = string.Empty;
         public string AccountNumber { get; set; } = string.Empty;
@@ -665,6 +669,7 @@ namespace KoreNet.API.Models
         public bool GenerateSwiftMT103 { get; set; } = true;
         public bool EnableAuditTrail { get; set; } = true;
         public string ComplianceLevel { get; set; } = "ENHANCED";
+        public string BeneficiaryCountry { get; set; } = "SOUTH AFRICA";
     }
 
     public class NostroTransferResult
@@ -680,5 +685,59 @@ namespace KoreNet.API.Models
         public string Error { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         public string? PdfPath { get; set; }
+    }
+    public class WiseBeneficiaryRequest
+    {
+        public string AccountHolder { get; set; } = string.Empty;
+        public string Iban { get; set; } = string.Empty;
+        public string SwiftBic { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string SortCode { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string BankAddress { get; set; } = string.Empty;
+        public string Currency { get; set; } = "GBP";
+        public decimal Amount { get; set; }
+        public string Reference { get; set; } = string.Empty;
+        public bool FlashSettle { get; set; } = true;
+        public bool Anchoring { get; set; } = true;
+        public string SourceBridge { get; set; } = "vale";
+        public string PayoutRoute { get; set; } = "boc->wise-gbp";
+        public string[] Signers { get; set; } = Array.Empty<string>();
+        public bool ApprovedExecution { get; set; } = false;
+        public bool DryRun { get; set; } = false;
+    }
+
+    public class WiseBeneficiaryResult
+    {
+        public bool Success { get; set; }
+        public string TransferId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string? PdfPath { get; set; }
+        public string Mt103Base64 { get; set; } = string.Empty;
+    }
+
+    public class BOCBridgeTransferRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = "USD";
+        public string SourceBridge { get; set; } = "vale";
+        public string PayoutRoute { get; set; } = "boc->wise-gbp";
+        public bool FlashSettle { get; set; } = true;
+        public bool Anchoring { get; set; } = true;
+        public bool RealTimeSettlement { get; set; } = true;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public string Reference { get; set; } = string.Empty;
+    }
+
+    public class HSBCHKVaultSyncRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string MasterVaultId { get; set; } = "KV-MASTER-EUR-500B";
+        public string[] SyncTargets { get; set; } = new[] { "fabric-data", "quantum-postman", "lick-engine" };
+        public string SyncMode { get; set; } = "full_initialization";
+        public string Jurisdiction { get; set; } = "HongKong";
     }
 }

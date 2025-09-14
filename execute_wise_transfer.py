@@ -5,15 +5,19 @@ import jwt
 import datetime
 import os
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.getenv("JWT_SECRET", "")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
 
-API_BASE_URL = "https://api.korenet.cloud/api/transfer"
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE_URL = "http://localhost:8081/api"
 
 def generate_jwt_token() -> str:
     """Generate a JWT token for authentication"""
+    if not JWT_SECRET:
+        return ""
     payload = {
         'iss': JWT_ISSUER,
         'aud': JWT_AUDIENCE,
@@ -22,22 +26,20 @@ def generate_jwt_token() -> str:
         'sub': 'automated-transfer-system',
         'role': 'admin'
     }
-    
-    token = jwt.encode(payload, JWT_SECRET, algorithm='HS256')
-    return token
+    return jwt.encode(payload, JWT_SECRET, algorithm='HS256')
 
 def execute_wise_business_transfer():
     """Execute $50 USD transfer to infiinnitepowersystemsllc using Wise Business API"""
     
     transfer_payload = {
         "vaultId": "wise-vault-usd-001",
-        "bankAccountId": "458148146692943",  # Euro Account ID provided by user
+        "bankAccountId": os.getenv("WISE_EURO_ACCOUNT_ID", "458148146692943"),
         "amount": 50.00,
         "currency": "USD",
         "signers": ["Bryan Maiden"],
-        "swiftCode": "TRWIBEB1XXX",  # Wise SWIFT code
+        "swiftCode": "TRWIBEB1XXX",
         "beneficiaryName": "infiinnitepowersystemsllc",
-        "wiseApiToken": "9f6cefc1-4302-4d6c-b52e-274fb2337250"  # Include API token in payload
+        "wiseApiToken": os.getenv("WISE_API", "")
     }
     
     print("🏦 KoreNet Wise Business Transfer Execution")
@@ -48,15 +50,24 @@ def execute_wise_business_transfer():
     print(f"SWIFT Code: {transfer_payload['swiftCode']}")
     print("=" * 50)
     
+    jwt_token = generate_jwt_token()
     approaches = [
         {
             'name': 'JWT Token',
             'headers': {
-                'Authorization': f'Bearer {generate_jwt_token()}',
+                'Authorization': f'Bearer {jwt_token}',
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
             }
-        },
+        } if jwt_token else None,
+        {
+            'name': 'Production Token',
+            'headers': {
+                'Authorization': f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        } if os.getenv("KORENET_PROD_TOKEN") else None,
         {
             'name': 'Simple Headers',
             'headers': {
@@ -64,8 +75,9 @@ def execute_wise_business_transfer():
             }
         }
     ]
+    approaches = [a for a in approaches if a]
     
-    url = f"{API_BASE_URL}/straight-bank-transfer"
+    url = f"{API_BASE_URL}/transfer/wise-euro-account"
     
     for approach in approaches:
         try:
@@ -106,7 +118,7 @@ def test_api_connectivity():
     """Test if the KoreNet API is accessible"""
     try:
         print("\n🔍 Testing API connectivity...")
-        health_response = requests.get("https://api.korenet.cloud/health", timeout=10, verify=False)
+        health_response = requests.get(API_BASE_URL.replace("/api","") + "/health", timeout=10, verify=False)
         print(f"Health check: {health_response.status_code}")
         
         if health_response.status_code == 200:

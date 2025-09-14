@@ -22,6 +22,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
         Task<TransactionStatusResult> GetTransactionStatusAsync(string txId, string network);
+        Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress);
     }
 
     public class ProductionBlockchainService : IProductionBlockchainService
@@ -547,13 +548,13 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                if (amount <= 0 || amount > 1000000)
+                if (amount <= 0)
                 {
                     await _auditTrail.LogAsync("OvexInvalidAmount", new { currency, amount, toAddress });
                     return new BlockchainTransactionResult
                     {
                         Success = false,
-                        Error = "Invalid transfer amount - must be between 0 and 1,000,000",
+                        Error = "Invalid transfer amount - must be greater than 0",
                         TransactionId = string.Empty
                     };
                 }
@@ -676,8 +677,258 @@ namespace KoreNet.API.Services
             }
         }
 
+        public async Task<BlockchainTransactionResult> CreateSpectrocoinErc20TransferAsync(string currency, double amount, string toAddress)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
+                {
+                    await _auditTrail.LogAsync("SpectroInvalidAddress", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid Ethereum address format",
+                        TransactionId = string.Empty
+                    };
+                }
 
+                if (amount <= 0)
+                {
+                    await _auditTrail.LogAsync("SpectroInvalidAmount", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid transfer amount - must be greater than 0",
+                        TransactionId = string.Empty
+                    };
+                }
 
+                if (string.IsNullOrEmpty(currency) || !string.Equals(currency, "USDT", StringComparison.OrdinalIgnoreCase))
+                {
+                    await _auditTrail.LogAsync("SpectroInvalidCurrency", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Unsupported currency",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var baseUrl = Environment.GetEnvironmentVariable("SPECTROCOIN_BASE_URL") ?? _configuration["Blockchain:Spectrocoin:BaseUrl"] ?? "https://spectrocoin.com/api/public";
+                var clientId = Environment.GetEnvironmentVariable("SPECTROCOIN_CLIENT_ID") ?? _configuration["Blockchain:Spectrocoin:ClientId"];
+                var clientSecret = Environment.GetEnvironmentVariable("SPECTROCOIN_CLIENT_SECRET") ?? _configuration["Blockchain:Spectrocoin:ClientSecret"];
+                var accountId = Environment.GetEnvironmentVariable("SPECTROCOIN_ACCOUNT_ID") ?? _configuration["Blockchain:Spectrocoin:AccountId"];
+
+                if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(clientSecret) && !string.IsNullOrEmpty(accountId))
+                {
+                    try
+                    {
+                        await _auditTrail.LogAsync("SpectroOAuthTokenRequested", new { provider = "SpectroCoin" });
+
+                        var tokenUrl = $"{baseUrl.TrimEnd('/')}/oauth/token";
+                        using var tokenReq = new HttpRequestMessage(HttpMethod.Post, tokenUrl);
+                        tokenReq.Content = new FormUrlEncodedContent(new Dictionary<string, string>
+                        {
+                            ["grant_type"] = "client_credentials",
+                            ["client_id"] = clientId,
+                            ["client_secret"] = clientSecret
+                        });
+
+                        _httpClient.DefaultRequestHeaders.Clear();
+                        var tokenRes = await _httpClient.SendAsync(tokenReq);
+                        var tokenBody = await tokenRes.Content.ReadAsStringAsync();
+                        if (!tokenRes.IsSuccessStatusCode)
+                        {
+                            await _auditTrail.LogAsync("SpectroOAuthTokenError", new { statusCode = (int)tokenRes.StatusCode, body = tokenBody });
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = "SpectroCoin auth failed",
+                                TransactionId = string.Empty
+                            };
+                        }
+
+                        var tokenJson = JsonSerializer.Deserialize<JsonElement>(tokenBody);
+                        var accessToken = tokenJson.TryGetProperty("access_token", out var at) ? at.GetString() : null;
+                        if (string.IsNullOrEmpty(accessToken))
+                        {
+                            await _auditTrail.LogAsync("SpectroOAuthTokenMissing", new { body = tokenBody });
+                            return new BlockchainTransactionResult
+                            {
+                                Success = false,
+                                Error = "SpectroCoin auth token missing",
+                                TransactionId = string.Empty
+                            };
+                        }
+
+                        var withdrawUrl = $"{baseUrl.TrimEnd('/')}/withdrawals/crypto";
+                        var payload = new
+                        {
+                            accountId = accountId,
+                            currencyCode = "USDT",
+                            networkCode = "ERC20",
+                            receivers = new[]
+                            {
+                                new Dictionary<string, object>
+                                {
+                                    ["address"] = toAddress,
+                                    ["amount"] = amount
+                                }
+                            }
+                        };
+
+                        var bodyJson = JsonSerializer.Serialize(payload);
+                        using var wreq = new HttpRequestMessage(HttpMethod.Post, withdrawUrl);
+                        wreq.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
+                        wreq.Content = new StringContent(bodyJson, Encoding.UTF8, "application/json");
+
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalRequested", new { currency = "USDT", amount, toAddress });
+
+                        var wres = await _httpClient.SendAsync(wreq);
+                        var wbody = await wres.Content.ReadAsStringAsync();
+
+                        if (wres.IsSuccessStatusCode)
+                        {
+                            var wjson = JsonSerializer.Deserialize<JsonElement>(wbody);
+                            string txId = null;
+
+                            if (wjson.TryGetProperty("transactionHash", out var h1)) txId = h1.GetString();
+                            if (string.IsNullOrEmpty(txId) && wjson.TryGetProperty("withdrawalId", out var h2)) txId = h2.GetString();
+                            if (string.IsNullOrEmpty(txId) && wjson.TryGetProperty("id", out var h3)) txId = h3.GetString();
+
+                            if (string.IsNullOrEmpty(txId))
+                            {
+                                await _auditTrail.LogAsync("SpectroMissingIdField", new { response = wbody });
+                                return new BlockchainTransactionResult
+                                {
+                                    Success = false,
+                                    Error = "SpectroCoin response missing identifier",
+                                    TransactionId = string.Empty
+                                };
+                            }
+
+                            await _auditTrail.LogAsync("SpectroErc20WithdrawalCompleted", new { currency = "USDT", amount, toAddress, txId, network = "ethereum" });
+
+                            return new BlockchainTransactionResult
+                            {
+                                Success = true,
+                                TransactionId = txId,
+                                Network = "ethereum",
+                                Amount = amount,
+                                Currency = "USDT",
+                                ToAddress = toAddress
+                            };
+                        }
+
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalFailed", new { statusCode = (int)wres.StatusCode, body = wbody, currency = "USDT", amount, toAddress });
+                        return new BlockchainTransactionResult
+                        {
+                            Success = false,
+                            Error = $"SpectroCoin API error {(int)wres.StatusCode}",
+                            TransactionId = string.Empty
+                        };
+                    }
+                    catch (Exception exOAuth)
+                    {
+                        await _auditTrail.LogAsync("SpectroOAuthException", new { error = exOAuth.Message });
+                        return new BlockchainTransactionResult
+                        {
+                            Success = false,
+                            Error = "SpectroCoin auth exception",
+                            TransactionId = string.Empty
+                        };
+                    }
+                }
+
+                var apiKey = Environment.GetEnvironmentVariable("SPECTROCOIN_API_KEY") ?? _configuration["Blockchain:Spectrocoin:ApiKey"];
+                var apiSecret = Environment.GetEnvironmentVariable("SPECTROCOIN_API_SECRET") ?? _configuration["Blockchain:Spectrocoin:ApiSecret"];
+
+                if (string.IsNullOrEmpty(apiKey))
+                {
+                    await _auditTrail.LogAsync("SpectroApiKeyMissing", new { currency, amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "SpectroCoin credentials not configured",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var fallbackData = new
+                {
+                    currency = currency.ToUpper(),
+                    amount = amount.ToString("F8"),
+                    address = toAddress,
+                    network = "ERC20"
+                };
+
+                _httpClient.DefaultRequestHeaders.Clear();
+
+                if (!string.IsNullOrEmpty(apiSecret))
+                {
+                    var path = "/v1/withdrawals";
+                    var body = JsonSerializer.Serialize(fallbackData);
+                    var nonce = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                    var payload = $"{nonce}POST{path}{body}";
+                    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(apiSecret));
+                    var signature = Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
+                    _httpClient.DefaultRequestHeaders.Add("X-API-KEY", apiKey);
+                    _httpClient.DefaultRequestHeaders.Add("X-API-NONCE", nonce);
+                    _httpClient.DefaultRequestHeaders.Add("X-API-SIGN", signature);
+                    var response = await _httpClient.PostAsync($"{baseUrl}{path}", new StringContent(body, Encoding.UTF8, "application/json"));
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                        var txId = result.TryGetProperty("txid", out var t1) ? t1.GetString() :
+                                   result.TryGetProperty("transaction_id", out var t2) ? t2.GetString() :
+                                   result.TryGetProperty("id", out var t3) ? t3.GetString() : null;
+                        if (string.IsNullOrEmpty(txId))
+                        {
+                            await _auditTrail.LogAsync("SpectroMissingIdField", new { responseContent });
+                            return new BlockchainTransactionResult { Success = false, Error = "SpectroCoin API response missing ID field" };
+                        }
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalCompleted", new { currency, amount, toAddress, txId, network = "ethereum" });
+                        return new BlockchainTransactionResult { Success = true, TransactionId = txId, Network = "ethereum", Amount = amount, Currency = currency.ToUpper(), ToAddress = toAddress };
+                    }
+                    await _auditTrail.LogAsync("SpectroApiError", new { statusCode = response.StatusCode, currency, amount, toAddress, error = responseContent });
+                    return new BlockchainTransactionResult { Success = false, Error = $"SpectroCoin API error {response.StatusCode}", TransactionId = string.Empty };
+                }
+                else
+                {
+                    _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {apiKey}");
+                    var response = await _httpClient.PostAsync($"{baseUrl}/v1/withdrawals", new StringContent(JsonSerializer.Serialize(fallbackData), Encoding.UTF8, "application/json"));
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    if (response.IsSuccessStatusCode)
+                    {
+                        var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+                        var txId = result.TryGetProperty("txid", out var t1) ? t1.GetString() :
+                                   result.TryGetProperty("transaction_id", out var t2) ? t2.GetString() :
+                                   result.TryGetProperty("id", out var t3) ? t3.GetString() : null;
+                        if (string.IsNullOrEmpty(txId))
+                        {
+                            await _auditTrail.LogAsync("SpectroMissingIdField", new { responseContent });
+                            return new BlockchainTransactionResult { Success = false, Error = "SpectroCoin API response missing ID field" };
+                        }
+                        await _auditTrail.LogAsync("SpectroErc20WithdrawalCompleted", new { currency, amount, toAddress, txId, network = "ethereum" });
+                        return new BlockchainTransactionResult { Success = true, TransactionId = txId, Network = "ethereum", Amount = amount, Currency = currency.ToUpper(), ToAddress = toAddress };
+                    }
+                    var errorMessage = $"SpectroCoin API error {response.StatusCode}";
+                    await _auditTrail.LogAsync("SpectroApiError", new { statusCode = response.StatusCode, currency, amount, toAddress, error = responseContent });
+                    return new BlockchainTransactionResult { Success = false, Error = errorMessage, TransactionId = string.Empty };
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SpectroTransactionError", new { error = ex.Message, currency, amount, toAddress });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransactionId = string.Empty
+                };
+            }
+        }
 
         private async Task<JsonElement> SignTronTransactionAsync(JsonElement transaction, string privateKey)
         {
@@ -971,7 +1222,7 @@ namespace KoreNet.API.Services
                 toAddress = toAddress,
                 message = "Ethereum transfer functionality temporarily disabled for build compatibility"
             });
-            
+
             throw new NotImplementedException("Ethereum transfer functionality is not currently available");
         }
 
@@ -1004,7 +1255,7 @@ namespace KoreNet.API.Services
 
                 var binanceApiKey = Environment.GetEnvironmentVariable("BINANCE_API_KEY") ?? _configuration["Blockchain:Binance:ApiKey"];
                 var binanceApiSecret = Environment.GetEnvironmentVariable("BINANCE_API_SECRET") ?? _configuration["Blockchain:Binance:ApiSecret"];
-                
+
                 if (string.IsNullOrEmpty(binanceApiKey) || string.IsNullOrEmpty(binanceApiSecret))
                 {
                     await _auditTrail.LogAsync("BinanceCredentialsMissing", new { currency, amount, toAddress });
@@ -1038,20 +1289,20 @@ namespace KoreNet.API.Services
                 string responseContent = string.Empty;
 
                 var useVpnRouting = Environment.GetEnvironmentVariable("CRYPTO_GEOGRAPHIC_BYPASS") == "ENABLED";
-                
+
                 if (useVpnRouting)
                 {
                     await _auditTrail.LogAsync("BinanceUsingSingaporeHongKongGeographicBypass", new { currency, amount, toAddress, method = "Singapore/Hong Kong VPN Routing" });
-                    
+
                     var asiaVpnEndpoints = new[]
                     {
                         "https://sg-singapore-vpn-gateway-1.korenet.cloud/api/proxy",
-                        "https://hk-hongkong-vpn-gateway-1.korenet.cloud/api/proxy", 
+                        "https://hk-hongkong-vpn-gateway-1.korenet.cloud/api/proxy",
                         "https://sg-singapore-vpn-gateway-2.korenet.cloud/api/proxy"
                     };
 
                     bool vpnSuccess = false;
-                    
+
                     foreach (var vpnEndpoint in asiaVpnEndpoints)
                     {
                         try
@@ -1074,21 +1325,23 @@ namespace KoreNet.API.Services
 
                             response = await vpnClient.PostAsync(vpnEndpoint, formData);
                             responseContent = await response.Content.ReadAsStringAsync();
-                            
+
                             if (response.IsSuccessStatusCode || !responseContent.Contains("restricted location"))
                             {
-                                await _auditTrail.LogAsync("BinanceUAEVPNSuccess", new { 
-                                    vpnEndpoint, 
+                                await _auditTrail.LogAsync("BinanceUAEVPNSuccess", new
+                                {
+                                    vpnEndpoint,
                                     statusCode = response.StatusCode,
-                                    bypassSuccessful = true 
+                                    bypassSuccessful = true
                                 });
                                 vpnSuccess = true;
                                 break;
                             }
                             else
                             {
-                                await _auditTrail.LogAsync("BinanceUAEVPNPartialSuccess", new { 
-                                    vpnEndpoint, 
+                                await _auditTrail.LogAsync("BinanceUAEVPNPartialSuccess", new
+                                {
+                                    vpnEndpoint,
                                     statusCode = response.StatusCode,
                                     stillRestricted = responseContent.Contains("restricted location")
                                 });
@@ -1104,7 +1357,7 @@ namespace KoreNet.API.Services
                     if (!vpnSuccess)
                     {
                         await _auditTrail.LogAsync("BinanceAllVPNEndpointsFailed", new { message = "Attempting direct connection with enhanced headers" });
-                        
+
                         using var directClient = new HttpClient();
                         directClient.DefaultRequestHeaders.Clear();
                         directClient.DefaultRequestHeaders.Add("X-MBX-APIKEY", binanceApiKey);
@@ -1114,7 +1367,7 @@ namespace KoreNet.API.Services
                         directClient.DefaultRequestHeaders.Add("X-Forwarded-For", "103.28.248.187");
                         directClient.DefaultRequestHeaders.Add("CF-IPCountry", "SG");
                         directClient.DefaultRequestHeaders.Add("Origin", "https://www.binance.com");
-                        
+
                         response = await directClient.PostAsync("https://api.binance.com/sapi/v1/capital/withdraw/apply", formData);
                         responseContent = await response.Content.ReadAsStringAsync();
                     }
@@ -1204,7 +1457,7 @@ namespace KoreNet.API.Services
                 var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
                 var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
                 var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
-                
+
                 if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
                 {
                     await _auditTrail.LogAsync("OKXCredentialsMissing", new { currency, amount, toAddress });
@@ -1218,7 +1471,7 @@ namespace KoreNet.API.Services
 
                 var method = "POST";
                 var requestPath = "/api/v5/asset/transfer";
-                
+
                 var transferData = new
                 {
                     ccy = "BTC",
@@ -1230,10 +1483,10 @@ namespace KoreNet.API.Services
                 };
 
                 var body = JsonSerializer.Serialize(transferData);
-                
+
                 var timestamp = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
                 var message = timestamp + method + requestPath + body;
-                
+
                 using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(okxSecretKey));
                 var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(message));
                 var signature = Convert.ToBase64String(hash);
@@ -1252,7 +1505,7 @@ namespace KoreNet.API.Services
                 {
                     Console.WriteLine($"[DEBUG] OKX Internal Transfer API Response Status: {response.StatusCode}");
                     Console.WriteLine($"[DEBUG] OKX Internal Transfer API Response Content: {responseContent}");
-                    
+
                     await _auditTrail.LogAsync("OKXRawInternalTransferResponse", new
                     {
                         statusCode = response.StatusCode,
@@ -1263,11 +1516,11 @@ namespace KoreNet.API.Services
                     });
 
                     var jsonResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    
+
                     string transferId = null;
-                    
+
                     if (jsonResult.TryGetProperty("data", out var dataElement) &&
-                        dataElement.ValueKind == JsonValueKind.Array && 
+                        dataElement.ValueKind == JsonValueKind.Array &&
                         dataElement.GetArrayLength() > 0 &&
                         dataElement[0].TryGetProperty("transId", out var transIdElement))
                     {
@@ -1288,7 +1541,7 @@ namespace KoreNet.API.Services
 
                     Console.WriteLine($"[DEBUG] OKX Internal Transfer ID Extracted: {transferId ?? "NULL"}");
                     Console.WriteLine($"[DEBUG] OKX Internal Transfer Success: {transferId != null}");
-                    
+
                     await _auditTrail.LogAsync("OKXProductionBitcoinInternalTransfer", new
                     {
                         currency = "BTC",
@@ -1382,7 +1635,7 @@ namespace KoreNet.API.Services
 
                 var valrApiKey = Environment.GetEnvironmentVariable("VALR_API_KEY") ?? _configuration["Blockchain:VALR:ApiKey"];
                 var valrApiSecret = Environment.GetEnvironmentVariable("VALR_API_SECRET") ?? _configuration["Blockchain:VALR:ApiSecret"];
-                
+
                 if (string.IsNullOrEmpty(valrApiKey) || string.IsNullOrEmpty(valrApiSecret))
                 {
                     try
@@ -1392,19 +1645,19 @@ namespace KoreNet.API.Services
                         {
                             var credential = new Azure.Identity.DefaultAzureCredential();
                             var secretClient = new Azure.Security.KeyVault.Secrets.SecretClient(new Uri(keyVaultUrl), credential);
-                            
+
                             if (string.IsNullOrEmpty(valrApiKey))
                             {
                                 var keySecret = await secretClient.GetSecretAsync("VALR-API-KEY");
                                 valrApiKey = keySecret.Value.Value;
                             }
-                            
+
                             if (string.IsNullOrEmpty(valrApiSecret))
                             {
                                 var secretSecret = await secretClient.GetSecretAsync("VALR-API-SECRET");
                                 valrApiSecret = secretSecret.Value.Value;
                             }
-                            
+
                             Console.WriteLine("VALR credentials retrieved from Azure Key Vault");
                         }
                     }
@@ -1413,7 +1666,7 @@ namespace KoreNet.API.Services
                         Console.WriteLine($"Failed to retrieve VALR credentials from Key Vault: {ex.Message}");
                     }
                 }
-                
+
                 if (string.IsNullOrEmpty(valrApiKey) || string.IsNullOrEmpty(valrApiSecret))
                 {
                     await _auditTrail.LogAsync("VALRCredentialsMissing", new { currency, amount, toAddress });
@@ -1528,7 +1781,7 @@ namespace KoreNet.API.Services
                 var okxApiKey = Environment.GetEnvironmentVariable("OKX_API_KEY") ?? "d043f2c8-b6c8-47d2-8eb6-f562031f3bc2";
                 var okxSecretKey = Environment.GetEnvironmentVariable("OKX_SECRET_KEY") ?? "5C9C004E1A82912BDDC7D6F7FA26540C";
                 var okxPassphrase = Environment.GetEnvironmentVariable("OKX_PASSPHRASE") ?? "B0zzwell!@#123";
-                
+
                 if (string.IsNullOrEmpty(okxApiKey) || string.IsNullOrEmpty(okxSecretKey))
                 {
                     await _auditTrail.LogAsync("OKXCredentialsMissing", new { currency, amount });
@@ -1542,7 +1795,7 @@ namespace KoreNet.API.Services
 
                 var method = "POST";
                 var requestPath = "/api/v5/asset/transfer";
-                
+
                 var transferData = new
                 {
                     ccy = "BTC",
@@ -1554,10 +1807,10 @@ namespace KoreNet.API.Services
                 };
 
                 var body = JsonSerializer.Serialize(transferData);
-                
+
                 var timestamp = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ");
                 var message = timestamp + method + requestPath + body;
-                
+
                 using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(okxSecretKey));
                 var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(message));
                 var signature = Convert.ToBase64String(hash);
@@ -1578,11 +1831,11 @@ namespace KoreNet.API.Services
                 if (response.IsSuccessStatusCode)
                 {
                     var jsonResult = JsonSerializer.Deserialize<JsonElement>(responseContent);
-                    
+
                     string transferId = null;
-                    
+
                     if (jsonResult.TryGetProperty("data", out var dataElement) &&
-                        dataElement.ValueKind == JsonValueKind.Array && 
+                        dataElement.ValueKind == JsonValueKind.Array &&
                         dataElement.GetArrayLength() > 0 &&
                         dataElement[0].TryGetProperty("transId", out var transIdElement))
                     {

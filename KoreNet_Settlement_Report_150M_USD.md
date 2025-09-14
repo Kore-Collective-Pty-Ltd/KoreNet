@@ -124,17 +124,17 @@ Successfully migrated all KoreNet solution projects from .NET 8.0 to .NET 9.0:
 ## API Endpoints Utilized
 
 ### Primary Settlement Endpoint
-- **URL**: `http://localhost:8081/api/open-banking/webhooks/settlement`
+- **URL**: `https://api.korenet.cloud/api/open-banking/webhooks/settlement`
 - **Status**: Failed validation (missing required fields)
 - **Response**: HTTP 400 - Validation errors
 
 ### Secondary PACS Endpoint  
-- **URL**: `http://localhost:8081/api/pacs/webhook`
+- **URL**: `https://api.korenet.cloud/api/pacs/webhook`
 - **Status**: ✅ Success
 - **Response**: HTTP 200 - Settlement initiated
 
 ### Health Check Endpoint
-- **URL**: `http://localhost:8081/health`
+- **URL**: `https://api.korenet.cloud/api/health`
 - **Status**: ✅ Healthy
 - **Response**: Service operational confirmation
 
@@ -239,8 +239,8 @@ X-PACS-Message-Type: pacs.008.001.08
 ## Technical Specifications
 
 ### Service Endpoints
-- **KoreNet API**: http://localhost:8081
-- **Fabric.Data gRPC**: http://localhost:5001
+- **KoreNet API**: https://api.korenet.cloud/api
+- **Fabric.Data gRPC**: http://korenet-fabric-data:5001
 - **Protocol**: HTTP/2 enforced
 - **Authentication**: JWT Bearer tokens
 

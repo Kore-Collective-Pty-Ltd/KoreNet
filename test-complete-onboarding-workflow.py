@@ -64,7 +64,7 @@ def test_bryan_maiden_vip_onboarding():
     print("🔐 Testing Bryan Maiden VIP User Onboarding")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     
     print("\n📝 Step 1: Register Bryan Maiden as VIP User")
     registration_response = requests.post(
@@ -209,7 +209,7 @@ def test_standard_user_onboarding():
     print("\n🌐 Testing Standard User Onboarding (@korenet.cloud)")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     
     registration_response = requests.post(
         f"{base_url}/api/onboarding/register",
@@ -239,7 +239,7 @@ def test_username_collision_handling():
     print("\n🔄 Testing Username Collision Handling")
     print("=" * 60)
     
-    base_url = "http://localhost:8081"
+    base_url = "https://api.korenet.cloud/api"
     
     first_response = requests.post(
         f"{base_url}/api/onboarding/register",

@@ -21,10 +21,10 @@ info:
     email: bmaiden@gdcbs.org
 
 servers:
-  - url: http://localhost:8081/api
-    description: Local development server
   - url: https://api.korenet.cloud/api
     description: Production server
+  - url: https://api.korenet.cloud/api/dev
+    description: Development server
 
 paths:
   /pacs/008.001.08:

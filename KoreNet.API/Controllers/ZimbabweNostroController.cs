@@ -71,8 +71,9 @@ namespace KoreNet.API.Controllers
                     riskLevel = sniffSniffAnalysis.RiskLevel
                 });
 
-                return BadRequest(new { 
-                    success = false, 
+                return BadRequest(new
+                {
+                    success = false,
                     error = "Transaction blocked by SniffSniff AI - manual review required",
                     fraudScore = sniffSniffAnalysis.FraudScore,
                     riskLevel = sniffSniffAnalysis.RiskLevel
@@ -119,8 +120,9 @@ namespace KoreNet.API.Controllers
 
             if (sniffSniffAnalysis.FraudScore > 0.6)
             {
-                return BadRequest(new { 
-                    success = false, 
+                return BadRequest(new
+                {
+                    success = false,
                     error = "Nostro operation blocked by SniffSniff AI",
                     fraudScore = sniffSniffAnalysis.FraudScore
                 });
