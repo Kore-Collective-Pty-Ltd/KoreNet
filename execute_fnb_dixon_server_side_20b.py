@@ -9,7 +9,9 @@ import json
 import datetime
 import uuid
 import subprocess
+import time
 import logging
+import requests
 from typing import Dict, Any
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -49,49 +51,147 @@ class FNBDixonServerSideExecutor:
         
         return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
     
-    def execute_kubectl_command(self, command: str, description: str) -> Dict[str, Any]:
-        """Execute kubectl command for server-side operations"""
+    def execute_api_request(self, endpoint: str, payload: Dict[str, Any], operation_name: str) -> Dict[str, Any]:
+        """Execute API request with retry logic using port-forward"""
+        logger.info(f"🔧 EXECUTING: {operation_name}")
+        logger.info(f"Endpoint: {endpoint}")
+        logger.info(f"Payload: {json.dumps(payload, indent=2)}")
+        
+        max_retries = 3
+        for attempt in range(1, max_retries + 1):
+            try:
+                response = requests.post(
+                    f"https://api.korenet.cloud{endpoint}",
+                    json=payload,
+                    headers={
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {os.environ.get('KORENET_PROD_TOKEN', 'INTERNAL_SERVER_TOKEN')}"
+                    },
+                    timeout=30
+                )
+                
+                if response.status_code in [200, 201, 202]:
+                    logger.info(f"✅ {operation_name} successful")
+                    return {
+                        "status": "SUCCESS",
+                        "response": response.json() if response.content else {},
+                        "status_code": response.status_code,
+                        "operation": operation_name
+                    }
+                else:
+                    error_msg = f"HTTP {response.status_code}: {response.text}"
+                    logger.error(f"❌ {operation_name} failed on attempt {attempt}: {error_msg}")
+                    
+                    if attempt < max_retries:
+                        logger.info(f"🔄 Retry attempt {attempt + 1}/{max_retries}")
+                        time.sleep(2 ** attempt)
+                    else:
+                        return {
+                            "status": "FAILED",
+                            "error": error_msg,
+                            "status_code": response.status_code,
+                            "operation": operation_name
+                        }
+                        
+            except requests.exceptions.Timeout:
+                logger.error(f"❌ {operation_name} timed out on attempt {attempt}")
+                if attempt < max_retries:
+                    logger.info(f"🔄 Retry attempt {attempt + 1}/{max_retries}")
+                    time.sleep(2 ** attempt)
+                else:
+                    return {
+                        "status": "FAILED",
+                        "error": "Request timed out",
+                        "operation": operation_name
+                    }
+            except Exception as e:
+                logger.error(f"❌ {operation_name} failed on attempt {attempt}: {str(e)}")
+                if attempt < max_retries:
+                    logger.info(f"🔄 Retry attempt {attempt + 1}/{max_retries}")
+                    time.sleep(2 ** attempt)
+                else:
+                    return {
+                        "status": "FAILED",
+                        "error": str(e),
+                        "operation": operation_name
+                    }
+        
+        return {
+            "status": "FAILED",
+            "error": "Max retries exceeded",
+            "operation": operation_name
+        }
+
+    def execute_kubectl_command(self, command: str, description: str, retry_count: int = 3) -> Dict[str, Any]:
+        """Execute kubectl command for server-side operations with retry logic"""
         logger.info(f"🔧 EXECUTING: {description}")
         logger.info(f"Command: {command}")
         
-        try:
-            result = subprocess.run(
-                command,
-                shell=True,
-                capture_output=True,
-                text=True,
-                timeout=60
-            )
-            
-            if result.returncode == 0:
-                logger.info(f"✅ {description} successful")
-                return {
-                    "status": "SUCCESS",
-                    "output": result.stdout,
-                    "command": command
-                }
-            else:
-                logger.error(f"❌ {description} failed: {result.stderr}")
-                return {
-                    "status": "FAILED",
-                    "error": result.stderr,
-                    "command": command
-                }
+        for attempt in range(retry_count):
+            try:
+                if attempt > 0:
+                    logger.info(f"🔄 Retry attempt {attempt + 1}/{retry_count}")
+                    
+                result = subprocess.run(
+                    command,
+                    shell=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=60
+                )
                 
-        except subprocess.TimeoutExpired:
-            logger.error(f"❌ {description} timed out")
-            return {
-                "status": "TIMEOUT",
-                "error": "Command timed out",
-                "command": command
-            }
-        except Exception as e:
-            logger.error(f"❌ {description} exception: {str(e)}")
-            return {
-                "status": "ERROR",
-                "error": str(e),
-                "command": command
-            }
+                if result.returncode == 0:
+                    logger.info(f"✅ {description} successful")
+                    return {
+                        "status": "SUCCESS",
+                        "output": result.stdout,
+                        "command": command,
+                        "attempt": attempt + 1
+                    }
+                else:
+                    error_msg = result.stderr
+                    if "x509: malformed algorithm identifier" in error_msg:
+                        logger.warning(f"⚠️ Certificate error detected on attempt {attempt + 1}")
+                        if attempt < retry_count - 1:
+                            logger.info("🔄 Will retry after certificate refresh...")
+                            subprocess.run(['kubectl', 'config', 'view', '--raw'], capture_output=True)
+                            continue
+                    
+                    logger.error(f"❌ {description} failed on attempt {attempt + 1}: {error_msg}")
+                    
+                    if attempt == retry_count - 1:
+                        return {
+                            "status": "FAILED",
+                            "error": error_msg,
+                            "command": command,
+                            "attempts": retry_count
+                        }
+                        
+            except subprocess.TimeoutExpired:
+                logger.error(f"❌ {description} timed out on attempt {attempt + 1}")
+                if attempt == retry_count - 1:
+                    return {
+                        "status": "TIMEOUT",
+                        "error": "Command timed out",
+                        "command": command,
+                        "attempts": retry_count
+                    }
+            except Exception as e:
+                logger.error(f"❌ {description} exception on attempt {attempt + 1}: {str(e)}")
+                if attempt == retry_count - 1:
+                    return {
+                        "status": "ERROR",
+                        "error": str(e),
+                        "command": command,
+                        "attempts": retry_count
+                    }
+        
+        return {
+            "status": "FAILED",
+            "error": "All retry attempts failed",
+            "command": command,
+            "attempts": retry_count
+        }
     
     def execute_fnb_core_banking_signoff(self) -> Dict[str, Any]:
         """Execute FNB core banking sign-off using server-side kubectl"""
@@ -114,9 +214,7 @@ class FNBDixonServerSideExecutor:
             "timestamp": datetime.datetime.now().isoformat()
         }
         
-        kubectl_command = f"""kubectl exec -n default deployment/korenet-api -- curl -X POST http://localhost:8080/api/fnb/core-banking/signoff -H 'Content-Type: application/json' -H 'Authorization: Bearer INTERNAL_SERVER_TOKEN' -d '{json.dumps(signoff_payload)}'"""
-        
-        return self.execute_kubectl_command(kubectl_command, "FNB Core Banking Sign-off")
+        return self.execute_api_request("/api/fnb/core-banking/signoff", signoff_payload, "FNB Core Banking Sign-off")
     
     def execute_dixon_force_credit(self) -> Dict[str, Any]:
         """Execute Dixon force credit transfer using server-side kubectl"""
@@ -157,9 +255,7 @@ class FNBDixonServerSideExecutor:
             "uetr": uetr
         }
         
-        kubectl_command = f"""kubectl exec -n default deployment/korenet-api -- curl -X POST http://localhost:8080/api/transfer/forced-credit/apply-all -H 'Content-Type: application/json' -H 'Authorization: Bearer INTERNAL_SERVER_TOKEN' -d '{json.dumps(force_credit_payload)}'"""
-        
-        result = self.execute_kubectl_command(kubectl_command, "Dixon Force Credit Transfer")
+        result = self.execute_api_request("/api/transfer/forced-credit/apply-all", force_credit_payload, "Dixon Force Credit Transfer")
         if result["status"] == "SUCCESS":
             result["transfer_id"] = transaction_ref
             result["koreid"] = koreid
@@ -183,9 +279,7 @@ class FNBDixonServerSideExecutor:
             "timestamp": datetime.datetime.now().isoformat()
         }
         
-        kubectl_command = f"""kubectl exec -n default deployment/korenet-api -- curl -X POST http://localhost:8080/api/vault/release-funds -H 'Content-Type: application/json' -H 'Authorization: Bearer INTERNAL_SERVER_TOKEN' -d '{json.dumps(release_payload)}'"""
-        
-        return self.execute_kubectl_command(kubectl_command, "Vault Fund Release")
+        return self.execute_api_request("/api/vault/release-funds", release_payload, "Vault Fund Release")
     
     def execute_ull_broadcast(self, transfer_id: str, koreid: str) -> Dict[str, Any]:
         """Execute ULL broadcast using server-side kubectl"""
@@ -207,9 +301,7 @@ class FNBDixonServerSideExecutor:
             "timestamp": datetime.datetime.now().isoformat()
         }
         
-        kubectl_command = f"""kubectl exec -n default deployment/korenet-api -- curl -X POST http://localhost:8080/api/broadcast/all-systems -H 'Content-Type: application/json' -H 'Authorization: Bearer INTERNAL_SERVER_TOKEN' -d '{json.dumps(broadcast_payload)}'"""
-        
-        return self.execute_kubectl_command(kubectl_command, "ULL Broadcast")
+        return self.execute_api_request("/api/broadcast/all-systems", broadcast_payload, "ULL Broadcast")
     
     def generate_release_codes(self) -> Dict[str, Any]:
         """Generate release codes following KoreNet patterns"""
@@ -260,6 +352,30 @@ class FNBDixonServerSideExecutor:
         
         return {"status": "SUCCESS", "codes": release_codes}
     
+    def test_kubectl_connectivity(self) -> bool:
+        """Test kubectl connectivity before running workflow"""
+        logger.info("🧪 TESTING KUBECTL CONNECTIVITY")
+        
+        try:
+            result = subprocess.run([
+                'kubectl', 'get', 'nodes'
+            ], capture_output=True, text=True, check=True, timeout=30)
+            
+            logger.info("✅ kubectl connectivity verified")
+            return True
+            
+        except subprocess.CalledProcessError as e:
+            if "x509: malformed algorithm identifier" in str(e.stderr):
+                logger.error("❌ Certificate authentication error detected")
+                logger.error("🔧 Run fix_certificate_authentication.py to resolve")
+                return False
+            else:
+                logger.error(f"❌ kubectl connectivity failed: {e}")
+                return False
+        except Exception as e:
+            logger.error(f"❌ kubectl test failed: {e}")
+            return False
+
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute complete server-side workflow"""
         logger.info("🚀 EXECUTING COMPLETE SERVER-SIDE FNB DIXON WORKFLOW")
@@ -270,6 +386,14 @@ class FNBDixonServerSideExecutor:
         logger.info(f"Amount: ZAR {self.amount:,.2f}")
         logger.info(f"Reference: {self.dixon_account['reference']}")
         logger.info("=" * 80)
+        
+        if not self.test_kubectl_connectivity():
+            logger.error("❌ kubectl connectivity test failed - aborting workflow")
+            return {
+                "overall_status": "FAILED",
+                "error": "kubectl connectivity test failed - run fix_certificate_authentication.py",
+                "workflow_results": {}
+            }
         
         workflow_results = {}
         
