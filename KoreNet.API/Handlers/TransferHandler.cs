@@ -1224,8 +1224,6 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        }
-
         public async Task<TransferResult> ProcessCapitecFromVaultTransferAsync(Models.CapitecFromVaultTransferRequest request)
         {
             try
