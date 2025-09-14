@@ -1,0 +1,58 @@
+{
+  "execution_timestamp": "2025-09-13T09:42:06.483306",
+  "total_amount": 3500000.0,
+  "beneficiary_count": 2,
+  "beneficiaries": [
+    {
+      "beneficiary_name": "BFJ CONSULTING",
+      "account_number": "63143136274",
+      "amount": 2500000.0,
+      "transaction_id": "BFJ-20250913094206",
+      "kore_id": "KORE-BFJ-20250913-2274",
+      "uetr": "bfj-20250913-uetr-094206",
+      "reference": "URGENT-OPERATIONAL-LIQUIDITY-BFJ"
+    },
+    {
+      "beneficiary_name": "BRYAN MAIDEN",
+      "account_number": "63143136273",
+      "amount": 1000000.0,
+      "transaction_id": "BM-20250913094206",
+      "kore_id": "KORE-BM-20250913-6273",
+      "uetr": "bm-20250913-uetr-094206",
+      "reference": "URGENT-OPERATIONAL-LIQUIDITY-BM"
+    }
+  ],
+  "generated_pdfs": [
+    "FNB_BRANDED_DEPOSIT_SLIP_BFJ_CONSULTING_20250913_094206.pdf",
+    "FNB_BRANDED_DEPOSIT_SLIP_BRYAN_MAIDEN_20250913_094206.pdf"
+  ],
+  "ull_sync": {
+    "sync_timestamp": "2025-09-13T09:42:06.483047",
+    "target_systems": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement"
+    ],
+    "sync_status": "COMPLETED",
+    "ledger_updates": {
+      "master_vault": "SYNCHRONIZED",
+      "fnb_institutional": "SYNCHRONIZED",
+      "beneficiary_accounts": "UPDATED",
+      "compliance_ledger": "VERIFIED"
+    },
+    "broadcast_confirmations": {
+      "KoreNetwork": "ACK_RECEIVED",
+      "KorePulse": "ACK_RECEIVED",
+      "KoreGuard": "ACK_RECEIVED",
+      "KoreRouter": "ACK_RECEIVED",
+      "KoreSettlement": "ACK_RECEIVED"
+    }
+  },
+  "settlement_mode": "T+0_FLASH",
+  "vault_source": "FNB_INSTITUTIONAL",
+  "vault_id": "151225/01-02-ZAR-FNB-INST-E5F6789012AB",
+  "investec_excluded": true,
+  "status": "COMPLETED_SUCCESS"
+}
