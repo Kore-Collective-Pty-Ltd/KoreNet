@@ -191,6 +191,15 @@ namespace KoreNet.API.Controllers
             {
                 var vaultType = GetVaultType(vault.VaultName);
                 var koreCertLevel = GetKoreCertLevel((decimal)vault.ComplianceScore);
+                var koreCertLevel = (double)vault.ComplianceScore switch
+                {
+                    >= 95.0 => "A1 (Verified)",
+                    >= 90.0 => "A2",
+                    >= 85.0 => "B1",
+                    >= 80.0 => "B2",
+                    >= 75.0 => "C1",
+                    _ => "C2 (Review)"
+                };
                 var vaultId = vault.KoreId ?? string.Join(", ", vault.LocalIds);
                 
                 text += $@"
@@ -257,19 +266,6 @@ graph TD";
                 "BNYM" => "Custody",
                 "Garland_Holdings" => "Collateral",
                 _ => "Standard"
-            };
-        }
-
-        private string GetKoreCertLevel(double complianceScore)
-        {
-            return complianceScore switch
-            {
-                >= 95.0 => "A1 (Verified)",
-                >= 90.0 => "A2",
-                >= 85.0 => "B1",
-                >= 80.0 => "B2",
-                >= 75.0 => "C1",
-                _ => "C2 (Review)"
             };
         }
 
