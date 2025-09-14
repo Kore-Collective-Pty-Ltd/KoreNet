@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: governance-module
+  namespace: default
+  labels:
+    app: governance-module
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: governance-module
+  template:
+    metadata:
+      labels:
+        app: governance-module
+    spec:
+      serviceAccountName: Korenet-deploy
+      containers:
+        - name: governance-module
+          image: korenetsacr.azurecr.io/korenet/governance-service:4.5.2
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1500m"
+              memory: "2Gi"

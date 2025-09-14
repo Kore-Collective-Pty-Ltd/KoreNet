@@ -31,7 +31,7 @@ namespace KoreVault.Master.Services
         public async Task<ArbitrageOpportunityResult> DetectOpportunityAsync(ArbitrageDetectionRequest request)
         {
             var detectionId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("ArbitrageOpportunityDetectionStarted", new
             {
                 detectionId,
@@ -40,7 +40,7 @@ namespace KoreVault.Master.Services
             });
 
             var opportunities = new List<ArbitrageOpportunity>();
-            
+
             foreach (var source in request.LiquiditySources)
             {
                 var opportunity = await AnalyzeLiquiditySourceAsync(source, request);
@@ -76,7 +76,7 @@ namespace KoreVault.Master.Services
         public async Task<ArbitrageExecutionResult> ExecuteArbitrageAsync(ArbitrageExecutionRequest request)
         {
             var executionId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("ArbitrageExecutionStarted", new
             {
                 executionId,

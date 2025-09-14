@@ -25,7 +25,7 @@ def create_operational_vault():
     print(f"Multi-sig Threshold: 2")
     
     response = requests.post(
-        "http://localhost:8081/api/vault/paylockx",
+        "https://api.korenet.cloud/api/vault/paylockx",
         json=vault_payload,
         headers={"Content-Type": "application/json"}
     )
@@ -36,7 +36,7 @@ def create_operational_vault():
         print(f"✅ Vault created successfully: {vault_id}")
         
         bryan_card = requests.post(
-            f"http://localhost:8081/api/vault/{vault_id}/issue-card",
+            f"https://api.korenet.cloud/api/vault/{vault_id}/issue-card",
             json={"cardType": "kore_black", "cardholderName": "Bryan Maiden"},
             headers={"Content-Type": "application/json"}
         )
@@ -45,7 +45,7 @@ def create_operational_vault():
             print(f"✅ Kore Black card issued for Bryan: {bryan_card.json()['cardId']}")
         
         thabiso_card = requests.post(
-            f"http://localhost:8081/api/vault/{vault_id}/issue-card",
+            f"https://api.korenet.cloud/api/vault/{vault_id}/issue-card",
             json={"cardType": "ambient_black", "cardholderName": "Thabiso Mokoena"},
             headers={"Content-Type": "application/json"}
         )
@@ -54,7 +54,7 @@ def create_operational_vault():
             print(f"✅ Ambient Black card issued for Thabiso: {thabiso_card.json()['cardId']}")
         
         wallet_pairing = requests.post(
-            f"http://localhost:8081/api/vault/{vault_id}/pair-wallet",
+            f"https://api.korenet.cloud/api/vault/{vault_id}/pair-wallet",
             json={"walletAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg", "walletType": "TRC20"},
             headers={"Content-Type": "application/json"}
         )

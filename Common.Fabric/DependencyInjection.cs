@@ -1,3 +1,5 @@
+using Common.Fabric.Payments;
+
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
@@ -15,7 +17,6 @@ namespace Common.Fabric
         public static IServiceCollection AddCommonFabric(this IServiceCollection services, IConfiguration config)
         {
             services.AddScoped<IEncryptionService, EncryptionService>();
-            services.AddScoped<IAuthenticationService, AuthenticationService>();
             services.AddScoped<ILICKKeyService, LICKKeyService>();
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();

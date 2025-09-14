@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Fabric.Data.Protos;
+using static Fabric.Data.Protos.FabricData;
 namespace KoreNet.Data.Handlers
 {
     public interface IValuesHandler
@@ -9,8 +11,8 @@ namespace KoreNet.Data.Handlers
     }
     public class ValuesHandler : IValuesHandler
     {
-        private readonly FabricData.FabricDataClient _client;
-        public ValuesHandler(FabricData.FabricDataClient client) => _client = client;
+        private readonly FabricDataClient _client;
+        public ValuesHandler(FabricDataClient client) => _client = client;
 
         public async Task SetValueAsync(string key, string value, string owner)
         {

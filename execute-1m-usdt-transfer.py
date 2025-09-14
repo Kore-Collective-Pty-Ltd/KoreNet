@@ -22,7 +22,7 @@ def execute_usdt_transfer(vault_id):
     print(f"Authorized by: Bryan Maiden & Benjii")
     
     response = requests.post(
-        f"http://localhost:8081/api/vault/{vault_id}/transfer-usdt",
+        f"https://api.korenet.cloud/api/vault/{vault_id}/transfer-usdt",
         json=transfer_payload,
         headers={"Content-Type": "application/json"}
     )

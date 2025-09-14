@@ -1,8 +1,15 @@
 using KoreNet.API.Services;
+using Fabric.Data.Repositories;
+using Common.Fabric.Payments;
+using KoreNet.API.Services;
+using LICK.Module.Services;
+using KoreNet.API.Handlers;
+using Common.Fabric.ULL;
+using Common.Fabric;
 
 using KoreNet.API.Handlers;
-using KoreNet.API.Services;
-using Common.Fabric;
+using Common.Fabric.Configuration;
+using Common.Fabric.HealthChecks;
 using Fabric.Data;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
@@ -12,22 +19,106 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
-using Microsoft.OpenApi.Models;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using HealthChecks.UI.Client;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using KoreVault.Master.Extensions;
 using System.Net;
 using System.Net.Http;
+using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
+{
+    var k = Environment.GetEnvironmentVariable("STRIPE_PROD_KEY");
+    if (!string.IsNullOrEmpty(k)) Environment.SetEnvironmentVariable("STRIPE_API_KEY", k);
+}
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_API_TOKEN")))
+{
+    var wt = Environment.GetEnvironmentVariable("WISE_API_TOKEN");
+    if (!string.IsNullOrEmpty(wt)) Environment.SetEnvironmentVariable("WISE_API_TOKEN", wt);
+}
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WISE_PROFILE_ID")))
+{
+    var wp = Environment.GetEnvironmentVariable("WISE_PROFILE_ID");
+    if (!string.IsNullOrEmpty(wp)) Environment.SetEnvironmentVariable("WISE_PROFILE_ID", wp);
+}
+
+
+builder.Host.UseDefaultServiceProvider(options => { options.ValidateOnBuild = false; options.ValidateScopes = false; });
 builder.Services.AddApplicationInsightsTelemetry();
 
-builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
+builder.Services.AddScoped<Common.Fabric.Security.ILICKKeyService, Common.Fabric.Security.LICKKeyService>();
+builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
+builder.Services.AddScoped<Common.Fabric.Services.ITreasuryPidRegistrationService, Common.Fabric.Services.TreasuryPidRegistrationService>();
+builder.Services.AddScoped<Common.Fabric.Logging.IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
+builder.Services.AddScoped<Common.Fabric.Messaging.IMessageBus, Common.Fabric.Messaging.MessageBus>();
+builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddScoped<Common.Fabric.Services.IKoreIdService, Common.Fabric.Services.KoreIdService>();
+builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayGenerator, Common.Fabric.Services.KoreIdDisplayGenerator>();
+builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReportingService, Common.Fabric.Services.ReportingService>();
+builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabric.Services.CardZoneService>();
+builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
+builder.Services.AddScoped<Common.Fabric.Services.IConfigMapVaultService, Common.Fabric.Services.ConfigMapVaultService>();
+builder.Services.AddScoped<Common.Fabric.Services.IConfigMapUpdateService, Common.Fabric.Services.ConfigMapUpdateService>();
+
 builder.Services.AddFabricData(builder.Configuration);
+builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
+builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
+builder.Services.AddSingleton<LICK.Module.Abstractions.IGyroRebalancer, LICK.Module.Services.GyroRebalancer>();
+builder.Services.AddSingleton<LICK.Module.Abstractions.IConsensusGammaProvider, LICK.Module.Services.DefaultConsensusGammaProvider>();
+builder.Services.AddSingleton<LICK.Module.Abstractions.IQuantumComplianceSigmaProvider, LICK.Module.Services.DefaultQuantumComplianceSigmaProvider>();
+builder.Services.Configure<Common.Fabric.Configuration.ULLSettings>(builder.Configuration.GetSection("ULL"));
+
+builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
+builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
+
+builder.Services.AddScoped<IULLRepository, ULLRepository>();
+builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
+builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
+
+builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
 
+var hc = builder.Services.AddHealthChecks()
+    .AddCheck<KoreNetHealthCheck>("korenet");
+
+var dbCs = builder.Configuration.GetConnectionString("FabricDb");
+if (!string.IsNullOrWhiteSpace(dbCs))
+    hc.AddSqlServer(dbCs, name: "database");
+
+var redisCs = builder.Configuration.GetConnectionString("Redis");
+if (!string.IsNullOrWhiteSpace(redisCs))
+    hc.AddRedis(redisCs, name: "redis");
+
+var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
+if (!string.IsNullOrWhiteSpace(rabbitCs))
+    hc.AddRabbitMQ(rabbitCs, name: "rabbitmq");
+
+builder.Services.Configure<BankingOptions>(
+    builder.Configuration.GetSection(BankingOptions.SectionName));
+
+builder.Services.Configure<GovernanceOptions>(
+    builder.Configuration.GetSection(GovernanceOptions.SectionName));
+
+builder.Services.AddKoreVaultMasterServices();
+builder.Services.AddUllServices(builder.Configuration);
+
 builder.Services.AddControllers();
+builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var svc = new KoreNet.API.Services.AzureBlobStorageService(cfg);
+    return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -50,6 +141,9 @@ builder.Services.AddSwaggerGen(c =>
             Url = new Uri("https://openbanking.korenet.cloud")
         }
     });
+
+    c.CustomSchemaIds(t => t.FullName);
+    c.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -106,12 +200,26 @@ builder.Services.AddSwaggerGen(c =>
 
 });
 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
+    options.AddPolicy("TransfersWrite", p => p.RequireClaim("roles", "transfers.write"));
+    options.AddPolicy("PdfView", p => p.RequireClaim("roles", "pdf.view"));
+    options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
+    options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
+});
+
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
 builder.Services.AddScoped<ITransferHandler, TransferHandler>();
 builder.Services.AddScoped<ICallableBondCertificateService, CallableBondCertificateService>();
+builder.Services.AddScoped<IPromissoryBondCertificateService, PromissoryBondCertificateService>();
+builder.Services.AddSingleton<IVerificationCacheService, VerificationCacheService>();
+builder.Services.AddSingleton<IBrandAssets, BrandAssets>();
+builder.Services.AddSingleton<ICertificateGuidesBuilder, CertificateGuidesBuilder>();
+builder.Services.AddScoped<IBondPdfRenderer, BondPdfRenderer>();
 builder.Services.AddScoped<KoreNet.API.Services.IApprovalWorkflowService, KoreNet.API.Services.ApprovalWorkflowService>();
 builder.Services.AddScoped<KoreNet.API.Services.ISignatureValidationService, KoreNet.API.Services.SignatureValidationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
@@ -130,7 +238,95 @@ builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseRoutingService, KoreNet.API.Services.WiseRoutingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseBusinessService, KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddScoped<IWiseTransferService, WiseTransferAdapter>();
+builder.Services.AddScoped<Common.Fabric.Payments.IPaymentGateway, Common.Fabric.Payments.Adapters.Stripe.StripePaymentGateway>();
+builder.Services.AddScoped<Common.Fabric.Payments.Adapters.Wise.IWisePaymentsPort, KoreNet.API.Services.Payments.WisePaymentsAdapter>();
+builder.Services.AddScoped<Common.Fabric.Payments.IPaymentService, Common.Fabric.Payments.PaymentService>();
+
 builder.Services.AddHttpClient<KoreNet.API.Services.SettlementRelayService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
+builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdService>();
+builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
+builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
+builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreNowApiIntegrationService, KoreNet.API.Services.KoreNowApiIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService>();
+builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
+builder.Services.AddSingleton<KoreNet.API.Services.IPdfJobQueue, KoreNet.API.Services.InMemoryPdfJobQueue>();
+builder.Services.AddHostedService<KoreNet.API.Services.PdfJobWorker>();
+builder.Services.AddSingleton<KoreNet.API.Services.IWalletService, KoreNet.API.Services.WalletService>();
+builder.Services.AddSingleton<KoreNet.API.Services.IIdempotencyStore, KoreNet.API.Services.InMemoryIdempotencyStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var svc = new KoreNet.API.Services.AzureBlobStorageService(cfg);
+    return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
+});
+
+builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
+builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreVaultSecurityService>();
+builder.Services.AddScoped<KoreNet.API.Services.INedbankApiService, KoreNet.API.Services.NedbankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.NedbankApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.ITymebankApiService, KoreNet.API.Services.TymebankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.TymebankApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAfricanBankApiService, KoreNet.API.Services.AfricanBankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.AfricanBankApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IIthalaApiService, KoreNet.API.Services.IthalaApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
+builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IForcedCreditService, KoreNet.API.Services.ForcedCreditService>();
+builder.Services.AddScoped<KoreNet.API.Services.IRbzFicComplianceService, KoreNet.API.Services.RbzFicComplianceService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IInvestecNostroService, KoreNet.API.Services.InvestecNostroService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IKoreTradexQFSService, KoreNet.API.Services.KoreTradexQFSService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumPostmanService, KoreNet.API.Services.QuantumPostmanService>();
+builder.Services.AddScoped<KoreNet.API.Services.IEntryToEntryService, KoreNet.API.Services.EntryToEntryService>();
+builder.Services.AddScoped<KoreNet.API.Services.IQuantumDNSService, KoreNet.API.Services.QuantumDNSService>();
+builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
+
+builder.Services.AddScoped<KoreChain.Validators.Services.IBitcoinValidatorService, KoreChain.Validators.Services.BitcoinValidatorService>();
+builder.Services.AddHttpClient<KoreChain.Validators.Services.BitcoinValidatorService>();
+
+builder.Services.AddScoped<Common.Fabric.Services.IPolicyEngineService, Common.Fabric.Services.PolicyEngineService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReconciliationService, Common.Fabric.Services.ReconciliationService>();
+builder.Services.AddScoped<Common.Fabric.Services.IReportingService, Common.Fabric.Services.ReportingService>();
+builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabric.Services.CardZoneService>();
+builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
+
+builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
+builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
+
+builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
+
+builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProviderStub>();
+builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
+
+builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
+builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
+builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
+builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
+builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
@@ -198,14 +394,13 @@ builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementSer
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://localhost:5001";
     var httpHandler = new HttpClientHandler
     {
         ServerCertificateCustomValidationCallback =
             HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
     };
-    
-    
+
+
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
@@ -218,42 +413,34 @@ builder.Services.AddScoped(provider =>
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var jwtSecret = builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                        ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
+        var cfgSecret = builder.Configuration["JWT:SecretKey"];
+        var jwtSecret = envSecret ?? cfgSecret ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
         byte[] keyBytes;
-
-        Console.WriteLine($"JWT: Raw secret from config: {jwtSecret}");
 
         try
         {
             var decodedSecret = Convert.FromBase64String(jwtSecret);
             var secretString = Encoding.UTF8.GetString(decodedSecret);
-            Console.WriteLine($"JWT: Decoded K8s secret: {secretString}");
-
             keyBytes = Convert.FromBase64String(secretString);
-            Console.WriteLine($"JWT: Successfully decoded double base64 secret, final length: {keyBytes.Length} bytes");
         }
-        catch (Exception ex)
+        catch
         {
-            Console.WriteLine($"JWT: Failed to decode double base64, trying single decode: {ex.Message}");
             try
             {
                 keyBytes = Convert.FromBase64String(jwtSecret);
-                Console.WriteLine($"JWT: Successfully decoded single base64 secret, length: {keyBytes.Length} bytes");
             }
-            catch (Exception ex2)
+            catch
             {
-                Console.WriteLine($"JWT: Failed to decode base64, using UTF8: {ex2.Message}");
                 keyBytes = Encoding.UTF8.GetBytes(jwtSecret);
-                Console.WriteLine($"JWT: Using UTF8 secret, length: {keyBytes.Length} bytes");
             }
         }
 
         if (keyBytes.Length != 16 && keyBytes.Length != 24 && keyBytes.Length != 32)
         {
-            Console.WriteLine($"JWT: Invalid key size {keyBytes.Length}, using SHA256 hash");
             using var sha256 = System.Security.Cryptography.SHA256.Create();
             keyBytes = sha256.ComputeHash(keyBytes);
-            Console.WriteLine($"JWT: Final key size after SHA256: {keyBytes.Length} bytes");
         }
 
         options.TokenValidationParameters = new TokenValidationParameters
@@ -267,8 +454,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(5)
         };
-
-        Console.WriteLine($"JWT: Configuration complete - Issuer: {options.TokenValidationParameters.ValidIssuer}, Audience: {options.TokenValidationParameters.ValidAudience}");
     });
 
 builder.Services.AddRateLimiter(options =>
@@ -320,8 +505,85 @@ app.UseStaticFiles(new StaticFileOptions
     ServeUnknownFileTypes = true,
     DefaultContentType = "application/octet-stream"
 });
-
 app.UseRateLimiter();
+
+app.Use(async (context, next) =>
+{
+    var lickTs = context.Request.Headers["x-lick-ts"].FirstOrDefault();
+    var lickSig = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+
+    if (!string.IsNullOrEmpty(lickTs) && !string.IsNullOrEmpty(lickSig))
+    {
+        try
+        {
+            context.Request.EnableBuffering();
+            string body;
+            using (var reader = new StreamReader(context.Request.Body, Encoding.UTF8, leaveOpen: true))
+            {
+                body = await reader.ReadToEndAsync();
+                context.Request.Body.Position = 0;
+            }
+
+            if (!long.TryParse(lickTs, out var tsMs))
+            {
+                context.Response.StatusCode = 401;
+                await context.Response.WriteAsync("LICK authentication failed");
+                return;
+            }
+            var nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var skew = Math.Abs(nowMs - tsMs);
+            if (skew > 120000)
+            {
+                context.Response.StatusCode = 401;
+                await context.Response.WriteAsync("LICK authentication failed");
+                return;
+            }
+
+            var canonical = Common.Fabric.Security.LickHmac.Canonicalize(body);
+            var secret = context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"]
+                         ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+            if (string.IsNullOrWhiteSpace(secret))
+            {
+                context.Response.StatusCode = 500;
+                await context.Response.WriteAsync("LICK authentication error");
+                return;
+            }
+
+            byte[] keyBytes;
+            try
+            {
+                keyBytes = Convert.FromBase64String(secret);
+            }
+            catch
+            {
+                keyBytes = Encoding.UTF8.GetBytes(secret);
+            }
+
+            var expectedHex = Common.Fabric.Security.LickHmac.ComputeHexHmac(canonical, lickTs, keyBytes);
+
+            if (Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig))
+            {
+                context.Items["LICKAuthenticated"] = true;
+                context.Items["LICKTimestamp"] = lickTs;
+                await next();
+                return;
+            }
+
+            context.Response.StatusCode = 401;
+            await context.Response.WriteAsync("LICK authentication failed");
+            return;
+        }
+        catch
+        {
+            context.Response.StatusCode = 401;
+            await context.Response.WriteAsync("LICK authentication error");
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -342,7 +604,7 @@ app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
 app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
 {
     context.Items["SkipAuth"] = true;
-    
+
     var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
     if (string.IsNullOrEmpty(signature))
     {
@@ -363,11 +625,11 @@ app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripe
 
     try
     {
-        var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature, 
+        var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature,
             context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
-        
+
         await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
-        
+
         context.Response.StatusCode = 200;
         await context.Response.WriteAsync("OK");
     }
@@ -382,7 +644,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     timestamp = DateTime.UtcNow,
-    version = "2.0.1",
+    version = "4.5.3",
     environment = app.Environment.EnvironmentName
 }));
 
@@ -401,7 +663,7 @@ app.MapGet("/health/live", () => Results.Ok(new
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-    version = "2.0.1",
+    version = "4.5.3",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));
@@ -417,8 +679,28 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
         secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
     }
 }));
+
 app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));
+app.MapGet("/swagger", () => Results.Redirect("/swagger/index.html"));
+app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/index.html"));
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
+app.MapHealthChecks("/health/startup", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("startup")
+});
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.Run();
 

@@ -1,7 +1,10 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
+using System.Collections.Concurrent;
+using System.Linq;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -10,6 +13,14 @@ namespace KoreNet.API.Services
 {
     public sealed class PdfConfirmationService : IPdfConfirmationService
     {
+        private readonly IBlobStorageService _blob;
+        private readonly ConcurrentDictionary<string, string> _paths = new ConcurrentDictionary<string, string>();
+        private readonly ConcurrentDictionary<string, byte> _inProgress = new ConcurrentDictionary<string, byte>();
+
+        public PdfConfirmationService(IBlobStorageService blob)
+        {
+            _blob = blob;
+        }
         public async Task<string> GenerateMt103PdfAsync(Mt103Document doc, string refId, DateTime utcNow)
         {
             var baseDir = AppContext.BaseDirectory;
@@ -46,10 +57,95 @@ namespace KoreNet.API.Services
                 });
             });
 
-            using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
-            document.GeneratePdf(stream);
-            await stream.FlushAsync();
+            using (var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                document.GeneratePdf(fs);
+                await fs.FlushAsync();
+            }
+
+            if (_blob.IsConfigured)
+            {
+                await using var read = File.OpenRead(filePath);
+                var url = await _blob.UploadAsync(_blob.GetContainer(), Path.GetFileName(filePath), read, "application/pdf", CancellationToken.None);
+                return string.IsNullOrWhiteSpace(url) ? filePath : url;
+            }
+
             return filePath;
+        }
+
+        public void RegisterGenerated(string transferId, string pdfPath)
+        {
+            _paths[transferId] = pdfPath;
+            _inProgress.TryRemove(transferId, out _);
+        }
+
+        public Task<string?> GetPdfPathForTransferAsync(string transferId)
+        {
+            if (_paths.TryGetValue(transferId, out var path))
+            {
+                if (Uri.IsWellFormedUriString(path, UriKind.Absolute))
+                    return Task.FromResult<string?>(path);
+                if (File.Exists(path))
+                    return Task.FromResult<string?>(path);
+            }
+
+            var baseDir = AppContext.BaseDirectory;
+            var outDir = Path.Combine(baseDir, "payment_confirmations");
+            if (Directory.Exists(outDir))
+            {
+                var files = Directory.GetFiles(outDir, $"SWIFT_MT103_CONFIRMATION_{transferId}_*.pdf")
+                                     .OrderByDescending(f => f)
+                                     .ToArray();
+                if (files.Length > 0)
+                {
+                    _paths[transferId] = files[0];
+                    return Task.FromResult<string?>(files[0]);
+                }
+            }
+
+            return Task.FromResult<string?>(null);
+        }
+
+        public Task<bool> IsGenerationInProgressAsync(string transferId)
+        {
+            return Task.FromResult(_inProgress.ContainsKey(transferId));
+        }
+
+        public Task<(bool enqueued, string message)> EnqueueRegenerationAsync(string transferId)
+        {
+            _inProgress[transferId] = 1;
+            return Task.FromResult((true, "Regeneration queued"));
+        }
+
+        public async Task GenerateOrRegenerateAsync(string transferId, CancellationToken ct)
+        {
+            try
+            {
+                var now = DateTime.UtcNow;
+                var doc = new Mt103Document
+                {
+                    Reference20 = transferId,
+                    Field23B = "CRED",
+                    ValueDate32A = now.ToString("yyMMdd"),
+                    Currency = "USD",
+                    Amount = 0.00m,
+                    Field50K_Line1 = "KoreNet INF-01-SOV Vault Custody",
+                    Field50K_Line2 = "KoreNet Primary Settlement Node",
+                    Field52A = "KORENETVXXX",
+                    Field57A = "CHASUS33",
+                    BeneficiaryAccount = "UNKNOWN",
+                    BeneficiaryName = "UNKNOWN",
+                    ReferenceText = transferId,
+                    KoreId = transferId,
+                    IsDomestic = false
+                };
+                var path = await GenerateMt103PdfAsync(doc, transferId, now);
+                RegisterGenerated(transferId, path);
+            }
+            finally
+            {
+                _inProgress.TryRemove(transferId, out _);
+            }
         }
     }
 }

@@ -37,7 +37,7 @@ namespace KoreVaultDAO.Module.Services
         {
             var transactionId = Guid.NewGuid().ToString();
             var startTime = DateTime.UtcNow;
-            
+
             await _auditTrail.LogAsync("TwoPhaseCommitStarted", new
             {
                 transactionId,
@@ -100,7 +100,7 @@ namespace KoreVaultDAO.Module.Services
         {
             var syncId = Guid.NewGuid().ToString();
             var startTime = DateTime.UtcNow;
-            
+
             await _auditTrail.LogAsync("DistributedLedgerSyncStarted", new
             {
                 syncId,
@@ -144,7 +144,7 @@ namespace KoreVaultDAO.Module.Services
         {
             var resolutionId = Guid.NewGuid().ToString();
             var startTime = DateTime.UtcNow;
-            
+
             await _auditTrail.LogAsync("ConflictResolutionStarted", new
             {
                 resolutionId,
@@ -188,7 +188,7 @@ namespace KoreVaultDAO.Module.Services
         public async Task<RoleBasedAccessResult> ValidateRoleBasedAccessAsync(RoleBasedAccessRequest request)
         {
             var validationId = Guid.NewGuid().ToString();
-            
+
             await _auditTrail.LogAsync("RoleBasedAccessValidationStarted", new
             {
                 validationId,
@@ -239,7 +239,7 @@ namespace KoreVaultDAO.Module.Services
         {
             var networkId = Guid.NewGuid().ToString();
             var startTime = DateTime.UtcNow;
-            
+
             await _auditTrail.LogAsync("Web3VaultNetworkInitializationStarted", new
             {
                 networkId,
@@ -290,10 +290,10 @@ namespace KoreVaultDAO.Module.Services
         {
             await Task.Delay(50);
             var isReady = !participant.Contains("FAIL");
-            
-            return new PrepareResult 
-            { 
-                Participant = participant, 
+
+            return new PrepareResult
+            {
+                Participant = participant,
                 IsReady = isReady,
                 PrepareTimestamp = DateTime.UtcNow,
                 Message = isReady ? "Prepared successfully" : "Preparation failed"
@@ -303,9 +303,9 @@ namespace KoreVaultDAO.Module.Services
         private async Task<CommitResult> CommitParticipantAsync(string participant, TwoPhaseCommitRequest request)
         {
             await Task.Delay(30);
-            return new CommitResult 
-            { 
-                Participant = participant, 
+            return new CommitResult
+            {
+                Participant = participant,
                 IsCommitted = true,
                 CommitTimestamp = DateTime.UtcNow,
                 TransactionHash = await _encryption.GenerateHashAsync($"{participant}_{request.Operation}_{DateTime.UtcNow.Ticks}")
@@ -326,11 +326,11 @@ namespace KoreVaultDAO.Module.Services
             await Task.Delay(100);
             var blockHeight = new Random().Next(1000000, 2000000);
             var syncHash = await _encryption.GenerateHashAsync($"{node}_{blockHeight}_{DateTime.UtcNow.Ticks}");
-            
-            return new NodeSyncResult 
-            { 
-                Node = node, 
-                IsSynced = true, 
+
+            return new NodeSyncResult
+            {
+                Node = node,
+                IsSynced = true,
                 LastBlockHeight = blockHeight,
                 SyncHash = syncHash,
                 SyncTimestamp = DateTime.UtcNow
@@ -427,7 +427,7 @@ namespace KoreVaultDAO.Module.Services
             await Task.Delay(30);
             var validRoles = new[] { "ADMIN", "AUDITOR", "OPERATOR", "READ_ONLY" };
             var isValid = validRoles.Contains(role);
-            
+
             return new ValidationResult
             {
                 IsValid = isValid,
@@ -440,7 +440,7 @@ namespace KoreVaultDAO.Module.Services
             await Task.Delay(20);
             var permissions = GetRolePermissions(role);
             var isValid = permissions.Contains(operation);
-            
+
             return new ValidationResult
             {
                 IsValid = isValid,
@@ -452,7 +452,7 @@ namespace KoreVaultDAO.Module.Services
         {
             await Task.Delay(25);
             var isValid = !string.IsNullOrEmpty(userId) && !string.IsNullOrEmpty(vaultId);
-            
+
             return new ValidationResult
             {
                 IsValid = isValid,

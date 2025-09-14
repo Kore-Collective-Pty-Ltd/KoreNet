@@ -6,8 +6,10 @@ import os
 from datetime import datetime
 from requests.exceptions import RequestException
 
-BASE_URL = os.getenv("KORENET_API_URL", "http://localhost:8081")
-PRODUCTION_URL = "https://api.korenet.cloud"
+BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    BASE_URL = "http://localhost:8081/api"
+PRODUCTION_URL = BASE_URL
 
 def get_auth_token():
     """Get authentication token for KoreNet API"""
@@ -21,7 +23,7 @@ def get_auth_token():
                 "password": os.getenv("KORENET_PASSWORD", "")
             }
             
-            response = requests.post(f"{url}/api/onboarding/login", json=login_data, verify=False, timeout=10)
+            response = requests.post(f"{url}/onboarding/login", json=login_data, verify=False, timeout=10)
             if response.status_code == 200:
                 result = response.json()
                 print(f"✅ Authentication successful on {url}")
@@ -34,7 +36,7 @@ def get_auth_token():
                     "loginType": "vip"
                 }
                 
-                vip_response = requests.post(f"{url}/api/onboarding/vip-login", json=vip_login_data, verify=False, timeout=10)
+                vip_response = requests.post(f"{url}/onboarding/vip-login", json=vip_login_data, verify=False, timeout=10)
                 if vip_response.status_code == 200:
                     vip_result = vip_response.json()
                     print(f"✅ VIP Authentication successful on {url}")
@@ -81,7 +83,7 @@ def create_marjorie_bingham_nostro_vault(auth_token):
     
     print("🏦 Creating Marjorie Bingham nostro vault at Investec...")
     response = requests.post(
-        f"{BASE_URL}/api/institutionalvault/investec/create-nostro-vault",
+        f"{BASE_URL}/institutionalvault/investec/create-nostro-vault",
         json=vault_payload,
         headers=headers,
         verify=False
@@ -134,7 +136,7 @@ def create_deutsche_nostro_infinity_pairing(auth_token):
     
     print("🏦 Creating Deutsche Bank nostro with infinity vault pairing...")
     response = requests.post(
-        f"{BASE_URL}/api/institutionalvault/investec/create-nostro-vault",
+        f"{BASE_URL}/institutionalvault/investec/create-nostro-vault",
         json=vault_payload,
         headers=headers,
         verify=False
@@ -178,7 +180,7 @@ def execute_nostro_transfer(auth_token, source_vault_id, destination_vault_id):
     
     print("💸 Executing EUR 100M nostro transfer...")
     response = requests.post(
-        f"{BASE_URL}/api/transfer/nostro-transfer",
+        f"{BASE_URL}/transfer/nostro-transfer",
         json=transfer_payload,
         headers=headers,
         verify=False
@@ -230,7 +232,7 @@ def generate_swift_mt103_confirmation(auth_token, transfer_result):
     
     print("📄 Generating SWIFT MT103 confirmation...")
     response = requests.post(
-        f"{BASE_URL}/api/swift/generate-mt103",
+        f"{BASE_URL}/swift/generate-mt103",
         json=mt103_payload,
         headers=headers,
         verify=False
@@ -268,7 +270,7 @@ def pair_fnb_vault_with_alpha_robotic(auth_token):
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/institutionalvault/fnb/pair-account",
+            f"{BASE_URL}/institutionalvault/fnb/pair-account",
             json=pairing_payload,
             headers=headers,
             verify=False,
@@ -307,7 +309,7 @@ def execute_r90m_fnb_transfer(auth_token, fnb_vault_id):
     
     try:
         response = requests.post(
-            f"{BASE_URL}/api/transfer/fnb-from-vault",
+            f"{BASE_URL}/transfer/fnb-from-vault",
             json=transfer_payload,
             headers=headers,
             verify=False,

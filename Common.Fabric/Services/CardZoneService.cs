@@ -43,7 +43,7 @@ namespace Common.Fabric.Services
 
                 var tokenId = GenerateSecureToken();
                 var encryptedCardData = await _encryptionService.EncryptAsync(request.CardNumber);
-                
+
                 _logger.LogInformation("Card tokenized successfully: {TokenId} for vault {VaultId}", tokenId, request.VaultId);
 
                 return new CardTokenizationResult
@@ -109,7 +109,7 @@ namespace Common.Fabric.Services
             try
             {
                 var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-                
+
                 await _auditTrail.LogAsync("card_transaction_processing", new
                 {
                     transactionId,
@@ -123,7 +123,7 @@ namespace Common.Fabric.Services
                 var authCode = GenerateAuthorizationCode();
                 var isAuthorized = request.Amount <= 10000;
 
-                _logger.LogInformation("Card transaction processed: {TransactionId} - {Status}", 
+                _logger.LogInformation("Card transaction processed: {TransactionId} - {Status}",
                     transactionId, isAuthorized ? "AUTHORIZED" : "DECLINED");
 
                 return new CardTransactionResult
@@ -153,7 +153,7 @@ namespace Common.Fabric.Services
             try
             {
                 var authId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-                
+
                 await _auditTrail.LogAsync("3ds_authentication", new
                 {
                     authId,

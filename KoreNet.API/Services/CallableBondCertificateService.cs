@@ -1,3 +1,4 @@
+using System.Text;
 using KoreNet.API.Models;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
@@ -11,17 +12,30 @@ namespace KoreNet.API.Services
         Task<string> GenerateGoldCertificateAsync(string certificateId, decimal goldAmount, string goldUnit, string beneficiaryName, string vaultId, string certificateType = "sovereign_gold");
         Task<string> GenerateInfinityAccountCertificateAsync(string vaultId, string accountHolderName, string[] globalCollateralAccounts, bool enableMoneyCreation, bool enableGoldCertificates);
         Task<string> GenerateSukukCertificateAsync(string sukukId, decimal sukukAmount, string currency, string beneficiaryName, string bankName, string accountNumber, string branchCode, string sukukType = "MURABAHA", string swiftCode = "");
+        Task<string> GenerateInsuranceCertificateAsync(string bondId, string insurancePolicyId, DateTime issueDate, string beneficiaryName, decimal amount, string currency);
     }
 
     public class CallableBondCertificateService : ICallableBondCertificateService
     {
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
+        public Task<string> GenerateInsuranceCertificateAsync(string bondId, string insurancePolicyId, DateTime issueDate, string beneficiaryName, decimal amount, string currency)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("This certificate is a verification-format page for documentation and validation.");
+            sb.AppendLine($"Reference: LLOYD-KORE-VERIF-{issueDate:yyyyMMdd}-{insurancePolicyId[..8].ToUpper()}");
+            sb.AppendLine($"Insured: {beneficiaryName}");
+            sb.AppendLine($"Sum Insured: {amount:N0} {currency}");
+            sb.AppendLine("To verify, use the verification link and secure code on the main certificate.");
+            return Task.FromResult(sb.ToString());
+        }
+        private readonly IVerificationCacheService _verificationCache;
 
-        public CallableBondCertificateService(IKoreIdService koreIdService, IAuditTrail auditTrail)
+        public CallableBondCertificateService(IKoreIdService koreIdService, IAuditTrail auditTrail, IVerificationCacheService verificationCache)
         {
             _koreIdService = koreIdService;
             _auditTrail = auditTrail;
+            _verificationCache = verificationCache;
         }
 
         public async Task<string> GenerateLWDixonFormatCertificateAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName, string bankName, string accountNumber, string branchCode, string swiftCode = "")
@@ -158,6 +172,37 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
 **EXECUTION CONFIRMATION:** ✅ BOND ISSUED AND FUNDS TRANSFERRED
 **STATUS:** ACTIVE AND FULLY EXECUTED";
 
+            string koreId;
+
+            koreId = _koreIdService.GenerateEntityKoreId();
+            var secureCode = certificateHash[..8].ToUpper();
+            var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
+            var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{bondAmount}|{currency}|{accountNumber}|{branchCode}|{swiftCode}|{insurancePolicyId}|{certificateHash}")));
+            var qrDataUri = QrCodeUtil.GenerateSvgDataUri(verificationUrl);
+            _verificationCache.SaveMeta(new VerificationMeta(koreId, bondId, certificateNumber, verificationUrl, secureCode, lickHash, qrDataUri, DateTime.UtcNow));
+
+            certificate += $@"
+
+## VERIFICATION AND SECURITY
+
+KoreID: {koreId}
+Secure Verification Code: {secureCode}
+Verification Link: {verificationUrl}
+LICK Signature Hash (SHA-256): {lickHash}
+QR: {verificationUrl}
+
+## LLOYD'S VERIFICATION SEAL
+
+Seal Status: Verification-Format
+Reference: LLOYD-KORE-VERIF-{issueDate:yyyyMMdd}-{insurancePolicyId[..8].ToUpper()}
+Notes: This is a verification-format seal for documentation and validation. Official underwriting references must be provided to claim live Lloyd's issuance.
+
+## BINANCE REGISTRATION
+
+Status: Registration Reference Requested
+Lookup: https://www.binance.com/
+
+";
             return certificate;
         }
 
@@ -288,6 +333,35 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
 **EXECUTION CONFIRMATION:** ✅ BOND ISSUED AND FUNDS TRANSFERRED
 **STATUS:** ACTIVE AND FULLY EXECUTED";
 
+            koreId = _koreIdService.GenerateEntityKoreId();
+            var secureCode = certificateHash[..8].ToUpper();
+            var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
+            var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{bondAmount}|{currency}|{accountNumber}|{branchCode}|{swiftCode}|{insurancePolicyId}|{certificateHash}")));
+            var qrDataUri = QrCodeUtil.GenerateSvgDataUri(verificationUrl);
+            _verificationCache.SaveMeta(new VerificationMeta(koreId, bondId, certificateNumber, verificationUrl, secureCode, lickHash, qrDataUri, DateTime.UtcNow));
+
+            certificate += $@"
+
+## VERIFICATION AND SECURITY
+
+KoreID: {koreId}
+Secure Verification Code: {secureCode}
+Verification Link: {verificationUrl}
+LICK Signature Hash (SHA-256): {lickHash}
+QR: {verificationUrl}
+
+## LLOYD'S VERIFICATION SEAL
+
+Seal Status: Verification-Format
+Reference: LLOYD-KORE-VERIF-{issueDate:yyyyMMdd}-{insurancePolicyId[..8].ToUpper()}
+Notes: This is a verification-format seal for documentation and validation. Official underwriting references must be provided to claim live Lloyd's issuance.
+
+## BINANCE REGISTRATION
+
+Status: Registration Reference Requested
+Lookup: https://www.binance.com/
+
+";
             return certificate;
         }
 
@@ -302,7 +376,8 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
             var blockchainAddress = $"0x{sukukId.Replace("-", "")[..40]}";
             var koreId = $"KID-{beneficiaryName.Replace(" ", "").ToUpper()}-{issueDate:yyyyMMdd}";
 
-            await _auditTrail.LogAsync("sukuk_certificate_generated", new { 
+            await _auditTrail.LogAsync("sukuk_certificate_generated", new
+            {
                 certificateNumber,
                 sukukId,
                 beneficiaryName,
@@ -443,7 +518,8 @@ This certificate represents a Sharia-compliant investment in {sukukAmount:C} {cu
             var blockchainAddress = $"0x{certificateId.Replace("-", "")[..40]}";
             var certificateHash = certificateId.Replace("-", "")[..32];
 
-            await _auditTrail.LogAsync("gold_certificate_generated", new { 
+            await _auditTrail.LogAsync("gold_certificate_generated", new
+            {
                 certificateNumber,
                 certificateId,
                 beneficiaryName,
@@ -532,7 +608,8 @@ This certificate represents legal ownership of {goldAmount:N4} {goldUnit.ToUpper
             var certificateHash = vaultId.Replace("-", "")[..32];
             var infinityId = $"INF-{_koreIdService.GenerateEntityKoreId()}";
 
-            await _auditTrail.LogAsync("infinity_account_certificate_generated", new { 
+            await _auditTrail.LogAsync("infinity_account_certificate_generated", new
+            {
                 certificateNumber,
                 vaultId,
                 accountHolderName,

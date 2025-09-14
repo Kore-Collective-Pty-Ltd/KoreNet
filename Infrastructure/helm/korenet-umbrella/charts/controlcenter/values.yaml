@@ -1,9 +1,9 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/controlcenter-backend
+  repository: korenetsacr.azurecr.io/korenet/controlcenter
   pullPolicy: IfNotPresent
-  tag: "2.0.1"
+  tag: "4.5.2"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -23,10 +23,12 @@ securityContext:
   capabilities:
     drop:
     - ALL
-  readOnlyRootFilesystem: true
-  runAsNonRoot: true
-  runAsUser: 1000
-  allowPrivilegeEscalation: false
+    add:
+    - NET_BIND_SERVICE
+  readOnlyRootFilesystem: false
+  runAsNonRoot: false
+  runAsUser: 0
+  allowPrivilegeEscalation: true
   seccompProfile:
     type: RuntimeDefault
 
@@ -41,6 +43,8 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
   hosts:
     - host: admin.korenet.cloud
       paths:
@@ -94,6 +98,13 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: controlcenter-auth-token
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: ConnectionStrings__RabbitMQ
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__RabbitMQ
 
 livenessProbe:
   httpGet:

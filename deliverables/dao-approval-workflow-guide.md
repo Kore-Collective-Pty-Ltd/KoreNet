@@ -82,7 +82,7 @@ The KoreNet DAO-Style Approval Workflow provides automated payment routing and u
 ### 1. Initiate Payment Approval
 
 ```bash
-curl -X POST http://localhost:8081/api/approval/initiate-payment \
+curl -X POST https://api.korenet.cloud/api/approval/initiate-payment \
   -H "Authorization: Bearer $JWT_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -98,14 +98,14 @@ curl -X POST http://localhost:8081/api/approval/initiate-payment \
 ### 2. Check Pending Approvals
 
 ```bash
-curl -X GET http://localhost:8081/api/approval/pending \
+curl -X GET https://api.korenet.cloud/api/approval/pending \
   -H "Authorization: Bearer $APPROVER_JWT_TOKEN"
 ```
 
 ### 3. Submit Approval Vote
 
 ```bash
-curl -X POST http://localhost:8081/api/approval/vote \
+curl -X POST https://api.korenet.cloud/api/approval/vote \
   -H "Authorization: Bearer $APPROVER_JWT_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -120,7 +120,7 @@ curl -X POST http://localhost:8081/api/approval/vote \
 Once approved, execute the transfer with generated signatures:
 
 ```bash
-curl -X POST http://localhost:8081/api/transfer/crypto-transfer \
+curl -X POST https://api.korenet.cloud/api/transfer/crypto-transfer \
   -H "Authorization: Bearer $JWT_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -146,7 +146,7 @@ curl -X POST http://localhost:8081/api/transfer/crypto-transfer \
 ## Web Interface
 
 Access the approval dashboard at:
-- **Local Development**: `http://localhost:8081/approval`
+- **Local Development**: `https://api.korenet.cloud/api/approval`
 - **Production**: `https://api.korenet.cloud/approval`
 
 ### Features:
