@@ -1,0 +1,226 @@
+name: KoreNet Bump to 5.0.0 (PR)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to set in charts/values"
+        required: true
+        default: "5.0.0"
+      tlsSecret:
+        description: "Ingress TLS secret name"
+        required: true
+        default: "korenetcloud-wildcard"
+      mtlsCaSecret:
+        description: "mTLS CA secret (namespace/name)"
+        required: true
+        default: "korenet/korenet-mtls-ca"
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+env:
+  RG:  korenetprod
+  AKS: akskoreneet
+  NS:  korenet
+  ACR_NAME:  korenetsacr
+  ACR_LOGIN: korenetsacr.azurecr.io
+
+  # Use AZURE_* secrets per your repo configuration
+  AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  AZ_TENANT_ID:       ${{ secrets.AZURE_TENANT_ID }}
+  AZ_CLIENT_ID:       ${{ secrets.AZURE_CLIENT_ID }}
+
+jobs:
+  bump-and-verify-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.AZ_CLIENT_ID }}
+          tenant-id: ${{ env.AZ_TENANT_ID }}
+          subscription-id: ${{ env.AZ_SUBSCRIPTION_ID }}
+
+      - name: Set AKS context
+        uses: azure/aks-set-context@v4
+        with:
+          resource-group: ${{ env.RG }}
+          cluster-name: ${{ env.AKS }}
+
+      - name: Install tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq curl
+          VERSION=v4.44.3
+          BINARY=yq_linux_amd64
+          wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/download/${VERSION}/${BINARY}
+          chmod +x /usr/local/bin/yq
+          curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          KCV=v0.6.4
+          curl -L -o kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/${KCV}/kubeconform-linux-amd64.tar.gz
+          tar -xzf kubeconform.tar.gz kubeconform && sudo mv kubeconform /usr/local/bin/
+
+      - name: ACR login
+        run: az acr login --name "${{ env.ACR_NAME }}"
+
+      - name: Inventory ACR repos
+        run: az acr repository list -n "${{ env.ACR_NAME }}" -o tsv > acr_repos.txt || true
+
+      - name: Inventory AKS running images
+        run: |
+          kubectl get pods -n "${{ env.NS }}" -o jsonpath='{..image}' 2>/dev/null \
+            | tr -s '[:space:]' '\n' | sort -u > aks_images.txt || true
+
+      - name: Seed list from spec (incl. KIP/sync/Wise/Vale)
+        run: |
+          cat > seed.json <<'JSON'
+          [
+            "atomicswap","bitcoin-node","bitcoin-service","charts","common-fabric","compliance",
+            "controlcenter","cryptohost-service","docs","fabric-data","flashloan","flashmint",
+            "governance","isdo","keymanager","korebridge","koredoctor","korehq","koreid","koreledger",
+            "korenet-api","korenow","koreoracle","korepulse","korerouter","koretunnel","korevalues",
+            "korevault-master","korevault","lick","mesh","paylockx-monitor","quest","security",
+            "smartcontract","stablecoin","stripe-webhook","treasury","unify","korevault-services",
+            "koreconx","korenetwork","Korebank","korepayx","korepay","korechainexplorer","verify",
+            "auth","saharasands","one","paylockx","backend","paylockx-frontend","payblockx-backend","payblockx-frontend",
+            "kip","kip-workflow","kip-sync","sync","sync-workflow","wise","vale"
+          ]
+          JSON
+
+      - name: Build base list (normalized)
+        id: baselist
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          set -euo pipefail
+          normalize() {
+            local s="$1"
+            s="${s##*/}"; s="${s%%@*}"; s="${s%%:*}"
+            s="${s,,}"; s="${s// /}"; s="${s//-module/}"
+            echo "$s"
+          }
+          declare -A NAMES=()
+          jq -r '.[]' seed.json | while read -r n; do [[ -n "$n" ]] && NAMES["$(normalize "$n")"]=1; done
+          while read -r r; do [[ -n "$r" ]] && NAMES["$(normalize "$r")"]=1; done < acr_repos.txt
+          while read -r i; do [[ -n "$i" ]] && NAMES["$(normalize "$i")"]=1; done < aks_images.txt
+          printf "%s\n" "${!NAMES[@]}" | sort -u > base_images_names.txt
+          jq -R . < base_images_names.txt | jq -s . > base_images.json
+          jq -r '.[]' base_images.json | awk -v tag="${TAG}" '{print "korenetsacr.azurecr.io/korenet"$1":"tag}' \
+            | jq -R . | jq -s . > base_images_qualified.json
+          cat base_images.json
+
+      - name: Bump Helm values to tag + enforce prod + TLS/mTLS
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+          TLS_SECRET: ${{ github.event.inputs.tlsSecret }}
+          MTLS_SECRET_NS: ${{ github.event.inputs.mtlsCaSecret }}
+        run: |
+          set -euo pipefail
+          find . -type f -regex '.*values.*\.ya?ml' | while read -r f; do
+            yq -i '
+              .image.tag = env(TAG) |
+              .global.mode = "production" |
+              .global.simulate = false |
+              .simulate = false |
+              .env = "production" |
+              .ingress.enabled = true |
+              .ingress.className = (.ingress.className // "nginx") |
+              .ingress.tls = [{"secretName": env(TLS_SECRET)}] |
+              .ingress.annotations."nginx.ingress.kubernetes.io/ssl-redirect" = "true" |
+              .ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" = "HTTPS" |
+              .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-secret" = env(MTLS_SECRET_NS) |
+              .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-client" = "on" |
+              .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-depth" = "1"
+            ' "$f" || true
+          done
+          # Normalize image.repository based on parent folder
+          find . -type f -regex '.*values.*\.ya?ml' | while read -r f; do
+            mod="$(basename "$(dirname "$f")")"
+            mod="${mod,,}"; mod="${mod//-module/}"
+            repo="${{ env.ACR_LOGIN }}/korenet${mod}"
+            yq -i '.image.repository = "'"${repo}"'"' "$f" || true
+          done
+
+      # ---------- GATED VERIFICATION ----------
+      - name: Helm lint (all charts)
+        run: |
+          set -euo pipefail
+          if [[ -d charts ]]; then
+            find charts -maxdepth 1 -mindepth 1 -type d | while read -r c; do
+              echo "helm lint $c"
+              helm lint "$c"
+            done
+          else
+            echo "No charts/ directory found. Skipping lint."
+          fi
+
+      - name: Helm template + kubeconform validation
+        run: |
+          set -euo pipefail
+          if [[ -d charts ]]; then
+            mkdir -p _manifests
+            find charts -maxdepth 1 -mindepth 1 -type d | while read -r c; do
+              rel="$(basename "$c")"
+              out="_manifests/${rel}.yaml"
+              echo "Rendering $rel"
+              helm template "$rel" "$c" > "$out"
+              echo "Validating $rel with kubeconform"
+              kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.29 -summary "$out"
+            done
+          else
+            echo "No charts/ directory found. Skipping render/validate."
+          fi
+      # ---------------------------------------
+
+      - name: Prepare release branch
+        id: prepbranch
+        run: |
+          TS=$(date +'%Y%m%d%H%M%S')
+          echo "branch=release/${{ github.event.inputs.tag }}-${TS}" >> "$GITHUB_OUTPUT"
+
+      - name: Create branch, commit, push
+        env:
+          BRANCH: ${{ steps.prepbranch.outputs.branch }}
+          TAG:    ${{ github.event.inputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name  "korenet-release-bot"
+          git config user.email "release-bot@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add -A
+          git commit -m "KoreNet: bump to ${TAG} (prod flags + TLS/mTLS); add base_images.json"
+          git push --set-upstream origin "$BRANCH"
+
+      - name: Open PR
+        id: create_pr
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "KoreNet: bump to ${{ github.event.inputs.tag }}"
+          branch: ${{ steps.prepbranch.outputs.branch }}
+          title: "KoreNet: bump to ${{ github.event.inputs.tag }} (prod flags + TLS/mTLS)"
+          body: |
+            This PR:
+            - Inventories live images (seed + ACR + AKS) → base_images.json
+            - Bumps all charts to **${{ github.event.inputs.tag }}**
+            - Enforces **production** flags (no simulation/mocks)
+            - Applies consistent **TLS + mTLS** annotations
+            - Passes **helm lint** and **kubeconform** validation
+          labels: release, helm, production
+          draft: false
+
+      - name: Enable PR auto-merge (squash) on green
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_NUMBER="${{ steps.create_pr.outputs.pull-request-number }}"
+          gh pr merge "${PR_NUMBER}" --auto --squash
