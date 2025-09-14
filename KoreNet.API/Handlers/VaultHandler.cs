@@ -52,7 +52,7 @@ namespace KoreNet.API.Handlers
         Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
     }
 
-    public class VaultHandler : IVaultHandler
+    public partial class VaultHandler : IVaultHandler
     {
         private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
         private readonly IEncryptionService _encryption;
@@ -969,108 +969,6 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool excludeInvestec)
-        {
-            try
-            {
-                await _auditTrail.LogAsync("CreateFNBInstitutionalVault", new
-                {
-                    custodianId,
-                    vaultAmount,
-                    vaultType,
-                    sovereignAccountNumber,
-                    globalCollateralAccounts,
-                    infinityFeatures = enableInfinityFeatures
-                });
-
-                var vaultId = _koreIdService.GenerateVaultKoreId();
-                var callableInsuranceBondId = $"CIB-INVESTEC-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
-                var goldCertificateId = $"GC-SOVEREIGN-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
-
-                var createSovereignRequest = new CreateSovereignVaultRequest
-                {
-                    OwnerId = custodianId,
-                    InitialBalance = (double)vaultAmount,
-                    Jurisdiction = "SOUTH_AFRICA",
-                    MultiSigThreshold = multiSignatureThreshold,
-                    WeeklyLimit = enableInfinityFeatures ? (double)decimal.MaxValue : (double)vaultAmount,
-                    GenerateCallableBond = true
-                };
-                createSovereignRequest.AuthorizedSigners.AddRange(authorizedSigners);
-
-                var vaultResponse = await _client.CreateSovereignVaultAsync(createSovereignRequest);
-
-                if (!vaultResponse.Success)
-                {
-                    throw new Exception($"Failed to create sovereign vault: {vaultResponse.Error}");
-                }
-
-                var pairedAccounts = new List<string>();
-
-                var sovereignPairingId = await PairGlobalCollateralAccountAsync(
-                    vaultResponse.VaultId,
-                    "Investec Sovereign Account",
-                    sovereignAccountNumber,
-                    "sovereign_nostro"
-                );
-                pairedAccounts.Add($"Sovereign: {sovereignAccountNumber}");
-
-                foreach (var account in globalCollateralAccounts)
-                {
-                    string accountHolderName = account switch
-                    {
-                        "2398521453" => "White Spiritual Boy",
-                        "103.357.777" => "Indrawan Hery Widyanto",
-                        _ => "Spiritual Wonder Boy"
-                    };
-
-                    var pairingId = await PairGlobalCollateralAccountAsync(
-                        vaultResponse.VaultId,
-                        accountHolderName,
-                        account,
-                        "global_collateral"
-                    );
-                    pairedAccounts.Add($"Global Collateral: {accountHolderName} ({account})");
-                }
-
-                if (enableGoldCertificates)
-                {
-                    var goldCertResult = await GenerateGoldCertificateAsync(
-                        vaultResponse.VaultId,
-                        "FNB Institutional Sovereign Vault",
-                        1000m,
-                        "oz",
-                        "sovereign_gold",
-                        vaultResponse.VaultId
-                    );
-                    goldCertificateId = goldCertResult.CertificateId;
-                }
-
-                await _auditTrail.LogAsync("FNBInstitutionalVaultCreated", new
-                {
-                    vaultId = vaultResponse.VaultId,
-                    sovereignAccountNumber,
-                    pairedGlobalCollateralAccounts = pairedAccounts,
-                    callableInsuranceBondId,
-                    goldCertificateId,
-                    infinityFeatures = enableInfinityFeatures
-                });
-
-                return new VaultCreationResult
-                {
-                    Success = true,
-                    VaultId = vaultResponse.VaultId,
-                    PairedGlobalCollateralAccounts = pairedAccounts.ToArray(),
-                    CallableInsuranceBondId = callableInsuranceBondId,
-                    GoldCertificateId = goldCertificateId
-                };
-            }
-            catch (Exception ex)
-            {
-                await _auditTrail.LogAsync("CreateFNBInstitutionalVaultError", new { error = ex.Message });
-                return new VaultCreationResult { Success = false, Error = ex.Message };
-            }
-        }
 
         public async Task<string> PairGlobalCollateralAccountAsync(string vaultKoreId, string accountHolderName, string accountNumber, string collateralType)
         {
@@ -1444,11 +1342,38 @@ namespace KoreNet.API.Handlers
         public string Country { get; set; } = string.Empty;
     }
 
+    public class VaultConfiguration
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string CustodianId { get; set; } = string.Empty;
+        public double VaultAmount { get; set; }
+        public string VaultType { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public int MultiSignatureThreshold { get; set; }
+        public double WeeklyTransferLimit { get; set; }
+        public bool ExcludeInvestec { get; set; }
+        public bool InstitutionalVault { get; set; }
+        public string ComplianceLevel { get; set; } = string.Empty;
+        public bool SARBCompliant { get; set; }
+    }
+
     public class VaultCreationResult
     {
+        public bool Success { get; set; }
         public string VaultId { get; set; } = string.Empty;
         public string SuretyBondId { get; set; } = string.Empty;
         public string InsurancePolicyId { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public string VaultType { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string[] PairedGlobalCollateralAccounts { get; set; } = Array.Empty<string>();
+        public string CallableInsuranceBondId { get; set; } = string.Empty;
+        public string GoldCertificateId { get; set; } = string.Empty;
     }
 
     public class WalletBalanceInfo
@@ -1487,5 +1412,80 @@ namespace KoreNet.API.Handlers
         public string SmartContractHash { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
+    }
+
+    public partial class VaultHandler
+    {
+        public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(
+            string custodianId,
+            double vaultAmount,
+            string vaultType,
+            double weeklyLimit,
+            string[] authorizedSigners,
+            int multiSignatureThreshold,
+            bool excludeInvestec)
+        {
+            try
+            {
+                var vaultId = _koreIdService.GenerateEntityKoreId();
+                
+                var vaultConfig = new VaultConfiguration
+                {
+                    VaultId = vaultId,
+                    CustodianId = custodianId,
+                    VaultAmount = vaultAmount,
+                    VaultType = vaultType,
+                    BankName = "First National Bank",
+                    SwiftCode = "FIRNZAJJ",
+                    Currency = "ZAR",
+                    AuthorizedSigners = authorizedSigners,
+                    MultiSignatureThreshold = multiSignatureThreshold,
+                    WeeklyTransferLimit = weeklyLimit,
+                    ExcludeInvestec = excludeInvestec,
+                    InstitutionalVault = true,
+                    ComplianceLevel = "INSTITUTIONAL",
+                    SARBCompliant = true
+                };
+
+                var createRequest = new CreateSovereignVaultRequest
+                {
+                    OwnerId = vaultConfig.CustodianId,
+                    InitialBalance = vaultConfig.VaultAmount,
+                    Jurisdiction = "SOUTH_AFRICA",
+                    MultiSigThreshold = vaultConfig.MultiSignatureThreshold,
+                    WeeklyLimit = vaultConfig.WeeklyTransferLimit
+                };
+                createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
+
+                var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
+                
+                if (!creationResult.Success)
+                {
+                    return new VaultCreationResult
+                    {
+                        Success = false,
+                        Error = creationResult.Error
+                    };
+                }
+
+                return new VaultCreationResult
+                {
+                    Success = true,
+                    VaultId = vaultId,
+                    BankName = "First National Bank",
+                    SwiftCode = "FIRNZAJJ",
+                    Currency = "ZAR",
+                    VaultType = "INSTITUTIONAL"
+                };
+            }
+            catch (Exception ex)
+            {
+                return new VaultCreationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
     }
 }
