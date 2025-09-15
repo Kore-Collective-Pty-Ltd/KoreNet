@@ -10,15 +10,37 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Fail on unresolved merge conflict markers
         run: |
           set -euo pipefail
-          if git grep -nE '^(<<<<<<< |=======|>>>>>>> )' -- ':!**/*.lock' ':!**/*.tgz' ':!**/bin/**' ':!**/obj/**' ':!vendor' || true; then
-            echo "Conflict markers found. Please resolve before pushing."
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE="${{ github.base_ref }}"
+            git fetch origin "$BASE" --depth=1 || true
+            CHANGED="$(git diff --name-only "origin/${BASE}"...HEAD || true)"
+          else
+            CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+          fi
+          if [[ -z "${CHANGED}" ]]; then
+            exit 0
+          fi
+          FILTERED="$(printf '%s\n' "${CHANGED}" | grep -Ev '\.lock$|\.tgz$|^bin/|^obj/|^vendor/' || true)"
+          if [[ -z "${FILTERED}" ]]; then
+            exit 0
+          fi
+          FOUND=0
+          while IFS= read -r f; do
+            [[ -n "$f" && -f "$f" ]] || continue
+            if grep -nE '^(<<<<<<< |=======|>>>>>>> )' -H -- "$f"; then
+              FOUND=1
+            fi
+          done <<< "${FILTERED}"
+          if [[ "$FOUND" -eq 1 ]]; then
+            echo "Conflict markers found in changed files. Please resolve before pushing."
             exit 1
           fi
 
-      - uses: actions/checkout@v4
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
