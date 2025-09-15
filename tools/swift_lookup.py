@@ -1,0 +1,60 @@
+import os, sys, json, urllib.parse, time
+import requests
+
+API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
+
+def auth_header():
+    tok = os.environ.get("KORENET_PROD_TOKEN", "")
+    return {"Authorization": f"Bearer {tok}"} if tok else {}
+
+def try_get(url):
+    h = {"Accept":"application/json"}
+    h.update(auth_header())
+    try:
+        r = requests.get(url, headers=h, timeout=60)
+        try:
+            data = r.json()
+        except Exception:
+            data = {"text": r.text}
+        return {"url": url, "status": r.status_code, "data": data}
+    except Exception as e:
+        return {"url": url, "status": 0, "error": str(e)}
+
+def build_urls(ids):
+    qs = []
+    if ids.get("koreId"):
+        qs.append(("/api/transfer/lookup", {"koreId": ids["koreId"]}))
+    if ids.get("uetr"):
+        qs.append(("/api/transfer/lookup", {"uetr": ids["uetr"]}))
+    if ids.get("trn"):
+        qs.append(("/api/transfer/lookup", {"trn": ids["trn"]}))
+    urls = []
+    for path, params in qs:
+        enc = urllib.parse.urlencode(params)
+        urls.append(f"{API_BASE}{path}?{enc}")
+    return urls
+
+def main():
+    if len(sys.argv) < 3:
+        print("usage: python tools/swift_lookup.py <ids.json> <out.json>")
+        sys.exit(2)
+    ids_path = sys.argv[1]
+    outp = sys.argv[2]
+    with open(ids_path, "r") as f:
+        ids = json.load(f)
+    urls = build_urls(ids)
+    results = []
+    for u in urls:
+        results.append(try_get(u))
+    out = {
+        "ids": ids,
+        "attempted": urls,
+        "results": results,
+        "ts": int(time.time())
+    }
+    with open(outp, "w") as f:
+        json.dump(out, f, indent=2)
+    print(outp)
+
+if __name__ == "__main__":
+    main()
