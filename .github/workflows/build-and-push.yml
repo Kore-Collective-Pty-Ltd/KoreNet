@@ -40,6 +40,14 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
+      - name: Fail on unresolved merge conflict markers
+        run: |
+          set -euo pipefail
+          if git grep -nE '^(<<<<<<< |=======|>>>>>>> )' -- ':!**/*.lock' ':!**/*.tgz' ':!**/bin/**' ':!**/obj/**' ':!vendor' || true; then
+            echo "Conflict markers found. Please resolve before pushing."
+            exit 1
+          fi
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v3
         with:
@@ -148,6 +156,28 @@ jobs:
           else
             echo "Skipping Docker build for $SERVICE (no Dockerfile found at $BUILD_CONTEXT)"
           fi
+
+      - name: SBOM (syft) and vulnerability (grype) scan (non-blocking)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin || true
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin || true
+          IMAGE="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.chart-version.outputs.version }}"
+          if command -v syft >/dev/null 2>&1; then
+            syft packages "$IMAGE" -o spdx-json > "sbom-${{ matrix.service }}.spdx.json" || true
+          fi
+          if command -v grype >/dev/null 2>&1; then
+            grype "$IMAGE" -o json > "vuln-${{ matrix.service }}.json" || true
+          fi
+      - name: Upload scan artifacts
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: security-scans-${{ matrix.service }}
+          path: |
+            sbom-${{ matrix.service }}.spdx.json
+            vuln-${{ matrix.service }}.json
 
       - name: Setup kubectl
         uses: azure/setup-kubectl@v3

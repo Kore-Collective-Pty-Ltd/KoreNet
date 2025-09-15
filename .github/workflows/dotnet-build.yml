@@ -10,6 +10,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Fail on unresolved merge conflict markers
+        run: |
+          set -euo pipefail
+          if git grep -nE '^(<<<<<<< |=======|>>>>>>> )' -- ':!**/*.lock' ':!**/*.tgz' ':!**/bin/**' ':!**/obj/**' ':!vendor' || true; then
+            echo "Conflict markers found. Please resolve before pushing."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
