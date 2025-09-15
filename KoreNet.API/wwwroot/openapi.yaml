@@ -1,3 +1,5 @@
+
+
 openapi: 3.1.0
 info:
   title: KoreNet & KoreVault API
@@ -396,6 +398,39 @@ components:
           pattern: '^0x[a-fA-F0-9]{40}$|^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$'
         amount:
           type: string
+  /api/v1/postpaymentreport:
+    post:
+      summary: Generate comprehensive post-payment document pack (consolidated PDF) by UETR/PID
+      operationId: generatePostPaymentReport
+      tags:
+        - Transfers
+      security:
+        - Jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Uetr:
+                  type: string
+                Pid:
+                  type: string
+                ForceComplete:
+                  type: boolean
+                  default: false
+              required:
+                - Uetr
+                - Pid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostPaymentReportResponse'
+
           pattern: '^[0-9]+(\.[0-9]+)?$'
         chain:
   /api/settlement/complete:
@@ -606,7 +641,6 @@ components:
       schema:
         type: integer
 
-paths:
   /customers:
     post:
       summary: Create customer (KYC kick-off)
