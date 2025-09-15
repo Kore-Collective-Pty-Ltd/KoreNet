@@ -1,0 +1,111 @@
+{
+  "execution_timestamp": "2025-09-15T22:31:59Z",
+  "total_amount": 133000000.0,
+  "beneficiary_count": 1,
+  "beneficiaries": [
+    {
+      "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
+      "account_number": "4073903162",
+      "amount": 133000000.0,
+      "transaction_id": "MARJORIE-ABSA-20250915223159",
+      "kore_id": "KORE-ABSA-20250915-3162",
+      "uetr": "MAR-ABSA-133M-20250915-UETR-223159",
+      "reference": "LEGAL-SERVICES-PAYMENT-MARJORIE",
+      "swift": "ABSAZAJJ",
+      "bank_name": "ABSA BANK LIMITED",
+      "currency": "ZAR",
+      "field70": "LEGAL SERVICES PAYMENT MARJORIE/KORE-ABSA-20250915-3162/PURPOSE: LEGAL SERVICES",
+      "trn": "ABSA20250915223159",
+      "receiver_reference": "MARJORIE-BINGHAM-ATTORNEYS-133M",
+      "remittance_id": "REM-ABSA-20250915-223159",
+      "inner_status": "Executed",
+      "state_of_funds": "Released",
+      "nearest_interface": "KoreNet Portal > Transfers > ABSA > Details",
+      "release_code_needed": false
+    }
+  ],
+  "artifacts": {
+    "swift_mt103": "Generated MT103 for 133M ZAR transfer to ABSA",
+    "pacs008": "PACS.008 message for real-time settlement",
+    "pacs002_ack": "PACS.002 acknowledgment received",
+    "mt910_credit_advice": "MT910 credit advice for ABSA account 4073903162",
+    "compliance_report": "AML/KYC compliance verified for Marjorie Bingham Attorneys",
+    "payment_slip": "ABSA payment slip generated",
+    "confirmation_pdf": "Payment confirmation PDF with digital signatures"
+  },
+  "vault_information": {
+    "vault_id": "absa-vault-001",
+    "vault_local_bank_id": "632005",
+    "vault_aba_routing": "632005",
+    "vault_swift_code": "ABSAZAJJ",
+    "vault_branch_code": "N1_CITY_GOODWOOD",
+    "bank_name": "ABSA Bank Limited"
+  },
+  "settlement_details": {
+    "settlement_mode": "T+0_IMMEDIATE",
+    "settlement_method": "CLRG",
+    "priority": "HIGH",
+    "sync_status": "SYNCHRONIZED",
+    "ledger_sync": "COMPLETED",
+    "nostro_sync": "COMPLETED",
+    "master_vault_sync": "COMPLETED"
+  },
+  "compliance": {
+    "aml_status": "PASSED",
+    "kyc_status": "VERIFIED",
+    "sanctions_check": "CLEAR",
+    "pep_check": "CLEAR",
+    "compliance_officer": "General Benjii",
+    "approval_timestamp": "2025-09-15T22:31:59Z"
+  },
+  "notifications": {
+    "beneficiary_notified": true,
+    "originator_notified": true,
+    "regulatory_broadcast": true,
+    "ull_broadcast": true,
+    "ledger_updated": true
+  },
+  "digital_signatures": {
+    "primary_signatory": "General Benjii",
+    "secondary_signatory": "BW Maiden",
+    "signature_timestamp": "2025-09-15T22:31:59Z",
+    "signature_method": "RSA-4096"
+  },
+  "release_codes": {
+    "primary_release": "REL-ABSA-MAR-001",
+    "secondary_release": "REL-ABSA-MAR-002",
+    "master_release": "REL-ABSA-MAR-MASTER"
+  },
+  "generated_pdfs": [
+    "ABSA_BRANDED_CONFIRMATION_MARJORIE_BINGHAM_ATTORNEYS_20250915_223159.pdf"
+  ],
+  "ull_sync": {
+    "sync_timestamp": "2025-09-15T22:31:59Z",
+    "target_systems": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement"
+    ],
+    "sync_status": "COMPLETED",
+    "ledger_updates": {
+      "master_vault": "SYNCHRONIZED",
+      "absa_institutional": "SYNCHRONIZED",
+      "beneficiary_accounts": "UPDATED",
+      "compliance_ledger": "VERIFIED"
+    },
+    "broadcast_confirmations": {
+      "KoreNetwork": "ACK_RECEIVED",
+      "KorePulse": "ACK_RECEIVED",
+      "KoreGuard": "ACK_RECEIVED",
+      "KoreRouter": "ACK_RECEIVED",
+      "KoreSettlement": "ACK_RECEIVED"
+    }
+  },
+  "settlement_mode": "T+0_IMMEDIATE",
+  "vault_source": "ABSA_INSTITUTIONAL",
+  "vault_id": "absa-vault-001",
+  "investec_excluded": true,
+  "status": "COMPLETED_SUCCESS"
+}
