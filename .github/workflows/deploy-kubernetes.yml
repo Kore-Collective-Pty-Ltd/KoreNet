@@ -92,6 +92,32 @@ jobs:
             --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
+      - name: Lint umbrella and module charts (non-blocking)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if command -v helm >/dev/null 2>&1; then
+            helm lint Infrastructure/helm/korenet-umbrella || true
+            find Infrastructure/helm/korenet-umbrella/charts -maxdepth 2 -name Chart.yaml -print0 2>/dev/null | \
+              xargs -0 -I{} bash -c 'helm lint "$(dirname "{}")" || true'
+          else
+            echo "Helm not installed in this job; skipping lint."
+          fi
+
+      - name: Schema validate manifests (non-blocking)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          TMP_DIR="$(mktemp -d)"
+          pushd "$TMP_DIR" >/dev/null
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar -xz kubeconform || true
+          popd >/dev/null
+          if command -v helm >/dev/null 2>&1; then
+            helm template Infrastructure/helm/korenet-umbrella | "$TMP_DIR"/kubeconform -summary -strict -ignore-missing-schemas || true
+          else
+            echo "Helm not installed; skipping schema validation."
+          fi
+
       - name: Helm dependency update
         working-directory: ${{ env.CHART_DIR }}
         run: helm dependency update || true
