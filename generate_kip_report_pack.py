@@ -53,6 +53,15 @@ class KIPReportPackGenerator:
             spaceAfter=8,
             textColor=colors.HexColor("#003366")
         ))
+        
+        self.styles.add(ParagraphStyle(
+            'KIPSubSubHeader',
+            parent=self.styles['Heading4'],
+            fontSize=10,
+            spaceAfter=6,
+            textColor=colors.HexColor("#003366"),
+            fontName='Helvetica-Bold'
+        ))
 
     def generate_pdf_report(self, transaction_data: Dict, output_path: str):
         """Generate PDF KIP Report Pack"""
