@@ -270,6 +270,8 @@ namespace KoreNet.API.Models
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
+        public string VaultSource { get; set; } = string.Empty;
+        public bool ExcludeInvestec { get; set; }
     }
 
     public class FnbTransferResult
