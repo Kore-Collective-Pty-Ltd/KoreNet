@@ -971,105 +971,70 @@ namespace KoreNet.API.Handlers
 
         public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(string custodianId, double vaultAmount, string vaultType, double weeklyLimit, string[] authorizedSigners, int multiSignatureThreshold, bool excludeInvestec)
         {
-            try
+            var vaultId = $"fnb-institutional-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+
+            await _auditTrail.LogAsync("FNBInstitutionalVaultCreation", new
             {
-                await _auditTrail.LogAsync("CreateFNBInstitutionalVault", new
-                {
-                    custodianId,
-                    vaultAmount,
-                    vaultType,
-                    sovereignAccountNumber,
-                    globalCollateralAccounts,
-                    infinityFeatures = enableInfinityFeatures
-                });
+                vaultId,
+                custodianId,
+                vaultAmount,
+                vaultType,
+                weeklyLimit,
+                authorizedSigners,
+                multiSignatureThreshold,
+                excludeInvestec,
+                bankName = "First National Bank",
+                swiftCode = "FIRNZAJJ",
+                currency = "ZAR",
+                country = "South Africa",
+                vaulted = "koreid",
+                timestamp = DateTime.UtcNow
+            });
 
-                var vaultId = _koreIdService.GenerateVaultKoreId();
-                var callableInsuranceBondId = $"CIB-INVESTEC-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
-                var goldCertificateId = $"GC-SOVEREIGN-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
-
-                var createSovereignRequest = new CreateSovereignVaultRequest
-                {
-                    OwnerId = custodianId,
-                    InitialBalance = (double)vaultAmount,
-                    Jurisdiction = "SOUTH_AFRICA",
-                    MultiSigThreshold = multiSignatureThreshold,
-                    WeeklyLimit = enableInfinityFeatures ? (double)decimal.MaxValue : (double)vaultAmount,
-                    GenerateCallableBond = true
-                };
-                createSovereignRequest.AuthorizedSigners.AddRange(authorizedSigners);
-
-                var vaultResponse = await _client.CreateSovereignVaultAsync(createSovereignRequest);
-
-                if (!vaultResponse.Success)
-                {
-                    throw new Exception($"Failed to create sovereign vault: {vaultResponse.Error}");
-                }
-
-                var pairedAccounts = new List<string>();
-
-                var sovereignPairingId = await PairGlobalCollateralAccountAsync(
-                    vaultResponse.VaultId,
-                    "Investec Sovereign Account",
-                    sovereignAccountNumber,
-                    "sovereign_nostro"
-                );
-                pairedAccounts.Add($"Sovereign: {sovereignAccountNumber}");
-
-                foreach (var account in globalCollateralAccounts)
-                {
-                    string accountHolderName = account switch
-                    {
-                        "2398521453" => "White Spiritual Boy",
-                        "103.357.777" => "Indrawan Hery Widyanto",
-                        _ => "Spiritual Wonder Boy"
-                    };
-
-                    var pairingId = await PairGlobalCollateralAccountAsync(
-                        vaultResponse.VaultId,
-                        accountHolderName,
-                        account,
-                        "global_collateral"
-                    );
-                    pairedAccounts.Add($"Global Collateral: {accountHolderName} ({account})");
-                }
-
-                if (enableGoldCertificates)
-                {
-                    var goldCertResult = await GenerateGoldCertificateAsync(
-                        vaultResponse.VaultId,
-                        "FNB Institutional Sovereign Vault",
-                        1000m,
-                        "oz",
-                        "sovereign_gold",
-                        vaultResponse.VaultId
-                    );
-                    goldCertificateId = goldCertResult.CertificateId;
-                }
-
-                await _auditTrail.LogAsync("FNBInstitutionalVaultCreated", new
-                {
-                    vaultId = vaultResponse.VaultId,
-                    sovereignAccountNumber,
-                    pairedGlobalCollateralAccounts = pairedAccounts,
-                    callableInsuranceBondId,
-                    goldCertificateId,
-                    infinityFeatures = enableInfinityFeatures
-                });
-
-                return new VaultCreationResult
-                {
-                    Success = true,
-                    VaultId = vaultResponse.VaultId,
-                    PairedGlobalCollateralAccounts = pairedAccounts.ToArray(),
-                    CallableInsuranceBondId = callableInsuranceBondId,
-                    GoldCertificateId = goldCertificateId
-                };
-            }
-            catch (Exception ex)
+            var suretyBondId = _koreIdService.GenerateEntityKoreId();
+            var suretyBond = new Models.SovereignSuretyBond
             {
-                await _auditTrail.LogAsync("CreateFNBInstitutionalVaultError", new { error = ex.Message });
-                return new VaultCreationResult { Success = false, Error = ex.Message };
-            }
+                BondId = suretyBondId,
+                VaultId = vaultId,
+                CustodianId = custodianId,
+                BondAmount = (decimal)vaultAmount,
+                BondType = "institutional_surety",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(5),
+                NotarisedBy = "FNB Institutional Authority",
+                Status = "active"
+            };
+
+            var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+            var insurancePolicy = new Models.VaultInsurancePolicy
+            {
+                PolicyId = insurancePolicyId,
+                VaultId = vaultId,
+                CoverageAmount = (decimal)vaultAmount,
+                PolicyType = "institutional_coverage",
+                IssuedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddYears(3),
+                Underwriter = "FNB Institutional Insurance",
+                Status = "active"
+            };
+
+            await _auditTrail.LogAsync("FNBInstitutionalVaultCreated", new
+            {
+                vaultId,
+                suretyBondId,
+                insurancePolicyId,
+                custodianId,
+                vaultAmount,
+                weeklyLimit,
+                excludeInvestec
+            });
+
+            return new VaultCreationResult
+            {
+                VaultId = vaultId,
+                SuretyBondId = suretyBondId,
+                InsurancePolicyId = insurancePolicyId
+            };
         }
 
         public async Task<string> PairGlobalCollateralAccountAsync(string vaultKoreId, string accountHolderName, string accountNumber, string collateralType)
@@ -1487,81 +1452,5 @@ namespace KoreNet.API.Handlers
         public string SmartContractHash { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
-    }
-
-    public class VaultHandler
-    {
-        private readonly IVaultService _vaultService;
-        private readonly IKoreIdService _koreIdService;
-        private readonly IAuditTrail _auditTrail;
-
-        public VaultHandler(IVaultService vaultService, IKoreIdService koreIdService, IAuditTrail auditTrail)
-        {
-            _vaultService = vaultService;
-            _koreIdService = koreIdService;
-            _auditTrail = auditTrail;
-        }
-        
-        public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(
-            string custodianId,
-            double vaultAmount,
-            string vaultType,
-            double weeklyLimit,
-            string[] authorizedSigners,
-            int multiSignatureThreshold,
-            bool excludeInvestec)
-        {
-            try
-            {
-                var vaultId = _koreIdService.GenerateEntityKoreId();
-                
-                var vaultConfig = new VaultConfiguration
-                {
-                    VaultId = vaultId,
-                    CustodianId = custodianId,
-                    VaultAmount = vaultAmount,
-                    VaultType = vaultType,
-                    BankName = "First National Bank",
-                    SwiftCode = "FIRNZAJJ",
-                    Currency = "ZAR",
-                    AuthorizedSigners = authorizedSigners,
-                    MultiSignatureThreshold = multiSignatureThreshold,
-                    WeeklyTransferLimit = weeklyLimit,
-                    ExcludeInvestec = excludeInvestec,
-                    InstitutionalVault = true,
-                    ComplianceLevel = "INSTITUTIONAL",
-                    SARBCompliant = true
-                };
-
-                var creationResult = await _vaultService.CreateVaultAsync(vaultConfig);
-                
-                if (!creationResult.Success)
-                {
-                    return new VaultCreationResult
-                    {
-                        Success = false,
-                        Error = creationResult.Error
-                    };
-                }
-
-                return new VaultCreationResult
-                {
-                    Success = true,
-                    VaultId = vaultId,
-                    BankName = "First National Bank",
-                    SwiftCode = "FIRNZAJJ",
-                    Currency = "ZAR",
-                    VaultType = "INSTITUTIONAL"
-                };
-            }
-            catch (Exception ex)
-            {
-                return new VaultCreationResult
-                {
-                    Success = false,
-                    Error = ex.Message
-                };
-            }
-        }
     }
 }

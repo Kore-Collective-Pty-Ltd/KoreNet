@@ -1144,6 +1144,83 @@ namespace KoreNet.API.Handlers
             }
         }
 
+        public async Task<TransferResult> ProcessFNBFromVaultTransferAsync(Models.FnbFromVaultTransferRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("fnb_uppercase_from_vault_transfer_start", new
+                {
+                    vaultId = request.VaultId,
+                    accountId = request.AccountId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    reference = request.Reference,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var fnbApiService = _serviceProvider.GetRequiredService<IFnbApiService>();
+
+                var fnbRequest = new FnbVaultToAccountRequest
+                {
+                    VaultId = request.VaultId,
+                    AccountId = request.AccountId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Reference = request.Reference
+                };
+
+                var fnbResult = await fnbApiService.TransferFromVaultToAccountAsync(fnbRequest);
+
+                if (fnbResult.Success)
+                {
+                    await _auditTrail.LogAsync("fnb_uppercase_from_vault_transfer_success", new
+                    {
+                        transferId = fnbResult.TransferId,
+                        vaultId = request.VaultId,
+                        accountId = request.AccountId,
+                        amount = request.Amount,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return new TransferResult
+                    {
+                        Success = true,
+                        TransferId = fnbResult.TransferId,
+                        Message = fnbResult.Message,
+                        Amount = (double)request.Amount,
+                        Currency = request.Currency,
+                        Source = request.VaultId,
+                        Destination = request.AccountId
+                    };
+                }
+                else
+                {
+                    await _auditTrail.LogAsync("fnb_uppercase_from_vault_transfer_failed", new
+                    {
+                        error = fnbResult.Error,
+                        vaultId = request.VaultId,
+                        accountId = request.AccountId,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = fnbResult.Error,
+                        Amount = (double)request.Amount,
+                        Currency = request.Currency,
+                        Source = request.VaultId,
+                        Destination = request.AccountId
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("fnb_uppercase_from_vault_transfer_error", new { error = ex.Message });
+                return new TransferResult { Success = false, Error = ex.Message };
+            }
+        }
+
         public async Task<TransferResult> ProcessFNBFromVaultTransferAsync(FNBFromVaultTransferRequest request)
         {
             try

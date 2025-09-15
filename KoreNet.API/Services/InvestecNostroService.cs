@@ -1,4 +1,5 @@
 using KoreNet.API.Controllers;
+using KoreNet.API.Models;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Services;
