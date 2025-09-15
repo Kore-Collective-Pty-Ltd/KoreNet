@@ -1,10 +1,25 @@
 import os, sys, json, urllib.parse, time
 import requests
+import re
 
 API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
 
+def _sanitize_token(raw: str) -> str:
+    if not raw:
+        return ""
+    s = raw.strip()
+    if "\n" in s:
+        s = s.splitlines()[0].strip()
+    if s.startswith("export "):
+        m = re.search(r"KORENET_PROD_TOKEN=['\"]([^'\"]+)['\"]", s)
+        if m:
+            s = m.group(1)
+    if s.lower().startswith("bearer "):
+        s = s[7:].strip()
+    return s
+
 def auth_header():
-    tok = os.environ.get("KORENET_PROD_TOKEN", "")
+    tok = _sanitize_token(os.environ.get("KORENET_PROD_TOKEN", ""))
     return {"Authorization": f"Bearer {tok}"} if tok else {}
 
 def try_get(url):
