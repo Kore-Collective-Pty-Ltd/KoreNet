@@ -1488,7 +1488,20 @@ namespace KoreNet.API.Handlers
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
-}
+
+    public class VaultHandler
+    {
+        private readonly IVaultService _vaultService;
+        private readonly IKoreIdService _koreIdService;
+        private readonly IAuditTrail _auditTrail;
+
+        public VaultHandler(IVaultService vaultService, IKoreIdService koreIdService, IAuditTrail auditTrail)
+        {
+            _vaultService = vaultService;
+            _koreIdService = koreIdService;
+            _auditTrail = auditTrail;
+        }
+        
         public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(
             string custodianId,
             double vaultAmount,
@@ -1550,3 +1563,5 @@ namespace KoreNet.API.Handlers
                 };
             }
         }
+    }
+}
