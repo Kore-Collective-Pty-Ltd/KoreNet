@@ -40,3 +40,10 @@ JWT validation options
 
 Company registration note
 - Use Kore Collective registration number 2020/118214/07 in official documentation where applicable.
+Additional policies and CI notes
+- .tgz artifacts excluded by .gitignore; do not commit packaged Helm charts.
+- Slack notifications enabled for build workflows. Messages post on success/failure to the configured webhook.
+- GitOps validation: Helm lint and kubeconform schema checks run as non-blocking gates in deploy-kubernetes workflow.
+
+Enable hooks
+- git config core.hooksPath .githooks

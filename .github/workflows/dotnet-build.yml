@@ -49,3 +49,16 @@ jobs:
         run: dotnet restore KoreNet.Solution.sln
       - name: Build
         run: dotnet build KoreNet.Solution.sln -c Release --no-restore
+      - name: Notify Slack (non-blocking)
+        if: always()
+        run: |
+          STATUS="${{ job.status }}"
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          REF="${GITHUB_REF}"
+          MSG="dotnet-build: ${STATUS} on ${REF}"
+          if [[ -n "${PR_NUMBER}" ]]; then
+            MSG="${MSG} (PR #${PR_NUMBER})"
+          fi
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"${MSG}\"}" \
+            https://hooks.slack.com/triggers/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 || true
