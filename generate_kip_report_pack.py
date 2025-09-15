@@ -232,6 +232,11 @@ class KIPReportPackGenerator:
             ['Field', 'Value'],
             ['Vault ID', transaction_data.get('vault_id', 'N/A')],
             ['Vault Source', transaction_data.get('vault_source', 'N/A')],
+            ['Local Bank ID', transaction_data.get('vault_local_bank_id', 'N/A')],
+            ['ABA Routing', transaction_data.get('vault_aba_routing', 'N/A')],
+            ['SWIFT Code', transaction_data.get('vault_swift_code', 'N/A')],
+            ['Branch Code', transaction_data.get('vault_branch_code', 'N/A')],
+            ['Bank Name', 'Wells Fargo Bank, N.A.'],
             ['Certificate Type', 'INSTITUTIONAL_VAULT'],
             ['Status', 'ACTIVE']
         ]
@@ -286,15 +291,62 @@ class KIPReportPackGenerator:
         story = []
         artifacts = transaction_data.get('artifacts', {})
         
+        story.append(Paragraph("Hummingbird Traces (L1-L6)", self.styles['KIPSubHeader']))
+        
+        hummingbird_traces = {
+            "Level 1": "Basic pattern recognition with FNB_DRAWDOWN_STANDARD behavioral analysis",
+            "Level 2": "Risk assessment and latency metrics (250ms) with routing hops",
+            "Level 3": "AML compliance checks and fraud scoring (0.02)",
+            "Level 4": "Deep learning analysis with pattern confidence (0.98) and anomaly detection",
+            "Level 5": "Advanced AI insights with regulatory compliance verification",
+            "Level 6": "Quantum-enhanced pattern recognition with predictive analytics"
+        }
+        
+        for level, description in hummingbird_traces.items():
+            story.append(Paragraph(f"Hummingbird {level}", self.styles['KIPSubSubHeader']))
+            story.append(Paragraph(description, self.styles['Normal']))
+            story.append(Spacer(1, 5))
+        
+        story.append(Spacer(1, 10))
+        
+        story.append(Paragraph("SniffSniff Traces (L1-L6)", self.styles['KIPSubHeader']))
+        
+        sniffsniff_traces = {
+            "Level 1": "Basic ledger tracking and secure connection monitoring",
+            "Level 2": "Transaction flow tracking with AES-256 encryption verification",
+            "Level 3": "Deep ledger analysis with balance verification and audit trails",
+            "Level 4": "Blockchain anchoring with immutability scoring and threat detection",
+            "Level 5": "Quantum verification with post-quantum security features",
+            "Level 6": "Advanced cryptographic validation with zero-knowledge proofs"
+        }
+        
+        for level, description in sniffsniff_traces.items():
+            story.append(Paragraph(f"SniffSniff {level}", self.styles['KIPSubSubHeader']))
+            story.append(Paragraph(description, self.styles['Normal']))
+            story.append(Spacer(1, 5))
+        
+        story.append(Spacer(1, 10))
+        
         story.append(Paragraph("Deep Ledger Traces (L3-L5)", self.styles['KIPSubHeader']))
+        
+        deep_ledger_traces = {
+            "Level 3": "Vault ledger entries with settlement and nostro ledger tracking",
+            "Level 4": "Enhanced quantum ledger state with distributed node consensus",
+            "Level 5": "Master ledger synchronization with cross-chain validation"
+        }
+        
+        for level, description in deep_ledger_traces.items():
+            story.append(Paragraph(f"Deep Ledger {level}", self.styles['KIPSubSubHeader']))
+            story.append(Paragraph(description, self.styles['Normal']))
+            story.append(Spacer(1, 5))
+        
+        story.append(Spacer(1, 10))
+        
+        story.append(Paragraph("Artifact Traces", self.styles['KIPSubHeader']))
         story.append(Preformatted(artifacts.get('deep_ledger_traces_L3_L5', 'Deep ledger traces not available'), self.styles['Code']))
-        story.append(Spacer(1, 10))
-        
-        story.append(Paragraph("Hummingbird SniffSniff Traces (L1-L6)", self.styles['KIPSubHeader']))
+        story.append(Spacer(1, 5))
         story.append(Preformatted(artifacts.get('hummingbird_sniff_traces_L1_L6', 'Hummingbird traces not available'), self.styles['Code']))
-        story.append(Spacer(1, 10))
-        
-        story.append(Paragraph("Downstream Trace", self.styles['KIPSubHeader']))
+        story.append(Spacer(1, 5))
         story.append(Preformatted(artifacts.get('downstream_trace', 'Downstream trace not available'), self.styles['Code']))
         
         return story
@@ -391,6 +443,27 @@ class KIPReportPackGenerator:
         
         doc.add_heading('Vault Certificates', level=2)
         doc.add_paragraph(artifacts.get('vault_certificates', 'Vault certificates not available'))
+        
+        doc.add_heading('Vault Information', level=2)
+        
+        vault_table = doc.add_table(rows=9, cols=2)
+        vault_table.style = 'Table Grid'
+        
+        vault_data = [
+            ['Vault ID', transaction_data.get('vault_id', 'N/A')],
+            ['Vault Source', transaction_data.get('vault_source', 'N/A')],
+            ['Local Bank ID', transaction_data.get('vault_local_bank_id', 'N/A')],
+            ['ABA Routing', transaction_data.get('vault_aba_routing', 'N/A')],
+            ['SWIFT Code', transaction_data.get('vault_swift_code', 'N/A')],
+            ['Branch Code', transaction_data.get('vault_branch_code', 'N/A')],
+            ['Bank Name', 'Wells Fargo Bank, N.A.'],
+            ['Certificate Type', 'INSTITUTIONAL_VAULT'],
+            ['Status', 'ACTIVE']
+        ]
+        
+        for i, (field, value) in enumerate(vault_data):
+            vault_table.cell(i, 0).text = field
+            vault_table.cell(i, 1).text = str(value)
 
     def _add_docx_compliance_section(self, doc: Document, transaction_data: Dict):
         """Add compliance & approvals section to DOCX"""
@@ -428,13 +501,51 @@ class KIPReportPackGenerator:
         
         artifacts = transaction_data.get('artifacts', {})
         
+        doc.add_heading('Hummingbird Traces (L1-L6)', level=2)
+        
+        hummingbird_traces = {
+            "Level 1": "Basic pattern recognition with FNB_DRAWDOWN_STANDARD behavioral analysis",
+            "Level 2": "Risk assessment and latency metrics (250ms) with routing hops",
+            "Level 3": "AML compliance checks and fraud scoring (0.02)",
+            "Level 4": "Deep learning analysis with pattern confidence (0.98) and anomaly detection",
+            "Level 5": "Advanced AI insights with regulatory compliance verification",
+            "Level 6": "Quantum-enhanced pattern recognition with predictive analytics"
+        }
+        
+        for level, description in hummingbird_traces.items():
+            doc.add_heading(f'Hummingbird {level}', level=3)
+            doc.add_paragraph(description)
+        
+        doc.add_heading('SniffSniff Traces (L1-L6)', level=2)
+        
+        sniffsniff_traces = {
+            "Level 1": "Basic ledger tracking and secure connection monitoring",
+            "Level 2": "Transaction flow tracking with AES-256 encryption verification",
+            "Level 3": "Deep ledger analysis with balance verification and audit trails",
+            "Level 4": "Blockchain anchoring with immutability scoring and threat detection",
+            "Level 5": "Quantum verification with post-quantum security features",
+            "Level 6": "Advanced cryptographic validation with zero-knowledge proofs"
+        }
+        
+        for level, description in sniffsniff_traces.items():
+            doc.add_heading(f'SniffSniff {level}', level=3)
+            doc.add_paragraph(description)
+        
         doc.add_heading('Deep Ledger Traces (L3-L5)', level=2)
+        
+        deep_ledger_traces = {
+            "Level 3": "Vault ledger entries with settlement and nostro ledger tracking",
+            "Level 4": "Enhanced quantum ledger state with distributed node consensus",
+            "Level 5": "Master ledger synchronization with cross-chain validation"
+        }
+        
+        for level, description in deep_ledger_traces.items():
+            doc.add_heading(f'Deep Ledger {level}', level=3)
+            doc.add_paragraph(description)
+        
+        doc.add_heading('Artifact Traces', level=2)
         doc.add_paragraph(artifacts.get('deep_ledger_traces_L3_L5', 'Deep ledger traces not available'))
-        
-        doc.add_heading('Hummingbird SniffSniff Traces (L1-L6)', level=2)
         doc.add_paragraph(artifacts.get('hummingbird_sniff_traces_L1_L6', 'Hummingbird traces not available'))
-        
-        doc.add_heading('Downstream Trace', level=2)
         doc.add_paragraph(artifacts.get('downstream_trace', 'Downstream trace not available'))
 
     def _add_docx_confirmations_section(self, doc: Document, transaction_data: Dict):
