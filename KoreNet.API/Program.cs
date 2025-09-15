@@ -116,6 +116,12 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var cfg = sp.GetRequiredService<IConfiguration>();
     var opts = new KoreChainOptions();
     cfg.GetSection("KoreChain").Bind(opts);
+
+    if (string.Equals(opts.Transport, "grpc", StringComparison.OrdinalIgnoreCase))
+    {
+        return new KoreChainGrpcClient(opts);
+    }
+
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });

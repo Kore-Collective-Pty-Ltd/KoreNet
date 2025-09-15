@@ -18,10 +18,9 @@ namespace Common.Fabric.KoreChain
         {
             _http = httpClient;
             _opts = options;
-            if (!string.IsNullOrWhiteSpace(_opts.ApiKey) && !string.IsNullOrWhiteSpace(_opts.ApiKeyHeader))
+            if (!string.IsNullOrWhiteSpace(_opts.ApiKey))
             {
-                _http.DefaultRequestHeaders.Remove(_opts.ApiKeyHeader);
-                _http.DefaultRequestHeaders.Add(_opts.ApiKeyHeader, _opts.ApiKey);
+                _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _opts.ApiKey);
             }
             _http.Timeout = TimeSpan.FromSeconds(Math.Max(5, _opts.TimeoutSeconds));
             _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
