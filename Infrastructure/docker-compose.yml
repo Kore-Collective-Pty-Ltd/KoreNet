@@ -11,6 +11,7 @@ services:
       - "5001:443"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -26,6 +27,7 @@ services:
       - "5002:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -40,6 +42,7 @@ services:
       - "5003:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -54,6 +57,7 @@ services:
       - "5004:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -68,6 +72,7 @@ services:
       - "5005:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
     depends_on:
       - sqlserver
     networks:
@@ -81,6 +86,7 @@ services:
       - "5006:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
     depends_on:
       - sqlserver
     networks:
@@ -94,6 +100,7 @@ services:
       - "5007:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - BLOCKCHAIN_MODE=PRODUCTION
     depends_on:
       - sqlserver
     networks:
