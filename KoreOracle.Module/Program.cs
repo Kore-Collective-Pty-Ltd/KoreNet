@@ -2,6 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using KoreOracle.Module.Services;
 using Common.Fabric.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
@@ -10,10 +12,25 @@ builder.Services.AddScoped<IOracleDataService, OracleDataService>();
 builder.Services.AddScoped<IKoreIdService, KoreIdService>();
 builder.Services.AddLogging();
 
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var jwtSection = builder.Configuration.GetSection("JwtValidation");
+        var jwtOpts = jwtSection.Get<Common.Fabric.Auth.JwtValidationOptions>() ?? new Common.Fabric.Auth.JwtValidationOptions();
+        options.RequireHttpsMetadata = true;
+        options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+    });
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
 logger.LogInformation("KoreOracle Module starting...");
+
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGrpcService<OracleDataService>();
 app.MapGet("/health", () => "Healthy");
