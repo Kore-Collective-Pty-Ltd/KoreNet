@@ -67,6 +67,7 @@ namespace KoreNet.API.Services
             var classification = doc.IsDomestic ? "DOMESTIC" : "INTERNATIONAL";
             var field70 = $":70:{doc.ReferenceText}\nKoreID: {doc.KoreId}\n{classification}";
             var field71A = ":71A:OUR";
+            var field72 = ":72:/ACK/REQUEST ACKNOWLEDGMENT";
 
             var message = string.Join("\n",
                 field20,
@@ -77,7 +78,8 @@ namespace KoreNet.API.Services
                 field57A,
                 field59,
                 field70,
-                field71A
+                field71A,
+                field72
             );
 
             return (refId, message, doc);
