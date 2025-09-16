@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.poetry]
+name = "korenet-v13-api"
+version = "13.0.0"
+description = "KoreNet v13.0 API Integration Service"
+authors = ["KoreNet Collective <info@korenet.cloud>"]
+
+[tool.poetry.dependencies]
+python = "^3.9"
+flask = "^2.3.3"
+flask-cors = "^4.0.0"
+asyncio = "^3.4.3"
+
+[tool.poetry.dev-dependencies]
+pytest = "^7.0.0"
+
+[tool.poetry.scripts]
+start = "korenet_v13_service_integration:app"
