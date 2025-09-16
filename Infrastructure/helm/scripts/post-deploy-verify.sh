@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NAMESPACE="${NAMESPACE:-korenet}"
+NAMESPACE="korenet"
 TOKEN="${KORENET_PROD_TOKEN:-}"
-CLIENT_HEADER="${KORENET_CLIENT_HEADER:-escrow-release/v1.2}"
+CLIENT_HEADER="${KORENET_CLIENT_HEADER:-escrow-release/v7.7.7}"
 
 echo "Namespace: ${NAMESPACE}"
 
