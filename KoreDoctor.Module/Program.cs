@@ -3,8 +3,12 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using KoreChain.Validators.Services;
 using KorePulse.Module.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Common.Fabric.Security;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -16,6 +20,7 @@ builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorSe
 builder.Services.AddScoped<IAuditTrail, AuditTrail>();
 builder.Services.AddScoped<IEncryptionService, EncryptionService>();
 builder.Services.AddGrpc();
+builder.Services.AddSingleton<LickSigner>();
 
 builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
 {
@@ -24,6 +29,17 @@ builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServe
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
 });
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var jwtSection = builder.Configuration.GetSection("JwtValidation");
+        var jwtOpts = jwtSection.Get<Common.Fabric.Auth.JwtValidationOptions>() ?? new Common.Fabric.Auth.JwtValidationOptions();
+        options.RequireHttpsMetadata = true;
+        options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+    });
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -34,6 +50,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

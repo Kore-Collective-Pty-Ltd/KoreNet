@@ -49,7 +49,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
+    - secretName: wildcardcloudcert
       hosts:
         - keymanager.korenet.cloud
 

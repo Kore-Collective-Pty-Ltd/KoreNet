@@ -6,6 +6,26 @@ global:
   imageRegistry: ""
   imagePullSecrets: []
   storageClass: ""
+  ingress:
+    enabled: true
+    annotations:
+      kubernetes.io/ingress.class: "nginx"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    tls:
+      korenetCloud:
+        enabled: true
+        hosts:
+          - "*.korenet.cloud"
+        secretName: wildcardcloudcert
+      korenetVip:
+        enabled: true
+        hosts:
+          - "*.korenet.vip"
+        secretName: wildcardvipcert
+
   
   
   domains:
@@ -66,6 +86,7 @@ global:
     flashloan: "flashloan.korenet.cloud"
     flashmint: "flashmint.korenet.cloud"
     stripe: "stripe.korenet.cloud"
+    fabric: "fabric.korenet.cloud"
     
 
   database:
@@ -142,6 +163,8 @@ korenet-api:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     hosts:
       - host: api.korenet.cloud
         paths:
@@ -328,7 +351,7 @@ korenet-api:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -337,12 +360,13 @@ korenet-api:
           - settlement.korenet.cloud
           - lick.korenet.cloud
           - pulse.korenet.cloud
+          - fabric.korenet.cloud
           - ids.korenet.cloud
 globalmeshDashboard:
-  enabled: false
+  enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -358,7 +382,7 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - "globalmesh.korenet.cloud"
           - sahara.korenet.cloud
@@ -443,7 +467,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "1.0.0"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -459,7 +483,7 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - "globalmesh.korenet.cloud"
 
@@ -522,9 +546,9 @@ fabric-data:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "7.7.7"
     repository: korenetsacr.azurecr.io/fabric-data
-    tag: "latest"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -543,7 +567,7 @@ treasury:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -561,7 +585,7 @@ koreid:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -579,7 +603,7 @@ korevalues:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -597,7 +621,7 @@ lick:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -615,7 +639,7 @@ korepulse:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -633,7 +657,7 @@ stablecoin:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -651,7 +675,7 @@ controlcenter:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/controlcenter-backend
-    tag: "latest"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -669,7 +693,7 @@ common-fabric:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/common-fabric
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -782,7 +806,7 @@ paylockx-monitor:
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     pullPolicy: IfNotPresent
-    tag: "1.0.8"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 80
@@ -793,6 +817,8 @@ paylockx-monitor:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/rate-limit: "1000"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
       nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
@@ -851,7 +877,7 @@ koredoctor:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -875,7 +901,7 @@ koreoracle:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -903,7 +929,7 @@ korebridge:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -933,7 +959,7 @@ korerouter:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -960,7 +986,7 @@ koretunnel:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -992,7 +1018,7 @@ web3-vault:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1026,7 +1052,7 @@ enhanced-compliance:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1060,7 +1086,7 @@ payment-channel:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1098,7 +1124,7 @@ dynamic-liquidity:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1130,7 +1156,7 @@ korevault-master:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1175,7 +1201,7 @@ korevault:
     replicaCount: 2
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "7.7.7"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1193,7 +1219,7 @@ korevault:
     replicaCount: 1
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "7.7.7"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -1210,7 +1236,7 @@ korevault:
     enabled: true
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "7.7.7"
       pullPolicy: Always
   ingress:
     enabled: true
@@ -1223,7 +1249,7 @@ korevault:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - vault.korenet.cloud
 
@@ -1232,7 +1258,7 @@ korehq:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -1258,7 +1284,7 @@ koreledger:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1288,7 +1314,7 @@ korenow:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "1.0.8"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1330,6 +1356,8 @@ stripe-webhook:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/rate-limit: "100"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
     hosts:
@@ -1342,7 +1370,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - stripe.korenet.cloud
   
@@ -1686,7 +1714,7 @@ paylockx-monitor:
   image:
     repository: korenetsacr.azurecr.io/korenet/api
     pullPolicy: IfNotPresent
-    tag: "2.0.1"
+    tag: "7.7.7"
   service:
     type: ClusterIP
     port: 80
@@ -1697,6 +1725,8 @@ paylockx-monitor:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/rate-limit: "1000"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
       nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
@@ -1755,7 +1785,7 @@ koredoctor:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2079,7 +2109,7 @@ korevault:
     replicaCount: 2
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "7.7.7"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -2097,7 +2127,7 @@ korevault:
     replicaCount: 1
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "7.7.7"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -2114,7 +2144,7 @@ korevault:
     enabled: true
     image:
       repository: korenetsacr.azurecr.io/korevault-services
-      tag: "latest"
+      tag: "7.7.7"
       pullPolicy: Always
   ingress:
     enabled: true
@@ -2127,7 +2157,7 @@ korevault:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - vault.korenet.cloud
 
@@ -2136,7 +2166,7 @@ korehq:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "2.0.1"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2234,6 +2264,8 @@ stripe-webhook:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/rate-limit: "100"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
     hosts:
@@ -2246,7 +2278,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - stripe.korenet.cloud
           - hooks.korenet.cloud

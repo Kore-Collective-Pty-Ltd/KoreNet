@@ -41,4 +41,14 @@ namespace KoreNet.API.Models
     public record ArtifactRecord(string ArtifactId, string Type, string StorageUri, string Hash, string KoreId, DateTimeOffset CreatedAt);
 
     public record OrchestrationResult(string Status, string KoreId, IReadOnlyList<ArtifactRecord> Artifacts, IReadOnlyList<string> Events, IDictionary<string, string> Meta);
+
+    public record PostPaymentReportResponse(
+        string Status,
+        string KoreId,
+        IReadOnlyList<ArtifactRecord> Artifacts,
+        IReadOnlyList<string> Events,
+        IDictionary<string, string> Meta,
+        string? ConsolidatedPdfUri = null,
+        string? ConsolidatedPdfFilename = null
+    );
 }
