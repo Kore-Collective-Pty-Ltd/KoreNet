@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreoracle-module
+  namespace: korenet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: koreoracle-module
+  template:
+    metadata:
+      labels:
+        app: koreoracle-module
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+      - name: oracle
+        image: korenetsacr.azurecr.io/korenet/koreoracle-module:1.0.8
+        ports:
+        - containerPort: 5009
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
