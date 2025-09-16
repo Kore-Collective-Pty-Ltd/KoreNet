@@ -81,8 +81,8 @@ jobs:
               echo "TLS secret $name not found in korenet namespace; expected to be created by cert-manager or synced from korenet-kv"
             fi
           }
-          copy_tls_secret korenetcloud-tls
-          copy_tls_secret korenetvip-tls
+          copy_tls_secret wildcardcloudcert
+          copy_tls_secret wildcardvipcert
 
       - name: Create KoreNet secrets
         env:
