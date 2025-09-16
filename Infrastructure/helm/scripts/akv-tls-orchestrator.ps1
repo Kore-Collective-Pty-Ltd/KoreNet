@@ -1,7 +1,7 @@
 param (
     [string]$KeyVaultName = "koreconfigsa",
-    [string]$CloudCertName = "wildcardcloudcert",
-    [string]$VipCertName = "wildcardvipcert",
+    [string]$CloudCertName = "korenetcloud",
+    [string]$VipCertName = "korenetvip",
     [string]$Namespace = "korenet",
     [string]$ApiTlsSecret = "korenet-api-tls",
     [string]$MonitorTlsSecret = "paylockx-monitor-tls",
