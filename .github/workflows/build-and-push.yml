@@ -205,7 +205,7 @@ jobs:
             https://hooks.slack.com/triggers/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 || true
       - name: Upload scan artifacts
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: security-scans-${{ matrix.service }}
           path: |
@@ -349,7 +349,7 @@ jobs:
           cat $SUMMARY_FILE
 
       - name: Upload summary artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: kore-net-deployment-summary
           path: deployment_summary.txt
