@@ -20,6 +20,6 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - globalmesh.korenet.cloud

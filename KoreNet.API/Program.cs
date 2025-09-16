@@ -1,7 +1,6 @@
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
 using Common.Fabric.Payments;
-using KoreNet.API.Services;
 using LICK.Module.Services;
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
@@ -32,6 +31,7 @@ using System;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
 {
@@ -147,6 +147,7 @@ builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>
     return new KoreNet.API.Messaging.FailoverEventPublisher(failLogger, providers);
 });
 builder.Services.AddScoped<KoreNet.API.Services.SettlementCompletionService>();
+builder.Services.AddScoped<IDocumentPackConsolidator, DocumentPackConsolidator>();
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();

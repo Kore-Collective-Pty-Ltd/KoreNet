@@ -41,13 +41,14 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
   hosts:
     - host: charts.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
+    - secretName: wildcardcloudcert
       hosts:
         - charts.korenet.cloud
 

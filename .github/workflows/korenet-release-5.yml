@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'infrastructure/helm/KoreNet-umbrella/**'
+      - 'Infrastructure/helm/korenet-umbrella/**'
       - 'korenet*/**'
       - 'base_images.json'
   workflow_dispatch:
@@ -12,7 +12,7 @@ on:
       tag:
         description: "Tag to deploy"
         required: true
-        default: "5.0.0"
+        default: "7.7.7"
 
 permissions:
   contents: read
@@ -26,8 +26,8 @@ env:
   ACR_LOGIN: korenetsacr.azurecr.io
 
   # IMPORTANT: umbrella + module chart paths
-  UMBRELLA_DIR: infrastructure/helm/KoreNet-umbrella
-  MODULES_CHARTS_DIR: infrastructure/helm/KoreNet-umbrella/charts
+  UMBRELLA_DIR: Infrastructure/helm/korenet-umbrella
+  MODULES_CHARTS_DIR: Infrastructure/helm/korenet-umbrella/charts
 
   # AZURE_* secrets (as you requested)
   AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
@@ -83,7 +83,7 @@ jobs:
       - name: Build & Push image (non-fatal)
         continue-on-error: true
         env:
-          TAG: ${{ github.event.inputs.tag || '5.0.0' }}
+          TAG: ${{ github.event.inputs.tag || '7.7.7' }}
         run: |
           set -euo pipefail
           NAME="${{ matrix.name }}"
@@ -224,9 +224,15 @@ jobs:
           resource-group: ${{ env.RG }}
           cluster-name: ${{ env.AKS }}
 
+      - name: Gather running images
+        run: |
+          set -euo pipefail
+          kubectl get pods -n "${{ env.NS }}" -o jsonpath='{range .items[*]}{range .spec.containers[*]}{.image}{"\n"}{end}{end}' \
+            | sort -u > running_images.txt
+
       - name: Post-deploy: check all on target tag
         run: |
-          TAG="${{ github.event.inputs.tag || '5.0.0' }}"
+          TAG="${{ github.event.inputs.tag || '7.7.7' }}"
           if grep -v ":${TAG}$" running_images.txt; then
             echo "::warning::Found images not on ${TAG}"
           else
@@ -235,7 +241,7 @@ jobs:
 
       - name: Post-deploy: check all on target tag
         env:
-          TAG: ${{ github.event.inputs.tag || '5.0.0' }}
+          TAG: ${{ github.event.inputs.tag || '7.7.7' }}
         run: |
           if grep -v ":${TAG}$" running_images.txt; then
             echo "::warning::Found images not on ${TAG}"
