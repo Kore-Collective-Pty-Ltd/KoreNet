@@ -28,7 +28,10 @@ env:
   ACR_NAME:  korenetsacr
   ACR_LOGIN: korenetsacr.azurecr.io
 
-  # Use AZURE_* secrets per your repo configuration
+  UMBRELLA_DIR: infrastructure/helm/KoreNet-umbrella
+  MODULES_CHARTS_DIR: infrastructure/helm/KoreNet-umbrella/charts
+
+  # Uses AZURE_* secrets
   AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
   AZ_TENANT_ID:       ${{ secrets.AZURE_TENANT_ID }}
   AZ_CLIENT_ID:       ${{ secrets.AZURE_CLIENT_ID }}
@@ -41,8 +44,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+        with: { fetch-depth: 0 }
 
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -98,7 +100,7 @@ jobs:
           JSON
 
       - name: Build base list (normalized)
-        id: baselist
+        id: base
         env:
           TAG: ${{ github.event.inputs.tag }}
         run: |
@@ -110,25 +112,67 @@ jobs:
             echo "$s"
           }
           declare -A NAMES=()
+
+          # seed
           jq -r '.[]' seed.json | while read -r n; do [[ -n "$n" ]] && NAMES["$(normalize "$n")"]=1; done
+          # ACR repos
           while read -r r; do [[ -n "$r" ]] && NAMES["$(normalize "$r")"]=1; done < acr_repos.txt
+          # AKS images
           while read -r i; do [[ -n "$i" ]] && NAMES["$(normalize "$i")"]=1; done < aks_images.txt
+          # Module chart folders under umbrella
+          if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
+            find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d -printf '%f\n' \
+              | while read -r c; do [[ -n "$c" ]] && NAMES["$(normalize "$c")"]=1; done
+          fi
+
           printf "%s\n" "${!NAMES[@]}" | sort -u > base_images_names.txt
           jq -R . < base_images_names.txt | jq -s . > base_images.json
           jq -r '.[]' base_images.json | awk -v tag="${TAG}" '{print "korenetsacr.azurecr.io/korenet"$1":"tag}' \
             | jq -R . | jq -s . > base_images_qualified.json
-          cat base_images.json
 
-      - name: Bump Helm values to tag + enforce prod + TLS/mTLS
+          echo "names=$(cat base_images.json | jq -c .)" >> "$GITHUB_OUTPUT"
+
+      - name: Patch MODULE chart values.yaml (under umbrella)
         env:
           TAG: ${{ github.event.inputs.tag }}
           TLS_SECRET: ${{ github.event.inputs.tlsSecret }}
           MTLS_SECRET_NS: ${{ github.event.inputs.mtlsCaSecret }}
         run: |
           set -euo pipefail
-          find . -type f -regex '.*values.*\.ya?ml' | while read -r f; do
+          if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
+            find "${MODULES_CHARTS_DIR}" -maxdepth 2 -type f -name 'values.yaml' | while read -r f; do
+              mod="$(basename "$(dirname "$f")")"      # chart dir name
+              name="${mod,,}"; name="${name//-module/}"
+              repo="${{ env.ACR_LOGIN }}/korenet${name}"
+              echo "Patching $f  -> repo=$repo tag=${TAG}"
+              yq -i '
+                .image.repository = "'"${repo}"'" |
+                .image.tag = env(TAG) |
+                .global.mode = "production" |
+                .global.simulate = false |
+                .simulate = false |
+                .env = "production" |
+                .ingress.enabled = true |
+                .ingress.className = (.ingress.className // "nginx") |
+                .ingress.tls = [{"secretName": env(TLS_SECRET)}] |
+                .ingress.annotations."nginx.ingress.kubernetes.io/ssl-redirect" = "true" |
+                .ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" = "HTTPS" |
+                .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-secret" = env(MTLS_SECRET_NS) |
+                .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-client" = "on" |
+                .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-depth" = "1"
+              ' "$f" || true
+            done
+          fi
+
+      - name: Patch UMBRELLA values.yaml
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+          TLS_SECRET: ${{ github.event.inputs.tlsSecret }}
+          MTLS_SECRET_NS: ${{ github.event.inputs.mtlsCaSecret }}
+        run: |
+          set -euo pipefail
+          if [[ -f "${UMBRELLA_DIR}/values.yaml" ]]; then
             yq -i '
-              .image.tag = env(TAG) |
               .global.mode = "production" |
               .global.simulate = false |
               .simulate = false |
@@ -141,44 +185,32 @@ jobs:
               .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-secret" = env(MTLS_SECRET_NS) |
               .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-client" = "on" |
               .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-depth" = "1"
-            ' "$f" || true
-          done
-          # Normalize image.repository based on parent folder
-          find . -type f -regex '.*values.*\.ya?ml' | while read -r f; do
-            mod="$(basename "$(dirname "$f")")"
-            mod="${mod,,}"; mod="${mod//-module/}"
-            repo="${{ env.ACR_LOGIN }}/korenet${mod}"
-            yq -i '.image.repository = "'"${repo}"'"' "$f" || true
-          done
+            ' "${UMBRELLA_DIR}/values.yaml" || true
+          fi
 
       # ---------- GATED VERIFICATION ----------
-      - name: Helm lint (all charts)
+      - name: Helm lint (umbrella + module charts)
         run: |
           set -euo pipefail
-          if [[ -d charts ]]; then
-            find charts -maxdepth 1 -mindepth 1 -type d | while read -r c; do
+          if [[ -d "${UMBRELLA_DIR}" ]]; then
+            echo "helm lint umbrella"
+            helm lint "${UMBRELLA_DIR}"
+          fi
+          if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
+            find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d | while read -r c; do
               echo "helm lint $c"
               helm lint "$c"
             done
-          else
-            echo "No charts/ directory found. Skipping lint."
           fi
 
-      - name: Helm template + kubeconform validation
+      - name: Helm template + kubeconform validation (umbrella)
         run: |
           set -euo pipefail
-          if [[ -d charts ]]; then
+          if [[ -d "${UMBRELLA_DIR}" ]]; then
             mkdir -p _manifests
-            find charts -maxdepth 1 -mindepth 1 -type d | while read -r c; do
-              rel="$(basename "$c")"
-              out="_manifests/${rel}.yaml"
-              echo "Rendering $rel"
-              helm template "$rel" "$c" > "$out"
-              echo "Validating $rel with kubeconform"
-              kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.29 -summary "$out"
-            done
-          else
-            echo "No charts/ directory found. Skipping render/validate."
+            out="_manifests/umbrella.yaml"
+            helm template korenet-umbrella "${UMBRELLA_DIR}" > "$out"
+            kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.29 -summary "$out"
           fi
       # ---------------------------------------
 
@@ -211,10 +243,10 @@ jobs:
           body: |
             This PR:
             - Inventories live images (seed + ACR + AKS) → base_images.json
-            - Bumps all charts to **${{ github.event.inputs.tag }}**
-            - Enforces **production** flags (no simulation/mocks)
-            - Applies consistent **TLS + mTLS** annotations
-            - Passes **helm lint** and **kubeconform** validation
+            - Patches module charts at **${{ env.MODULES_CHARTS_DIR }}/*/values.yaml**
+            - Patches umbrella at **${{ env.UMBRELLA_DIR }}/values.yaml**
+            - Enforces production flags + TLS/mTLS
+            - Passes helm lint + kubeconform (umbrella)
           labels: release, helm, production
           draft: false
 

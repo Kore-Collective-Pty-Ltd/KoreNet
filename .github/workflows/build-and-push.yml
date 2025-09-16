@@ -40,6 +40,35 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
+      - name: Fail on unresolved merge conflict markers
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE="${{ github.base_ref }}"
+            git fetch origin "$BASE" --depth=1 || true
+            CHANGED="$(git diff --name-only "origin/${BASE}"...HEAD || true)"
+          else
+            CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+          fi
+          if [[ -z "${CHANGED}" ]]; then
+            exit 0
+          fi
+          FILTERED="$(printf '%s\n' "${CHANGED}" | grep -Ev '\.lock$|\.tgz$|^bin/|^obj/|^vendor/' || true)"
+          if [[ -z "${FILTERED}" ]]; then
+            exit 0
+          fi
+          FOUND=0
+          while IFS= read -r f; do
+            [[ -n "$f" && -f "$f" ]] || continue
+            if grep -nE '^(<<<<<<< |=======|>>>>>>> )' -H -- "$f"; then
+              FOUND=1
+            fi
+          done <<< "${FILTERED}"
+          if [[ "$FOUND" -eq 1 ]]; then
+            echo "Conflict markers found in changed files. Please resolve before pushing."
+            exit 1
+          fi
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v3
         with:
@@ -148,6 +177,39 @@ jobs:
           else
             echo "Skipping Docker build for $SERVICE (no Dockerfile found at $BUILD_CONTEXT)"
           fi
+
+      - name: SBOM (syft) and vulnerability (grype) scan (non-blocking)
+      - name: Notify Slack (non-blocking)
+        if: always()
+        run: |
+          STATUS="${{ job.status }}"
+          SVC="${{ matrix.service }}"
+          VER="${{ steps.chart-version.outputs.version }}"
+          REF="${GITHUB_REF}"
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"build-push-deploy: ${STATUS} for ${SVC} version ${VER} on ${REF}\"}" \
+            https://hooks.slack.com/triggers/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 || true
+
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin || true
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin || true
+          IMAGE="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.chart-version.outputs.version }}"
+          if command -v syft >/dev/null 2>&1; then
+            syft packages "$IMAGE" -o spdx-json > "sbom-${{ matrix.service }}.spdx.json" || true
+          fi
+          if command -v grype >/dev/null 2>&1; then
+            grype "$IMAGE" -o json > "vuln-${{ matrix.service }}.json" || true
+          fi
+      - name: Upload scan artifacts
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: security-scans-${{ matrix.service }}
+          path: |
+            sbom-${{ matrix.service }}.spdx.json
+            vuln-${{ matrix.service }}.json
 
       - name: Setup kubectl
         uses: azure/setup-kubectl@v3

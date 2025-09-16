@@ -6,6 +6,26 @@ global:
   imageRegistry: ""
   imagePullSecrets: []
   storageClass: ""
+  ingress:
+    enabled: true
+    annotations:
+      kubernetes.io/ingress.class: "nginx"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    tls:
+      korenetCloud:
+        enabled: true
+        hosts:
+          - "*.korenet.cloud"
+        secretName: wildcardcloudcert
+      korenetVip:
+        enabled: true
+        hosts:
+          - "*.korenet.vip"
+        secretName: wildcardvipcert
+
   
   
   domains:
@@ -142,6 +162,8 @@ korenet-api:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     hosts:
       - host: api.korenet.cloud
         paths:
@@ -328,7 +350,7 @@ korenet-api:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -339,10 +361,10 @@ korenet-api:
           - pulse.korenet.cloud
           - ids.korenet.cloud
 globalmeshDashboard:
-  enabled: false
+  enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "2.0.1"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -358,7 +380,7 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - "globalmesh.korenet.cloud"
           - sahara.korenet.cloud
@@ -443,7 +465,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
-    tag: "1.0.0"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -459,7 +481,7 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - "globalmesh.korenet.cloud"
 
@@ -793,6 +815,8 @@ paylockx-monitor:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/rate-limit: "1000"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
       nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
@@ -1223,7 +1247,7 @@ korevault-module:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - vault.korenet.cloud
 
@@ -1330,6 +1354,8 @@ stripe-webhook:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/rate-limit: "100"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
     hosts:
@@ -1342,7 +1368,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - stripe.korenet.cloud
   
@@ -1697,6 +1723,8 @@ paylockx-monitor:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/rate-limit: "1000"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
       nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
@@ -2127,7 +2155,7 @@ korevault-module:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - vault.korenet.cloud
 
@@ -2234,6 +2262,8 @@ stripe-webhook:
     annotations:
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
       nginx.ingress.kubernetes.io/rate-limit: "100"
       nginx.ingress.kubernetes.io/rate-limit-window: "1m"
     hosts:
@@ -2246,7 +2276,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - stripe.korenet.cloud
           - hooks.korenet.cloud
