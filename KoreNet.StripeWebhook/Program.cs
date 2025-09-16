@@ -3,6 +3,8 @@ using Serilog;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Prometheus;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
@@ -21,7 +23,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddHealthChecks()
-    .AddCheck("self", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy());
+    .AddCheck("self", () => Microsoft.Extensions.Diagnostics.HealthCheckResult.Healthy());
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -38,6 +40,17 @@ builder.Services.AddScoped<IStripeWebhookService, StripeWebhookService>();
 builder.Services.AddScoped<ISettlementRelayService, SettlementRelayService>();
 
 builder.Services.AddHttpClient();
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var jwtSection = builder.Configuration.GetSection("JwtValidation");
+        var jwtOpts = jwtSection.Get<Common.Fabric.Auth.JwtValidationOptions>() ?? new Common.Fabric.Auth.JwtValidationOptions();
+        options.RequireHttpsMetadata = true;
+        options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+    });
+builder.Services.AddAuthorization();
 
 Stripe.StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"] ?? 
                                    Environment.GetEnvironmentVariable("STRIPE_API_KEY");
@@ -57,6 +70,7 @@ app.UseHttpMetrics();
 
 app.UseRateLimiter();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("StripeWebhookPolicy");
