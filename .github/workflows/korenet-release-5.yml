@@ -224,9 +224,15 @@ jobs:
           resource-group: ${{ env.RG }}
           cluster-name: ${{ env.AKS }}
 
+      - name: Gather running images
+        run: |
+          set -euo pipefail
+          kubectl get pods -n "${{ env.NS }}" -o jsonpath='{range .items[*]}{range .spec.containers[*]}{.image}{"\n"}{end}{end}' \
+            | sort -u > running_images.txt
+
       - name: Post-deploy: check all on target tag
         run: |
-          TAG="${{ github.event.inputs.tag || '5.0.0' }}"
+          TAG="${{ github.event.inputs.tag || '7.7.7' }}"
           if grep -v ":${TAG}$" running_images.txt; then
             echo "::warning::Found images not on ${TAG}"
           else
