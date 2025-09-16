@@ -19,12 +19,12 @@ global:
         enabled: true
         hosts:
           - "*.korenet.cloud"
-        secretName: korenetcloud-tls
+        secretName: wildcardcloudcert
       korenetVip:
         enabled: true
         hosts:
           - "*.korenet.vip"
-        secretName: korenetvip-tls
+        secretName: wildcardvipcert
 
   
   
@@ -350,7 +350,7 @@ korenet-api:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud-tls
+      - secretName: wildcardcloudcert
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -380,7 +380,7 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud-tls
+      - secretName: wildcardcloudcert
         hosts:
           - "globalmesh.korenet.cloud"
           - sahara.korenet.cloud
@@ -481,7 +481,7 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud-tls
+      - secretName: wildcardcloudcert
         hosts:
           - "globalmesh.korenet.cloud"
 
@@ -1247,7 +1247,7 @@ korevault-module:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud-tls
+      - secretName: wildcardcloudcert
         hosts:
           - vault.korenet.cloud
 
@@ -1368,7 +1368,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
     tls:
-      - secretName: korenetcloud-tls
+      - secretName: wildcardcloudcert
         hosts:
           - stripe.korenet.cloud
   
@@ -2155,7 +2155,7 @@ korevault-module:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud-tls
+      - secretName: wildcardcloudcert
         hosts:
           - vault.korenet.cloud
 
@@ -2276,7 +2276,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
     tls:
-      - secretName: korenetcloud-tls
+      - secretName: wildcardcloudcert
         hosts:
           - stripe.korenet.cloud
           - hooks.korenet.cloud
