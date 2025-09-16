@@ -8,6 +8,13 @@ namespace KoreNet.API.Services
 {
     public class DocumentPackConsolidator : IDocumentPackConsolidator
     {
+        private readonly IBlobStorageService _blob;
+
+        public DocumentPackConsolidator(IBlobStorageService blob)
+        {
+            _blob = blob;
+        }
+
         public Task<(string uri, string filename)> BuildConsolidatedPdfAsync(OrchestrationResult result, string uetr, string pid, CancellationToken ct = default)
         {
             var preferred = result.Artifacts.FirstOrDefault(a => a.Type == ArtifactType.FullReportPackPdf.ToString());
@@ -25,8 +32,9 @@ namespace KoreNet.API.Services
                 return Task.FromResult((fallback.StorageUri, string.IsNullOrWhiteSpace(name) ? $"postpaymentreport-{uetr}-{pid}.pdf" : name));
             }
 
-            var uri = $"blob://postpaymentreport/postpaymentreport-{uetr}-{pid}.pdf";
             var filename = $"postpaymentreport-{uetr}-{pid}.pdf";
+            var container = _blob.GetContainer();
+            var uri = $"blob://{container}/{filename}";
             return Task.FromResult((uri, filename));
         }
     }
