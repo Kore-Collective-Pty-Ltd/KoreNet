@@ -1,0 +1,29 @@
+{
+  "operation_id": "vault-balance-check-1755146735",
+  "timestamp": "2025-08-14T04:45:37.964595",
+  "operation_type": "VAULT_CRYPTO_BALANCE_CHECK",
+  "blockchain_mode": "PRODUCTION",
+  "summary": {
+    "aggregated_balance_check": false,
+    "individual_balance_check": false,
+    "paired_wallet_check": false,
+    "total_usd_value": 0,
+    "vault_count": 0
+  },
+  "details": {
+    "aggregated_balances": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/aggregated-balance (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f7ec630d850>: Failed to resolve 'api.korenet.cloud' ([Errno -3] Temporary failure in name resolution)\"))"
+    },
+    "individual_balances": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/list (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f7ec62485c0>: Failed to resolve 'api.korenet.cloud' ([Errno -3] Temporary failure in name resolution)\"))"
+    },
+    "paired_wallets": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/paired-wallets (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f7ec6248d10>: Failed to resolve 'api.korenet.cloud' ([Errno -3] Temporary failure in name resolution)\"))"
+    },
+    "api_connectivity": false
+  },
+  "status": "FAILED"
+}
