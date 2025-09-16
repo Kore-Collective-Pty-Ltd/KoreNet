@@ -179,17 +179,7 @@ jobs:
           fi
 
       - name: SBOM (syft) and vulnerability (grype) scan (non-blocking)
-      - name: Notify Slack (non-blocking)
         if: always()
-        run: |
-          STATUS="${{ job.status }}"
-          SVC="${{ matrix.service }}"
-          VER="${{ steps.chart-version.outputs.version }}"
-          REF="${GITHUB_REF}"
-          curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"build-push-deploy: ${STATUS} for ${SVC} version ${VER} on ${REF}\"}" \
-            https://hooks.slack.com/triggers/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 || true
-
         continue-on-error: true
         run: |
           set -euo pipefail
@@ -202,6 +192,17 @@ jobs:
           if command -v grype >/dev/null 2>&1; then
             grype "$IMAGE" -o json > "vuln-${{ matrix.service }}.json" || true
           fi
+
+      - name: Notify Slack (non-blocking)
+        if: always()
+        run: |
+          STATUS="${{ job.status }}"
+          SVC="${{ matrix.service }}"
+          VER="${{ steps.chart-version.outputs.version }}"
+          REF="${GITHUB_REF}"
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"build-push-deploy: ${STATUS} for ${SVC} version ${VER} on ${REF}\"}" \
+            https://hooks.slack.com/triggers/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 || true
       - name: Upload scan artifacts
         if: always()
         uses: actions/upload-artifact@v3
