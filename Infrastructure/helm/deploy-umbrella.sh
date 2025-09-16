@@ -12,7 +12,7 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
-echo -e "${GREEN}🚀 KoreNet Enterprise Helm Umbrella Deployment${NC}"
+echo -e "${GREEN}🚀 KoreNet Helm Umbrella Deployment${NC}"
 echo "=================================================="
 
 if ! command -v kubectl &> /dev/null; then
@@ -63,7 +63,7 @@ echo -e "${YELLOW}🔐 Checking for TLS secret creation prerequisites${NC}"
 if [ -n "${KORENET_KEYVAULT:-}" ] && [ -n "${TLS_PFX_PASSWORD:-}" ]; then
   echo -e "${YELLOW}🔐 Creating TLS secrets from Azure Key Vault${NC}"
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  bash "${SCRIPT_DIR}/scripts/create-tls-secrets-from-keyvault.sh" "${KORENET_KEYVAULT}" "wildcardcloudcert" "wildcardvipcert" "${TLS_PFX_PASSWORD}" "${NAMESPACE}" "korenet-api-tls" "paylockx-monitor-tls" || true
+  bash "${SCRIPT_DIR}/scripts/create-tls-secrets-from-keyvault.sh" "${KORENET_KEYVAULT}" "korenetcloud" "korenetvip" "" "${NAMESPACE}" "korenet-api-tls" "paylockx-monitor-tls" || true
 else
   echo -e "${YELLOW}ℹ️  Skipping TLS secret creation, KORENET_KEYVAULT or TLS_PFX_PASSWORD not set${NC}"
 fi
@@ -122,7 +122,7 @@ cd ${CHART_PATH}
 helm dependency update
 cd -
 
-echo -e "${YELLOW}🚀 Deploying KoreNet Enterprise${NC}"
+echo -e "${YELLOW}🚀 Deploying KoreNet ${NC}"
 helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
     --values=${VALUES_FILE} \
@@ -180,4 +180,4 @@ echo ""
 echo -e "${YELLOW}Expected production IP: 4.236.240.87${NC}"
 echo -e "${YELLOW}If IP differs from expected, verify deployment or update documentation.${NC}"
 
-echo -e "${GREEN}✅ KoreNet Enterprise deployment completed successfully!${NC}"
+echo -e "${GREEN}✅ KoreNet deployment completed successfully!${NC}"

@@ -3,7 +3,7 @@ set -euo pipefail
 
 RG="${AKS_RESOURCE_GROUP:-korenetprod}"
 CLUSTER="${AKS_CLUSTER_NAME:-akskoreneet}"
-NAMESPACE="${K8S_NAMESPACE:-korenet}"
+NAMESPACE="korenet"
 VAULT_NAME="${KORENET_KEYVAULT:-korenet-kv}"
 CLOUD_CERT_NAME="${KORENET_CLOUD_CERT_NAME:-korenetcloud2a355947-4abf-421a-88e0-80df83a72a94}"
 VIP_CERT_NAME="${KORENET_VIP_CERT_NAME:-korenetvipe7163959-e107-4c59-a9bb-34d9ee14705c}"
@@ -14,7 +14,7 @@ DEPLOY_SCRIPT="${CHART_DIR}/deploy-umbrella.sh"
 TLS_SCRIPT="${CHART_DIR}/scripts/create-tls-secrets-from-keyvault.sh"
 PROD_VALUES="${PROD_VALUES:-${CHART_DIR}/prod-values-akskoreneet.yaml}"
 HELM_EXTRA_ARGS="${HELM_EXTRA_ARGS:-}"
-RELEASE_NAME="${HELM_RELEASE_NAME:-korenet}"
+RELEASE_NAME="korenet"
 
 if ! command -v az >/dev/null 2>&1; then
   echo "Azure CLI (az) is required"
@@ -54,16 +54,16 @@ fi
 az aks get-credentials -g "$RG" -n "$CLUSTER" --overwrite-existing
 
 if ! kubectl get ns "$NAMESPACE" >/dev/null 2>&1; then
-  kubectl create namespace "$NAMESPACE"
+  kubectl create namespace "korenet"
 fi
 
 echo "Using existing nginx ingress controller (webApplicationRouting addon not needed)"
 
 if [ -n "$TLS_PFX_PASSWORD" ]; then
   echo "Creating TLS secrets from Azure Key Vault..."
-  bash "$TLS_SCRIPT" "$VAULT_NAME" "$CLOUD_CERT_NAME" "$VIP_CERT_NAME" "$TLS_PFX_PASSWORD" "$NAMESPACE" "korenet-api-tls" "paylockx-monitor-tls" || true
+  bash "$TLS_SCRIPT" "$VAULT_NAME" "$CLOUD_CERT_NAME" "$VIP_CERT_NAME" "$TLS_PFX_PASSWORD" "korenet" "korenet-api-tls" "paylockx-monitor-tls" || true
 else
-  if ! kubectl -n "$NAMESPACE" get secret korenet-api-tls >/dev/null 2>&1; then
+  if ! kubectl -n "korenet" get secret korenet-api-tls >/dev/null 2>&1; then
     echo "TLS_PFX_PASSWORD not provided and korenet-api-tls secret not found"
     echo "Warning: SSL certificates may need manual deployment"
   else
