@@ -1,0 +1,136 @@
+{
+  "proof_of_payment_id": "PROOF_STANBIC_UG_1754653770",
+  "generated_at": "2025-08-08T11:49:30.702004",
+  "payment_summary": {
+    "amount": 50000000.0,
+    "currency": "UGX",
+    "amount_display": "50M UGX",
+    "beneficiary": "UGANDA BUSINESS ENTERPRISES",
+    "bank": "Stanbic Bank Uganda Limited",
+    "account": "9040012345678",
+    "swift_code": "SBICUGKX",
+    "branch_code": "9040",
+    "country": "Uganda",
+    "status": "PAYMENT_EXECUTED"
+  },
+  "mt103_swift_message": {
+    "message_type": "MT103",
+    "koreid": "KORE-STANBIC-UG-1754653770",
+    "sender_bic": "KORENETZ",
+    "receiver_bic": "SBICUGKX",
+    "transaction_reference": "STANBIC-UG-1754653770",
+    "bank_operation_code": "CRED",
+    "instructed_amount": {
+      "currency": "UGX",
+      "amount": "50000000.00"
+    },
+    "sender_correspondent": {
+      "account": "/D/KORENET-VAULT-STANBIC-UG-001",
+      "name": "KORENET ENTERPRISE VAULT"
+    },
+    "receiver_correspondent": {
+      "account": "/D/9040012345678",
+      "name": "UGANDA BUSINESS ENTERPRISES"
+    },
+    "beneficiary_bank": {
+      "bic": "SBICUGKX",
+      "name": "STANBIC BANK UGANDA LIMITED",
+      "address": "KAMPALA, UGANDA"
+    },
+    "beneficiary": {
+      "account": "9040012345678",
+      "name": "UGANDA BUSINESS ENTERPRISES"
+    },
+    "remittance_information": "KORENET VAULT TRANSFER - 50M UGX STANBIC UGANDA PAYMENT",
+    "regulatory_reporting": "BANK OF UGANDA COMPLIANT",
+    "charges": "OUR"
+  },
+  "payment_slip": {
+    "payment_slip_id": "PS-STANBIC-UG-1754653770",
+    "koreid": "KORE-STANBIC-UG-1754653770",
+    "payment_date": "2025-08-08T11:49:30.701961",
+    "amount": 50000000.0,
+    "currency": "UGX",
+    "beneficiary": {
+      "name": "UGANDA BUSINESS ENTERPRISES",
+      "account_number": "9040012345678",
+      "bank": "Stanbic Bank Uganda Limited",
+      "branch_code": "9040",
+      "swift_code": "SBICUGKX"
+    },
+    "payer": {
+      "name": "KoreNet Enterprise",
+      "vault_id": "korenet-stanbic-uganda-vault-001",
+      "reference": "50M UGX STANBIC UGANDA TRANSFER"
+    },
+    "validation": {
+      "multi_signature_required": true,
+      "authorized_signers": [
+        "Bryan Maiden"
+      ],
+      "compliance_check": "PASSED",
+      "aml_screening": "CLEARED",
+      "sanctions_check": "CLEARED",
+      "bank_of_uganda_reporting": "SUBMITTED"
+    },
+    "processing": {
+      "settlement_method": "RTGS",
+      "expected_settlement": "SAME_DAY",
+      "priority": "HIGH_VALUE",
+      "local_clearing": "UGANDA_NATIONAL_PAYMENTS_SYSTEM"
+    }
+  },
+  "bank_verifiable_ledger": {
+    "ledger_entry_id": "LED-STANBIC-UG-1754653770",
+    "koreid": "KORE-STANBIC-UG-1754653770",
+    "transaction_type": "VAULT_TO_BANK_TRANSFER",
+    "amount": 50000000.0,
+    "currency": "UGX",
+    "source_vault": "korenet-stanbic-uganda-vault-001",
+    "destination_bank": "SBICUGKX",
+    "destination_account": "9040012345678",
+    "blockchain_anchor": {
+      "network": "TRON",
+      "transaction_hash": "0x9d07094330aef97372f0cc5c2d94746b0c25691b76c6cc07682e37994783e0a6",
+      "block_number": 65432110,
+      "confirmation_count": 20
+    },
+    "cryptographic_proof": {
+      "merkle_root": "b0d364b41236b3612bc8e2302b8a87c21b22eadc4384ac69806fa2b5207b29c0",
+      "signature_hash": "a83f28e2b57826a915b764e666f4ac5f9d3f1d2f871a553d1500fdce4af055be3e4c191b3c867558758ae3e647349872",
+      "audit_hash": "c23dd63c0cc691ee46036e8fe50e3f6cf53a23b1c8ec44a6578a73606a78fd5e94f063bd3c48aa0932af37d0dd1f1c54b84ec2065a2b422f211c44babe50ab2a"
+    },
+    "regulatory_compliance": {
+      "bank_of_uganda_reporting": "SUBMITTED",
+      "east_african_community_compliant": true,
+      "aml_verified": true,
+      "cdd_completed": true,
+      "foreign_exchange_approved": true
+    }
+  },
+  "verification_endpoints": {
+    "primary_verification": "https://verify.korenet.cloud/payment/PROOF_STANBIC_UG_1754653770",
+    "ledger_verification": "https://ledger.korenet.cloud/verify/PROOF_STANBIC_UG_1754653770",
+    "audit_verification": "https://audit.korenet.cloud/proof-of-payment/PROOF_STANBIC_UG_1754653770",
+    "mt103_trace": "https://api.korenet.cloud/api/mt103trace/trace/PROOF_STANBIC_UG_1754653770"
+  },
+  "compliance_certifications": {
+    "bank_of_uganda_compliant": true,
+    "east_african_community_compliant": true,
+    "aml_verified": true,
+    "sanctions_cleared": true,
+    "high_value_approved": true,
+    "rtgs_eligible": true,
+    "foreign_exchange_approved": true
+  },
+  "security_hashes": {
+    "document_integrity_hash": "3d5919a9994a9d32037f517bbc25a14537aea0caf318b7753437227e884bee83",
+    "audit_hash": "c23dd63c0cc691ee46036e8fe50e3f6cf53a23b1c8ec44a6578a73606a78fd5e94f063bd3c48aa0932af37d0dd1f1c54b84ec2065a2b422f211c44babe50ab2a",
+    "verification_hash": "0dc569a21311dcde0ff8e5113b7915f10ba6c9720389e2dbcfa54f86793033a18fb3327726ca962c1e1886840d4f5956"
+  },
+  "digital_signatures": {
+    "korenet_signature": "KORE-SIG-4b3da2fa76382f5d",
+    "vault_signature": "VAULT-SIG-ee64b4a008445560",
+    "compliance_signature": "COMP-SIG-96b81c12f3291760"
+  }
+}
