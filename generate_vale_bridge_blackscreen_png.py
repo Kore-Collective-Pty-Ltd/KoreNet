@@ -102,7 +102,7 @@ def create_terminal_content(transaction_data: Dict[str, Any]) -> str:
 
 ┌─ AUTHORIZATION & COMPLIANCE ──────────────────────────────────────────────────────────┐
 │                                                                                      │
-│  AUTHORIZATION LEVEL: {transaction_data['authorization_level']:<61} │
+│  AUTHORIZATION LEVEL: {transaction_data['authorization_level']:<60} │
 │  KORE ID:            {transaction_data['kore_id']:<64} │
 │                                                                                      │
 │  AUTHORIZED SIGNERS:                                                                 │
@@ -112,9 +112,9 @@ def create_terminal_content(transaction_data: Dict[str, Any]) -> str:
 │    {'✓ Kore Society Sovereign DAO Cooperative':<81} │
 │                                                                                      │
 │  COMPLIANCE STATUS:  {'✓ AML CLEARED':<64} │
-│                     {'✓ SANCTIONS CLEARED':<65} │
-│                     {'✓ KYC VERIFIED':<65} │
-│                     {'✓ REGULATORY APPROVED':<65} │
+│                     {'✓ SANCTIONS CLEARED':<64} │
+│                     {'✓ KYC VERIFIED':<64} │
+│                     {'✓ REGULATORY APPROVED':<64} │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
