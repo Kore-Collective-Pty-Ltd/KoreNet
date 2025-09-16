@@ -86,6 +86,7 @@ global:
     flashloan: "flashloan.korenet.cloud"
     flashmint: "flashmint.korenet.cloud"
     stripe: "stripe.korenet.cloud"
+    fabric: "fabric.korenet.cloud"
     
 
   database:
@@ -359,6 +360,7 @@ korenet-api:
           - settlement.korenet.cloud
           - lick.korenet.cloud
           - pulse.korenet.cloud
+          - fabric.korenet.cloud
           - ids.korenet.cloud
 globalmeshDashboard:
   enabled: true
