@@ -91,7 +91,7 @@ jobs:
       - name: Set container version
         id: chart-version
         run: |
-          VERSION="4.5.2"
+          VERSION="7.7.7"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Build Docker Image
