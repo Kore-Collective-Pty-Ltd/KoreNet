@@ -757,6 +757,26 @@ korenet-api:
         paths:
           - path: /
             pathType: Prefix
+      - host: policy.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: reconciliation.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: reports.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: cardzone.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: escrow.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
     tls:
       - secretName: wildcardcloudcert
         hosts:
@@ -808,6 +828,11 @@ korenet-api:
           - isdo.korenet.cloud
           - flashloan.korenet.cloud
           - flashmint.korenet.cloud
+          - policy.korenet.cloud
+          - reconciliation.korenet.cloud
+          - reports.korenet.cloud
+          - cardzone.korenet.cloud
+          - escrow.korenet.cloud
   resources:
     limits:
       cpu: 2000m
