@@ -61,18 +61,18 @@ def create_terminal_content(transaction_data: Dict[str, Any]) -> str:
 
 ┌─ TRANSACTION SUMMARY ─────────────────────────────────────────────────────────────────┐
 │                                                                                      │
-│  OPERATION ID:     {transaction_data['operation_id']:<50}                │
-│  TRANSACTION ID:   {transaction_data['transaction_id']:<50}                │
-│  TIMESTAMP:        {transaction_data['timestamp']:<50}                │
-│  STATUS:           {transaction_data['status']:<50}                │
+│  OPERATION ID:     {transaction_data['operation_id']:<67} │
+│  TRANSACTION ID:   {transaction_data['transaction_id']:<67} │
+│  TIMESTAMP:        {transaction_data['timestamp']:<67} │
+│  STATUS:           {transaction_data['status']:<67} │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
 ┌─ VALE BRIDGE CONFIGURATION ───────────────────────────────────────────────────────────┐
 │                                                                                      │
 │  BRIDGE TYPE:      VALE LIQUIDITY BRIDGE (MULTI-BANK)                               │
-│  SETTLEMENT MODE:  {transaction_data['settlement_mode']:<50}                │
-│  COMPLIANCE:       {transaction_data['compliance_status']:<50}                │
+│  SETTLEMENT MODE:  {transaction_data['settlement_mode']:<67} │
+│  COMPLIANCE:       {transaction_data['compliance_status']:<67} │
 │                                                                                      │
 │  LIQUIDITY PROVIDERS:                                                                │
 │    • Citibank (CITIUS33) - Liquidity Provider                                       │
@@ -87,23 +87,23 @@ def create_terminal_content(transaction_data: Dict[str, Any]) -> str:
 ┌─ FINANCIAL DETAILS ───────────────────────────────────────────────────────────────────┐
 │                                                                                      │
 │  TRANSFER AMOUNT:  USD 50,000,000,000.00                                            │
-│  CURRENCY:         {transaction_data['currency']:<50}                │
+│  CURRENCY:         {transaction_data['currency']:<67} │
 │                                                                                      │
-│  SOURCE VAULT:     {transaction_data['vault_info']['source_vault']:<50}                │
-│  BALANCE BEFORE:   USD {transaction_data['vault_info']['vault_balance_before']:,.2f}                                    │
-│  BALANCE AFTER:    USD {transaction_data['vault_info']['vault_balance_after']:,.2f}                                     │
+│  SOURCE VAULT:     {transaction_data['vault_info']['source_vault']:<67} │
+│  BALANCE BEFORE:   USD {transaction_data['vault_info']['vault_balance_before']:>15,.2f}                            │
+│  BALANCE AFTER:    USD {transaction_data['vault_info']['vault_balance_after']:>15,.2f}                             │
 │                                                                                      │
-│  BENEFICIARY:      {transaction_data['beneficiary']['account_name']:<50}                │
-│  ACCOUNT NUMBER:   {transaction_data['beneficiary']['account_number']:<50}                │
-│  RECEIVING BANK:   {transaction_data['beneficiary']['bank']:<50}                │
-│  SWIFT CODE:       {transaction_data['beneficiary']['swift']:<50}                │
+│  BENEFICIARY:      {transaction_data['beneficiary']['account_name']:<67} │
+│  ACCOUNT NUMBER:   {transaction_data['beneficiary']['account_number']:<67} │
+│  RECEIVING BANK:   {transaction_data['beneficiary']['bank']:<67} │
+│  SWIFT CODE:       {transaction_data['beneficiary']['swift']:<67} │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
 ┌─ AUTHORIZATION & COMPLIANCE ──────────────────────────────────────────────────────────┐
 │                                                                                      │
-│  AUTHORIZATION LEVEL: {transaction_data['authorization_level']:<50}                │
-│  KORE ID:            {transaction_data['kore_id']:<50}                │
+│  AUTHORIZATION LEVEL: {transaction_data['authorization_level']:<64} │
+│  KORE ID:            {transaction_data['kore_id']:<67} │
 │                                                                                      │
 │  AUTHORIZED SIGNERS:                                                                 │
 │    ✓ BW Maiden - Governor                                                            │
@@ -134,7 +134,7 @@ def create_terminal_content(transaction_data: Dict[str, Any]) -> str:
 
 ╔══════════════════════════════════════════════════════════════════════════════════════╗
 ║  VALE BRIDGE 50B USD TRANSACTION - AUTHORIZED FOR EXECUTION                         ║
-║  Generated: {transaction_data['timestamp']:<50}                ║
+║  Generated: {transaction_data['timestamp']:<67} ║
 ║  KoreNet Enterprise System v4.5.2 - Kore Collective (Pty) Ltd                      ║
 ╚══════════════════════════════════════════════════════════════════════════════════════╝
 """
