@@ -1,3 +1,5 @@
+*.tgz
+
 .env
 
 # Binary files
