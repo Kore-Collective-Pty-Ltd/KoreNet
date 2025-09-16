@@ -14,8 +14,13 @@ namespace KoreNet.API.Services
 
         public AzureBlobStorageService(IConfiguration config)
         {
-            _connectionString = config["Azure:Blob:ConnectionString"];
-            _container = config["Azure:Blob:Container"] ?? "payment-confirmations";
+            _connectionString =
+                config["Storage:ConnectionString"] ??
+                config["Azure:Blob:ConnectionString"];
+            _container =
+                config["Storage:Container"] ??
+                config["Azure:Blob:Container"] ??
+                "payment-confirmations";
         }
 
         public bool IsConfigured => !string.IsNullOrWhiteSpace(_connectionString);
