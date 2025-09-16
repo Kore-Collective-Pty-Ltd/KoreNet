@@ -18,6 +18,7 @@ class Program
         using var context = new FabricDbContext(options);
         
         var loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
+<<<<<<< HEAD
         var logger = loggerFactory.CreateLogger<KoreIdService>();
         
         var service = new KoreIdService();
@@ -25,6 +26,17 @@ class Program
         try
         {
             Console.WriteLine("Testing consolidated KoreID service...");
+=======
+        var logger = loggerFactory.CreateLogger<KoreIdDisplayService>();
+        
+        var service = new KoreIdDisplayService(context, logger);
+        
+        try
+        {
+            Console.WriteLine("Initializing lookup tables...");
+            await service.InitializeLookupsAsync();
+            Console.WriteLine("✓ Lookup tables initialized");
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             
             var testCases = new[]
             {
