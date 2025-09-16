@@ -4,6 +4,7 @@ using KoreOracle.Module.Services;
 using Common.Fabric.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Common.Fabric.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
@@ -11,6 +12,7 @@ builder.Services.AddGrpc();
 builder.Services.AddScoped<IOracleDataService, OracleDataService>();
 builder.Services.AddScoped<IKoreIdService, KoreIdService>();
 builder.Services.AddLogging();
+builder.Services.AddSingleton<LickSigner>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

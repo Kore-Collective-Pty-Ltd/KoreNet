@@ -3,6 +3,7 @@ using Common.Fabric;
 using Fabric.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Common.Fabric.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServe
 
 builder.Services.AddScoped<PulseService>();
 builder.Services.AddScoped<KorePulse.Module.Services.IBankSideGrpcService, KorePulse.Module.Services.BankSideGrpcService>();
+builder.Services.AddSingleton<LickSigner>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
