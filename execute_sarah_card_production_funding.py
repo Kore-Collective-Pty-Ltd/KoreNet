@@ -89,7 +89,7 @@ class SarahCardProductionFunding:
         wise_headers = {
             "Authorization": f"Bearer {self.wise_api_token}",
             "Content-Type": "application/json",
-            "User-Agent": "KoreNet-Enterprise/1.0"
+            "User-Agent": "korenet/1.0"
         }
         
         numeric_profile_id = "16184875"  # Found in execute_all_transfers_final_azure_lick.py

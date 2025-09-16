@@ -416,7 +416,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
         var cfgSecret = builder.Configuration["JWT:SecretKey"];
-        var jwtSecret = envSecret ?? cfgSecret ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        var jwtSecret = envSecret ?? cfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
         byte[] keyBytes;
 
         try

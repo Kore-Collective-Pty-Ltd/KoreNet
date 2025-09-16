@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/quest-module/templates/service.yaml
+# Source: korenet-umbrella/charts/quest/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-quest-module
+  name: korenet-quest
   labels:
-    helm.sh/chart: quest-module-1.0.0
-    app.kubernetes.io/name: quest-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: quest-1.0.0
+    app.kubernetes.io/name: quest
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: quest-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: quest
+    app.kubernetes.io/instance: korenet

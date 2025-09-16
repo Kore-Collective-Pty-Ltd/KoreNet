@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/flashmint-module/templates/service.yaml
+# Source: korenet-umbrella/charts/flashmint/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-flashmint-module
+  name: korenet-flashmint
   labels:
-    helm.sh/chart: flashmint-module-1.0.0
-    app.kubernetes.io/name: flashmint-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: flashmint-1.0.0
+    app.kubernetes.io/name: flashmint
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: flashmint-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: flashmint
+    app.kubernetes.io/instance: korenet
