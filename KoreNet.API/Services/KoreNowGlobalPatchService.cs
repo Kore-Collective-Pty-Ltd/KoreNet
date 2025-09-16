@@ -36,7 +36,11 @@ namespace KoreNet.API.Services
             try
             {
                 _logger.LogInformation("Initializing KoreNow Global Patch 7777 - Bank of Commonwealth Integration");
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var correspondentAccountsCount = _config.CorrespondentAccounts.Count;
                 var activatedSystems = GetActivatedSystemsCount();
                 var paymentSystems = _config.PaymentSystemsIntegrated.Count;
@@ -64,9 +68,15 @@ namespace KoreNet.API.Services
         public async Task<bool> ValidateCorrespondentAccountAsync(string swift, string currency)
         {
             var account = _config.CorrespondentAccounts
+<<<<<<< HEAD
                 .FirstOrDefault(a => a.Swift.Equals(swift, StringComparison.OrdinalIgnoreCase) &&
                                    a.Currency.Equals(currency, StringComparison.OrdinalIgnoreCase));
 
+=======
+                .FirstOrDefault(a => a.Swift.Equals(swift, StringComparison.OrdinalIgnoreCase) && 
+                                   a.Currency.Equals(currency, StringComparison.OrdinalIgnoreCase));
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var isValid = account != null;
             _logger.LogDebug("Correspondent account validation for {Swift}/{Currency}: {IsValid}", swift, currency, isValid);
             return await Task.FromResult(isValid);
@@ -91,7 +101,11 @@ namespace KoreNet.API.Services
         {
             try
             {
+<<<<<<< HEAD
                 _logger.LogInformation("Processing KoreNow payment: {KoreId} -> {Amount} {Currency} to {TargetAccount}",
+=======
+                _logger.LogInformation("Processing KoreNow payment: {KoreId} -> {Amount} {Currency} to {TargetAccount}", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     koreId, amount, currency, targetAccount);
 
                 if (!_config.SecurityValidation.BiometricKoreIdRequired || await ValidateKoreIdAsync(koreId))
@@ -119,11 +133,15 @@ namespace KoreNet.API.Services
 
         private async Task<bool> ValidateKoreIdAsync(string koreId)
         {
+<<<<<<< HEAD
             if (string.IsNullOrWhiteSpace(koreId))
                 return false;
 
             var pdfPattern = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
             return System.Text.RegularExpressions.Regex.IsMatch(koreId, pdfPattern);
+=======
+            return !string.IsNullOrEmpty(koreId) && koreId.StartsWith("KORE-ID:");
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         private int GetActivatedSystemsCount()
@@ -270,7 +288,11 @@ namespace KoreNet.API.Services
                 KoreIdBinding = new KoreIdBinding
                 {
                     Entity = "Bank of Commonwealth",
+<<<<<<< HEAD
                     KoreId = "250125a1/b231f4e5-840c-0a1b-03e8-001540009abc",
+=======
+                    KoreId = "KORE-ID:COMMBANK-UK-MT",
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     VaultId = "KOREVAULT-MT-13"
                 },
                 SystemsActivated = new SystemsActivated

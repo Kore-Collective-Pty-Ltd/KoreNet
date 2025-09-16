@@ -1,10 +1,17 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 import requests
 import json
 import sys
 import os
 from datetime import datetime
 from requests.exceptions import RequestException
+=======
+import requests
+import json
+import sys
+from datetime import datetime
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
 def trigger_sentinel_deployment():
     """Trigger Sentinel ecosystem to deploy KoreNet to production api.korenet.cloud"""
@@ -44,6 +51,7 @@ def trigger_sentinel_deployment():
     
     print(f"KrptTrigger payload: {json.dumps(krpt_trigger, indent=2)}")
     
+<<<<<<< HEAD
     deployment_endpoints = [
         "https://api.korenet.cloud/api/DeploymentConfig/initialize-korenow-global",  # Primary deployment endpoint
         "https://api.korenet.cloud/api/Vault/trigger-bank-action",                   # Bank action trigger
@@ -128,6 +136,44 @@ def trigger_sentinel_deployment():
         return False
     
     return True
+=======
+    sentinel_api_url = "https://sentinelapi.korenet.cloud/api/krpt/trigger"
+    
+    try:
+        print(f"Sending deployment trigger to: {sentinel_api_url}")
+        
+        response = requests.post(
+            sentinel_api_url,
+            json=krpt_trigger,
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "KoreNet-Deployment-Trigger/1.0"
+            },
+            timeout=30
+        )
+        
+        print(f"HTTP Status: {response.status_code}")
+        print(f"Response Headers: {dict(response.headers)}")
+        print(f"Response Body: {response.text}")
+        
+        if response.status_code == 200:
+            result = response.json() if response.content else {}
+            print(f"✅ Sentinel deployment triggered successfully!")
+            print(f"Deployment ID: {result.get('deploymentId', 'N/A')}")
+            print(f"Status: {result.get('status', 'Processing')}")
+            return True
+        else:
+            print(f"❌ Deployment trigger failed: HTTP {response.status_code}")
+            print(f"Error: {response.text}")
+            return False
+            
+    except requests.exceptions.RequestException as e:
+        print(f"❌ Network error triggering deployment: {e}")
+        return False
+    except Exception as e:
+        print(f"❌ Error triggering deployment: {e}")
+        return False
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
 def verify_production_deployment():
     """Verify that api.korenet.cloud is accessible and serving updated code"""
@@ -175,6 +221,7 @@ if __name__ == "__main__":
     else:
         print("\n❌ Failed to trigger Sentinel deployment")
         sys.exit(1)
+<<<<<<< HEAD
 ||||||| merged common ancestors
 =======
 import requests
@@ -359,3 +406,5 @@ if __name__ == "__main__":
         print("\n❌ Failed to trigger Sentinel deployment")
         sys.exit(1)
 >>>>>>> origin/main
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
