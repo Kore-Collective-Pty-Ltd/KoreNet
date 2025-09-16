@@ -32,7 +32,7 @@ services:
     networks:
       - korenet-network
 
-  koreid-module:
+  koreid:
     build:
       context: ..
       dockerfile: KoreID.Module/Dockerfile
@@ -46,7 +46,7 @@ services:
     networks:
       - korenet-network
 
-  korevalues-module:
+  korevalues:
     build:
       context: ..
       dockerfile: KoreValues.Module/Dockerfile
@@ -60,7 +60,7 @@ services:
     networks:
       - korenet-network
 
-  lick-module:
+  lick:
     build:
       context: ..
       dockerfile: LICK.Module/Dockerfile
@@ -73,7 +73,7 @@ services:
     networks:
       - korenet-network
 
-  korepulse-module:
+  korepulse:
     build:
       context: ..
       dockerfile: KorePulse.Module/Dockerfile
@@ -86,7 +86,7 @@ services:
     networks:
       - korenet-network
 
-  stablecoin-module:
+  stablecoin:
     build:
       context: ..
       dockerfile: Stablecoin.Module/Dockerfile
@@ -99,7 +99,7 @@ services:
     networks:
       - korenet-network
 
-  koresettlement-module:
+  koresettlement:
     build:
       context: ..
       dockerfile: KoreSettlement.Module/Dockerfile

@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: koredoctor-module
+  name: koredoctor
   namespace: default
   labels:
-    app: koredoctor-module
+    app: koredoctor
 spec:
   type: ClusterIP
   selector:
-    app: koredoctor-module
+    app: koredoctor
   ports:
     - name: http
       port: 80

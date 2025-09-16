@@ -37,11 +37,11 @@ dotnet publish KoreNet.API/KoreNet.API.csproj -c Release -o ./publish
 ### 2. Create Azure Resources
 ```bash
 # Create resource group
-az group create --name KoreNet-RG --location "East US"
+az group create --name korenet --location "East US"
 
 # Deploy infrastructure
 az deployment group create \
-    --resource-group KoreNet-RG \
+    --resource-group korenet \
     --template-file Infrastructure/bicep/app-service.bicep
 ```
 
@@ -52,7 +52,7 @@ cd publish && zip -r ../korenet-api.zip . && cd ..
 
 # Deploy to App Service
 az webapp deployment source config-zip \
-    --resource-group KoreNet-RG \
+    --resource-group korenet \
     --name WebhooksAPI \
     --src korenet-api.zip
 ```
@@ -61,13 +61,13 @@ az webapp deployment source config-zip \
 ```bash
 # Add custom domain
 az webapp config hostname add \
-    --resource-group KoreNet-RG \
+    --resource-group korenet \
     --webapp-name WebhooksAPI \
     --hostname api.korenet.cloud
 
 # Enable SSL
 az webapp config ssl bind \
-    --resource-group KoreNet-RG \
+    --resource-group korenet \
     --name WebhooksAPI \
     --certificate-thumbprint auto \
     --ssl-type SNI
@@ -107,13 +107,13 @@ Both reports include:
 
 ```bash
 # Check deployment status
-az webapp show --resource-group KoreNet-RG --name WebhooksAPI --query "state"
+az webapp show --resource-group korenet --name WebhooksAPI --query "state"
 
 # View application logs
-az webapp log tail --resource-group KoreNet-RG --name WebhooksAPI
+az webapp log tail --resource-group korenet --name WebhooksAPI
 
 # Restart application
-az webapp restart --resource-group KoreNet-RG --name WebhooksAPI
+az webapp restart --resource-group korenet --name WebhooksAPI
 ```
 
 ## Security Notes

@@ -24,7 +24,7 @@ if ! az account show &> /dev/null; then
     exit 1
 fi
 
-RESOURCE_GROUP="KoreNet-RG"
+RESOURCE_GROUP="korenet"
 LOCATION="East US"
 APP_SERVICE_PLAN="KoreNet-ASP"
 APP_SERVICE_NAME="WebhooksAPI"

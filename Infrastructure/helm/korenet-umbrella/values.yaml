@@ -120,7 +120,7 @@ korenet-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -538,7 +538,7 @@ fabric-data:
       cpu: 500m
       memory: 512Mi
 
-treasury-module:
+treasury:
   enabled: true
   replicaCount: 1
   image:
@@ -556,7 +556,7 @@ treasury-module:
     requests:
       cpu: 500m
       memory: 512Mi
-koreid-module:
+koreid:
   enabled: true
   replicaCount: 1
   image:
@@ -574,7 +574,7 @@ koreid-module:
     requests:
       cpu: 500m
       memory: 512Mi
-korevalues-module:
+korevalues:
   enabled: true
   replicaCount: 1
   image:
@@ -592,7 +592,7 @@ korevalues-module:
     requests:
       cpu: 500m
       memory: 512Mi
-lick-module:
+lick:
   enabled: true
   replicaCount: 1
   image:
@@ -610,7 +610,7 @@ lick-module:
     requests:
       cpu: 500m
       memory: 512Mi
-korepulse-module:
+korepulse:
   enabled: true
   replicaCount: 1
   image:
@@ -628,7 +628,7 @@ korepulse-module:
     requests:
       cpu: 500m
       memory: 512Mi
-stablecoin-module:
+stablecoin:
   enabled: true
   replicaCount: 1
   image:
@@ -751,7 +751,7 @@ bitcoin-node:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/bitcoin-node
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -846,7 +846,7 @@ security:
   rbac:
     enabled: true
 
-koredoctor-module:
+koredoctor:
   enabled: true
   replicaCount: 1
   image:
@@ -870,7 +870,7 @@ koredoctor-module:
     - name: ASPNETCORE_URLS
       value: "http://0.0.0.0:80"
 
-koreoracle-module:
+koreoracle:
   enabled: true
   replicaCount: 2
   image:
@@ -898,7 +898,7 @@ koreoracle-module:
       cpu: 100m
       memory: 512Mi
 
-korebridge-module:
+korebridge:
   enabled: true
   replicaCount: 2
   image:
@@ -928,7 +928,7 @@ korebridge-module:
       cpu: 100m
       memory: 512Mi
 
-korerouter-module:
+korerouter:
   enabled: true
   replicaCount: 2
   image:
@@ -955,7 +955,7 @@ korerouter-module:
     requests:
       cpu: 100m
       memory: 512Mi
-koretunnel-module:
+koretunnel:
   enabled: true
   replicaCount: 2
   image:
@@ -987,7 +987,7 @@ koretunnel-module:
       cpu: 100m
       memory: 256Mi
 
-web3-vault-module:
+web3-vault:
   enabled: true
   replicaCount: 2
   image:
@@ -1021,7 +1021,7 @@ web3-vault-module:
       cpu: 150m
       memory: 256Mi
 
-enhanced-compliance-module:
+enhanced-compliance:
   enabled: true
   replicaCount: 2
   image:
@@ -1055,7 +1055,7 @@ enhanced-compliance-module:
       cpu: 100m
       memory: 192Mi
 
-payment-channel-module:
+payment-channel:
   enabled: true
   replicaCount: 2
   image:
@@ -1093,7 +1093,7 @@ payment-channel-module:
       cpu: 100m
       memory: 256Mi
 
-dynamic-liquidity-module:
+dynamic-liquidity:
   enabled: true
   replicaCount: 2
   image:
@@ -1125,7 +1125,7 @@ dynamic-liquidity-module:
       cpu: 125m
       memory: 256Mi
 
-korevault-master-module:
+korevault-master:
   enabled: true
   replicaCount: 2
   image:
@@ -1168,7 +1168,7 @@ korevault-master-module:
     requests:
       cpu: 200m
       memory: 512Mi
-korevault-module:
+korevault:
   enabled: true
   api:
     enabled: true
@@ -1227,7 +1227,7 @@ korevault-module:
         hosts:
           - vault.korenet.cloud
 
-korehq-module:
+korehq:
   enabled: true
   replicaCount: 2
   image:
@@ -1253,7 +1253,7 @@ korehq-module:
       cpu: 250m
       memory: 256Mi
 
-koreledger-module:
+koreledger:
   enabled: true
   replicaCount: 2
   image:
@@ -1283,7 +1283,7 @@ koreledger-module:
       cpu: 100m
       memory: 256Mi
 
-korenow-module:
+korenow:
   enabled: true
   replicaCount: 2
   image:
@@ -1318,7 +1318,7 @@ stripe-webhook:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/stripe-webhook
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1346,82 +1346,82 @@ stripe-webhook:
         hosts:
           - stripe.korenet.cloud
   
-korenow-module:
+korenow:
   enabled: true
   
-koreledger-module:
+koreledger:
   enabled: true
   
-koreoracle-module:
+koreoracle:
   enabled: true
   
-korerouter-module:
+korerouter:
   enabled: true
   
-mesh-module:
+mesh:
   enabled: true
   
-smartcontract-module:
+smartcontract:
   enabled: true
   
-quest-module:
+quest:
   enabled: true
   
-unify-module:
+unify:
   enabled: true
   
-korehq-module:
+korehq:
   enabled: true
   
-docs-module:
+docs:
   enabled: true
   
-charts-module:
+charts:
   enabled: true
   
-flashloan-module:
+flashloan:
   enabled: true
   
-flashmint-module:
+flashmint:
   enabled: true
   
-koretunnel-module:
+koretunnel:
   enabled: true
   
 paylockx-monitor:
   enabled: true
   
-governance-module:
+governance:
   enabled: true
   
-compliance-module:
+compliance:
   enabled: true
   
-security-module:
+security:
   enabled: true
   
-isdo-module:
+isdo:
   enabled: true
 
-koredoctor-module:
+koredoctor:
   enabled: true
 
-keymanager-module:
+keymanager:
   enabled: true
   
-korebridge-module:
+korebridge:
   enabled: true
   
-atomicswap-module:
+:
   enabled: true
 
-vale-module:
+vale:
   enabled: true
 
-korevault-module:
+korevault:
   enabled: true
   
-korevault-master-module:
+korevault-master:
   enabled: true
 
 bitcoin-node:
@@ -1433,73 +1433,73 @@ bitcoin-service:
 cryptohost-service:
   enabled: true
 
-payblockx-module:
+payblockx:
   enabled: true
   
-koretreasurey-module:
+koretreasury:
   enabled: true
   
-watchdog-module:
+watchdog:
   enabled: true
 
 stripe-webhook:
   enabled: true
   
-korenow-module:
+korenow:
   enabled: true
   
-koreledger-module:
+koreledger:
   enabled: true
   
-koreoracle-module:
+koreoracle:
   enabled: true
   
-korerouter-module:
+korerouter:
   enabled: true
   
-mesh-module:
+mesh:
   enabled: true
   
-smartcontract-module:
+smartcontract:
   enabled: true
   
-quest-module:
+quest:
   enabled: true
   
-unify-module:
+unify:
   enabled: true
   
-korehq-module:
+korehq:
   enabled: true
   
-docs-module:
+docs:
   enabled: true
   
-charts-module:
+charts:
   enabled: true
   
-flashloan-module:
+flashloan:
   enabled: true
   
-flashmint-module:
+flashmint:
   enabled: true
   
-koretunnel-module:
+koretunnel:
   enabled: true
   
 paylockx-monitor:
   enabled: true
   
-governance-module:
+governance:
   enabled: true
   
-compliance-module:
+compliance:
   enabled: true
   
-security-module:
+security:
   enabled: true
   
-isdo-module:
+isdo:
   enabled: true
 
 postgresql:
@@ -1549,61 +1549,61 @@ rabbitmq:
     enabled: true
     size: 8Gi
   
-korenow-module:
+korenow:
   enabled: true
   
-koreledger-module:
+koreledger:
   enabled: true
   
-koreoracle-module:
+koreoracle:
   enabled: true
   
-korerouter-module:
+korerouter:
   enabled: true
   
-mesh-module:
+mesh:
   enabled: true
   
-smartcontract-module:
+smartcontract:
   enabled: true
   
-quest-module:
+quest:
   enabled: true
   
-unify-module:
+unify:
   enabled: true
   
-korehq-module:
+korehq:
   enabled: true
   
-docs-module:
+docs:
   enabled: true
   
-charts-module:
+charts:
   enabled: true
   
-flashloan-module:
+flashloan:
   enabled: true
   
-flashmint-module:
+flashmint:
   enabled: true
   
-koretunnel-module:
+koretunnel:
   enabled: true
   
 paylockx-monitor:
   enabled: true
   
-governance-module:
+governance:
   enabled: true
   
-compliance-module:
+compliance:
   enabled: true
   
-security-module:
+security:
   enabled: true
   
-isdo-module:
+isdo:
   enabled: true
 
 postgresql:
@@ -1655,7 +1655,7 @@ bitcoin-node:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/bitcoin-node
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1750,7 +1750,7 @@ security:
   rbac:
     enabled: true
 
-koredoctor-module:
+koredoctor:
   enabled: true
   replicaCount: 1
   image:
@@ -1774,12 +1774,12 @@ koredoctor-module:
     - name: ASPNETCORE_URLS
       value: "http://0.0.0.0:80"
 
-koreoracle-module:
+koreoracle:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1802,12 +1802,12 @@ koreoracle-module:
       cpu: 100m
       memory: 512Mi
 
-korebridge-module:
+korebridge:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1832,12 +1832,12 @@ korebridge-module:
       cpu: 100m
       memory: 512Mi
 
-korerouter-module:
+korerouter:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1859,12 +1859,12 @@ korerouter-module:
     requests:
       cpu: 100m
       memory: 512Mi
-koretunnel-module:
+koretunnel:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1891,12 +1891,12 @@ koretunnel-module:
       cpu: 100m
       memory: 256Mi
 
-web3-vault-module:
+web3-vault:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1925,12 +1925,12 @@ web3-vault-module:
       cpu: 150m
       memory: 256Mi
 
-enhanced-compliance-module:
+enhanced-compliance:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1959,12 +1959,12 @@ enhanced-compliance-module:
       cpu: 100m
       memory: 192Mi
 
-payment-channel-module:
+payment-channel:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1997,12 +1997,12 @@ payment-channel-module:
       cpu: 100m
       memory: 256Mi
 
-dynamic-liquidity-module:
+dynamic-liquidity:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2029,12 +2029,12 @@ dynamic-liquidity-module:
       cpu: 125m
       memory: 256Mi
 
-korevault-master-module:
+korevault-master:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2072,7 +2072,7 @@ korevault-master-module:
     requests:
       cpu: 200m
       memory: 512Mi
-korevault-module:
+korevault:
   enabled: true
   api:
     enabled: true
@@ -2131,7 +2131,7 @@ korevault-module:
         hosts:
           - vault.korenet.cloud
 
-korehq-module:
+korehq:
   enabled: true
   replicaCount: 2
   image:
@@ -2157,12 +2157,12 @@ korehq-module:
       cpu: 250m
       memory: 256Mi
 
-koreledger-module:
+koreledger:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2187,12 +2187,12 @@ koreledger-module:
       cpu: 100m
       memory: 256Mi
 
-korenow-module:
+korenow:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/api
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2222,7 +2222,7 @@ stripe-webhook:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/stripe-webhook
-    tag: "4.5.2"
+    tag: "7.7.7"
     pullPolicy: Always
   service:
     type: ClusterIP

@@ -1,24 +1,24 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korepulse-module
+  name: korepulse
   namespace: default
   labels:
-    app: korepulse-module
+    app: korepulse
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: korepulse-module
+      app: korepulse
   template:
     metadata:
       labels:
-        app: korepulse-module
+        app: korepulse
     spec:
       serviceAccountName: Korenet-deploy
       containers:
-        - name: korepulse-module
-          image: korenetsacr.azurecr.io/korenet/korepulse-service:4.5.2
+        - name: korepulse
+          image: korenetsacr.azurecr.io/korenet/korepulse-service:7.7.7
           imagePullPolicy: Always
           ports:
             - name: http

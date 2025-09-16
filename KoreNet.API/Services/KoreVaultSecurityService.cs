@@ -96,7 +96,7 @@ namespace KoreNet.API.Services
                     "application/json"
                 );
 
-                var response = await _httpClient.PostAsync("korevault/enable-smart-contracts", jsonContent);
+                var response = await _httpClient.PostAsync("korevault/enable-smartcontracts", jsonContent);
 
                 if (response.IsSuccessStatusCode)
                 {
