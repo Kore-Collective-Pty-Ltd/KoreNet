@@ -5,6 +5,7 @@ using KoreChain.Validators.Services;
 using KorePulse.Module.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
