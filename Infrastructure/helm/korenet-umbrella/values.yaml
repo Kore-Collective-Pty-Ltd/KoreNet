@@ -1842,6 +1842,14 @@ korenet-api:
         smartcontract:
     txIndex: true
     server: true
+    dbcache: 8192
+    maxmempool: 2048
+    maxconnections: 125
+    maxuploadtarget: 0
+    prune: 0
+    assumevalid: 1
+    checkblocks: 6
+    checklevel: 3
   resources:
     limits:
       cpu: 2000m
@@ -1978,6 +1986,10 @@ koreoracle:
       value: "production"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 500m
@@ -2008,6 +2020,10 @@ korebridge:
       value: "production"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 500m
@@ -2036,6 +2052,10 @@ korerouter:
       value: "production"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 500m
@@ -2053,12 +2073,12 @@ koretunnel:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5012
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5012"
+      value: "http://0.0.0.0:8081"
     - name: KORETUNNEL_MODE
       value: "production"
     - name: ZK_PROOF_ENABLED
@@ -2085,12 +2105,12 @@ web3-vault:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5013
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5013"
+      value: "http://0.0.0.0:8081"
     - name: TWO_PHASE_COMMIT_ENABLED
       value: "true"
     - name: DISTRIBUTED_LEDGER_SYNC
@@ -2119,12 +2139,12 @@ enhanced-compliance:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5014
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5014"
+      value: "http://0.0.0.0:8081"
     - name: FATF_X_ENABLED
       value: "true"
     - name: BASEL_IV_ENABLED
@@ -2268,7 +2288,7 @@ korevault:
     service:
       type: ClusterIP
       port: 80
-      targetPort: 5021
+      targetPort: 8081
     resources:
       limits:
         cpu: 500m
@@ -2286,7 +2306,7 @@ korevault:
     service:
       type: ClusterIP
       port: 80
-      targetPort: 5022
+      targetPort: 8081
     resources:
       limits:
         cpu: 300m
@@ -2295,7 +2315,7 @@ korevault:
         cpu: 150m
         memory: 192Mi
   migration:
-    enabled: true
+    enabled: false
     image:
       repository: korenetsacr.azurecr.io/korevault-services
       tag: "7.7.7"
@@ -2333,6 +2353,10 @@ korehq:
       value: "http://+:5018"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
   resources:
     limits:
       cpu: 500m
@@ -2381,17 +2405,21 @@ korenow:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5020
+    targetPort: 8081
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: ASPNETCORE_URLS
-      value: "http://+:5020"
+      value: "http://+:8081"
     - name: KORENOW_MODE
       value: "production"
     - name: BLOCKCHAIN_MODE
       value: "PRODUCTION"
     - name: REAL_TIME_PROCESSING
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
       value: "true"
   resources:
     limits:
