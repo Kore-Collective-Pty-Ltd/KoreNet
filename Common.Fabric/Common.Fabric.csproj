@@ -31,4 +31,14 @@
     <Compile Include="Consensus/**/*.cs" />
     <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Grpc.Core" Version="2.*" />
+    <PackageReference Include="Grpc.Core.Api" Version="2.*" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.*" />
+    <PackageReference Include="Grpc.Net.ClientFactory" Version="2.*" />
+    <PackageReference Include="Google.Protobuf" Version="3.*" />
+  </ItemGroup>
+
+
+
 </Project>
