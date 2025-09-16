@@ -55,7 +55,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
+    - secretName: wildcardcloudcert
       hosts:
         - btc.korenet.cloud
 
