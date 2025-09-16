@@ -344,7 +344,7 @@ jobs:
           echo "KoreNet Deployment Summary" > $SUMMARY_FILE
           echo "=========================" >> $SUMMARY_FILE
           for SERVICE in ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}; do
-            echo "- Service: $SERVICE, Version: 4.5.2" >> $SUMMARY_FILE
+            echo "- Service: $SERVICE, Version: 7.7.7" >> $SUMMARY_FILE
           done
           cat $SUMMARY_FILE
 
