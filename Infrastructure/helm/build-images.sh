@@ -12,7 +12,7 @@ echo "=================================================="
 
 echo -e "${YELLOW}🚀 Starting parallel Docker builds${NC}"
 
-VERSION="4.5.2"
+VERSION="7.7.7"
 REGISTRY="korenetsacr.azurecr.io"
 
 docker build -t $REGISTRY/korenet/api:$VERSION -f ../../KoreNet.API/Dockerfile ../../ &
@@ -21,34 +21,34 @@ API_PID=$!
 docker build -t $REGISTRY/fabric-data:$VERSION -f ../../Fabric.Data/Dockerfile ../../ &
 DATA_PID=$!
 
-docker build -t $REGISTRY/korenet/koreid-module:$VERSION -f ../../KoreID.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/koreid:$VERSION -f ../../KoreID.Module/Dockerfile ../../ &
 KOREID_PID=$!
 
-docker build -t $REGISTRY/korenet/lick-module:$VERSION -f ../../LICK.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/lick:$VERSION -f ../../LICK.Module/Dockerfile ../../ &
 LICK_PID=$!
 
-docker build -t $REGISTRY/korenet/korepulse-module:$VERSION -f ../../KorePulse.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/korepulse:$VERSION -f ../../KorePulse.Module/Dockerfile ../../ &
 PULSE_PID=$!
 
-docker build -t $REGISTRY/korenet/stablecoin-module:$VERSION -f ../../Stablecoin.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/stablecoin:$VERSION -f ../../Stablecoin.Module/Dockerfile ../../ &
 STABLE_PID=$!
 
 docker build -t $REGISTRY/controlcenter-backend:$VERSION -f /home/ubuntu/repos/ControlCenter/backend/Dockerfile /home/ubuntu/repos/ControlCenter/backend &
 CONTROLCENTER_PID=$!
 
-docker build -t $REGISTRY/korenet/korevalues-module:$VERSION -f ../../KoreValues.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/korevalues:$VERSION -f ../../KoreValues.Module/Dockerfile ../../ &
 VALUES_PID=$!
 
-docker build -t $REGISTRY/korenet/koredoctor-module:$VERSION -f ../../KoreDoctor.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/koredoctor:$VERSION -f ../../KoreDoctor.Module/Dockerfile ../../ &
 DOCTOR_PID=$!
 
-docker build -t $REGISTRY/korenet/bitcoin-service:$VERSION -f ../../BitcoinService.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/bitcoin-service:$VERSION -f ../../BitcoinService.Module/Dockerfile ../../ &
 BITCOIN_PID=$!
 
 docker build -t $REGISTRY/cryptohost-service:$VERSION -f ../../CryptoHostService.Module/Dockerfile ../../ &
 CRYPTO_PID=$!
 
-docker build -t $REGISTRY/korenet/globalmesh-dashboard:$VERSION -f ../../GlobalMesh.Dashboard/Dockerfile ../../ &
+docker build -t $REGISTRY/globalmesh-dashboard:$VERSION -f ../../GlobalMesh.Dashboard/Dockerfile ../../ &
 MESH_PID=$!
 
 docker build -t $REGISTRY/stripe-webhook:$VERSION -f ../../KoreNet.StripeWebhook/Dockerfile ../../ &
@@ -78,16 +78,16 @@ if [ $BUILD_FAILED -eq 0 ]; then
     
     docker push $REGISTRY/korenet/api:$VERSION
     docker push $REGISTRY/fabric-data:$VERSION
-    docker push $REGISTRY/korenet/koreid-module:$VERSION
-    docker push $REGISTRY/korenet/lick-module:$VERSION
-    docker push $REGISTRY/korenet/korepulse-module:$VERSION
-    docker push $REGISTRY/korenet/stablecoin-module:$VERSION
+    docker push $REGISTRY/koreid:$VERSION
+    docker push $REGISTRY/lick:$VERSION
+    docker push $REGISTRY/korepulse:$VERSION
+    docker push $REGISTRY/stablecoin:$VERSION
     docker push $REGISTRY/controlcenter-backend:$VERSION
-    docker push $REGISTRY/korenet/korevalues-module:$VERSION
-    docker push $REGISTRY/korenet/koredoctor-module:$VERSION
-    docker push $REGISTRY/korenet/bitcoin-service:$VERSION
+    docker push $REGISTRY/korevalues:$VERSION
+    docker push $REGISTRY/koredoctor:$VERSION
+    docker push $REGISTRY/bitcoin-service:$VERSION
     docker push $REGISTRY/cryptohost-service:$VERSION
-    docker push $REGISTRY/korenet/globalmesh-dashboard:$VERSION
+    docker push $REGISTRY/globalmesh-dashboard:$VERSION
     docker push $REGISTRY/stripe-webhook:$VERSION
     
     echo -e "${GREEN}✅ All images pushed to registry successfully!${NC}"
