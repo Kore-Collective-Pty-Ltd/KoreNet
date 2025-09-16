@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Set static service matrix
         id: set-matrix
@@ -39,16 +41,22 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Fail on unresolved merge conflict markers
         run: |
           set -euo pipefail
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             BASE="${{ github.base_ref }}"
-            git fetch origin "$BASE" --depth=1 || true
+            git fetch origin "$BASE" --depth=2 || true
             CHANGED="$(git diff --name-only "origin/${BASE}"...HEAD || true)"
           else
-            CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+            if git rev-parse HEAD^ >/dev/null 2>&1; then
+              CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+            else
+              CHANGED=""
+            fi
           fi
           if [[ -z "${CHANGED}" ]]; then
             exit 0
@@ -337,6 +345,8 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Gather deployment info
         run: |
