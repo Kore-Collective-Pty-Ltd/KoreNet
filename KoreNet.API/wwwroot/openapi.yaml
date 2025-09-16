@@ -398,6 +398,59 @@ components:
           type: string
           pattern: '^[0-9]+(\.[0-9]+)?$'
         chain:
+  /api/settlement/complete:
+    post:
+      summary: Complete settlement workflow and generate artifacts
+      operationId: completeSettlement
+      tags:
+        - Transfers
+      security:
+        - Jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uetr, pid]
+              properties:
+                uetr:
+                  type: string
+                pid:
+                  type: string
+                forceComplete:
+                  type: boolean
+                  default: false
+                dryRun:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: Orchestration result with artifacts and events
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  koreId:
+                    type: string
+                  artifacts:
+                    type: array
+                    items:
+                      type: object
+                  events:
+                    type: array
+                    items:
+                      type: string
+                  meta:
+                    type: object
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
           type: string
           enum:
             - ethereum
