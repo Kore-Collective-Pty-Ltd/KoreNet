@@ -15,7 +15,11 @@ namespace Common.Fabric.Compliance
             _auditTrail = auditTrail;
         }
 
+<<<<<<< HEAD
         public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
+=======
+        public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, Guid vaultId)
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             var issues = await GetComplianceIssuesAsync(jurisdiction, operationType, amount, vaultId);
             var isCompliant = issues.Count == 0;
@@ -32,7 +36,11 @@ namespace Common.Fabric.Compliance
             return isCompliant;
         }
 
+<<<<<<< HEAD
         public async Task<List<string>> GetComplianceIssuesAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
+=======
+        public async Task<List<string>> GetComplianceIssuesAsync(JurisdictionType jurisdiction, string operationType, double amount, Guid vaultId)
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             var issues = new List<string>();
 
@@ -86,6 +94,7 @@ namespace Common.Fabric.Compliance
             return amount <= 1000000000;
         }
 
+<<<<<<< HEAD
         public async Task<bool> ValidateTreasuryPidCodeAsync(string pidCode, string operation, double amount, string currency)
         {
             var validPidCodes = new HashSet<string>
@@ -150,6 +159,8 @@ namespace Common.Fabric.Compliance
             return true;
         }
 
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         public async Task LogComplianceEventAsync(JurisdictionType jurisdiction, string operationType, object details)
         {
             await _auditTrail.LogComplianceEventAsync($"{jurisdiction}_COMPLIANCE", details);
