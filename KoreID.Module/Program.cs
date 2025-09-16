@@ -3,6 +3,7 @@ using Common.Fabric;
 using Fabric.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);

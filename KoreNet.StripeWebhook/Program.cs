@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Prometheus;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
