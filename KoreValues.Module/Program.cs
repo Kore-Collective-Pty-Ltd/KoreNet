@@ -3,6 +3,7 @@ using Common.Fabric;
 using Fabric.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Common.Fabric.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
@@ -20,6 +21,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServe
 });
 
 builder.Services.AddScoped<ValuesService>();
+builder.Services.AddSingleton<LickSigner>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
