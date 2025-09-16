@@ -47,3 +47,23 @@ Additional policies and CI notes
 
 Enable hooks
 - git config core.hooksPath .githooks
+TLS/HTTP2/gRPC hardening (GitOps)
+- SSL certificates source: Azure Key Vault "korenet-kv" only.
+  - korenetcloud => *.korenet.cloud => Kubernetes secret: korenetcloud-tls
+  - korenetvip   => *.korenet.vip   => Kubernetes secret: korenetvip-tls
+- Default ingress annotations (umbrella values.yaml):
+  - nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  - nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  - nginx.ingress.kubernetes.io/enable-http2: "true"
+  - nginx.ingress.kubernetes.io/backend-protocol: "GRPC" (override per-service if HTTP)
+- Per-service overrides pattern:
+  - ingress.backendProtocol: "HTTP" | "GRPC"
+  - ingress.tlsSecretRef: "korenetcloud-tls" | "korenetvip-tls"
+  - ingress.annotations: {}
+- Global Mesh Dashboard:
+  - enabled: true
+  - image: korenetsacr.azurecr.io/korenet/globalmesh-dashboard:4.5.2
+- CI validation: non-blocking helm lint + kubeconform render of umbrella and subcharts
+- Verification:
+  - kubectl get ingress -A -o yaml | grep -n 'secretName: korenetcloud-tls'
+  - curl -k https://api.korenet.cloud/health (HTTP2/TLS)
