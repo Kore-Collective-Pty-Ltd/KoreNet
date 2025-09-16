@@ -14,16 +14,23 @@ Allowlist:
     - bash Infrastructure/scripts/apply_allowlist.sh
   - This creates a runnable command file under ~/artifacts/wf_truist_1m/azure_allowlist_commands_*.sh. Execute it in an az-authenticated shell.
 
-Bastion (AKS):
-- Manifest: Infrastructure/k8s/grpc-bastion.yaml
-- Namespace: korenet
-- Deploy:
-  - kubectl apply -f Infrastructure/k8s/grpc-bastion.yaml
+AKS access + Bastion:
+- Automated helper: Infrastructure/scripts/deploy_bastion_and_enum.sh
+  - Requires env Azure_Service_Principal (JSON), az, kubectl.
+  - Defaults: RG=korenetprod, AKS=akskoreneet, namespace=korenet.
+  - It will:
+    - az login (SP) and set subscription
+    - az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
+    - kubectl apply -n korenet Infrastructure/k8s/grpc-bastion.yaml
+    - wait for Ready and enumerate services with grpcurl
+- Manual steps:
+  - kubectl apply -f Infrastructure/k8s/grpc-bastion.yaml -n korenet
   - kubectl -n korenet wait --for=condition=Ready pod/grpc-bastion --timeout=180s
-- Exec grpcurl inside:
-  - kubectl -n korenet exec -it pod/grpc-bastion -- sh
-  - grpcurl -plaintext fabric-data:50051 list
-  - grpcurl -vv fabric.korenet.cloud:443 list
+
+Exec grpcurl inside:
+- kubectl -n korenet exec -it pod/grpc-bastion -- sh
+- grpcurl -plaintext fabric-data:50051 list
+- grpcurl -vv fabric.korenet.cloud:443 list
 
 External grpcurl tests (after allowlist):
 - grpcurl -vv fabric.korenet.cloud:443 list
