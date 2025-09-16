@@ -68,16 +68,21 @@ jobs:
         env:
           NS: ${{ github.event.inputs.namespace || matrix.namespace }}
         run: |
-          if kubectl -n korenet get secret korenet-api-tls >/dev/null 2>&1; then
-            if ! kubectl -n "${NS}" get secret korenet-api-tls >/dev/null 2>&1; then
-              kubectl -n korenet get secret korenet-api-tls -o json | \
-                jq --arg ns "${NS}" '.metadata |= (.namespace=$ns) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
-                kubectl -n "${NS}" apply -f -
-              echo "Copied korenet-api-tls to ${NS}"
+          copy_tls_secret() {
+            local name="$1"
+            if kubectl -n korenet get secret "$name" >/dev/null 2>&1; then
+              if ! kubectl -n "${NS}" get secret "$name" >/dev/null 2>&1; then
+                kubectl -n korenet get secret "$name" -o json | \
+                  jq --arg ns "${NS}" '.metadata |= (.namespace=$ns) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
+                  kubectl -n "${NS}" apply -f -
+                echo "Copied $name to ${NS}"
+              fi
+            else
+              echo "TLS secret $name not found in korenet namespace; expected to be created by cert-manager or synced from korenet-kv"
             fi
-          else
-            echo "TLS secret korenet-api-tls not found in korenet namespace; will be created by cert-manager"
-          fi
+          }
+          copy_tls_secret wildcardcloudcert
+          copy_tls_secret wildcardvipcert
 
       - name: Create KoreNet secrets
         env:
