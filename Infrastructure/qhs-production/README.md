@@ -68,7 +68,7 @@ kubectl get pods,svc,ingress -n qhs
 cat 9-helm-values-qhs.yaml >> your-values.yaml
 
 # Deploy with Helm
-helm upgrade --install korenet-enterprise ./korenet-umbrella \
+helm upgrade --install korenet ./korenet-umbrella \
   --namespace=korenet \
   --values=your-values.yaml
 ```

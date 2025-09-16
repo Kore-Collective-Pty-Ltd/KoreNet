@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/korevalues-module/templates/service.yaml
+# Source: korenet-umbrella/charts/korevalues/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-korevalues-module
+  name: korenet-korevalues
   labels:
-    helm.sh/chart: korevalues-module-1.0.0
-    app.kubernetes.io/name: korevalues-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: korevalues-1.0.0
+    app.kubernetes.io/name: korevalues
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: korevalues-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: korevalues
+    app.kubernetes.io/instance: korenet

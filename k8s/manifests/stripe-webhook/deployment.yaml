@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: stripe-webhook
-          image: korenetsacr.azurecr.io/stripe-webhook:4.5.2
+          image: korenetsacr.azurecr.io/stripe-webhook:7.7.7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

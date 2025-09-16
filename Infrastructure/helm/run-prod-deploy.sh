@@ -14,7 +14,7 @@ DEPLOY_SCRIPT="${CHART_DIR}/deploy-umbrella.sh"
 TLS_SCRIPT="${CHART_DIR}/scripts/create-tls-secrets-from-keyvault.sh"
 PROD_VALUES="${PROD_VALUES:-${CHART_DIR}/prod-values-akskoreneet.yaml}"
 HELM_EXTRA_ARGS="${HELM_EXTRA_ARGS:-}"
-RELEASE_NAME="${HELM_RELEASE_NAME:-korenet-enterprise}"
+RELEASE_NAME="${HELM_RELEASE_NAME:-korenet}"
 
 if ! command -v az >/dev/null 2>&1; then
   echo "Azure CLI (az) is required"

@@ -1,5 +1,5 @@
 {
-  "name": "bitcoin-service-module",
+  "name": "bitcoin-service",
   "version": "1.0.0",
   "description": "Comprehensive Bitcoin Service API for KoreNet",
   "main": "src/server.js",

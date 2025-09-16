@@ -41,7 +41,7 @@ namespace KoreNet.API.Services
             _baseUrl = _configuration["WiseBusiness:BaseUrl"] ?? "https://api.wise.com";
 
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_apiToken}");
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-Enterprise/1.0");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", "korenet/1.0");
         }
 
         public async Task<WiseBusinessTransferResult> TransferFromVaultToEuroAccountAsync(WiseBusinessTransferRequest request)

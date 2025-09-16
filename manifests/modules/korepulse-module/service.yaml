@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: korepulse-module
+  name: korepulse
   namespace: default
   labels:
-    app: korepulse-module
+    app: korepulse
 spec:
   type: ClusterIP
   selector:
-    app: korepulse-module
+    app: korepulse
   ports:
     - name: http
       port: 80

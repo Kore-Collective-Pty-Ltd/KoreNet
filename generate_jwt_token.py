@@ -4,7 +4,7 @@ import datetime
 import sys
 
 def generate_jwt_token():
-    secret = 'KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade'
+    secret = 'korenet-JWT-Secret-Key-2024-Production-Grade'
     payload = {
         'sub': 'system',
         'iss': 'korenet.cloud',

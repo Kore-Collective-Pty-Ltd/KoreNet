@@ -30,7 +30,7 @@ terraform apply -var="kubernetes_external_ip=10.99.167.98"
 ```bash
 # Deploy DNS zones using Azure CLI
 az deployment group create \
-  --resource-group KoreNet-RG \
+  --resource-group korenet \
   --template-file Infrastructure/bicep/dns-zones.bicep \
   --parameters kubernetesExternalIp="10.99.167.98"
 ```

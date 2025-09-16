@@ -4,7 +4,7 @@ set -euo pipefail
 ACR_NAME="${ACR_NAME:-korenetsacr}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_LIST="${1:-$REPO_ROOT/build_list.csv}"
-TAG="${TAG:-4.5.2}"
+TAG="${TAG:-7.7.7}"
 MISSING_OUT="${2:-$REPO_ROOT/missing_tags.csv}"
 PRESENT_OUT="${3:-$REPO_ROOT/present_tags.csv}"
 

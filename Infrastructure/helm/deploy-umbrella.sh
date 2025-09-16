@@ -3,7 +3,7 @@
 set -e
 
 NAMESPACE="korenet"
-RELEASE_NAME="korenet-enterprise"
+RELEASE_NAME="korenet"
 CHART_PATH="./korenet-umbrella"
 VALUES_FILE="./korenet-umbrella/values.yaml"
 
@@ -79,7 +79,7 @@ if [ -z "$DATABASE_CONNECTION_STRING" ]; then
     DATABASE_CONNECTION_STRING="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password"
 fi
 if [ -z "$JWT_SECRET_KEY" ]; then
-    JWT_SECRET_KEY="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    JWT_SECRET_KEY="korenet-JWT-Secret-Key-2024-Production-Grade"
 fi
 if [ -z "$ENCRYPTION_KEY" ]; then
     ENCRYPTION_KEY="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ="

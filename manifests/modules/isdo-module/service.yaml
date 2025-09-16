@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: isdo-module
+  name: isdo
   namespace: default
   labels:
-    app: isdo-module
+    app: isdo
 spec:
   type: ClusterIP
   selector:
-    app: isdo-module
+    app: isdo
   ports:
     - name: http
       port: 80

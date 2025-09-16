@@ -51,19 +51,19 @@ def test_all_configuration_sources():
     config_sources = [
         {
             "name": "Root appsettings.json",
-            "secret": "KoreNet-Enterprise-Secret-Key-2024-Production-Grade",
+            "secret": "korenet-Secret-Key-2024-Production-Grade",
             "issuer": "korenet.cloud", 
             "audience": "korenet.api"
         },
         {
             "name": "Publish appsettings.json", 
-            "secret": "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
+            "secret": "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
             "issuer": "korenet.cloud",
             "audience": "api.korenet.cloud"
         },
         {
             "name": "Program.cs Default",
-            "secret": "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
+            "secret": "korenet-JWT-Secret-Key-2024-Production-Grade",
             "issuer": "korenet.cloud",
             "audience": "api.korenet.cloud"
         }
@@ -123,7 +123,7 @@ def test_alternative_user_claims():
     print("\n👤 Testing Alternative User Claims")
     print("=" * 50)
     
-    secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
     key_bytes = process_jwt_secret_exactly_like_program_cs(secret)
     
     test_users = [
@@ -326,7 +326,7 @@ def test_all_configuration_sources():
     config_sources = [
         {
             "name": "Root appsettings.json",
-            "secret": "KoreNet-Enterprise-Secret-Key-2024-Production-Grade",
+            "secret": "korenet-Secret-Key-2024-Production-Grade",
             "issuer": "korenet.cloud", 
             "audience": "korenet.api"
         },
@@ -338,7 +338,7 @@ def test_all_configuration_sources():
         },
         {
             "name": "Program.cs Default",
-            "secret": "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
+            "secret": "korenet-JWT-Secret-Key-2024-Production-Grade",
             "issuer": "korenet.cloud",
             "audience": "api.korenet.cloud"
         }
