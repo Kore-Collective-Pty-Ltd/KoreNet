@@ -61,80 +61,80 @@ def create_terminal_content(transaction_data: Dict[str, Any]) -> str:
 
 ┌─ TRANSACTION SUMMARY ─────────────────────────────────────────────────────────────────┐
 │                                                                                      │
-│  OPERATION ID:     {transaction_data['operation_id']:<50}                │
-│  TRANSACTION ID:   {transaction_data['transaction_id']:<50}                │
-│  TIMESTAMP:        {transaction_data['timestamp']:<50}                │
-│  STATUS:           {transaction_data['status']:<50}                │
+│  OPERATION ID:     {transaction_data['operation_id']:<63} │
+│  TRANSACTION ID:   {transaction_data['transaction_id']:<63} │
+│  TIMESTAMP:        {transaction_data['timestamp']:<63} │
+│  STATUS:           {transaction_data['status']:<63} │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
 ┌─ VALE BRIDGE CONFIGURATION ───────────────────────────────────────────────────────────┐
 │                                                                                      │
-│  BRIDGE TYPE:      VALE LIQUIDITY BRIDGE (MULTI-BANK)                               │
-│  SETTLEMENT MODE:  {transaction_data['settlement_mode']:<50}                │
-│  COMPLIANCE:       {transaction_data['compliance_status']:<50}                │
+│  BRIDGE TYPE:      {'VALE LIQUIDITY BRIDGE (MULTI-BANK)':<63} │
+│  SETTLEMENT MODE:  {transaction_data['settlement_mode']:<63} │
+│  COMPLIANCE:       {transaction_data['compliance_status']:<63} │
 │                                                                                      │
 │  LIQUIDITY PROVIDERS:                                                                │
-│    • Citibank (CITIUS33) - Liquidity Provider                                       │
-│    • Capitec (CABLZAJJ) - Liquidity Provider                                        │
-│    • JP Morgan (CHASUS33) - Liquidity Provider                                      │
+│    {'• Citibank (CITIUS33) - Liquidity Provider':<80} │
+│    {'• Capitec (CABLZAJJ) - Liquidity Provider':<80} │
+│    {'• JP Morgan (CHASUS33) - Liquidity Provider':<80} │
 │                                                                                      │
 │  PAYOUT PROCESSOR:                                                                   │
-│    • Bank of China (BKCHCNBJ) - Primary Payout Processor                            │
+│    {'• Bank of China (BKCHCNBJ) - Primary Payout Processor':<80} │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
 ┌─ FINANCIAL DETAILS ───────────────────────────────────────────────────────────────────┐
 │                                                                                      │
-│  TRANSFER AMOUNT:  USD 50,000,000,000.00                                            │
-│  CURRENCY:         {transaction_data['currency']:<50}                │
+│  TRANSFER AMOUNT:  {'USD 50,000,000,000.00':<63} │
+│  CURRENCY:         {transaction_data['currency']:<63} │
 │                                                                                      │
-│  SOURCE VAULT:     {transaction_data['vault_info']['source_vault']:<50}                │
-│  BALANCE BEFORE:   USD {transaction_data['vault_info']['vault_balance_before']:,.2f}                                    │
-│  BALANCE AFTER:    USD {transaction_data['vault_info']['vault_balance_after']:,.2f}                                     │
+│  SOURCE VAULT:     {transaction_data['vault_info']['source_vault']:<63} │
+│  BALANCE BEFORE:   {f"USD {transaction_data['vault_info']['vault_balance_before']:,.2f}":<63} │
+│  BALANCE AFTER:    {f"USD {transaction_data['vault_info']['vault_balance_after']:,.2f}":<63} │
 │                                                                                      │
-│  BENEFICIARY:      {transaction_data['beneficiary']['account_name']:<50}                │
-│  ACCOUNT NUMBER:   {transaction_data['beneficiary']['account_number']:<50}                │
-│  RECEIVING BANK:   {transaction_data['beneficiary']['bank']:<50}                │
-│  SWIFT CODE:       {transaction_data['beneficiary']['swift']:<50}                │
+│  BENEFICIARY:      {transaction_data['beneficiary']['account_name']:<63} │
+│  ACCOUNT NUMBER:   {transaction_data['beneficiary']['account_number']:<63} │
+│  RECEIVING BANK:   {transaction_data['beneficiary']['bank']:<63} │
+│  SWIFT CODE:       {transaction_data['beneficiary']['swift']:<63} │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
 ┌─ AUTHORIZATION & COMPLIANCE ──────────────────────────────────────────────────────────┐
 │                                                                                      │
-│  AUTHORIZATION LEVEL: {transaction_data['authorization_level']:<50}                │
-│  KORE ID:            {transaction_data['kore_id']:<50}                │
+│  AUTHORIZATION LEVEL: {transaction_data['authorization_level']:<63} │
+│  KORE ID:            {transaction_data['kore_id']:<63} │
 │                                                                                      │
 │  AUTHORIZED SIGNERS:                                                                 │
-│    ✓ BW Maiden - Governor                                                            │
-│    ✓ General Benjii - Primary Authority                                             │
-│    ✓ Governor - Kore Society                                                         │
-│    ✓ Kore Society Sovereign DAO Cooperative                                         │
+│    {'✓ BW Maiden - Governor':<80} │
+│    {'✓ General Benjii - Primary Authority':<80} │
+│    {'✓ Governor - Kore Society':<80} │
+│    {'✓ Kore Society Sovereign DAO Cooperative':<80} │
 │                                                                                      │
-│  COMPLIANCE STATUS:  ✓ AML CLEARED                                                   │
-│                     ✓ SANCTIONS CLEARED                                             │
-│                     ✓ KYC VERIFIED                                                   │
-│                     ✓ REGULATORY APPROVED                                            │
+│  COMPLIANCE STATUS:  {'✓ AML CLEARED':<63} │
+│                     {'✓ SANCTIONS CLEARED':<63} │
+│                     {'✓ KYC VERIFIED':<63} │
+│                     {'✓ REGULATORY APPROVED':<63} │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
 ┌─ SYSTEM STATUS ───────────────────────────────────────────────────────────────────────┐
 │                                                                                      │
-│  KORENET API:      ✓ OPERATIONAL                                                     │
-│  VALE BRIDGE:      ✓ ACTIVE                                                          │
-│  MULTI-BANK SYNC:  ✓ SYNCHRONIZED                                                    │
-│  LIQUIDITY POOL:   ✓ SUFFICIENT                                                      │
-│  SETTLEMENT SYS:   ✓ READY                                                           │
+│  KORENET API:      {'✓ OPERATIONAL':<63} │
+│  VALE BRIDGE:      {'✓ ACTIVE':<63} │
+│  MULTI-BANK SYNC:  {'✓ SYNCHRONIZED':<63} │
+│  LIQUIDITY POOL:   {'✓ SUFFICIENT':<63} │
+│  SETTLEMENT SYS:   {'✓ READY':<63} │
 │                                                                                      │
-│  MONITORING:       ✓ REAL-TIME ACTIVE                                                │
-│  BLOCKCHAIN:       ✓ ANCHORED                                                        │
-│  AUDIT TRAIL:      ✓ COMPLETE                                                        │
+│  MONITORING:       {'✓ REAL-TIME ACTIVE':<63} │
+│  BLOCKCHAIN:       {'✓ ANCHORED':<63} │
+│  AUDIT TRAIL:      {'✓ COMPLETE':<63} │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
 ╔══════════════════════════════════════════════════════════════════════════════════════╗
 ║  VALE BRIDGE 50B USD TRANSACTION - AUTHORIZED FOR EXECUTION                         ║
-║  Generated: {transaction_data['timestamp']:<50}                ║
+║  Generated: {transaction_data['timestamp']:<63} ║
 ║  KoreNet Enterprise System v4.5.2 - Kore Collective (Pty) Ltd                      ║
 ╚══════════════════════════════════════════════════════════════════════════════════════╝
 """
