@@ -186,3 +186,11 @@ dependencies:
     version: "4.5.2"
     repository: "file://./charts/cryptohost-service"
     condition: cryptohost-service.enabled
+  - name: verify-module
+    version: "0.1.0"
+    repository: "file://./charts/verify-module"
+    condition: verify-module.enabled
+  - name: settlement-module
+    version: "0.1.0"
+    repository: "file://./charts/settlement-module"
+    condition: settlement-module.enabled
