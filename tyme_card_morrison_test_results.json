@@ -1,0 +1,46 @@
+{
+  "summary": {
+    "tests_passed": 3,
+    "total_tests": 6,
+    "success_rate": 50.0,
+    "timestamp": "2025-08-15T15:34:40.057257"
+  },
+  "test_results": [
+    {
+      "test": "Morrison Module Status",
+      "success": true,
+      "details": "Module active, supports Tyme cards: True",
+      "timestamp": "2025-08-15T15:34:39.937531"
+    },
+    {
+      "test": "Vault Creation (Mock)",
+      "success": true,
+      "details": "Using mock vault ID for testing: 550e8400-e29b-41d4-a716-446655440000",
+      "timestamp": "2025-08-15T15:34:39.937675"
+    },
+    {
+      "test": "Tyme Card Pairing",
+      "success": true,
+      "details": "Card ID: 92c3d9e3-cefc-4d32-82e9-2257524f8172, Status: paired_and_initialized",
+      "timestamp": "2025-08-15T15:34:40.047667"
+    },
+    {
+      "test": "Card Details Retrieval",
+      "success": false,
+      "details": "HTTP 401",
+      "timestamp": "2025-08-15T15:34:40.051393"
+    },
+    {
+      "test": "Vault Cards Listing",
+      "success": false,
+      "details": "HTTP 401",
+      "timestamp": "2025-08-15T15:34:40.053560"
+    },
+    {
+      "test": "Card Validation",
+      "success": false,
+      "details": "HTTP 401",
+      "timestamp": "2025-08-15T15:34:40.055561"
+    }
+  ]
+}
