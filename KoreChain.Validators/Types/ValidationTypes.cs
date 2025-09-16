@@ -120,7 +120,11 @@ namespace KoreChain.Validators.Types
         protected virtual async Task<ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress = null)
         {
             await _auditTrail.LogAsync("EVMTransactionCreation", new { toAddress, amount, currency, contractAddress });
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new ValidatorTransactionResult
             {
                 Success = true,
@@ -147,7 +151,11 @@ namespace KoreChain.Validators.Types
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             _encryption = encryption ?? throw new ArgumentNullException(nameof(encryption));
             _networkId = networkId ?? throw new ArgumentNullException(nameof(networkId));
+<<<<<<< HEAD
             _nodeEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"] ?? "https://api.korenet.cloud/api";
+=======
+            _nodeEndpoint = configuration[$"KoreChain:Validators:{networkId}:NodeUrl"] ?? "http://localhost:8545";
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         public virtual async Task<bool> ValidateTransactionAsync(string transactionHash)
@@ -163,7 +171,11 @@ namespace KoreChain.Validators.Types
         protected virtual async Task<ValidatorTransactionResult> CreateMockTransaction(string toAddress, double amount, string currency)
         {
             await _auditTrail.LogAsync("MockTransactionCreation", new { toAddress, amount, currency, network = _networkId });
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new ValidatorTransactionResult
             {
                 Success = true,
@@ -229,6 +241,7 @@ namespace KoreChain.Validators.Types
         public string? NetworkName { get; set; }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     }
+<<<<<<< HEAD
 
     public class FeeEstimationResult
     {
@@ -317,4 +330,6 @@ namespace KoreChain.Validators.Types
         public string? Error { get; set; }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     }
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 }

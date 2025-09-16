@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+<<<<<<< HEAD
 using Common.Fabric.Services;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Controllers
@@ -11,16 +14,25 @@ namespace KoreNet.API.Controllers
     public class KoreNowController : ControllerBase
     {
         private readonly IKoreNowGlobalPatchService _koreNowService;
+<<<<<<< HEAD
         private readonly IKoreIdService _koreIdService;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         private readonly ILogger<KoreNowController> _logger;
 
         public KoreNowController(
             IKoreNowGlobalPatchService koreNowService,
+<<<<<<< HEAD
             IKoreIdService koreIdService,
             ILogger<KoreNowController> logger)
         {
             _koreNowService = koreNowService;
             _koreIdService = koreIdService;
+=======
+            ILogger<KoreNowController> logger)
+        {
+            _koreNowService = koreNowService;
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             _logger = logger;
         }
 
@@ -47,18 +59,30 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Initializing KoreNow Global Patch 7777");
                 var success = await _koreNowService.InitializeKoreNowPatch7777Async();
+<<<<<<< HEAD
 
                 if (success)
                 {
                     return Ok(new
                     {
                         success = true,
+=======
+                
+                if (success)
+                {
+                    return Ok(new { 
+                        success = true, 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         message = "KoreNow Global Patch 7777 initialized successfully",
                         patchId = "KORENOW-GLOBAL-PATCH-7777",
                         timestamp = DateTime.UtcNow,
                         system = "KoreNow",
                         entity = "Bank of Commonwealth",
+<<<<<<< HEAD
                         koreId = "150125b1/b231f4e5-826c-0a1b-03e8-001540009abc",
+=======
+                        koreId = "KORE-ID:COMMBANK-UK-MT",
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         vaultId = "KOREVAULT-MT-13"
                     });
                 }
@@ -98,12 +122,20 @@ namespace KoreNet.API.Controllers
                 var accounts = config.CorrespondentAccounts
                     .Where(a => a.Currency.Equals(currency, StringComparison.OrdinalIgnoreCase))
                     .ToList();
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (!accounts.Any())
                 {
                     return NotFound(new { error = $"No correspondent accounts found for currency {currency}" });
                 }
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return Ok(accounts);
             }
             catch (Exception ex)
@@ -148,10 +180,16 @@ namespace KoreNet.API.Controllers
                 }
 
                 var isValid = await _koreNowService.ValidateCorrespondentAccountAsync(request.Swift, request.Currency);
+<<<<<<< HEAD
                 return Ok(new
                 {
                     isValid,
                     swift = request.Swift,
+=======
+                return Ok(new { 
+                    isValid, 
+                    swift = request.Swift, 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     currency = request.Currency,
                     validatedAt = DateTime.UtcNow
                 });
@@ -169,8 +207,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 var systems = await _koreNowService.GetActivatedSystemsAsync();
+<<<<<<< HEAD
                 return Ok(new
                 {
+=======
+                return Ok(new { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     activatedSystems = systems,
                     totalCount = systems.Count,
                     retrievedAt = DateTime.UtcNow
@@ -198,9 +240,14 @@ namespace KoreNet.API.Controllers
 
                 if (success)
                 {
+<<<<<<< HEAD
                     var transactionId = _koreIdService.GenerateTransactionKoreId();
                     return Ok(new
                     {
+=======
+                    var transactionId = $"KORENOW-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+                    return Ok(new {
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         success = true,
                         transactionId,
                         koreId = request.KoreId,
@@ -230,8 +277,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 var config = await _koreNowService.GetBankOfCommonwealthConfigAsync();
+<<<<<<< HEAD
                 return Ok(new
                 {
+=======
+                return Ok(new {
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     paymentSystems = config.PaymentSystemsIntegrated,
                     totalCount = config.PaymentSystemsIntegrated.Count,
                     retrievedAt = DateTime.UtcNow
@@ -250,8 +301,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 var config = await _koreNowService.GetBankOfCommonwealthConfigAsync();
+<<<<<<< HEAD
                 return Ok(new
                 {
+=======
+                return Ok(new {
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     exchanges = config.ExchangesSynced,
                     totalCount = config.ExchangesSynced.Count,
                     retrievedAt = DateTime.UtcNow

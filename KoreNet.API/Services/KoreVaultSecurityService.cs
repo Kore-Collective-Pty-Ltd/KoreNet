@@ -96,7 +96,11 @@ namespace KoreNet.API.Services
                     "application/json"
                 );
 
+<<<<<<< HEAD
                 var response = await _httpClient.PostAsync("korevault/enable-smartcontracts", jsonContent);
+=======
+                var response = await _httpClient.PostAsync("korevault/enable-smart-contracts", jsonContent);
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -177,7 +181,11 @@ namespace KoreNet.API.Services
                     features = new[]
                     {
                         "Real-time balance tracking",
+<<<<<<< HEAD
                         "Automated reconciliation",
+=======
+                        "Automated reconciliation", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         "Audit trail generation",
                         "Compliance reporting",
                         "Transaction validation"

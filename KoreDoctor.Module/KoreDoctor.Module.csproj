@@ -8,11 +8,17 @@
 
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.57.0" />
+<<<<<<< HEAD
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.*" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="9.*" />
     <PackageReference Include="System.Text.Json" Version="9.*" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.*" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.*" />
+=======
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.0" />
+    <PackageReference Include="System.Text.Json" Version="9.0.0" />
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
   </ItemGroup>
 
   <ItemGroup>
@@ -22,4 +28,7 @@
   </ItemGroup>
 
 </Project>
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers

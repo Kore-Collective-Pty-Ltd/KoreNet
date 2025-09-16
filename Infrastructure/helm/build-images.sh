@@ -12,6 +12,7 @@ echo "=================================================="
 
 echo -e "${YELLOW}🚀 Starting parallel Docker builds${NC}"
 
+<<<<<<< HEAD
 VERSION="7.7.7"
 REGISTRY="korenetsacr.azurecr.io"
 
@@ -54,6 +55,27 @@ MESH_PID=$!
 docker build -t $REGISTRY/stripe-webhook:$VERSION -f ../../KoreNet.StripeWebhook/Dockerfile ../../ &
 STRIPE_PID=$!
 
+=======
+docker build -t korenet/api:1.0.0 -f ../../KoreNet.API/Dockerfile ../../ &
+API_PID=$!
+
+docker build -t korenet/fabric-data:1.0.0 -f ../../Fabric.Data/Dockerfile ../../ &
+DATA_PID=$!
+
+docker build -t korenet/koreid-module:1.0.0 -f ../../KoreID.Module/Dockerfile ../../ &
+KOREID_PID=$!
+
+docker build -t korenet/lick-module:1.0.0 -f ../../LICK.Module/Dockerfile ../../ &
+LICK_PID=$!
+
+docker build -t korenet/korepulse-module:1.0.0 -f ../../KorePulse.Module/Dockerfile ../../ &
+PULSE_PID=$!
+
+docker build -t korenet/stablecoin-module:1.0.0 -f ../../Stablecoin.Module/Dockerfile ../../ &
+
+STABLE_PID=$!
+
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 echo -e "${YELLOW}⏳ Waiting for builds to complete${NC}"
 
 BUILD_FAILED=0
@@ -65,6 +87,7 @@ wait $VALUES_PID && echo -e "${GREEN}✅ Values build completed${NC}" || { echo 
 wait $LICK_PID && echo -e "${GREEN}✅ LICK build completed${NC}" || { echo -e "${RED}❌ LICK build failed${NC}"; BUILD_FAILED=1; }
 wait $PULSE_PID && echo -e "${GREEN}✅ Pulse build completed${NC}" || { echo -e "${RED}❌ Pulse build failed${NC}"; BUILD_FAILED=1; }
 wait $STABLE_PID && echo -e "${GREEN}✅ Stablecoin build completed${NC}" || { echo -e "${RED}❌ Stablecoin build failed${NC}"; BUILD_FAILED=1; }
+<<<<<<< HEAD
 wait $CONTROLCENTER_PID && echo -e "${GREEN}✅ ControlCenter build completed${NC}" || { echo -e "${RED}❌ ControlCenter build failed${NC}"; BUILD_FAILED=1; }
 wait $DOCTOR_PID && echo -e "${GREEN}✅ Doctor build completed${NC}" || { echo -e "${RED}❌ Doctor build failed${NC}"; BUILD_FAILED=1; }
 wait $BITCOIN_PID && echo -e "${GREEN}✅ Bitcoin build completed${NC}" || { echo -e "${RED}❌ Bitcoin build failed${NC}"; BUILD_FAILED=1; }
@@ -91,6 +114,11 @@ if [ $BUILD_FAILED -eq 0 ]; then
     docker push $REGISTRY/stripe-webhook:$VERSION
     
     echo -e "${GREEN}✅ All images pushed to registry successfully!${NC}"
+=======
+
+if [ $BUILD_FAILED -eq 0 ]; then
+    echo -e "${GREEN}🎉 All Docker images built successfully!${NC}"
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 else
     echo -e "${RED}💥 Some Docker builds failed. Check compilation errors above.${NC}"
     exit 1
