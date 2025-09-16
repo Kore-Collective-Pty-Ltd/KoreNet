@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-NAMESPACE="${1:-korenet}"
+NAMESPACE="korenet"
 VAULT_NAME="${2:-korenet-kv}"
 
 echo "=== SSL Certificate Status Manager for KoreNet ==="
