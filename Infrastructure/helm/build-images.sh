@@ -75,7 +75,16 @@ docker build -t korenet/stablecoin-module:1.0.0 -f ../../Stablecoin.Module/Docke
 
 STABLE_PID=$!
 
+<<<<<<< HEAD
 >>>>>>> origin/devin/1751987623-production-blockchain-transfers
+=======
+docker build -t korenet/korevault-master:1.0.0 -f ../../KoreVault.Master/Dockerfile ../../ &
+KOREVAULT_PID=$!
+
+docker build -t korenet/controlcenter:1.0.0 -f /home/ubuntu/repos/ConotrolCenter/backend/Dockerfile /home/ubuntu/repos/ConotrolCenter/backend &
+CONTROLCENTER_PID=$!
+
+>>>>>>> devin/1755443104-korevault-production-deployment
 echo -e "${YELLOW}⏳ Waiting for builds to complete${NC}"
 
 BUILD_FAILED=0
@@ -88,6 +97,10 @@ wait $LICK_PID && echo -e "${GREEN}✅ LICK build completed${NC}" || { echo -e "
 wait $PULSE_PID && echo -e "${GREEN}✅ Pulse build completed${NC}" || { echo -e "${RED}❌ Pulse build failed${NC}"; BUILD_FAILED=1; }
 wait $STABLE_PID && echo -e "${GREEN}✅ Stablecoin build completed${NC}" || { echo -e "${RED}❌ Stablecoin build failed${NC}"; BUILD_FAILED=1; }
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+wait $KOREVAULT_PID && echo -e "${GREEN}✅ KoreVault build completed${NC}" || { echo -e "${RED}❌ KoreVault build failed${NC}"; BUILD_FAILED=1; }
+>>>>>>> devin/1755443104-korevault-production-deployment
 wait $CONTROLCENTER_PID && echo -e "${GREEN}✅ ControlCenter build completed${NC}" || { echo -e "${RED}❌ ControlCenter build failed${NC}"; BUILD_FAILED=1; }
 wait $DOCTOR_PID && echo -e "${GREEN}✅ Doctor build completed${NC}" || { echo -e "${RED}❌ Doctor build failed${NC}"; BUILD_FAILED=1; }
 wait $BITCOIN_PID && echo -e "${GREEN}✅ Bitcoin build completed${NC}" || { echo -e "${RED}❌ Bitcoin build failed${NC}"; BUILD_FAILED=1; }
