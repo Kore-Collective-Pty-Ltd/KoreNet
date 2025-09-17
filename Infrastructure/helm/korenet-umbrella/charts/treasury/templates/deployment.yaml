@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "treasury-module.fullname" . }}
+  name: {{ include "treasury.fullname" . }}
   labels:
-    {{- include "treasury-module.labels" . | nindent 4 }}
+    {{- include "treasury.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "treasury-module.selectorLabels" . | nindent 6 }}
+      {{- include "treasury.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -18,13 +18,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "treasury-module.selectorLabels" . | nindent 8 }}
+        {{- include "treasury.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "treasury-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "treasury.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
