@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute 30 BTC transfer from KoreNet Liquidity Bridge to bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7
@@ -278,11 +277,6 @@ if __name__ == "__main__":
             print(f"\n💥 Address bridging failed")
     else:
         print("Transfer cancelled by user")
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-Execute 100 BTC transfer from KoreNet Liquidity Bridge to bc1q2s8yyhd0mqquu3kaszmpwzdxv7jz5k900zs5y3
 Production Bitcoin blockchain transfer using liquidity bridge system with T+0 settlement
 """
 
