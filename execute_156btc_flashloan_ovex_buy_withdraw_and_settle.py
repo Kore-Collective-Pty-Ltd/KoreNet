@@ -8,7 +8,7 @@ from requests.exceptions import RequestException
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_ROOT_URL = os.getenv("KORENET_ROOT_URL", "https://api.korenet.cloud")
-FLASHLOAN_API_BASE = os.getenv("KORENET_FLASHLOAN_API_URL", "https://flashloan.korenet.cloud/api")
+FLASHLOAN_API_BASE = os.getenv("KORENET_FLASHLOAN_API_URL", "https://flashloan.korenet.cloud")
 ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 BITCOIN_NETWORK = os.getenv("BITCOIN_NETWORK", "mainnet")
@@ -21,19 +21,28 @@ OVEX_PURCHASE_AMOUNT_BTC = float(os.getenv("OVEX_PURCHASE_AMOUNT_BTC", "155"))
 
 REPORT_PATH = os.getenv("OPERATION_REPORT_PATH", "./operation_report_156btc_flashloan_ovex.json")
 
-def auth_headers():
+FLASHLOAN_INITIATE_PATH = os.getenv("FLASHLOAN_INITIATE_PATH", "")
+FLASHLOAN_SETTLE_PATH = os.getenv("FLASHLOAN_SETTLE_PATH", "")
+FLASHLOAN_HOST_HEADER = os.getenv("FLASHLOAN_HOST_HEADER", "")
+SKIP_TLS_VERIFY = os.getenv("SKIP_TLS_VERIFY", "false").lower() in ("1", "true", "yes")
+VERIFY_SSL = not SKIP_TLS_VERIFY
+
+def auth_headers(url=None):
     token = os.getenv("KORENET_PROD_TOKEN", "")
     if not token:
         raise RuntimeError("KORENET_PROD_TOKEN not set")
-    return {
+    headers = {
         "Authorization": f"Bearer {token}",
         "X-KoreNet-Client": "flashloan-ovex/1.0",
         "Content-Type": "application/json",
     }
+    if url and FLASHLOAN_HOST_HEADER and (url.startswith(FLASHLOAN_API_BASE) or url.startswith("https://"+FLASHLOAN_HOST_HEADER) or url.startswith("http://"+FLASHLOAN_HOST_HEADER)):
+        headers["Host"] = FLASHLOAN_HOST_HEADER
+    return headers
 
 def post(url, payload, timeout=60):
     try:
-        r = requests.post(url, headers=auth_headers(), json=payload, timeout=timeout)
+        r = requests.post(url, headers=auth_headers(url), json=payload, timeout=timeout, verify=VERIFY_SSL)
         return r
     except RequestException as e:
         err = str(e)
@@ -48,7 +57,7 @@ def post(url, payload, timeout=60):
 
 def get(url, timeout=30):
     try:
-        r = requests.get(url, headers=auth_headers(), timeout=timeout)
+        r = requests.get(url, headers=auth_headers(url), timeout=timeout, verify=VERIFY_SSL)
         return r
     except RequestException as e:
         err = str(e)
@@ -87,9 +96,17 @@ def initiate_flash_loan(amount_btc, operation_id):
         "repaymentSource": "VAULT_DISSOLUTION",
         "blockchainMode": BLOCKCHAIN_MODE,
         "network": BITCOIN_NETWORK,
+        "priority": "high",
     }
-    urls = [
-        f"{FLASHLOAN_API_BASE}/flashloan/initiate",
+    attempt_paths = []
+    if FLASHLOAN_INITIATE_PATH:
+        attempt_paths.append(FLASHLOAN_INITIATE_PATH)
+    attempt_paths.extend([
+        "/api/flashloan/initiate",
+        "/flashloan/initiate",
+        "/initiate",
+    ])
+    urls = [f"{FLASHLOAN_API_BASE.rstrip('/')}{p}" for p in attempt_paths] + [
         f"{API_BASE_URL}/flashloan/initiate",
         f"{API_BASE_URL}/v1/flashloan/initiate",
     ]
@@ -102,9 +119,17 @@ def settle_flash_loan(loan_id, operation_id):
         "operationId": operation_id,
         "blockchainMode": BLOCKCHAIN_MODE,
         "network": BITCOIN_NETWORK,
+        "priority": "high",
     }
-    urls = [
-        f"{FLASHLOAN_API_BASE}/flashloan/settle",
+    attempt_paths = []
+    if FLASHLOAN_SETTLE_PATH:
+        attempt_paths.append(FLASHLOAN_SETTLE_PATH)
+    attempt_paths.extend([
+        "/api/flashloan/settle",
+        "/flashloan/settle",
+        "/settle",
+    ])
+    urls = [f"{FLASHLOAN_API_BASE.rstrip('/')}{p}" for p in attempt_paths] + [
         f"{API_BASE_URL}/flashloan/settle",
         f"{API_BASE_URL}/v1/flashloan/settle",
     ]
@@ -142,6 +167,7 @@ def withdraw_ovex_to_external(amount_btc, to_address, operation_id):
         "blockchainMode": BLOCKCHAIN_MODE,
         "network": BITCOIN_NETWORK,
         "fundingSource": "FLASH_LOAN",
+        "Signers": ["bryan-maiden", "general-benjii"],
     }
     urls_primary = [
         f"{API_BASE_URL}/ovex/withdraw-bitcoin",
@@ -160,6 +186,7 @@ def withdraw_ovex_to_external(amount_btc, to_address, operation_id):
         "blockchainMode": BLOCKCHAIN_MODE,
         "network": BITCOIN_NETWORK,
         "fundingSource": "FLASH_LOAN",
+        "Signers": ["bryan-maiden", "general-benjii"],
     }
     urls_fallback = [
         f"{API_BASE_URL}/Transfer/bitcoin-transfer",
