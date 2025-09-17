@@ -200,8 +200,6 @@ def main():
 if __name__ == "__main__":
     success = main()
     exit(0 if success else 1)
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Execute 27 BTC transfer using correct payload format based on validation errors
