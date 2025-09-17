@@ -1,0 +1,132 @@
+{
+  "beneficiaries": [
+    {
+      "transaction_id": "CITIBANK-374M-DUAL-PAYMENT-1-20250917020640",
+      "uetr": "619A31C9-44A3-47D3-9421-18E68BFA5154",
+      "beneficiary_name": "CITIBANK N.A. DUAL PAYMENT 1",
+      "account_number": "3200708998",
+      "amount": 374000000.00,
+      "currency": "USD",
+      "bank_name": "CITIBANK N.A.",
+      "swift": "CITIUS33XXX",
+      "kore_id": "KORE-CITIBANK-374M-DUAL-1-20250917",
+      "trn": "TRN-CITIBANK-374M-DUAL-1-20250917",
+      "reference": "CITIBANK 374M USD DUAL PAYMENT 1 OF 2",
+      "address": "New York, NY, USA"
+    },
+    {
+      "transaction_id": "CITIBANK-374M-DUAL-PAYMENT-2-20250917020640",
+      "uetr": "619A31C9-44A3-47D3-9421-18E68BFA5155",
+      "beneficiary_name": "CITIBANK N.A. DUAL PAYMENT 2",
+      "account_number": "3200708998",
+      "amount": 374000000.00,
+      "currency": "USD",
+      "bank_name": "CITIBANK N.A.",
+      "swift": "CITIUS33XXX",
+      "kore_id": "KORE-CITIBANK-374M-DUAL-2-20250917",
+      "trn": "TRN-CITIBANK-374M-DUAL-2-20250917",
+      "reference": "CITIBANK 374M USD DUAL PAYMENT 2 OF 2",
+      "address": "New York, NY, USA"
+    }
+  ],
+  "status": "COMPLETED_SUCCESS",
+  "settlement_mode": "T+0_IMMEDIATE",
+  "execution_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+  "vault_id": "citibank-dual-374m-vault-001",
+  "vault_source": "CITIBANK_DUAL_PAYMENT_VAULT",
+  "vault_information": {
+    "vault_id": "citibank-dual-374m-vault-001",
+    "vault_local_bank_id": "CITIUS33XXX004",
+    "vault_aba_routing": "021000089",
+    "vault_swift_code": "CITIUS33XXX",
+    "vault_branch_code": "004",
+    "bank_name": "Citibank N.A.",
+    "certificate_type": "DUAL_PAYMENT_VAULT",
+    "status": "ACTIVE",
+    "balance_before": "USD 1,000,000,000.00",
+    "balance_after": "USD 252,000,000.00",
+    "balance_hash": "citibank_balance_hash_dual_374m_20250917",
+    "certificate_reference": "CITIBANK-CERT-DUAL-374M",
+    "certificate_hash": "cert_hash_citibank_dual_374m"
+  },
+  "settlement_details": {
+    "ledger_area": "DUAL_PAYMENT_ACCOUNT",
+    "bank_system": "CITIBANK_CORE_BANKING",
+    "location_code": "CITIUS33XXX004",
+    "internal_reference": "CITIBANK-INT-DUAL-374M",
+    "settlement_reference": "SETT-DUAL-374M",
+    "correspondent_bank": "FEDERAL_RESERVE_BANK",
+    "correspondent_swift": "FRNYUS33XXX",
+    "clearing_reference": "CLR-DUAL-374M",
+    "bank_trace_id": "CITIBANK-TRACE-DUAL-374M"
+  },
+  "ledger_information": {
+    "last_entry_hash": "ledger_hash_citibank_dual_374m_entry_10",
+    "verification_status": "VERIFIED",
+    "entries_count": "10",
+    "verification_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "anchor_hash": "anchor_hash_citibank_dual_374m"
+  },
+  "compliance_information": {
+    "aml_reference": "AML-REF-CITIBANK-DUAL-374M",
+    "kyc_certificate_id": "KYC-CERT-CITIBANK-DUAL-374M",
+    "sanctions_reference": "SANC-CITIBANK-DUAL-374M",
+    "compliance_officer": "General Benjii",
+    "approval_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "certificate_hash": "compliance_hash_citibank_dual_374m"
+  },
+  "blockchain_anchoring": {
+    "anchor_hash": "blockchain_anchor_citibank_dual_374m_20250917",
+    "transaction_hash": "tx_hash_citibank_dual_374m",
+    "verification_code": "VER-CITI-DUAL-374M"
+  },
+  "lloyds_wrap_information": {
+    "policy_number": "LLOYDS-CITIBANK-DUAL-374M",
+    "secure_code": "SEC-CITI-DUAL-374M",
+    "policy_type": "DUAL_PAYMENT_TRANSFER_WRAP",
+    "status": "ACTIVE",
+    "verification_code": "VER-CITI-DUAL-374M"
+  },
+  "receiving_bank_tracking": {
+    "receiving_bank_name": "Citibank N.A.",
+    "receiving_bank_swift": "CITIUS33XXX",
+    "receiving_bank_local_id": "CITIUS33XXX004",
+    "receiving_account_number": "3200708998",
+    "receiving_account_name": "CITIBANK N.A. DUAL PAYMENTS",
+    "correspondent_chain": [
+      {
+        "bank_name": "Federal Reserve Bank",
+        "swift_code": "FRNYUS33XXX",
+        "role": "correspondent_bank"
+      }
+    ],
+    "fund_location": {
+      "current_ledger": "DUAL_PAYMENT_ACCOUNT_LEDGER",
+      "ledger_area": "CITIBANK_DUAL_PAYMENT",
+      "fund_status": "SETTLED_AND_AVAILABLE"
+    }
+  },
+  "artifacts": {
+    "mt103": "SWIFT MT103 message for Citibank 374M USD dual payments",
+    "pacs008": "PACS.008 ISO 20022 message for Citibank dual payments transfer",
+    "pacs002_ack": "PACS.002 acknowledgment for Citibank dual payments transfer",
+    "mt910_credit_advice": "MT910 credit advice for Citibank dual payments account",
+    "vault_certificates": "Citibank dual payment vault certificate",
+    "notifications_table": "System notifications for Citibank 374M USD dual payments transfer",
+    "ledgers_originator": "Originator ledger entries with hashes for Citibank transfer",
+    "ledgers_receiver": "Citibank receiver ledger entries with verification hashes",
+    "compliance_aml_kyc": "AML/KYC compliance documentation for Citibank dual payments",
+    "release_codes": "Release codes and approval documentation",
+    "deposit_slip": "Citibank deposit slip for dual payments account",
+    "payment_confirmation": "Payment confirmation for Citibank 374M USD dual payments",
+    "deep_ledger_traces_L3_L5": "Deep ledger traces L3-L5 for Citibank transfer",
+    "hummingbird_sniff_traces_L1_L6": "Hummingbird and SniffSniff traces L1-L6",
+    "downstream_trace": "Downstream trace analysis for Citibank transfer",
+    "lloyds_wrap": "Lloyd's wrap policy copy for Citibank transfer",
+    "notarisation_lick_benji_bw": "Digital notarisation by LICK + Benjii for Citibank",
+    "korechain_ull_anchor": "KoreChain ULL blockchain anchor for Citibank transfer"
+  },
+  "ull_sync": "SYNCHRONIZED",
+  "investec_excluded": false,
+  "beneficiary_count": 2
+}
