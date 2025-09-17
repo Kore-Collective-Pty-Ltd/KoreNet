@@ -179,6 +179,52 @@ class ValeBridge30DayLedgerPDFGenerator:
                     "swift_reference": f"INT{txn_date.strftime('%y%m%d')}VALE"
                 })
         
+        hsbc_settlements = [
+            {
+                "day": 10,
+                "amount": 99009999.00,
+                "uetr": "9027A521-4A1F-B819-457A-6D03A1D32027",
+                "transaction_ref": "MJIB-PACS008-1757514249",
+                "tranche": "Tranche 1"
+            },
+            {
+                "day": 20,
+                "amount": 3000009999.00,
+                "uetr": "0E640722-F514-5C4D-CE35-147A3997025D",
+                "transaction_ref": "MJIB-3B-PACS008-1757527277",
+                "tranche": "Tranche 2"
+            },
+            {
+                "day": 25,
+                "amount": 16900909999.00,
+                "uetr": "91826AF3-C7D6-5A7E-7C8C-B48289B1E44A",
+                "transaction_ref": "MJIB-16B-PACS008-1757514386",
+                "tranche": "Tranche 3"
+            }
+        ]
+        
+        for settlement in hsbc_settlements:
+            txn_date = base_date + datetime.timedelta(days=settlement["day"])
+            current_balance -= settlement["amount"]
+            
+            transactions.append({
+                "transaction_id": settlement["transaction_ref"],
+                "date": txn_date,
+                "type": "HSBC_HK_SETTLEMENT",
+                "amount": -settlement["amount"],
+                "balance": current_balance,
+                "description": f"HSBC HK Settlement - {settlement['tranche']} - G'LAVIE ART CAPITAL",
+                "reference": f"HSBC-SETTLE-{settlement['transaction_ref']}",
+                "status": "FLASH_SETTLED",
+                "bank_from": "Marjorie Investec Nostro (INVEZAJJ)",
+                "bank_to": "HSBC Hong Kong (HSBCHKHHKHH)",
+                "swift_reference": settlement["transaction_ref"],
+                "uetr": settlement["uetr"],
+                "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
+                "correspondent_bank": "CITIUS33",
+                "destination_account": "747-215838-838"
+            })
+        
         return sorted(transactions, key=lambda x: x['date'], reverse=True)
     
     def generate_cryptographic_verification(self, ledger_id: str, transactions: List[Dict]) -> Dict[str, Any]:
@@ -230,6 +276,8 @@ class ValeBridge30DayLedgerPDFGenerator:
             ["Reporting Period:", f"{(datetime.datetime.now() - datetime.timedelta(days=30)).strftime('%Y-%m-%d')} to {datetime.datetime.now().strftime('%Y-%m-%d')}"],
             ["Total Transactions:", f"{len(transactions):,}"],
             ["Total Transaction Volume:", f"USD {total_volume:,.2f}"],
+            ["HSBC HK Settlements:", "3 settlements (99M, 3B, 16B USD)"],
+            ["Nostro Account:", "INVESTEC-NOSTRO-MARJORIE-20B (CITIUS33)"],
             ["Opening Balance:", f"USD {opening_balance:,.2f}"],
             ["Closing Balance:", f"USD {closing_balance:,.2f}"],
             ["Net Change:", f"USD {closing_balance - opening_balance:,.2f}"],
@@ -298,27 +346,33 @@ class ValeBridge30DayLedgerPDFGenerator:
         elements.append(Paragraph("30-DAY TRANSACTION LEDGER", self.header_style))
         
         ledger_data = [
-            ["Date", "Transaction ID", "Type", "Amount (USD)", "Balance (USD)", "Bank From", "Bank To", "Status"]
+            ["Date", "Transaction ID", "Type", "Amount (USD)", "Balance (USD)", "Bank From", "Bank To", "Status", "UETR"]
         ]
         
-        for txn in transactions[:15]:
+        for txn in transactions[:20]:  # Show more transactions
+            bank_from = Paragraph(txn['bank_from'], self.small_style)
+            bank_to = Paragraph(txn['bank_to'], self.small_style)
+            txn_type = Paragraph(txn['type'].replace('_', ' '), self.small_style)
+            uetr_display = Paragraph(txn.get('uetr', 'N/A')[-12:] + "..." if txn.get('uetr') else 'N/A', self.small_style)
+            
             ledger_data.append([
                 txn['date'].strftime('%Y-%m-%d'),
                 txn['transaction_id'][-12:],  # Last 12 chars for brevity
-                txn['type'].replace('_', ' '),
-                f"{txn['amount']:,.2f}",
-                f"{txn['balance']:,.2f}",
-                txn['bank_from'][:15] + "..." if len(txn['bank_from']) > 15 else txn['bank_from'],
-                txn['bank_to'][:15] + "..." if len(txn['bank_to']) > 15 else txn['bank_to'],
-                txn['status']
+                txn_type,
+                f"{txn['amount']:,.0f}",
+                f"{txn['balance']:,.0f}",
+                bank_from,
+                bank_to,
+                txn['status'],
+                uetr_display
             ])
         
-        if len(transactions) > 15:
+        if len(transactions) > 20:
             ledger_data.append([
-                "...", "...", f"... ({len(transactions) - 15} more transactions)", "...", "...", "...", "...", "..."
+                "...", "...", f"... ({len(transactions) - 20} more)", "...", "...", "...", "...", "...", "..."
             ])
         
-        ledger_table = Table(ledger_data, colWidths=[0.8*inch, 1*inch, 1.2*inch, 1*inch, 1*inch, 1*inch, 1*inch, 0.6*inch])
+        ledger_table = Table(ledger_data, colWidths=[0.7*inch, 0.9*inch, 1.1*inch, 0.8*inch, 0.8*inch, 1.3*inch, 1.3*inch, 0.6*inch, 0.9*inch])
         ledger_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
@@ -327,7 +381,7 @@ class ValeBridge30DayLedgerPDFGenerator:
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
             ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
             ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('FONTSIZE', (0, 0), (-1, -1), 7),  # Smaller font for better fit
             ('GRID', (0, 0), (-1, -1), 1, colors.black),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]))
