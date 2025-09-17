@@ -460,4 +460,27 @@ namespace KoreVault.Master.Models
         public DateTime EndDate { get; set; }
         public Dictionary<string, string> CurrentAlgorithms { get; set; } = new();
     }
+
+    public class ForceCreditRequest
+    {
+        public string Reference { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; }
+        public string BeneficiaryBank { get; set; }
+        public string BeneficiaryAccount { get; set; }
+        public string OrderingBank { get; set; }
+        public string Purpose { get; set; }
+        public string Priority { get; set; }
+    }
+
+    public class ForceCreditResponse
+    {
+        public string TransactionId { get; set; }
+        public string Status { get; set; }
+        public string Reference { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; }
+        public DateTime Timestamp { get; set; }
+        public string Message { get; set; }
+    }
 }
