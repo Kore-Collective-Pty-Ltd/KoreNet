@@ -1,0 +1,18 @@
+{
+  "vault_id": "CVLT-BMBZ-PEOP-0003",
+  "custodian": "Bergman",
+  "morrison_result": {
+    "cardId": "98234bc7-69b8-4742-b97a-9a26fad4ece1",
+    "cardType": "capitec_debit",
+    "cardholderName": "MRS M HAMMAN",
+    "status": "paired_and_initialized",
+    "provider": "Capitec",
+    "module": "Morrison",
+    "synchronized": true,
+    "initialized": true,
+    "savingsAccount": "1700079873",
+    "vaultId": "CVLT-BMBZ-PEOP-0003",
+    "custodian": "Bergman"
+  },
+  "timestamp": "2025-08-15T16:01:22.322795"
+}

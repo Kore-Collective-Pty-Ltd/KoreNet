@@ -8,7 +8,7 @@
 
 ## Azure DNS Cleanup Completed ✅
 - Removed korenet.cloud DNS zone from korenetprod resource group
-- Removed korenet.vip DNS zone from korenet-rg resource group  
+- Removed korenet.vip DNS zone from korenet resource group  
 - No remaining Azure DNS zones for korenet.cloud domains
 - Terraform state cleaned up and DNS resources commented out
 
@@ -56,8 +56,7 @@ curl -I https://api.korenet.cloud
 - Load balancer active and responding
 - All services deployed and running
 - Only DNS resolution blocking external access
-||||||| merged common ancestors
-=======
+
 # DNS Migration Status - KoreNet Infrastructure
 
 ## Migration Summary
@@ -67,7 +66,7 @@ curl -I https://api.korenet.cloud
 
 ## Azure DNS Cleanup Completed ✅
 - Removed korenet.cloud DNS zone from korenetprod resource group
-- Removed korenet.vip DNS zone from korenet-rg resource group  
+- Removed korenet.vip DNS zone from korenet resource group  
 - No remaining Azure DNS zones for korenet.cloud domains
 - Terraform state cleaned up and DNS resources commented out
 

@@ -12,7 +12,7 @@ provider "azurerm" {
 }
 
 resource "azurerm_resource_group" "korenet" {
-  name     = "KoreNet-RG"
+  name     = "korenet"
   location = var.location
 }
 

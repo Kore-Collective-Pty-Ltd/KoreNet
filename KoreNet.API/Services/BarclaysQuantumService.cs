@@ -49,8 +49,8 @@ namespace KoreNet.API.Services
                     routingInstructions = new
                     {
                         provider = "Wise",
-                        accountHolder = "BW Maiden",
-                        targetIban = "BE55 9050 5002 6644"
+                        accountHolder = request.CreditorIban == "BE55 9050 5002 6644" ? "BW Maiden" : "BLACKSTONE UK",
+                        targetIban = request.CreditorIban
                     },
                     approvalId = request.ApprovalId,
                     timestamp = DateTime.UtcNow
@@ -61,25 +61,28 @@ namespace KoreNet.API.Services
 
                 var transactionId = _koreIdService.GenerateTransactionKoreId();
 
+                var accountHolder = request.CreditorIban == "BE55 9050 5002 6644" ? "BW Maiden" : "BLACKSTONE UK";
+                
                 await _auditTrail.LogAsync("BarclaysQuantumRouting", new
                 {
                     transactionId,
                     amount = request.Amount,
                     currency = request.Currency,
                     targetIban = request.CreditorIban,
-                    wiseRouting = "BE55 9050 5002 6644"
+                    accountHolder = accountHolder,
+                    wiseRouting = request.CreditorIban
                 });
 
                 _logger.LogInformation("Barclays Quantum API routing initiated for {Amount} {Currency} to Wise account {AccountHolder}",
-                    request.Amount, request.Currency, "BW Maiden");
+                    request.Amount, request.Currency, accountHolder);
 
                 return new BarclaysRoutingResult
                 {
                     Success = true,
                     TransactionId = transactionId,
                     RoutingStatus = "routed_to_wise",
-                    WiseAccountHolder = "BW Maiden",
-                    TargetIban = "BE55 9050 5002 6644"
+                    WiseAccountHolder = accountHolder,
+                    TargetIban = request.CreditorIban
                 };
             }
             catch (Exception ex)

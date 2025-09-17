@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  fabric-data:
+    build:
+      context: ..
+      dockerfile: Fabric.Data/Dockerfile
+    ports:
+      - "5001:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
+    depends_on:
+      - sqlserver
+    networks:
+      - korenet-network
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - korenet-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      - RABBITMQ_DEFAULT_USER=korenet
+      - RABBITMQ_DEFAULT_PASS=korenet123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - korenet-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - korenet-network
+
+volumes:
+  sqlserver_data:
+  rabbitmq_data:
+  redis_data:
+
+networks:
+  korenet-network:
+    driver: bridge

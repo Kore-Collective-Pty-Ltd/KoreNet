@@ -1,4 +1,7 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 #!/usr/bin/env python3
 """
 Execute 150M EUR payment to Hamilton Reserve for Denzil Thomas Hamilton
@@ -105,6 +108,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+<<<<<<< HEAD
 ||||||| merged common ancestors
 =======
 #!/usr/bin/env python3
@@ -217,3 +221,5 @@ def main():
 if __name__ == "__main__":
     main()
 >>>>>>> origin/main
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers

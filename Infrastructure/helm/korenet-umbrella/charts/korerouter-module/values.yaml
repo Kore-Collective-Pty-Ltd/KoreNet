@@ -3,9 +3,9 @@ enabled: true
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/korerouter-module
+  repository: korenetsacr.azurecr.io/korerouter-module
   pullPolicy: Always
-  tag: "7.7.7"
+  tag: "4.5.2"
 
 nameOverride: ""
 fullnameOverride: ""
@@ -50,7 +50,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenet-api-tls
       hosts:
         - korerouter.korenet.cloud
 

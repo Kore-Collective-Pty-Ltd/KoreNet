@@ -35,6 +35,7 @@ namespace KoreNet.API.Handlers
         private readonly IKoreIdService _koreIdService;
         private readonly Common.Fabric.Services.IPolicyEngineService _policyEngine;
         private readonly Common.Fabric.Services.IEscrowEngineService _escrowEngine;
+        private readonly IPdfConfirmationService _pdfService;
 
         public TransferHandler(
             IVaultHandler vaultHandler,
@@ -49,7 +50,8 @@ namespace KoreNet.API.Handlers
             IWiseBusinessService wiseBusinessService,
             IKoreIdService koreIdService,
             Common.Fabric.Services.IPolicyEngineService policyEngine,
-            Common.Fabric.Services.IEscrowEngineService escrowEngine)
+            Common.Fabric.Services.IEscrowEngineService escrowEngine,
+            IPdfConfirmationService pdfService)
         {
             _vaultHandler = vaultHandler;
             _liquidityService = liquidityService;
@@ -65,6 +67,7 @@ namespace KoreNet.API.Handlers
             _koreIdService = koreIdService;
             _policyEngine = policyEngine;
             _escrowEngine = escrowEngine;
+            _pdfService = pdfService;
         }
 
         public async Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers)
@@ -169,14 +172,8 @@ namespace KoreNet.API.Handlers
                 }
                 else
                 {
-                    var validSignatures = 0;
-                    foreach (var signer in request.Signers)
-                    {
-                        if (await _encryption.ValidateSignatureAsync(signer))
-                            validSignatures++;
-                    }
-
-                    if (validSignatures < 2)
+                    var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.FromVaultId, request.Signers, 2);
+                    if (!isValidSig)
                         return new TransferResult { Success = false, Error = "Insufficient valid signatures" };
                 }
 
@@ -2351,30 +2348,59 @@ namespace KoreNet.API.Handlers
             });
             if (request.DryRun)
             {
+                var utcNow = DateTime.UtcNow;
+                var mt103 = new SwiftMt103Service().GenerateMt103WithDoc(
+                    currency: "GBP",
+                    amount: request.Amount,
+                    koreId: koreId,
+                    beneficiaryAccount: string.IsNullOrWhiteSpace(request.Iban) ? request.AccountNumber : request.Iban.Replace(" ", ""),
+                    beneficiaryName: request.AccountHolder,
+                    beneficiaryBankBic: string.IsNullOrWhiteSpace(request.SwiftBic) ? "TRWIGB2LXXX" : request.SwiftBic,
+                    utcNow: utcNow,
+                    referenceText: string.IsNullOrWhiteSpace(request.Reference) ? "Wise GBP Flash Settle" : request.Reference,
+                    isDomestic: false
+                );
+                var pdfPath = await _pdfService.GenerateMt103PdfAsync(mt103.Doc, mt103.Reference, utcNow);
+                _pdfService.RegisterGenerated(koreId, pdfPath);
+
                 await _auditTrail.LogAsync("WiseGbpDryRun", new
                 {
                     koreId,
                     reference = request.Reference,
-                    mt103 = new
+                    mt103Ref = mt103.Reference,
+                    pdfPath,
+                    fields = new
                     {
-                        field20 = $"PAY-{DateTime.UtcNow:yyyyMMdd}-0001",
-                        field32A = $"{DateTime.UtcNow:yyMMdd} GBP {request.Amount:0.00}",
-                        field50K = "KoreNet INF-01-SOV Vault Custody / KoreNet Primary Settlement Node",
-                        field52A = "KORENETVXXX",
-                        field70 = $"{request.Reference}\n{koreId}",
-                        field71A = "OUR",
-                        beneficiaryType = "international"
+                        field20 = mt103.Doc.Reference20,
+                        field32A = $"{mt103.Doc.ValueDate32A} {mt103.Doc.Currency} {mt103.Doc.Amount:0.00}",
+                        field50K = $"{mt103.Doc.Field50K_Line1} / {mt103.Doc.Field50K_Line2}",
+                        field52A = mt103.Doc.Field52A,
+                        field57A = mt103.Doc.Field57A,
+                        field59 = $"{mt103.Doc.BeneficiaryAccount} {mt103.Doc.BeneficiaryName}",
+                        field70 = $"{mt103.Doc.ReferenceText} | KoreID: {mt103.Doc.KoreId} | INTERNATIONAL",
+                        field71A = "OUR"
                     }
                 });
+
                 return new Models.WiseBeneficiaryResult
                 {
                     Success = true,
                     TransferId = koreId,
                     Status = "initiated",
-                    Message = "Dry-run MT103 composed and audit logged"
+                    Message = "Dry-run MT103 composed and PDF generated",
+                    PdfPath = pdfPath
                 };
             }
-            var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(request, CancellationToken.None);
+            var wiseServiceRequest = new KoreNet.API.Services.WiseBeneficiaryRequest
+            {
+                AccountHolder = request.AccountHolder,
+                Iban = request.Iban,
+                SortCode = request.SortCode,
+                AccountNumber = request.AccountNumber,
+                Amount = request.Amount,
+                Currency = request.Currency
+            };
+            var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(wiseServiceRequest, CancellationToken.None);
             if (!exec.Success)
             {
                 await _auditTrail.LogAsync("WiseGbpExecutionFailed", new { koreId, error = exec.Error });
@@ -2408,5 +2434,81 @@ namespace KoreNet.API.Handlers
         public string BankName { get; set; } = string.Empty;
         public string SwiftCode { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
+    }
+
+    public class TransferHandler
+    {
+        private readonly IProductionBlockchainService _blockchainService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly Dictionary<string, TransferStatus> _transferStatuses;
+
+        public TransferHandler(IProductionBlockchainService blockchainService, IAuditTrail auditTrail)
+        {
+            _blockchainService = blockchainService;
+            _auditTrail = auditTrail;
+            _transferStatuses = new Dictionary<string, TransferStatus>();
+        }
+
+        public async Task<TransferResult> ProcessOKXUSDTTransferAsync(TransferRequest request)
+        {
+            var transferId = Guid.NewGuid().ToString();
+            
+            _transferStatuses[transferId] = new TransferStatus
+            {
+                Status = "Processing",
+                TransferId = transferId,
+                Amount = request.Amount,
+                Currency = "USDT",
+                ToAddress = "OKX_EXCHANGE_ACCOUNT",
+                Timestamp = DateTime.UtcNow
+            };
+
+            await _auditTrail.LogAsync("OKXUSDTTransferInitiated", new
+            {
+                transferId,
+                amount = request.Amount,
+                currency = "USDT",
+                destination = "OKX_EXCHANGE_ACCOUNT",
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = await _blockchainService.CreateVaultToOKXUSDTTransferAsync(request.Amount);
+
+            if (result.Success)
+            {
+                _transferStatuses[transferId].Status = "Completed";
+                _transferStatuses[transferId].TransactionHash = result.TransactionId;
+
+                await _auditTrail.LogAsync("OKXUSDTTransferCompleted", new
+                {
+                    transferId,
+                    transactionId = result.TransactionId,
+                    amount = request.Amount,
+                    currency = "USDT",
+                    success = true,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new TransferResult
+                {
+                    Success = true,
+                    TransferId = transferId,
+                    BlockchainTxId = result.TransactionId,
+                    Message = $"USDT transfer of {request.Amount} USDT to OKX completed successfully"
+                };
+            }
+            else
+            {
+                _transferStatuses[transferId].Status = "Failed";
+                _transferStatuses[transferId].Error = result.Error;
+
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = result.Error,
+                    TransferId = transferId
+                };
+            }
+        }
     }
 }

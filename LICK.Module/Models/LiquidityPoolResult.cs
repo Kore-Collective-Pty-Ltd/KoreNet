@@ -4,8 +4,8 @@ namespace LICK.Module.Models
 {
     public sealed class LiquidityPoolResult
     {
-        public IReadOnlyDictionary<string, double> AssetLiquidity { get; init; }
-        public string Scope { get; init; }
+        public IReadOnlyDictionary<string, double> AssetLiquidity { get; set; }
+        public string Scope { get; set; }
         public double Total { get; set; }
         public int Institutions { get; set; }
 

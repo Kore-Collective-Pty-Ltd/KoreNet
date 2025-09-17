@@ -1,4 +1,4 @@
-name: KoreNet Bump to 5.0.0 (PR)
+name: KoreNet Bump to 7.7.7 (PR)
 
 on:
   workflow_dispatch:
@@ -6,11 +6,11 @@ on:
       tag:
         description: "Release tag to set in charts/values"
         required: true
-        default: "5.0.0"
+        default: "7.7.7"
       tlsSecret:
         description: "Ingress TLS secret name"
         required: true
-        default: "korenetcloud-wildcard"
+        default: "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
       mtlsCaSecret:
         description: "mTLS CA secret (namespace/name)"
         required: true
@@ -86,17 +86,7 @@ jobs:
       - name: Seed list from spec (incl. KIP/sync/Wise/Vale)
         run: |
           cat > seed.json <<'JSON'
-          [
-            "atomicswap","bitcoin-node","bitcoin-service","charts","common-fabric","compliance",
-            "controlcenter","cryptohost-service","docs","fabric-data","flashloan","flashmint",
-            "governance","isdo","keymanager","korebridge","koredoctor","korehq","koreid","koreledger",
-            "korenet-api","korenow","koreoracle","korepulse","korerouter","koretunnel","korevalues",
-            "korevault-master","korevault","lick","mesh","paylockx-monitor","quest","security",
-            "smartcontract","stablecoin","stripe-webhook","treasury","unify","korevault-services",
-            "koreconx","korenetwork","Korebank","korepayx","korepay","korechainexplorer","verify",
-            "auth","saharasands","one","paylockx","backend","paylockx-frontend","payblockx-backend","payblockx-frontend",
-            "kip","kip-workflow","kip-sync","sync","sync-workflow","wise","vale"
-          ]
+          ${{ secrets.Base_Modules }}
           JSON
 
       - name: Build base list (normalized)

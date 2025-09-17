@@ -4,7 +4,7 @@ set -euo pipefail
 ACR_FQDN="${ACR_FQDN:-korenetsacr.azurecr.io}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_LIST="${1:-$REPO_ROOT/build_list.csv}"
-TAG="${TAG:-4.5.2}"
+TAG="${TAG:-7.7.7}"
 PARALLEL="${PARALLEL:-6}"
 LOG_DIR="${LOG_DIR:-$REPO_ROOT/logs}"
 mkdir -p "$LOG_DIR"
