@@ -72,7 +72,7 @@ spec:
   tls:
     - hosts:
         - stripe-webhook.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: korenetcloud
   rules:
     - host: stripe-webhook.korenet.cloud
       http:
