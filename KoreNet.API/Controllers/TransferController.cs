@@ -42,6 +42,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("vault-to-vault")]
+        [Authorize(Policy = "KoreVaultWrite")]
         public async Task<IActionResult> VaultToVaultTransfer([FromBody] VaultTransferRequest request)
         {
             try
