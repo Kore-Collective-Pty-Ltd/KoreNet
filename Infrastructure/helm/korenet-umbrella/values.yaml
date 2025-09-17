@@ -93,7 +93,7 @@ global:
   ids: "ids.korenet.cloud"
   id: "id.korenet.cloud"
   values: "values.korenet.cloud"
-  rrr: "rrr.korenet.cloud"
+  rrr: "rrr.korenet.cloud" 
   sahara: "sahara.korenet.cloud"
   control: "control.korenet.cloud"
   admin: "admin.korenet.cloud"
