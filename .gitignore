@@ -71,5 +71,9 @@ SentinelCLI/obj/
 # Exclude tgz files from all PRs
 *.tgz
 
+# Exclude Helm Chart.lock files - these are build artifacts
+Chart.lock
+**/Chart.lock
+
 # Exclude production MT199 PDFs
 PRODUCTION_MT199_*.pdf
