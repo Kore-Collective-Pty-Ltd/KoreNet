@@ -2,7 +2,7 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-VERSION="4.5.1"
+VERSION="7.7.7"
 ACR_NAME="korenetsacr"
 ACR_LOGIN_SERVER="${ACR_NAME}.azurecr.io"
 
@@ -25,15 +25,15 @@ if [[ ! -f "$API_DOCKERFILE" ]]; then
   echo "Missing $API_DOCKERFILE"; exit 1
 fi
 
-echo "Building ${ACR_LOGIN_SERVER}/korenet/api:${VERSION}"
+echo "Building ${ACR_LOGIN_SERVER}/korenet-api:${VERSION}"
 docker build -t "${ACR_LOGIN_SERVER}/korenet/api:${VERSION}" -f "$API_DOCKERFILE" .
 
-echo "Pushing ${ACR_LOGIN_SERVER}/korenet/api:${VERSION}"
-docker push "${ACR_LOGIN_SERVER}/korenet/api:${VERSION}"
+echo "Pushing ${ACR_LOGIN_SERVER}/korene-api:${VERSION}"
+docker push "${ACR_LOGIN_SERVER}/korenet-api:${VERSION}"
 
-echo "Tagging korebridge-module image from korenet/api:${VERSION}"
-docker tag "${ACR_LOGIN_SERVER}/korenet/api:${VERSION}" "${ACR_LOGIN_SERVER}/korenet/korebridge-module:${VERSION}"
-docker push "${ACR_LOGIN_SERVER}/korenet/korebridge-module:${VERSION}"
+echo "Tagging korebridge-module image from korenet-api:${VERSION}"
+docker tag "${ACR_LOGIN_SERVER}/korene-api:${VERSION}" "${ACR_LOGIN_SERVER}/korebridge:${VERSION}"
+docker push "${ACR_LOGIN_SERVER}/korebridge:${VERSION}"
 
 maybe_build_chart_image () {
   local chart_dir="$1"
@@ -47,12 +47,12 @@ maybe_build_chart_image () {
   fi
 }
 
-maybe_build_chart_image "Infrastructure/helm/korenet-umbrella/charts/bitcoin-service" "korenet/bitcoin-service"
-maybe_build_chart_image "Infrastructure/helm/korenet-umbrella/charts/cryptohost-service" "korenet/cryptohost-service"
-maybe_build_chart_image "Infrastructure/helm/korenet-umbrella/charts/fabric-data" "korenet/fabric-data"
+maybe_build_chart_image "/Infrastructure/helm/korenet-umbrella/charts/bitcoin-service" "bitcoin-service"
+maybe_build_chart_image "/Infrastructure/helm/korenet-umbrella/charts/cryptohost" "cryptohost"
+maybe_build_chart_image "/Infrastructure/helm/korenet-umbrella/charts/fabric-data" "fabric-data"
 
 popd >/dev/null
 
 echo "Done. Verify tags:"
-echo "  az acr repository show-tags --name ${ACR_NAME} --repository korenet/api | grep ${VERSION} || true"
-echo "  az acr repository show-tags --name ${ACR_NAME} --repository korenet/korebridge-module | grep ${VERSION} || true"
+echo "  az acr repository show-tags --name ${ACR_NAME} --repository korenet-api | grep ${VERSION} || true"
+echo "  az acr repository show-tags --name ${ACR_NAME} --repository korebridge | grep ${VERSION} || true"
