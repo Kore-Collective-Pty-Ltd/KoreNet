@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute 500K USD RTGS transfer to Uganda using existing KCSA vault
@@ -21,7 +20,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 if os.getenv("ENVIRONMENT") == "development":
-    API_BASE_URL = "http://localhost:8081"
+    API_BASE_URL = "http://localhost:8081/api/v1"
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # Hardcoded KCSA vault from VaultController
 
 def execute_uganda_rtgs_final():
@@ -220,10 +219,6 @@ if __name__ == "__main__":
         print("\n❌ NOMFC UGANDA RTGS TRANSFER FAILED")
         print("Please check vault configuration and infrastructure services")
         sys.exit(1)
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
 Execute 500K USD RTGS transfer to Uganda using existing KCSA vault
 Treating this as #NotOnMyF!@kingContinent (#NOMFC) vault transfer as requested by user
 Beneficiary: Moses Ediomu

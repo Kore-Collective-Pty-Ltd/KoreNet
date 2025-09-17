@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 KoreNet Marie Victor Attorneys and Pienaar Kemp Inc Payment Processing Script
@@ -384,11 +383,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-KoreNet Marie Victor Attorneys and Pienaar Kemp Inc Payment Processing Script
 Process 2.5M ZAR to Marie Victor Attorneys and 4.6M ZAR to P. Nienaber via Pienaar Kemp Inc
 """
 

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Test All 104 KoreChain Validators (83 existing + 21 Bitcoin)
@@ -8,8 +7,11 @@ Verifies that all validator services are properly registered and functional
 import requests
 import json
 import time
+import os
 
-BASE_URL = "https://api.korenet.cloud/api"
+BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    BASE_URL = "http://localhost:8081/api"
 
 def test_bitcoin_validators():
     """Test the 21 Bitcoin validators specifically"""
@@ -145,7 +147,7 @@ def test_validator_health():
     print("=" * 50)
     
     try:
-        response = requests.get(f"{BASE_URL}/api/validator/health", timeout=10)
+        response = requests.get(f"{BASE_URL}/validator/health", timeout=10)
         
         if response.status_code == 200:
             health_data = response.json()
@@ -166,7 +168,7 @@ def test_bitcoin_node_service():
     print("=" * 50)
     
     try:
-        response = requests.get(f"{BASE_URL}/api/validator/bitcoin-node/health", timeout=10)
+        response = requests.get(f"{BASE_URL}/validator/bitcoin-node/health", timeout=10)
         
         if response.status_code == 200:
             node_data = response.json()
@@ -186,7 +188,7 @@ def test_bitcoin_bridge_service():
     print("=" * 50)
     
     try:
-        response = requests.get(f"{BASE_URL}/api/validator/bitcoin-bridge/status", timeout=10)
+        response = requests.get(f"{BASE_URL}/validator/bitcoin-bridge/status", timeout=10)
         
         if response.status_code == 200:
             bridge_data = response.json()

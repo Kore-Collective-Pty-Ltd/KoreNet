@@ -380,6 +380,7 @@ builder.Services.AddScoped<Common.Fabric.Compliance.IOfacScreeningService, Commo
 builder.Services.AddScoped<Common.Fabric.Validators.IAzureGlobalValidatorNetwork, Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
 builder.Services.AddScoped<Common.Fabric.CBDC.ICBDCIntegrationService, Common.Fabric.CBDC.CBDCIntegrationService>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
+
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();

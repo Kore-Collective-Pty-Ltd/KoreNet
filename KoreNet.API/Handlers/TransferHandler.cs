@@ -2397,7 +2397,16 @@ namespace KoreNet.API.Handlers
                     PdfPath = pdfPath
                 };
             }
-            var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(request, CancellationToken.None);
+            var wiseServiceRequest = new KoreNet.API.Services.WiseBeneficiaryRequest
+            {
+                AccountHolder = request.AccountHolder,
+                Iban = request.Iban,
+                SortCode = request.SortCode,
+                AccountNumber = request.AccountNumber,
+                Amount = request.Amount,
+                Currency = request.Currency
+            };
+            var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(wiseServiceRequest, CancellationToken.None);
             if (!exec.Success)
             {
                 await _auditTrail.LogAsync("WiseGbpExecutionFailed", new { koreId, error = exec.Error });
