@@ -5,53 +5,63 @@ set -e
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
 NC='\033[0m'
 
-echo -e "${GREEN}🐳 Building KoreNet Docker Images in Parallel${NC}"
-echo "=================================================="
-
-echo -e "${YELLOW}🚀 Starting parallel Docker builds${NC
+echo -e "${GREEN}🐳 Building KoreNet Docker Images for Azure - API First Deployment${NC}"
+echo "==============================================================="
 
 VERSION="7.7.7"
 REGISTRY="korenetsacr.azurecr.io"
+NAMESPACE="korenet"
 
-docker build -t $REGISTRY/korenet-api:$VERSION -f ../../KoreNet.API/Dockerfile ../../ &
-API_PID=$!
+echo -e "${BLUE}🚀 Building korenet-api first (priority deployment)${NC}"
 
-docker build -t $REGISTRY/fabric-data:$VERSION -f ../../Fabric.Data/Dockerfile ../../ &
+# Build korenet-api first for immediate Azure deployment
+docker build -t $REGISTRY/$NAMESPACE/korenet-api:$VERSION -f ../../KoreNet.API/Dockerfile ../../
+echo -e "${GREEN}✅ korenet-api build completed${NC}"
+
+echo -e "${YELLOW}📤 Pushing korenet-api to Azure Container Registry...${NC}"
+docker push $REGISTRY/$NAMESPACE/korenet-api:$VERSION
+echo -e "${GREEN}✅ korenet-api pushed to registry${NC}"
+
+echo -e "${YELLOW}🔄 Starting parallel builds for other services${NC}"
+
+# Parallel builds for other services
+docker build -t $REGISTRY/$NAMESPACE/fabric-data:$VERSION -f ../../Fabric.Data/Dockerfile ../../ &
 DATA_PID=$!
 
-docker build -t $REGISTRY/koreid:$VERSION -f ../../KoreID.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/koreid:$VERSION -f ../../KoreID.Module/Dockerfile ../../ &
 KOREID_PID=$!
 
-docker build -t $REGISTRY/lick:$VERSION -f ../../LICK.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/lick:$VERSION -f ../../LICK.Module/Dockerfile ../../ &
 LICK_PID=$!
 
-docker build -t $REGISTRY/korepulse:$VERSION -f ../../KorePulse.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/korepulse:$VERSION -f ../../KorePulse.Module/Dockerfile ../../ &
 PULSE_PID=$!
 
-docker build -t $REGISTRY/stablecoin:$VERSION -f ../../Stablecoin.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/stablecoin:$VERSION -f ../../Stablecoin.Module/Dockerfile ../../ &
 STABLE_PID=$!
 
-docker build -t $REGISTRY/controlcenter-backend:$VERSION -f /home/ubuntu/repos/ControlCenter/backend/Dockerfile /home/ubuntu/repos/ControlCenter/backend &
+docker build -t $REGISTRY/$NAMESPACE/controlcenter-backend:$VERSION -f /home/ubuntu/repos/ControlCenter/backend/Dockerfile /home/ubuntu/repos/ControlCenter/backend &
 CONTROLCENTER_PID=$!
 
-docker build -t $REGISTRY/korevalues:$VERSION -f ../../KoreValues.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/korevalues:$VERSION -f ../../KoreValues.Module/Dockerfile ../../ &
 VALUES_PID=$!
 
-docker build -t $REGISTRY/koredoctor:$VERSION -f ../../KoreDoctor.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/koredoctor:$VERSION -f ../../KoreDoctor.Module/Dockerfile ../../ &
 DOCTOR_PID=$!
 
-docker build -t $REGISTRY/bitcoin-service:$VERSION -f ../../BitcoinService.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/bitcoin-service:$VERSION -f ../../BitcoinService.Module/Dockerfile ../../ &
 BITCOIN_PID=$!
 
-docker build -t $REGISTRY/cryptohost:$VERSION -f ../../CryptoHostService.Module/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/cryptohost:$VERSION -f ../../CryptoHostService.Module/Dockerfile ../../ &
 CRYPTO_PID=$!
 
-docker build -t $REGISTRY/globalmesh:$VERSION -f ../../GlobalMesh.Dashboard/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/globalmesh:$VERSION -f ../../GlobalMesh.Dashboard/Dockerfile ../../ &
 MESH_PID=$!
 
-docker build -t $REGISTRY/stripehook:$VERSION -f ../../KoreNet.StripeWebhook/Dockerfile ../../ &
+docker build -t $REGISTRY/$NAMESPACE/stripehook:$VERSION -f ../../KoreNet.StripeWebhook/Dockerfile ../../ &
 STRIPE_PID=$!
 
 =======
