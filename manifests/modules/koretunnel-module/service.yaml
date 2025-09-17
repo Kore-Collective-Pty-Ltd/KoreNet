@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: koretunnel-module
+  name: koretunnel
   namespace: default
   labels:
-    app: koretunnel-module
+    app: koretunnel
 spec:
   type: ClusterIP
   selector:
-    app: koretunnel-module
+    app: koretunnel
   ports:
     - name: http
       port: 80

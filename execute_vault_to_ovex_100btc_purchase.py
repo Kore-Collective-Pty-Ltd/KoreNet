@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Vault-to-OVEX 100 BTC Purchase Operation
@@ -19,7 +18,7 @@ logger = logging.getLogger(__name__)
 class VaultToOvexBitcoinPurchase:
     def __init__(self):
         self.operation_id = f"vault-ovex-btc-{int(datetime.now().timestamp())}"
-        self.korenet_api_url = "https://api.korenet.cloud/api"
+        self.korenet_api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
         self.ovex_api_url = "https://api.ovex.io/api/v2"
         
         self.korenet_token = os.getenv('KORENET_PROD_TOKEN')
@@ -331,13 +330,6 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-Vault-to-OVEX 100 BTC Purchase Operation
-Executes Bitcoin purchase from OVEX using KoreNet vault funds
-"""
 
 import os
 import requests

@@ -1,31 +1,31 @@
 ---
-# Source: korenet-umbrella/charts/koreoracle-module/templates/deployment.yaml
+# Source: korenet-umbrella/charts/koreoracle/templates/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korenet-enterprise-koreoracle-module
+  name: korenet-koreoracle
   labels:
-    helm.sh/chart: koreoracle-module-1.0.0
-    app.kubernetes.io/name: koreoracle-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: koreoracle-1.0.0
+    app.kubernetes.io/name: koreoracle
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: koreoracle-module
-      app.kubernetes.io/instance: korenet-enterprise
+      app.kubernetes.io/name: koreoracle
+      app.kubernetes.io/instance: korenet
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: koreoracle-module
-        app.kubernetes.io/instance: korenet-enterprise
+        app.kubernetes.io/name: koreoracle
+        app.kubernetes.io/instance: korenet
     spec:
-      serviceAccountName: korenet-enterprise-koreoracle-module
+      serviceAccountName: korenet-koreoracle
       securityContext:
         fsGroup: 2000
       containers:
-        - name: koreoracle-module
+        - name: koreoracle
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

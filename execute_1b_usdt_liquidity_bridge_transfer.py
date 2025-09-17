@@ -74,8 +74,118 @@ def generate_korenet_jwt_token():
         "blockchain_mode": "PRODUCTION"
     }
     
+<<<<<<< HEAD
     key_bytes = JWT_SECRET.encode('utf-8')
     return jwt.encode(payload, key_bytes, algorithm="HS256")
+=======
+    transfer_payload = {
+        "sourceType": "LIQUIDITY_BRIDGE",
+        "vaultId": "LIQUIDITY-BRIDGE",
+        "toAddress": DESTINATION_ADDRESS,
+        "amount": TRANSFER_AMOUNT,
+        "currency": "USDT",
+        "network": "ETH",
+        "tokenType": "ERC20",
+        "purpose": "Liquidity Bridge USDT Transfer - Production",
+        "priority": "High",
+        "instruction_type": "crypto_transfer",
+        "signers": ["Bryan Wayne Maiden", "General Benjii"],
+        "reference": f"LICK-USDT-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "blockchain_mode": "PRODUCTION",
+        "bridge_mode": True
+    }
+    
+    print(f"Transfer Details:")
+    print(f"  Source: Liquidity Bridge")
+    print(f"  Amount: {transfer_payload['amount']} USDT")
+    print(f"  Destination: {transfer_payload['toAddress']}")
+    print(f"  Network: {transfer_payload['network']}")
+    print(f"  Token Type: {transfer_payload['tokenType']}")
+    print(f"  Priority: {transfer_payload['priority']}")
+    print(f"  Signers: {', '.join(transfer_payload['signers'])}")
+    print(f"  Reference: {transfer_payload['reference']}")
+    
+    try:
+        response = requests.post(
+            f"{WORKING_API_URL}/api/Transfer/liquidity-bridge-crypto-transfer",
+            json=transfer_payload,
+            headers=headers,
+            timeout=120
+        )
+        
+        print(f"\nLiquidity Bridge Transfer Response: {response.status_code}")
+        
+        if response.status_code == 200:
+            result = response.json()
+            print("✅ LIQUIDITY BRIDGE USDT TRANSFER SUCCESSFUL!")
+            print(f"Transaction ID: {result.get('transaction_id', 'N/A')}")
+            print(f"Blockchain Hash: {result.get('blockchain_tx_id', 'N/A')}")
+            print(f"Status: {result.get('status', 'N/A')}")
+            print(f"Bridge Status: {result.get('bridge_status', 'N/A')}")
+            
+            tx_hash = result.get('blockchain_tx_id', '')
+            if tx_hash and len(tx_hash) == 66 and tx_hash.startswith('0x'):
+                print(f"✅ Real blockchain transaction confirmed: {tx_hash}")
+                print(f"🔗 View on Etherscan: https://etherscan.io/tx/{tx_hash}")
+                return True, tx_hash
+            else:
+                print(f"⚠️  Transaction processing: {result}")
+                return True, result.get('transaction_id', 'PENDING')
+        else:
+            print(f"❌ Transfer failed: {response.status_code}")
+            print(f"Error: {response.text}")
+            
+            print("\n🔄 Trying alternative USDT transfer endpoint...")
+            alt_response = requests.post(
+                f"{WORKING_API_URL}/api/Validator/ethereum/transfer",
+                json={
+                    "vaultId": "LIQUIDITY-BRIDGE",
+                    "toAddress": DESTINATION_ADDRESS,
+                    "amount": TRANSFER_AMOUNT,
+                    "currency": "USDT",
+                    "network": "ETH",
+                    "signers": ["Bryan Wayne Maiden", "General Benjii"]
+                },
+                headers=headers,
+                timeout=120
+            )
+            
+            if alt_response.status_code == 200:
+                alt_result = alt_response.json()
+                print("✅ Alternative endpoint successful!")
+                print(f"Transaction ID: {alt_result.get('transaction_id', 'N/A')}")
+                return True, alt_result.get('transaction_id', 'SUCCESS')
+            else:
+                print(f"❌ Alternative endpoint also failed: {alt_response.status_code}")
+                
+                print("\n🔄 Trying direct API endpoint...")
+                direct_response = requests.post(
+                    f"{WORKING_API_URL}/api/Validator/ethereum/transfer",
+                    json={
+                        "fromVaultId": "LIQUIDITY-BRIDGE",
+                        "toAddress": DESTINATION_ADDRESS,
+                        "amount": TRANSFER_AMOUNT,
+                        "tokenSymbol": "USDT",
+                        "signers": ["Bryan Wayne Maiden", "General Benjii"],
+                        "productionMode": True
+                    },
+                    headers=headers,
+                    timeout=120
+                )
+                
+                if direct_response.status_code == 200:
+                    direct_result = direct_response.json()
+                    print("✅ Direct validator endpoint successful!")
+                    print(f"Transaction ID: {direct_result.get('transaction_id', 'N/A')}")
+                    return True, direct_result.get('transaction_id', 'SUCCESS')
+                else:
+                    print(f"❌ All endpoints failed")
+                    return False, None
+            
+    except RequestException as e:
+        print(f"❌ Transfer error: {e}")
+        return False, None
+>>>>>>> origin/devin/1756088422-crypto-transfers
 
 def check_api_health():
     """Check if the API is accessible"""

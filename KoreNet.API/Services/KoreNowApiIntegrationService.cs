@@ -136,7 +136,11 @@ namespace KoreNet.API.Services
                         globalIntegrations = new[]
                         {
                             "Postman Unified API Gateway",
+<<<<<<< HEAD
                             "Visa/Mastercard gateway",
+=======
+                            "Visa/Mastercard gateway", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                             "ACH/FedNow rails",
                             "Crypto exchange endpoints (Binance, Coinbase, etc)",
                             "Global banks (via ISO 20022)"

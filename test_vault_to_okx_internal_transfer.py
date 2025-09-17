@@ -10,7 +10,7 @@ import jwt
 import datetime
 import hashlib
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -190,8 +190,7 @@ if __name__ == "__main__":
         print(f"\n❌ Small amount test failed")
         print(f"📋 Cannot proceed with 27 BTC transfer")
         print(f"📋 Need to fix OKX API integration first")
-||||||| merged common ancestors
-=======
+
 #!/usr/bin/env python3
 """
 Test vault to OKX internal transfer with real API calls

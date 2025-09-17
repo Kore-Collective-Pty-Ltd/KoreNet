@@ -1,7 +1,10 @@
 using System.Text;
 using System.Text.Json;
 using KoreNet.API.Models;
+<<<<<<< HEAD
 using Common.Fabric.Services;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
 namespace KoreNet.API.Services
 {
@@ -10,14 +13,22 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly ILogger<CapitecApiService> _logger;
+<<<<<<< HEAD
         private readonly IKoreIdService _koreIdService;
 
         public CapitecApiService(HttpClient httpClient, IConfiguration configuration, ILogger<CapitecApiService> logger, IKoreIdService koreIdService)
+=======
+
+        public CapitecApiService(HttpClient httpClient, IConfiguration configuration, ILogger<CapitecApiService> logger)
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _logger = logger;
+<<<<<<< HEAD
             _koreIdService = koreIdService;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             _httpClient.BaseAddress = new Uri(_configuration["CapitecApi:BaseUrl"] ?? "https://api.capitecbank.co.za");
         }
 
@@ -26,7 +37,11 @@ namespace KoreNet.API.Services
             try
             {
                 var accessToken = await GetAccessTokenAsync();
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var transferPayload = new
                 {
                     source = new
@@ -52,7 +67,11 @@ namespace KoreNet.API.Services
 
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
+<<<<<<< HEAD
                 _httpClient.DefaultRequestHeaders.Add("X-Request-ID", _koreIdService.GenerateTransactionKoreId());
+=======
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
                 var response = await _httpClient.PostAsync("/v1/transfers/internal/vault-to-account", content);
 
@@ -60,11 +79,19 @@ namespace KoreNet.API.Services
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+<<<<<<< HEAD
 
                     return new CapitecTransferResult
                     {
                         Success = true,
                         TransferId = result.GetProperty("transferId").GetString() ?? _koreIdService.GenerateTransactionKoreId(),
+=======
+                    
+                    return new CapitecTransferResult
+                    {
+                        Success = true,
+                        TransferId = result.GetProperty("transferId").GetString() ?? Guid.NewGuid().ToString(),
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         Message = "Capitec vault to account transfer completed successfully"
                     };
                 }

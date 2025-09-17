@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/korenow-module/templates/ingress.yaml
+# Source: korenet-umbrella/charts/korenow/templates/ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korenet-enterprise-korenow-module
+  name: korenet-korenow
   labels:
-    helm.sh/chart: korenow-module-1.0.0
-    app.kubernetes.io/name: korenow-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: korenow-1.0.0
+    app.kubernetes.io/name: korenow
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.8"
     app.kubernetes.io/managed-by: Helm
   annotations:
@@ -27,6 +27,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-enterprise-korenow-module
+                name: korenet-korenow
                 port:
                   number: 80

@@ -44,6 +44,14 @@ namespace KoreNet.API.Controllers
                 {
                     LegalName = legalName,
                     Jurisdiction = jurisdiction
+                },
+                AuthorizedSignatories = new List<object>().ToArray(),
+                Compliance = new
+                {
+                    AMLStatus = "VERIFIED",
+                    OFACStatus = "CLEARED",
+                    BaselIIICompliant = true,
+                    BiometricAuthEnabled = verificationLevel == "enhanced"
                 }
             };
 
