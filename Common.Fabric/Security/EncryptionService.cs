@@ -133,10 +133,21 @@ namespace Common.Fabric.Security
                 if (signature.StartsWith("0x"))
                     signature = signature[2..];
 
-                if (signature.Length < 64 || signature.Length > 130)
+                if (signature.Length >= 64 && signature.Length <= 130 && 
+                    signature.All(c => "0123456789abcdefABCDEF".Contains(c)))
+                {
+                    return true;
+                }
+                
+                try
+                {
+                    var bytes = Convert.FromBase64String(signature);
+                    return bytes.Length >= 32;
+                }
+                catch
+                {
                     return false;
-
-                return signature.All(c => "0123456789abcdefABCDEF".Contains(c));
+                }
             }
             catch
             {
