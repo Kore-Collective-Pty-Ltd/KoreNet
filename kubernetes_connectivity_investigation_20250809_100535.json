@@ -42,12 +42,12 @@
         ],
         "direction": "Inbound",
         "etag": "W/\"ad183294-344b-4eda-bb22-6f7b5d560e1c\"",
-        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Network/networkSecurityGroups/aks-agentpool-30761937-nsg/securityRules/k8s-azure-lb_allow_IPv4_556f7044ec033071ec0dfcf7cd85bc93",
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet_korenet-cluster_eastus/providers/Microsoft.Network/networkSecurityGroups/aks-agentpool-30761937-nsg/securityRules/k8s-azure-lb_allow_IPv4_556f7044ec033071ec0dfcf7cd85bc93",
         "name": "k8s-azure-lb_allow_IPv4_556f7044ec033071ec0dfcf7cd85bc93",
         "priority": 500,
         "protocol": "Tcp",
         "provisioningState": "Succeeded",
-        "resourceGroup": "mc_korenet-rg_korenet-cluster_eastus",
+        "resourceGroup": "mc_korenet_korenet-cluster_eastus",
         "sourceAddressPrefix": "Internet",
         "sourceAddressPrefixes": [],
         "sourcePortRange": "*",
@@ -63,12 +63,12 @@
         ],
         "direction": "Inbound",
         "etag": "W/\"ad183294-344b-4eda-bb22-6f7b5d560e1c\"",
-        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Network/networkSecurityGroups/aks-agentpool-30761937-nsg/securityRules/k8s-azure-lb_allow_IPv4_d39272f7f57ed937951650d93992ad77",
+        "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet_korenet-cluster_eastus/providers/Microsoft.Network/networkSecurityGroups/aks-agentpool-30761937-nsg/securityRules/k8s-azure-lb_allow_IPv4_d39272f7f57ed937951650d93992ad77",
         "name": "k8s-azure-lb_allow_IPv4_d39272f7f57ed937951650d93992ad77",
         "priority": 501,
         "protocol": "Tcp",
         "provisioningState": "Succeeded",
-        "resourceGroup": "mc_korenet-rg_korenet-cluster_eastus",
+        "resourceGroup": "mc_korenet_korenet-cluster_eastus",
         "sourceAddressPrefix": "Internet",
         "sourceAddressPrefixes": [],
         "sourcePortRange": "*",
@@ -101,14 +101,14 @@
               "failure-domain.beta.kubernetes.io/zone": "0",
               "kubernetes.azure.com/agentpool": "nodepool1",
               "kubernetes.azure.com/azure-cni-overlay": "true",
-              "kubernetes.azure.com/cluster": "MC_KoreNet-RG_korenet-cluster_eastus",
+              "kubernetes.azure.com/cluster": "MC_korenet_korenet-cluster_eastus",
               "kubernetes.azure.com/consolidated-additional-properties": "868d9571-70cc-11f0-962c-8a92f3136d69",
               "kubernetes.azure.com/kubelet-identity-client-id": "7c6ddee2-5acf-4f73-825e-c121f65ccc00",
               "kubernetes.azure.com/kubelet-serving-ca": "cluster",
               "kubernetes.azure.com/mode": "system",
               "kubernetes.azure.com/network-name": "aks-vnet-30761937",
               "kubernetes.azure.com/network-policy": "none",
-              "kubernetes.azure.com/network-resourcegroup": "KoreNet-RG",
+              "kubernetes.azure.com/network-resourcegroup": "korenet",
               "kubernetes.azure.com/network-subnet": "aks-subnet",
               "kubernetes.azure.com/network-subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
               "kubernetes.azure.com/node-image-version": "AKSUbuntu-2204gen2containerd-202507.21.0",
@@ -136,7 +136,7 @@
             "uid": "9c0177e5-d913-4e7d-8b60-31047bb12e52"
           },
           "spec": {
-            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/0"
+            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/0"
           },
           "status": {
             "addresses": [
@@ -632,14 +632,14 @@
               "failure-domain.beta.kubernetes.io/zone": "0",
               "kubernetes.azure.com/agentpool": "nodepool1",
               "kubernetes.azure.com/azure-cni-overlay": "true",
-              "kubernetes.azure.com/cluster": "MC_KoreNet-RG_korenet-cluster_eastus",
+              "kubernetes.azure.com/cluster": "MC_korenet_korenet-cluster_eastus",
               "kubernetes.azure.com/consolidated-additional-properties": "868d9571-70cc-11f0-962c-8a92f3136d69",
               "kubernetes.azure.com/kubelet-identity-client-id": "7c6ddee2-5acf-4f73-825e-c121f65ccc00",
               "kubernetes.azure.com/kubelet-serving-ca": "cluster",
               "kubernetes.azure.com/mode": "system",
               "kubernetes.azure.com/network-name": "aks-vnet-30761937",
               "kubernetes.azure.com/network-policy": "none",
-              "kubernetes.azure.com/network-resourcegroup": "KoreNet-RG",
+              "kubernetes.azure.com/network-resourcegroup": "korenet",
               "kubernetes.azure.com/network-subnet": "aks-subnet",
               "kubernetes.azure.com/network-subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
               "kubernetes.azure.com/node-image-version": "AKSUbuntu-2204gen2containerd-202507.21.0",
@@ -667,7 +667,7 @@
             "uid": "79fc5499-14aa-4942-8b72-d24e17e00883"
           },
           "spec": {
-            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/1"
+            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/1"
           },
           "status": {
             "addresses": [
@@ -1140,11 +1140,11 @@
             "volumesAttached": [
               {
                 "devicePath": "",
-                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-080d507a-d0fd-4d2f-b77f-3792352cfdad"
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-080d507a-d0fd-4d2f-b77f-3792352cfdad"
               }
             ],
             "volumesInUse": [
-              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-080d507a-d0fd-4d2f-b77f-3792352cfdad"
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-080d507a-d0fd-4d2f-b77f-3792352cfdad"
             ]
           }
         },
@@ -1168,14 +1168,14 @@
               "failure-domain.beta.kubernetes.io/zone": "0",
               "kubernetes.azure.com/agentpool": "nodepool1",
               "kubernetes.azure.com/azure-cni-overlay": "true",
-              "kubernetes.azure.com/cluster": "MC_KoreNet-RG_korenet-cluster_eastus",
+              "kubernetes.azure.com/cluster": "MC_korenet_korenet-cluster_eastus",
               "kubernetes.azure.com/consolidated-additional-properties": "868d9571-70cc-11f0-962c-8a92f3136d69",
               "kubernetes.azure.com/kubelet-identity-client-id": "7c6ddee2-5acf-4f73-825e-c121f65ccc00",
               "kubernetes.azure.com/kubelet-serving-ca": "cluster",
               "kubernetes.azure.com/mode": "system",
               "kubernetes.azure.com/network-name": "aks-vnet-30761937",
               "kubernetes.azure.com/network-policy": "none",
-              "kubernetes.azure.com/network-resourcegroup": "KoreNet-RG",
+              "kubernetes.azure.com/network-resourcegroup": "korenet",
               "kubernetes.azure.com/network-subnet": "aks-subnet",
               "kubernetes.azure.com/network-subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
               "kubernetes.azure.com/node-image-version": "AKSUbuntu-2204gen2containerd-202507.21.0",
@@ -1203,7 +1203,7 @@
             "uid": "e97597c6-2e29-41f2-a6fa-35d8ae8f9cbf"
           },
           "spec": {
-            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/3"
+            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/3"
           },
           "status": {
             "addresses": [
@@ -1677,16 +1677,16 @@
             "volumesAttached": [
               {
                 "devicePath": "",
-                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-06770df9-b061-4914-b0ef-d6b576aa5d8e"
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-06770df9-b061-4914-b0ef-d6b576aa5d8e"
               },
               {
                 "devicePath": "",
-                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e8d434a0-212b-4895-ab5c-f99c2ee1f74a"
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e8d434a0-212b-4895-ab5c-f99c2ee1f74a"
               }
             ],
             "volumesInUse": [
-              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-06770df9-b061-4914-b0ef-d6b576aa5d8e",
-              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e8d434a0-212b-4895-ab5c-f99c2ee1f74a"
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-06770df9-b061-4914-b0ef-d6b576aa5d8e",
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e8d434a0-212b-4895-ab5c-f99c2ee1f74a"
             ]
           }
         },
@@ -1710,14 +1710,14 @@
               "failure-domain.beta.kubernetes.io/zone": "0",
               "kubernetes.azure.com/agentpool": "nodepool1",
               "kubernetes.azure.com/azure-cni-overlay": "true",
-              "kubernetes.azure.com/cluster": "MC_KoreNet-RG_korenet-cluster_eastus",
+              "kubernetes.azure.com/cluster": "MC_korenet_korenet-cluster_eastus",
               "kubernetes.azure.com/consolidated-additional-properties": "868d9571-70cc-11f0-962c-8a92f3136d69",
               "kubernetes.azure.com/kubelet-identity-client-id": "7c6ddee2-5acf-4f73-825e-c121f65ccc00",
               "kubernetes.azure.com/kubelet-serving-ca": "cluster",
               "kubernetes.azure.com/mode": "system",
               "kubernetes.azure.com/network-name": "aks-vnet-30761937",
               "kubernetes.azure.com/network-policy": "none",
-              "kubernetes.azure.com/network-resourcegroup": "KoreNet-RG",
+              "kubernetes.azure.com/network-resourcegroup": "korenet",
               "kubernetes.azure.com/network-subnet": "aks-subnet",
               "kubernetes.azure.com/network-subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
               "kubernetes.azure.com/node-image-version": "AKSUbuntu-2204gen2containerd-202507.21.0",
@@ -1745,7 +1745,7 @@
             "uid": "69cf5be2-6742-46ed-b06f-b1c41d3b54e4"
           },
           "spec": {
-            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet-rg_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/4"
+            "providerID": "azure:///subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/mc_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-24233830-vmss/virtualMachines/4"
           },
           "status": {
             "addresses": [
@@ -2218,21 +2218,21 @@
             "volumesAttached": [
               {
                 "devicePath": "",
-                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e303409d-c068-4dcb-bcb3-5a32196492f9"
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e303409d-c068-4dcb-bcb3-5a32196492f9"
               },
               {
                 "devicePath": "",
-                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-234d0801-e305-432d-9dcc-2a148d64ad4f"
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-234d0801-e305-432d-9dcc-2a148d64ad4f"
               },
               {
                 "devicePath": "",
-                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-4788081f-5a02-49df-8374-41f1a4874652"
+                "name": "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-4788081f-5a02-49df-8374-41f1a4874652"
               }
             ],
             "volumesInUse": [
-              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-234d0801-e305-432d-9dcc-2a148d64ad4f",
-              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-4788081f-5a02-49df-8374-41f1a4874652",
-              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_KoreNet-RG_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e303409d-c068-4dcb-bcb3-5a32196492f9"
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-234d0801-e305-432d-9dcc-2a148d64ad4f",
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-4788081f-5a02-49df-8374-41f1a4874652",
+              "kubernetes.io/csi/disk.csi.azure.com^/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenet_korenet-cluster_eastus/providers/Microsoft.Compute/disks/pvc-e303409d-c068-4dcb-bcb3-5a32196492f9"
             ]
           }
         }
@@ -2448,7 +2448,7 @@
             "creationTimestamp": "2025-08-09T09:56:58Z",
             "generation": 2,
             "labels": {
-              "app.kubernetes.io/instance": "korenet-enterprise",
+              "app.kubernetes.io/instance": "korenet",
               "app.kubernetes.io/managed-by": "Helm",
               "app.kubernetes.io/name": "korenet-api",
               "app.kubernetes.io/version": "1.0.0",
@@ -2462,7 +2462,7 @@
                 "blockOwnerDeletion": true,
                 "controller": true,
                 "kind": "Ingress",
-                "name": "korenet-enterprise-korenet-api",
+                "name": "korenet-korenet-api",
                 "uid": "84579b5e-ada1-4bac-ab37-568757550d48"
               }
             ],
@@ -2542,11 +2542,11 @@
             "creationTimestamp": "2025-08-09T09:56:58Z",
             "generation": 2,
             "labels": {
-              "app.kubernetes.io/instance": "korenet-enterprise",
+              "app.kubernetes.io/instance": "korenet",
               "app.kubernetes.io/managed-by": "Helm",
-              "app.kubernetes.io/name": "treasury-module",
+              "app.kubernetes.io/name": "treasury",
               "app.kubernetes.io/version": "1.0.0",
-              "helm.sh/chart": "treasury-module-1.0.0"
+              "helm.sh/chart": "treasury-1.0.0"
             },
             "name": "koretreasury-tls",
             "namespace": "korenet",
@@ -2556,7 +2556,7 @@
                 "blockOwnerDeletion": true,
                 "controller": true,
                 "kind": "Ingress",
-                "name": "korenet-enterprise-treasury-module",
+                "name": "korenet-treasury",
                 "uid": "eae80761-e97a-4f4e-bf94-29e8af36c59f"
               }
             ],

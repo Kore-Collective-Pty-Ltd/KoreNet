@@ -10,7 +10,7 @@ FILTERED_BUILD_LIST="$REPO_ROOT/build_list_missing.csv"
 LOG_DIR="$REPO_ROOT/logs"
 mkdir -p "$LOG_DIR"
 
-TAG="${TAG:-4.5.2}"
+TAG="${TAG:-7.7.7}"
 ACR_NAME="${ACR_NAME:-korenetsacr}"
 ACR_FQDN="${ACR_FQDN:-${ACR_NAME}.azurecr.io}"
 PARALLEL="${PARALLEL:-8}"

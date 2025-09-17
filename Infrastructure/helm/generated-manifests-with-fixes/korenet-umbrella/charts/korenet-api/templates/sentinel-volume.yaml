@@ -3,11 +3,11 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: korenet-enterprise-korenet-api-sentinel-apk
+  name: korenet-korenet-api-sentinel-apk
   labels:
     helm.sh/chart: korenet-api-1.0.0
     app.kubernetes.io/name: korenet-api
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.8"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -21,11 +21,11 @@ spec:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: korenet-enterprise-korenet-api-apk-setup
+  name: korenet-korenet-api-apk-setup
   labels:
     helm.sh/chart: korenet-api-1.0.0
     app.kubernetes.io/name: korenet-api
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.8"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -49,5 +49,5 @@ spec:
       volumes:
       - name: sentinel-apk-storage
         persistentVolumeClaim:
-          claimName: korenet-enterprise-korenet-api-sentinel-apk
+          claimName: korenet-korenet-api-sentinel-apk
       restartPolicy: OnFailure

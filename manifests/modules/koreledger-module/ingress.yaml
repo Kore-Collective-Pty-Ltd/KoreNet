@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: koreledger-module
+  name: koreledger
   namespace: default
   annotations:
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -12,15 +12,15 @@ spec:
   tls:
     - secretName: korenet-api-tls
       hosts:
-        - koreledger-module.korenet.cloud
+        - koreledger.korenet.cloud
   rules:
-    - host: koreledger-module.korenet.cloud
+    - host: koreledger.korenet.cloud
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: koreledger-module
+                name: koreledger
                 port:
                   number: 80

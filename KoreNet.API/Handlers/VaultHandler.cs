@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -8,7 +5,6 @@ using Common.Fabric.Services;
 using Common.Fabric.Utilities;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
 {
@@ -27,7 +23,7 @@ namespace KoreNet.API.Handlers
         Task<string> TransferUSDTAsync(string vaultKoreId, string toAddress, double amount, string[] signers);
         Task<List<VaultSummary>> GetAllVaultsAsync();
 
-        Task<Dictionary<string, WalletBalanceInfo>> GetPairedWalletBalancesAsync(string vaultKoreId, string[] walletAddresses = null);
+        Task<Dictionary<string, WalletBalanceInfo>> GetPairedWalletBalancesAsync(string vaultKoreId, string[]? walletAddresses = null);
         Task<AggregatedVaultBalance> GetAggregatedVaultBalanceAsync(string vaultKoreId, bool includePairedWallets = true, bool includePending = false);
 
         Task<PaymentResult> ProcessDubaiVaultPaymentAsync(double amount, string currency, string beneficiaryAccount, string paymentReference, string swiftCode);
@@ -111,7 +107,7 @@ namespace KoreNet.API.Handlers
                     Currency = "EUR",
                     Owner = "ambient-morrison-connect",
                     IssuedCards = new[] { "Kore Black (Bryan Maiden)", "Ambient Black (Thabiso Mokoena)" },
-                    PairedWallets = new[] { "TRC20: TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg" },
+                    PairedWallets = new[] { "TRC20: TMtdcfJ1irrRdQLtzPuhBR1raxkWrSTsVQ" },
                     CreatedAt = DateTime.UtcNow.AddDays(-1)
                 },
                 new VaultSummary
@@ -231,13 +227,13 @@ namespace KoreNet.API.Handlers
             return pairingId;
         }
 
-        public async Task<Dictionary<string, WalletBalanceInfo>> GetPairedWalletBalancesAsync(string vaultKoreId, string[] walletAddresses = null)
+        public async Task<Dictionary<string, WalletBalanceInfo>> GetPairedWalletBalancesAsync(string vaultKoreId, string[]? walletAddresses = null)
         {
             await _auditTrail.LogAsync("GetPairedWalletBalances", new { vaultKoreId, walletAddressCount = walletAddresses?.Length ?? 0 });
 
             try
             {
-                var request = new GetPairedWalletBalancesRequest
+                var request = new Fabric.Data.Protos.GetPairedWalletBalancesRequest
                 {
                     VaultId = vaultKoreId
                 };

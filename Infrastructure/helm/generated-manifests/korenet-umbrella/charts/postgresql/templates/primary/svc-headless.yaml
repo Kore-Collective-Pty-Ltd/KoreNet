@@ -3,12 +3,12 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-postgresql-hl
+  name: korenet-postgresql-hl
   namespace: "korenet"
   labels:
     app.kubernetes.io/name: postgresql
     helm.sh/chart: postgresql-12.1.9
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: primary
     # Use this annotation in addition to the actual publishNotReadyAddresses
@@ -29,5 +29,5 @@ spec:
       targetPort: tcp-postgresql
   selector:
     app.kubernetes.io/name: postgresql
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/component: primary

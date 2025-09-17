@@ -16,7 +16,7 @@ echo "✅ Detected public IP: $CURRENT_IP"
 RULE_NAME="allow-ubuntu-client-$(date +%s)"
 echo "Adding NSG rule: $RULE_NAME for IP: $CURRENT_IP"
 
-RESOURCE_GROUP="MC_KoreNet-RG_korenet-cluster_eastus"
+RESOURCE_GROUP="MC_korenet_korenet-cluster_eastus"
 NSG_NAME="aks-agentpool-30761937-nsg"
 
 echo "Resource Group: $RESOURCE_GROUP"

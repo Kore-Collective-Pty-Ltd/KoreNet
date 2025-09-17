@@ -73,7 +73,7 @@ korenet-api:
 fabric-data:
   enabled: true
 
-treasury-module:
+treasury:
   enabled: true
   autoscaling:
     enabled: true
@@ -107,22 +107,22 @@ treasury-module:
         hosts:
           - koretreasury.korenet.cloud
 
-koreid-module:
+koreid:
   enabled: true
 
-korevalues-module:
+korevalues:
   enabled: true
 
-lick-module:
+lick:
   enabled: true
 
-korepulse-module:
+korepulse:
   enabled: true
 
-stablecoin-module:
+stablecoin:
   enabled: true
 
-koredoctor-module:
+koredoctor:
   enabled: true
 
 paylockx-monitor:
@@ -168,16 +168,16 @@ doctor:
 explorer:
   enabled: true
 
-korebridge-module:
+korebridge:
   enabled: true
 
-korerouter-module:
+korerouter:
   enabled: true
 
-koreoracle-module:
+koreoracle:
   enabled: true
 
-governance-module:
+governance:
   enabled: true
   image:
     pullPolicy: IfNotPresent
@@ -212,7 +212,7 @@ governance-module:
       cpu: "1"
       memory: "1Gi"
 
-compliance-module:
+compliance:
   enabled: true
   env:
     - name: ASPNETCORE_ENVIRONMENT
@@ -234,34 +234,34 @@ compliance-module:
         hosts:
           - compliance.korenet.cloud
 
-security-module:
+security:
   enabled: true
 
-quest-module:
+quest:
   enabled: true
 
-keymanager-module:
+keymanager:
   enabled: true
 
-unify-module:
+unify:
   enabled: true
 
-korehq-module:
+korehq:
   enabled: true
 
-docs-module:
+docs:
   enabled: true
 
-charts-module:
+charts:
   enabled: true
 
-atomicswap-module:
+:
   enabled: true
 
-smartcontract-module:
+smartcontract:
   enabled: true
 
-mesh-module:
+mesh:
   enabled: true
 
 globalmeshDashboard:
@@ -270,13 +270,13 @@ globalmeshDashboard:
 monitoring:
   enabled: true
 
-isdo-module:
+isdo:
   enabled: true
 
-flashloan-module:
+flashloan:
   enabled: true
 
-flashmint-module:
+flashmint:
   enabled: true
 
 bitcoin-service:
