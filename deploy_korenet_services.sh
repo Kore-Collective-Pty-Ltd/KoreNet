@@ -22,14 +22,16 @@ if ! kubectl get namespace korenet &>/dev/null; then
     kubectl create namespace korenet
 fi
 
-if ! kubectl get deployment -n ingress-nginx nginx-ingress-controller &>/dev/null; then
+if ! kubectl get deployment -n ingress-nginx ingress-nginx-controller &>/dev/null; then
     echo "🔄 Deploying NGINX Ingress Controller..."
     helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
     helm repo update
-    helm install nginx-ingress ingress-nginx/ingress-nginx \
+    helm install ingress-nginx ingress-nginx/ingress-nginx \
         --namespace ingress-nginx \
         --create-namespace \
         --set controller.service.loadBalancerIP=4.236.240.87
+else
+    echo "✅ NGINX Ingress Controller is already deployed"
 fi
 
 if ! kubectl get deployment -n cert-manager cert-manager &>/dev/null; then
@@ -46,10 +48,10 @@ echo "🔄 Building and deploying KoreNet services..."
 cd ~/repos/KoreNet
 
 echo "🐳 Building Docker images..."
-cd Infrastructure/helm && ./build-images.sh && cd -
+cd ~/repos/KoreNet/Infrastructure/helm && ./build-images.sh && cd -
 
 echo "🚀 Deploying KoreNet services..."
-cd Infrastructure/helm && ./deploy-umbrella.sh && cd -
+cd ~/repos/KoreNet/Infrastructure/helm && ./deploy-umbrella.sh && cd -
 
 echo "⏳ Waiting for services to be ready..."
 kubectl wait --for=condition=available --timeout=300s deployment -l app=korenet -n korenet
