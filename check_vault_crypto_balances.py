@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 KoreNet Vault Cryptocurrency Balance Checker
@@ -320,25 +319,6 @@ async def main():
 if __name__ == "__main__":
     import asyncio
     asyncio.run(main())
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-KoreNet Vault Cryptocurrency Balance Checker
-Comprehensive vault balance verification for all cryptocurrencies and fiat currencies
-"""
-
-import os
-import requests
-import json
-import logging
-from datetime import datetime
-from typing import Dict, Any, List
-
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
-
-class VaultCryptoBalanceChecker:
     def __init__(self):
         self.operation_id = f"vault-balance-check-{int(datetime.now().timestamp())}"
         self.korenet_api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
