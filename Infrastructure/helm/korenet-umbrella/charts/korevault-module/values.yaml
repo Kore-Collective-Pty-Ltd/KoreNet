@@ -2,9 +2,9 @@ api:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/korevault-services
+    repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "4.5.2"
   service:
     type: ClusterIP
     port: 80
@@ -21,9 +21,9 @@ worker:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/korevault-services
+    repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "4.5.2"
   service:
     type: ClusterIP
     port: 80
@@ -37,11 +37,16 @@ worker:
       memory: 192Mi
 
 migration:
-  enabled: false
+  enabled: true
   image:
-    repository: korenetsacr.azurecr.io/korenet/korevault-services
+    repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
-    tag: "7.7.7"
+    tag: "4.5.2"
+
+secrets:
+  databaseConnectionString: ""
+  jwtSecret: ""
+  hmacKey: ""
 
 nameOverride: ""
 fullnameOverride: ""
@@ -75,16 +80,13 @@ ingress:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
-    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
   hosts:
     - host: vault.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenet-api-tls
       hosts:
         - vault.korenet.cloud
 

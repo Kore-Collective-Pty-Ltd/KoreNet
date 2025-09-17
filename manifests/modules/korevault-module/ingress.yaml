@@ -1,26 +1,32 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korevault-module
+  name: korevault
   namespace: default
   annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/client-max-body-size: "50m"
     nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/grpc-backend: "true"
+    nginx.ingress.kubernetes.io/http2-push-off: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
   ingressClassName: nginx
   tls:
     - secretName: korenet-api-tls
       hosts:
-        - korevault-module.korenet.cloud
+        - korevault.korenet.cloud
   rules:
-    - host: korevault-module.korenet.cloud
+    - host: korevault.korenet.cloud
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: korevault-module
+                name: korevault
                 port:
                   number: 80

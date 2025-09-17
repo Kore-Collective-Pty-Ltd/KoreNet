@@ -25,14 +25,24 @@ namespace KoreID.Module.Services
         {
             if (data.DeploymentConfig != null && data.DeploymentConfig.Layers.KoreID.Active)
             {
+<<<<<<< HEAD
                 _logger.LogInformation("Processing KoreID integration for vault {VaultKoreId} with deployment {DeploymentId}",
                     data.VaultKoreId, data.DeploymentConfigId);
 
+=======
+                _logger.LogInformation("Processing KoreID integration for vault {VaultKoreId} with deployment {DeploymentId}", 
+                    data.VaultKoreId, data.DeploymentConfigId);
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (data.DeploymentConfig.Layers.KoreID.BiometricAuth)
                 {
                     await EnableBiometricAuthForVaultAsync(data.VaultKoreId);
                 }
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (data.DeploymentConfig.Layers.KoreID.SovereignId)
                 {
                     await EnableSovereignIdForVaultAsync(data.VaultKoreId);

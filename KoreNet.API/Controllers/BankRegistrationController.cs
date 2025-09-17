@@ -24,9 +24,15 @@ namespace KoreNet.API.Controllers
             try
             {
                 var vaultId = await _bankRegistrationHandler.CreateInstitutionalVaultAsync(
+<<<<<<< HEAD
                     request.OwnerId,
                     request.InitialBalance,
                     request.VaultType,
+=======
+                    request.OwnerId, 
+                    request.InitialBalance, 
+                    request.VaultType, 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     request.Jurisdiction,
                     request.MultiSigThreshold,
                     request.AuthorizedSigners,
@@ -69,7 +75,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var pairingId = await _bankRegistrationHandler.RegisterBankAccountAsync(
+<<<<<<< HEAD
                     request.VaultId,
+=======
+                    Guid.Parse(request.VaultId),
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     request.BankName,
                     request.SwiftCode,
                     request.RoutingNumber,
@@ -92,7 +102,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bankRegistrationHandler.ValidateJurisdictionComplianceAsync(
+<<<<<<< HEAD
                     request.VaultId,
+=======
+                    Guid.Parse(request.VaultId),
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     request.Jurisdiction,
                     request.OperationType,
                     request.Amount);
@@ -111,7 +125,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _bankRegistrationHandler.GenerateCallableInsuranceBondAsync(
+<<<<<<< HEAD
                     request.VaultId,
+=======
+                    Guid.Parse(request.VaultId),
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     request.Jurisdiction,
                     request.VaultBalance);
 

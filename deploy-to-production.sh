@@ -12,7 +12,11 @@ if ! command -v az &> /dev/null; then
 fi
 
 if ! command -v dotnet &> /dev/null; then
+<<<<<<< HEAD
     echo "❌ .NET CLI not found. Please install .NET 9.0 SDK first."
+=======
+    echo "❌ .NET CLI not found. Please install .NET 8.0 SDK first."
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     exit 1
 fi
 
@@ -24,7 +28,11 @@ if ! az account show &> /dev/null; then
     exit 1
 fi
 
+<<<<<<< HEAD
+RESOURCE_GROUP="korenet"
+=======
 RESOURCE_GROUP="KoreNet-RG"
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 LOCATION="East US"
 APP_SERVICE_PLAN="KoreNet-ASP"
 APP_SERVICE_NAME="WebhooksAPI"

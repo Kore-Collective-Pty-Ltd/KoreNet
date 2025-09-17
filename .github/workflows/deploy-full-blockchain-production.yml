@@ -11,7 +11,7 @@ on:
       image_tag:
         description: 'Container image tag to deploy'
         required: false
-        default: 'latest'
+        default: '7.7.7'
       namespace:
         description: 'Kubernetes namespace'
         required: false
@@ -202,43 +202,43 @@ jobs:
             --set cryptohost-service.enabled=true \
             --set cryptohost-service.image.repository="${REGISTRY}/cryptohost-service" \
             --set cryptohost-service.image.tag="${IMAGE_TAG}" \
-            --set koreoracle-module.enabled=true \
-            --set korebridge-module.enabled=true \
-            --set korerouter-module.enabled=true \
-            --set koreledger-module.enabled=true \
-            --set korenow-module.enabled=true \
-            --set atomicswap-module.enabled=true \
-            --set smartcontract-module.enabled=true \
-            --set korevault-module.enabled=true \
-            --set korevault-master-module.enabled=true \
-            --set koretunnel-module.enabled=true \
-            --set web3-vault-module.enabled=true \
-            --set enhanced-compliance-module.enabled=true \
-            --set payment-channel-module.enabled=true \
-            --set dynamic-liquidity-module.enabled=true \
-            --set governance-module.enabled=true \
-            --set compliance-module.enabled=true \
-            --set security-module.enabled=true \
-            --set quest-module.enabled=true \
-            --set keymanager-module.enabled=true \
-            --set unify-module.enabled=true \
-            --set korehq-module.enabled=true \
-            --set docs-module.enabled=true \
-            --set charts-module.enabled=true \
-            --set mesh-module.enabled=true \
+            --set koreoracle.enabled=true \
+            --set korebridge.enabled=true \
+            --set korerouter.enabled=true \
+            --set koreledger.enabled=true \
+            --set korenow.enabled=true \
+            --set atomicswap.enabled=true \
+            --set smartcontract.enabled=true \
+            --set korevault.enabled=true \
+            --set korevault-master.enabled=true \
+            --set koretunnel.enabled=true \
+            --set web3-vault.enabled=true \
+            --set enhanced-compliance.enabled=true \
+            --set payment-channel.enabled=true \
+            --set dynamic-liquidity.enabled=true \
+            --set governance.enabled=true \
+            --set compliance.enabled=true \
+            --set security.enabled=true \
+            --set quest.enabled=true \
+            --set keymanager.enabled=true \
+            --set unify.enabled=true \
+            --set korehq.enabled=true \
+            --set docs.enabled=true \
+            --set charts.enabled=true \
+            --set mesh.enabled=true \
             --set globalmeshDashboard.enabled=true \
             --set globalmeshDashboard.image.repository="${REGISTRY}/korenet/globalmesh-dashboard" \
             --set globalmeshDashboard.image.tag="${IMAGE_TAG}" \
-            --set isdo-module.enabled=true \
-            --set flashloan-module.enabled=true \
-            --set flashmint-module.enabled=true \
-            --set treasury-module.enabled=true \
-            --set koreid-module.enabled=true \
-            --set korevalues-module.enabled=true \
-            --set lick-module.enabled=true \
-            --set korepulse-module.enabled=true \
-            --set stablecoin-module.enabled=true \
-            --set koredoctor-module.enabled=true \
+            --set isdo.enabled=true \
+            --set flashloan.enabled=true \
+            --set flashmint.enabled=true \
+            --set treasury.enabled=true \
+            --set koreid.enabled=true \
+            --set korevalues.enabled=true \
+            --set lick.enabled=true \
+            --set korepulse.enabled=true \
+            --set stablecoin.enabled=true \
+            --set koredoctor.enabled=true \
             --set paylockx-monitor.enabled=true \
             --set stripe-webhook.enabled=true \
             --set watchdog.enabled=true \
@@ -253,10 +253,10 @@ jobs:
         run: |
           echo "Checking blockchain deployment status..."
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=korenet-api
-          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=koreoracle-module
-          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=korebridge-module
-          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=atomicswap-module
-          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=smartcontract-module
+          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=koreoracle
+          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=korebridge
+          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=atomicswap
+          kubectl -n "${NS}" get pods -l app.kubernetes.io/name=smartcontract
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=bitcoin-node
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=bitcoin-service
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=cryptohost-service
@@ -270,10 +270,10 @@ jobs:
           
           echo "Waiting for critical blockchain deployments to be ready..."
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/korenet-api || true
-          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/koreoracle-module || true
-          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/korebridge-module || true
-          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/atomicswap-module || true
-          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/smartcontract-module || true
+          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/koreoracle || true
+          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/korebridge || true
+          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/atomicswap || true
+          kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/smartcontract || true
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/bitcoin-service || true
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/cryptohost-service || true
           kubectl -n "${NS}" wait --for=condition=available --timeout=600s deployment/globalmesh-dashboard || true
@@ -324,12 +324,12 @@ jobs:
           echo ""
           echo "📊 Blockchain Modules Deployed:"
           echo "- Core API & Fabric Data"
-          echo "- Oracle Module (koreoracle-module)"
-          echo "- Bridge Module (korebridge-module)" 
-          echo "- Router Module (korerouter-module)"
-          echo "- Ledger Module (koreledger-module)"
-          echo "- Atomic Swap Module (atomicswap-module)"
-          echo "- Smart Contract Module (smartcontract-module)"
+          echo "- Oracle Module (koreoracle)"
+          echo "- Bridge Module (korebridge)" 
+          echo "- Router Module (korerouter)"
+          echo "- Ledger Module (koreledger)"
+          echo "- Atomic Swap Module (atomicswap)"
+          echo "- Smart Contract Module (smartcontract)"
           echo "- Bitcoin Full Node (16TB storage)"
           echo "- KoreVault & Master Vault"
           echo "- Tunnel & Web3 Vault Modules"

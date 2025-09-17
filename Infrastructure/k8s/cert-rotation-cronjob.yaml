@@ -51,7 +51,7 @@ spec:
               echo "Logging into Azure..."
               az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
 
-              CERT_LIST="korenbetcloud korenetvip"
+              CERT_LIST="korenetcloud korenetvip"
               
               for CERT_NAME in $CERT_LIST; do
                   echo "Processing certificate: $CERT_NAME"
@@ -59,7 +59,7 @@ spec:
                   TLS_CRT="$TEMP_DIR/${CERT_NAME}.crt"
                   TLS_KEY="$TEMP_DIR/${CERT_NAME}.key"
                   
-                  if [ "$CERT_NAME" = "korenbetcloud" ]; then
+                  if [ "$CERT_NAME" = "korenetcloud" ]; then
                       K8S_SECRET_NAME="korenet-api-tls"
                   elif [ "$CERT_NAME" = "korenetvip" ]; then
                       K8S_SECRET_NAME="paylockx-monitor-tls"

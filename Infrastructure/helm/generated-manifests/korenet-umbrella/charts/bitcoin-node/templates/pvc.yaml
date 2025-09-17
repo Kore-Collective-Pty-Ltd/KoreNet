@@ -3,11 +3,11 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: korenet-enterprise-bitcoin-node-data
+  name: korenet-bitcoin-node-data
   labels:
     helm.sh/chart: bitcoin-node-1.0.0
     app.kubernetes.io/name: bitcoin-node
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "27.0"
     app.kubernetes.io/managed-by: Helm
 spec:

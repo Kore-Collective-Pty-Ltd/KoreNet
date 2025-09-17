@@ -14,7 +14,7 @@ WORKDIR "/src/KoreBridge.Module"
 RUN dotnet build "KoreBridge.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "KoreBridge.Module.csproj" -c Release -o /app/publish
+RUN dotnet publish "KoreBridge.Module.csproj" -c Release -o /app/publish --self-contained false
 
 FROM base AS final
 WORKDIR /app
