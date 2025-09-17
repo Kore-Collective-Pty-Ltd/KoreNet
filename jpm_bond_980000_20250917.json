@@ -1,0 +1,95 @@
+{
+  "beneficiaries": [
+    {
+      "transaction_id": "JPM-BOND-980000-20250917020640",
+      "uetr": "619A31C9-44A3-47D3-9421-18E68BFA5144",
+      "beneficiary_name": "JPMORGAN CHASE BANK",
+      "account_number": "001-1-980000",
+      "amount": 980000.00,
+      "currency": "USD",
+      "bank_name": "JPMORGAN CHASE BANK, N.A.",
+      "swift": "CHASUS33",
+      "kore_id": "KORE-JPM-BOND-980K-20250917",
+      "trn": "TRN-JPM-BOND-980K-20250917",
+      "reference": "JPM SOVEREIGN BOND DRAWDOWN 980K USD"
+    }
+  ],
+  "status": "COMPLETED_SUCCESS",
+  "settlement_mode": "T+0_IMMEDIATE",
+  "execution_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+  "vault_id": "jpm-bond-vault-980k-001",
+  "vault_source": "JPM_SOVEREIGN_BOND_VAULT",
+  "vault_information": {
+    "vault_id": "jpm-bond-vault-980k-001",
+    "vault_local_bank_id": "021000021",
+    "vault_aba_routing": "021000021",
+    "vault_swift_code": "CHASUS33",
+    "vault_branch_code": "NYC001",
+    "bank_name": "JPMorgan Chase Bank, N.A.",
+    "certificate_type": "SOVEREIGN_BOND_VAULT",
+    "status": "ACTIVE",
+    "balance_before": "USD 2,000,000.00",
+    "balance_after": "USD 1,020,000.00",
+    "balance_hash": "jpm_balance_hash_bond_980k_20250917",
+    "certificate_reference": "JPM-CERT-BOND-980K",
+    "certificate_hash": "cert_hash_jpm_bond_980k"
+  },
+  "settlement_details": {
+    "ledger_area": "SOVEREIGN_BOND_ACCOUNT",
+    "bank_system": "JPM_CORE_BANKING",
+    "location_code": "021000021",
+    "internal_reference": "JPM-INT-BOND-980K",
+    "settlement_reference": "SETT-JPM-BOND-980K",
+    "correspondent_bank": "FEDERAL_RESERVE_BANK_NY",
+    "clearing_reference": "CLR-JPM-BOND-980K",
+    "bank_trace_id": "JPM-TRACE-BOND-980K"
+  },
+  "ledger_information": {
+    "last_entry_hash": "ledger_hash_jpm_bond_980k_entry_5",
+    "verification_status": "VERIFIED",
+    "entries_count": "5",
+    "verification_timestamp": "2025-09-17T02:06:40.000000+00:00Z"
+  },
+  "compliance_information": {
+    "aml_reference": "AML-REF-JPM-BOND-980K",
+    "kyc_certificate_id": "KYC-CERT-JPM-BOND-980K",
+    "sanctions_reference": "SANC-JPM-BOND-980K",
+    "compliance_officer": "General Benjii",
+    "approval_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "certificate_hash": "compliance_hash_jpm_bond_980k"
+  },
+  "blockchain_anchoring": {
+    "anchor_hash": "blockchain_anchor_jpm_bond_980k_20250917",
+    "transaction_hash": "tx_hash_jpm_bond_980k"
+  },
+  "lloyds_wrap_information": {
+    "policy_number": "LLOYDS-JPM-BOND-980K",
+    "secure_code": "SEC-JPM-980K",
+    "policy_type": "SOVEREIGN_BOND_TRANSFER_WRAP",
+    "status": "ACTIVE",
+    "verification_code": "VER-JPM-980K"
+  },
+  "artifacts": {
+    "mt103": "SWIFT MT103 message for JPM sovereign bond 980K USD drawdown",
+    "pacs008": "PACS.008 ISO 20022 message for JPM bond transfer",
+    "pacs002_ack": "PACS.002 acknowledgment for JPM bond transfer",
+    "mt910_credit_advice": "MT910 credit advice for JPM bond account",
+    "vault_certificates": "JPM sovereign bond vault certificate",
+    "notifications_table": "System notifications for JPM 980K USD bond drawdown",
+    "ledgers_originator": "Originator ledger entries with hashes for JPM bond transfer",
+    "ledgers_receiver": "JPM receiver ledger entries with verification hashes",
+    "compliance_aml_kyc": "AML/KYC compliance documentation for JPM bond",
+    "release_codes": "Release codes and approval documentation for bond drawdown",
+    "deposit_slip": "JPM deposit slip for bond account",
+    "payment_confirmation": "Payment confirmation for JPM 980K USD bond",
+    "deep_ledger_traces_L3_L5": "Deep ledger traces L3-L5 for JPM bond transfer",
+    "hummingbird_sniff_traces_L1_L6": "Hummingbird and SniffSniff traces L1-L6",
+    "downstream_trace": "Downstream trace analysis for JPM bond transfer",
+    "lloyds_wrap": "Lloyd's wrap policy copy for JPM bond transfer",
+    "notarisation_lick_benji_bw": "Digital notarisation by LICK + Benjii for JPM bond",
+    "korechain_ull_anchor": "KoreChain ULL blockchain anchor for JPM bond transfer"
+  },
+  "ull_sync": "SYNCHRONIZED",
+  "investec_excluded": false,
+  "beneficiary_count": 1
+}
