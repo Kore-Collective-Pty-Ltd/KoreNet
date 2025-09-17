@@ -1,0 +1,311 @@
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using Common.Fabric.Audit;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/[controller]")]
+    public class BondController : ControllerBase
+    {
+        private readonly IBondManagementService _bondManagementService;
+        private readonly IPdfCertificateService _pdfCertificateService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<BondController> _logger;
+
+        public BondController(
+            IBondManagementService bondManagementService,
+            IPdfCertificateService pdfCertificateService,
+            IAuditTrail auditTrail,
+            ILogger<BondController> logger)
+        {
+            _bondManagementService = bondManagementService;
+            _pdfCertificateService = pdfCertificateService;
+            _auditTrail = auditTrail;
+            _logger = logger;
+        }
+
+        [HttpPost("callable-surety")]
+        public async Task<ActionResult<BondCreationResult>> CreateCallableSuretyBond([FromBody] CallableSuretyBondRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Creating callable surety bond for {BeneficiaryName}", request.BeneficiaryName);
+
+                var result = await _bondManagementService.CreateCallableSuretyBondAsync(request);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new { success = false, error = result.Error });
+                }
+
+                await _auditTrail.LogAsync("callable_surety_bond_api_created", new
+                {
+                    bondId = result.BondId,
+                    beneficiaryName = request.BeneficiaryName,
+                    bondAmount = request.BondAmount,
+                    currency = request.Currency
+                });
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to create callable surety bond");
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpPost("promissory")]
+        public async Task<ActionResult<BondCreationResult>> CreatePromissoryBond([FromBody] PromissoryBondRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Creating promissory bond for {BeneficiaryName}", request.BeneficiaryName);
+
+                var result = await _bondManagementService.CreatePromissoryBondAsync(request);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new { success = false, error = result.Error });
+                }
+
+                await _auditTrail.LogAsync("promissory_bond_api_created", new
+                {
+                    bondId = result.BondId,
+                    beneficiaryName = request.BeneficiaryName,
+                    bondAmount = request.BondAmount,
+                    currency = request.Currency
+                });
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to create promissory bond");
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpPost("{bondId}/drawdown/{stageType}")]
+        public async Task<ActionResult> ExecuteDrawdownStage(string bondId, string stageType)
+        {
+            try
+            {
+                _logger.LogInformation("Executing drawdown stage {StageType} for bond {BondId}", stageType, bondId);
+
+                var success = await _bondManagementService.ExecuteDrawdownStageAsync(bondId, stageType);
+
+                if (!success)
+                {
+                    return BadRequest(new { success = false, error = "Failed to execute drawdown stage" });
+                }
+
+                return Ok(new { success = true, message = $"Drawdown stage {stageType} executed successfully" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to execute drawdown stage {StageType} for bond {BondId}", stageType, bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpPost("{bondId}/dispute")]
+        public async Task<ActionResult<AssayerResolution>> InitiateDisputeResolution(string bondId, [FromBody] DisputeResolutionRequest request)
+        {
+            try
+            {
+                request.BondId = bondId;
+                _logger.LogInformation("Initiating dispute resolution for bond {BondId}", bondId);
+
+                var resolution = await _bondManagementService.InitiateDisputeResolutionAsync(request);
+
+                return Ok(resolution);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to initiate dispute resolution for bond {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpGet("{bondId}/certificate/pdf")]
+        public async Task<ActionResult> GetBondCertificatePdf(string bondId, [FromQuery] string bondType = "callable_surety")
+        {
+            try
+            {
+                _logger.LogInformation("Generating PDF certificate for bond {BondId}", bondId);
+
+                var pdfBytes = await _pdfCertificateService.GenerateBondCertificatePdfAsync(bondId, bondType);
+
+                if (pdfBytes == null || pdfBytes.Length == 0)
+                {
+                    return NotFound(new { success = false, error = "Certificate not found" });
+                }
+
+                var fileName = $"bond-certificate-{bondId[..8]}.pdf";
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate PDF certificate for bond {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpGet("{bondId}/lloyds-policy/pdf")]
+        public async Task<ActionResult> GetLloydsPolicyPdf(string bondId)
+        {
+            try
+            {
+                _logger.LogInformation("Generating Lloyd's policy PDF for bond {BondId}", bondId);
+
+                var pdfBytes = await _pdfCertificateService.GenerateLloydsWrapCertificatePdfAsync(bondId);
+
+                if (pdfBytes == null || pdfBytes.Length == 0)
+                {
+                    return NotFound(new { success = false, error = "Lloyd's policy not found" });
+                }
+
+                var fileName = $"lloyds-policy-{bondId[..8]}.pdf";
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate Lloyd's policy PDF for bond {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpGet("{bondId}/kore-collective-certificate/pdf")]
+        public async Task<ActionResult> GetKoreCollectiveCertificatePdf(string bondId)
+        {
+            try
+            {
+                _logger.LogInformation("Generating Kore Collective certificate PDF for bond {BondId}", bondId);
+
+                var pdfBytes = await _pdfCertificateService.GenerateKoreCollectiveCertificatePdfAsync(bondId);
+
+                if (pdfBytes == null || pdfBytes.Length == 0)
+                {
+                    return NotFound(new { success = false, error = "Kore Collective certificate not found" });
+                }
+
+                var fileName = $"kore-collective-certificate-{bondId[..8]}.pdf";
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate Kore Collective certificate PDF for bond {BondId}", bondId);
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+
+        [HttpPost("groenewald-kweekkraal-trust")]
+        public async Task<ActionResult<BondCreationResult>> CreateGroenewaldKweekkraalTrustBonds()
+        {
+            try
+            {
+                _logger.LogInformation("Creating bonds for Groenewald-Kweekkraal Trust / Spotted Gold Properties");
+
+                var suretyRequest = new CallableSuretyBondRequest
+                {
+                    BeneficiaryName = "Groenewald-Kweekkraal Trust / Spotted Gold Properties (Pty) Ltd",
+                    CounterpartyName = "Klipbokkop Development (Pty) Ltd / Lighthouse Tutor Centre",
+                    BondAmount = 25000000m,
+                    Currency = "USD",
+                    Purpose = "Guarantee lawful purchase of specified properties in South Africa. Cover initial professional fees, development costs, and transfer/legal fees.",
+                    AuthorizedSigners = new[] { "Kore Society Representative", "Lloyd's Authorized Signatory" },
+                    MultiSignatureThreshold = 2,
+                    DrawdownSchedule = new DrawdownSchedule
+                    {
+                        PreTransferDrawdown = new DrawdownStage
+                        {
+                            Amount = 2500000m,
+                            Currency = "USD",
+                            Conditions = "Deposits, professional fees, guarantee-related expenses"
+                        },
+                        PostCompletionBalance = new DrawdownStage
+                        {
+                            Amount = 22500000m,
+                            Currency = "USD",
+                            Conditions = "Upon successful property transfer, registration, and completion of contracted services"
+                        }
+                    },
+                    DisputeResolutionMechanism = "independent_international_assayer",
+                    EnableBinanceRegistry = true,
+                    EnableLloydsInsurance = true
+                };
+
+                var suretyResult = await _bondManagementService.CreateCallableSuretyBondAsync(suretyRequest);
+
+                if (!suretyResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Surety bond creation failed: {suretyResult.Error}" });
+                }
+
+                var promissoryRequest = new PromissoryBondRequest
+                {
+                    BeneficiaryName = "Groenewald-Kweekkraal Trust / Spotted Gold Properties (Pty) Ltd",
+                    CounterpartyName = "Klipbokkop Development (Pty) Ltd / Lighthouse Tutor Centre",
+                    BondAmount = 25000000m,
+                    Currency = "USD",
+                    Purpose = "Guarantee lawful purchase of specified properties in South Africa. Cover initial professional fees, development costs, and transfer/legal fees.",
+                    AuthorizedSigners = new[] { "Kore Society Representative", "Lloyd's Authorized Signatory" },
+                    MultiSignatureThreshold = 2,
+                    DrawdownSchedule = new DrawdownSchedule
+                    {
+                        PreTransferDrawdown = new DrawdownStage
+                        {
+                            Amount = 2500000m,
+                            Currency = "USD",
+                            Conditions = "Deposits, professional fees, guarantee-related expenses"
+                        },
+                        PostCompletionBalance = new DrawdownStage
+                        {
+                            Amount = 22500000m,
+                            Currency = "USD",
+                            Conditions = "Upon successful property transfer, registration, and completion of contracted services"
+                        }
+                    },
+                    MaturityDate = DateTime.UtcNow.AddYears(5),
+                    InterestRate = 0m,
+                    PaymentTerms = "upon_completion_and_registration",
+                    DisputeResolutionMechanism = "independent_international_assayer",
+                    EnableBinanceRegistry = true,
+                    EnableLloydsInsurance = true
+                };
+
+                var promissoryResult = await _bondManagementService.CreatePromissoryBondAsync(promissoryRequest);
+
+                if (!promissoryResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"Promissory bond creation failed: {promissoryResult.Error}" });
+                }
+
+                await _auditTrail.LogAsync("groenewald_kweekkraal_trust_bonds_created", new
+                {
+                    suretyBondId = suretyResult.BondId,
+                    promissoryBondId = promissoryResult.BondId,
+                    totalBondValue = 50000000m,
+                    currency = "USD"
+                });
+
+                return Ok(new
+                {
+                    success = true,
+                    suretyBond = suretyResult,
+                    promissoryBond = promissoryResult,
+                    totalBondValue = 50000000m,
+                    message = "Both callable surety bond and promissory bond created successfully for Groenewald-Kweekkraal Trust"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to create bonds for Groenewald-Kweekkraal Trust");
+                return StatusCode(500, new { success = false, error = "Internal server error" });
+            }
+        }
+    }
+}

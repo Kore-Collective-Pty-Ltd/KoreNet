@@ -49,7 +49,11 @@ fullnameOverride: ""
 serviceAccount:
   create: true
   annotations: {}
+<<<<<<<< HEAD:korenet_deploy_package/config/korevault-values.yaml
   name: ""
+========
+  name: "korenet-deploy"
+>>>>>>>> origin/devin/1756642591-implement-ull-system:Infrastructure/helm/korenet-umbrella/charts/korevault/values.yaml
 
 podAnnotations: {}
 

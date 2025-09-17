@@ -281,6 +281,20 @@ flashmint:
 
 bitcoin-service:
   enabled: true
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+    hosts:
+      - host: bitcoin.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - bitcoin.korenet.cloud
 
 cryptohost-service:
   enabled: true
