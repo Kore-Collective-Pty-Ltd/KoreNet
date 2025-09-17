@@ -142,7 +142,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
     
     try:
         response = requests.post(
-            f"{WORKING_API_URL}/api/transfer/crypto-transfer",
+            f"{WORKING_API_URL}/api/Transfer/liquidity-bridge-crypto-transfer",
             json=transfer_payload,
             headers=headers,
             timeout=120
@@ -172,7 +172,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
             
             print("\n🔄 Trying alternative Bitcoin transfer endpoint...")
             alt_response = requests.post(
-                f"{WORKING_API_URL}/api/bitcoin/transfer",
+                f"{WORKING_API_URL}/api/Transfer/bitcoin-transfer",
                 json={
                     "vaultId": "LIQUIDITY-BRIDGE",
                     "toAddress": DESTINATION_ADDRESS,
