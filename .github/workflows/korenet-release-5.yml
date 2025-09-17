@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'Infrastructure/helm/korenet-umbrella/**'
+      - '/Infrastructure/helm/korenet-umbrella/**'
       - 'korenet*/**'
       - 'base_images.json'
   workflow_dispatch:
@@ -26,8 +26,8 @@ env:
   ACR_LOGIN: korenetsacr.azurecr.io
 
   # IMPORTANT: umbrella + module chart paths
-  UMBRELLA_DIR: Infrastructure/helm/korenet-umbrella
-  MODULES_CHARTS_DIR: Infrastructure/helm/korenet-umbrella/charts
+  UMBRELLA_DIR: /Infrastructure/helm/korenet-umbrella
+  MODULES_CHARTS_DIR: /Infrastructure/helm/korenet-umbrella/charts
 
   # AZURE_* secrets (as you requested)
   AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
