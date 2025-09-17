@@ -264,6 +264,10 @@ namespace Common.Fabric.Compliance
         }
     }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/devin/1756645964-fix-helm-deployment-issues
     public class BaselComplianceRequest
     {
         public string InstitutionId { get; set; } = string.Empty;

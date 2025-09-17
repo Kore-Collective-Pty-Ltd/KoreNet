@@ -21,6 +21,7 @@
     <PackageReference Include="Grpc.Tools" Version="2.*" />
     <PackageReference Include="Google.Protobuf" Version="3.*" />
     <PackageReference Include="Newtonsoft.Json" Version="13.*" />
+<<<<<<< HEAD
     <PackageReference Include="Nethereum.Web3" Version="4.*" />
 =======
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
@@ -33,6 +34,9 @@
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Nethereum.Web3" Version="4.19.0" />
 >>>>>>> origin/devin/1751987623-production-blockchain-transfers
+=======
+    <PackageReference Include="Nethereum.Web3" Version="4.29.0" />
+>>>>>>> origin/devin/1756645964-fix-helm-deployment-issues
 
   </ItemGroup>
 
