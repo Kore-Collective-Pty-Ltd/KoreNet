@@ -186,10 +186,6 @@ if __name__ == "__main__":
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Multi-signature validation or API configuration issue")
         print("Check KoreNet API logs for detailed error information")
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
 Execute $150M USD FIToFI Customer Credit Transfer with Multi-Signature Validation
 Real settlement between KORENETVXXX and CHASUS33XXX
 Includes required signatures for high-value transfers

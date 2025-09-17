@@ -272,11 +272,6 @@ if __name__ == "__main__":
         print("\n❌ UGANDA RTGS TRANSFER FAILED")
         print("Please check vault balance and bank details")
         sys.exit(1)
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 Using LOCAL KoreNet API endpoint
 Beneficiary: Moses Ediomu
 Account: 206408200023
