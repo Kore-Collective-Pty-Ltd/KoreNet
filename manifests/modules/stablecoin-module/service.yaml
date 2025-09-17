@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: stablecoin-module
+  name: stablecoin
   namespace: default
   labels:
-    app: stablecoin-module
+    app: stablecoin
 spec:
   type: ClusterIP
   selector:
-    app: stablecoin-module
+    app: stablecoin
   ports:
     - name: http
       port: 80

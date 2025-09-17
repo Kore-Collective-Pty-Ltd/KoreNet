@@ -1,7 +1,10 @@
 using System.Text;
 using System.Text.Json;
 using KoreNet.API.Models;
+<<<<<<< HEAD
 using Common.Fabric.Services;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
 namespace KoreNet.API.Services
 {
@@ -10,14 +13,22 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly ILogger<IthalaApiService> _logger;
+<<<<<<< HEAD
         private readonly IKoreIdService _koreIdService;
 
         public IthalaApiService(HttpClient httpClient, IConfiguration configuration, ILogger<IthalaApiService> logger, IKoreIdService koreIdService)
+=======
+
+        public IthalaApiService(HttpClient httpClient, IConfiguration configuration, ILogger<IthalaApiService> logger)
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _logger = logger;
+<<<<<<< HEAD
             _koreIdService = koreIdService;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             _httpClient.BaseAddress = new Uri(_configuration["IthalaApi:BaseUrl"] ?? "https://api.ithala.co.za");
         }
 
@@ -26,7 +37,11 @@ namespace KoreNet.API.Services
             try
             {
                 var accessToken = await GetAccessTokenAsync();
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var transferPayload = new
                 {
                     source = new
@@ -52,7 +67,11 @@ namespace KoreNet.API.Services
 
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
+<<<<<<< HEAD
                 _httpClient.DefaultRequestHeaders.Add("X-Request-ID", _koreIdService.GenerateTransactionKoreId());
+=======
+                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
                 var response = await _httpClient.PostAsync("/v1/transfers/internal/vault-to-account", content);
 
@@ -60,11 +79,19 @@ namespace KoreNet.API.Services
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+<<<<<<< HEAD
 
                     return new IthalaTransferResult
                     {
                         Success = true,
                         TransferId = result.GetProperty("transferId").GetString() ?? _koreIdService.GenerateTransactionKoreId(),
+=======
+                    
+                    return new IthalaTransferResult
+                    {
+                        Success = true,
+                        TransferId = result.GetProperty("transferId").GetString() ?? Guid.NewGuid().ToString(),
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         Message = "Ithala vault to account transfer completed successfully"
                     };
                 }

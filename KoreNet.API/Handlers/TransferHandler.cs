@@ -2409,4 +2409,80 @@ namespace KoreNet.API.Handlers
         public string SwiftCode { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+
+    public class TransferHandler
+    {
+        private readonly IProductionBlockchainService _blockchainService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly Dictionary<string, TransferStatus> _transferStatuses;
+
+        public TransferHandler(IProductionBlockchainService blockchainService, IAuditTrail auditTrail)
+        {
+            _blockchainService = blockchainService;
+            _auditTrail = auditTrail;
+            _transferStatuses = new Dictionary<string, TransferStatus>();
+        }
+
+        public async Task<TransferResult> ProcessOKXUSDTTransferAsync(TransferRequest request)
+        {
+            var transferId = Guid.NewGuid().ToString();
+            
+            _transferStatuses[transferId] = new TransferStatus
+            {
+                Status = "Processing",
+                TransferId = transferId,
+                Amount = request.Amount,
+                Currency = "USDT",
+                ToAddress = "OKX_EXCHANGE_ACCOUNT",
+                Timestamp = DateTime.UtcNow
+            };
+
+            await _auditTrail.LogAsync("OKXUSDTTransferInitiated", new
+            {
+                transferId,
+                amount = request.Amount,
+                currency = "USDT",
+                destination = "OKX_EXCHANGE_ACCOUNT",
+                timestamp = DateTime.UtcNow
+            });
+
+            var result = await _blockchainService.CreateVaultToOKXUSDTTransferAsync(request.Amount);
+
+            if (result.Success)
+            {
+                _transferStatuses[transferId].Status = "Completed";
+                _transferStatuses[transferId].TransactionHash = result.TransactionId;
+
+                await _auditTrail.LogAsync("OKXUSDTTransferCompleted", new
+                {
+                    transferId,
+                    transactionId = result.TransactionId,
+                    amount = request.Amount,
+                    currency = "USDT",
+                    success = true,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new TransferResult
+                {
+                    Success = true,
+                    TransferId = transferId,
+                    BlockchainTxId = result.TransactionId,
+                    Message = $"USDT transfer of {request.Amount} USDT to OKX completed successfully"
+                };
+            }
+            else
+            {
+                _transferStatuses[transferId].Status = "Failed";
+                _transferStatuses[transferId].Error = result.Error;
+
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = result.Error,
+                    TransferId = transferId
+                };
+            }
+        }
+    }
 }

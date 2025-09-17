@@ -1,7 +1,6 @@
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
 using Common.Fabric.Payments;
-using KoreNet.API.Services;
 using LICK.Module.Services;
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
@@ -32,6 +31,7 @@ using System;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
 {
@@ -147,6 +147,7 @@ builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>
     return new KoreNet.API.Messaging.FailoverEventPublisher(failLogger, providers);
 });
 builder.Services.AddScoped<KoreNet.API.Services.SettlementCompletionService>();
+builder.Services.AddScoped<IDocumentPackConsolidator, DocumentPackConsolidator>();
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -456,7 +457,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
         var cfgSecret = builder.Configuration["JWT:SecretKey"];
-        var jwtSecret = envSecret ?? cfgSecret ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        var jwtSecret = envSecret ?? cfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
         byte[] keyBytes;
 
         try

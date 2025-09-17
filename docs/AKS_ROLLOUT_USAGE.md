@@ -40,7 +40,7 @@ What it does
 - Imports TLS from Key Vault (korenet-kv) into secrets:
   - korenet-api-tls (wildcardcloudcert)
   - paylockx-monitor-tls (wildcardvipcert)
-- helm dependency update + helm upgrade --install korenet-enterprise using:
+- helm dependency update + helm upgrade --install korenet using:
   - ./Infrastructure/helm/korenet-umbrella
   - ./Infrastructure/helm/korenet-umbrella/values.yaml
   - ./Infrastructure/helm/prod-values-akskoreneet.yaml

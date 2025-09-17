@@ -21,6 +21,7 @@ namespace KoreNet.API.Models
     {
         [Required]
         public string Currency { get; set; } = string.Empty;
+<<<<<<< HEAD
 
         [Required]
         public string Swift { get; set; } = string.Empty;
@@ -28,15 +29,31 @@ namespace KoreNet.API.Models
         [Required]
         public string Bank { get; set; } = string.Empty;
 
+=======
+        
+        [Required]
+        public string Swift { get; set; } = string.Empty;
+        
+        [Required]
+        public string Bank { get; set; } = string.Empty;
+        
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         public string? IntermediaryBank { get; set; }
         public string? IntermediaryAccount { get; set; }
         public List<AccountDetail> Accounts { get; set; } = new();
         public string? Account { get; set; }
         public string? Iban { get; set; }
+<<<<<<< HEAD
 
         [Required]
         public string LedgerMap { get; set; } = string.Empty;
 
+=======
+        
+        [Required]
+        public string LedgerMap { get; set; } = string.Empty;
+        
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         public string? LedgerPrefix { get; set; }
         public IntermediaryDetails? Intermediary { get; set; }
     }
@@ -57,7 +74,11 @@ namespace KoreNet.API.Models
     public class KoreIdBinding
     {
         public string Entity { get; set; } = "Bank of Commonwealth";
+<<<<<<< HEAD
         public string KoreId { get; set; } = "150125a1/b231f4e5-3487-0a1b-03e8-001540009abc";
+=======
+        public string KoreId { get; set; } = "KORE-ID:COMMBANK-UK-MT";
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         public string VaultId { get; set; } = "KOREVAULT-MT-13";
     }
 
@@ -76,7 +97,11 @@ namespace KoreNet.API.Models
         public List<string> Engines { get; set; } = new()
         {
             "KoreNow FXCore",
+<<<<<<< HEAD
             "Livinci Conversion Gateway",
+=======
+            "Livinci Conversion Gateway", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             "SuperSonik QuantumFX"
         };
         public string SupportedPairs { get; set; } = "ALL major + exotic pairs including crypto/fiat";

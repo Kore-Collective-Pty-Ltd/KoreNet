@@ -50,7 +50,7 @@ def deploy_treasury_module():
         print(f"⚠️ Treasury dashboard deployment issues: {stderr}")
     
     success, stdout, stderr = run_command(
-        "helm upgrade korenet-enterprise . --namespace korenet --timeout 15m --wait",
+        "helm upgrade korenet . --namespace korenet --timeout 15m --wait",
         cwd="/home/ubuntu/repos/KoreNet/Infrastructure/helm/korenet-umbrella"
     )
     
@@ -66,7 +66,7 @@ def repair_blockchain_modules():
     print("🔧 Repairing Blockchain Service Modules...")
     
     success, stdout, stderr = run_command(
-        "python3 repair-all-blockchain-modules.py",
+        "python3 repair-all-blockchains.py",
         cwd="/home/ubuntu/repos/KoreNet"
     )
     
@@ -202,7 +202,7 @@ def deploy_treasury_module():
         print(f"⚠️ Treasury dashboard deployment issues: {stderr}")
     
     success, stdout, stderr = run_command(
-        "helm upgrade korenet-enterprise . --namespace korenet --timeout 15m --wait",
+        "helm upgrade korenet . --namespace korenet --timeout 15m --wait",
         cwd="/home/ubuntu/repos/KoreNet/Infrastructure/helm/korenet-umbrella"
     )
     
@@ -218,7 +218,7 @@ def repair_blockchain_modules():
     print("🔧 Repairing Blockchain Service Modules...")
     
     success, stdout, stderr = run_command(
-        "python3 repair-all-blockchain-modules.py",
+        "python3 repair-all-blockchains.py",
         cwd="/home/ubuntu/repos/KoreNet"
     )
     

@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/koretunnel-module/templates/service.yaml
+# Source: korenet-umbrella/charts/koretunnel/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-koretunnel-module
+  name: korenet-koretunnel
   labels:
-    helm.sh/chart: koretunnel-module-1.0.0
-    app.kubernetes.io/name: koretunnel-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: koretunnel-1.0.0
+    app.kubernetes.io/name: koretunnel
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "20.4.1-omniversal"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: koretunnel-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: koretunnel
+    app.kubernetes.io/instance: korenet

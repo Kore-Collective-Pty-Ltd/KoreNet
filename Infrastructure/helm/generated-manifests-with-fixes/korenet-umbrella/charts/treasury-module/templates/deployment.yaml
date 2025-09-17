@@ -1,31 +1,31 @@
 ---
-# Source: korenet-umbrella/charts/treasury-module/templates/deployment.yaml
+# Source: korenet-umbrella/charts/treasury/templates/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korenet-enterprise-treasury-module
+  name: korenet-treasury
   labels:
-    helm.sh/chart: treasury-module-1.0.0
-    app.kubernetes.io/name: treasury-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: treasury-1.0.0
+    app.kubernetes.io/name: treasury
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: treasury-module
-      app.kubernetes.io/instance: korenet-enterprise
+      app.kubernetes.io/name: treasury
+      app.kubernetes.io/instance: korenet
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: treasury-module
-        app.kubernetes.io/instance: korenet-enterprise
+        app.kubernetes.io/name: treasury
+        app.kubernetes.io/instance: korenet
     spec:
-      serviceAccountName: korenet-enterprise-treasury-module
+      serviceAccountName: korenet-treasury
       securityContext:
         fsGroup: 2000
       containers:
-        - name: treasury-module
+        - name: treasury
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

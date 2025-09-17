@@ -7,7 +7,10 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+<<<<<<< HEAD
 using Common.Fabric.Services;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
@@ -18,7 +21,10 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<AbsaApiService> _logger;
+<<<<<<< HEAD
         private readonly IKoreIdService _koreIdService;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         private readonly string _baseUrl;
         private readonly string _clientId;
         private readonly string _clientSecret;
@@ -27,14 +33,21 @@ namespace KoreNet.API.Services
             HttpClient httpClient,
             IConfiguration configuration,
             IAuditTrail auditTrail,
+<<<<<<< HEAD
             ILogger<AbsaApiService> logger,
             IKoreIdService koreIdService)
+=======
+            ILogger<AbsaApiService> logger)
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _auditTrail = auditTrail;
             _logger = logger;
+<<<<<<< HEAD
             _koreIdService = koreIdService;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             _baseUrl = _configuration["AbsaApi:BaseUrl"] ?? "https://api.absa.co.za";
             _clientId = _configuration["AbsaApi:ClientId"] ?? throw new InvalidOperationException("ABSA Client ID not configured");
             _clientSecret = _configuration["AbsaApi:ClientSecret"] ?? throw new InvalidOperationException("ABSA Client Secret not configured");
@@ -95,7 +108,11 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Clear();
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
+<<<<<<< HEAD
             _httpClient.DefaultRequestHeaders.Add("X-Request-ID", _koreIdService.GenerateTransactionKoreId());
+=======
+            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
             var response = await _httpClient.PostAsync(transferUrl, content);
 
@@ -103,7 +120,11 @@ namespace KoreNet.API.Services
             {
                 var responseContent = await response.Content.ReadAsStringAsync();
                 var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 await _auditTrail.LogAsync("absa_vault_to_account_success", new
                 {
                     vaultId = request.VaultId,
@@ -116,7 +137,11 @@ namespace KoreNet.API.Services
                 return new AbsaTransferResult
                 {
                     Success = true,
+<<<<<<< HEAD
                     TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : _koreIdService.GenerateTransactionKoreId(),
+=======
+                    TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : Guid.NewGuid().ToString(),
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     Message = "Transfer completed successfully"
                 };
             }

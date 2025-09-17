@@ -68,16 +68,21 @@ jobs:
         env:
           NS: ${{ github.event.inputs.namespace || matrix.namespace }}
         run: |
-          if kubectl -n korenet get secret korenet-api-tls >/dev/null 2>&1; then
-            if ! kubectl -n "${NS}" get secret korenet-api-tls >/dev/null 2>&1; then
-              kubectl -n korenet get secret korenet-api-tls -o json | \
-                jq --arg ns "${NS}" '.metadata |= (.namespace=$ns) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
-                kubectl -n "${NS}" apply -f -
-              echo "Copied korenet-api-tls to ${NS}"
+          copy_tls_secret() {
+            local name="$1"
+            if kubectl -n korenet get secret "$name" >/dev/null 2>&1; then
+              if ! kubectl -n "${NS}" get secret "$name" >/dev/null 2>&1; then
+                kubectl -n korenet get secret "$name" -o json | \
+                  jq --arg ns "${NS}" '.metadata |= (.namespace=$ns) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
+                  kubectl -n "${NS}" apply -f -
+                echo "Copied $name to ${NS}"
+              fi
+            else
+              echo "TLS secret $name not found in korenet namespace; expected to be created by cert-manager or synced from korenet-kv"
             fi
-          else
-            echo "TLS secret korenet-api-tls not found in korenet namespace; will be created by cert-manager"
-          fi
+          }
+          copy_tls_secret wildcardcloudcert
+          copy_tls_secret wildcardvipcert
 
       - name: Create KoreNet secrets
         env:
@@ -91,6 +96,32 @@ jobs:
             --from-literal=redis-password="${{ secrets.REDIS_PASSWORD }}" \
             --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \
             --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Lint umbrella and module charts (non-blocking)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if command -v helm >/dev/null 2>&1; then
+            helm lint Infrastructure/helm/korenet-umbrella || true
+            find Infrastructure/helm/korenet-umbrella/charts -maxdepth 2 -name Chart.yaml -print0 2>/dev/null | \
+              xargs -0 -I{} bash -c 'helm lint "$(dirname "{}")" || true'
+          else
+            echo "Helm not installed in this job; skipping lint."
+          fi
+
+      - name: Schema validate manifests (non-blocking)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          TMP_DIR="$(mktemp -d)"
+          pushd "$TMP_DIR" >/dev/null
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar -xz kubeconform || true
+          popd >/dev/null
+          if command -v helm >/dev/null 2>&1; then
+            helm template Infrastructure/helm/korenet-umbrella | "$TMP_DIR"/kubeconform -summary -strict -ignore-missing-schemas || true
+          else
+            echo "Helm not installed; skipping schema validation."
+          fi
 
       - name: Helm dependency update
         working-directory: ${{ env.CHART_DIR }}

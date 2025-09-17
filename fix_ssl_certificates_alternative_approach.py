@@ -53,7 +53,7 @@ def create_dns01_cluster_issuer():
                                 },
                                 "subscriptionID": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
                                 "tenantID": "azure-tenant-id",
-                                "resourceGroupName": "KoreNet-RG",
+                                "resourceGroupName": "korenet",
                                 "hostedZoneName": "korenet.cloud"
                             }
                         }
@@ -202,7 +202,7 @@ def main():
     print("  2. Delete existing failed certificates:")
     print("     kubectl delete certificate --all -n korenet")
     print("  3. Recreate certificates with new issuer:")
-    print("     kubectl annotate ingress korenet-enterprise-korenet-api cert-manager.io/cluster-issuer=letsencrypt-prod-simple")
+    print("     kubectl annotate ingress korenet-korenet-api cert-manager.io/cluster-issuer=letsencrypt-prod-simple")
     print("  4. Monitor new ACME challenges:")
     print("     kubectl get challenges -A -w")
     

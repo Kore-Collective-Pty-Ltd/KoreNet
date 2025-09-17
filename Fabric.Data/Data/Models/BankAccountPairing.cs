@@ -5,8 +5,13 @@ namespace Fabric.Data.Data.Models
 {
     public class BankAccountPairing
     {
+<<<<<<< HEAD
         [Key] public string Id { get; set; } = string.Empty;
         public string VaultId { get; set; } = string.Empty;
+=======
+        [Key] public Guid Id { get; set; }
+        public Guid VaultId { get; set; }
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         public string BankName { get; set; } = string.Empty;
         public string SwiftCode { get; set; } = string.Empty;
         public string RoutingNumber { get; set; } = string.Empty;
@@ -17,6 +22,7 @@ namespace Fabric.Data.Data.Models
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
+<<<<<<< HEAD
 
         public bool IsGlobalCollateralAccount { get; set; } = false;
         public bool IsNostroAccount { get; set; } = false;
@@ -29,6 +35,9 @@ namespace Fabric.Data.Data.Models
         public bool MoneyCreationEnabled { get; set; } = true;
         public bool GoldCertificatesEnabled { get; set; } = true;
 
+=======
+        
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         public VaultRecord Vault { get; set; }
     }
 }

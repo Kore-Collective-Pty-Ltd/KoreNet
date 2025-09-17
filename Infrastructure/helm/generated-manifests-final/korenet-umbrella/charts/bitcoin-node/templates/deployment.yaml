@@ -3,11 +3,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korenet-enterprise-bitcoin-node
+  name: korenet-bitcoin-node
   labels:
     helm.sh/chart: bitcoin-node-1.0.0
     app.kubernetes.io/name: bitcoin-node
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "27.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -15,14 +15,14 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: bitcoin-node
-      app.kubernetes.io/instance: korenet-enterprise
+      app.kubernetes.io/instance: korenet
   template:
     metadata:
       labels:
         app.kubernetes.io/name: bitcoin-node
-        app.kubernetes.io/instance: korenet-enterprise
+        app.kubernetes.io/instance: korenet
     spec:
-      serviceAccountName: korenet-enterprise-bitcoin-node
+      serviceAccountName: korenet-bitcoin-node
       securityContext:
         fsGroup: 1000
         runAsGroup: 1000
@@ -97,4 +97,4 @@ spec:
       volumes:
         - name: bitcoin-data
           persistentVolumeClaim:
-            claimName: korenet-enterprise-bitcoin-node-data
+            claimName: korenet-bitcoin-node-data

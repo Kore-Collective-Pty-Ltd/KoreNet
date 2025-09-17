@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: "4.5.2"
+  tag: "7.7.7"
 
 service:
   type: ClusterIP
@@ -16,6 +16,7 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/rate-limit: "1000"
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
@@ -27,7 +28,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: paylockx-monitor-tls
+    - secretName: wildcardcloudcert
       hosts:
         - monitor.korenet.cloud
 

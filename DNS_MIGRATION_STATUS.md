@@ -8,7 +8,7 @@
 
 ## Azure DNS Cleanup Completed ✅
 - Removed korenet.cloud DNS zone from korenetprod resource group
-- Removed korenet.vip DNS zone from korenet-rg resource group  
+- Removed korenet.vip DNS zone from korenet resource group  
 - No remaining Azure DNS zones for korenet.cloud domains
 - Terraform state cleaned up and DNS resources commented out
 
@@ -67,7 +67,7 @@ curl -I https://api.korenet.cloud
 
 ## Azure DNS Cleanup Completed ✅
 - Removed korenet.cloud DNS zone from korenetprod resource group
-- Removed korenet.vip DNS zone from korenet-rg resource group  
+- Removed korenet.vip DNS zone from korenet resource group  
 - No remaining Azure DNS zones for korenet.cloud domains
 - Terraform state cleaned up and DNS resources commented out
 

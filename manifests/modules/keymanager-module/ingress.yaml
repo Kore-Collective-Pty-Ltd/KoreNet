@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: keymanager-module
+  name: keymanager
   namespace: default
   annotations:
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -12,15 +12,15 @@ spec:
   tls:
     - secretName: korenet-api-tls
       hosts:
-        - keymanager-module.korenet.cloud
+        - keymanager.korenet.cloud
   rules:
-    - host: keymanager-module.korenet.cloud
+    - host: keymanager.korenet.cloud
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: keymanager-module
+                name: keymanager
                 port:
                   number: 80
