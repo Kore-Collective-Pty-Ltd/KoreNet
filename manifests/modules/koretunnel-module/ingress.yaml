@@ -1,26 +1,30 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: koretunnel-module
+  name: koretunnel
   namespace: default
   annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/client-max-body-size: "50m"
     nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
   ingressClassName: nginx
   tls:
     - secretName: korenet-api-tls
       hosts:
-        - koretunnel-module.korenet.cloud
+        - koretunnel.korenet.cloud
   rules:
-    - host: koretunnel-module.korenet.cloud
+    - host: koretunnel.korenet.cloud
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: koretunnel-module
+                name: koretunnel
                 port:
                   number: 80

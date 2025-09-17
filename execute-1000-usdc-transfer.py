@@ -1,4 +1,7 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 #!/usr/bin/env python3
 """
 Execute 1000 USDC transfer to Ethereum address 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5
@@ -13,7 +16,11 @@ from datetime import datetime
 def execute_1000_usdc_transfer():
     """Execute 1000 USDC transfer using Ethereum validator"""
     
+<<<<<<< HEAD
     base_url = "https://api.korenet.cloud/api/transfer"
+=======
+    base_url = "http://localhost:8081/api/transfer"
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     
     operational_vault_id = "12345678-1234-5678-9abc-123456789012"
     
@@ -101,7 +108,11 @@ def execute_1000_usdc_transfer():
 def verify_transfer_status(transfer_id):
     """Verify transfer status"""
     try:
+<<<<<<< HEAD
         response = requests.get(f"https://api.korenet.cloud/api/transfer/status/{transfer_id}")
+=======
+        response = requests.get(f"http://localhost:8081/api/transfer/status/{transfer_id}")
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         if response.status_code == 200:
             status = response.json()
             print(f"\n📊 Transfer Status: {status}")
@@ -116,6 +127,7 @@ if __name__ == "__main__":
         print("\n🎉 1000 USDC transfer completed successfully!")
     else:
         print("\n❌ Transfer failed - please check logs and try again")
+<<<<<<< HEAD
 ||||||| merged common ancestors
 =======
 #!/usr/bin/env python3
@@ -241,3 +253,5 @@ if __name__ == "__main__":
     else:
         print("\n❌ Transfer failed - please check logs and try again")
 >>>>>>> origin/main
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers

@@ -86,6 +86,11 @@ builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
 
+builder.Services.AddScoped<IBondManagementService, BondManagementService>();
+builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
+builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
+builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
+
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
@@ -245,6 +250,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
 });
 
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
@@ -360,13 +366,22 @@ builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
 
-builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProviderStub>();
+builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProvider>();
 builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
 
 builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
+builder.Services.AddScoped<Common.Fabric.ULL.IUniversalLiquidityLedgerService, Common.Fabric.ULL.UniversalLiquidityLedgerService>();
+builder.Services.AddScoped<Common.Fabric.Banking.IGlobalBankingIntegrationService, Common.Fabric.Banking.GlobalBankingIntegrationService>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceEngine, Common.Fabric.Compliance.RegulatoryComplianceEngine>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IBaselCalculationService, Common.Fabric.Compliance.BaselCalculationService>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IFatfValidationService, Common.Fabric.Compliance.FatfValidationService>();
+builder.Services.AddScoped<Common.Fabric.Compliance.IOfacScreeningService, Common.Fabric.Compliance.OfacScreeningService>();
+builder.Services.AddScoped<Common.Fabric.Validators.IAzureGlobalValidatorNetwork, Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
+builder.Services.AddScoped<Common.Fabric.CBDC.ICBDCIntegrationService, Common.Fabric.CBDC.CBDCIntegrationService>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
+
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddHttpClient<KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
@@ -457,7 +472,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
         var cfgSecret = builder.Configuration["JWT:SecretKey"];
-        var jwtSecret = envSecret ?? cfgSecret ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        var jwtSecret = envSecret ?? cfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
         byte[] keyBytes;
 
         try

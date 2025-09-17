@@ -17,7 +17,7 @@ from decimal import Decimal
 KORENET_API_BASE = "https://api.korenet.cloud/api"
 SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/transfer/vault-to-bank"
 
-JWT_SECRET_KEY = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 
 SETTLEMENT_DATA = {
     "messageId": "KORENET-SETTLEMENT-20250812",
@@ -186,10 +186,6 @@ if __name__ == "__main__":
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Multi-signature validation or API configuration issue")
         print("Check KoreNet API logs for detailed error information")
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
 Execute $150M USD FIToFI Customer Credit Transfer with Multi-Signature Validation
 Real settlement between KORENETVXXX and CHASUS33XXX
 Includes required signatures for high-value transfers

@@ -1,0 +1,268 @@
+
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: korenet-global-routing
+  namespace: korenet
+spec:
+  hosts:
+  - api.korenet.cloud
+  - globalmesh.korenet.cloud
+  - vault.korenet.cloud
+  - settlement.korenet.cloud
+  http:
+  - match:
+    - uri:
+        prefix: /globalmesh
+    route:
+    - destination:
+        host: globalmesh-eastus.korenet.cloud
+        port:
+          number: 443
+      weight: 40
+    - destination:
+        host: globalmesh-eastus2.korenet.cloud
+        port:
+          number: 443
+      weight: 20
+    - destination:
+        host: globalmesh-westeurope.korenet.cloud
+        port:
+          number: 443
+      weight: 20
+    - destination:
+        host: globalmesh-southafricanorth.korenet.cloud
+        port:
+          number: 443
+      weight: 10
+    - destination:
+        host: globalmesh-westus.korenet.cloud
+        port:
+          number: 443
+      weight: 10
+    fault:
+      delay:
+        percentage:
+          value: 0.1
+        fixedDelay: 5s
+    retries:
+      attempts: 3
+      perTryTimeout: 10s
+      retryOn: 5xx,reset,connect-failure,refused-stream
+  
+  - match:
+    - headers:
+        region:
+          exact: eastus
+    route:
+    - destination:
+        host: api-eastus.korenet.cloud
+        port:
+          number: 443
+      weight: 100
+  
+  - match:
+    - headers:
+        region:
+          exact: eastus2
+    route:
+    - destination:
+        host: api-eastus2.korenet.cloud
+        port:
+          number: 443
+      weight: 100
+  
+  - match:
+    - headers:
+        region:
+          exact: westeurope
+    route:
+    - destination:
+        host: api-westeurope.korenet.cloud
+        port:
+          number: 443
+      weight: 100
+  
+  - match:
+    - headers:
+        region:
+          exact: southafricanorth
+    route:
+    - destination:
+        host: api-southafricanorth.korenet.cloud
+        port:
+          number: 443
+      weight: 100
+  
+  - match:
+    - headers:
+        region:
+          exact: westus
+    route:
+    - destination:
+        host: api-westus.korenet.cloud
+        port:
+          number: 443
+      weight: 100
+  
+  - route:
+    - destination:
+        host: api-eastus.korenet.cloud
+        port:
+          number: 443
+      weight: 40
+    - destination:
+        host: api-eastus2.korenet.cloud
+        port:
+          number: 443
+      weight: 20
+    - destination:
+        host: api-westeurope.korenet.cloud
+        port:
+          number: 443
+      weight: 20
+    - destination:
+        host: api-southafricanorth.korenet.cloud
+        port:
+          number: 443
+      weight: 10
+    - destination:
+        host: api-westus.korenet.cloud
+        port:
+          number: 443
+      weight: 10
+    timeout: 30s
+    retries:
+      attempts: 3
+      perTryTimeout: 10s
+      retryOn: 5xx,reset,connect-failure,refused-stream
+
+---
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: korenet-global-destinations
+  namespace: korenet
+spec:
+  host: "*.korenet.cloud"
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 100
+      http:
+        http1MaxPendingRequests: 50
+        http2MaxRequests: 100
+        maxRequestsPerConnection: 10
+        maxRetries: 3
+        consecutiveGatewayErrors: 5
+        interval: 30s
+        baseEjectionTime: 30s
+        maxEjectionPercent: 50
+    loadBalancer:
+      simple: LEAST_CONN
+    outlierDetection:
+      consecutiveGatewayErrors: 5
+      interval: 30s
+      baseEjectionTime: 30s
+      maxEjectionPercent: 50
+      minHealthPercent: 30
+
+---
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: korenet-global-gateway
+  namespace: korenet
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port:
+      number: 443
+      name: https
+      protocol: HTTPS
+    tls:
+      mode: SIMPLE
+      credentialName: korenet-global-tls
+    hosts:
+    - "*.korenet.cloud"
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+    - "*.korenet.cloud"
+    tls:
+      httpsRedirect: true
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-mesh-config
+  namespace: korenet
+data:
+  mesh-config.yaml: |
+    regions:
+      - name: eastus
+        primary: true
+        weight: 40
+        endpoints:
+          api: api-eastus.korenet.cloud
+          globalmesh: globalmesh-eastus.korenet.cloud
+          vault: vault-eastus.korenet.cloud
+      - name: eastus2
+        primary: false
+        weight: 20
+        endpoints:
+          api: api-eastus2.korenet.cloud
+          globalmesh: globalmesh-eastus2.korenet.cloud
+          vault: vault-eastus2.korenet.cloud
+      - name: westeurope
+        primary: false
+        weight: 20
+        endpoints:
+          api: api-westeurope.korenet.cloud
+          globalmesh: globalmesh-westeurope.korenet.cloud
+          vault: vault-westeurope.korenet.cloud
+      - name: southafricanorth
+        primary: false
+        weight: 10
+        endpoints:
+          api: api-southafricanorth.korenet.cloud
+          globalmesh: globalmesh-southafricanorth.korenet.cloud
+          vault: vault-southafricanorth.korenet.cloud
+      - name: westus
+        primary: false
+        weight: 10
+        endpoints:
+          api: api-westus.korenet.cloud
+          globalmesh: globalmesh-westus.korenet.cloud
+          vault: vault-westus.korenet.cloud
+    
+    investec_hub:
+      enabled: true
+      primary_region: eastus
+      backup_regions:
+        - eastus2
+        - westeurope
+      
+    vaele_bridge:
+      enabled: true
+      liquidity_pools:
+        - region: eastus
+          capacity: "500B_EUR"
+        - region: eastus2
+          capacity: "200B_EUR"
+        - region: westeurope
+          capacity: "300B_EUR"
+        - region: southafricanorth
+          capacity: "100B_ZAR"
+        - region: westus
+          capacity: "150B_USD"
+    
+    health_checks:
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      failure_threshold: 5

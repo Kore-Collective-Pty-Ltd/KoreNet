@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/treasury-module/templates/ingress.yaml
+# Source: korenet-umbrella/charts/treasury/templates/ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korenet-enterprise-treasury-module
+  name: korenet-treasury
   labels:
-    helm.sh/chart: treasury-module-1.0.0
-    app.kubernetes.io/name: treasury-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: treasury-1.0.0
+    app.kubernetes.io/name: treasury
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
   annotations:
@@ -27,6 +27,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-enterprise-treasury-module
+                name: korenet-treasury
                 port:
                   number: 80

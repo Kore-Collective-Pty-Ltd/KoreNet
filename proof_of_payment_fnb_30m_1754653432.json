@@ -1,0 +1,130 @@
+{
+  "proof_of_payment_id": "PROOF_FNB_30M_1754653432",
+  "generated_at": "2025-08-08T11:43:52.310426",
+  "payment_summary": {
+    "amount": 30000000.0,
+    "currency": "ZAR",
+    "beneficiary": "Ward Capital VC Pty Ltd",
+    "bank": "First National Bank",
+    "account": "631-6226-7520",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "210835",
+    "status": "PAYMENT_EXECUTED"
+  },
+  "mt103_swift_message": {
+    "message_type": "MT103",
+    "koreid": "KORE-FNB-30M-1754653432",
+    "sender_bic": "KORENETZ",
+    "receiver_bic": "FIRNZAJJ",
+    "transaction_reference": "FNB-30M-1754653432",
+    "bank_operation_code": "CRED",
+    "instructed_amount": {
+      "currency": "ZAR",
+      "amount": "30000000.00"
+    },
+    "sender_correspondent": {
+      "account": "/D/KORENET-VAULT-FNB-001",
+      "name": "KORENET ENTERPRISE VAULT"
+    },
+    "receiver_correspondent": {
+      "account": "/D/631-6226-7520",
+      "name": "Ward Capital VC Pty Ltd"
+    },
+    "beneficiary_bank": {
+      "bic": "FIRNZAJJ",
+      "name": "FIRST NATIONAL BANK",
+      "address": "JOHANNESBURG, SOUTH AFRICA"
+    },
+    "beneficiary": {
+      "account": "631-6226-7520",
+      "name": "Ward Capital VC Pty Ltd"
+    },
+    "remittance_information": "KORENET VAULT TRANSFER - 30M ZAR FNB PAYMENT",
+    "regulatory_reporting": "SARB COMPLIANT",
+    "charges": "OUR"
+  },
+  "payment_slip": {
+    "payment_slip_id": "PS-FNB-30M-1754653432",
+    "koreid": "KORE-FNB-30M-1754653432",
+    "payment_date": "2025-08-08T11:43:52.310392",
+    "amount": 30000000.0,
+    "currency": "ZAR",
+    "beneficiary": {
+      "name": "Ward Capital VC Pty Ltd",
+      "account_number": "631-6226-7520",
+      "bank": "First National Bank",
+      "branch_code": "210835",
+      "swift_code": "FIRNZAJJ"
+    },
+    "payer": {
+      "name": "KoreNet Enterprise",
+      "vault_id": "korenet-fnb-vault-001",
+      "reference": "30M ZAR FNB TRANSFER"
+    },
+    "validation": {
+      "multi_signature_required": true,
+      "authorized_signers": [
+        "Bryan Maiden"
+      ],
+      "compliance_check": "PASSED",
+      "aml_screening": "CLEARED",
+      "sanctions_check": "CLEARED"
+    },
+    "processing": {
+      "settlement_method": "RTGS",
+      "expected_settlement": "SAME_DAY",
+      "priority": "HIGH_VALUE"
+    }
+  },
+  "bank_verifiable_ledger": {
+    "ledger_entry_id": "LED-FNB-30M-1754653432",
+    "koreid": "KORE-FNB-30M-1754653432",
+    "transaction_type": "VAULT_TO_BANK_TRANSFER",
+    "amount": 30000000.0,
+    "currency": "ZAR",
+    "source_vault": "korenet-fnb-vault-001",
+    "destination_bank": "FIRNZAJJ",
+    "destination_account": "631-6226-7520",
+    "blockchain_anchor": {
+      "network": "TRON",
+      "transaction_hash": "0xcc80b605292188786af3b4475a1c763252cfa8a3c547fec9af08da6e074c2260",
+      "block_number": 65432109,
+      "confirmation_count": 20
+    },
+    "cryptographic_proof": {
+      "merkle_root": "6c57f564545d2a5eabee8bccc2e05710b2195d13145b3a128401050ef685d26c",
+      "signature_hash": "a9caa43a94c1e89a4a135db236d639b7308b5e6d811fe063f50ad5e4efde8054dd1d91a60b867a24062de733f11583a9",
+      "audit_hash": "697740416adc8e158dc7922e7253e9b82cbe51b42ae630a7877f2d69600c8e600a77c069c6e90599fc7964e9157458afb4170c4ea0881020c6ba9f963e85c021"
+    },
+    "regulatory_compliance": {
+      "sarb_reporting": "SUBMITTED",
+      "basel_iii_compliant": true,
+      "aml_verified": true,
+      "cdd_completed": true
+    }
+  },
+  "verification_endpoints": {
+    "primary_verification": "https://verify.korenet.cloud/payment/PROOF_FNB_30M_1754653432",
+    "ledger_verification": "https://ledger.korenet.cloud/verify/PROOF_FNB_30M_1754653432",
+    "audit_verification": "https://audit.korenet.cloud/proof-of-payment/PROOF_FNB_30M_1754653432",
+    "mt103_trace": "https://api.korenet.cloud/api/mt103trace/trace/PROOF_FNB_30M_1754653432"
+  },
+  "compliance_certifications": {
+    "sarb_compliant": true,
+    "basel_iii_compliant": true,
+    "aml_verified": true,
+    "sanctions_cleared": true,
+    "high_value_approved": true,
+    "rtgs_eligible": true
+  },
+  "security_hashes": {
+    "document_integrity_hash": "d5e294f101bb07c818d93953d25a58274d0c36b0ec9b05fe28dd6839d411eef1",
+    "audit_hash": "697740416adc8e158dc7922e7253e9b82cbe51b42ae630a7877f2d69600c8e600a77c069c6e90599fc7964e9157458afb4170c4ea0881020c6ba9f963e85c021",
+    "verification_hash": "142335d90518e4bc0f082b8305c708bb75c5051c125e4f6dfd11cbf1ebcab08c3a03453a816cd26a8e6a3b19f7ef0be3"
+  },
+  "digital_signatures": {
+    "korenet_signature": "KORE-SIG-e2d9f6d2be979541",
+    "vault_signature": "VAULT-SIG-4ed5260c1406ac46",
+    "compliance_signature": "COMP-SIG-7b83612aaf926068"
+  }
+}

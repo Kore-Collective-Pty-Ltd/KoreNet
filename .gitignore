@@ -23,6 +23,28 @@ __pycache__/
 # Node.js dependencies
 node_modules/
 
+# Python cache directories
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
 # Production credentials - NEVER commit
 configure-production-credentials.sh
 *.env
@@ -40,9 +62,18 @@ cli-exports/
 *.dll
 *.so
 *.dylib
+*.tgz
+*.yml
 
 # CLI tools and exports
 SentinelCLI/bin/
 SentinelCLI/obj/
 # Exclude tgz files from all PRs
 *.tgz
+
+# Exclude Helm Chart.lock files - these are build artifacts
+Chart.lock
+**/Chart.lock
+
+# Exclude production MT199 PDFs
+PRODUCTION_MT199_*.pdf

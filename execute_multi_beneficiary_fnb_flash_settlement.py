@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 def get_production_jwt_secret() -> str:
     """Get production JWT secret from environment"""
-    secret = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+    secret = os.getenv("JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade")
     if not secret:
         raise ValueError("JWT_SECRET environment variable not set")
     return secret

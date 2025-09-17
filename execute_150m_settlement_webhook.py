@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute $150M USD FIToFI Customer Credit Transfer via Webhook Endpoints
@@ -10,10 +9,13 @@ import requests
 import json
 import datetime
 from decimal import Decimal
+import os
 
-KORENET_API_BASE = "https://api.korenet.cloud/api"
-WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/api/open-banking/webhooks/settlement"
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/api/pacs/webhook"
+KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    KORENET_API_BASE = "http://localhost:8081/api"
+WEBHOOK_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/open-banking/webhooks/settlement"
+PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 SETTLEMENT_DATA = {
     "messageId": "KORENET-SETTLEMENT-20250812",
@@ -167,10 +169,6 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("All webhook endpoints failed - check KoreNet API configuration")
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
 Execute $150M USD FIToFI Customer Credit Transfer via Webhook Endpoints
 Real settlement between KORENETVXXX and CHASUS33XXX
 Using webhook endpoints that bypass authentication

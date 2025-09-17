@@ -1,0 +1,19 @@
+{
+  "success": false,
+  "koreId": "KORE-TXN-STANBIC-20250815171609",
+  "error": "Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/stanlib-from-vault (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1000)')))",
+  "status": "OFFLINE_MODE",
+  "timestamp": "2025-08-15T17:16:09.383422",
+  "paymentRequest": {
+    "amount": 5000000.0,
+    "currency": "ZAR",
+    "accountId": "411208837",
+    "reference": "Corporate vault transfer - Stanbic Bank",
+    "beneficiaryName": "STANBIC CORPORATE SERVICES",
+    "koreId": "KORE-TXN-STANBIC-20250815171609",
+    "paymentType": "STANBIC_VAULT_TRANSFER",
+    "multiSignatureRequired": true,
+    "vaultBalanceCheck": true
+  },
+  "note": "Payment will be processed when API connectivity is restored"
+}

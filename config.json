@@ -1,0 +1,7 @@
+{
+  "api_base_url": "https://api.korenet.cloud/api",
+  "ovex_api_url": "https://api.ovex.io/api/v2",
+  "environment": "production",
+  "timeout_seconds": 30,
+  "retry_attempts": 3
+}

@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/atomicswap-module/templates/service.yaml
+# Source: korenet-umbrella/charts//templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-atomicswap-module
+  name: korenet-
   labels:
-    helm.sh/chart: atomicswap-module-1.0.0
-    app.kubernetes.io/name: atomicswap-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: -1.0.0
+    app.kubernetes.io/name: 
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: atomicswap-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: 
+    app.kubernetes.io/instance: korenet

@@ -21,12 +21,14 @@ jobs:
       matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Set static service matrix
         id: set-matrix
         run: |
-          MATRIX_JSON='["atomicswap-module","bitcoin-node","bitcoin-service","charts-module","common-fabric","compliance-module","controlcenter","cryptohost-service","docs-module","fabric-data","flashloan-module","flashmint-module","governance-module","isdo-module","keymanager-module","korebridge-module","koredoctor-module","korehq-module","koreid-module","koreledger-module","korenet-api","korenow-module","koreoracle-module","korepulse-module","korerouter-module","koretunnel-module","korevalues-module","korevault-master-module","korevault-module","lick-module","mesh-module","paylockx-monitor","quest-module","security-module","smartcontract-module","stablecoin-module","stripe-webhook","treasury-module","unify-module"]'
+          MATRIX_JSON='${{ secrets.Base_Modules }}'
           echo "matrix_json=$MATRIX_JSON" >> $GITHUB_OUTPUT
 
   build-push-deploy:
@@ -38,17 +40,23 @@ jobs:
       fail-fast: false
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Fail on unresolved merge conflict markers
         run: |
           set -euo pipefail
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             BASE="${{ github.base_ref }}"
-            git fetch origin "$BASE" --depth=1 || true
+            git fetch origin "$BASE" --depth=2 || true
             CHANGED="$(git diff --name-only "origin/${BASE}"...HEAD || true)"
           else
-            CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+            if git rev-parse HEAD^ >/dev/null 2>&1; then
+              CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+            else
+              CHANGED=""
+            fi
           fi
           if [[ -z "${CHANGED}" ]]; then
             exit 0
@@ -70,7 +78,7 @@ jobs:
           fi
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
 
@@ -113,32 +121,32 @@ jobs:
             "cryptohost-service")
               BUILD_CONTEXT="./CryptoHostService.Module"
               ;;
-            "korepulse-module")
+            "korepulse")
               BUILD_CONTEXT="./KorePulse.Module"
               ;;
-            "koreid-module")
+            "koreid")
               BUILD_CONTEXT="./KoreID.Module"
               ;;
-            "korevalues-module")
+            "korevalues")
               BUILD_CONTEXT="./KoreValues.Module"
               ;;
             "stripe-webhook")
               BUILD_CONTEXT="./KoreNet.StripeWebhook"
               ;;
-            "koredoctor-module")
+            "koredoctor")
               BUILD_CONTEXT="./KoreDoctor.Module"
               ;;
-            "stablecoin-module")
+            "stablecoin")
               BUILD_CONTEXT="./Stablecoin.Module"
               ;;
-            "lick-module")
+            "lick")
               BUILD_CONTEXT="./LICK.Module"
               ;;
-            "mesh-module")
+            "mesh")
               BUILD_CONTEXT="./GlobalMesh.Dashboard"
               ;;
             # Additional services with Dockerfiles
-            "koresettlement-module")
+            "koresettlement")
               if [[ -f "./KoreSettlement.Module/Dockerfile" ]]; then
                 BUILD_CONTEXT="./KoreSettlement.Module"
               else
@@ -146,7 +154,7 @@ jobs:
                 exit 0
               fi
               ;;
-            "morrison-module")
+            "morrison")
               if [[ -f "./Morrison.Module/Dockerfile" ]]; then
                 BUILD_CONTEXT="./Morrison.Module"
               else
@@ -155,11 +163,11 @@ jobs:
               fi
               ;;
             # Services with new Dockerfiles in charts/ directories
-            "atomicswap-module"|"bitcoin-node"|"charts-module"|"common-fabric"|"compliance-module"|"controlcenter"|"docs-module"|"flashloan-module"|"flashmint-module"|"governance-module"|"isdo-module"|"keymanager-module"|"korebridge-module"|"korehq-module"|"koreledger-module"|"korenow-module"|"koreoracle-module"|"korerouter-module"|"koretunnel-module"|"korevault-master-module"|"paylockx-monitor"|"quest-module"|"security-module"|"smartcontract-module"|"treasury-module"|"unify-module")
+            "atomicswap"|"bitcoin-node"|"charts"|"common-fabric"|"compliance"|"controlcenter"|"docs"|"flashloan"|"flashmint"|"governance"|"isdo"|"keymanager"|"korebridge"|"korehq"|"koreledger"|"korenow"|"koreoracle"|"korerouter"|"koretunnel"|"korevault-master"|"paylockx-monitor"|"quest"|"security"|"smartcontract"|"treasury"|"unify")
               BUILD_CONTEXT="./charts/$SERVICE"
               ;;
             # Services without Dockerfiles - skip gracefully  
-            "korevault-module")
+            "korevault")
               echo "Skipping Docker build for $SERVICE (service has no Dockerfile - chart-only deployment)"
               exit 0
               ;;
@@ -302,7 +310,7 @@ jobs:
             echo "Deploying $RELEASE with Helm chart from $CHART_DIR"
             
             # Check if container image exists for services that need it
-            if [[ "$RELEASE" =~ ^(korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse-module|koreid-module|korevalues-module|stripe-webhook|koredoctor-module|stablecoin-module|lick-module|mesh-module|atomicswap-module|bitcoin-node|charts-module|common-fabric|compliance-module|controlcenter|docs-module|flashloan-module|flashmint-module|governance-module|isdo-module|keymanager-module|korebridge-module|korehq-module|koreledger-module|korenow-module|koreoracle-module|korerouter-module|koretunnel-module|korevault-master-module|paylockx-monitor|quest-module|security-module|smartcontract-module|treasury-module|unify-module)$ ]]; then
+            if [[ "$RELEASE" =~ ^(korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse|koreid|korevalues|stripe-webhook|koredoctor|stablecoin|lick|mesh|atomicswap|bitcoin-node|charts|common-fabric|compliance|controlcenter|docs|flashloan|flashmint|governance|isdo|keymanager|korebridge|korehq|koreledger|korenow|koreoracle|korerouter|koretunnel|korevault-master|paylockx-monitor|quest|security|smartcontract|treasury|unify)$ ]]; then
               echo "Verifying container image exists for $RELEASE"
               if ! docker manifest inspect ${{ env.REGISTRY }}/korenet/$RELEASE:${{ steps.chart-version.outputs.version }} > /dev/null 2>&1; then
                 echo "Warning: Container image not found for $RELEASE, but proceeding with Helm deployment"
@@ -336,7 +344,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Gather deployment info
         run: |
@@ -344,7 +354,7 @@ jobs:
           echo "KoreNet Deployment Summary" > $SUMMARY_FILE
           echo "=========================" >> $SUMMARY_FILE
           for SERVICE in ${{ fromJSON(needs.discover-and-set-matrix.outputs.matrix_json) }}; do
-            echo "- Service: $SERVICE, Version: 4.5.2" >> $SUMMARY_FILE
+            echo "- Service: $SERVICE, Version: 7.7.7" >> $SUMMARY_FILE
           done
           cat $SUMMARY_FILE
 
