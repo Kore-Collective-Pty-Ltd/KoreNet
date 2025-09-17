@@ -1,3 +1,59 @@
+Fabric gRPC Runbook
+
+Prereqs:
+- Azure CLI (az), kubectl, grpcurl
+- Azure SP JSON in env: Azure_Service_Principal
+- AKS: RG korenetprod, Cluster akskoreneet
+- Namespace: korenet
+
+Steps:
+1) Allowlist (if needed)
+- Use Infrastructure/scripts/apply_allowlist.sh to generate and apply NSG rules for ports 443/80 to this VM and GitHub CIDRs.
+
+2) AKS access + Bastion
+- Export Azure_Service_Principal (JSON).
+- Deploy and enumerate via:
+  bash Infrastructure/scripts/deploy_bastion_and_enum.sh
+
+This will:
+- az login using SP
+- az aks get-credentials -g korenetprod -n akskoreneet
+- kubectl apply -n korenet Infrastructure/k8s/grpc-bastion.yaml
+- wait for pod readiness
+- run in-cluster grpcurl list against fabric-data:50051 and fabric.korenet.cloud:443
+
+3) External enumeration (if DNS/TLS fixed)
+- grpcurl -vv fabric.korenet.cloud:443 list
+
+4) Enumerate payments/wire methods
+- From any environment with grpcurl:
+  KORE_ENDPOINT="fabric.korenet.cloud:443" ./scripts/fabric_ops/enumerate_fabric_services.sh
+- Or in-cluster (after exec into pod):
+  grpcurl -vv -plaintext fabric-data:50051 list
+  grpcurl -vv fabric.korenet.cloud:443 list
+
+5) Execute WF→Truist 1M USD via Fabric + LICK
+- Use scripts/fabric_ops/execute_truist_1m_via_fabric_grpc.py
+- Ensure env:
+  - KORENET_PROD_TOKEN
+  - KORE_LICK_HMAC_KEY
+- The script writes artifacts to ~/artifacts/wf_truist_1m
+
+6) Poll, Release, KIP Resync, Reconcile
+- scripts/fabric_ops/poll_fabric_status.py
+- scripts/fabric_ops/run_release_and_kip_via_fabric.py
+
+7) Post-payment documentation (App Service)
+- Target the postpaymentreport endpoint using UETR and PID to generate consolidated PDF pack with:
+  - KoreID in Field 70
+  - Field 72: /ACK/REQUEST ACKNOWLEDGMENT
+  - Risk: international
+  - Beneficiary account number: numeric format
+  - Four signatures
+
+Artifacts:
+- ~/artifacts/wf_truist_1m/Consolidated_Payment_Pack.pdf
+
 # Fabric gRPC Transfer Runbook (USD Wire, LICK-signed)
 
 Summary:
