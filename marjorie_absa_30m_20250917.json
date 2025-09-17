@@ -1,0 +1,95 @@
+{
+  "beneficiaries": [
+    {
+      "transaction_id": "MARJORIE-ABSA-30M-20250917020640",
+      "uetr": "619A31C9-44A3-47D3-9421-18E68BFA5143",
+      "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
+      "account_number": "407390316200",
+      "amount": 30000000.00,
+      "currency": "ZAR",
+      "bank_name": "ABSA BANK LIMITED",
+      "swift": "ABSAZAJJ",
+      "kore_id": "KORE-MARJORIE-30M-20250917",
+      "trn": "TRN-MARJORIE-30M-20250917",
+      "reference": "MARJORIE BINGHAM 30M ZAR TRUST ACCOUNT"
+    }
+  ],
+  "status": "COMPLETED_SUCCESS",
+  "settlement_mode": "T+0_IMMEDIATE",
+  "execution_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+  "vault_id": "absa-marjorie-30m-vault-001",
+  "vault_source": "ABSA_TRUST_VAULT",
+  "vault_information": {
+    "vault_id": "absa-marjorie-30m-vault-001",
+    "vault_local_bank_id": "632005",
+    "vault_aba_routing": "N/A",
+    "vault_swift_code": "ABSAZAJJ",
+    "vault_branch_code": "632005",
+    "bank_name": "ABSA Bank Limited N1 City",
+    "certificate_type": "TRUST_ACCOUNT_VAULT",
+    "status": "ACTIVE",
+    "balance_before": "ZAR 50,000,000.00",
+    "balance_after": "ZAR 20,000,000.00",
+    "balance_hash": "absa_balance_hash_marjorie_30m_20250917",
+    "certificate_reference": "ABSA-CERT-MARJORIE-30M",
+    "certificate_hash": "cert_hash_absa_marjorie_30m"
+  },
+  "settlement_details": {
+    "ledger_area": "TRUST_ACCOUNT",
+    "bank_system": "ABSA_CORE_BANKING",
+    "location_code": "632005",
+    "internal_reference": "ABSA-INT-MARJORIE-30M",
+    "settlement_reference": "SETT-MARJORIE-30M",
+    "correspondent_bank": "STANDARD_BANK_SA",
+    "clearing_reference": "CLR-MARJORIE-30M",
+    "bank_trace_id": "ABSA-TRACE-MARJORIE-30M"
+  },
+  "ledger_information": {
+    "last_entry_hash": "ledger_hash_marjorie_30m_entry_5",
+    "verification_status": "VERIFIED",
+    "entries_count": "5",
+    "verification_timestamp": "2025-09-17T02:06:40.000000+00:00Z"
+  },
+  "compliance_information": {
+    "aml_reference": "AML-REF-MARJORIE-30M",
+    "kyc_certificate_id": "KYC-CERT-MARJORIE-30M",
+    "sanctions_reference": "SANC-MARJORIE-30M",
+    "compliance_officer": "General Benjii",
+    "approval_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "certificate_hash": "compliance_hash_marjorie_30m"
+  },
+  "blockchain_anchoring": {
+    "anchor_hash": "blockchain_anchor_marjorie_30m_absa_20250917",
+    "transaction_hash": "tx_hash_marjorie_30m_absa"
+  },
+  "lloyds_wrap_information": {
+    "policy_number": "LLOYDS-MARJORIE-30M",
+    "secure_code": "SEC-MAR-30M",
+    "policy_type": "LEGAL_TRUST_TRANSFER_WRAP",
+    "status": "ACTIVE",
+    "verification_code": "VER-MAR-30M"
+  },
+  "artifacts": {
+    "mt103": "SWIFT MT103 message for Marjorie Bingham 30M ZAR trust transfer",
+    "pacs008": "PACS.008 ISO 20022 message for Marjorie trust transfer",
+    "pacs002_ack": "PACS.002 acknowledgment for Marjorie trust transfer",
+    "mt910_credit_advice": "MT910 credit advice for Marjorie ABSA trust account",
+    "vault_certificates": "ABSA trust vault certificate for Marjorie Bingham",
+    "notifications_table": "System notifications for Marjorie 30M ZAR trust transfer",
+    "ledgers_originator": "Originator ledger entries with hashes for Marjorie transfer",
+    "ledgers_receiver": "ABSA receiver ledger entries with verification hashes",
+    "compliance_aml_kyc": "AML/KYC compliance documentation for Marjorie trust",
+    "release_codes": "Release codes and approval documentation for trust transfer",
+    "deposit_slip": "ABSA trust account deposit slip for Marjorie",
+    "payment_confirmation": "Payment confirmation for Marjorie 30M ZAR trust",
+    "deep_ledger_traces_L3_L5": "Deep ledger traces L3-L5 for Marjorie trust transfer",
+    "hummingbird_sniff_traces_L1_L6": "Hummingbird and SniffSniff traces L1-L6",
+    "downstream_trace": "Downstream trace analysis for Marjorie trust transfer",
+    "lloyds_wrap": "Lloyd's wrap policy copy for Marjorie trust transfer",
+    "notarisation_lick_benji_bw": "Digital notarisation by LICK + Benjii for Marjorie",
+    "korechain_ull_anchor": "KoreChain ULL blockchain anchor for Marjorie trust transfer"
+  },
+  "ull_sync": "SYNCHRONIZED",
+  "investec_excluded": false,
+  "beneficiary_count": 1
+}
