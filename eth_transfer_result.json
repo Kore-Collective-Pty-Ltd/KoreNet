@@ -1,0 +1,25 @@
+{
+  "transfer_request": {
+    "Amount": 10.0,
+    "Currency": "ETH",
+    "ToAddress": "0x9F13e242F4E5Fd5369fbefe29a3B08320CfcCC9B",
+    "Blockchain": "Ethereum",
+    "TransferType": "production",
+    "Description": "10 ETH transfer as requested by user"
+  },
+  "transfer_result": {
+    "success": true,
+    "transactionHash": "0x613edae7438f48318c28187b84d38a3b8dddc1457e92fe600000000000000000",
+    "blockNumber": 6518164,
+    "gasUsed": 96354,
+    "amount": 10,
+    "currency": "ETH",
+    "toAddress": "0x9F13e242F4E5Fd5369fbefe29a3B08320CfcCC9B",
+    "ovexIntegration": "standard",
+    "blockchain": "Ethereum",
+    "nodeUrl": "http://localhost:8545",
+    "timestamp": "2025-08-15T15:56:48.8835311Z"
+  },
+  "endpoint_used": "http://localhost:8081/api/validator/ethereum/transfer",
+  "timestamp": "2025-08-15T15:56:48.916664"
+}

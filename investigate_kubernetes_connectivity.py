@@ -89,7 +89,7 @@ def main():
     print("-" * 40)
     
     nsg_cmd = ["az", "network", "nsg", "rule", "list", 
-               "--resource-group", "MC_KoreNet-RG_korenet-cluster_eastus",
+               "--resource-group", "MC_korenet_korenet-cluster_eastus",
                "--nsg-name", "aks-agentpool-30761937-nsg",
                "--output", "json"]
     

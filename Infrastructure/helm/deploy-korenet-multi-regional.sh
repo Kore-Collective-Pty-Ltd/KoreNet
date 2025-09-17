@@ -7,7 +7,7 @@ echo "=== DEPLOYING KORENET TO ALL REGIONAL CLUSTERS ==="
 
 echo "=== DEPLOYING TO EASTUS CLUSTER ==="
 kubectl config use-context akskoreneet-eastus
-helm upgrade --install korenet-enterprise ./korenet-umbrella \
+helm upgrade --install korenet ./korenet-umbrella \
   --namespace=korenet --create-namespace \
   --values=./korenet-umbrella/values.yaml \
   --values=./prod-values-eastus.yaml \
@@ -15,7 +15,7 @@ helm upgrade --install korenet-enterprise ./korenet-umbrella \
 
 echo "=== DEPLOYING TO WESTEUROPE CLUSTER ==="
 kubectl config use-context akskoreneet-westeurope
-helm upgrade --install korenet-enterprise ./korenet-umbrella \
+helm upgrade --install korenet ./korenet-umbrella \
   --namespace=korenet --create-namespace \
   --values=./korenet-umbrella/values.yaml \
   --values=./prod-values-westeurope.yaml \
@@ -23,7 +23,7 @@ helm upgrade --install korenet-enterprise ./korenet-umbrella \
 
 echo "=== DEPLOYING TO SOUTHAFRICANORTH CLUSTER ==="
 kubectl config use-context akskoreneet-southafricanorth
-helm upgrade --install korenet-enterprise ./korenet-umbrella \
+helm upgrade --install korenet ./korenet-umbrella \
   --namespace=korenet --create-namespace \
   --values=./korenet-umbrella/values.yaml \
   --values=./prod-values-southafricanorth.yaml \
@@ -31,7 +31,7 @@ helm upgrade --install korenet-enterprise ./korenet-umbrella \
 
 echo "=== DEPLOYING TO EASTUS2 CLUSTER ==="
 kubectl config use-context akskoreneet-eastus2
-helm upgrade --install korenet-enterprise ./korenet-umbrella \
+helm upgrade --install korenet ./korenet-umbrella \
   --namespace=korenet --create-namespace \
   --values=./korenet-umbrella/values.yaml \
   --values=./prod-values-eastus2.yaml \

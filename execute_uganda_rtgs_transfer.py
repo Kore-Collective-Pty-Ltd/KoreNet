@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
@@ -20,7 +19,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 API_BASE_URL = "https://api.korenet.cloud"
 KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -237,11 +236,6 @@ if __name__ == "__main__":
         print("\n❌ UGANDA RTGS TRANSFER FAILED")
         print("Please check vault balance and bank details")
         sys.exit(1)
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited
 Beneficiary: Moses Ediomu
 Account: 206408200023
 SWIFT: CBAFUGKA

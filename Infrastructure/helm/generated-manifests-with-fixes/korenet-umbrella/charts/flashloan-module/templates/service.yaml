@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/flashloan-module/templates/service.yaml
+# Source: korenet-umbrella/charts/flashloan/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-flashloan-module
+  name: korenet-flashloan
   labels:
-    helm.sh/chart: flashloan-module-1.0.0
-    app.kubernetes.io/name: flashloan-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: flashloan-1.0.0
+    app.kubernetes.io/name: flashloan
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: flashloan-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: flashloan
+    app.kubernetes.io/instance: korenet

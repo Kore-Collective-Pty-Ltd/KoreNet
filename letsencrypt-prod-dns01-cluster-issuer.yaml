@@ -18,6 +18,6 @@ spec:
             key: client-secret
             name: azuredns-config
           hostedZoneName: korenet.cloud
-          resourceGroupName: KoreNet-RG
+          resourceGroupName: korenet
           subscriptionID: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
           tenantID: azure-tenant-id

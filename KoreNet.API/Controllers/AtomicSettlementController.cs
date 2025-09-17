@@ -1,0 +1,49 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
+using KoreNet.API.Models;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class AtomicSettlementController : ControllerBase
+    {
+        private readonly IAtomicSettlementService _atomicSettlementService;
+
+        public AtomicSettlementController(IAtomicSettlementService atomicSettlementService)
+        {
+            _atomicSettlementService = atomicSettlementService;
+        }
+
+        [HttpPost("fednow")]
+        public async Task<IActionResult> ExecuteFedNowSettlement([FromBody] FedNowSettlementRequest request)
+        {
+            var result = await _atomicSettlementService.ExecuteFedNowSettlementAsync(request);
+            return Ok(result);
+        }
+
+        [HttpPost("ripplenet")]
+        public async Task<IActionResult> ExecuteRippleNetSettlement([FromBody] RippleNetSettlementRequest request)
+        {
+            var result = await _atomicSettlementService.ExecuteRippleNetSettlementAsync(request);
+            return Ok(result);
+        }
+
+        [HttpPost("cbdc")]
+        public async Task<IActionResult> ExecuteCBDCSettlement([FromBody] CBDCSettlementRequest request)
+        {
+            var result = await _atomicSettlementService.ExecuteCBDCRailsSettlementAsync(request);
+            return Ok(result);
+        }
+
+        [HttpPost("atomic")]
+        public async Task<IActionResult> ExecuteAtomicSettlement([FromQuery] string settlementId, [FromQuery] decimal obligeeAmount, [FromQuery] decimal lenderAmount)
+        {
+            var result = await _atomicSettlementService.ExecuteAtomicSettlementAsync(settlementId, obligeeAmount, lenderAmount);
+            return Ok(result);
+        }
+    }
+}

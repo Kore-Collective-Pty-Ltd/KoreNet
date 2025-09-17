@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/koreledger-module/templates/ingress.yaml
+# Source: korenet-umbrella/charts/koreledger/templates/ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korenet-enterprise-koreledger-module
+  name: korenet-koreledger
   labels:
-    helm.sh/chart: koreledger-module-1.0.0
-    app.kubernetes.io/name: koreledger-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: koreledger-1.0.0
+    app.kubernetes.io/name: koreledger
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.8"
     app.kubernetes.io/managed-by: Helm
   annotations:
@@ -27,6 +27,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-enterprise-koreledger-module
+                name: korenet-koreledger
                 port:
                   number: 80

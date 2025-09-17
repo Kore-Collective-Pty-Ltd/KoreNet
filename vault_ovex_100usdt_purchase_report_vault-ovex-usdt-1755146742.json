@@ -1,0 +1,57 @@
+{
+  "operation_id": "vault-ovex-usdt-1755146742",
+  "timestamp": "2025-08-14T04:45:42.763700",
+  "operation_type": "vault_to_ovex_usdt_purchase",
+  "amount": 100.0,
+  "currency": "USDT",
+  "status": "completed",
+  "steps": [
+    {
+      "step": "check_vault_balance",
+      "status": "started",
+      "timestamp": "2025-08-14T04:45:42.763816",
+      "details": {}
+    },
+    {
+      "step": "get_usdt_price",
+      "status": "started",
+      "timestamp": "2025-08-14T04:45:43.395080",
+      "details": {}
+    },
+    {
+      "step": "execute_usdt_purchase",
+      "status": "started",
+      "timestamp": "2025-08-14T04:45:43.741409",
+      "details": {}
+    },
+    {
+      "step": "verify_ovex_balance",
+      "status": "started",
+      "timestamp": "2025-08-14T04:45:44.276439",
+      "details": {}
+    }
+  ],
+  "errors": [
+    {
+      "error": "Connection refused - KoreNet API not accessible",
+      "timestamp": "2025-08-14T04:45:43.394878",
+      "details": {}
+    },
+    {
+      "error": "USDT price fetch failed with status 525",
+      "timestamp": "2025-08-14T04:45:43.740999",
+      "details": {}
+    },
+    {
+      "error": "Connection refused during USDT purchase",
+      "timestamp": "2025-08-14T04:45:44.276277",
+      "details": {}
+    },
+    {
+      "error": "OVEX balance verification failed with status 525",
+      "timestamp": "2025-08-14T04:45:44.650372",
+      "details": {}
+    }
+  ],
+  "completion_time": "2025-08-14T04:45:44.650669"
+}

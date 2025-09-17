@@ -38,14 +38,23 @@ namespace KoreGuard.Module.Services
             _auditTrail = auditTrail;
             _encryption = encryption;
             _mlContext = new MLContext(seed: 0);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             Task.Run(InitializeModelsAsync);
         }
 
         public async Task<TransactionAnalysisResponse> AnalyzeTransactionAsync(TransactionAnalysisRequest request)
         {
+<<<<<<< HEAD
             await _auditTrail.LogAsync("FraudAnalysisStarted", new
             {
+=======
+            await _auditTrail.LogAsync("FraudAnalysisStarted", new 
+            { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 transactionId = request.TransactionKoreId,
                 amount = request.Amount,
                 userId = request.UserKoreId
@@ -68,8 +77,13 @@ namespace KoreGuard.Module.Services
             response.DetectedPatterns.AddRange(detectedPatterns);
             response.RiskFactors.AddRange(riskFactors);
 
+<<<<<<< HEAD
             await _auditTrail.LogAsync("FraudAnalysisCompleted", new
             {
+=======
+            await _auditTrail.LogAsync("FraudAnalysisCompleted", new 
+            { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 transactionId = request.TransactionKoreId,
                 fraudScore = fraudScore,
                 riskLevel = riskLevel,
@@ -81,8 +95,13 @@ namespace KoreGuard.Module.Services
 
         public async Task<AnomalyDetectionResponse> DetectAnomaliesAsync(AnomalyDetectionRequest request)
         {
+<<<<<<< HEAD
             await _auditTrail.LogAsync("AnomalyDetectionStarted", new
             {
+=======
+            await _auditTrail.LogAsync("AnomalyDetectionStarted", new 
+            { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 userId = request.UserKoreId,
                 transactionCount = request.RecentTransactions.Count,
                 detectionWindow = request.DetectionWindow
@@ -101,8 +120,13 @@ namespace KoreGuard.Module.Services
 
             response.Anomalies.AddRange(anomalies);
 
+<<<<<<< HEAD
             await _auditTrail.LogAsync("AnomalyDetectionCompleted", new
             {
+=======
+            await _auditTrail.LogAsync("AnomalyDetectionCompleted", new 
+            { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 userId = request.UserKoreId,
                 anomalyCount = anomalies.Count,
                 overallRiskScore = overallRiskScore
@@ -113,8 +137,13 @@ namespace KoreGuard.Module.Services
 
         public async Task<UpdateModelResponse> UpdateFraudModelAsync(UpdateModelRequest request)
         {
+<<<<<<< HEAD
             await _auditTrail.LogAsync("ModelUpdateStarted", new
             {
+=======
+            await _auditTrail.LogAsync("ModelUpdateStarted", new 
+            { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 modelType = request.ModelType,
                 trainingDataCount = request.TrainingData.Count,
                 updateReason = request.UpdateReason
@@ -133,8 +162,13 @@ namespace KoreGuard.Module.Services
                     UpdateMessage = $"Model {request.ModelType} successfully updated with {accuracyImprovement:P2} accuracy improvement"
                 };
 
+<<<<<<< HEAD
                 await _auditTrail.LogAsync("ModelUpdateCompleted", new
                 {
+=======
+                await _auditTrail.LogAsync("ModelUpdateCompleted", new 
+                { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     modelType = request.ModelType,
                     modelVersion = newModelVersion,
                     accuracyImprovement = accuracyImprovement,
@@ -145,8 +179,13 @@ namespace KoreGuard.Module.Services
             }
             catch (Exception ex)
             {
+<<<<<<< HEAD
                 await _auditTrail.LogAsync("ModelUpdateFailed", new
                 {
+=======
+                await _auditTrail.LogAsync("ModelUpdateFailed", new 
+                { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     modelType = request.ModelType,
                     error = ex.Message
                 });
@@ -161,8 +200,13 @@ namespace KoreGuard.Module.Services
 
         public async Task<ThreatIntelligenceResponse> GetThreatIntelligenceAsync(ThreatIntelligenceRequest request)
         {
+<<<<<<< HEAD
             await _auditTrail.LogAsync("ThreatIntelligenceQuery", new
             {
+=======
+            await _auditTrail.LogAsync("ThreatIntelligenceQuery", new 
+            { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 accountId = request.AccountKoreId,
                 ipAddress = request.IpAddress,
                 countryCode = request.CountryCode
@@ -189,7 +233,11 @@ namespace KoreGuard.Module.Services
             {
                 Amount = (float)request.Amount,
                 HourOfDay = DateTime.Parse(request.Timestamp).Hour,
+<<<<<<< HEAD
                 IsWeekend = DateTime.Parse(request.Timestamp).DayOfWeek == DayOfWeek.Saturday ||
+=======
+                IsWeekend = DateTime.Parse(request.Timestamp).DayOfWeek == DayOfWeek.Saturday || 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                            DateTime.Parse(request.Timestamp).DayOfWeek == DayOfWeek.Sunday,
                 CountryRiskScore = (float)await GetCountryRiskScoreAsync(request.CountryCode),
                 AccountAgeScore = (float)await GetAccountAgeScoreAsync(request.UserKoreId),
@@ -210,16 +258,28 @@ namespace KoreGuard.Module.Services
         private async Task<double> CalculateHeuristicFraudScoreAsync(TransactionFeatures features)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             double score = 0.0;
 
             if (features.Amount > 100000) score += 0.3;
             if (features.Amount > 1000000) score += 0.4;
+<<<<<<< HEAD
 
             if (features.HourOfDay < 6 || features.HourOfDay > 22) score += 0.2;
 
             if (features.IsWeekend) score += 0.1;
 
+=======
+            
+            if (features.HourOfDay < 6 || features.HourOfDay > 22) score += 0.2;
+            
+            if (features.IsWeekend) score += 0.1;
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             score += features.CountryRiskScore * 0.3;
             score += features.TransactionVelocity * 0.2;
             score += features.AmountDeviationScore * 0.25;
@@ -241,7 +301,11 @@ namespace KoreGuard.Module.Services
         private async Task<List<string>> AnalyzeTransactionPatternsAsync(TransactionAnalysisRequest request)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var patterns = new List<string>();
 
             if (request.Amount > 10000)
@@ -262,7 +326,11 @@ namespace KoreGuard.Module.Services
         private async Task<List<string>> IdentifyRiskFactorsAsync(TransactionAnalysisRequest request)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var riskFactors = new List<string>();
 
             if (await IsHighRiskCountryAsync(request.CountryCode))
@@ -281,6 +349,7 @@ namespace KoreGuard.Module.Services
         {
             if (fraudScore > 0.8)
                 return "BLOCK_TRANSACTION - High fraud probability detected";
+<<<<<<< HEAD
 
             if (fraudScore > 0.6)
                 return "MANUAL_REVIEW - Enhanced due diligence required";
@@ -288,13 +357,26 @@ namespace KoreGuard.Module.Services
             if (patterns.Contains("VELOCITY_ANOMALY"))
                 return "MONITOR_CLOSELY - Unusual transaction velocity";
 
+=======
+            
+            if (fraudScore > 0.6)
+                return "MANUAL_REVIEW - Enhanced due diligence required";
+            
+            if (patterns.Contains("VELOCITY_ANOMALY"))
+                return "MONITOR_CLOSELY - Unusual transaction velocity";
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return "APPROVE - Low risk transaction";
         }
 
         private async Task<List<AnomalyAlert>> DetectTransactionAnomaliesAsync(List<TransactionData> transactions, string userId)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var anomalies = new List<AnomalyAlert>();
 
             var amounts = transactions.Select(t => t.Amount).ToList();
@@ -366,6 +448,7 @@ namespace KoreGuard.Module.Services
         {
             if (overallRiskScore > 0.8)
                 return "IMMEDIATE_REVIEW - Critical anomalies detected";
+<<<<<<< HEAD
 
             if (overallRiskScore > 0.5)
                 return "ENHANCED_MONITORING - Multiple anomalies require attention";
@@ -373,13 +456,26 @@ namespace KoreGuard.Module.Services
             if (anomalies.Any())
                 return "STANDARD_MONITORING - Minor anomalies detected";
 
+=======
+            
+            if (overallRiskScore > 0.5)
+                return "ENHANCED_MONITORING - Multiple anomalies require attention";
+            
+            if (anomalies.Any())
+                return "STANDARD_MONITORING - Minor anomalies detected";
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return "NORMAL_ACTIVITY - No significant anomalies";
         }
 
         private async Task<List<ThreatIndicator>> AnalyzeThreatIndicatorsAsync(ThreatIntelligenceRequest request)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var threats = new List<ThreatIndicator>();
 
             if (await IsKnownMaliciousIpAsync(request.IpAddress))
@@ -434,6 +530,7 @@ namespace KoreGuard.Module.Services
         {
             if (threatScore > 0.8)
                 return "BLOCK_IMMEDIATELY - High threat level detected";
+<<<<<<< HEAD
 
             if (threatScore > 0.5)
                 return "ENHANCED_VERIFICATION - Additional authentication required";
@@ -441,6 +538,15 @@ namespace KoreGuard.Module.Services
             if (threats.Any())
                 return "MONITOR_TRANSACTION - Low-level threats detected";
 
+=======
+            
+            if (threatScore > 0.5)
+                return "ENHANCED_VERIFICATION - Additional authentication required";
+            
+            if (threats.Any())
+                return "MONITOR_TRANSACTION - Low-level threats detected";
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return "PROCEED_NORMALLY - No significant threats";
         }
 
@@ -466,7 +572,11 @@ namespace KoreGuard.Module.Services
         private async Task<double> GetCountryRiskScoreAsync(string countryCode)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var highRiskCountries = new[] { "AF", "IR", "KP", "SY" };
             return highRiskCountries.Contains(countryCode) ? 0.8 : 0.1;
         }
@@ -512,7 +622,11 @@ namespace KoreGuard.Module.Services
         private double CalculateStandardDeviation(List<double> values)
         {
             if (values.Count < 2) return 0;
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var avg = values.Average();
             var sumOfSquares = values.Sum(v => Math.Pow(v - avg, 2));
             return Math.Sqrt(sumOfSquares / (values.Count - 1));
@@ -522,8 +636,13 @@ namespace KoreGuard.Module.Services
         {
             _logger.LogInformation("Adapting to regulatory changes for jurisdiction {Jurisdiction}", request.Jurisdiction);
 
+<<<<<<< HEAD
             await _auditTrail.LogAsync("RegulatoryAdaptationInitiated", new
             {
+=======
+            await _auditTrail.LogAsync("RegulatoryAdaptationInitiated", new 
+            { 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 AdaptationKoreId = request.AdaptationKoreId,
                 Jurisdiction = request.Jurisdiction,
                 RegulatoryFramework = request.RegulatoryFramework,
@@ -533,7 +652,10 @@ namespace KoreGuard.Module.Services
             var complianceRules = await LoadRegulatoryFramework(request.Jurisdiction, request.RegulatoryFramework);
             var adaptationResult = await ProcessRegulatoryAdaptation(request, complianceRules);
             var zkProofValidation = await ValidateZeroKnowledgeCompliance(request);
+<<<<<<< HEAD
             var sandboxValidation = await ValidateRegulatorySandboxAsync(request);
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
             var response = new RegulatoryComplianceResponse
             {
@@ -542,12 +664,16 @@ namespace KoreGuard.Module.Services
                 AdaptedRules = adaptationResult.AdaptedRules,
                 ZkProofValidation = zkProofValidation,
                 LegalArbitrageResolution = await ResolveLegalArbitrage(request),
+<<<<<<< HEAD
                 SandboxTestResults = sandboxValidation,
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
             response.ComplianceChecks.AddRange(adaptationResult.ComplianceChecks);
 
+<<<<<<< HEAD
             await _auditTrail.LogAsync("RegulatoryAdaptationCompleted", new
             {
                 AdaptationKoreId = request.AdaptationKoreId,
@@ -555,6 +681,14 @@ namespace KoreGuard.Module.Services
                 AdaptedRulesCount = response.AdaptedRules.Count,
                 ZkProofValid = zkProofValidation,
                 SandboxValidation = sandboxValidation.TestsPassed
+=======
+            await _auditTrail.LogAsync("RegulatoryAdaptationCompleted", new 
+            { 
+                AdaptationKoreId = request.AdaptationKoreId,
+                ComplianceStatus = response.ComplianceStatus,
+                AdaptedRulesCount = response.AdaptedRules.Count,
+                ZkProofValid = zkProofValidation
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             });
 
             return response;
@@ -563,9 +697,15 @@ namespace KoreGuard.Module.Services
         private async Task<List<string>> LoadRegulatoryFramework(string jurisdiction, string framework)
         {
             await Task.Delay(100);
+<<<<<<< HEAD
 
             var rules = new List<string>();
 
+=======
+            
+            var rules = new List<string>();
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             switch (jurisdiction.ToUpper())
             {
                 case "US":
@@ -592,7 +732,11 @@ namespace KoreGuard.Module.Services
             RegulatoryAdaptationRequest request, List<string> complianceRules)
         {
             await Task.Delay(200);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var adaptedRules = new List<string>();
             var complianceChecks = new List<string>();
             var isCompliant = true;
@@ -601,10 +745,17 @@ namespace KoreGuard.Module.Services
             {
                 var adaptedRule = $"ADAPTED_{rule}_{request.ChangeType}";
                 adaptedRules.Add(adaptedRule);
+<<<<<<< HEAD
 
                 var checkResult = $"CHECK_{rule}_PASSED";
                 complianceChecks.Add(checkResult);
 
+=======
+                
+                var checkResult = $"CHECK_{rule}_PASSED";
+                complianceChecks.Add(checkResult);
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (rule.Contains("SANCTIONS") && request.ChangeType == "SANCTIONS_UPDATE")
                 {
                     isCompliant = await ValidateSanctionsCompliance(request);
@@ -617,17 +768,28 @@ namespace KoreGuard.Module.Services
         private async Task<bool> ValidateZeroKnowledgeCompliance(RegulatoryAdaptationRequest request)
         {
             await Task.Delay(150);
+<<<<<<< HEAD
 
             var zkProofData = $"ZK_PROOF_{request.AdaptationKoreId}_{request.Jurisdiction}_{DateTime.UtcNow.Ticks}";
             var zkProofHash = await _encryption.GenerateHashAsync(zkProofData);
 
+=======
+            
+            var zkProofData = $"ZK_PROOF_{request.AdaptationKoreId}_{request.Jurisdiction}_{DateTime.UtcNow.Ticks}";
+            var zkProofHash = await _encryption.GenerateHashAsync(zkProofData);
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return zkProofHash.Length > 32;
         }
 
         private async Task<string> ResolveLegalArbitrage(RegulatoryAdaptationRequest request)
         {
             await Task.Delay(100);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var arbitrageResolution = request.Jurisdiction switch
             {
                 "MULTI_JURISDICTION" => "HIGHEST_STANDARD_APPLIED",
@@ -643,6 +805,7 @@ namespace KoreGuard.Module.Services
             await Task.Delay(50);
             return !request.EntityIdentifiers.Any(id => id.Contains("SANCTIONED"));
         }
+<<<<<<< HEAD
 
         private async Task<RegulatorySandboxTestResult> ValidateRegulatorySandboxAsync(RegulatoryAdaptationRequest request)
         {
@@ -679,6 +842,8 @@ namespace KoreGuard.Module.Services
                 CertificateIssued = testResults.Count > 0 ? "sandbox_cert_2025.pdf" : null
             };
         }
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 
     public class RegulatoryAdaptationRequest
@@ -698,6 +863,7 @@ namespace KoreGuard.Module.Services
         public bool ZkProofValidation { get; set; }
         public string LegalArbitrageResolution { get; set; } = string.Empty;
         public List<string> ComplianceChecks { get; set; } = new();
+<<<<<<< HEAD
         public RegulatorySandboxTestResult SandboxTestResults { get; set; } = new();
         public string Timestamp { get; set; } = string.Empty;
     }
@@ -710,6 +876,11 @@ namespace KoreGuard.Module.Services
         public string? CertificateIssued { get; set; }
     }
 
+=======
+        public string Timestamp { get; set; } = string.Empty;
+    }
+
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     public class TransactionFeatures
     {
         public float Amount { get; set; }

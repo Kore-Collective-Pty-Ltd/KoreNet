@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute $200M USD FIToFI Customer Credit Transfer to HARVER PORTES at Citibank
@@ -9,10 +8,14 @@ Using PACS webhook endpoint that bypassed authentication successfully in previou
 import requests
 import json
 import datetime
+import os
 from decimal import Decimal
+import os
 
-KORENET_API_BASE = "https://api.korenet.cloud/api"
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/api/pacs/webhook"
+KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    KORENET_API_BASE = "http://localhost:8081/api"
+PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 SETTLEMENT_DATA = {
     "messageId": "KORENET-INF01-USD200M-20250813",

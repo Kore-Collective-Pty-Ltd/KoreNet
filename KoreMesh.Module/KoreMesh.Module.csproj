@@ -1,12 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+<<<<<<< HEAD
     <TargetFramework>net9.0</TargetFramework>
+=======
+    <TargetFramework>net8.0</TargetFramework>
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
+<<<<<<< HEAD
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.*" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.*" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.*" />
@@ -15,6 +20,16 @@
     <PackageReference Include="Grpc.Tools" Version="2.*" />
     <PackageReference Include="Google.Protobuf" Version="3.*" />
     <PackageReference Include="Newtonsoft.Json" Version="13.*" />
+=======
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Grpc.AspNetCore" Version="2.60.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.60.0" />
+    <PackageReference Include="Google.Protobuf" Version="3.25.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     <PackageReference Include="System.Security.Cryptography.Algorithms" Version="4.3.1" />
   </ItemGroup>
 
@@ -25,5 +40,6 @@
   <ItemGroup>
     <Protobuf Include="Protos\koremesh.proto" GrpcServices="Server" />
   </ItemGroup>
+
 
 </Project>

@@ -1,5 +1,5 @@
 
-USE KoreNetFabric;
+USE korevault;
 GO
 
 CREATE TABLE Identities (
@@ -122,6 +122,7 @@ VALUES
     ('00000000-0000-0000-0000-750000000000', 75000000000.0, 'KV-MASTER-ENCRYPTED', 1, 'EUR', 'KV-INSTANT-75B', 'Created KV-INSTANT-75B sub-vault', GETUTCDATE()),
     ('00000000-0000-0000-0000-900000000000', 90000000000.0, 'KV-MASTER-ENCRYPTED', 2, 'EUR', 'KV-CRYPTO-90B', 'Created KV-CRYPTO-90B sub-vault', GETUTCDATE()),
     ('00000000-0000-0000-0000-150000000000', 15000000000.0, 'KV-MASTER-ENCRYPTED', 3, 'EUR', 'KV-COMPLIANCE-15B', 'Created KV-COMPLIANCE-15B sub-vault', GETUTCDATE());
+GO
 
 INSERT INTO KoreCurrencies (CurrencyCode, CurrencyName, ExchangeRate, IsActive)
 VALUES 
@@ -129,6 +130,7 @@ VALUES
     ('USD', 'US Dollar', 1.08, 1),
     ('ZAR', 'South African Rand', 20.15, 1),
     ('GBP', 'British Pound', 0.85, 1);
+GO
 
 PRINT 'KoreVault database schema created successfully';
 GO

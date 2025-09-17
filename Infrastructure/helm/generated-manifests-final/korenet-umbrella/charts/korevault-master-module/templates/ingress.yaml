@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/korevault-master-module/templates/ingress.yaml
+# Source: korenet-umbrella/charts/korevault-master/templates/ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korenet-enterprise-korevault-master-module
+  name: korenet-korevault-master
   labels:
-    helm.sh/chart: korevault-master-module-1.0.0
-    app.kubernetes.io/name: korevault-master-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: korevault-master-1.0.0
+    app.kubernetes.io/name: korevault-master
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.8"
     app.kubernetes.io/managed-by: Helm
   annotations:
@@ -32,6 +32,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-enterprise-korevault-master-module
+                name: korenet-korevault-master
                 port:
                   number: 80

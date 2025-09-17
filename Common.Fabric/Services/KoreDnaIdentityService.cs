@@ -40,7 +40,11 @@ namespace Common.Fabric.Services
         public async Task<BiometricIdentityResponse> CreateBiometricIdentityAsync(BiometricIdentityRequest request)
         {
             var biometricKoreId = _koreIdService.GenerateKoreId(KoreIdType.BiometricIdentity);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("BiometricIdentityCreation", new
             {
                 biometricKoreId = biometricKoreId,
@@ -49,7 +53,11 @@ namespace Common.Fabric.Services
                 sovereignId = request.SovereignId
             });
 
+<<<<<<< HEAD
             _logger.LogInformation("Creating biometric identity {BiometricKoreId} for user {UserKoreId}",
+=======
+            _logger.LogInformation("Creating biometric identity {BiometricKoreId} for user {UserKoreId}", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 biometricKoreId, request.UserKoreId);
 
             var biometricHash = await GenerateBiometricHashAsync(request.BiometricData);
@@ -71,7 +79,11 @@ namespace Common.Fabric.Services
         public async Task<InheritanceChainResponse> CreateInheritanceChainAsync(InheritanceChainRequest request)
         {
             var inheritanceKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("InheritanceChainCreation", new
             {
                 inheritanceKoreId = inheritanceKoreId,
@@ -81,7 +93,11 @@ namespace Common.Fabric.Services
                 inheritanceType = request.InheritanceType
             });
 
+<<<<<<< HEAD
             _logger.LogInformation("Creating inheritance chain {InheritanceKoreId} from {OriginatorKoreId} to {BeneficiaryKoreId}",
+=======
+            _logger.LogInformation("Creating inheritance chain {InheritanceKoreId} from {OriginatorKoreId} to {BeneficiaryKoreId}", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 inheritanceKoreId, request.OriginatorKoreId, request.BeneficiaryKoreId);
 
             var chainHash = await GenerateInheritanceChainHashAsync(request);
@@ -102,7 +118,11 @@ namespace Common.Fabric.Services
         public async Task<SovereignAssetProofResponse> CreateSovereignAssetProofAsync(SovereignAssetProofRequest request)
         {
             var proofKoreId = _koreIdService.GenerateKoreId(KoreIdType.SovereignRegistry);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("SovereignAssetProofCreation", new
             {
                 proofKoreId = proofKoreId,
@@ -112,7 +132,11 @@ namespace Common.Fabric.Services
                 assetClass = request.AssetClass
             });
 
+<<<<<<< HEAD
             _logger.LogInformation("Creating sovereign asset proof {ProofKoreId} for asset {AssetKoreId} in {Jurisdiction}",
+=======
+            _logger.LogInformation("Creating sovereign asset proof {ProofKoreId} for asset {AssetKoreId} in {Jurisdiction}", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 proofKoreId, request.AssetKoreId, request.Jurisdiction);
 
             var sovereignHash = await GenerateSovereignAssetHashAsync(request);
@@ -133,7 +157,11 @@ namespace Common.Fabric.Services
         public async Task<bool> ValidateBiometricHashAsync(string biometricHash, string koreId)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (string.IsNullOrWhiteSpace(biometricHash) || string.IsNullOrWhiteSpace(koreId))
                 return false;
 
@@ -143,7 +171,11 @@ namespace Common.Fabric.Services
         public async Task<string> GenerateKoreDnaHashAsync(string biometricData, string sovereignData)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var combinedData = $"{biometricData}:{sovereignData}:{DateTime.UtcNow:yyyy-MM-dd}";
             using var sha3 = SHA512.Create();
             var hashBytes = sha3.ComputeHash(Encoding.UTF8.GetBytes(combinedData));
@@ -153,7 +185,11 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateBiometricHashAsync(string biometricData)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             using var sha3 = SHA512.Create();
             var hashBytes = sha3.ComputeHash(Encoding.UTF8.GetBytes(biometricData));
             return Convert.ToHexString(hashBytes).ToLower();
@@ -162,7 +198,11 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateQuantumSignatureAsync(string biometricHash, string koreDnaHash)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var signatureData = $"QS:{biometricHash}:{koreDnaHash}:{DateTime.UtcNow.Ticks}";
             using var sha256 = SHA256.Create();
             var signatureBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(signatureData));
@@ -172,7 +212,11 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateInheritanceChainHashAsync(InheritanceChainRequest request)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var chainData = JsonSerializer.Serialize(new
             {
                 originator = request.OriginatorKoreId,
@@ -181,7 +225,11 @@ namespace Common.Fabric.Services
                 type = request.InheritanceType,
                 timestamp = DateTime.UtcNow
             });
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(chainData));
             return Convert.ToHexString(hashBytes).ToLower();
@@ -190,7 +238,11 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateProofOfOriginAsync(string originatorKoreId, string assetKoreId)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var proofData = $"ORIGIN:{originatorKoreId}:{assetKoreId}:{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}";
             using var sha256 = SHA256.Create();
             var proofBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(proofData));
@@ -200,7 +252,11 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateRegulatoryTraceAsync(InheritanceChainRequest request)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var traceData = JsonSerializer.Serialize(new
             {
                 inheritanceType = request.InheritanceType,
@@ -209,14 +265,22 @@ namespace Common.Fabric.Services
                 timestamp = DateTime.UtcNow,
                 traceId = Guid.NewGuid()
             });
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(traceData));
         }
 
         private async Task<string> GenerateSovereignAssetHashAsync(SovereignAssetProofRequest request)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var assetData = JsonSerializer.Serialize(new
             {
                 asset = request.AssetKoreId,
@@ -225,7 +289,11 @@ namespace Common.Fabric.Services
                 assetClass = request.AssetClass,
                 timestamp = DateTime.UtcNow
             });
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(assetData));
             return Convert.ToHexString(hashBytes).ToLower();
@@ -234,7 +302,11 @@ namespace Common.Fabric.Services
         private async Task<string> GenerateTimestampedHistoryAsync(string assetKoreId)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var historyData = JsonSerializer.Serialize(new
             {
                 assetKoreId = assetKoreId,
@@ -243,14 +315,22 @@ namespace Common.Fabric.Services
                 blockHeight = new Random().Next(800000, 900000),
                 globalHistory = true
             });
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(historyData));
         }
 
         private async Task<string> GenerateWalletAuthorizationAsync(SovereignAssetProofRequest request)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var authData = JsonSerializer.Serialize(new
             {
                 assetKoreId = request.AssetKoreId,
@@ -260,7 +340,11 @@ namespace Common.Fabric.Services
                 sovereignApproval = true,
                 timestamp = DateTime.UtcNow
             });
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(authData));
         }
     }

@@ -133,7 +133,6 @@ def main():
 if __name__ == "__main__":
     main()
 ||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 
 import requests
