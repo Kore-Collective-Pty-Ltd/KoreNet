@@ -70,3 +70,6 @@ SentinelCLI/bin/
 SentinelCLI/obj/
 # Exclude tgz files from all PRs
 *.tgz
+
+# Exclude production MT199 PDFs
+PRODUCTION_MT199_*.pdf

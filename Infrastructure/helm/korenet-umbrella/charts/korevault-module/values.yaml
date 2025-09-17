@@ -37,11 +37,16 @@ worker:
       memory: 192Mi
 
 migration:
-  enabled: false
+  enabled: true
   image:
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
     tag: "4.5.2"
+
+secrets:
+  databaseConnectionString: ""
+  jwtSecret: ""
+  hmacKey: ""
 
 nameOverride: ""
 fullnameOverride: ""
