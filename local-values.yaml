@@ -131,7 +131,7 @@ tron-node:
       memory: "4Gi"
       cpu: "1000m"
 
-korebridge-module:
+korebridge:
   enabled: true
   replicaCount: 2
   resources:
@@ -142,7 +142,7 @@ korebridge-module:
       memory: "1Gi"
       cpu: "500m"
 
-korevault-master-module:
+korevault-master:
   enabled: true
   replicaCount: 2
   resources:
@@ -153,7 +153,7 @@ korevault-master-module:
       memory: "1Gi"
       cpu: "500m"
 
-treasury-module:
+treasury:
   enabled: true
   replicaCount: 2
   resources:
@@ -164,7 +164,7 @@ treasury-module:
       memory: "512Mi"
       cpu: "300m"
 
-oracle-module:
+oracle:
   enabled: true
   replicaCount: 2
   resources:
@@ -175,7 +175,7 @@ oracle-module:
       memory: "512Mi"
       cpu: "300m"
 
-router-module:
+router:
   enabled: true
   replicaCount: 2
   resources:
@@ -186,7 +186,7 @@ router-module:
       memory: "1Gi"
       cpu: "500m"
 
-mesh-module:
+mesh:
   enabled: true
   replicaCount: 2
   resources:
@@ -197,7 +197,7 @@ mesh-module:
       memory: "512Mi"
       cpu: "300m"
 
-atomic-swap-module:
+atomicswap:
   enabled: true
   replicaCount: 2
   resources:
@@ -208,7 +208,7 @@ atomic-swap-module:
       memory: "512Mi"
       cpu: "300m"
 
-smart-contract-module:
+smartcontract:
   enabled: true
   replicaCount: 2
   resources:
@@ -219,7 +219,7 @@ smart-contract-module:
       memory: "512Mi"
       cpu: "300m"
 
-global-dashboard-module:
+globaldashboard:
   enabled: true
   replicaCount: 2
   resources:
@@ -230,7 +230,7 @@ global-dashboard-module:
       memory: "512Mi"
       cpu: "300m"
 
-atomicswap-module:
+:
   enabled: true
   replicaCount: 2
   resources:
@@ -241,7 +241,7 @@ atomicswap-module:
       memory: "512Mi"
       cpu: "300m"
 
-charts-module:
+charts:
   enabled: true
   replicaCount: 2
   resources:
@@ -252,7 +252,7 @@ charts-module:
       memory: "512Mi"
       cpu: "300m"
 
-compliance-module:
+compliance:
   enabled: true
   replicaCount: 2
   resources:
@@ -263,7 +263,7 @@ compliance-module:
       memory: "512Mi"
       cpu: "300m"
 
-docs-module:
+docs:
   enabled: true
   replicaCount: 2
   resources:
@@ -285,7 +285,7 @@ fabric-data:
       memory: "1Gi"
       cpu: "500m"
 
-flashloan-module:
+flashloan:
   enabled: true
   replicaCount: 2
   resources:
@@ -296,7 +296,7 @@ flashloan-module:
       memory: "512Mi"
       cpu: "300m"
 
-flashmint-module:
+flashmint:
   enabled: true
   replicaCount: 2
   resources:
@@ -307,7 +307,7 @@ flashmint-module:
       memory: "512Mi"
       cpu: "300m"
 
-governance-module:
+governance:
   enabled: true
   replicaCount: 2
   resources:
@@ -318,7 +318,7 @@ governance-module:
       memory: "512Mi"
       cpu: "300m"
 
-isdo-module:
+isdo:
   enabled: true
   replicaCount: 2
   resources:
@@ -329,7 +329,7 @@ isdo-module:
       memory: "512Mi"
       cpu: "300m"
 
-keymanager-module:
+keymanager:
   enabled: true
   replicaCount: 2
   resources:
@@ -340,7 +340,7 @@ keymanager-module:
       memory: "512Mi"
       cpu: "300m"
 
-koredoctor-module:
+koredoctor:
   enabled: true
   replicaCount: 2
   resources:
@@ -351,7 +351,7 @@ koredoctor-module:
       memory: "512Mi"
       cpu: "300m"
 
-korehq-module:
+korehq:
   enabled: true
   replicaCount: 2
   resources:
@@ -362,7 +362,7 @@ korehq-module:
       memory: "512Mi"
       cpu: "300m"
 
-koreid-module:
+koreid:
   enabled: true
   replicaCount: 2
   resources:
@@ -373,7 +373,7 @@ koreid-module:
       memory: "512Mi"
       cpu: "300m"
 
-koreoracle-module:
+koreoracle:
   enabled: true
   replicaCount: 2
   resources:
@@ -384,7 +384,7 @@ koreoracle-module:
       memory: "512Mi"
       cpu: "300m"
 
-korepulse-module:
+korepulse:
   enabled: true
   replicaCount: 2
   resources:
@@ -395,7 +395,7 @@ korepulse-module:
       memory: "512Mi"
       cpu: "300m"
 
-korerouter-module:
+korerouter:
   enabled: true
   replicaCount: 2
   resources:
@@ -406,7 +406,7 @@ korerouter-module:
       memory: "1Gi"
       cpu: "500m"
 
-koretunnel-module:
+koretunnel:
   enabled: true
   replicaCount: 2
   resources:
@@ -417,7 +417,7 @@ koretunnel-module:
       memory: "512Mi"
       cpu: "300m"
 
-korevalues-module:
+korevalues:
   enabled: true
   replicaCount: 2
   resources:
@@ -428,7 +428,7 @@ korevalues-module:
       memory: "512Mi"
       cpu: "300m"
 
-lick-module:
+lick:
   enabled: true
   replicaCount: 2
   resources:
@@ -439,7 +439,7 @@ lick-module:
       memory: "512Mi"
       cpu: "300m"
 
-quest-module:
+quest:
   enabled: true
   replicaCount: 2
   resources:
@@ -450,7 +450,7 @@ quest-module:
       memory: "512Mi"
       cpu: "300m"
 
-security-module:
+security:
   enabled: true
   replicaCount: 2
   resources:
@@ -461,7 +461,7 @@ security-module:
       memory: "512Mi"
       cpu: "300m"
 
-smartcontract-module:
+smartcontract:
   enabled: true
   replicaCount: 2
   resources:
@@ -472,7 +472,7 @@ smartcontract-module:
       memory: "512Mi"
       cpu: "300m"
 
-stablecoin-module:
+stablecoin:
   enabled: true
   replicaCount: 2
   resources:
@@ -483,7 +483,7 @@ stablecoin-module:
       memory: "512Mi"
       cpu: "300m"
 
-unify-module:
+unify:
   enabled: true
   replicaCount: 2
   resources:
@@ -505,7 +505,7 @@ globalmeshDashboard:
       memory: "512Mi"
       cpu: "300m"
 
-web3-vault-module:
+web3-vault:
   enabled: true
   replicaCount: 2
   resources:
@@ -516,7 +516,7 @@ web3-vault-module:
       memory: "512Mi"
       cpu: "300m"
 
-enhanced-compliance-module:
+enhanced-compliance:
   enabled: true
   replicaCount: 2
   resources:
@@ -527,7 +527,7 @@ enhanced-compliance-module:
       memory: "512Mi"
       cpu: "300m"
 
-payment-channel-module:
+payment-channel:
   enabled: true
   replicaCount: 2
   resources:
@@ -538,7 +538,7 @@ payment-channel-module:
       memory: "512Mi"
       cpu: "300m"
 
-dynamic-liquidity-module:
+dynamic-liquidity:
   enabled: true
   replicaCount: 2
   resources:

@@ -133,7 +133,7 @@ Time                          Level          Operation
 - Let's Encrypt ACME servers report "likely firewall problem"
 - No traffic reaches the Azure Load Balancer from internet
 
-**Location**: `aks-agentpool-30761937-nsg` in resource group `MC_KoreNet-RG_korenet-cluster_eastus`
+**Location**: `aks-agentpool-30761937-nsg` in resource group `MC_korenet_korenet-cluster_eastus`
 
 ### Secondary Issues: Load Balancer Rule Conflicts
 
@@ -154,21 +154,21 @@ Time                          Level          Operation
 ### 1. Fix Azure NSG Rules (CRITICAL)
 ```bash
 # Verify current NSG rules
-az network nsg rule list --resource-group "MC_KoreNet-RG_korenet-cluster_eastus" --nsg-name "aks-agentpool-30761937-nsg"
+az network nsg rule list --resource-group "MC_korenet_korenet-cluster_eastus" --nsg-name "aks-agentpool-30761937-nsg"
 
 # Add explicit allow rules for HTTP/HTTPS
-az network nsg rule create --resource-group "MC_KoreNet-RG_korenet-cluster_eastus" --nsg-name "aks-agentpool-30761937-nsg" --name "AllowHTTP" --protocol Tcp --direction Inbound --source-address-prefix "*" --source-port-range "*" --destination-address-prefix "*" --destination-port-range "80" --access Allow --priority 1000
+az network nsg rule create --resource-group "MC_korenet_korenet-cluster_eastus" --nsg-name "aks-agentpool-30761937-nsg" --name "AllowHTTP" --protocol Tcp --direction Inbound --source-address-prefix "*" --source-port-range "*" --destination-address-prefix "*" --destination-port-range "80" --access Allow --priority 1000
 
-az network nsg rule create --resource-group "MC_KoreNet-RG_korenet-cluster_eastus" --nsg-name "aks-agentpool-30761937-nsg" --name "AllowHTTPS" --protocol Tcp --direction Inbound --source-address-prefix "*" --source-port-range "*" --destination-address-prefix "*" --destination-port-range "443" --access Allow --priority 1001
+az network nsg rule create --resource-group "MC_korenet_korenet-cluster_eastus" --nsg-name "aks-agentpool-30761937-nsg" --name "AllowHTTPS" --protocol Tcp --direction Inbound --source-address-prefix "*" --source-port-range "*" --destination-address-prefix "*" --destination-port-range "443" --access Allow --priority 1001
 ```
 
 ### 2. Clean Up Conflicting Load Balancer Rules
 ```bash
 # Remove old conflicting rule for port 80
-az network lb rule delete --resource-group "MC_KoreNet-RG_korenet-cluster_eastus" --lb-name "kubernetes" --name "a32cb09a386f0408984b2e8eda4f3968-TCP-80"
+az network lb rule delete --resource-group "MC_korenet_korenet-cluster_eastus" --lb-name "kubernetes" --name "a32cb09a386f0408984b2e8eda4f3968-TCP-80"
 
 # Update HTTPS health probe path
-az network lb probe update --resource-group "MC_KoreNet-RG_korenet-cluster_eastus" --lb-name "kubernetes" --name "a052fd86109024fccac5d3e8959df73c-TCP-443" --path "/healthz"
+az network lb probe update --resource-group "MC_korenet_korenet-cluster_eastus" --lb-name "kubernetes" --name "a052fd86109024fccac5d3e8959df73c-TCP-443" --path "/healthz"
 ```
 
 ### 3. Verification Commands

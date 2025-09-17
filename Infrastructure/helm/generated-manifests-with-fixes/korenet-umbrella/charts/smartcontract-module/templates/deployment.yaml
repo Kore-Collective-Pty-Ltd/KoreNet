@@ -1,32 +1,32 @@
 ---
-# Source: korenet-umbrella/charts/smartcontract-module/templates/deployment.yaml
+# Source: korenet-umbrella/charts/smartcontract/templates/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korenet-enterprise-smartcontract-module
+  name: korenet-smartcontract
   labels:
-    helm.sh/chart: smartcontract-module-1.0.0
-    app.kubernetes.io/name: smartcontract-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: smartcontract-1.0.0
+    app.kubernetes.io/name: smartcontract
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app.kubernetes.io/name: smartcontract-module
-      app.kubernetes.io/instance: korenet-enterprise
+      app.kubernetes.io/name: smartcontract
+      app.kubernetes.io/instance: korenet
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: smartcontract-module
-        app.kubernetes.io/instance: korenet-enterprise
+        app.kubernetes.io/name: smartcontract
+        app.kubernetes.io/instance: korenet
     spec:
-      serviceAccountName: korenet-enterprise-smartcontract-module
+      serviceAccountName: korenet-smartcontract
       securityContext:
         fsGroup: 2000
       containers:
-        - name: smartcontract-module
+        - name: smartcontract
           securityContext:
             capabilities:
               drop:

@@ -104,7 +104,7 @@ bitcoin-node:
       memory: "4Gi"
       cpu: "1000m"
 
-treasury-module:
+treasury:
   enabled: true
   replicaCount: 2
   resources:
@@ -115,7 +115,7 @@ treasury-module:
       memory: "512Mi"
       cpu: "300m"
 
-koreid-module:
+koreid:
   enabled: true
   replicaCount: 2
   resources:
@@ -126,7 +126,7 @@ koreid-module:
       memory: "512Mi"
       cpu: "300m"
 
-korevalues-module:
+korevalues:
   enabled: true
   replicaCount: 2
   resources:
@@ -137,7 +137,7 @@ korevalues-module:
       memory: "512Mi"
       cpu: "300m"
 
-lick-module:
+lick:
   enabled: true
   replicaCount: 2
   resources:
@@ -148,7 +148,7 @@ lick-module:
       memory: "512Mi"
       cpu: "300m"
 
-korepulse-module:
+korepulse:
   enabled: true
   replicaCount: 2
   resources:
@@ -159,7 +159,7 @@ korepulse-module:
       memory: "512Mi"
       cpu: "300m"
 
-stablecoin-module:
+stablecoin:
   enabled: true
   replicaCount: 2
   resources:
@@ -242,7 +242,7 @@ paylockx-monitor:
       cpu: 25m
       memory: 32Mi
 
-koredoctor-module:
+koredoctor:
   enabled: true
   replicaCount: 2
   resources:
@@ -253,7 +253,7 @@ koredoctor-module:
       memory: "512Mi"
       cpu: "300m"
 
-korebridge-module:
+korebridge:
   enabled: true
   replicaCount: 2
   resources:
@@ -264,7 +264,7 @@ korebridge-module:
       memory: "1Gi"
       cpu: "500m"
 
-korerouter-module:
+korerouter:
   enabled: true
   replicaCount: 2
   resources:
@@ -306,7 +306,7 @@ fabric-data:
       memory: "1Gi"
       cpu: "500m"
 
-koreoracle-module:
+koreoracle:
   enabled: true
   replicaCount: 2
   resources:
@@ -317,7 +317,7 @@ koreoracle-module:
       memory: "512Mi"
       cpu: "300m"
 
-governance-module:
+governance:
   enabled: true
   replicaCount: 2
   resources:
@@ -328,7 +328,7 @@ governance-module:
       memory: "512Mi"
       cpu: "300m"
 
-flashloan-module:
+flashloan:
   enabled: true
   replicaCount: 2
   resources:
@@ -339,7 +339,7 @@ flashloan-module:
       memory: "512Mi"
       cpu: "300m"
 
-flashmint-module:
+flashmint:
   enabled: true
   replicaCount: 2
   resources:
@@ -350,7 +350,7 @@ flashmint-module:
       memory: "512Mi"
       cpu: "300m"
 
-smart-contract-module:
+smartcontract:
   enabled: true
   replicaCount: 2
   resources:
@@ -361,7 +361,7 @@ smart-contract-module:
       memory: "512Mi"
       cpu: "300m"
 
-atomic-swap-module:
+atomicswap:
   enabled: true
   replicaCount: 2
   resources:
@@ -372,7 +372,7 @@ atomic-swap-module:
       memory: "512Mi"
       cpu: "300m"
 
-global-dashboard-module:
+globaldashboard:
   enabled: true
   replicaCount: 2
   resources:

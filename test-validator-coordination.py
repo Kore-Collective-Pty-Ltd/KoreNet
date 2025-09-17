@@ -1,11 +1,18 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 #!/usr/bin/env python3
 import requests
 import json
 
 def test_validator_health():
     try:
+<<<<<<< HEAD
         response = requests.get("https://api.korenet.cloud/api/validator/health", timeout=10)
+=======
+        response = requests.get("http://localhost:8081/api/validator/health", timeout=10)
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         if response.status_code == 200:
             print("✅ Validator coordination healthy")
             return True
@@ -27,6 +34,7 @@ def test_bitcoin_validator():
 if __name__ == "__main__":
     test_validator_health()
     test_bitcoin_validator()
+<<<<<<< HEAD
 ||||||| merged common ancestors
 =======
 #!/usr/bin/env python3
@@ -63,3 +71,5 @@ if __name__ == "__main__":
     test_validator_health()
     test_bitcoin_validator()
 >>>>>>> origin/main
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers

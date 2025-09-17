@@ -19,13 +19,21 @@ namespace KoreDoctor.Module.Services
 
     public class TreatmentProtocolService : ITreatmentProtocolService
     {
+<<<<<<< HEAD
         private readonly KoreChain.Validators.Services.IValidatorCoordinatorService _validatorCoordinator;
+=======
+        private readonly IValidatorCoordinatorService _validatorCoordinator;
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<TreatmentProtocolService> _logger;
         private readonly Dictionary<string, Func<DiagnosisResult, Task<List<TreatmentOption>>>> _treatmentGenerators;
 
         public TreatmentProtocolService(
+<<<<<<< HEAD
             KoreChain.Validators.Services.IValidatorCoordinatorService validatorCoordinator,
+=======
+            IValidatorCoordinatorService validatorCoordinator,
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             IAuditTrail auditTrail,
             ILogger<TreatmentProtocolService> logger)
         {
@@ -38,7 +46,11 @@ namespace KoreDoctor.Module.Services
         public async Task<TreatmentPlan> PrescribeTreatmentAsync(DiagnosisResult diagnosis)
         {
             var startTime = DateTime.UtcNow;
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 _logger.LogInformation($"Prescribing treatment for diagnosis: {diagnosis.DiagnosisId}");
@@ -71,9 +83,15 @@ namespace KoreDoctor.Module.Services
                 }
 
                 await LogTreatmentPrescriptionAsync(treatmentPlan, diagnosis);
+<<<<<<< HEAD
 
                 _logger.LogInformation($"Treatment prescribed: {treatmentPlan.TreatmentId} for diagnosis {diagnosis.DiagnosisId}");
 
+=======
+                
+                _logger.LogInformation($"Treatment prescribed: {treatmentPlan.TreatmentId} for diagnosis {diagnosis.DiagnosisId}");
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return treatmentPlan;
             }
             catch (Exception ex)
@@ -86,7 +104,11 @@ namespace KoreDoctor.Module.Services
         public async Task<TreatmentResult> ExecuteTreatmentAsync(TreatmentPlan treatmentPlan)
         {
             var startTime = DateTime.UtcNow;
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 _logger.LogInformation($"Executing treatment: {treatmentPlan.TreatmentId}");
@@ -114,11 +136,19 @@ namespace KoreDoctor.Module.Services
                     if (!stepResult.Success)
                     {
                         _logger.LogWarning($"Treatment step failed: {step.StepId} in treatment {treatmentPlan.TreatmentId}");
+<<<<<<< HEAD
 
                         executionResult.Status = "FAILED";
                         executionResult.FailureReason = stepResult.ErrorMessage;
                         executionResult.StepResults = stepResults;
 
+=======
+                        
+                        executionResult.Status = "FAILED";
+                        executionResult.FailureReason = stepResult.ErrorMessage;
+                        executionResult.StepResults = stepResults;
+                        
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         await InitiateRollbackAsync(treatmentPlan, stepResults);
                         break;
                     }
@@ -135,15 +165,25 @@ namespace KoreDoctor.Module.Services
                 executionResult.StepResults = stepResults;
 
                 await LogTreatmentExecutionAsync(executionResult);
+<<<<<<< HEAD
 
                 _logger.LogInformation($"Treatment execution completed: {treatmentPlan.TreatmentId} with status {executionResult.Status}");
 
+=======
+                
+                _logger.LogInformation($"Treatment execution completed: {treatmentPlan.TreatmentId} with status {executionResult.Status}");
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return executionResult;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error executing treatment {treatmentPlan.TreatmentId}");
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return new TreatmentResult
                 {
                     TreatmentId = treatmentPlan.TreatmentId,
@@ -160,7 +200,11 @@ namespace KoreDoctor.Module.Services
         public async Task<List<TreatmentOption>> GenerateTreatmentOptionsAsync(DiagnosisResult diagnosis)
         {
             var treatmentOptions = new List<TreatmentOption>();
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 _logger.LogInformation($"Generating treatment options for diagnosis: {diagnosis.DiagnosisType}");
@@ -180,7 +224,11 @@ namespace KoreDoctor.Module.Services
                     .ToList();
 
                 _logger.LogInformation($"Generated {treatmentOptions.Count} treatment options for diagnosis {diagnosis.DiagnosisId}");
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return treatmentOptions;
             }
             catch (Exception ex)
@@ -213,7 +261,11 @@ namespace KoreDoctor.Module.Services
                 };
 
                 await LogEmergencyTreatmentAsync(emergencyTreatment, issueType, severity);
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return emergencyTreatment;
             }
             catch (Exception ex)
@@ -373,9 +425,15 @@ namespace KoreDoctor.Module.Services
             }
 
             var selectedTreatment = options.First();
+<<<<<<< HEAD
 
             _logger.LogInformation($"Selected treatment: {selectedTreatment.TreatmentType} for diagnosis {diagnosis.DiagnosisId}");
 
+=======
+            
+            _logger.LogInformation($"Selected treatment: {selectedTreatment.TreatmentType} for diagnosis {diagnosis.DiagnosisId}");
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return selectedTreatment;
         }
 
@@ -389,7 +447,11 @@ namespace KoreDoctor.Module.Services
             if (!treatment.AutoApprovalEligible)
             {
                 workflow.RequiredApprovals.Add("SYSTEM_ADMINISTRATOR");
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (treatment.RiskLevel == "HIGH")
                 {
                     workflow.RequiredApprovals.Add("COMPLIANCE_OFFICER");
@@ -418,7 +480,11 @@ namespace KoreDoctor.Module.Services
         private async Task<TreatmentStepResult> ExecuteTreatmentStepAsync(TreatmentStep step, TreatmentPlan treatmentPlan)
         {
             var startTime = DateTime.UtcNow;
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 _logger.LogInformation($"Executing treatment step: {step.StepId}");
@@ -460,7 +526,11 @@ namespace KoreDoctor.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"Error executing treatment step {step.StepId}");
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return new TreatmentStepResult
                 {
                     StepId = step.StepId,
@@ -492,7 +562,11 @@ namespace KoreDoctor.Module.Services
         {
             var network = step.Parameters.GetValueOrDefault("network")?.ToString();
             var operation = step.Parameters.GetValueOrDefault("operation")?.ToString();
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (network != null && operation == "RESTART")
             {
                 await Task.Delay(2000);
@@ -502,7 +576,11 @@ namespace KoreDoctor.Module.Services
         private async Task ExecuteHealthCheckAsync(TreatmentStep step)
         {
             var network = step.Parameters.GetValueOrDefault("network")?.ToString();
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (network != null)
             {
                 var healthStatus = await _validatorCoordinator.AreValidatorsHealthyAsync();
@@ -512,8 +590,13 @@ namespace KoreDoctor.Module.Services
         private async Task InitiateRollbackAsync(TreatmentPlan treatmentPlan, List<TreatmentStepResult> completedSteps)
         {
             _logger.LogInformation($"Initiating rollback for treatment: {treatmentPlan.TreatmentId}");
+<<<<<<< HEAD
 
             foreach (var step in treatmentPlan.RollbackPlan.RollbackSteps.AsEnumerable().Reverse())
+=======
+            
+            foreach (var step in treatmentPlan.RollbackPlan.RollbackSteps.Reverse())
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             {
                 await ExecuteTreatmentStepAsync(step, treatmentPlan);
             }

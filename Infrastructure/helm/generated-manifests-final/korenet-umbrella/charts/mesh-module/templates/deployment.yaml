@@ -1,32 +1,32 @@
 ---
-# Source: korenet-umbrella/charts/mesh-module/templates/deployment.yaml
+# Source: korenet-umbrella/charts/mesh/templates/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korenet-enterprise-mesh-module
+  name: korenet-mesh
   labels:
-    helm.sh/chart: mesh-module-1.0.0
-    app.kubernetes.io/name: mesh-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: mesh-1.0.0
+    app.kubernetes.io/name: mesh
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app.kubernetes.io/name: mesh-module
-      app.kubernetes.io/instance: korenet-enterprise
+      app.kubernetes.io/name: mesh
+      app.kubernetes.io/instance: korenet
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: mesh-module
-        app.kubernetes.io/instance: korenet-enterprise
+        app.kubernetes.io/name: mesh
+        app.kubernetes.io/instance: korenet
     spec:
-      serviceAccountName: korenet-enterprise-mesh-module
+      serviceAccountName: korenet-mesh
       securityContext:
         fsGroup: 2000
       containers:
-        - name: mesh-module
+        - name: mesh
           securityContext:
             capabilities:
               drop:

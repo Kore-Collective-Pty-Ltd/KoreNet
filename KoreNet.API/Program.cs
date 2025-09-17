@@ -1,7 +1,6 @@
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
 using Common.Fabric.Payments;
-using KoreNet.API.Services;
 using LICK.Module.Services;
 using KoreNet.API.Handlers;
 using Common.Fabric.ULL;
@@ -27,8 +26,12 @@ using KoreVault.Master.Extensions;
 using System.Net;
 using System.Net.Http;
 using System.Linq;
+using Common.Fabric.KoreChain;
+using System;
+
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
 {
@@ -108,10 +111,43 @@ builder.Services.Configure<BankingOptions>(
 builder.Services.Configure<GovernanceOptions>(
     builder.Configuration.GetSection(GovernanceOptions.SectionName));
 
+builder.Services.AddSingleton<IKoreChainClient>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var opts = new KoreChainOptions();
+    cfg.GetSection("KoreChain").Bind(opts);
+
+    if (string.Equals(opts.Transport, "grpc", StringComparison.OrdinalIgnoreCase))
+    {
+        return new KoreChainGrpcClient(opts);
+    }
+
+    var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
+    return new KoreChainHttpClient(http, opts);
+});
+
 builder.Services.AddKoreVaultMasterServices();
 builder.Services.AddUllServices(builder.Configuration);
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<KoreNet.API.Messaging.IEventPublisher>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var rabbitLogger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Messaging.RabbitMqEventPublisher>>();
+    var redisLogger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Messaging.RedisEventPublisher>>();
+    var grpcLogger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Messaging.GrpcEventPublisher>>();
+    var failLogger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.API.Messaging.FailoverEventPublisher>>();
+
+    var providers = new System.Collections.Generic.List<KoreNet.API.Messaging.IEventPublisher>
+    {
+        new KoreNet.API.Messaging.RabbitMqEventPublisher(cfg, rabbitLogger),
+        new KoreNet.API.Messaging.RedisEventPublisher(cfg, redisLogger),
+        new KoreNet.API.Messaging.GrpcEventPublisher(cfg, grpcLogger)
+    };
+    return new KoreNet.API.Messaging.FailoverEventPublisher(failLogger, providers);
+});
+builder.Services.AddScoped<KoreNet.API.Services.SettlementCompletionService>();
+builder.Services.AddScoped<IDocumentPackConsolidator, DocumentPackConsolidator>();
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -260,7 +296,12 @@ builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, Kore
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfJobQueue, KoreNet.API.Services.InMemoryPdfJobQueue>();
 builder.Services.AddHostedService<KoreNet.API.Services.PdfJobWorker>();
 builder.Services.AddSingleton<KoreNet.API.Services.IWalletService, KoreNet.API.Services.WalletService>();
-builder.Services.AddSingleton<KoreNet.API.Services.IIdempotencyStore, KoreNet.API.Services.InMemoryIdempotencyStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Idempotency.ISettlementIdempotencyStore>(sp =>
+{
+    var cfg = sp.GetRequiredService<IConfiguration>();
+    var primary = new KoreNet.API.Services.Idempotency.RedisIdempotencyStore(cfg);
+    return new KoreNet.API.Services.Idempotency.BlobBackupIdempotencyStore(cfg, primary);
+});
 builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -416,7 +457,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         var envSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
         var cfgSecret = builder.Configuration["JWT:SecretKey"];
-        var jwtSecret = envSecret ?? cfgSecret ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+        var jwtSecret = envSecret ?? cfgSecret ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
         byte[] keyBytes;
 
         try

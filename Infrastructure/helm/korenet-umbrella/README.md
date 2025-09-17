@@ -79,11 +79,11 @@ helm install ingress-nginx ingress-nginx/ingress-nginx \
 # Build all component images
 docker build -t korenet/api:1.0.0 ../../KoreNet.API/
 docker build -t korenet/fabric-data:1.0.0 ../../Fabric.Data/
-docker build -t korenet/koreid-module:1.0.0 ../../KoreID.Module/
-docker build -t korenet/korevalues-module:1.0.0 ../../KoreValues.Module/
-docker build -t korenet/lick-module:1.0.0 ../../LICK.Module/
-docker build -t korenet/korepulse-module:1.0.0 ../../KorePulse.Module/
-docker build -t korenet/stablecoin-module:1.0.0 ../../Stablecoin.Module/
+docker build -t korenet/koreid:1.0.0 ../../KoreID.Module/
+docker build -t korenet/korevalues:1.0.0 ../../KoreValues.Module/
+docker build -t korenet/lick:1.0.0 ../../LICK.Module/
+docker build -t korenet/korepulse:1.0.0 ../../KorePulse.Module/
+docker build -t korenet/stablecoin:1.0.0 ../../Stablecoin.Module/
 ```
 
 ### 4. Deploy the Chart
@@ -96,7 +96,7 @@ kubectl create namespace korenet
 kubectl create secret generic korenet-secrets \
     --namespace=korenet \
     --from-literal=database-connection-string="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-password" \
-    --from-literal=jwt-secret-key="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade" \
+    --from-literal=jwt-secret-key="korenet-JWT-Secret-Key-2024-Production-Grade" \
     --from-literal=encryption-key="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=" \
     --from-literal=paylockx-api-key="your-paylockx-api-key" \
     --from-literal=rabbitmq-password="korenet-rabbitmq-password"
@@ -105,7 +105,7 @@ kubectl create secret generic korenet-secrets \
 helm dependency update
 
 # Deploy
-helm upgrade --install korenet-enterprise . \
+helm upgrade --install korenet . \
     --namespace=korenet \
     --timeout=10m \
     --wait
@@ -248,7 +248,7 @@ curl https://hooks.korenet.cloud/health
 
 ```bash
 # Uninstall the release
-helm uninstall korenet-enterprise -n korenet
+helm uninstall korenet -n korenet
 
 # Delete the namespace
 kubectl delete namespace korenet

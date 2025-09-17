@@ -3,11 +3,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-controlcenter
+  name: korenet-controlcenter
   labels:
     helm.sh/chart: controlcenter-1.0.0
     app.kubernetes.io/name: controlcenter
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -19,4 +19,4 @@ spec:
       name: http
   selector:
     app.kubernetes.io/name: controlcenter
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet

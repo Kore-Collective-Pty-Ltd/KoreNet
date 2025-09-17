@@ -1,4 +1,7 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 #!/usr/bin/env python3
 """
 Execute R1000 Capitec payment to account 1560706447 for BW Maiden
@@ -130,6 +133,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+<<<<<<< HEAD
 ||||||| merged common ancestors
 =======
 #!/usr/bin/env python3
@@ -267,3 +271,5 @@ def main():
 if __name__ == "__main__":
     main()
 >>>>>>> origin/main
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers

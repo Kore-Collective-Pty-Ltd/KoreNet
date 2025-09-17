@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: treasury-module
+  name: treasury
   namespace: default
   annotations:
     nginx.ingress.kubernetes.io/enable-http2: "true"
@@ -12,15 +12,15 @@ spec:
   tls:
     - secretName: korenet-api-tls
       hosts:
-        - treasury-module.korenet.cloud
+        - treasury.korenet.cloud
   rules:
-    - host: treasury-module.korenet.cloud
+    - host: treasury.korenet.cloud
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: treasury-module
+                name: treasury
                 port:
                   number: 80

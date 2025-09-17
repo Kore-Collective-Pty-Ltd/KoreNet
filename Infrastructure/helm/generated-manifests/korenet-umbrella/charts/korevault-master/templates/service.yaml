@@ -1,0 +1,22 @@
+---
+# Source: korenet-umbrella/charts/korevault-master/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-korevault-master
+  labels:
+    helm.sh/chart: korevault-master-1.0.0
+    app.kubernetes.io/name: korevault-master
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "1.0.8"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 5017
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: korevault-master
+    app.kubernetes.io/instance: korenet

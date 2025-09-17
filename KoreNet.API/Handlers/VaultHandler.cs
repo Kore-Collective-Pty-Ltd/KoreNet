@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -8,7 +5,6 @@ using Common.Fabric.Services;
 using Common.Fabric.Utilities;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using static Fabric.Data.Protos.FabricData;
 
 namespace KoreNet.API.Handlers
 {
@@ -27,7 +23,7 @@ namespace KoreNet.API.Handlers
         Task<string> TransferUSDTAsync(string vaultKoreId, string toAddress, double amount, string[] signers);
         Task<List<VaultSummary>> GetAllVaultsAsync();
 
-        Task<Dictionary<string, WalletBalanceInfo>> GetPairedWalletBalancesAsync(string vaultKoreId, string[] walletAddresses = null);
+        Task<Dictionary<string, WalletBalanceInfo>> GetPairedWalletBalancesAsync(string vaultKoreId, string[]? walletAddresses = null);
         Task<AggregatedVaultBalance> GetAggregatedVaultBalanceAsync(string vaultKoreId, bool includePairedWallets = true, bool includePending = false);
 
         Task<PaymentResult> ProcessDubaiVaultPaymentAsync(double amount, string currency, string beneficiaryAccount, string paymentReference, string swiftCode);
@@ -52,7 +48,7 @@ namespace KoreNet.API.Handlers
         Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
     }
 
-    public class VaultHandler : IVaultHandler
+    public partial class VaultHandler : IVaultHandler
     {
         private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
         private readonly IEncryptionService _encryption;
@@ -111,7 +107,7 @@ namespace KoreNet.API.Handlers
                     Currency = "EUR",
                     Owner = "ambient-morrison-connect",
                     IssuedCards = new[] { "Kore Black (Bryan Maiden)", "Ambient Black (Thabiso Mokoena)" },
-                    PairedWallets = new[] { "TRC20: TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg" },
+                    PairedWallets = new[] { "TRC20: TMtdcfJ1irrRdQLtzPuhBR1raxkWrSTsVQ" },
                     CreatedAt = DateTime.UtcNow.AddDays(-1)
                 },
                 new VaultSummary
@@ -231,13 +227,13 @@ namespace KoreNet.API.Handlers
             return pairingId;
         }
 
-        public async Task<Dictionary<string, WalletBalanceInfo>> GetPairedWalletBalancesAsync(string vaultKoreId, string[] walletAddresses = null)
+        public async Task<Dictionary<string, WalletBalanceInfo>> GetPairedWalletBalancesAsync(string vaultKoreId, string[]? walletAddresses = null)
         {
             await _auditTrail.LogAsync("GetPairedWalletBalances", new { vaultKoreId, walletAddressCount = walletAddresses?.Length ?? 0 });
 
             try
             {
-                var request = new GetPairedWalletBalancesRequest
+                var request = new Fabric.Data.Protos.GetPairedWalletBalancesRequest
                 {
                     VaultId = vaultKoreId
                 };
@@ -1409,11 +1405,38 @@ namespace KoreNet.API.Handlers
         public string Country { get; set; } = string.Empty;
     }
 
+    public class VaultConfiguration
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public string CustodianId { get; set; } = string.Empty;
+        public double VaultAmount { get; set; }
+        public string VaultType { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public int MultiSignatureThreshold { get; set; }
+        public double WeeklyTransferLimit { get; set; }
+        public bool ExcludeInvestec { get; set; }
+        public bool InstitutionalVault { get; set; }
+        public string ComplianceLevel { get; set; } = string.Empty;
+        public bool SARBCompliant { get; set; }
+    }
+
     public class VaultCreationResult
     {
+        public bool Success { get; set; }
         public string VaultId { get; set; } = string.Empty;
         public string SuretyBondId { get; set; } = string.Empty;
         public string InsurancePolicyId { get; set; } = string.Empty;
+        public string BankName { get; set; } = string.Empty;
+        public string SwiftCode { get; set; } = string.Empty;
+        public string Currency { get; set; } = string.Empty;
+        public string VaultType { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+        public string[] PairedGlobalCollateralAccounts { get; set; } = Array.Empty<string>();
+        public string CallableInsuranceBondId { get; set; } = string.Empty;
+        public string GoldCertificateId { get; set; } = string.Empty;
     }
 
     public class WalletBalanceInfo
@@ -1452,5 +1475,80 @@ namespace KoreNet.API.Handlers
         public string SmartContractHash { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
+    }
+
+    public partial class VaultHandler
+    {
+        public async Task<VaultCreationResult> CreateFNBInstitutionalVaultAsync(
+            string custodianId,
+            double vaultAmount,
+            string vaultType,
+            double weeklyLimit,
+            string[] authorizedSigners,
+            int multiSignatureThreshold,
+            bool excludeInvestec)
+        {
+            try
+            {
+                var vaultId = _koreIdService.GenerateEntityKoreId();
+                
+                var vaultConfig = new VaultConfiguration
+                {
+                    VaultId = vaultId,
+                    CustodianId = custodianId,
+                    VaultAmount = vaultAmount,
+                    VaultType = vaultType,
+                    BankName = "First National Bank",
+                    SwiftCode = "FIRNZAJJ",
+                    Currency = "ZAR",
+                    AuthorizedSigners = authorizedSigners,
+                    MultiSignatureThreshold = multiSignatureThreshold,
+                    WeeklyTransferLimit = weeklyLimit,
+                    ExcludeInvestec = excludeInvestec,
+                    InstitutionalVault = true,
+                    ComplianceLevel = "INSTITUTIONAL",
+                    SARBCompliant = true
+                };
+
+                var createRequest = new CreateSovereignVaultRequest
+                {
+                    OwnerId = vaultConfig.CustodianId,
+                    InitialBalance = vaultConfig.VaultAmount,
+                    Jurisdiction = "SOUTH_AFRICA",
+                    MultiSigThreshold = vaultConfig.MultiSignatureThreshold,
+                    WeeklyLimit = vaultConfig.WeeklyTransferLimit
+                };
+                createRequest.AuthorizedSigners.AddRange(vaultConfig.AuthorizedSigners);
+
+                var creationResult = await _client.CreateSovereignVaultAsync(createRequest);
+                
+                if (!creationResult.Success)
+                {
+                    return new VaultCreationResult
+                    {
+                        Success = false,
+                        Error = creationResult.Error
+                    };
+                }
+
+                return new VaultCreationResult
+                {
+                    Success = true,
+                    VaultId = vaultId,
+                    BankName = "First National Bank",
+                    SwiftCode = "FIRNZAJJ",
+                    Currency = "ZAR",
+                    VaultType = "INSTITUTIONAL"
+                };
+            }
+            catch (Exception ex)
+            {
+                return new VaultCreationResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
     }
 }

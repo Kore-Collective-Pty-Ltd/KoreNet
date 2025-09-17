@@ -38,8 +38,8 @@ API_ENDPOINTS = [
 JWT_SECRETS = [
     "JWT-API-KEY",
     "JWT-SECRET-KEY", 
-    "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
-    "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    "korenet-JWT-Secret-Key-2024-Production-Grade",
+    "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
 ]
 
 BLACKSTONE_IBAN = "GB13TRWI23080192461400"

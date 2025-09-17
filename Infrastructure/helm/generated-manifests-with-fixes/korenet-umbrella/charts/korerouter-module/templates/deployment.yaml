@@ -1,31 +1,31 @@
 ---
-# Source: korenet-umbrella/charts/korerouter-module/templates/deployment.yaml
+# Source: korenet-umbrella/charts/korerouter/templates/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korenet-enterprise-korerouter-module
+  name: korenet-korerouter
   labels:
-    helm.sh/chart: korerouter-module-1.0.0
-    app.kubernetes.io/name: korerouter-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: korerouter-1.0.0
+    app.kubernetes.io/name: korerouter
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: korerouter-module
-      app.kubernetes.io/instance: korenet-enterprise
+      app.kubernetes.io/name: korerouter
+      app.kubernetes.io/instance: korenet
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: korerouter-module
-        app.kubernetes.io/instance: korenet-enterprise
+        app.kubernetes.io/name: korerouter
+        app.kubernetes.io/instance: korenet
     spec:
-      serviceAccountName: korenet-enterprise-korerouter-module
+      serviceAccountName: korenet-korerouter
       securityContext:
         fsGroup: 2000
       containers:
-        - name: korerouter-module
+        - name: korerouter
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

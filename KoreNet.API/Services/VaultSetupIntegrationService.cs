@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
+<<<<<<< HEAD
 using Common.Fabric.Audit;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 using KoreNet.API.Models;
 using System;
 using System.Threading.Tasks;
@@ -15,9 +18,12 @@ namespace KoreNet.API.Services
         Task<VaultSetupResult> InitializeVaultWithDeploymentConfigAsync(VaultSetupRequest request);
         Task<bool> TriggerBankSideActionAsync(string bankName, string action, object payload);
         Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config);
+<<<<<<< HEAD
         Task<bool> ConfigureNostroLedgerSyncAsync(string vaultId, bool enableRealTimeSync);
         Task<bool> ConfigureSTPProcessingAsync(string vaultId, bool enableSTP);
         Task<bool> ConfigureInfinityAccountFeaturesAsync(string vaultId, bool enableMoneyCreation, bool enableGoldCertificates, bool enableUnlimitedBalance);
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 
     public class VaultSetupIntegrationService : IVaultSetupIntegrationService
@@ -29,7 +35,10 @@ namespace KoreNet.API.Services
         private readonly IKoreNowApiIntegrationService _koreNowApiService;
         private readonly IKoreIdComplianceService _koreIdComplianceService;
         private readonly IKoreVaultSecurityService _koreVaultSecurityService;
+<<<<<<< HEAD
         private readonly IAuditTrail _auditTrail;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
         public VaultSetupIntegrationService(
             ILogger<VaultSetupIntegrationService> logger,
@@ -38,8 +47,12 @@ namespace KoreNet.API.Services
             IKoreIdService koreIdService,
             IKoreNowApiIntegrationService koreNowApiService,
             IKoreIdComplianceService koreIdComplianceService,
+<<<<<<< HEAD
             IKoreVaultSecurityService koreVaultSecurityService,
             IAuditTrail auditTrail)
+=======
+            IKoreVaultSecurityService koreVaultSecurityService)
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             _logger = logger;
             _deploymentConfigService = deploymentConfigService;
@@ -48,7 +61,10 @@ namespace KoreNet.API.Services
             _koreNowApiService = koreNowApiService;
             _koreIdComplianceService = koreIdComplianceService;
             _koreVaultSecurityService = koreVaultSecurityService;
+<<<<<<< HEAD
             _auditTrail = auditTrail;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         public async Task<VaultSetupResult> InitializeVaultWithDeploymentConfigAsync(VaultSetupRequest request)
@@ -64,7 +80,11 @@ namespace KoreNet.API.Services
                 }
 
                 var vaultKoreId = _koreIdService.GenerateVaultKoreId();
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var initData = new VaultInitializationData
                 {
                     VaultKoreId = vaultKoreId,
@@ -94,17 +114,29 @@ namespace KoreNet.API.Services
                 if (deploymentConfig.Layers.KoreID.Active)
                 {
                     await _koreIdComplianceService.EnableKycKybAmlComplianceAsync(vaultKoreId, request.OwnerKoreId);
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     if (deploymentConfig.Layers.KoreID.BiometricAuth)
                     {
                         await _koreIdComplianceService.EnableBiometricVerificationAsync(vaultKoreId);
                     }
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     if (deploymentConfig.Layers.KoreID.SovereignId)
                     {
                         await _koreIdComplianceService.IntegrateWithCentralBankIdSystemsAsync(vaultKoreId, new[] { "Africa", "Europe", "Asia", "South America", "North America", "Australia" });
                     }
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     await _koreIdComplianceService.EnableGlobalAmlKycApisAsync(vaultKoreId);
                 }
 
@@ -112,17 +144,28 @@ namespace KoreNet.API.Services
                 {
                     await _koreVaultSecurityService.EnableMultiSigSecurityAsync(vaultKoreId, request.CoSigners, request.SignatureThreshold);
                     await _koreVaultSecurityService.EnableSmartContractLockUnlockAsync(vaultKoreId);
+<<<<<<< HEAD
 
+=======
+                    
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     if (deploymentConfig.Layers.KoreVault.TokenizedAssets)
                     {
                         await _koreVaultSecurityService.EnableCrossChainAssetBindingAsync(vaultKoreId, new[] { "Ethereum", "Polygon", "BSC", "Avalanche", "Solana", "Bitcoin" });
                     }
+<<<<<<< HEAD
 
                     if (deploymentConfig.Layers.KoreVault.LedgerCreditDebit)
                     {
                         await _koreVaultSecurityService.ConfigureLedgerIntegrationAsync(vaultKoreId, true, deploymentConfig.Layers.KoreVault.AutoReconciliation);
                         await ConfigureNostroLedgerSyncAsync(vaultKoreId, true);
                         await ConfigureSTPProcessingAsync(vaultKoreId, true);
+=======
+                    
+                    if (deploymentConfig.Layers.KoreVault.LedgerCreditDebit)
+                    {
+                        await _koreVaultSecurityService.ConfigureLedgerIntegrationAsync(vaultKoreId, true, deploymentConfig.Layers.KoreVault.AutoReconciliation);
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     }
                 }
 
@@ -157,11 +200,19 @@ namespace KoreNet.API.Services
             try
             {
                 _logger.LogInformation("Triggering bank-side action {Action} for {BankName}", action, bankName);
+<<<<<<< HEAD
 
                 using var httpClient = new HttpClient();
                 httpClient.BaseAddress = new Uri("https://api.korenow.global/v1/");
                 httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-VaultSetup/1.0");
 
+=======
+                
+                using var httpClient = new HttpClient();
+                httpClient.BaseAddress = new Uri("https://api.korenow.global/v1/");
+                httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-VaultSetup/1.0");
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var requestPayload = new
                 {
                     bankName = bankName,
@@ -170,15 +221,25 @@ namespace KoreNet.API.Services
                     timestamp = DateTime.UtcNow,
                     source = "KoreNet-VaultSetup"
                 };
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var jsonContent = new StringContent(
                     System.Text.Json.JsonSerializer.Serialize(requestPayload),
                     System.Text.Encoding.UTF8,
                     "application/json"
                 );
+<<<<<<< HEAD
 
                 var response = await httpClient.PostAsync("bank-actions/trigger", jsonContent);
 
+=======
+                
+                var response = await httpClient.PostAsync("bank-actions/trigger", jsonContent);
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Successfully triggered bank-side action {Action} for {BankName}", action, bankName);
@@ -199,13 +260,22 @@ namespace KoreNet.API.Services
 
         public async Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config)
         {
+<<<<<<< HEAD
             var krptId = $"KRPT-{_koreIdService.GenerateEntityKoreId()}";
 
+=======
+            var krptId = $"KRPT-{Guid.NewGuid():N}".ToUpper();
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var krptPayload = new
             {
                 krpt_header = new
                 {
+<<<<<<< HEAD
                     version = "v2.0.0",
+=======
+                    version = "v1.0.0",
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     krpt_id = krptId,
                     created_at = DateTime.UtcNow,
                     issuer = "VAULT_SERVICE"
@@ -242,6 +312,7 @@ namespace KoreNet.API.Services
                 Status = "GENERATED"
             };
         }
+<<<<<<< HEAD
 
         public async Task<bool> ConfigureNostroLedgerSyncAsync(string vaultId, bool enableRealTimeSync)
         {
@@ -312,6 +383,8 @@ namespace KoreNet.API.Services
                 return false;
             }
         }
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 
     public class VaultSetupRequest

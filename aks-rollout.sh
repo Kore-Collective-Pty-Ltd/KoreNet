@@ -13,7 +13,7 @@ LOCATION="eastus"
 NODE_POOL_NAME="nodepool1"
 
 APP_NAMESPACE="korenet"
-HELM_RELEASE="korenet-enterprise"
+HELM_RELEASE="korenet"
 HELM_CHART="./Infrastructure/helm/korenet-umbrella"
 HELM_VALUES_BASE="./Infrastructure/helm/korenet-umbrella/values.yaml"
 HELM_VALUES_PROD="./Infrastructure/helm/prod-values-akskoreneet.yaml"
