@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 KoreNet Stanbic Uganda USD Payment Processing Script
@@ -15,6 +14,8 @@ from requests.exceptions import RequestException
 class StanbicUganda255MProcessor:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        if os.getenv("ENVIRONMENT") == "development":
+            self.api_base_url = "http://localhost:8081/api/v1"
         self.headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {os.getenv('KORENET_API_TOKEN', 'dev-token')}"

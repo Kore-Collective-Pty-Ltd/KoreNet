@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Vault-to-OVEX 10M USDT Purchase Operation
@@ -353,16 +352,6 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-Vault-to-OVEX 10M USDT Purchase Operation
-Executes USDT purchase from OVEX using KoreNet vault funds
-"""
-
-import os
-import requests
 import json
 import logging
 import asyncio

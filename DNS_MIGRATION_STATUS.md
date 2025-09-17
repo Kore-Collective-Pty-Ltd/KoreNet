@@ -56,8 +56,7 @@ curl -I https://api.korenet.cloud
 - Load balancer active and responding
 - All services deployed and running
 - Only DNS resolution blocking external access
-||||||| merged common ancestors
-=======
+
 # DNS Migration Status - KoreNet Infrastructure
 
 ## Migration Summary
