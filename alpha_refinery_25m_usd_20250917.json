@@ -22,7 +22,7 @@
   "vault_source": "STANBIC_UGANDA_INSTITUTIONAL_VAULT",
   "vault_information": {
     "vault_id": "stanbic-uganda-alpha-refinery-25m-vault-001",
-    "vault_local_bank_id": "SBICUGKX001",
+    "vault_local_bank_id": "STANBIC-UGANDA-25M-001",
     "vault_aba_routing": "N/A",
     "vault_swift_code": "SBICUGKX",
     "vault_branch_code": "001",
@@ -38,7 +38,7 @@
   "settlement_details": {
     "ledger_area": "CORPORATE_ACCOUNT",
     "bank_system": "STANBIC_CORE_BANKING",
-    "location_code": "SBICUGKX001",
+    "location_code": "STANBIC-UGANDA-25M-001",
     "internal_reference": "STANBIC-INT-ALPHA-REFINERY-25M",
     "settlement_reference": "SETT-ALPHA-REFINERY-25M",
     "correspondent_bank": "CITIBANK_NEW_YORK",
@@ -76,7 +76,7 @@
   "receiving_bank_tracking": {
     "receiving_bank_name": "Stanbic Bank Uganda Limited",
     "receiving_bank_swift": "SBICUGKX",
-    "receiving_bank_local_id": "SBICUGKX001",
+    "receiving_bank_local_id": "STANBIC-UGANDA-25M-001",
     "receiving_account_number": "9030025516612",
     "receiving_account_name": "ALPHA REFINERY LIMITED",
     "correspondent_chain": [
