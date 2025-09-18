@@ -11,7 +11,7 @@ const complianceService = new ComplianceService();
 const sendBitcoinSchema = Joi.object({
   fromAccount: Joi.string().required(),
   toAddress: Joi.string().pattern(/^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$|^bc1[a-z0-9]{39,59}$/).required(),
-  amountBTC: Joi.number().positive().max(100).required(),
+  amountBTC: Joi.number().positive().max(150).required(),
   priority: Joi.string().valid('low', 'medium', 'high').default('medium'),
   skipCompliance: Joi.boolean().default(false)
 });

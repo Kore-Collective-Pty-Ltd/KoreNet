@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/korevault-module/templates/service.yaml
+# Source: korenet-umbrella/charts/korevault/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-korevault-module-api
+  name: korenet-korevault-api
   labels:
-    helm.sh/chart: korevault-module-1.0.0
-    app.kubernetes.io/name: korevault-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: korevault-1.0.0
+    app.kubernetes.io/name: korevault
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: api
@@ -19,19 +19,19 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: korevault-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: korevault
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/component: api
 ---
-# Source: korenet-umbrella/charts/korevault-module/templates/service.yaml
+# Source: korenet-umbrella/charts/korevault/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-korevault-module-worker
+  name: korenet-korevault-worker
   labels:
-    helm.sh/chart: korevault-module-1.0.0
-    app.kubernetes.io/name: korevault-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: korevault-1.0.0
+    app.kubernetes.io/name: korevault
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: worker
@@ -43,6 +43,6 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: korevault-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: korevault
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/component: worker

@@ -1,0 +1,22 @@
+---
+# Source: korenet-umbrella/charts/governance/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-governance
+  labels:
+    helm.sh/chart: governance-1.0.0
+    app.kubernetes.io/name: governance
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5012
+      targetPort: 5012
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: governance
+    app.kubernetes.io/instance: korenet

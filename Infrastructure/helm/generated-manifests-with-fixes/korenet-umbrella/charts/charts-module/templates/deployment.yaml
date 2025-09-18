@@ -1,32 +1,32 @@
 ---
-# Source: korenet-umbrella/charts/charts-module/templates/deployment.yaml
+# Source: korenet-umbrella/charts/charts/templates/deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korenet-enterprise-charts-module
+  name: korenet-charts
   labels:
-    helm.sh/chart: charts-module-1.0.0
-    app.kubernetes.io/name: charts-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: charts-1.0.0
+    app.kubernetes.io/name: charts
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app.kubernetes.io/name: charts-module
-      app.kubernetes.io/instance: korenet-enterprise
+      app.kubernetes.io/name: charts
+      app.kubernetes.io/instance: korenet
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: charts-module
-        app.kubernetes.io/instance: korenet-enterprise
+        app.kubernetes.io/name: charts
+        app.kubernetes.io/instance: korenet
     spec:
-      serviceAccountName: korenet-enterprise-charts-module
+      serviceAccountName: korenet-charts
       securityContext:
         fsGroup: 2000
       containers:
-        - name: charts-module
+        - name: charts
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

@@ -1,0 +1,106 @@
+FNB HIDDEN WITHDRAWAL ANALYSIS
+
+BENEFICIARY VERIFICATION REPORT
+
+BENEFICIARY VERIFICATION
+
+Field
+
+Details
+
+Listed Beneficiary
+
+Alpha Robotic
+
+Actual Withdrawer
+
+Deutsche Nostro Infinity Pairing Controller
+
+Authorized By
+
+Nostro Pairing Auto-Authorization
+
+Destination Account Alpha Robotic Corporate Account
+
+Beneficiary Match
+
+YES - Beneficiary is recipient
+
+Verification Status
+
+MISMATCH DETECTED
+
+TRANSACTION DETAILS
+
+Field
+
+Bank
+
+Amount
+
+Value
+
+FNB
+
+ZAR 90,000,000
+
+Account Number
+
+63132824037
+
+Transaction ID
+
+R90M-TRANSFER-TO-ALPHA-ROBOTIC-FNB
+
+SWIFT Code
+
+FIRNZAJJ
+
+Branch
+
+250655
+
+PAYAWAY METHOD & CONCEALMENT ANALYSIS
+
+Field
+
+Details
+
+Payaway Method
+
+Nostro account routing to beneficiary
+
+Concealment Method Deutsche Nostro Pairing Script
+
+Detection Source
+
+Systematic analysis of bank execution scripts
+
+Risk Level
+
+HIGH - Hidden large value transfer
+
+Compliance Status
+
+UNDER INVESTIGATION
+
+INVESTIGATION SUMMARY
+
+BENEFICIARY VERIFICATION: nn MISMATCH DETECTED
+The listed beneficiary Alpha Robotic may not be the actual recipient.
+Funds appear to have been routed to: Alpha Robotic Corporate Account
+
+WITHDRAWAL EXECUTION:
+Executed by: Deutsche Nostro Infinity Pairing Controller
+Authorization: Nostro Pairing Auto-Authorization
+Payaway Method: Nostro account routing to beneficiary
+
+CONCEALMENT ANALYSIS:
+This withdrawal was hidden using: Deutsche Nostro Pairing Script
+CRITICAL: Beneficiary mismatch requires immediate investigation.
+
+Investigation ID: FNB-WITHDRAWAL-Alpha_Robotic-20250905_164429
+Generated: 2025-09-05 16:44:29 UTC
+Status: HIDDEN FNB WITHDRAWAL - BENEFICIARY MISMATCH
+
+

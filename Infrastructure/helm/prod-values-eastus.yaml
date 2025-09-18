@@ -23,7 +23,7 @@ bitcoin-node:
       cpu: 1000m
       memory: 4Gi
 
-korebridge-module:
+korebridge:
   enabled: true
   env:
     - name: BLOCKCHAIN_MODE
@@ -31,7 +31,7 @@ korebridge-module:
     - name: BRIDGE_MODE
       value: "production"
 
-koreoracle-module:
+koreoracle:
   enabled: true
   env:
     - name: BLOCKCHAIN_MODE
@@ -39,7 +39,7 @@ koreoracle-module:
     - name: ORACLE_MODE
       value: "production"
 
-korerouter-module:
+korerouter:
   enabled: true
   env:
     - name: BLOCKCHAIN_MODE
@@ -47,13 +47,13 @@ korerouter-module:
     - name: ROUTER_MODE
       value: "production"
 
-smartcontract-module:
+smartcontract:
   enabled: true
 
-atomicswap-module:
+:
   enabled: true
 
-koreledger-module:
+koreledger:
   enabled: true
   env:
     - name: BLOCKCHAIN_MODE

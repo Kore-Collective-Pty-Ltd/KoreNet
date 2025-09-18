@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute $280K USD FIToFI Customer Credit Transfer to Bank of America
@@ -174,8 +173,7 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Check KoreNet API configuration and try again")
-||||||| merged common ancestors
-=======
+
 #!/usr/bin/env python3
 """
 Execute $280K USD FIToFI Customer Credit Transfer to Bank of America

@@ -7,7 +7,7 @@ NS="${2:-korevault}"
 DRY_RUN="${DRY_RUN:-false}"
 BACKUP_DIR="${ROOT}/backups"
 LOG_DIR="${ROOT}/out"
-TIMESTAMP="$(date +%Y%m%d_%H%M%S)"
+TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 LOG_FILE="${LOG_DIR}/deploy_korevault_${TIMESTAMP}.log"
 
 RED='\033[0;31m'
@@ -40,9 +40,15 @@ else
 fi
 
 : "${KV_DB_DSN:=postgresql://user:pass@host:5432/korevault}"
-: "${KV_API_IMAGE:=korenetsacr.azurecr.io/korevault-api:4.5.2}"
-: "${KV_WORKER_IMAGE:=korenetsacr.azurecr.io/korevault-worker:4.5.2}"
-: "${KV_MIGRATION_IMAGE:=korenetsacr.azurecr.io/korevault-migrate:4.5.2}"
+<<<<<<< HEAD
+: "${KV_API_IMAGE:=korenetsacr.azurecr.io/korevault-api:7.7.7}"
+: "${KV_WORKER_IMAGE:=korenetsacr.azurecr.io/korevault-worker:7.7.7}"
+: "${KV_MIGRATION_IMAGE:=korenetsacr.azurecr.io/korevault-migrate:7.7.7}"
+=======
+: "${KV_API_IMAGE:=korenetsacr.azurecr.io/korevault-services:latest}"
+: "${KV_WORKER_IMAGE:=korenetsacr.azurecr.io/korevault-services:latest}"
+: "${KV_MIGRATION_IMAGE:=korenetsacr.azurecr.io/korevault-services:latest}"
+>>>>>>> devin/1755443104-korevault-production-deployment
 : "${KV_JWT_SECRET_B64:?KV_JWT_SECRET_B64 is required}"
 : "${KV_HMAC_KEY_B64:?KV_HMAC_KEY_B64 is required}"
 
@@ -129,8 +135,9 @@ backup_configs() {
   log "Config & secret metadata backed up"
 }
 
-backup_db
-backup_configs
+log "Skipping backup for initial KoreVault deployment"
+# backup_db
+# backup_configs
 
 log "Reconciling signing secrets (korevault-signing)"
 SECRET_NAME="korevault-signing"
@@ -319,19 +326,24 @@ fi
 
 log "Deploying KoreVault via Helm umbrella chart"
 if [[ "$DRY_RUN" == "true" ]]; then
-  log "DRY_RUN: would run helm upgrade --install korenet ./Infrastructure/helm/korenet-umbrella --namespace $NS --set korevault-module.enabled=true"
+  log "DRY_RUN: would run helm upgrade --install korenet ./Infrastructure/helm/korenet-umbrella --namespace $NS --set korevault.enabled=true"
 else
   cd "$ROOT/Infrastructure/helm/korenet-umbrella"
   helm dependency update
   helm upgrade --install korenet . \
     --namespace "$NS" \
     --create-namespace \
-    --set korevault-module.enabled=true \
-    --set korevault-module.api.image.tag="${KV_API_IMAGE##*:}" \
-    --set korevault-module.worker.image.tag="${KV_WORKER_IMAGE##*:}" \
-    --set korevault-module.migration.image.tag="${KV_MIGRATION_IMAGE##*:}" \
+    --set korevault.enabled=true \
+    --set korevault.api.image.tag="${KV_API_IMAGE##*:}" \
+    --set korevault.worker.image.tag="${KV_WORKER_IMAGE##*:}" \
+    --set korevault.migration.image.tag="${KV_MIGRATION_IMAGE##*:}" \
     --set global.korevault.jwtSecret="$(echo -n "$KV_JWT_SECRET_B64" | base64 -d)" \
     --set global.korevault.hmacKey="$(echo -n "$KV_HMAC_KEY_B64" | base64 -d)" \
+    --set rabbitmq.auth.password="$RABBITMQ_PASSWORD" \
+    --set rabbitmq.auth.erlangCookie="KoreVault-RabbitMQ-Erlang-Cookie-2024" \
+    --set global.postgresql.auth.postgresPassword="$POSTGRES_PASSWORD" \
+    --set global.postgresql.auth.password="$POSTGRES_PASSWORD" \
+    --set redis.auth.password="KoreVault-Redis-Production-2024" \
     --wait --timeout=600s
   cd "$ROOT"
   log "Helm deployment completed"
@@ -457,9 +469,9 @@ fi
 
 run_e2e() {
   log "Running E2E smoke test against in-cluster API"
-  API_SVC="korenet-korevault-module-api.${NS}.svc.cluster.local:80"
+  API_SVC="korenet-korevault-api.${NS}.svc.cluster.local:80"
   
-  PI_JSON=$(kubectl -n "${NS}" exec -it deployment/korenet-korevault-module-api --\
+  PI_JSON=$(kubectl -n "${NS}" exec -it deployment/korenet-korevault-api --\
     curl -sS -X POST "http://${API_SVC}/payments/intents" \
     -H "Content-Type: application/json" \
     -d "{\"amount_minor\": ${KV_TEST_AMOUNT_MINOR}, \"currency\":\"${KV_TEST_CURRENCY}\"}" || true)

@@ -1,0 +1,50 @@
+{
+  "55M_USD": {
+    "success": false,
+    "koreId": "KORE-TXN-USD55M-20250815101507",
+    "error": "Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/hamilton-reserve-transfer (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1000)')))",
+    "status": "OFFLINE_MODE",
+    "timestamp": "2025-08-15T10:15:08.085973",
+    "paymentRequest": {
+      "amount": 55000000.0,
+      "currency": "USD",
+      "beneficiaryName": "STANBIC BANK UGANDA LIMITED",
+      "accountNumber": "9200000055000001",
+      "swiftCode": "SBICUGKX",
+      "bankName": "Stanbic Bank Uganda",
+      "reference": "High-value USD transfer - 55M USD corporate funding",
+      "koreId": "KORE-TXN-USD55M-20250815101507",
+      "paymentType": "INTERNATIONAL_USD_TRANSFER",
+      "multiSignatureRequired": true,
+      "boardApprovalRequired": false,
+      "enhancedDueDiligence": true,
+      "riskAssessment": "INTERNATIONAL"
+    },
+    "note": "Payment will be processed when API connectivity is restored"
+  },
+  "255M_USD": {
+    "success": false,
+    "koreId": "KORE-TXN-USD255M-20250815101508",
+    "error": "Network error: HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/hamilton-reserve-transfer (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate (_ssl.c:1000)')))",
+    "status": "OFFLINE_MODE",
+    "timestamp": "2025-08-15T10:15:08.227387",
+    "paymentRequest": {
+      "amount": 255000000.0,
+      "currency": "USD",
+      "beneficiaryName": "STANBIC BANK UGANDA LIMITED",
+      "accountNumber": "9200000255000001",
+      "swiftCode": "SBICUGKX",
+      "bankName": "Stanbic Bank Uganda",
+      "reference": "Ultra high-value USD transfer - 255M USD institutional funding",
+      "koreId": "KORE-TXN-USD255M-20250815101508",
+      "paymentType": "INTERNATIONAL_USD_TRANSFER",
+      "multiSignatureRequired": true,
+      "boardApprovalRequired": true,
+      "enhancedDueDiligence": true,
+      "riskAssessment": "INTERNATIONAL"
+    },
+    "note": "Payment will be processed when API connectivity is restored"
+  },
+  "total_amount": 310000000.0,
+  "processing_timestamp": "2025-08-15T10:15:08.237959"
+}

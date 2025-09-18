@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute $450K USD FIToFI Customer Credit Transfer to MISS.SITA NO-JIT in Thailand
@@ -9,10 +8,13 @@ Using PACS webhook endpoint that bypassed authentication successfully in previou
 import requests
 import json
 import datetime
+import os
 from decimal import Decimal
 
-KORENET_API_BASE = "https://api.korenet.cloud/api"
-PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/api/pacs/webhook"
+KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    KORENET_API_BASE = "http://localhost:8081/api"
+PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
 
 SETTLEMENT_DATA = {
     "messageId": "KORENET-INF01-USD450K-20250813",

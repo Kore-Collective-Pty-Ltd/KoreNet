@@ -3,11 +3,11 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: korenet-enterprise-korenet-api-sentinel-config
+  name: korenet-korenet-api-sentinel-config
   labels:
     helm.sh/chart: korenet-api-1.0.0
     app.kubernetes.io/name: korenet-api
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.8"
     app.kubernetes.io/managed-by: Helm
 data:
