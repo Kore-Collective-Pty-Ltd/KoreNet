@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/koreid-module/templates/service.yaml
+# Source: korenet-umbrella/charts/koreid/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-koreid-module
+  name: korenet-koreid
   labels:
-    helm.sh/chart: koreid-module-1.0.0
-    app.kubernetes.io/name: koreid-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: koreid-1.0.0
+    app.kubernetes.io/name: koreid
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: koreid-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: koreid
+    app.kubernetes.io/instance: korenet

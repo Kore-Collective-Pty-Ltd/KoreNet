@@ -1,0 +1,97 @@
+{
+  "document_type": "COMPREHENSIVE_PROOF_OF_PAYMENT_109M",
+  "generation_timestamp": "2025-08-08T11:40:30.431207",
+  "transaction_summary": {
+    "amount": "109,000,000.00",
+    "currency": "USD",
+    "description": "109 Million USD Payment",
+    "transaction_id": "PROOF_109M_1754653230",
+    "vault_id": "109m-payment-vault-001",
+    "beneficiary": "109M USD PAYMENT BENEFICIARY",
+    "status": "PAYMENT_EXECUTED"
+  },
+  "payment_slip": {
+    "document_type": "KORENET_PAYMENT_SLIP_109M",
+    "koreid": "08082502/c9bc7453-addd-c11f-e7d3-e1e193459a8a",
+    "transaction_details": {
+      "transaction_id": "PROOF_109M_1754653230",
+      "vault_id": "109m-payment-vault-001",
+      "amount": 109000000.0,
+      "currency": "USD",
+      "beneficiary": "109M USD PAYMENT BENEFICIARY",
+      "account_number": "109000000001",
+      "swift_code": "KORENET109",
+      "reference": "KORENET 109M USD PAYMENT - AUTOMATED PROCESSING"
+    },
+    "validation": {
+      "koreid_valid": true,
+      "signature_verified": true,
+      "vault_balance_confirmed": true,
+      "high_value_transfer": true,
+      "multi_signature_required": true
+    },
+    "compliance": {
+      "regulatory_approval": "APPROVED",
+      "aml_check": "PASSED",
+      "sanctions_screening": "CLEARED",
+      "high_value_threshold": "EXCEEDED"
+    },
+    "timestamp": "2025-08-08T11:40:30.431207",
+    "generated_by": "KoreNet Payment System"
+  },
+  "mt103_swift_message": ":20:PROOF_109M_17546\n:23B:CRED\n:32A:250808USD109000000.00\n:50K:/KORENET VAULT SYSTEM\nKORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA\n:53B:/D/08082502/c9bc7453-addd-c11f-e7d3-fa09bef4437b\nKORENET ENTERPRISE VAULT\n:57A:KORENET109\n:59:/109000000001\n109M USD PAYMENT BENEFICIARY\n:70:KORENET 109M USD PAYMENT - AUTOMATED PROCESSING\n:77T:/KOREID/08082502/c9bc7453-addd-c11f-e7d3-fa09bef4437b\n/VAULT/109m-payment-vault-001\n/AUTH/BRYAN MAIDEN\n/SYS/KORENET ENTERPRISE\n/AMOUNT/109000000.00\n/CURRENCY/USD",
+  "bank_verifiable_ledger": {
+    "ledger_type": "BANK_VERIFIABLE_VAULT_LEDGER_109M",
+    "koreid": "08082502/c9bc7453-addd-c11f-e7d3-76398a2ad57d",
+    "entry_details": {
+      "transaction_hash": "b3ca86dc2bce69f8a4e3fd47b54179330cb632d98d96c6ecadc68271e3e6aa60",
+      "vault_id": "109m-payment-vault-001",
+      "transaction_id": "PROOF_109M_1754653230",
+      "amount": 109000000.0,
+      "currency": "USD",
+      "destination": {
+        "account_number": "109000000001",
+        "swift_code": "KORENET109",
+        "beneficiary": "109M USD PAYMENT BENEFICIARY"
+      }
+    },
+    "cryptographic_verification": {
+      "merkle_root": "c3256fb9f8d601ec9f19db39143c79dbae91b40c842c7269dbdb0ce65470413e",
+      "blockchain_anchor": "TRON-5971aa95b3ec4277e73afdc9ecb87740",
+      "signature_hash": "901869f3eddd1d155d041ad354a81675ed0a1123a8410202df394274cc6938fd",
+      "amount_hash": "bbea0b74f368f36df100b338de95494c9b8af34c842a6ac4f3a17b69611fddd3"
+    },
+    "audit_trail": {
+      "created_at": "2025-08-08T11:40:30.431207",
+      "authorized_by": "Bryan Maiden",
+      "system": "KoreNet Enterprise Vault",
+      "compliance_status": "VERIFIED",
+      "high_value_flag": true,
+      "amount_verification": "109,000,000.00 USD"
+    },
+    "verification_url": "https://verify.korenet.cloud/ledger/08082502/c9bc7453-addd-c11f-e7d3-76398a2ad57d",
+    "proof_url": "https://api.korenet.cloud/api/proof-of-payment/08082502/c9bc7453-addd-c11f-e7d3-76398a2ad57d"
+  },
+  "proof_elements": {
+    "digital_signature": true,
+    "blockchain_anchored": true,
+    "bank_verifiable": true,
+    "regulatory_compliant": true,
+    "cryptographically_secured": true
+  },
+  "verification_endpoints": {
+    "primary_verification": "https://verify.korenet.cloud/payment/PROOF_109M_1754653230",
+    "ledger_verification": "https://ledger.korenet.cloud/verify/PROOF_109M_1754653230",
+    "audit_verification": "https://audit.korenet.cloud/proof-of-payment/PROOF_109M_1754653230",
+    "mt103_trace": "https://api.korenet.cloud/api/mt103trace/trace/PROOF_109M_1754653230"
+  },
+  "compliance_certifications": {
+    "sarb_compliant": true,
+    "basel_iii_compliant": true,
+    "aml_verified": true,
+    "sanctions_cleared": true,
+    "high_value_approved": true
+  },
+  "audit_hash": "d22b7c14f11caddd9c4193c69c11a77835b091a10c2cf51dc7607aa12c08f4a65d06d7cc3714ce9e52b99de8722dba91",
+  "document_integrity_hash": "cc65ab17308fd44051ef806b986136a3e02d7508b16fcb68dfa89b54af7282103735a74141e902cae1fef199bb337d3419c41a122bc1d888d8b8252fcaf64aa1"
+}

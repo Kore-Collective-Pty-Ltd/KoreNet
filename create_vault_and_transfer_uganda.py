@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Create a new vault and execute 500K USD RTGS transfer to Uganda
@@ -13,10 +12,13 @@ import json
 import urllib3
 from datetime import datetime
 import sys
+import os
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-LOCAL_API_URL = "https://api.korenet.cloud/api"
+API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+if os.getenv("ENVIRONMENT") == "development":
+    API_BASE = "http://localhost:8081/api"
 
 def create_vault_for_uganda_transfer():
     """Create a new PayLockX vault for the Uganda transfer"""
@@ -42,7 +44,7 @@ def create_vault_for_uganda_transfer():
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/vault/paylockx",
+            f"{API_BASE}/vault/paylockx",
             json=vault_request,
             headers={
                 "Content-Type": "application/json"
@@ -119,7 +121,7 @@ def execute_uganda_rtgs_with_vault(vault_id):
     
     try:
         response = requests.post(
-            f"{LOCAL_API_URL}/api/transfer/crypto-transfer-legacy",
+            f"{API_BASE}/transfer/crypto-transfer-legacy",
             json=legacy_transfer_request,
             headers={
                 "Content-Type": "application/json"
@@ -249,8 +251,6 @@ if __name__ == "__main__":
         print("\n❌ UGANDA RTGS TRANSFER FAILED")
         print("Please check vault balance and bank details")
         sys.exit(1)
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Create a new vault and execute 500K USD RTGS transfer to Uganda

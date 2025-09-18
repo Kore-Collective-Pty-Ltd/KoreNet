@@ -64,13 +64,13 @@
 
 **Azure Key Vault (koreconfigsa)**:
 ```bash
-az keyvault secret set --vault-name koreconfigsa --name JWT-SECRET --value 'KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade'
+az keyvault secret set --vault-name koreconfigsa --name JWT-SECRET --value 'korenet-JWT-Secret-Key-2024-Production-Grade'
 az keyvault secret set --vault-name koreconfigsa --name KORENET-PROD-TOKEN --value 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
 ```
 
 **AKS Cluster (akskoreneet)**:
 ```bash
-kubectl create secret generic korenet-secrets --from-literal=JWT__SecretKey='KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade' -n default
+kubectl create secret generic korenet-secrets --from-literal=JWT__SecretKey='korenet-JWT-Secret-Key-2024-Production-Grade' -n default
 kubectl patch secret korenet-secrets -p '{"data":{"JWT__SecretKey":"<base64-encoded-secret>"}}' -n default
 ```
 

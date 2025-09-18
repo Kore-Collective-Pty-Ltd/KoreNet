@@ -25,6 +25,7 @@ namespace Fabric.Data.Repositories.Impl
             return pairing;
         }
 
+<<<<<<< HEAD
         public async Task<BankAccountPairing> GetByIdAsync(string koreId)
         {
             return await _context.BankAccountPairings
@@ -37,6 +38,20 @@ namespace Fabric.Data.Repositories.Impl
             return await _context.BankAccountPairings
                 .Include(b => b.Vault)
                 .FirstOrDefaultAsync(b => b.VaultId == vaultKoreId);
+=======
+        public async Task<BankAccountPairing> GetByIdAsync(Guid id)
+        {
+            return await _context.BankAccountPairings
+                .Include(b => b.Vault)
+                .FirstOrDefaultAsync(b => b.Id == id);
+        }
+
+        public async Task<BankAccountPairing> GetByVaultIdAsync(Guid vaultId)
+        {
+            return await _context.BankAccountPairings
+                .Include(b => b.Vault)
+                .FirstOrDefaultAsync(b => b.VaultId == vaultId);
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         public async Task<List<BankAccountPairing>> GetByJurisdictionAsync(JurisdictionType jurisdiction)
@@ -55,9 +70,15 @@ namespace Fabric.Data.Repositories.Impl
             return pairing;
         }
 
+<<<<<<< HEAD
         public async Task<bool> DeleteAsync(string koreId)
         {
             var pairing = await GetByIdAsync(koreId);
+=======
+        public async Task<bool> DeleteAsync(Guid id)
+        {
+            var pairing = await GetByIdAsync(id);
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (pairing == null) return false;
 
             _context.BankAccountPairings.Remove(pairing);
@@ -67,15 +88,24 @@ namespace Fabric.Data.Repositories.Impl
 
         public async Task<bool> ValidateSwiftCodeAsync(string swiftCode)
         {
+<<<<<<< HEAD
             return !string.IsNullOrEmpty(swiftCode) &&
                    swiftCode.Length >= 8 &&
+=======
+            return !string.IsNullOrEmpty(swiftCode) && 
+                   swiftCode.Length >= 8 && 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                    swiftCode.Length <= 11 &&
                    swiftCode.All(char.IsLetterOrDigit);
         }
 
         public async Task<bool> ValidateRoutingNumberAsync(string routingNumber)
         {
+<<<<<<< HEAD
             return !string.IsNullOrEmpty(routingNumber) &&
+=======
+            return !string.IsNullOrEmpty(routingNumber) && 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                    routingNumber.Length == 9 &&
                    routingNumber.All(char.IsDigit);
         }

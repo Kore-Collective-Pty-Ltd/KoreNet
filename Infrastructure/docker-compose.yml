@@ -11,6 +11,10 @@ services:
       - "5001:443"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+<<<<<<< HEAD
+=======
+      - BLOCKCHAIN_MODE=PRODUCTION
+>>>>>>> origin/devin/1751208374-korenet-enterprise-enhancements
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
@@ -23,16 +27,20 @@ services:
       context: ..
       dockerfile: Fabric.Data/Dockerfile
     ports:
-      - "5002:80"
+      - "5001:5001"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+<<<<<<< HEAD
+=======
+      - BLOCKCHAIN_MODE=PRODUCTION
+>>>>>>> origin/devin/1751208374-korenet-enterprise-enhancements
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
     networks:
       - korenet-network
 
-  koreid-module:
+  koreid:
     build:
       context: ..
       dockerfile: KoreID.Module/Dockerfile
@@ -40,13 +48,17 @@ services:
       - "5003:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+<<<<<<< HEAD
+=======
+      - BLOCKCHAIN_MODE=PRODUCTION
+>>>>>>> origin/devin/1751208374-korenet-enterprise-enhancements
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
     networks:
       - korenet-network
 
-  korevalues-module:
+  korevalues:
     build:
       context: ..
       dockerfile: KoreValues.Module/Dockerfile
@@ -54,13 +66,17 @@ services:
       - "5004:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+<<<<<<< HEAD
+=======
+      - BLOCKCHAIN_MODE=PRODUCTION
+>>>>>>> origin/devin/1751208374-korenet-enterprise-enhancements
       - ConnectionStrings__FabricDb=Server=sqlserver;Database=KoreNetFabric;User Id=sa;Password=YourStrong@Passw0rd;
     depends_on:
       - sqlserver
     networks:
       - korenet-network
 
-  lick-module:
+  lick:
     build:
       context: ..
       dockerfile: LICK.Module/Dockerfile
@@ -68,12 +84,16 @@ services:
       - "5005:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+<<<<<<< HEAD
+=======
+      - BLOCKCHAIN_MODE=PRODUCTION
+>>>>>>> origin/devin/1751208374-korenet-enterprise-enhancements
     depends_on:
       - sqlserver
     networks:
       - korenet-network
 
-  korepulse-module:
+  korepulse:
     build:
       context: ..
       dockerfile: KorePulse.Module/Dockerfile
@@ -81,12 +101,16 @@ services:
       - "5006:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+<<<<<<< HEAD
+=======
+      - BLOCKCHAIN_MODE=PRODUCTION
+>>>>>>> origin/devin/1751208374-korenet-enterprise-enhancements
     depends_on:
       - sqlserver
     networks:
       - korenet-network
 
-  stablecoin-module:
+  stablecoin:
     build:
       context: ..
       dockerfile: Stablecoin.Module/Dockerfile
@@ -94,12 +118,16 @@ services:
       - "5007:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+<<<<<<< HEAD
+=======
+      - BLOCKCHAIN_MODE=PRODUCTION
+>>>>>>> origin/devin/1751208374-korenet-enterprise-enhancements
     depends_on:
       - sqlserver
     networks:
       - korenet-network
 
-  koresettlement-module:
+  koresettlement:
     build:
       context: ..
       dockerfile: KoreSettlement.Module/Dockerfile

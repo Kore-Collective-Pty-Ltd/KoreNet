@@ -1,6 +1,6 @@
 global:
-  imageTag: "4.5.2"
+  imageTag: "7.7.7"
 
 korenet-api:
   image:
-    tag: "4.5.2"
+    tag: "7.7.7"

@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/stablecoin-module/templates/service.yaml
+# Source: korenet-umbrella/charts/stablecoin/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-stablecoin-module
+  name: korenet-stablecoin
   labels:
-    helm.sh/chart: stablecoin-module-1.0.0
-    app.kubernetes.io/name: stablecoin-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: stablecoin-1.0.0
+    app.kubernetes.io/name: stablecoin
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: stablecoin-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: stablecoin
+    app.kubernetes.io/instance: korenet

@@ -4,6 +4,7 @@ using Common.Fabric.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddGrpc();
 builder.Services.AddScoped<IKoreIdService, KoreIdService>();
 builder.Services.AddLogging();
