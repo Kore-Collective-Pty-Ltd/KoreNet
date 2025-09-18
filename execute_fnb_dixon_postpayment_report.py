@@ -22,8 +22,9 @@ class FNBDixonPostPaymentReporter:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
         self.webhook_endpoint = f"{self.api_base_url}/webhook/payment-processed"
+        self.postpayment_endpoint = f"{self.api_base_url}/api/payments/postpaymentreport"
         self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTc5MjQ0MTEsImlhdCI6MTc1NzgzODAxMSwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6ImtvcmV2YXVsdC53cml0ZSx0cmFuc2ZlcnMucmVhZCx0cmFuc2ZlcnMud3JpdGUscGRmLnZpZXcsa29yZXZhdWx0LnJlYWQsYmxvY2tjaGFpbjpwcm9kdWN0aW9uLHZhdWx0X2FkbWluOmFjY2VzcyIsInBlcm1pc3Npb25zIjoidmF1bHQ6Y3JlYXRlLHZhdWx0OnJlYWQsdmF1bHQ6dXBkYXRlLHZhdWx0OmRlbGV0ZSx0cmFuc2ZlcjpleGVjdXRlLHRyYW5zZmVyOnJlYWQsdHJhbnNmZXI6YXBwcm92ZSxibG9ja2NoYWluOmFjY2VzcyxibG9ja2NoYWluOm1haW5uZXQsYmxvY2tjaGFpbjpwcm9kdWN0aW9uLGFkbWluOmFjY2Vzcyx2YXVsdF9hZG1pbjphY2Nlc3MiLCJ2YXVsdF9hY2Nlc3MiOlsiKiJdLCJibG9ja2NoYWluX21vZGUiOiJQUk9EVUNUSU9OIiwiYnJpZGdlX2FjY2VzcyI6dHJ1ZSwid2lzZV9pbnRlZ3JhdGlvbiI6dHJ1ZSwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6ImJyeWFuQGtvcmVuZXQuY2xvdWQifQ.qEpjnijxQSnrbVZo63eK8qcEAG1L4LIQslQWi7LnyAw")
-        self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Key-2024")
+        self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
         
         self.fnb_dixon_payment_data = {
             "transferId": "FNB-DIXON-20B-1757840669",
@@ -49,7 +50,7 @@ class FNBDixonPostPaymentReporter:
             
             credential = DefaultAzureCredential()
             client = SecretClient(vault_url="https://koreconfigsa.vault.azure.net/", credential=credential)
-            secret = client.get_secret("KORE_LICK_HMAC_KEY")
+            secret = client.get_secret("KORE-LICK-HMAC-KEY")
             
             try:
                 return bytes.fromhex(secret.value)
@@ -74,7 +75,9 @@ class FNBDixonPostPaymentReporter:
     
     def canonicalize_body(self, body: str) -> str:
         """Canonicalize request body for LICK signature"""
-        return json.dumps(json.loads(body), separators=(',', ':'))
+        if isinstance(body, str):
+            return json.dumps(json.loads(body), separators=(',', ':'))
+        return json.dumps(body, separators=(',', ':'))
     
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
@@ -173,14 +176,15 @@ class FNBDixonPostPaymentReporter:
             body = json.dumps(self.fnb_dixon_payment_data)
             headers = self.generate_dual_auth_headers(body)
             
-            logger.info(f"Calling payment webhook endpoint: {self.webhook_endpoint}")
+            logger.info(f"Calling postpaymentreport endpoint: {self.postpayment_endpoint}")
             logger.info(f"Payment data: {json.dumps(self.fnb_dixon_payment_data, indent=2)}")
             
             response = requests.post(
-                self.webhook_endpoint,
+                self.postpayment_endpoint,
                 json=self.fnb_dixon_payment_data,
                 headers=headers,
-                timeout=60
+                timeout=60,
+                verify=False
             )
             
             logger.info(f"Response Status: {response.status_code}")
