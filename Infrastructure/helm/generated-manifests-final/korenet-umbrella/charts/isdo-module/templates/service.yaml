@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/isdo-module/templates/service.yaml
+# Source: korenet-umbrella/charts/isdo/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-isdo-module
+  name: korenet-isdo
   labels:
-    helm.sh/chart: isdo-module-1.0.0
-    app.kubernetes.io/name: isdo-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: isdo-1.0.0
+    app.kubernetes.io/name: isdo
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: isdo-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: isdo
+    app.kubernetes.io/instance: korenet

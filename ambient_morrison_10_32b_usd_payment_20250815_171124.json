@@ -1,0 +1,19 @@
+{
+  "payment_details": {
+    "amount_usd": 10320000000.0,
+    "beneficiary": "AMBIENT MORRISON CONNECT CC",
+    "account_number": "0010000023640",
+    "swift_code": "NIBTKNNE",
+    "intermediary_swift": "IRVTUS3N"
+  },
+  "processing_result": {
+    "status": "offline",
+    "kore_id": "KORE-TXN-AMC10320M-20250815171124",
+    "transaction_id": "TX-KORE-TXN-AMC10320M-20250815171124-OFFLINE",
+    "settlement_status": "PENDING_API_CONNECTION",
+    "offline_reason": "OFFLINE_MODE",
+    "requires_reprocessing": true
+  },
+  "pdf_filename": "KoreNet_10_32B_USD_Ambient_Morrison_Confirmation_20250815_171124.pdf",
+  "generated_timestamp": "2025-08-15T17:11:24.707578"
+}

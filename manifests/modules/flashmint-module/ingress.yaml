@@ -1,26 +1,30 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: flashmint-module
+  name: flashmint
   namespace: default
   annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/client-max-body-size: "50m"
     nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
   ingressClassName: nginx
   tls:
     - secretName: korenet-api-tls
       hosts:
-        - flashmint-module.korenet.cloud
+        - flashmint.korenet.cloud
   rules:
-    - host: flashmint-module.korenet.cloud
+    - host: flashmint.korenet.cloud
       http:
         paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: flashmint-module
+                name: flashmint
                 port:
                   number: 80

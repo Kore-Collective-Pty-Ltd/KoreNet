@@ -1,18 +1,22 @@
 ---
-# Source: korenet-umbrella/charts/korevault-module/templates/ingress.yaml
+# Source: korenet-umbrella/charts/korevault/templates/ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korenet-enterprise-korevault-module-api
+  name: korenet-korevault-api
   labels:
-    helm.sh/chart: korevault-module-1.0.0
-    app.kubernetes.io/name: korevault-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: korevault-1.0.0
+    app.kubernetes.io/name: korevault
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
   annotations:
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
 spec:
   ingressClassName: nginx
   tls:
@@ -27,6 +31,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-enterprise-korevault-module-api
+                name: korenet-korevault-api
                 port:
                   number: 80

@@ -18,7 +18,7 @@ namespace Common.Fabric.Security
         public AuthenticationService(IConfiguration config)
         {
             _config = config;
-            _secretKey = _config["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+            _secretKey = _config["JWT:SecretKey"] ?? "korenet-JWT-Secret-Key-2024-Production-Grade";
             _issuer = _config["JWT:Issuer"] ?? "korenet.cloud";
             _audience = _config["JWT:Audience"] ?? "api.korenet.cloud";
         }

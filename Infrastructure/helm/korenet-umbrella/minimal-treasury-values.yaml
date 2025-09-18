@@ -1,0 +1,49 @@
+global:
+  korenet:
+    hosts:
+      api: "api.korenet.cloud"
+      koretreasury: "koretreasury.korenet.cloud"
+
+korenet-api:
+  enabled: true
+  replicaCount: 1
+
+treasury-module:
+  enabled: true
+  replicaCount: 1
+
+# Disable ALL resource-intensive services temporarily
+postgresql:
+  enabled: false
+redis:
+  enabled: false
+rabbitmq:
+  enabled: false
+bitcoin-node:
+  enabled: false
+monitoring:
+  enabled: false
+fabric-data:
+  enabled: false
+controlcenter:
+  enabled: false
+koreid-module:
+  enabled: false
+korepulse-module:
+  enabled: false
+korevalues-module:
+  enabled: false
+lick-module:
+  enabled: false
+stablecoin-module:
+  enabled: false
+koredoctor-module:
+  enabled: false
+koreoracle-module:
+  enabled: false
+korebridge-module:
+  enabled: false
+korerouter-module:
+  enabled: false
+paylockx-monitor:
+  enabled: false

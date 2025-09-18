@@ -1,4 +1,7 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 #!/usr/bin/env python3
 """
 Test Hamilton Reserve 150M EUR payment to Denzil Thomas Hamilton
@@ -71,7 +74,11 @@ def test_api_endpoint_availability():
     print("\n🔗 Testing Hamilton Reserve API Endpoint Availability")
     print("=" * 70)
     
+<<<<<<< HEAD
     base_url = "https://api.korenet.cloud/api"
+=======
+    base_url = "http://localhost:8081"
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     endpoint = f"{base_url}/api/transfer/hamilton-reserve"
     
     try:
@@ -139,6 +146,7 @@ def main():
 if __name__ == "__main__":
     success = main()
     exit(0 if success else 1)
+<<<<<<< HEAD
 ||||||| merged common ancestors
 =======
 #!/usr/bin/env python3
@@ -285,3 +293,5 @@ if __name__ == "__main__":
     success = main()
     exit(0 if success else 1)
 >>>>>>> origin/main
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers

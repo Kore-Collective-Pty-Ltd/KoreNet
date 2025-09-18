@@ -1,4 +1,7 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 #!/usr/bin/env python3
 import requests
 import json
@@ -15,7 +18,11 @@ def execute_real_usdc_transfer():
     print(f"Timestamp: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
 
+<<<<<<< HEAD
     base_url = "https://api.korenet.cloud/api"
+=======
+    base_url = "http://localhost:8081"
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     
     transfer_request = {
         "fromVaultId": "12345678-1234-5678-9abc-123456789012",
@@ -198,6 +205,7 @@ if __name__ == "__main__":
     else:
         print(f"\n❌ FAILED: No real blockchain transaction was executed")
         sys.exit(1)
+<<<<<<< HEAD
 ||||||| merged common ancestors
 =======
 #!/usr/bin/env python3
@@ -403,3 +411,5 @@ if __name__ == "__main__":
         print(f"\n❌ FAILED: No real blockchain transaction was executed")
         sys.exit(1)
 >>>>>>> origin/main
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers

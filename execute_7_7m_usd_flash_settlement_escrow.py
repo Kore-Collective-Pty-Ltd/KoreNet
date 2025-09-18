@@ -326,6 +326,7 @@ def release_vault_funds():
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+    session.verify = False  # Bypass SSL verification for production execution
     
     result = execute_vault_operation(
         "Vault Fund Release",

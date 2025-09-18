@@ -4,6 +4,13 @@ kind: Ingress
 metadata:
   name: globalmesh-dashboard
   annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/client-max-body-size: "50m"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
 {{- if .Values.globalmeshDashboard.ingress.annotations }}
 {{ toYaml .Values.globalmeshDashboard.ingress.annotations | indent 4 }}
 {{- end }}

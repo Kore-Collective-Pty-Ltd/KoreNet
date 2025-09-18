@@ -3,15 +3,15 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: korenet-enterprise-rabbitmq
+  name: korenet-rabbitmq
   namespace: "korenet"
   labels:
     app.kubernetes.io/name: rabbitmq
     helm.sh/chart: rabbitmq-11.1.3
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/managed-by: Helm
 spec:
-  serviceName: korenet-enterprise-rabbitmq-headless
+  serviceName: korenet-rabbitmq-headless
   podManagementPolicy: OrderedReady
   replicas: 1
   updateStrategy:
@@ -19,20 +19,20 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: rabbitmq
-      app.kubernetes.io/instance: korenet-enterprise
+      app.kubernetes.io/instance: korenet
   template:
     metadata:
       labels:
         app.kubernetes.io/name: rabbitmq
         helm.sh/chart: rabbitmq-11.1.3
-        app.kubernetes.io/instance: korenet-enterprise
+        app.kubernetes.io/instance: korenet
         app.kubernetes.io/managed-by: Helm
       annotations:
         checksum/config: f679dc269114182e6757fa49ed004cbb997a497b6bc487f15427cb284c34708f
         checksum/secret: 37b83b47dfbfa80533f59c76cb4e9efee379a28274cc05d0207d75ae985aa42f
     spec:
       
-      serviceAccountName: korenet-enterprise-rabbitmq
+      serviceAccountName: korenet-rabbitmq
       affinity:
         podAffinity:
           
@@ -42,7 +42,7 @@ spec:
                 labelSelector:
                   matchLabels:
                     app.kubernetes.io/name: rabbitmq
-                    app.kubernetes.io/instance: korenet-enterprise
+                    app.kubernetes.io/instance: korenet
                 topologyKey: kubernetes.io/hostname
               weight: 1
         nodeAffinity:
@@ -86,7 +86,7 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
             - name: K8S_SERVICE_NAME
-              value: korenet-enterprise-rabbitmq-headless
+              value: korenet-rabbitmq-headless
             - name: K8S_ADDRESS_TYPE
               value: hostname
             - name: RABBITMQ_FORCE_BOOT
@@ -108,7 +108,7 @@ spec:
             - name: RABBITMQ_ERL_COOKIE
               valueFrom:
                 secretKeyRef:
-                  name: korenet-enterprise-rabbitmq
+                  name: korenet-rabbitmq
                   key: rabbitmq-erlang-cookie
             - name: RABBITMQ_LOAD_DEFINITIONS
               value: "no"
@@ -121,7 +121,7 @@ spec:
             - name: RABBITMQ_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: korenet-enterprise-rabbitmq
+                  name: korenet-rabbitmq
                   key: rabbitmq-password
             - name: RABBITMQ_PLUGINS
               value: "rabbitmq_management, rabbitmq_peer_discovery_k8s, rabbitmq_auth_backend_ldap"
@@ -172,7 +172,7 @@ spec:
       volumes:
         - name: configuration
           secret:
-            secretName: korenet-enterprise-rabbitmq-config
+            secretName: korenet-rabbitmq-config
             items:
               - key: rabbitmq.conf
                 path: rabbitmq.conf
@@ -181,7 +181,7 @@ spec:
         name: data
         labels:
           app.kubernetes.io/name: rabbitmq
-          app.kubernetes.io/instance: korenet-enterprise
+          app.kubernetes.io/instance: korenet
       spec:
         accessModes:
             - "ReadWriteOnce"

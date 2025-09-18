@@ -18,7 +18,7 @@ def generate_production_jwt_secret():
     base_secret = base64.b64encode(random_bytes).decode('utf-8')
     
     timestamp = int(time.time())
-    production_secret = f"KoreNet-Enterprise-JWT-Secret-Key-2025-Production-Grade-{timestamp}-512-Bit-Cryptographically-Secure-Random-Generation-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Maximum-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing-{base_secret}"
+    production_secret = f"korenet-JWT-Secret-Key-2025-Production-Grade-{timestamp}-512-Bit-Cryptographically-Secure-Random-Generation-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Maximum-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing-{base_secret}"
     
     return production_secret
 
@@ -64,7 +64,7 @@ def update_aks_production_values(secret_value):
             content = f.read()
         
         updated_content = content.replace(
-            'jwtSecret: "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"',
+            'jwtSecret: "korenet-JWT-Secret-Key-2024-Production-Grade"',
             f'jwtSecret: "{secret_value}"'
         )
         

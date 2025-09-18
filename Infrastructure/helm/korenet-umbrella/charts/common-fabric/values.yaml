@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/common-fabric
   pullPolicy: IfNotPresent
-  tag: "4.5.2"
+  tag: "7.7.7"
 
 nameOverride: ""
 fullnameOverride: ""
@@ -62,3 +62,11 @@ config:
   audit:
     enabled: true
     retention: "P2555D"
+
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "common-fabric.korenet.cloud"
+  tls:
+    enabled: true
+    secretName: korenet-wildcard-cloud-tls

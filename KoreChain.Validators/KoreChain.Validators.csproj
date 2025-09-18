@@ -10,10 +10,10 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.*" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.*" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="9.*" />
-    <PackageReference Include="Nethereum.Contracts" Version="4.*" />
-    <PackageReference Include="Nethereum.RPC" Version="4.*" />
-    <PackageReference Include="Nethereum.Util" Version="4.*" />
-    <PackageReference Include="Nethereum.Web3" Version="4.*" />
+    <PackageReference Include="Nethereum.Contracts" Version="4.29.0" />
+    <PackageReference Include="Nethereum.RPC" Version="4.29.0" />
+    <PackageReference Include="Nethereum.Util" Version="4.29.0" />
+    <PackageReference Include="Nethereum.Web3" Version="4.29.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.*" />
   </ItemGroup>
   
