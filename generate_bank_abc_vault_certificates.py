@@ -135,6 +135,8 @@ class BankABCVaultCertificateGenerator:
             ['Vault Type:', vault_config['vault_type']],
             ['Capacity (USD):', f"${vault_config['capacity_usd']:,}"],
             ['Current Balance (USD):', f"${vault_config['current_balance']:,}"],
+            ['Escrow Balance (USD):', f"${vault_config['capacity_usd'] * 0.05:,}"],
+            ['Authorization Level:', 'MULTI_SIGNATURE_REQUIRED'],
             ['Correspondent Bank:', vault_config['correspondent_bank']],
             ['Correspondent SWIFT:', vault_config['correspondent_swift']]
         ]
@@ -152,6 +154,83 @@ class BankABCVaultCertificateGenerator:
         ]))
         
         story.append(vault_table)
+        story.append(Spacer(1, 30))
+        
+        story.append(Paragraph("ESCROW ACCOUNTS", styles['Heading2']))
+        
+        country_code = "KE" if "Kenya" in vault_config['bank_name'] else "UG"
+        escrow_accounts = [
+            f"ABC-{country_code}-ESCROW-SETTLEMENT-001",
+            f"ABC-{country_code}-TRUST-OPERATIONAL-001",
+            f"ABC-{country_code}-COMPLIANCE-RESERVE-001"
+        ]
+        
+        escrow_data = [["Escrow Account", "Balance", "Status", "Purpose"]]
+        for i, account in enumerate(escrow_accounts):
+            balance = f"USD {vault_config['capacity_usd'] * 0.017:,.2f}"
+            status = "ACTIVE"
+            purposes = ["SETTLEMENT_GUARANTEE", "OPERATIONAL_RESERVE", "COMPLIANCE_BUFFER"]
+            escrow_data.append([account, balance, status, purposes[i]])
+        
+        escrow_table = Table(escrow_data, colWidths=[2.2*inch, 1.3*inch, 0.8*inch, 1.5*inch])
+        escrow_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.lightblue),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 1), (-1, -1), 9)
+        ]))
+        story.append(escrow_table)
+        story.append(Spacer(1, 30))
+        
+        story.append(Paragraph("PAIRED ACCOUNTS & CARDS", styles['Heading2']))
+        
+        paired_accounts = [
+            f"ABC-{country_code}-INSTITUTIONAL-001",
+            f"ABC-{country_code}-OPERATIONAL-002",
+            f"ABC-{country_code}-BACKUP-003"
+        ]
+        
+        paired_cards = [
+            f"ABC-{country_code}-CORPORATE-PLATINUM-001",
+            f"ABC-{country_code}-BUSINESS-GOLD-002", 
+            f"ABC-{country_code}-INSTITUTIONAL-CARD-003"
+        ]
+        
+        digital_wallets = [
+            f"ABC-{country_code}-MOBILE-WALLET-001",
+            f"KORENET-ABC-{country_code}-WALLET-002",
+            f"ABC-{country_code}-INSTITUTIONAL-WALLET-003"
+        ]
+        
+        pairing_data = [["Type", "Identifier", "Status", "Limits"]]
+        
+        for account in paired_accounts:
+            pairing_data.append(["BANK_ACCOUNT", account, "ACTIVE", f"USD {vault_config['capacity_usd'] * 0.4:,.2f}"])
+        
+        for card in paired_cards:
+            pairing_data.append(["PAYMENT_CARD", card, "ACTIVE", f"USD {min(vault_config['capacity_usd'] * 0.01, 2000000):,.2f}"])
+        
+        for wallet in digital_wallets:
+            pairing_data.append(["DIGITAL_WALLET", wallet, "ACTIVE", "UNLIMITED"])
+        
+        pairing_table = Table(pairing_data, colWidths=[1.5*inch, 2.5*inch, 0.8*inch, 1*inch])
+        pairing_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.lightgreen),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 1), (-1, -1), 9)
+        ]))
+        story.append(pairing_table)
         story.append(Spacer(1, 30))
         
         story.append(Paragraph("60-DAY VERIFICATION PERIOD", styles['Heading2']))
