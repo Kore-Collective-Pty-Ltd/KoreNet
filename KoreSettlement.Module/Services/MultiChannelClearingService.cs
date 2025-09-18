@@ -43,7 +43,11 @@ namespace KoreSettlement.Module.Services
         public async Task<ClearingChannelResponse> InitializeClearingChannelAsync(ClearingChannelRequest request)
         {
             var clearingChannelKoreId = _koreIdService.GenerateKoreId(KoreIdType.ClearingChannel);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("ClearingChannelInitialization", new
             {
                 clearingChannelKoreId = clearingChannelKoreId,
@@ -52,7 +56,11 @@ namespace KoreSettlement.Module.Services
                 jurisdiction = request.Jurisdiction
             });
 
+<<<<<<< HEAD
             _logger.LogInformation("Initializing clearing channel {ClearingChannelKoreId} for {ChannelType} in {Jurisdiction}",
+=======
+            _logger.LogInformation("Initializing clearing channel {ClearingChannelKoreId} for {ChannelType} in {Jurisdiction}", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 clearingChannelKoreId, request.ChannelType, request.Jurisdiction);
 
             var channelInfo = new ClearingChannelInfo
@@ -85,7 +93,11 @@ namespace KoreSettlement.Module.Services
         public async Task<CbdcBridgeResponse> ProcessCbdcTransferAsync(CbdcBridgeRequest request)
         {
             var bridgeKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("CbdcBridgeTransfer", new
             {
                 bridgeKoreId = bridgeKoreId,
@@ -96,7 +108,11 @@ namespace KoreSettlement.Module.Services
                 centralBankKoreId = request.CentralBankKoreId
             });
 
+<<<<<<< HEAD
             _logger.LogInformation("Processing CBDC transfer {BridgeKoreId} for {CbdcType} amount {Amount}",
+=======
+            _logger.LogInformation("Processing CBDC transfer {BridgeKoreId} for {CbdcType} amount {Amount}", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 bridgeKoreId, request.CbdcType, request.Amount);
 
             var centralBankValidation = await ValidateCentralBankConnectionAsync(request.CentralBankKoreId);
@@ -117,7 +133,11 @@ namespace KoreSettlement.Module.Services
         public async Task<CentralBankIntegrationResponse> ConnectToCentralBankAsync(CentralBankIntegrationRequest request)
         {
             var connectionKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("CentralBankConnection", new
             {
                 connectionKoreId = connectionKoreId,
@@ -127,7 +147,11 @@ namespace KoreSettlement.Module.Services
                 cbdcSupport = request.CbdcSupport
             });
 
+<<<<<<< HEAD
             _logger.LogInformation("Connecting to central bank {CentralBankKoreId} - {BankName} in {Jurisdiction}",
+=======
+            _logger.LogInformation("Connecting to central bank {CentralBankKoreId} - {BankName} in {Jurisdiction}", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 request.CentralBankKoreId, request.BankName, request.Jurisdiction);
 
             var connectionInfo = new CentralBankConnection
@@ -160,7 +184,11 @@ namespace KoreSettlement.Module.Services
         public async Task<SevenTimesClearingResponse> ExecuteSevenTimesClearingAsync(SevenTimesClearingRequest request)
         {
             var clearingCycleKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("SevenTimesClearingExecution", new
             {
                 clearingCycleKoreId = clearingCycleKoreId,
@@ -169,7 +197,11 @@ namespace KoreSettlement.Module.Services
                 transactionCount = request.TransactionKoreIds.Count
             });
 
+<<<<<<< HEAD
             _logger.LogInformation("Executing 7x clearing cycle {ClearingCycleKoreId} #{CycleNumber} with {TransactionCount} transactions",
+=======
+            _logger.LogInformation("Executing 7x clearing cycle {ClearingCycleKoreId} #{CycleNumber} with {TransactionCount} transactions", 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 clearingCycleKoreId, request.CycleNumber, request.TransactionKoreIds.Count);
 
             var clearingResults = new List<ClearingResult>();
@@ -232,9 +264,15 @@ namespace KoreSettlement.Module.Services
         private async Task<CentralBankValidation> ValidateCentralBankConnectionAsync(string centralBankKoreId)
         {
             await Task.Delay(10);
+<<<<<<< HEAD
 
             var isConnected = _centralBankConnections.ContainsKey(centralBankKoreId);
 
+=======
+            
+            var isConnected = _centralBankConnections.ContainsKey(centralBankKoreId);
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new CentralBankValidation
             {
                 IsValid = isConnected,
@@ -246,10 +284,17 @@ namespace KoreSettlement.Module.Services
         private async Task<CbdcValidation> ValidateCbdcTypeAsync(string cbdcType)
         {
             await Task.Delay(5);
+<<<<<<< HEAD
 
             var supportedCbdcs = new[] { "USD_CBDC", "EUR_CBDC", "GBP_CBDC", "JPY_CBDC", "CNY_CBDC" };
             var isSupported = Array.Exists(supportedCbdcs, c => c == cbdcType);
 
+=======
+            
+            var supportedCbdcs = new[] { "USD_CBDC", "EUR_CBDC", "GBP_CBDC", "JPY_CBDC", "CNY_CBDC" };
+            var isSupported = Array.Exists(supportedCbdcs, c => c == cbdcType);
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new CbdcValidation
             {
                 IsValid = isSupported,
@@ -261,10 +306,17 @@ namespace KoreSettlement.Module.Services
         private async Task<CbdcTransferExecution> ExecuteCbdcTransferAsync(CbdcBridgeRequest request, string bridgeKoreId)
         {
             await Task.Delay(100);
+<<<<<<< HEAD
 
             var transactionHash = $"CBDC_{DateTime.UtcNow:yyyyMMddHHmmss}_{new Random().Next(100000, 999999)}";
             var centralBankRef = $"CB_{request.CbdcType}_{DateTime.UtcNow:yyyyMMddHHmmss}";
 
+=======
+            
+            var transactionHash = $"CBDC_{DateTime.UtcNow:yyyyMMddHHmmss}_{new Random().Next(100000, 999999)}";
+            var centralBankRef = $"CB_{request.CbdcType}_{DateTime.UtcNow:yyyyMMddHHmmss}";
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new CbdcTransferExecution
             {
                 Success = true,
@@ -278,7 +330,11 @@ namespace KoreSettlement.Module.Services
         private async Task<ClearingResult> ProcessClearingTransactionAsync(string transactionKoreId, string clearingChannelKoreId)
         {
             await Task.Delay(50);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new ClearingResult
             {
                 TransactionKoreId = transactionKoreId,
@@ -292,14 +348,22 @@ namespace KoreSettlement.Module.Services
         private List<string> GetSupportedOperations(ClearingChannelInfo channelInfo)
         {
             var operations = new List<string>();
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (channelInfo.SwiftEnabled) operations.Add("SWIFT_MT103");
             if (channelInfo.AchEnabled) operations.Add("ACH_CREDIT");
             if (channelInfo.Iso20022Enabled) operations.Add("ISO20022_PACS");
             if (channelInfo.SepaEnabled) operations.Add("SEPA_INSTANT");
             if (channelInfo.RtpEnabled) operations.Add("RTP_CREDIT");
             if (channelInfo.BlockchainEnabled) operations.Add("BLOCKCHAIN_TRANSFER");
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return operations;
         }
 
@@ -319,18 +383,30 @@ namespace KoreSettlement.Module.Services
         private async Task<double> CalculateChannelHealthAsync(ClearingChannelInfo channelInfo)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
             var baseHealth = 100.0;
             var ageInHours = (DateTime.UtcNow - channelInfo.CreatedTimestamp).TotalHours;
             var healthDegrade = Math.Min(ageInHours * 0.1, 10.0);
 
+=======
+            
+            var baseHealth = 100.0;
+            var ageInHours = (DateTime.UtcNow - channelInfo.CreatedTimestamp).TotalHours;
+            var healthDegrade = Math.Min(ageInHours * 0.1, 10.0);
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return Math.Max(baseHealth - healthDegrade, 85.0);
         }
 
         private async Task<ThroughputMetrics> GetThroughputMetricsAsync(string clearingChannelKoreId)
         {
             await Task.Delay(1);
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new ThroughputMetrics
             {
                 TransactionsPerSecond = new Random().Next(100, 1000),

@@ -32,7 +32,7 @@ SETTLEMENT_DATA = {
 def generate_jwt_token():
     """Generate a proper JWT token for KoreNet authentication"""
     try:
-        secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+        secret_key = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
         issuer = "korenet.cloud"
         audience = "api.korenet.cloud"
         
@@ -176,10 +176,6 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Please check KoreNet API logs for details")
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
 Execute $150M USD FIToFI Customer Credit Transfer
 Real settlement between KORENETVXXX and CHASUS33XXX
 """

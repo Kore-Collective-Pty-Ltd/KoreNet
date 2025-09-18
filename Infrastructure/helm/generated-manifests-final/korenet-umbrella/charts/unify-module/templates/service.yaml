@@ -1,13 +1,13 @@
 ---
-# Source: korenet-umbrella/charts/unify-module/templates/service.yaml
+# Source: korenet-umbrella/charts/unify/templates/service.yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: korenet-enterprise-unify-module
+  name: korenet-unify
   labels:
-    helm.sh/chart: unify-module-1.0.0
-    app.kubernetes.io/name: unify-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: unify-1.0.0
+    app.kubernetes.io/name: unify
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
 spec:
@@ -18,5 +18,5 @@ spec:
       protocol: TCP
       name: http
   selector:
-    app.kubernetes.io/name: unify-module
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/name: unify
+    app.kubernetes.io/instance: korenet

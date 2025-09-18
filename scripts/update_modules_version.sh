@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODULES_JSON="$REPO_ROOT/modules.json"
-NEW_TAG="${1:-4.5.2}"
+NEW_TAG="${1:-7.7.7}"
 OUT="${2:-$REPO_ROOT/modules.json}"
 
 if ! command -v jq >/dev/null 2>&1; then

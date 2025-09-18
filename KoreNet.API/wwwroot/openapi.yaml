@@ -1,3 +1,5 @@
+
+
 openapi: 3.1.0
 info:
   title: KoreNet & KoreVault API
@@ -396,8 +398,61 @@ components:
           pattern: '^0x[a-fA-F0-9]{40}$|^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$'
         amount:
           type: string
-          pattern: '^[0-9]+(\.[0-9]+)?$'
-        chain:
+
+
+  /api/settlement/complete:
+    post:
+      summary: Complete settlement workflow and generate artifacts
+      operationId: completeSettlement
+      tags:
+        - Transfers
+      security:
+        - Jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [uetr, pid]
+              properties:
+                uetr:
+                  type: string
+                pid:
+                  type: string
+                forceComplete:
+                  type: boolean
+                  default: false
+                dryRun:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: Orchestration result with artifacts and events
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  koreId:
+                    type: string
+                  artifacts:
+                    type: array
+                    items:
+                      type: object
+                  events:
+                    type: array
+                    items:
+                      type: string
+                  meta:
+                    type: object
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
           type: string
           enum:
             - ethereum
@@ -553,7 +608,6 @@ components:
       schema:
         type: integer
 
-paths:
   /customers:
     post:
       summary: Create customer (KYC kick-off)
@@ -583,6 +637,58 @@ paths:
           headers:
             Location:
               schema:
+  /api/v1/postpaymentreport:
+    post:
+      summary: Generate comprehensive post-payment document pack (consolidated PDF) by UETR/PID
+      operationId: generatePostPaymentReport
+      tags:
+        - Transfers
+      security:
+        - Jwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                Uetr:
+                  type: string
+                Pid:
+                  type: string
+                ForceComplete:
+                  type: boolean
+                  default: false
+              required:
+                - Uetr
+                - Pid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Status:
+                    type: string
+                  KoreId:
+                    type: string
+                  Artifacts:
+                    type: array
+                    items:
+                      type: object
+                  Events:
+                    type: array
+                    items:
+                      type: string
+                  Meta:
+                    type: object
+                  ConsolidatedPdfUri:
+                    type: string
+                  ConsolidatedPdfFilename:
+                    type: string
+
                 type: string
                 format: uri
               description: URL of the created customer

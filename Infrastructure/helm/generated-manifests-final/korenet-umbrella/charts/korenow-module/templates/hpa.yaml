@@ -1,20 +1,20 @@
 ---
-# Source: korenet-umbrella/charts/korenow-module/templates/hpa.yaml
+# Source: korenet-umbrella/charts/korenow/templates/hpa.yaml
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: korenet-enterprise-korenow-module
+  name: korenet-korenow
   labels:
-    helm.sh/chart: korenow-module-1.0.0
-    app.kubernetes.io/name: korenow-module
-    app.kubernetes.io/instance: korenet-enterprise
+    helm.sh/chart: korenow-1.0.0
+    app.kubernetes.io/name: korenow
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.8"
     app.kubernetes.io/managed-by: Helm
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: korenet-enterprise-korenow-module
+    name: korenet-korenow
   minReplicas: 1
   maxReplicas: 3
   metrics:

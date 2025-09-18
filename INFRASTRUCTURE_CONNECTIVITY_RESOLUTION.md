@@ -16,7 +16,7 @@ Despite implementing multiple Azure infrastructure fixes, external connectivity 
 - **Tenant**: c44685be-fd01-4433-a3b6-c46d3e11b82c
 
 ### ✅ Azure NSG Configuration
-- **Resource Group**: MC_KoreNet-RG_korenet-cluster_eastus
+- **Resource Group**: MC_korenet_korenet-cluster_eastus
 - **NSG Name**: aks-agentpool-30761937-nsg
 - **Existing Rules**: 
   - k8s-azure-lb_allow_IPv4_556f7044ec033071ec0dfcf7cd85bc93 (Priority 500, Allow Internet → 51.8.19.83)
@@ -124,7 +124,7 @@ The user has provided specific technical corrections and confirmed all services 
 ### NSG Rule Creation Attempt
 ```
 Current IP: 52.183.72.253
-Resource Group: MC_KoreNet-RG_korenet-cluster_eastus
+Resource Group: MC_korenet_korenet-cluster_eastus
 NSG Name: aks-agentpool-30761937-nsg
 Result: Operation returned an invalid status 'Bad Request'
 ```

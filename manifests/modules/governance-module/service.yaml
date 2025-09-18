@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: governance-module
+  name: governance
   namespace: default
   labels:
-    app: governance-module
+    app: governance
 spec:
   type: ClusterIP
   selector:
-    app: governance-module
+    app: governance
   ports:
     - name: http
       port: 80

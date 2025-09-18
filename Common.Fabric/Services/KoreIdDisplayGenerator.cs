@@ -16,12 +16,21 @@ namespace Common.Fabric.Services
 
     public class KoreIdDisplayGenerator : IKoreIdDisplayGenerator
     {
+<<<<<<< HEAD
         private readonly IKoreIdService _koreIdService;
         private readonly ILogger<KoreIdDisplayGenerator> _logger;
 
         public KoreIdDisplayGenerator(IKoreIdService koreIdService, ILogger<KoreIdDisplayGenerator> logger)
         {
             _koreIdService = koreIdService;
+=======
+        private readonly IKoreIdDisplayService _displayService;
+        private readonly ILogger<KoreIdDisplayGenerator> _logger;
+
+        public KoreIdDisplayGenerator(IKoreIdDisplayService displayService, ILogger<KoreIdDisplayGenerator> logger)
+        {
+            _displayService = displayService;
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             _logger = logger;
         }
 
@@ -29,7 +38,11 @@ namespace Common.Fabric.Services
         {
             try
             {
+<<<<<<< HEAD
                 var displayId = await _koreIdService.GenerateKoreIdDisplayAsync(idType, null, currency);
+=======
+                var displayId = await _displayService.GenerateKoreIdDisplayAsync(idType, null, currency);
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 _logger.LogInformation("Generated KoreID Display: {DisplayId}", displayId);
                 return displayId;
             }
@@ -42,7 +55,11 @@ namespace Common.Fabric.Services
 
         public async Task<bool> ValidateDisplayIdAsync(string displayId)
         {
+<<<<<<< HEAD
             return await _koreIdService.ValidateKoreIdDisplayAsync(displayId);
+=======
+            return await _displayService.ValidateKoreIdDisplayAsync(displayId);
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         public async Task<string> GenerateVaultDisplayIdAsync()

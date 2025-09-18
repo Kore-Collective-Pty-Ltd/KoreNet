@@ -3,7 +3,7 @@ enabled: true
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/korebridge-module
+  repository: korenetsacr.azurecr.io/korebridge-module
   pullPolicy: Always
   tag: "4.5.2"
 
@@ -25,9 +25,9 @@ securityContext:
   capabilities:
     drop:
     - ALL
-  readOnlyRootFilesystem: true
-  runAsNonRoot: true
-  runAsUser: 1000
+  readOnlyRootFilesystem: false
+  runAsNonRoot: false
+  runAsUser: 0
   seccompProfile:
     type: RuntimeDefault
 

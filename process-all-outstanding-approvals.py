@@ -184,8 +184,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Process All Outstanding Approvals for Bryan and GeneralBenjii

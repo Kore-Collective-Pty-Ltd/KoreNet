@@ -3,11 +3,11 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korenet-enterprise-paylockx-monitor
+  name: korenet-paylockx-monitor
   labels:
     helm.sh/chart: paylockx-monitor-1.0.0
     app.kubernetes.io/name: paylockx-monitor
-    app.kubernetes.io/instance: korenet-enterprise
+    app.kubernetes.io/instance: korenet
     app.kubernetes.io/version: "1.0.0"
     app.kubernetes.io/managed-by: Helm
   annotations:
@@ -32,6 +32,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: korenet-enterprise-paylockx-monitor
+                name: korenet-paylockx-monitor
                 port:
                   number: 80

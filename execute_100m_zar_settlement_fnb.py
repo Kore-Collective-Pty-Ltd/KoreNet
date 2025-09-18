@@ -176,8 +176,6 @@ if __name__ == "__main__":
     else:
         print("\n💥 SETTLEMENT EXECUTION FAILED")
         print("Check KoreNet API configuration and try again")
-||||||| merged common ancestors
-=======
 #!/usr/bin/env python3
 """
 Execute R100,002,008 ZAR FIToFI Customer Credit Transfer to Corporate Cashman Account at First National Bank
