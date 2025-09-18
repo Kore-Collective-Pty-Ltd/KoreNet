@@ -72,7 +72,7 @@ spec:
   tls:
     - hosts:
         - treasury.korenet.cloud
-      secretName: korenet-api-tls
+      secretName: wildcardcloudcert
   rules:
     - host: treasury.korenet.cloud
       http:

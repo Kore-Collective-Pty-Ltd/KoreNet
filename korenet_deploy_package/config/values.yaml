@@ -325,7 +325,7 @@ korenet-api:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -355,7 +355,7 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - "globalmesh.korenet.cloud"
 
@@ -1124,7 +1124,7 @@ korevault-module:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - vault.korenet.cloud
 
@@ -1243,7 +1243,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
     tls:
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
         hosts:
           - stripe.korenet.cloud
           - hooks.korenet.cloud
