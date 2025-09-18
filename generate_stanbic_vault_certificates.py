@@ -72,6 +72,7 @@ class StanbicVaultCertificateGenerator:
         story.append(Spacer(1, 20))
         
         story.append(Paragraph("VAULT INFORMATION", self.styles['SectionHeader']))
+        vault_balance = vault_config.get('balance', 0)
         vault_data = [
             ["Vault Local Bank ID", vault_config.get('vault_local_bank_id', 'N/A')],
             ["Bank Name", "Stanbic Bank Uganda Limited"],
@@ -79,7 +80,9 @@ class StanbicVaultCertificateGenerator:
             ["Correspondent Bank", "Citibank New York (CITIUS33XXX)"],
             ["Certificate Type", vault_config.get('certificate_type', 'INSTITUTIONAL_VAULT')],
             ["Status", vault_config.get('status', 'ACTIVE')],
-            ["Current Balance", f"USD {vault_config.get('balance', 0):,.2f}"],
+            ["Current Balance", f"USD {vault_balance:,.2f}"],
+            ["Escrow Balance", f"USD {vault_balance * 0.1:,.2f}"],
+            ["Authorization Level", "MULTI_SIGNATURE_REQUIRED"],
             ["Certificate Reference", vault_config.get('certificate_reference', 'N/A')]
         ]
         
@@ -95,6 +98,84 @@ class StanbicVaultCertificateGenerator:
             ('GRID', (0, 0), (-1, -1), 1, colors.black)
         ]))
         story.append(vault_table)
+        story.append(Spacer(1, 20))
+        
+        story.append(Paragraph("ESCROW ACCOUNTS", self.styles['SectionHeader']))
+        
+        local_bank_id = vault_config.get('vault_local_bank_id', 'N/A')
+        amount_code = local_bank_id.split('-')[-2] if '-' in local_bank_id else '100M'
+        escrow_accounts = [
+            f"STANBIC-ESCROW-{amount_code}-001",
+            f"UGANDA-TRUST-{amount_code}-001",
+            f"INSTITUTIONAL-ESCROW-{amount_code}"
+        ]
+        
+        escrow_data = [["Escrow Account", "Balance", "Status", "Purpose"]]
+        for i, account in enumerate(escrow_accounts):
+            balance = f"USD {vault_balance * 0.033:,.2f}"
+            status = "ACTIVE"
+            purposes = ["SETTLEMENT_GUARANTEE", "COMPLIANCE_RESERVE", "OPERATIONAL_BUFFER"]
+            escrow_data.append([account, balance, status, purposes[i]])
+        
+        escrow_table = Table(escrow_data, colWidths=[2.2*inch, 1.3*inch, 0.8*inch, 1.5*inch])
+        escrow_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.lightblue),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 1), (-1, -1), 9)
+        ]))
+        story.append(escrow_table)
+        story.append(Spacer(1, 20))
+        
+        story.append(Paragraph("PAIRED ACCOUNTS & CARDS", self.styles['SectionHeader']))
+        
+        paired_accounts = [
+            "9030018774606",  # Real Sunnex
+            "9030025516612",  # Alpha Refinery
+            f"STANBIC-BACKUP-{amount_code}-001"
+        ]
+        
+        paired_cards = [
+            "STANBIC-CORPORATE-PLATINUM-001",
+            "STANBIC-BUSINESS-GOLD-002", 
+            "STANBIC-INSTITUTIONAL-CARD-003"
+        ]
+        
+        digital_wallets = [
+            "STANBIC-MOBILE-WALLET-001",
+            "KORENET-VAULT-WALLET-002",
+            "UGANDA-INSTITUTIONAL-WALLET-003"
+        ]
+        
+        pairing_data = [["Type", "Identifier", "Status", "Limits"]]
+        
+        for account in paired_accounts:
+            pairing_data.append(["BANK_ACCOUNT", account, "ACTIVE", f"USD {vault_balance * 0.5:,.2f}"])
+        
+        for card in paired_cards:
+            pairing_data.append(["PAYMENT_CARD", card, "ACTIVE", f"USD {min(vault_balance * 0.01, 1000000):,.2f}"])
+        
+        for wallet in digital_wallets:
+            pairing_data.append(["DIGITAL_WALLET", wallet, "ACTIVE", "UNLIMITED"])
+        
+        pairing_table = Table(pairing_data, colWidths=[1.5*inch, 2.5*inch, 0.8*inch, 1*inch])
+        pairing_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, 0), 10),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.lightgreen),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 1), (-1, -1), 9)
+        ]))
+        story.append(pairing_table)
         story.append(Spacer(1, 20))
         
         story.append(Paragraph("60-DAY VERIFIABLE LEDGER SUMMARY", self.styles['SectionHeader']))
