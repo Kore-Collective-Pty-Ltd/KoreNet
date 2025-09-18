@@ -1,0 +1,144 @@
+{
+  "certificate_type": "ENHANCED_FNB_VAULT_CERTIFICATE",
+  "generation_timestamp": "2025-09-18T08:02:28.493301Z",
+  "certificate_id": "FNB-CERT-FNB-20B-DIXON-WITHDRAWAL-20250918_080228",
+  "basic_vault_information": {
+    "vault_id": "fnb-20b-drawdown-20250829-0001",
+    "payment_id": "FNB-20B-DIXON-WITHDRAWAL",
+    "bank_name": "First National Bank",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "250655",
+    "local_bank_id": "FNB-20000M-001",
+    "account_number": "63172234460",
+    "beneficiary": "Dixon Attorneys",
+    "currency": "ZAR",
+    "amount": 20000000000.0,
+    "status": "ACTIVE",
+    "authorization_level": "ULTRA_HIGH_VALUE_MULTI_SIG"
+  },
+  "escrow_information": {
+    "escrow_enabled": true,
+    "escrow_accounts": [
+      "DIXON-ESCROW-001",
+      "FNB-TRUST-ACCOUNT-001"
+    ],
+    "escrow_features": [
+      "STP_ENABLED",
+      "LEDGER_SYNC",
+      "REAL_TIME_PROCESSING",
+      "MULTI_SIGNATURE_RELEASE",
+      "COMPLIANCE_MONITORING"
+    ],
+    "escrow_balances": {
+      "DIXON-ESCROW-001": "ZAR 2,000,000,000.00",
+      "FNB-TRUST-ACCOUNT-001": "ZAR 2,000,000,000.00"
+    },
+    "escrow_authorization": {
+      "release_threshold": "MULTI_SIGNATURE_REQUIRED",
+      "authorized_signers": [
+        "Bryan Maiden",
+        "General Benjii",
+        "settlement.executor@korenet.vip",
+        "vault.manager@korenet.vip"
+      ],
+      "minimum_signatures": 2,
+      "emergency_override": true
+    }
+  },
+  "paired_accounts_information": {
+    "paired_accounts": [
+      "6304 2640 359",
+      "63172234460"
+    ],
+    "account_types": {
+      "6304 2640 359": "BUSINESS_CURRENT",
+      "63172234460": "BUSINESS_CURRENT"
+    },
+    "account_status": {
+      "6304 2640 359": "ACTIVE",
+      "63172234460": "ACTIVE"
+    },
+    "pairing_features": [
+      "AUTOMATIC_SWEEP",
+      "BALANCE_MONITORING",
+      "OVERDRAFT_PROTECTION",
+      "REAL_TIME_SYNC"
+    ]
+  },
+  "cards_and_wallets": {
+    "paired_cards": [
+      "FNB-BUSINESS-CARD-001",
+      "DIXON-CORPORATE-CARD"
+    ],
+    "card_types": {
+      "FNB-BUSINESS-CARD-001": "BUSINESS_CARD",
+      "DIXON-CORPORATE-CARD": "BUSINESS_CARD"
+    },
+    "card_limits": {
+      "FNB-BUSINESS-CARD-001": "ZAR 1,000,000.00",
+      "DIXON-CORPORATE-CARD": "ZAR 1,000,000.00"
+    },
+    "digital_wallets": [
+      "FNB-DIGITAL-WALLET-001",
+      "KORENET-VAULT-WALLET"
+    ],
+    "wallet_features": [
+      "MOBILE_ACCESS",
+      "BIOMETRIC_SECURITY",
+      "REAL_TIME_NOTIFICATIONS",
+      "TRANSACTION_LIMITS"
+    ]
+  },
+  "fund_location_details": {
+    "current_location": "FNB Core Banking System",
+    "ledger_area": "INSTITUTIONAL_ACCOUNT_LEDGER",
+    "settlement_system": "SARB_SAMOS",
+    "clearing_house": "SOUTH_AFRICAN_RTGS",
+    "correspondent_banks": [
+      "Standard Bank SA",
+      "ABSA Bank"
+    ],
+    "fund_status": "SETTLED_AND_AVAILABLE",
+    "verification_methods": [
+      "SWIFT_INQUIRY",
+      "BANK_STATEMENT_VERIFICATION",
+      "VAULT_BALANCE_CHECK",
+      "ESCROW_ACCOUNT_VERIFICATION"
+    ]
+  },
+  "compliance_and_security": {
+    "aml_status": "CLEARED",
+    "kyc_verification": "COMPLETED",
+    "sanctions_screening": "PASSED",
+    "regulatory_compliance": "SARB_COMPLIANT",
+    "audit_trail": "BLOCKCHAIN_ANCHORED",
+    "security_features": [
+      "MULTI_SIGNATURE_AUTHORIZATION",
+      "BIOMETRIC_VERIFICATION",
+      "REAL_TIME_MONITORING",
+      "FRAUD_DETECTION",
+      "QUANTUM_ENCRYPTION"
+    ]
+  },
+  "contact_information": {
+    "fnb_business_banking": "087 575 9404",
+    "fnb_treasury": "011 371 2000",
+    "fnb_swift_operations": "011 371 3000",
+    "fnb_customer_care": "087 575 9405",
+    "email_business": "businessbanking@fnb.co.za",
+    "email_treasury": "treasury@fnb.co.za",
+    "email_swift": "swiftops@fnb.co.za",
+    "korenet_support": "support@korenet.cloud",
+    "emergency_contact": "011 712 1800"
+  },
+  "verification_instructions": {
+    "step_1": "Call FNB Business Banking at 087 575 9404",
+    "step_2": "Provide account number: 63172234460",
+    "step_3": "Reference KoreID: KORE-TXN-FNB-20250829091452",
+    "step_4": "Verify amount: ZAR 20,000,000,000.00",
+    "step_5": "Request written confirmation",
+    "step_6": "Verify escrow account balances",
+    "step_7": "Check paired account status",
+    "step_8": "Confirm vault certificate validity"
+  }
+}
