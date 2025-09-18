@@ -12,7 +12,7 @@ variables:
   buildConfiguration: 'Release'
   azureSubscription: 'KoreNet-Production'
   appServiceName: 'WebhooksAPI'
-  resourceGroupName: 'KoreNet-RG'
+  resourceGroupName: 'korenet'
 
 stages:
 - stage: Build

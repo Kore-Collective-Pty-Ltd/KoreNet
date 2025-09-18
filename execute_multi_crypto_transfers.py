@@ -1,4 +1,7 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 #!/usr/bin/env python3
 """
 Execute real multi-cryptocurrency transfers: USDT TRC20, BTC, USDT (ETH), BNB, ETH
@@ -211,6 +214,7 @@ def main():
 if __name__ == "__main__":
     success = main()
     sys.exit(0 if success else 1)
+<<<<<<< HEAD
 ||||||| merged common ancestors
 =======
 #!/usr/bin/env python3
@@ -431,3 +435,5 @@ if __name__ == "__main__":
     success = main()
     sys.exit(0 if success else 1)
 >>>>>>> origin/main
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers

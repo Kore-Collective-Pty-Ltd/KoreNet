@@ -24,7 +24,7 @@ This guide provides instructions for deploying KoreNet.API to Azure App Service 
 ```bash
 # Deploy using Azure CLI
 az deployment group create \
-  --resource-group KoreNet-RG \
+  --resource-group korenet \
   --template-file Infrastructure/bicep/app-service.bicep \
   --parameters location="East US"
 ```
@@ -53,7 +53,7 @@ zip -r ../korenet-api.zip .
 
 # Deploy using Azure CLI
 az webapp deployment source config-zip \
-  --resource-group KoreNet-RG \
+  --resource-group korenet \
   --name WebhooksAPI \
   --src korenet-api.zip
 ```

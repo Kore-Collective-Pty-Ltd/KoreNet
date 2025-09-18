@@ -18,7 +18,7 @@ def execute_direct_wise_transfer():
     headers = {
         'Authorization': f'Bearer {wise_api_token}',
         'Content-Type': 'application/json',
-        'User-Agent': 'KoreNet-Enterprise/1.0'
+        'User-Agent': 'korenet/1.0'
     }
     
     print(f"Profile ID: {profile_id}")
@@ -148,7 +148,7 @@ def execute_direct_wise_transfer():
     headers = {
         'Authorization': f'Bearer {wise_api_token}',
         'Content-Type': 'application/json',
-        'User-Agent': 'KoreNet-Enterprise/1.0'
+        'User-Agent': 'korenet/1.0'
     }
     
     print(f"Profile ID: {profile_id}")

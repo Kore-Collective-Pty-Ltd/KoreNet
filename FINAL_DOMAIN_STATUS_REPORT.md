@@ -126,8 +126,8 @@ python3 check_domain_status.py
 - **Records**: 35 A records successfully deployed
 
 ### Azure Resources
-- **Resource Group**: KoreNet-RG
-- **DNS Zone ID**: `/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/KoreNet-RG/providers/Microsoft.Network/dnsZones/korenet.cloud`
+- **Resource Group**: korenet
+- **DNS Zone ID**: `/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenet/providers/Microsoft.Network/dnsZones/korenet.cloud`
 - **Subscription**: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
 
 ### Verification Commands

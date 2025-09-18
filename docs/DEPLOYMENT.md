@@ -7,19 +7,19 @@ Prereqs
 - AKS: Resource Group korenetprod, Cluster akskoreneet, Context akskoreneet
 - Namespace: default
 - Helm release: korenet
-- ACR: korenetsacr.azurecr.io with images tagged 4.5.2
+- ACR: korenetsacr.azurecr.io with images tagged 7.7.7
 - TLS secrets: korenetcloud (*.korenet.cloud), korenetvip (*.korenet.vip)
 
 Values override
-- config/values.production.yaml pins image tag 4.5.2:
-  - global.imageTag: "4.5.2"
-  - korenet-api.image.tag: "4.5.2"
+- config/values.production.yaml pins image tag 7.7.7:
+  - global.imageTag: "7.7.7"
+  - korenet-api.image.tag: "7.7.7"
 
 Deploy
 1) Export env (example)
    export NAMESPACE=default
    export HELM_RELEASE=korenet
-   export IMAGE_TAG=4.5.2
+   export IMAGE_TAG=7.7.7
    # Optionally:
    export AKS_RG=korenetprod
    export AKS_CLUSTER=akskoreneet
@@ -34,7 +34,7 @@ Verification checklist
 - kubectl get pods -n default -> all Ready
 - kubectl get ing -n default -> ingresses created; TLS secrets bound (korenetcloud/korenetvip)
 - kubectl get deployments --all-namespaces -> counts across ALL namespaces
-- No ImagePullBackOff; if seen, ensure images exist at 4.5.2 in korenetsacr
+- No ImagePullBackOff; if seen, ensure images exist at 7.7.7 in korenetsacr
 
 Functional checks
 - Trigger a payment:
@@ -51,4 +51,4 @@ Troubleshooting
 
 Notes
 - Do not enable mocks/stubs in production
-- Use image tag 4.5.2 uniformly
+- Use image tag 7.7.7 uniformly

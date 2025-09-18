@@ -4,12 +4,17 @@ using System.Collections.Generic;
 using System.Linq;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+<<<<<<< HEAD
 using KoreChain.Validators.Services;
 
+=======
+using KoreChain.Validators;
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 using Microsoft.Extensions.Logging;
 
 namespace KorePulse.Module.Services
 {
+<<<<<<< HEAD
     public interface IValidatorCoordinatorService
     {
         Task<ValidatorHealthStatus> GetValidatorHealthStatusAsync();
@@ -20,6 +25,8 @@ namespace KorePulse.Module.Services
         public bool OverallHealthy { get; set; } = true;
     }
 
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
     public interface IKoreDoctorDiagnosticService
     {
         Task<DiagnosisResult> DiagnoseSystemHealthAsync();
@@ -34,10 +41,17 @@ namespace KorePulse.Module.Services
         private readonly ILogger<KoreDoctorDiagnosticService> _logger;
 
         public KoreDoctorDiagnosticService(
+<<<<<<< HEAD
             IEncryptionService encryption,
             IAuditTrail auditTrail,
             IValidatorCoordinatorService validatorCoordinator,
             ILogger<KoreDoctorDiagnosticService> logger)
+=======
+            IEncryptionService encryption, 
+            IAuditTrail auditTrail,
+            IValidatorCoordinatorService validatorCoordinator,
+            ILogger<KoreDoctorDiagnosticService> logger) 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             : base(encryption, auditTrail)
         {
             _validatorCoordinator = validatorCoordinator;
@@ -47,7 +61,11 @@ namespace KorePulse.Module.Services
         public async Task<DiagnosisResult> DiagnoseSystemHealthAsync()
         {
             var startTime = DateTime.UtcNow;
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 _logger.LogInformation("Starting comprehensive system health diagnosis");
@@ -72,9 +90,15 @@ namespace KorePulse.Module.Services
                 };
 
                 await LogDiagnosisAsync(diagnosis);
+<<<<<<< HEAD
 
                 _logger.LogInformation($"System health diagnosis completed in {diagnosis.DiagnosisTimeMs}ms with score {diagnosis.OverallHealthScore}");
 
+=======
+                
+                _logger.LogInformation($"System health diagnosis completed in {diagnosis.DiagnosisTimeMs}ms with score {diagnosis.OverallHealthScore}");
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return diagnosis;
             }
             catch (Exception ex)
@@ -87,7 +111,11 @@ namespace KorePulse.Module.Services
         public async Task<DiagnosisResult> DiagnoseFATFComplianceAsync(string koreId)
         {
             var startTime = DateTime.UtcNow;
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 _logger.LogInformation($"Diagnosing FATF compliance for KoreID: {koreId}");
@@ -113,12 +141,20 @@ namespace KorePulse.Module.Services
                     }).ToList(),
                     RecommendedTreatments = GenerateFATFTreatments(complianceViolations),
                     DiagnosisTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
+<<<<<<< HEAD
                     Severity = complianceViolations.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" :
+=======
+                    Severity = complianceViolations.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" : 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                               complianceViolations.Any(v => v.Severity == "HIGH") ? "HIGH" : "LOW"
                 };
 
                 await LogDiagnosisAsync(diagnosis);
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return diagnosis;
             }
             catch (Exception ex)
@@ -131,7 +167,11 @@ namespace KorePulse.Module.Services
         public async Task<DiagnosisResult> DiagnoseValidatorHealthAsync(string network = null)
         {
             var startTime = DateTime.UtcNow;
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 _logger.LogInformation($"Diagnosing validator health for network: {network ?? "ALL"}");
@@ -155,12 +195,20 @@ namespace KorePulse.Module.Services
                     ValidatorIssues = unhealthyValidators,
                     RecommendedTreatments = GenerateValidatorTreatments(unhealthyValidators),
                     DiagnosisTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
+<<<<<<< HEAD
                     Severity = unhealthyValidators.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" :
+=======
+                    Severity = unhealthyValidators.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" : 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                               unhealthyValidators.Any(v => v.Severity == "HIGH") ? "HIGH" : "LOW"
                 };
 
                 await LogDiagnosisAsync(diagnosis);
+<<<<<<< HEAD
 
+=======
+                
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return diagnosis;
             }
             catch (Exception ex)
@@ -173,7 +221,11 @@ namespace KorePulse.Module.Services
         public async Task<List<SystemAnomaly>> DetectAnomaliesAsync()
         {
             var anomalies = new List<SystemAnomaly>();
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 var auditEvents = await GetRecentAuditEventsAsync();
@@ -216,7 +268,11 @@ namespace KorePulse.Module.Services
         private async Task<List<FATFViolation>> DetectFATFViolationsAsync(string koreId, List<object> transactionHistory)
         {
             var violations = new List<FATFViolation>();
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             foreach (var transaction in transactionHistory)
             {
                 if (IsMissingVASPIdentifier(transaction))
@@ -238,11 +294,19 @@ namespace KorePulse.Module.Services
             return true;
         }
 
+<<<<<<< HEAD
         private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents,
             List<SystemAnomaly> anomalies, object complianceStatus)
         {
             var baseScore = 100.0;
 
+=======
+        private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents, 
+            List<SystemAnomaly> anomalies, object complianceStatus)
+        {
+            var baseScore = 100.0;
+            
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (anomalies.Any(a => a.Severity == "CRITICAL"))
                 baseScore -= 50.0;
             if (anomalies.Any(a => a.Severity == "HIGH"))
@@ -258,7 +322,11 @@ namespace KorePulse.Module.Services
             return new List<ComplianceIssue>();
         }
 
+<<<<<<< HEAD
         private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth,
+=======
+        private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth, 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             List<SystemAnomaly> anomalies, object complianceStatus)
         {
             var treatments = new List<TreatmentRecommendation>();
@@ -310,6 +378,7 @@ namespace KorePulse.Module.Services
 
         private async Task LogDiagnosisAsync(DiagnosisResult diagnosis)
         {
+<<<<<<< HEAD
 
             _logger.LogInformation("KoreDoctorDiagnosis: {DiagnosisId} {DiagnosisType} Score:{OverallHealthScore} Severity:{Severity} Time:{DiagnosisTimeMs}ms Anomalies:{AnomalyCount} Compliance:{ComplianceIssueCount} Treatments:{TreatmentCount}",
             diagnosis.DiagnosisId,
@@ -321,13 +390,30 @@ namespace KorePulse.Module.Services
             diagnosis.ComplianceIssues?.Count ?? 0,
             diagnosis.RecommendedTreatments?.Count ?? 0);
             await Task.CompletedTask;
+=======
+            await LogAsync("KoreDoctorDiagnosis", new
+            {
+                diagnosis.DiagnosisId,
+                diagnosis.DiagnosisType,
+                diagnosis.OverallHealthScore,
+                diagnosis.Severity,
+                diagnosis.DiagnosisTimeMs,
+                AnomalyCount = diagnosis.DetectedAnomalies?.Count ?? 0,
+                ComplianceIssueCount = diagnosis.ComplianceIssues?.Count ?? 0,
+                TreatmentCount = diagnosis.RecommendedTreatments?.Count ?? 0
+            });
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         private async Task LogAnomalyAsync(SystemAnomaly anomaly)
         {
+<<<<<<< HEAD
             _logger.LogWarning("SystemAnomaly: {AnomalyId} {Type} {Description} {Severity}",
                 anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
             await Task.CompletedTask;
+=======
+            await LogAsync("SystemAnomaly", anomaly);
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         private async Task<object> AssessComplianceStatusAsync()

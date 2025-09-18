@@ -3,7 +3,10 @@ using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Microsoft.Extensions.Configuration;
+<<<<<<< HEAD
 using KoreChain.Validators.Types;
+=======
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
 namespace KoreChain.Validators.Services
 {
@@ -31,13 +34,18 @@ namespace KoreChain.Validators.Services
         {
         }
 
+<<<<<<< HEAD
         protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateMockTransaction(string toAddress, double amount, string currency)
+=======
+        protected async Task<ValidatorTransactionResult> CreateMockTransaction(string toAddress, double amount, string currency)
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var transactionData = $"{toAddress}_{amount}_{currency}_{timestamp}";
             var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionData));
             var transactionHash = Convert.ToHexString(hash).ToLower();
 
+<<<<<<< HEAD
             await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new
             {
                 action = "CreateMockTransaction",
@@ -48,12 +56,24 @@ namespace KoreChain.Validators.Services
             });
 
             return new KoreChain.Validators.Types.ValidatorTransactionResult
+=======
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
+                action = "CreateMockTransaction", 
+                toAddress, 
+                amount, 
+                currency, 
+                transactionHash 
+            });
+
+            return new ValidatorTransactionResult
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             {
                 Success = true,
                 TransactionHash = transactionHash
             };
         }
 
+<<<<<<< HEAD
         protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress)
         {
             return await CreateRealEVMTransaction(toAddress, amount, currency, contractAddress);
@@ -92,6 +112,21 @@ namespace KoreChain.Validators.Services
             });
 
             return new KoreChain.Validators.Types.ValidatorTransactionResult
+=======
+        protected async Task<ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress)
+        {
+            return await CreateMockTransaction(toAddress, amount, currency);
+        }
+
+        public virtual async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
+        {
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
+                action = "ValidateTransaction", 
+                txHash 
+            });
+
+            return new ValidatorTransactionResult
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             {
                 Success = true,
                 TransactionHash = txHash
@@ -100,9 +135,14 @@ namespace KoreChain.Validators.Services
 
         public virtual async Task<bool> IsValidatorRunningAsync()
         {
+<<<<<<< HEAD
             await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new
             {
                 action = "HealthCheck"
+=======
+            await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new { 
+                action = "HealthCheck" 
+>>>>>>> origin/devin/1751987623-production-blockchain-transfers
             });
 
             return true;

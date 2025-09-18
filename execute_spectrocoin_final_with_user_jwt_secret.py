@@ -32,7 +32,7 @@ KORENET_API_URL = "https://api.korenet.cloud"
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-USER_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+USER_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
 
 def process_jwt_secret_like_program_cs(jwt_secret):
     """

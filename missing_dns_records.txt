@@ -1,0 +1,20 @@
+# DNS Configuration for GoDaddy
+# Target IP: 4.236.240.87 (Load Balancer)
+
+Required Configuration:
+@ (root)                 → 4.236.240.87
+
+Subdomains (inherit from @ record):
+korehq.korenet.cloud     → inherits from @ → 4.236.240.87
+quest.korenet.cloud      → inherits from @ → 4.236.240.87  
+one.korenet.cloud        → inherits from @ → 4.236.240.87
+watchdog.korenet.cloud   → inherits from @ → 4.236.240.87
+command.korenet.cloud    → inherits from @ → 4.236.240.87
+sentinel.korenet.cloud   → inherits from @ → 4.236.240.87
+doctor.korenet.cloud     → inherits from @ → 4.236.240.87
+
+Current Specific Records:
+api.korenet.cloud        → 20.87.80.64 (Azure App Service - specific CNAME)
+vault.korenet.cloud      → 4.236.240.87 (Load Balancer - specific A record)
+
+Note: Subdomains inherit DNS resolution from root @ record unless specifically overridden
