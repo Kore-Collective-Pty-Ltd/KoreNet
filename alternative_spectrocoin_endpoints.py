@@ -137,6 +137,7 @@ def test_alternative_transfer_endpoints():
                 json=scenario['data'],
                 headers=request_headers,
                 timeout=30,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             

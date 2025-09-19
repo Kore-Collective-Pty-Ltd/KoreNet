@@ -432,6 +432,7 @@ Invoice XI-KC2025-00120
                 json=drawdown_request,
                 headers=self.headers,
                 timeout=60,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
