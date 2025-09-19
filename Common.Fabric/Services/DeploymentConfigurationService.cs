@@ -60,14 +60,8 @@ namespace Common.Fabric.Services
                 var configJson = JsonSerializer.Serialize(config);
                 await _configManager.SetAsync($"deployment_config:{config.DeploymentId}", configJson);
                 _deploymentConfigs[config.DeploymentId] = config;
-<<<<<<< HEAD
-
-                await _auditTrail.LogAsync("deployment_config_stored", new
-                {
-=======
                 
                 await _auditTrail.LogAsync("deployment_config_stored", new { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     deploymentId = config.DeploymentId,
                     status = config.Status,
                     banksCount = config.GlobalBanks?.Count ?? 0,
@@ -92,11 +86,7 @@ namespace Common.Fabric.Services
                 using var httpClient = new HttpClient();
                 httpClient.BaseAddress = new Uri("https://admin.korenow.global/");
                 httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-DeploymentConfig/1.0");
-<<<<<<< HEAD
-
-=======
                 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var notificationPayload = new
                 {
                     eventType = "DEPLOYMENT_CONFIG_STORED",
@@ -105,25 +95,15 @@ namespace Common.Fabric.Services
                     timestamp = DateTime.UtcNow,
                     source = "KoreNet-VaultSetup"
                 };
-<<<<<<< HEAD
-
-=======
                 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var jsonContent = new StringContent(
                     JsonSerializer.Serialize(notificationPayload),
                     System.Text.Encoding.UTF8,
                     "application/json"
                 );
-<<<<<<< HEAD
-
-                var response = await httpClient.PostAsync("api/deployment-notifications", jsonContent);
-
-=======
                 
                 var response = await httpClient.PostAsync("api/deployment-notifications", jsonContent);
                 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (response.IsSuccessStatusCode)
                 {
                     _logger.LogInformation("Successfully notified KoreNow admin portal about deployment config {DeploymentId}", config.DeploymentId);
