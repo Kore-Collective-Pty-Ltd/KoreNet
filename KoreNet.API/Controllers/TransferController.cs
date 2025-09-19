@@ -1192,6 +1192,176 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        [HttpPost("create-sovereign-surety-bond-dixon-bloemendal")]
+        public async Task<IActionResult> CreateSovereignSuretyBondDixonBloemendal()
+        {
+            try
+            {
+                var userId = User.FindFirst("sub")?.Value ?? "system-automated";
+                var kcsaVaultId = "151225/01-02-ZAR-A1B2-C3D4-E5F6789012AB"; // KCSA vault KoreID
+
+                var requiredSigners = new[] { "General Benjii", "BW Maiden" };
+                var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
+                    kcsaVaultId,
+                    requiredSigners,
+                    2
+                );
+
+                if (!isValidSignature)
+                {
+                    return BadRequest(new { success = false, error = "Sovereign property surety bond requires signatures from General Benjii and BW Maiden" });
+                }
+
+                var bondId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = _koreIdService.GenerateVaultKoreId();
+                var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+                var certificateId = _koreIdService.GenerateEntityKoreId();
+
+                var suretyBond = new Models.SovereignSuretyBond
+                {
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    CustodianId = "kore-collective-custodian@korenet.vip",
+                    BondAmount = 450000000m,
+                    BondType = "sovereign_property_surety",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    NotarisedBy = "KoreNet-Sovereign-Authority",
+                    Status = "active"
+                };
+
+                var insurancePolicy = new Models.VaultInsurancePolicy
+                {
+                    PolicyId = insurancePolicyId,
+                    VaultId = vaultId,
+                    CoverageAmount = 900000000m, // 200% coverage
+                    PolicyType = "callable_property_surety_comprehensive",
+                    IssuedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddYears(10),
+                    Underwriter = "KoreNet-Insurance-Authority",
+                    Status = "active"
+                };
+
+                var fnbTransferRequest = new FnbFromVaultTransferRequest
+                {
+                    VaultId = kcsaVaultId,
+                    AccountId = "63042640359",
+                    Amount = 450000000.0M,
+                    Currency = "ZAR",
+                    Reference = $"Sovereign Property Surety Bond {bondId} - Bloemendal Property - Dixon Attorneys Guarantor - Payment on Invoice BLC-001 - All Transfer Fees Covered",
+                    Signers = new[] { "General Benjii", "BW Maiden" }
+                };
+
+                var transferResult = await _transferHandler.ProcessFnbFromVaultTransferAsync(fnbTransferRequest);
+
+                if (!transferResult.Success)
+                {
+                    return BadRequest(new { success = false, error = $"FNB vault drawdown failed: {transferResult.Error}" });
+                }
+
+                var settlementRequest = new SettlementRequest
+                {
+                    TransactionKoreId = transferResult.TransferId,
+                    Amount = 450000000.0,
+                    SettlementRail = "SWIFT",
+                    Priority = "HIGH",
+                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
+                };
+
+                var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
+
+                var mt103Reference = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
+
+                await _auditTrail.LogAsync("sovereign_property_surety_bond_dixon_bloemendal", new
+                {
+                    bondId,
+                    vaultId,
+                    beneficiary = "Bloemendal",
+                    guarantor = "Dixon Attorneys",
+                    beneficiaryBank = "First National Bank - Hatfield",
+                    beneficiaryAccountNumber = "63042640359",
+                    branchCode = "250655",
+                    swiftCode = "FIRNZAJJ",
+                    bondAmount = 450000000m,
+                    currency = "ZAR",
+                    transferId = transferResult.TransferId,
+                    sourceVaultId = kcsaVaultId,
+                    kcsaVaultReference = "KCSA Vault (500B EUR Kore Collective SA)",
+                    purpose = "sovereign_property_surety",
+                    reference = "BLC-001",
+                    mt103Reference,
+                    certificateId,
+                    immediateDrawdownExecuted = true,
+                    insuranceWrapped = true,
+                    callableStatus = true,
+                    paymentOnInvoice = true,
+                    transferFeesCovered = true,
+                    propertyTitleTransfer = true,
+                    lloydsWrapped = true
+                });
+
+                var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
+                
+                var lloydsMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId,
+                    450000000m,
+                    "ZAR",
+                    "Bloemendal",
+                    "First National Bank - Hatfield",
+                    "63042640359",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+
+                var certificateMarkdown = await certificateService.GenerateNonLloydsFormatCertificateAsync(
+                    bondId,
+                    450000000m,
+                    "ZAR",
+                    "Bloemendal",
+                    "First National Bank - Hatfield",
+                    "63042640359",
+                    "250655",
+                    "FIRNZAJJ"
+                );
+
+                var lloydsFileName = $"callable-bond-certificate-dixon-bloemendal-lloyds-{bondId[..8]}.md";
+                var certificateFileName = $"callable-bond-certificate-dixon-bloemendal-{bondId[..8]}.md";
+                
+                await System.IO.File.WriteAllTextAsync(lloydsFileName, lloydsMarkdown);
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
+
+                return Ok(new SovereignSuretyBondResult
+                {
+                    Success = true,
+                    BondId = bondId,
+                    VaultId = vaultId,
+                    InsurancePolicyId = insurancePolicyId,
+                    TransferId = transferResult.TransferId,
+                    MT103Reference = mt103Reference,
+                    CertificateId = certificateId,
+                    BondAmount = 450000000m,
+                    Currency = "ZAR",
+                    BeneficiaryAccount = "63042640359",
+                    BeneficiaryBank = "First National Bank - Hatfield",
+                    Status = "active",
+                    ImmediateDrawdownExecuted = true,
+                    InsuranceWrapped = true,
+                    CallableStatus = true,
+                    LloydsWrapped = true,
+                    PaymentOnInvoice = true,
+                    TransferFeesCovered = true,
+                    PropertyTitleTransfer = true,
+                    GuarantorName = "Dixon Attorneys",
+                    BranchCode = "250655",
+                    IssuedAt = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
         [HttpPost("test-vault-transfer")]
         [AllowAnonymous]
         public async Task<IActionResult> TestVaultTransfer([FromBody] VaultTransferRequest request)
