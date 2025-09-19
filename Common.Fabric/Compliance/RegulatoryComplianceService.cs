@@ -16,11 +16,7 @@ namespace Common.Fabric.Compliance
             _auditTrail = auditTrail;
         }
 
-<<<<<<< HEAD
         public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
-=======
-        public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, Guid vaultId)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             var issues = await GetComplianceIssuesAsync(jurisdiction, operationType, amount, vaultId);
             var isCompliant = issues.Count == 0;
@@ -37,11 +33,7 @@ namespace Common.Fabric.Compliance
             return isCompliant;
         }
 
-<<<<<<< HEAD
         public async Task<List<string>> GetComplianceIssuesAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
-=======
-        public async Task<List<string>> GetComplianceIssuesAsync(JurisdictionType jurisdiction, string operationType, double amount, Guid vaultId)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             var issues = new List<string>();
 
@@ -95,8 +87,6 @@ namespace Common.Fabric.Compliance
             return amount <= 1000000000;
         }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
         public async Task<bool> ValidateTreasuryPidCodeAsync(string pidCode, string operation, double amount, string currency)
         {
             var validPidCodes = new HashSet<string>
@@ -160,47 +150,6 @@ namespace Common.Fabric.Compliance
 
             return true;
         }
-
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
-=======
-        public async Task<ComplianceValidationResult> ValidateTransactionAsync(string transactionId, decimal amount, string currency, string jurisdiction)
-        {
-            var result = new ComplianceValidationResult
-            {
-                Region = jurisdiction,
-                IsCompliant = true,
-                ComplianceLevel = "STANDARD",
-                ValidatedAt = DateTime.UtcNow,
-                NextValidationDate = DateTime.UtcNow.AddDays(30)
-            };
-
-            if (amount > 1000000m)
-            {
-                result.IsCompliant = false;
-                result.ComplianceLevel = "HIGH_RISK";
-                result.ComplianceChecks.Add(new ComplianceCheck
-                {
-                    RuleName = "HIGH_VALUE_TRANSACTION",
-                    RuleType = "AMOUNT_LIMIT",
-                    IsCompliant = false,
-                    Description = "Transaction amount exceeds $1M limit",
-                    ValidatedAt = DateTime.UtcNow
-                });
-            }
-
-            await LogComplianceEventAsync(JurisdictionType.SARB, "transaction_validation", new
-            {
-                transactionId,
-                amount,
-                currency,
-                jurisdiction,
-                isCompliant = result.IsCompliant
-            });
-
-            return result;
-        }
->>>>>>> origin/devin/1756645964-fix-helm-deployment-issues
         public async Task LogComplianceEventAsync(JurisdictionType jurisdiction, string operationType, object details)
         {
             await _auditTrail.LogComplianceEventAsync($"{jurisdiction}_COMPLIANCE", details);
