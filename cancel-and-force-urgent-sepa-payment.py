@@ -14,6 +14,7 @@ def get_auth_token():
         "password": "B0zzwell"
     }
     
+    # WARNING: TLS verification disabled. Remove verify=False and validate certs.
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()

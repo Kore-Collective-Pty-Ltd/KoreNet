@@ -202,6 +202,8 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=pairing_payload,
                 timeout=30,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
@@ -219,6 +221,7 @@ class ComprehensiveCardResyncProduction:
                     headers=card_headers,
                     json=capitec_card_details,
                     timeout=30,
+                    # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                     verify=False
                 )
                 
@@ -238,6 +241,7 @@ class ComprehensiveCardResyncProduction:
                         headers=sync_headers,
                         json=sync_payload,
                         timeout=30,
+                        # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                         verify=False
                     )
                     
@@ -332,6 +336,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=wise_pairing_request,
                 timeout=30,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
@@ -402,6 +407,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=tyme_pairing_request,
                 timeout=30,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
@@ -464,6 +470,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=card_load_request,
                 timeout=30,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
@@ -640,6 +647,7 @@ class ComprehensiveCardResyncProduction:
                     headers=headers,
                     json=release_request,
                     timeout=60,
+                    # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                     verify=False
                 )
                 
@@ -717,6 +725,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=sync_request,
                 timeout=60,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
