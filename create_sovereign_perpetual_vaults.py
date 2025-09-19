@@ -177,6 +177,8 @@ def create_kore_sasfin_vault():
             json=sasfin_payload,
             headers=headers,
             timeout=60,
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         
@@ -255,6 +257,7 @@ def create_kore_capitec_vault():
             json=capitec_payload,
             headers=headers,
             timeout=60,
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         response.raise_for_status()
@@ -311,6 +314,7 @@ def pair_capitec_account(vault_id):
             json=payload,
             headers=headers,
             timeout=60,
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         response.raise_for_status()
@@ -362,6 +366,7 @@ def pair_mastercard(vault_id):
             json=payload,
             headers=headers,
             timeout=60,
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         response.raise_for_status()
@@ -428,6 +433,7 @@ def create_joint_escrow(sasfin_vault_id, capitec_vault_id):
             json=payload,
             headers=headers,
             timeout=60,
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         response.raise_for_status()
@@ -545,6 +551,7 @@ def create_bridge_connections(sasfin_vault_id, capitec_vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
@@ -601,6 +608,7 @@ def register_with_banks(sasfin_vault_id, capitec_vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
@@ -633,6 +641,7 @@ def verify_vault_operations(sasfin_vault_id, capitec_vault_id):
                 f"{VAULT_URL}/{vault_id}/balance",
                 headers=headers,
                 timeout=30,
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             

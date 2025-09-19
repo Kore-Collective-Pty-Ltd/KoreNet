@@ -30,7 +30,8 @@ def get_auth_token():
                 "loginType": "vip"
             }
             
-            vip_response = requests.post(f"{BASE_URL}/api/onboarding/vip-login", json=vip_login_data, verify=False)
+        # WARNING: TLS verification disabled. Remove verify=False and validate certs.
+        vip_response = requests.post(f"{BASE_URL}/api/onboarding/vip-login", json=vip_login_data, verify=False)
             if vip_response.status_code == 200:
                 vip_result = vip_response.json()
                 print(f"✅ VIP Authentication successful")

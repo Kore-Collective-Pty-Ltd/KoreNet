@@ -12,8 +12,8 @@ treasury-module:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/treasury-module
-    tag: "1.0.8"
+    repository: korenetsacr.azurecr.io/korenet/treasury
+    tag: "7.7.7"
     pullPolicy: Always
 
 # Disable resource-intensive services temporarily
