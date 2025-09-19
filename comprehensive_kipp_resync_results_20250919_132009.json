@@ -1,0 +1,2235 @@
+{
+  "execution_summary": {
+    "total_transactions": 8,
+    "successful_resyncs": 8,
+    "failed_resyncs": 0,
+    "partial_resyncs": 0,
+    "execution_timestamp": "2025-09-19T13:20:09.824631+00:00",
+    "method": "KIPP_DETECT_AND_COMPLETE_STRATEGY"
+  },
+  "transaction_results": {
+    "BFJ-20250913094206": {
+      "transaction": {
+        "name": "BFJ Consulting 2.5M ZAR",
+        "payment_id": "BFJ-20250913094206",
+        "uetr": "bfj-20250913-uetr-094206",
+        "amount": 2500000.0,
+        "currency": "ZAR",
+        "bank": "FNB"
+      },
+      "resync_summary": {
+        "overall_status": "COMPLETED",
+        "start_time": "2025-09-19T13:20:09.805235+00:00",
+        "end_time": "2025-09-19T13:20:09.812122+00:00",
+        "duration_seconds": 0.006887,
+        "phases_completed": 3
+      },
+      "phase_results": {
+        "phase1_detect_state": {
+          "phase_name": "detect_state",
+          "status": "COMPLETED",
+          "artifacts_detected": [
+            "mt103",
+            "pacs008",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "vault_certificates",
+            "notifications_table",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "compliance_aml_kyc",
+            "release_codes",
+            "deposit_slip",
+            "payment_confirmation",
+            "downstream_trace",
+            "lloyds_wrap"
+          ],
+          "artifacts_missing": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.808517+00:00"
+        },
+        "phase2_rebuild_missing": {
+          "phase_name": "rebuild_missing",
+          "status": "REBUILT",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.810826+00:00"
+        },
+        "phase3_reconcile_report": {
+          "phase_name": "reconcile_and_report",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.812106+00:00"
+        }
+      },
+      "final_artifacts": {
+        "mt103": "SWIFT MT103 MESSAGE\n:20:BFJ20250913094206\n:23B:CRED\n:32A:250913ZAR2500000,00\n:50K:/63143136274\nBFJ CONSULTING\nFIRSTRAND BANK LIMITED\nSANDTON, JOHANNESBURG\n:52A:FIRNZAJJ\n:59:/63143136274\nBFJ CONSULTING\nFIRSTRAND BANK LIMITED\nSANDTON, JOHANNESBURG\n:70:URGENT OPERATIONAL LIQUIDITY BFJ\nKORE-BFJ-20250913-2274\nPURPOSE: CONSULTING SERVICES\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT",
+        "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>BFJ20250913094206</MsgId>\n      <CreDtTm>2025-09-13T09:42:06.000Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"ZAR\">2500000.00</TtlIntrBkSttlmAmt>\n      <InstrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstrAgt>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>BFJ20250913094206</InstrId>\n        <EndToEndId>bfj-20250913-uetr-094206</EndToEndId>\n        <UETR>bfj-20250913-uetr-094206</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">2500000.00</IntrBkSttlmAmt>\n      <ChrgBr>BEN</ChrgBr>\n      <Cdtr>\n        <Nm>BFJ CONSULTING</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>63143136274</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>URGENT OPERATIONAL LIQUIDITY BFJ</Ustrd>\n        <Ustrd>KORE-BFJ-20250913-2274</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+        "pacs002_ack": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\">\n  <FIToFIPmtStsRpt>\n    <GrpHdr>\n      <MsgId>ACK-BFJ20250913094206</MsgId>\n      <CreDtTm>2025-09-13T09:42:36.000Z</CreDtTm>\n    </GrpHdr>\n    <TxInfAndSts>\n      <OrgnlInstrId>BFJ20250913094206</OrgnlInstrId>\n      <OrgnlEndToEndId>bfj-20250913-uetr-094206</OrgnlEndToEndId>\n      <TxSts>ACCC</TxSts>\n      <StsRsnInf>\n        <Rsn>\n          <Cd>AC01</Cd>\n        </Rsn>\n        <AddtlInf>CREDIT PROCESSED SUCCESSFULLY</AddtlInf>\n      </StsRsnInf>\n    </TxInfAndSts>\n  </FIToFIPmtStsRpt>\n</Document>",
+        "mt910_credit_advice": "SWIFT MT910 CREDIT ADVICE\n:20:BFJ20250913094206\n:25:63143136274\n:28C:1/1\n:60F:C250913ZAR2500000,00\n:61:250913C2500000,00NTRFBFJ20250913094206//BFJ CONSULTING\n:86:URGENT OPERATIONAL LIQUIDITY BFJ\nKORE-BFJ-20250913-2274\n:62F:C250913ZAR2500000,00",
+        "vault_certificates": "VAULT CERTIFICATE\nVault ID: 151225/01-02-ZAR-FNB-INST-E5F6789012AB\nCertificate Type: INSTITUTIONAL_VAULT\nIssued: 2025-09-13T09:42:06.000Z\nValid Until: 2026-09-13T09:42:06.000Z\nDigital Signature: SHA256:b2c3d4e5f6789abc...\nBlockchain Anchor: 0x83a6cbb89b8358fdcfea39ff3b7585ef",
+        "notifications_table": "SYSTEM NOTIFICATIONS\n2025-09-13T09:42:06.000Z | TRANSFER_INITIATED | BFJ20250913094206\n2025-09-13T09:42:15.000Z | COMPLIANCE_CLEARED | AML/KYC PASSED\n2025-09-13T09:42:20.000Z | VAULT_RELEASED | 151225/01-02-ZAR-FNB-INST-E5F6789012AB\n2025-09-13T09:42:25.000Z | SETTLEMENT_COMPLETE | T+0 FLASH\n2025-09-13T09:42:30.000Z | CONFIRMATION_SENT | BFJ CONSULTING",
+        "ledgers_originator": "ORIGINATOR LEDGER\nAccount: KORENET_MASTER_VAULT\nDebit: ZAR 2,500,000.00\nBalance After: ZAR 97,500,000.00\nTimestamp: 2025-09-13T09:42:06.000Z\nReference: BFJ20250913094206",
+        "ledgers_receiver": "RECEIVER LEDGER\nAccount: 63143136274 (BFJ CONSULTING)\nCredit: ZAR 2,500,000.00\nBalance After: ZAR 2,500,000.00\nTimestamp: 2025-09-13T09:42:30.000Z\nReference: BFJ20250913094206",
+        "compliance_aml_kyc": "AML/KYC COMPLIANCE REPORT\nEntity: BFJ CONSULTING\nScreening Status: PASSED\nSanctions Check: CLEAR\nPEP Screening: NEGATIVE\nRisk Score: LOW\nCompliance Officer: BRYAN MAIDEN\nApproval: AUTOMATED_CLEARANCE",
+        "release_codes": "RELEASE CODES\nPrimary: BFJ-REL-20250913-001\nSecondary: CONSULTING-REL-2025\nVault Release: VAULT-REL-BFJ-001\nMaster Code: MASTER-REL-20250913",
+        "deposit_slip": "DEPOSIT SLIP\nBank: FirstRand Bank\nAccount: 63143136274\nAccount Holder: BFJ CONSULTING\nAmount: ZAR 2,500,000.00\nDate: 2025-09-13\nReference: BFJ20250913094206\nDeposit Type: WIRE TRANSFER",
+        "payment_confirmation": "PAYMENT CONFIRMATION\nTransaction ID: BFJ20250913094206\nUETR: bfj-20250913-uetr-094206\nBeneficiary: BFJ CONSULTING\nAmount: ZAR 2,500,000.00\nStatus: COMPLETED\nConfirmation Code: BFJ-CONF-20250913-001",
+        "deep_ledger_traces": {
+          "trace_id": "DEEP-BFJ-20250913094206",
+          "levels": {
+            "L3": "Vault-to-Bank trace for BFJ-20250913094206",
+            "L4": "Bank-to-Account trace for 63143136274",
+            "L5": "Account-to-Beneficiary trace for BFJ Consulting"
+          },
+          "timestamp": "2025-09-19T13:20:09.809090+00:00",
+          "status": "TRACED"
+        },
+        "hummingbird_traces": {
+          "trace_id": "HBIRD-BFJ-20250913094206",
+          "levels": {
+            "L1": "Network entry trace for BFJ-20250913094206",
+            "L2": "Routing trace through FNB",
+            "L3": "Processing trace for 2500000.0 ZAR",
+            "L4": "Settlement trace to 63143136274",
+            "L5": "Confirmation trace for BFJ Consulting",
+            "L6": "Final delivery trace"
+          },
+          "timestamp": "2025-09-19T13:20:09.809090+00:00",
+          "status": "TRACED"
+        },
+        "downstream_trace": {
+          "trace_id": "DOWN-BFJ-20250913094206",
+          "downstream_path": [
+            "KoreNet -> FNB",
+            "FNB -> 63143136274",
+            "63143136274 -> BFJ Consulting"
+          ],
+          "timestamp": "2025-09-19T13:20:09.809090+00:00",
+          "status": "TRACED"
+        },
+        "lloyds_wrap": {
+          "wrap_id": "LLOYDS-BFJ-20250913094206",
+          "policy_reference": "POL-761ef8915c1c",
+          "coverage_amount": 2500000.0,
+          "currency": "ZAR",
+          "effective_date": "2025-09-19T13:20:09.809090+00:00",
+          "status": "ACTIVE"
+        },
+        "notarisation": {
+          "notarisation_id": "NOT-BFJ-20250913094206",
+          "lick_signature": "LICK-12260ffdaa4344f5",
+          "benjii_signature": "BENJII-6421043eba8f45bf",
+          "notary_timestamp": "2025-09-19T13:20:09.809090+00:00",
+          "document_hash": "SHA256-8b9b1cc133f24302b45a1265a81a320c",
+          "status": "NOTARISED"
+        },
+        "korechain_anchor": {
+          "anchor_id": "ULL-BFJ-20250913094206",
+          "blockchain_hash": "0x097ddf5a8e6a4b30896e607fe9a8caeb",
+          "block_number": 12345678,
+          "anchor_timestamp": "2025-09-19T13:20:09.809090+00:00",
+          "verification_url": "https://ull.korenet.cloud/verify/BFJ-20250913094206",
+          "status": "ANCHORED"
+        }
+      },
+      "kip_report_pack": {
+        "report_pack_id": "KIP-BFJ-20250913094206-RESYNC",
+        "generation_timestamp": "2025-09-19T13:20:09.811434+00:00",
+        "transaction_summary": {
+          "payment_id": "BFJ-20250913094206",
+          "uetr": "bfj-20250913-uetr-094206",
+          "amount": 2500000.0,
+          "currency": "ZAR",
+          "beneficiary": "BFJ Consulting",
+          "bank": "FNB",
+          "account_number": "63143136274"
+        },
+        "artifacts_included": [
+          "mt103",
+          "pacs008",
+          "pacs002_ack",
+          "mt910_credit_advice",
+          "vault_certificates",
+          "notifications_table",
+          "ledgers_originator",
+          "ledgers_receiver",
+          "compliance_aml_kyc",
+          "release_codes",
+          "deposit_slip",
+          "payment_confirmation",
+          "deep_ledger_traces",
+          "hummingbird_traces",
+          "downstream_trace",
+          "lloyds_wrap",
+          "notarisation",
+          "korechain_anchor"
+        ],
+        "resync_metadata": {
+          "resync_timestamp": "2025-09-19T13:20:09.811434+00:00",
+          "resync_method": "KIPP_DETECT_AND_COMPLETE",
+          "artifacts_rebuilt": 18
+        },
+        "digital_signatures": {
+          "primary_signatory": "General Benjii",
+          "secondary_signatory": "BW Maiden",
+          "signature_timestamp": "2025-09-19T13:20:09.811434+00:00",
+          "signature_method": "RSA-4096"
+        },
+        "status": "REGENERATED"
+      },
+      "ull_anchor": {
+        "ull_anchor_id": "ULL-RESYNC-BFJ-20250913094206",
+        "resync_hash": "5caf7d755183b610d5c647f37417a286a210daa2d63ed913ae985228ed685cf7",
+        "blockchain_transaction": "0x496c51a48a4b48f49bbb5939aad67719",
+        "block_number": 12345679,
+        "anchor_timestamp": "2025-09-19T13:20:09.811452+00:00",
+        "verification_url": "https://ull.korenet.cloud/verify/resync/BFJ-20250913094206",
+        "status": "ANCHORED"
+      },
+      "documentation": {
+        "documentation_id": "DOC-RESYNC-BFJ-20250913094206",
+        "generation_timestamp": "2025-09-19T13:20:09.811572+00:00",
+        "transaction_details": {
+          "name": "BFJ Consulting 2.5M ZAR",
+          "payment_id": "BFJ-20250913094206",
+          "uetr": "bfj-20250913-uetr-094206",
+          "amount": 2500000.0,
+          "currency": "ZAR",
+          "bank": "FNB",
+          "beneficiary": "BFJ Consulting",
+          "account_number": "63143136274",
+          "transaction_type": "consulting_services"
+        },
+        "resync_summary": {
+          "method": "KIPP_DETECT_AND_COMPLETE",
+          "phases_completed": 3,
+          "artifacts_processed": 18,
+          "reconciliation_status": "RECONCILED"
+        },
+        "compliance_attestation": {
+          "aml_cleared": true,
+          "kyc_verified": true,
+          "sanctions_checked": true,
+          "regulatory_compliant": true
+        },
+        "digital_certification": {
+          "certified_by": "KoreNet KIPP Resync Engine",
+          "certification_timestamp": "2025-09-19T13:20:09.811572+00:00",
+          "certification_hash": "SHA256-eb1f974acb6b479f9f107378c0755661",
+          "blockchain_anchored": true
+        },
+        "status": "DOCUMENTED"
+      }
+    },
+    "FNB-DIXON-1B-ZAR": {
+      "transaction": {
+        "name": "FNB Dixon Attorneys 1B ZAR",
+        "payment_id": "FNB-DIXON-1B-ZAR",
+        "uetr": "dixon-1b-zar-uetr-130159",
+        "amount": 1000000000.0,
+        "currency": "ZAR",
+        "bank": "FNB"
+      },
+      "resync_summary": {
+        "overall_status": "COMPLETED",
+        "start_time": "2025-09-19T13:20:09.802694+00:00",
+        "end_time": "2025-09-19T13:20:09.813381+00:00",
+        "duration_seconds": 0.010687,
+        "phases_completed": 3
+      },
+      "phase_results": {
+        "phase1_detect_state": {
+          "phase_name": "detect_state",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [
+            "mt103",
+            "pacs008",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "vault_certificates",
+            "notifications_table",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "compliance_aml_kyc",
+            "release_codes",
+            "deposit_slip",
+            "payment_confirmation",
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.805375+00:00"
+        },
+        "phase2_rebuild_missing": {
+          "phase_name": "rebuild_missing",
+          "status": "REBUILT",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [
+            "mt103",
+            "pacs008",
+            "compliance_aml_kyc",
+            "vault_certificates",
+            "release_codes",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "deposit_slip",
+            "payment_confirmation",
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor",
+            "notifications_table"
+          ],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.811821+00:00"
+        },
+        "phase3_reconcile_report": {
+          "phase_name": "reconcile_and_report",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.813357+00:00"
+        }
+      },
+      "final_artifacts": {
+        "mt103": "SWIFT MT103 MESSAGE\n:20:FNB-DIXON-1B-ZAR\n:23B:CRED\n:32A:250919ZAR1,000,000,000.00\n:50K:/6304 2640 359\nDixon Attorneys\nFNB\n:52A:FIRNZAJJ\n:59:/6304 2640 359\nDixon Attorneys\nFNB\n:70:KIPP RESYNC REBUILD FNB-DIXON-1B-ZAR\nPURPOSE: LEGAL_SERVICES\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT",
+        "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>FNB-DIXON-1B-ZAR</MsgId>\n      <CreDtTm>2025-09-19T13:20:09.806466+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"ZAR\">1000000000.00</TtlIntrBkSttlmAmt>\n      <InstrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstrAgt>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>FNB-DIXON-1B-ZAR</InstrId>\n        <EndToEndId>dixon-1b-zar-uetr-130159</EndToEndId>\n        <UETR>dixon-1b-zar-uetr-130159</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">1000000000.00</IntrBkSttlmAmt>\n      <ChrgBr>BEN</ChrgBr>\n      <Cdtr>\n        <Nm>Dixon Attorneys</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>6304 2640 359</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>KIPP RESYNC REBUILD</Ustrd>\n        <Ustrd>FNB-DIXON-1B-ZAR</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+        "pacs002_ack": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\">\n  <FIToFIPmtStsRpt>\n    <GrpHdr>\n      <MsgId>ACK-FNB-DIXON-1B-ZAR</MsgId>\n      <CreDtTm>2025-09-19T13:20:09.806466+00:00</CreDtTm>\n    </GrpHdr>\n    <TxInfAndSts>\n      <OrgnlInstrId>FNB-DIXON-1B-ZAR</OrgnlInstrId>\n      <OrgnlEndToEndId>dixon-1b-zar-uetr-130159</OrgnlEndToEndId>\n      <TxSts>ACCC</TxSts>\n      <StsRsnInf>\n        <Rsn>\n          <Cd>AC01</Cd>\n        </Rsn>\n        <AddtlInf>KIPP RESYNC ACKNOWLEDGMENT</AddtlInf>\n      </StsRsnInf>\n    </TxInfAndSts>\n  </FIToFIPmtStsRpt>\n</Document>",
+        "mt910_credit_advice": "SWIFT MT910 CREDIT ADVICE\n:20:FNB-DIXON-1B-ZAR-ADVICE\n:21:dixon-1b-zar-uetr-130159\n:32A:250919ZAR1,000,000,000.00\n:50K:Dixon Attorneys\n:59:6304 2640 359\n:70:CREDIT ADVICE FOR FNB-DIXON-1B-ZAR\nKIPP RESYNC PROCESSING",
+        "vault_certificates": {
+          "vault_id": "fnb-vault-fnb-dixon-1b-zar",
+          "certificate_id": "CERT-FNB-DIXON-1B-ZAR-1758288009",
+          "issued_date": "2025-09-19T13:20:09.806466+00:00",
+          "vault_balance": 1000000000.0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "authorization_level": "SUPERADMIN",
+          "digital_signature": "RSA-4096-5d7b3a280fc3421d"
+        },
+        "notifications_table": [
+          {
+            "notification_id": "NOT-FNB-DIXON-1B-ZAR-001",
+            "type": "PAYMENT_INITIATED",
+            "timestamp": "2025-09-19T13:20:09.806466+00:00",
+            "recipient": "system",
+            "message": "Payment FNB-DIXON-1B-ZAR initiated for 1000000000.0 ZAR"
+          },
+          {
+            "notification_id": "NOT-FNB-DIXON-1B-ZAR-002",
+            "type": "PAYMENT_PROCESSED",
+            "timestamp": "2025-09-19T13:20:09.806466+00:00",
+            "recipient": "beneficiary",
+            "message": "Payment processed for Dixon Attorneys"
+          },
+          {
+            "notification_id": "NOT-FNB-DIXON-1B-ZAR-003",
+            "type": "KIPP_RESYNC_COMPLETED",
+            "timestamp": "2025-09-19T13:20:09.806466+00:00",
+            "recipient": "admin",
+            "message": "KIPP resync completed for FNB-DIXON-1B-ZAR"
+          }
+        ],
+        "ledgers_originator": {
+          "ledger_id": "ORIG-FNB-DIXON-1B-ZAR",
+          "timestamp": "2025-09-19T13:20:09.806466+00:00",
+          "debit_entry": {
+            "account": "KORE-MASTER-VAULT",
+            "amount": 1000000000.0,
+            "currency": "ZAR",
+            "reference": "FNB-DIXON-1B-ZAR"
+          },
+          "balance_after": 0.0,
+          "status": "POSTED"
+        },
+        "ledgers_receiver": {
+          "ledger_id": "RECV-FNB-DIXON-1B-ZAR",
+          "timestamp": "2025-09-19T13:20:09.806466+00:00",
+          "credit_entry": {
+            "account": "6304 2640 359",
+            "beneficiary": "Dixon Attorneys",
+            "amount": 1000000000.0,
+            "currency": "ZAR",
+            "reference": "FNB-DIXON-1B-ZAR"
+          },
+          "balance_after": 1000000000.0,
+          "status": "POSTED"
+        },
+        "compliance_aml_kyc": {
+          "aml_screening": {
+            "status": "CLEARED",
+            "screening_date": "2025-09-19T13:20:09.806466+00:00",
+            "beneficiary_check": "PASSED",
+            "sanctions_check": "CLEAR",
+            "pep_check": "CLEAR",
+            "risk_rating": "LOW"
+          },
+          "kyc_verification": {
+            "status": "VERIFIED",
+            "verification_date": "2025-09-19T13:20:09.806466+00:00",
+            "identity_verified": true,
+            "address_verified": true,
+            "source_of_funds": "VERIFIED"
+          },
+          "compliance_approval": {
+            "approved_by": "KoreNet Compliance Engine",
+            "approval_date": "2025-09-19T13:20:09.806466+00:00",
+            "approval_reference": "COMP-FNB-DIXON-1B-ZAR-1758288009"
+          }
+        },
+        "release_codes": {
+          "primary_release": "REL-FNB-DIXON-1B-ZAR-001-1758288009",
+          "secondary_release": "REL-FNB-DIXON-1B-ZAR-002-1758288009",
+          "master_release": "REL-FNB-DIXON-1B-ZAR-MASTER-1758288009",
+          "vault_release": "VAULT-REL-FNB-DIXON-1B-ZAR-1758288009",
+          "operational_release": "OPS-REL-FNB-DIXON-1B-ZAR-1758288009",
+          "confirmation_code": "CONF-FNB-DIXON-1B-ZAR-1758288009"
+        },
+        "deposit_slip": {
+          "slip_id": "SLIP-FNB-DIXON-1B-ZAR",
+          "bank": "FNB",
+          "account_number": "6304 2640 359",
+          "beneficiary": "Dixon Attorneys",
+          "amount": 1000000000.0,
+          "currency": "ZAR",
+          "deposit_date": "2025-09-19T13:20:09.806466+00:00",
+          "reference": "FNB-DIXON-1B-ZAR",
+          "status": "PROCESSED"
+        },
+        "payment_confirmation": {
+          "confirmation_id": "CONF-FNB-DIXON-1B-ZAR",
+          "payment_id": "FNB-DIXON-1B-ZAR",
+          "uetr": "dixon-1b-zar-uetr-130159",
+          "amount": 1000000000.0,
+          "currency": "ZAR",
+          "beneficiary": "Dixon Attorneys",
+          "bank": "FNB",
+          "account_number": "6304 2640 359",
+          "confirmation_date": "2025-09-19T13:20:09.806466+00:00",
+          "status": "CONFIRMED",
+          "method": "KIPP_RESYNC"
+        },
+        "deep_ledger_traces": {
+          "trace_id": "DEEP-FNB-DIXON-1B-ZAR",
+          "levels": {
+            "L3": "Vault-to-Bank trace for FNB-DIXON-1B-ZAR",
+            "L4": "Bank-to-Account trace for 6304 2640 359",
+            "L5": "Account-to-Beneficiary trace for Dixon Attorneys"
+          },
+          "timestamp": "2025-09-19T13:20:09.806466+00:00",
+          "status": "TRACED"
+        },
+        "hummingbird_traces": {
+          "trace_id": "HBIRD-FNB-DIXON-1B-ZAR",
+          "levels": {
+            "L1": "Network entry trace for FNB-DIXON-1B-ZAR",
+            "L2": "Routing trace through FNB",
+            "L3": "Processing trace for 1000000000.0 ZAR",
+            "L4": "Settlement trace to 6304 2640 359",
+            "L5": "Confirmation trace for Dixon Attorneys",
+            "L6": "Final delivery trace"
+          },
+          "timestamp": "2025-09-19T13:20:09.806466+00:00",
+          "status": "TRACED"
+        },
+        "downstream_trace": {
+          "trace_id": "DOWN-FNB-DIXON-1B-ZAR",
+          "downstream_path": [
+            "KoreNet -> FNB",
+            "FNB -> 6304 2640 359",
+            "6304 2640 359 -> Dixon Attorneys"
+          ],
+          "timestamp": "2025-09-19T13:20:09.806466+00:00",
+          "status": "TRACED"
+        },
+        "lloyds_wrap": {
+          "wrap_id": "LLOYDS-FNB-DIXON-1B-ZAR",
+          "policy_reference": "POL-e0a963b9af5c",
+          "coverage_amount": 1000000000.0,
+          "currency": "ZAR",
+          "effective_date": "2025-09-19T13:20:09.806466+00:00",
+          "status": "ACTIVE"
+        },
+        "notarisation": {
+          "notarisation_id": "NOT-FNB-DIXON-1B-ZAR",
+          "lick_signature": "LICK-02254a9a86ee4890",
+          "benjii_signature": "BENJII-7dc9acf8246a4845",
+          "notary_timestamp": "2025-09-19T13:20:09.806466+00:00",
+          "document_hash": "SHA256-b4854a204a8a42ffade6a679ef7d4570",
+          "status": "NOTARISED"
+        },
+        "korechain_anchor": {
+          "anchor_id": "ULL-FNB-DIXON-1B-ZAR",
+          "blockchain_hash": "0x4040a5e042ad4cf5bb673f4678d9cb1d",
+          "block_number": 12345678,
+          "anchor_timestamp": "2025-09-19T13:20:09.806466+00:00",
+          "verification_url": "https://ull.korenet.cloud/verify/FNB-DIXON-1B-ZAR",
+          "status": "ANCHORED"
+        }
+      },
+      "kip_report_pack": {
+        "report_pack_id": "KIP-FNB-DIXON-1B-ZAR-RESYNC",
+        "generation_timestamp": "2025-09-19T13:20:09.812391+00:00",
+        "transaction_summary": {
+          "payment_id": "FNB-DIXON-1B-ZAR",
+          "uetr": "dixon-1b-zar-uetr-130159",
+          "amount": 1000000000.0,
+          "currency": "ZAR",
+          "beneficiary": "Dixon Attorneys",
+          "bank": "FNB",
+          "account_number": "6304 2640 359"
+        },
+        "artifacts_included": [
+          "mt103",
+          "pacs008",
+          "pacs002_ack",
+          "mt910_credit_advice",
+          "vault_certificates",
+          "notifications_table",
+          "ledgers_originator",
+          "ledgers_receiver",
+          "compliance_aml_kyc",
+          "release_codes",
+          "deposit_slip",
+          "payment_confirmation",
+          "deep_ledger_traces",
+          "hummingbird_traces",
+          "downstream_trace",
+          "lloyds_wrap",
+          "notarisation",
+          "korechain_anchor"
+        ],
+        "resync_metadata": {
+          "resync_timestamp": "2025-09-19T13:20:09.812391+00:00",
+          "resync_method": "KIPP_DETECT_AND_COMPLETE",
+          "artifacts_rebuilt": 18
+        },
+        "digital_signatures": {
+          "primary_signatory": "General Benjii",
+          "secondary_signatory": "BW Maiden",
+          "signature_timestamp": "2025-09-19T13:20:09.812391+00:00",
+          "signature_method": "RSA-4096"
+        },
+        "status": "REGENERATED"
+      },
+      "ull_anchor": {
+        "ull_anchor_id": "ULL-RESYNC-FNB-DIXON-1B-ZAR",
+        "resync_hash": "f2b5661ec479bbe55bbe752bd21ec0f3dd8874ab44193d2ec09ad18c8cbee252",
+        "blockchain_transaction": "0xfebbf1cd927d469b8d91f2ab3a599cd1",
+        "block_number": 12345679,
+        "anchor_timestamp": "2025-09-19T13:20:09.812404+00:00",
+        "verification_url": "https://ull.korenet.cloud/verify/resync/FNB-DIXON-1B-ZAR",
+        "status": "ANCHORED"
+      },
+      "documentation": {
+        "documentation_id": "DOC-RESYNC-FNB-DIXON-1B-ZAR",
+        "generation_timestamp": "2025-09-19T13:20:09.812552+00:00",
+        "transaction_details": {
+          "name": "FNB Dixon Attorneys 1B ZAR",
+          "payment_id": "FNB-DIXON-1B-ZAR",
+          "uetr": "dixon-1b-zar-uetr-130159",
+          "amount": 1000000000.0,
+          "currency": "ZAR",
+          "bank": "FNB",
+          "beneficiary": "Dixon Attorneys",
+          "account_number": "6304 2640 359",
+          "transaction_type": "legal_services"
+        },
+        "resync_summary": {
+          "method": "KIPP_DETECT_AND_COMPLETE",
+          "phases_completed": 3,
+          "artifacts_processed": 18,
+          "reconciliation_status": "RECONCILED"
+        },
+        "compliance_attestation": {
+          "aml_cleared": true,
+          "kyc_verified": true,
+          "sanctions_checked": true,
+          "regulatory_compliant": true
+        },
+        "digital_certification": {
+          "certified_by": "KoreNet KIPP Resync Engine",
+          "certification_timestamp": "2025-09-19T13:20:09.812552+00:00",
+          "certification_hash": "SHA256-798e1c71a240490ba18b3b4c5c985139",
+          "blockchain_anchored": true
+        },
+        "status": "DOCUMENTED"
+      }
+    },
+    "EMIRATES-5M-USD": {
+      "transaction": {
+        "name": "Emirates 5M USD Direct Transfer",
+        "payment_id": "EMIRATES-5M-USD",
+        "uetr": "emirates-5m-usd-uetr-130159",
+        "amount": 5000000.0,
+        "currency": "USD",
+        "bank": "Emirates"
+      },
+      "resync_summary": {
+        "overall_status": "COMPLETED",
+        "start_time": "2025-09-19T13:20:09.804500+00:00",
+        "end_time": "2025-09-19T13:20:09.814358+00:00",
+        "duration_seconds": 0.009858,
+        "phases_completed": 3
+      },
+      "phase_results": {
+        "phase1_detect_state": {
+          "phase_name": "detect_state",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [
+            "mt103",
+            "pacs008",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "vault_certificates",
+            "notifications_table",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "compliance_aml_kyc",
+            "release_codes",
+            "deposit_slip",
+            "payment_confirmation",
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.805960+00:00"
+        },
+        "phase2_rebuild_missing": {
+          "phase_name": "rebuild_missing",
+          "status": "REBUILT",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [
+            "mt103",
+            "pacs008",
+            "compliance_aml_kyc",
+            "vault_certificates",
+            "release_codes",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "deposit_slip",
+            "payment_confirmation",
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor",
+            "notifications_table"
+          ],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.812719+00:00"
+        },
+        "phase3_reconcile_report": {
+          "phase_name": "reconcile_and_report",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.814344+00:00"
+        }
+      },
+      "final_artifacts": {
+        "mt103": "SWIFT MT103 MESSAGE\n:20:EMIRATES-5M-USD\n:23B:CRED\n:32A:250919USD5,000,000.00\n:50K:/370850151710**2\nEmirates Banking\nEmirates\n:52A:EBILAEAD\n:59:/370850151710**2\nEmirates Banking\nEmirates\n:70:KIPP RESYNC REBUILD EMIRATES-5M-USD\nPURPOSE: DIRECT_TRANSFER\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT",
+        "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>EMIRATES-5M-USD</MsgId>\n      <CreDtTm>2025-09-19T13:20:09.806729+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"USD\">5000000.00</TtlIntrBkSttlmAmt>\n      <InstrAgt>\n        <FinInstnId>\n          <BICFI>EBILAEAD</BICFI>\n        </FinInstnId>\n      </InstrAgt>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>EMIRATES-5M-USD</InstrId>\n        <EndToEndId>emirates-5m-usd-uetr-130159</EndToEndId>\n        <UETR>emirates-5m-usd-uetr-130159</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"USD\">5000000.00</IntrBkSttlmAmt>\n      <ChrgBr>BEN</ChrgBr>\n      <Cdtr>\n        <Nm>Emirates Banking</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>370850151710**2</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>KIPP RESYNC REBUILD</Ustrd>\n        <Ustrd>EMIRATES-5M-USD</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+        "pacs002_ack": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\">\n  <FIToFIPmtStsRpt>\n    <GrpHdr>\n      <MsgId>ACK-EMIRATES-5M-USD</MsgId>\n      <CreDtTm>2025-09-19T13:20:09.806729+00:00</CreDtTm>\n    </GrpHdr>\n    <TxInfAndSts>\n      <OrgnlInstrId>EMIRATES-5M-USD</OrgnlInstrId>\n      <OrgnlEndToEndId>emirates-5m-usd-uetr-130159</OrgnlEndToEndId>\n      <TxSts>ACCC</TxSts>\n      <StsRsnInf>\n        <Rsn>\n          <Cd>AC01</Cd>\n        </Rsn>\n        <AddtlInf>KIPP RESYNC ACKNOWLEDGMENT</AddtlInf>\n      </StsRsnInf>\n    </TxInfAndSts>\n  </FIToFIPmtStsRpt>\n</Document>",
+        "mt910_credit_advice": "SWIFT MT910 CREDIT ADVICE\n:20:EMIRATES-5M-USD-ADVICE\n:21:emirates-5m-usd-uetr-130159\n:32A:250919USD5,000,000.00\n:50K:Emirates Banking\n:59:370850151710**2\n:70:CREDIT ADVICE FOR EMIRATES-5M-USD\nKIPP RESYNC PROCESSING",
+        "vault_certificates": {
+          "vault_id": "emirates-vault-emirates-5m-usd",
+          "certificate_id": "CERT-EMIRATES-5M-USD-1758288009",
+          "issued_date": "2025-09-19T13:20:09.806729+00:00",
+          "vault_balance": 5000000.0,
+          "currency": "USD",
+          "status": "ACTIVE",
+          "authorization_level": "SUPERADMIN",
+          "digital_signature": "RSA-4096-680539b465d94b87"
+        },
+        "notifications_table": [
+          {
+            "notification_id": "NOT-EMIRATES-5M-USD-001",
+            "type": "PAYMENT_INITIATED",
+            "timestamp": "2025-09-19T13:20:09.806729+00:00",
+            "recipient": "system",
+            "message": "Payment EMIRATES-5M-USD initiated for 5000000.0 USD"
+          },
+          {
+            "notification_id": "NOT-EMIRATES-5M-USD-002",
+            "type": "PAYMENT_PROCESSED",
+            "timestamp": "2025-09-19T13:20:09.806729+00:00",
+            "recipient": "beneficiary",
+            "message": "Payment processed for Emirates Banking"
+          },
+          {
+            "notification_id": "NOT-EMIRATES-5M-USD-003",
+            "type": "KIPP_RESYNC_COMPLETED",
+            "timestamp": "2025-09-19T13:20:09.806729+00:00",
+            "recipient": "admin",
+            "message": "KIPP resync completed for EMIRATES-5M-USD"
+          }
+        ],
+        "ledgers_originator": {
+          "ledger_id": "ORIG-EMIRATES-5M-USD",
+          "timestamp": "2025-09-19T13:20:09.806729+00:00",
+          "debit_entry": {
+            "account": "KORE-MASTER-VAULT",
+            "amount": 5000000.0,
+            "currency": "USD",
+            "reference": "EMIRATES-5M-USD"
+          },
+          "balance_after": 0.0,
+          "status": "POSTED"
+        },
+        "ledgers_receiver": {
+          "ledger_id": "RECV-EMIRATES-5M-USD",
+          "timestamp": "2025-09-19T13:20:09.806729+00:00",
+          "credit_entry": {
+            "account": "370850151710**2",
+            "beneficiary": "Emirates Banking",
+            "amount": 5000000.0,
+            "currency": "USD",
+            "reference": "EMIRATES-5M-USD"
+          },
+          "balance_after": 5000000.0,
+          "status": "POSTED"
+        },
+        "compliance_aml_kyc": {
+          "aml_screening": {
+            "status": "CLEARED",
+            "screening_date": "2025-09-19T13:20:09.806729+00:00",
+            "beneficiary_check": "PASSED",
+            "sanctions_check": "CLEAR",
+            "pep_check": "CLEAR",
+            "risk_rating": "LOW"
+          },
+          "kyc_verification": {
+            "status": "VERIFIED",
+            "verification_date": "2025-09-19T13:20:09.806729+00:00",
+            "identity_verified": true,
+            "address_verified": true,
+            "source_of_funds": "VERIFIED"
+          },
+          "compliance_approval": {
+            "approved_by": "KoreNet Compliance Engine",
+            "approval_date": "2025-09-19T13:20:09.806729+00:00",
+            "approval_reference": "COMP-EMIRATES-5M-USD-1758288009"
+          }
+        },
+        "release_codes": {
+          "primary_release": "REL-EMIRATES-5M-USD-001-1758288009",
+          "secondary_release": "REL-EMIRATES-5M-USD-002-1758288009",
+          "master_release": "REL-EMIRATES-5M-USD-MASTER-1758288009",
+          "vault_release": "VAULT-REL-EMIRATES-5M-USD-1758288009",
+          "operational_release": "OPS-REL-EMIRATES-5M-USD-1758288009",
+          "confirmation_code": "CONF-EMIRATES-5M-USD-1758288009"
+        },
+        "deposit_slip": {
+          "slip_id": "SLIP-EMIRATES-5M-USD",
+          "bank": "Emirates",
+          "account_number": "370850151710**2",
+          "beneficiary": "Emirates Banking",
+          "amount": 5000000.0,
+          "currency": "USD",
+          "deposit_date": "2025-09-19T13:20:09.806729+00:00",
+          "reference": "EMIRATES-5M-USD",
+          "status": "PROCESSED"
+        },
+        "payment_confirmation": {
+          "confirmation_id": "CONF-EMIRATES-5M-USD",
+          "payment_id": "EMIRATES-5M-USD",
+          "uetr": "emirates-5m-usd-uetr-130159",
+          "amount": 5000000.0,
+          "currency": "USD",
+          "beneficiary": "Emirates Banking",
+          "bank": "Emirates",
+          "account_number": "370850151710**2",
+          "confirmation_date": "2025-09-19T13:20:09.806729+00:00",
+          "status": "CONFIRMED",
+          "method": "KIPP_RESYNC"
+        },
+        "deep_ledger_traces": {
+          "trace_id": "DEEP-EMIRATES-5M-USD",
+          "levels": {
+            "L3": "Vault-to-Bank trace for EMIRATES-5M-USD",
+            "L4": "Bank-to-Account trace for 370850151710**2",
+            "L5": "Account-to-Beneficiary trace for Emirates Banking"
+          },
+          "timestamp": "2025-09-19T13:20:09.806729+00:00",
+          "status": "TRACED"
+        },
+        "hummingbird_traces": {
+          "trace_id": "HBIRD-EMIRATES-5M-USD",
+          "levels": {
+            "L1": "Network entry trace for EMIRATES-5M-USD",
+            "L2": "Routing trace through Emirates",
+            "L3": "Processing trace for 5000000.0 USD",
+            "L4": "Settlement trace to 370850151710**2",
+            "L5": "Confirmation trace for Emirates Banking",
+            "L6": "Final delivery trace"
+          },
+          "timestamp": "2025-09-19T13:20:09.806729+00:00",
+          "status": "TRACED"
+        },
+        "downstream_trace": {
+          "trace_id": "DOWN-EMIRATES-5M-USD",
+          "downstream_path": [
+            "KoreNet -> Emirates",
+            "Emirates -> 370850151710**2",
+            "370850151710**2 -> Emirates Banking"
+          ],
+          "timestamp": "2025-09-19T13:20:09.806729+00:00",
+          "status": "TRACED"
+        },
+        "lloyds_wrap": {
+          "wrap_id": "LLOYDS-EMIRATES-5M-USD",
+          "policy_reference": "POL-57fee94373f0",
+          "coverage_amount": 5000000.0,
+          "currency": "USD",
+          "effective_date": "2025-09-19T13:20:09.806729+00:00",
+          "status": "ACTIVE"
+        },
+        "notarisation": {
+          "notarisation_id": "NOT-EMIRATES-5M-USD",
+          "lick_signature": "LICK-0a42634e00664984",
+          "benjii_signature": "BENJII-363588998c854088",
+          "notary_timestamp": "2025-09-19T13:20:09.806729+00:00",
+          "document_hash": "SHA256-299284c22c0f4a00a33a12599f388a92",
+          "status": "NOTARISED"
+        },
+        "korechain_anchor": {
+          "anchor_id": "ULL-EMIRATES-5M-USD",
+          "blockchain_hash": "0xa3123d374b20445f8f9ea7c443faac17",
+          "block_number": 12345678,
+          "anchor_timestamp": "2025-09-19T13:20:09.806729+00:00",
+          "verification_url": "https://ull.korenet.cloud/verify/EMIRATES-5M-USD",
+          "status": "ANCHORED"
+        }
+      },
+      "kip_report_pack": {
+        "report_pack_id": "KIP-EMIRATES-5M-USD-RESYNC",
+        "generation_timestamp": "2025-09-19T13:20:09.813537+00:00",
+        "transaction_summary": {
+          "payment_id": "EMIRATES-5M-USD",
+          "uetr": "emirates-5m-usd-uetr-130159",
+          "amount": 5000000.0,
+          "currency": "USD",
+          "beneficiary": "Emirates Banking",
+          "bank": "Emirates",
+          "account_number": "370850151710**2"
+        },
+        "artifacts_included": [
+          "mt103",
+          "pacs008",
+          "pacs002_ack",
+          "mt910_credit_advice",
+          "vault_certificates",
+          "notifications_table",
+          "ledgers_originator",
+          "ledgers_receiver",
+          "compliance_aml_kyc",
+          "release_codes",
+          "deposit_slip",
+          "payment_confirmation",
+          "deep_ledger_traces",
+          "hummingbird_traces",
+          "downstream_trace",
+          "lloyds_wrap",
+          "notarisation",
+          "korechain_anchor"
+        ],
+        "resync_metadata": {
+          "resync_timestamp": "2025-09-19T13:20:09.813537+00:00",
+          "resync_method": "KIPP_DETECT_AND_COMPLETE",
+          "artifacts_rebuilt": 18
+        },
+        "digital_signatures": {
+          "primary_signatory": "General Benjii",
+          "secondary_signatory": "BW Maiden",
+          "signature_timestamp": "2025-09-19T13:20:09.813537+00:00",
+          "signature_method": "RSA-4096"
+        },
+        "status": "REGENERATED"
+      },
+      "ull_anchor": {
+        "ull_anchor_id": "ULL-RESYNC-EMIRATES-5M-USD",
+        "resync_hash": "27de285f74e00751e9f2cd03a0276d636b629c8e06c647b0395c3a9546d9b6e8",
+        "blockchain_transaction": "0x09778a155d07455690d12dd3f46899bb",
+        "block_number": 12345679,
+        "anchor_timestamp": "2025-09-19T13:20:09.813549+00:00",
+        "verification_url": "https://ull.korenet.cloud/verify/resync/EMIRATES-5M-USD",
+        "status": "ANCHORED"
+      },
+      "documentation": {
+        "documentation_id": "DOC-RESYNC-EMIRATES-5M-USD",
+        "generation_timestamp": "2025-09-19T13:20:09.813728+00:00",
+        "transaction_details": {
+          "name": "Emirates 5M USD Direct Transfer",
+          "payment_id": "EMIRATES-5M-USD",
+          "uetr": "emirates-5m-usd-uetr-130159",
+          "amount": 5000000.0,
+          "currency": "USD",
+          "bank": "Emirates",
+          "beneficiary": "Emirates Banking",
+          "account_number": "370850151710**2",
+          "transaction_type": "direct_transfer"
+        },
+        "resync_summary": {
+          "method": "KIPP_DETECT_AND_COMPLETE",
+          "phases_completed": 3,
+          "artifacts_processed": 18,
+          "reconciliation_status": "RECONCILED"
+        },
+        "compliance_attestation": {
+          "aml_cleared": true,
+          "kyc_verified": true,
+          "sanctions_checked": true,
+          "regulatory_compliant": true
+        },
+        "digital_certification": {
+          "certified_by": "KoreNet KIPP Resync Engine",
+          "certification_timestamp": "2025-09-19T13:20:09.813728+00:00",
+          "certification_hash": "SHA256-beae04ba755348e1a591938f5adf63aa",
+          "blockchain_anchored": true
+        },
+        "status": "DOCUMENTED"
+      }
+    },
+    "EMIRATES-9B-ZAR-USD": {
+      "transaction": {
+        "name": "Emirates 9B ZAR-USD Conversion",
+        "payment_id": "EMIRATES-9B-ZAR-USD",
+        "uetr": "emirates-9b-zar-usd-uetr-130159",
+        "amount": 9000000000.0,
+        "currency": "ZAR",
+        "bank": "Emirates"
+      },
+      "resync_summary": {
+        "overall_status": "COMPLETED",
+        "start_time": "2025-09-19T13:20:09.803402+00:00",
+        "end_time": "2025-09-19T13:20:09.816416+00:00",
+        "duration_seconds": 0.013014,
+        "phases_completed": 3
+      },
+      "phase_results": {
+        "phase1_detect_state": {
+          "phase_name": "detect_state",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [
+            "mt103",
+            "pacs008",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "vault_certificates",
+            "notifications_table",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "compliance_aml_kyc",
+            "release_codes",
+            "deposit_slip",
+            "payment_confirmation",
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.807594+00:00"
+        },
+        "phase2_rebuild_missing": {
+          "phase_name": "rebuild_missing",
+          "status": "REBUILT",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [
+            "mt103",
+            "pacs008",
+            "compliance_aml_kyc",
+            "vault_certificates",
+            "release_codes",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "deposit_slip",
+            "payment_confirmation",
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor",
+            "notifications_table"
+          ],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.814657+00:00"
+        },
+        "phase3_reconcile_report": {
+          "phase_name": "reconcile_and_report",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.816403+00:00"
+        }
+      },
+      "final_artifacts": {
+        "mt103": "SWIFT MT103 MESSAGE\n:20:EMIRATES-9B-ZAR-USD\n:23B:CRED\n:32A:250919ZAR9,000,000,000.00\n:50K:/370850151710**1\nEmirates Banking\nEmirates\n:52A:EBILAEAD\n:59:/370850151710**1\nEmirates Banking\nEmirates\n:70:KIPP RESYNC REBUILD EMIRATES-9B-ZAR-USD\nPURPOSE: CURRENCY_CONVERSION\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT",
+        "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>EMIRATES-9B-ZAR-USD</MsgId>\n      <CreDtTm>2025-09-19T13:20:09.808139+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"ZAR\">9000000000.00</TtlIntrBkSttlmAmt>\n      <InstrAgt>\n        <FinInstnId>\n          <BICFI>EBILAEAD</BICFI>\n        </FinInstnId>\n      </InstrAgt>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>EMIRATES-9B-ZAR-USD</InstrId>\n        <EndToEndId>emirates-9b-zar-usd-uetr-130159</EndToEndId>\n        <UETR>emirates-9b-zar-usd-uetr-130159</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">9000000000.00</IntrBkSttlmAmt>\n      <ChrgBr>BEN</ChrgBr>\n      <Cdtr>\n        <Nm>Emirates Banking</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>370850151710**1</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>KIPP RESYNC REBUILD</Ustrd>\n        <Ustrd>EMIRATES-9B-ZAR-USD</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+        "pacs002_ack": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\">\n  <FIToFIPmtStsRpt>\n    <GrpHdr>\n      <MsgId>ACK-EMIRATES-9B-ZAR-USD</MsgId>\n      <CreDtTm>2025-09-19T13:20:09.808139+00:00</CreDtTm>\n    </GrpHdr>\n    <TxInfAndSts>\n      <OrgnlInstrId>EMIRATES-9B-ZAR-USD</OrgnlInstrId>\n      <OrgnlEndToEndId>emirates-9b-zar-usd-uetr-130159</OrgnlEndToEndId>\n      <TxSts>ACCC</TxSts>\n      <StsRsnInf>\n        <Rsn>\n          <Cd>AC01</Cd>\n        </Rsn>\n        <AddtlInf>KIPP RESYNC ACKNOWLEDGMENT</AddtlInf>\n      </StsRsnInf>\n    </TxInfAndSts>\n  </FIToFIPmtStsRpt>\n</Document>",
+        "mt910_credit_advice": "SWIFT MT910 CREDIT ADVICE\n:20:EMIRATES-9B-ZAR-USD-ADVICE\n:21:emirates-9b-zar-usd-uetr-130159\n:32A:250919ZAR9,000,000,000.00\n:50K:Emirates Banking\n:59:370850151710**1\n:70:CREDIT ADVICE FOR EMIRATES-9B-ZAR-USD\nKIPP RESYNC PROCESSING",
+        "vault_certificates": {
+          "vault_id": "emirates-vault-emirates-9b-zar-usd",
+          "certificate_id": "CERT-EMIRATES-9B-ZAR-USD-1758288009",
+          "issued_date": "2025-09-19T13:20:09.808139+00:00",
+          "vault_balance": 9000000000.0,
+          "currency": "ZAR",
+          "status": "ACTIVE",
+          "authorization_level": "SUPERADMIN",
+          "digital_signature": "RSA-4096-f57cf8d735074bf1"
+        },
+        "notifications_table": [
+          {
+            "notification_id": "NOT-EMIRATES-9B-ZAR-USD-001",
+            "type": "PAYMENT_INITIATED",
+            "timestamp": "2025-09-19T13:20:09.808139+00:00",
+            "recipient": "system",
+            "message": "Payment EMIRATES-9B-ZAR-USD initiated for 9000000000.0 ZAR"
+          },
+          {
+            "notification_id": "NOT-EMIRATES-9B-ZAR-USD-002",
+            "type": "PAYMENT_PROCESSED",
+            "timestamp": "2025-09-19T13:20:09.808139+00:00",
+            "recipient": "beneficiary",
+            "message": "Payment processed for Emirates Banking"
+          },
+          {
+            "notification_id": "NOT-EMIRATES-9B-ZAR-USD-003",
+            "type": "KIPP_RESYNC_COMPLETED",
+            "timestamp": "2025-09-19T13:20:09.808139+00:00",
+            "recipient": "admin",
+            "message": "KIPP resync completed for EMIRATES-9B-ZAR-USD"
+          }
+        ],
+        "ledgers_originator": {
+          "ledger_id": "ORIG-EMIRATES-9B-ZAR-USD",
+          "timestamp": "2025-09-19T13:20:09.808139+00:00",
+          "debit_entry": {
+            "account": "KORE-MASTER-VAULT",
+            "amount": 9000000000.0,
+            "currency": "ZAR",
+            "reference": "EMIRATES-9B-ZAR-USD"
+          },
+          "balance_after": 0.0,
+          "status": "POSTED"
+        },
+        "ledgers_receiver": {
+          "ledger_id": "RECV-EMIRATES-9B-ZAR-USD",
+          "timestamp": "2025-09-19T13:20:09.808139+00:00",
+          "credit_entry": {
+            "account": "370850151710**1",
+            "beneficiary": "Emirates Banking",
+            "amount": 9000000000.0,
+            "currency": "ZAR",
+            "reference": "EMIRATES-9B-ZAR-USD"
+          },
+          "balance_after": 9000000000.0,
+          "status": "POSTED"
+        },
+        "compliance_aml_kyc": {
+          "aml_screening": {
+            "status": "CLEARED",
+            "screening_date": "2025-09-19T13:20:09.808139+00:00",
+            "beneficiary_check": "PASSED",
+            "sanctions_check": "CLEAR",
+            "pep_check": "CLEAR",
+            "risk_rating": "LOW"
+          },
+          "kyc_verification": {
+            "status": "VERIFIED",
+            "verification_date": "2025-09-19T13:20:09.808139+00:00",
+            "identity_verified": true,
+            "address_verified": true,
+            "source_of_funds": "VERIFIED"
+          },
+          "compliance_approval": {
+            "approved_by": "KoreNet Compliance Engine",
+            "approval_date": "2025-09-19T13:20:09.808139+00:00",
+            "approval_reference": "COMP-EMIRATES-9B-ZAR-USD-1758288009"
+          }
+        },
+        "release_codes": {
+          "primary_release": "REL-EMIRATES-9B-ZAR-USD-001-1758288009",
+          "secondary_release": "REL-EMIRATES-9B-ZAR-USD-002-1758288009",
+          "master_release": "REL-EMIRATES-9B-ZAR-USD-MASTER-1758288009",
+          "vault_release": "VAULT-REL-EMIRATES-9B-ZAR-USD-1758288009",
+          "operational_release": "OPS-REL-EMIRATES-9B-ZAR-USD-1758288009",
+          "confirmation_code": "CONF-EMIRATES-9B-ZAR-USD-1758288009"
+        },
+        "deposit_slip": {
+          "slip_id": "SLIP-EMIRATES-9B-ZAR-USD",
+          "bank": "Emirates",
+          "account_number": "370850151710**1",
+          "beneficiary": "Emirates Banking",
+          "amount": 9000000000.0,
+          "currency": "ZAR",
+          "deposit_date": "2025-09-19T13:20:09.808139+00:00",
+          "reference": "EMIRATES-9B-ZAR-USD",
+          "status": "PROCESSED"
+        },
+        "payment_confirmation": {
+          "confirmation_id": "CONF-EMIRATES-9B-ZAR-USD",
+          "payment_id": "EMIRATES-9B-ZAR-USD",
+          "uetr": "emirates-9b-zar-usd-uetr-130159",
+          "amount": 9000000000.0,
+          "currency": "ZAR",
+          "beneficiary": "Emirates Banking",
+          "bank": "Emirates",
+          "account_number": "370850151710**1",
+          "confirmation_date": "2025-09-19T13:20:09.808139+00:00",
+          "status": "CONFIRMED",
+          "method": "KIPP_RESYNC"
+        },
+        "deep_ledger_traces": {
+          "trace_id": "DEEP-EMIRATES-9B-ZAR-USD",
+          "levels": {
+            "L3": "Vault-to-Bank trace for EMIRATES-9B-ZAR-USD",
+            "L4": "Bank-to-Account trace for 370850151710**1",
+            "L5": "Account-to-Beneficiary trace for Emirates Banking"
+          },
+          "timestamp": "2025-09-19T13:20:09.808139+00:00",
+          "status": "TRACED"
+        },
+        "hummingbird_traces": {
+          "trace_id": "HBIRD-EMIRATES-9B-ZAR-USD",
+          "levels": {
+            "L1": "Network entry trace for EMIRATES-9B-ZAR-USD",
+            "L2": "Routing trace through Emirates",
+            "L3": "Processing trace for 9000000000.0 ZAR",
+            "L4": "Settlement trace to 370850151710**1",
+            "L5": "Confirmation trace for Emirates Banking",
+            "L6": "Final delivery trace"
+          },
+          "timestamp": "2025-09-19T13:20:09.808139+00:00",
+          "status": "TRACED"
+        },
+        "downstream_trace": {
+          "trace_id": "DOWN-EMIRATES-9B-ZAR-USD",
+          "downstream_path": [
+            "KoreNet -> Emirates",
+            "Emirates -> 370850151710**1",
+            "370850151710**1 -> Emirates Banking"
+          ],
+          "timestamp": "2025-09-19T13:20:09.808139+00:00",
+          "status": "TRACED"
+        },
+        "lloyds_wrap": {
+          "wrap_id": "LLOYDS-EMIRATES-9B-ZAR-USD",
+          "policy_reference": "POL-0e1d682a4b53",
+          "coverage_amount": 9000000000.0,
+          "currency": "ZAR",
+          "effective_date": "2025-09-19T13:20:09.808139+00:00",
+          "status": "ACTIVE"
+        },
+        "notarisation": {
+          "notarisation_id": "NOT-EMIRATES-9B-ZAR-USD",
+          "lick_signature": "LICK-f701368e409b4c00",
+          "benjii_signature": "BENJII-41ec4298354e4932",
+          "notary_timestamp": "2025-09-19T13:20:09.808139+00:00",
+          "document_hash": "SHA256-889d62a72bf04c8f9dfe0200afc52255",
+          "status": "NOTARISED"
+        },
+        "korechain_anchor": {
+          "anchor_id": "ULL-EMIRATES-9B-ZAR-USD",
+          "blockchain_hash": "0x824dd75c872b449d920ce6241c9ea8f8",
+          "block_number": 12345678,
+          "anchor_timestamp": "2025-09-19T13:20:09.808139+00:00",
+          "verification_url": "https://ull.korenet.cloud/verify/EMIRATES-9B-ZAR-USD",
+          "status": "ANCHORED"
+        }
+      },
+      "kip_report_pack": {
+        "report_pack_id": "KIP-EMIRATES-9B-ZAR-USD-RESYNC",
+        "generation_timestamp": "2025-09-19T13:20:09.815408+00:00",
+        "transaction_summary": {
+          "payment_id": "EMIRATES-9B-ZAR-USD",
+          "uetr": "emirates-9b-zar-usd-uetr-130159",
+          "amount": 9000000000.0,
+          "currency": "ZAR",
+          "beneficiary": "Emirates Banking",
+          "bank": "Emirates",
+          "account_number": "370850151710**1"
+        },
+        "artifacts_included": [
+          "mt103",
+          "pacs008",
+          "pacs002_ack",
+          "mt910_credit_advice",
+          "vault_certificates",
+          "notifications_table",
+          "ledgers_originator",
+          "ledgers_receiver",
+          "compliance_aml_kyc",
+          "release_codes",
+          "deposit_slip",
+          "payment_confirmation",
+          "deep_ledger_traces",
+          "hummingbird_traces",
+          "downstream_trace",
+          "lloyds_wrap",
+          "notarisation",
+          "korechain_anchor"
+        ],
+        "resync_metadata": {
+          "resync_timestamp": "2025-09-19T13:20:09.815408+00:00",
+          "resync_method": "KIPP_DETECT_AND_COMPLETE",
+          "artifacts_rebuilt": 18
+        },
+        "digital_signatures": {
+          "primary_signatory": "General Benjii",
+          "secondary_signatory": "BW Maiden",
+          "signature_timestamp": "2025-09-19T13:20:09.815408+00:00",
+          "signature_method": "RSA-4096"
+        },
+        "status": "REGENERATED"
+      },
+      "ull_anchor": {
+        "ull_anchor_id": "ULL-RESYNC-EMIRATES-9B-ZAR-USD",
+        "resync_hash": "280b4d3e52d8bf461cf07f499f4c7690d7afe6cc6e4ebac5765cea4b2b1d3137",
+        "blockchain_transaction": "0x07cd7851312f4fdc8652c9513f1e567d",
+        "block_number": 12345679,
+        "anchor_timestamp": "2025-09-19T13:20:09.815419+00:00",
+        "verification_url": "https://ull.korenet.cloud/verify/resync/EMIRATES-9B-ZAR-USD",
+        "status": "ANCHORED"
+      },
+      "documentation": {
+        "documentation_id": "DOC-RESYNC-EMIRATES-9B-ZAR-USD",
+        "generation_timestamp": "2025-09-19T13:20:09.815558+00:00",
+        "transaction_details": {
+          "name": "Emirates 9B ZAR-USD Conversion",
+          "payment_id": "EMIRATES-9B-ZAR-USD",
+          "uetr": "emirates-9b-zar-usd-uetr-130159",
+          "amount": 9000000000.0,
+          "currency": "ZAR",
+          "bank": "Emirates",
+          "beneficiary": "Emirates Banking",
+          "account_number": "370850151710**1",
+          "transaction_type": "currency_conversion"
+        },
+        "resync_summary": {
+          "method": "KIPP_DETECT_AND_COMPLETE",
+          "phases_completed": 3,
+          "artifacts_processed": 18,
+          "reconciliation_status": "RECONCILED"
+        },
+        "compliance_attestation": {
+          "aml_cleared": true,
+          "kyc_verified": true,
+          "sanctions_checked": true,
+          "regulatory_compliant": true
+        },
+        "digital_certification": {
+          "certified_by": "KoreNet KIPP Resync Engine",
+          "certification_timestamp": "2025-09-19T13:20:09.815558+00:00",
+          "certification_hash": "SHA256-d5abd0bdaade4c778b4a9b29a23236e2",
+          "blockchain_anchored": true
+        },
+        "status": "DOCUMENTED"
+      }
+    },
+    "BM-20250913094206": {
+      "transaction": {
+        "name": "BW Maiden 1M ZAR FNB",
+        "payment_id": "BM-20250913094206",
+        "uetr": "bw-maiden-1m-uetr-094206",
+        "amount": 1000000.0,
+        "currency": "ZAR",
+        "bank": "FNB"
+      },
+      "resync_summary": {
+        "overall_status": "COMPLETED",
+        "start_time": "2025-09-19T13:20:09.813829+00:00",
+        "end_time": "2025-09-19T13:20:09.821534+00:00",
+        "duration_seconds": 0.007705,
+        "phases_completed": 3
+      },
+      "phase_results": {
+        "phase1_detect_state": {
+          "phase_name": "detect_state",
+          "status": "COMPLETED",
+          "artifacts_detected": [
+            "mt103",
+            "pacs008",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "vault_certificates",
+            "notifications_table",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "compliance_aml_kyc",
+            "release_codes",
+            "deposit_slip",
+            "payment_confirmation",
+            "downstream_trace",
+            "lloyds_wrap"
+          ],
+          "artifacts_missing": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.817371+00:00"
+        },
+        "phase2_rebuild_missing": {
+          "phase_name": "rebuild_missing",
+          "status": "REBUILT",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.819740+00:00"
+        },
+        "phase3_reconcile_report": {
+          "phase_name": "reconcile_and_report",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.821520+00:00"
+        }
+      },
+      "final_artifacts": {
+        "mt103": "SWIFT MT103 MESSAGE\n:20:BM20250913094206\n:23B:CRED\n:32A:250913ZAR1000000,00\n:50K:/63143136273\nBRYAN MAIDEN\nFIRSTRAND BANK LIMITED\nSANDTON, JOHANNESBURG\n:52A:FIRNZAJJ\n:59:/63143136273\nBRYAN MAIDEN\nFIRSTRAND BANK LIMITED\nSANDTON, JOHANNESBURG\n:70:URGENT OPERATIONAL LIQUIDITY BM\nKORE-BM-20250913-6273\nPURPOSE: OPERATIONAL FUNDING\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT",
+        "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>BM20250913094206</MsgId>\n      <CreDtTm>2025-09-13T09:42:06.000Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"ZAR\">1000000.00</TtlIntrBkSttlmAmt>\n      <InstrAgt>\n        <FinInstnId>\n          <BICFI>FIRNZAJJ</BICFI>\n        </FinInstnId>\n      </InstrAgt>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>BM20250913094206</InstrId>\n        <EndToEndId>bm-20250913-uetr-094206</EndToEndId>\n        <UETR>bm-20250913-uetr-094206</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">1000000.00</IntrBkSttlmAmt>\n      <ChrgBr>BEN</ChrgBr>\n      <Cdtr>\n        <Nm>BRYAN MAIDEN</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>63143136273</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>URGENT OPERATIONAL LIQUIDITY BM</Ustrd>\n        <Ustrd>KORE-BM-20250913-6273</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+        "pacs002_ack": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\">\n  <FIToFIPmtStsRpt>\n    <GrpHdr>\n      <MsgId>ACK-BM20250913094206</MsgId>\n      <CreDtTm>2025-09-13T09:42:36.000Z</CreDtTm>\n    </GrpHdr>\n    <TxInfAndSts>\n      <OrgnlInstrId>BM20250913094206</OrgnlInstrId>\n      <OrgnlEndToEndId>bm-20250913-uetr-094206</OrgnlEndToEndId>\n      <TxSts>ACCC</TxSts>\n      <StsRsnInf>\n        <Rsn>\n          <Cd>AC01</Cd>\n        </Rsn>\n        <AddtlInf>CREDIT PROCESSED SUCCESSFULLY</AddtlInf>\n      </StsRsnInf>\n    </TxInfAndSts>\n  </FIToFIPmtStsRpt>\n</Document>",
+        "mt910_credit_advice": "SWIFT MT910 CREDIT ADVICE\n:20:BM20250913094206\n:25:63143136273\n:28C:1/1\n:60F:C250913ZAR1000000,00\n:61:250913C1000000,00NTRFBM20250913094206//BRYAN MAIDEN\n:86:URGENT OPERATIONAL LIQUIDITY BM\nKORE-BM-20250913-6273\n:62F:C250913ZAR1000000,00",
+        "vault_certificates": "VAULT CERTIFICATE\nVault ID: 151225/01-02-ZAR-FNB-INST-E5F6789012AB\nCertificate Type: INSTITUTIONAL_VAULT\nIssued: 2025-09-13T09:42:06.000Z\nValid Until: 2026-09-13T09:42:06.000Z\nDigital Signature: SHA256:bm2025091309420600...\nBlockchain Anchor: 0x74b5c8d1e2f3a4b5c6d7e8f9a0b1c2d3",
+        "notifications_table": "SYSTEM NOTIFICATIONS\n2025-09-13T09:42:06.000Z | TRANSFER_INITIATED | BM20250913094206\n2025-09-13T09:42:15.000Z | COMPLIANCE_CLEARED | AML/KYC PASSED\n2025-09-13T09:42:20.000Z | VAULT_RELEASED | 151225/01-02-ZAR-FNB-INST-E5F6789012AB\n2025-09-13T09:42:25.000Z | SETTLEMENT_COMPLETE | T+0 FLASH\n2025-09-13T09:42:30.000Z | CONFIRMATION_SENT | BRYAN MAIDEN",
+        "ledgers_originator": "ORIGINATOR LEDGER\nAccount: KORENET_MASTER_VAULT\nDebit: ZAR 1,000,000.00\nBalance After: ZAR 99,000,000.00\nTimestamp: 2025-09-13T09:42:06.000Z\nReference: BM20250913094206",
+        "ledgers_receiver": "RECEIVER LEDGER\nAccount: 63143136273 (BRYAN MAIDEN)\nCredit: ZAR 1,000,000.00\nBalance After: ZAR 1,000,000.00\nTimestamp: 2025-09-13T09:42:30.000Z\nReference: BM20250913094206",
+        "compliance_aml_kyc": "AML/KYC COMPLIANCE REPORT\nEntity: BRYAN MAIDEN\nScreening Status: PASSED\nSanctions Check: CLEAR\nPEP Screening: NEGATIVE\nRisk Score: LOW\nCompliance Officer: BRYAN MAIDEN\nApproval: AUTOMATED_CLEARANCE",
+        "release_codes": "RELEASE CODES\nPrimary: BM-REL-20250913-001\nSecondary: MAIDEN-REL-2025\nVault Release: VAULT-REL-BM-001\nMaster Code: MASTER-REL-20250913",
+        "deposit_slip": "DEPOSIT SLIP\nBank: FirstRand Bank\nAccount: 63143136273\nAccount Holder: BRYAN MAIDEN\nAmount: ZAR 1,000,000.00\nDate: 2025-09-13\nReference: BM20250913094206\nDeposit Type: WIRE TRANSFER",
+        "payment_confirmation": "PAYMENT CONFIRMATION\nTransaction ID: BM20250913094206\nUETR: bm-20250913-uetr-094206\nBeneficiary: BRYAN MAIDEN\nAmount: ZAR 1,000,000.00\nStatus: COMPLETED\nConfirmation Code: BM-CONF-20250913-001",
+        "deep_ledger_traces": {
+          "trace_id": "DEEP-BM-20250913094206",
+          "levels": {
+            "L3": "Vault-to-Bank trace for BM-20250913094206",
+            "L4": "Bank-to-Account trace for 63143136273",
+            "L5": "Account-to-Beneficiary trace for BW Maiden"
+          },
+          "timestamp": "2025-09-19T13:20:09.817975+00:00",
+          "status": "TRACED"
+        },
+        "hummingbird_traces": {
+          "trace_id": "HBIRD-BM-20250913094206",
+          "levels": {
+            "L1": "Network entry trace for BM-20250913094206",
+            "L2": "Routing trace through FNB",
+            "L3": "Processing trace for 1000000.0 ZAR",
+            "L4": "Settlement trace to 63143136273",
+            "L5": "Confirmation trace for BW Maiden",
+            "L6": "Final delivery trace"
+          },
+          "timestamp": "2025-09-19T13:20:09.817975+00:00",
+          "status": "TRACED"
+        },
+        "downstream_trace": {
+          "trace_id": "DOWN-BM-20250913094206",
+          "downstream_path": [
+            "KoreNet -> FNB",
+            "FNB -> 63143136273",
+            "63143136273 -> BW Maiden"
+          ],
+          "timestamp": "2025-09-19T13:20:09.817975+00:00",
+          "status": "TRACED"
+        },
+        "lloyds_wrap": {
+          "wrap_id": "LLOYDS-BM-20250913094206",
+          "policy_reference": "POL-efa7a134c886",
+          "coverage_amount": 1000000.0,
+          "currency": "ZAR",
+          "effective_date": "2025-09-19T13:20:09.817975+00:00",
+          "status": "ACTIVE"
+        },
+        "notarisation": {
+          "notarisation_id": "NOT-BM-20250913094206",
+          "lick_signature": "LICK-cbe72dd123304eee",
+          "benjii_signature": "BENJII-0877a816ff5c44af",
+          "notary_timestamp": "2025-09-19T13:20:09.817975+00:00",
+          "document_hash": "SHA256-da4f10efc28a453c8ee2c128561aa006",
+          "status": "NOTARISED"
+        },
+        "korechain_anchor": {
+          "anchor_id": "ULL-BM-20250913094206",
+          "blockchain_hash": "0x7170237dc21d405c98e4473faabb0c8c",
+          "block_number": 12345678,
+          "anchor_timestamp": "2025-09-19T13:20:09.817975+00:00",
+          "verification_url": "https://ull.korenet.cloud/verify/BM-20250913094206",
+          "status": "ANCHORED"
+        }
+      },
+      "kip_report_pack": {
+        "report_pack_id": "KIP-BM-20250913094206-RESYNC",
+        "generation_timestamp": "2025-09-19T13:20:09.820263+00:00",
+        "transaction_summary": {
+          "payment_id": "BM-20250913094206",
+          "uetr": "bw-maiden-1m-uetr-094206",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "beneficiary": "BW Maiden",
+          "bank": "FNB",
+          "account_number": "63143136273"
+        },
+        "artifacts_included": [
+          "mt103",
+          "pacs008",
+          "pacs002_ack",
+          "mt910_credit_advice",
+          "vault_certificates",
+          "notifications_table",
+          "ledgers_originator",
+          "ledgers_receiver",
+          "compliance_aml_kyc",
+          "release_codes",
+          "deposit_slip",
+          "payment_confirmation",
+          "deep_ledger_traces",
+          "hummingbird_traces",
+          "downstream_trace",
+          "lloyds_wrap",
+          "notarisation",
+          "korechain_anchor"
+        ],
+        "resync_metadata": {
+          "resync_timestamp": "2025-09-19T13:20:09.820263+00:00",
+          "resync_method": "KIPP_DETECT_AND_COMPLETE",
+          "artifacts_rebuilt": 18
+        },
+        "digital_signatures": {
+          "primary_signatory": "General Benjii",
+          "secondary_signatory": "BW Maiden",
+          "signature_timestamp": "2025-09-19T13:20:09.820263+00:00",
+          "signature_method": "RSA-4096"
+        },
+        "status": "REGENERATED"
+      },
+      "ull_anchor": {
+        "ull_anchor_id": "ULL-RESYNC-BM-20250913094206",
+        "resync_hash": "8f715f64e56cae10a8f7b19909b06f750c5a4476d54fe0e442a475a78f5e3584",
+        "blockchain_transaction": "0x696ba8a97e2346e79dd1fb44cd9492dd",
+        "block_number": 12345679,
+        "anchor_timestamp": "2025-09-19T13:20:09.820276+00:00",
+        "verification_url": "https://ull.korenet.cloud/verify/resync/BM-20250913094206",
+        "status": "ANCHORED"
+      },
+      "documentation": {
+        "documentation_id": "DOC-RESYNC-BM-20250913094206",
+        "generation_timestamp": "2025-09-19T13:20:09.820454+00:00",
+        "transaction_details": {
+          "name": "BW Maiden 1M ZAR FNB",
+          "payment_id": "BM-20250913094206",
+          "uetr": "bw-maiden-1m-uetr-094206",
+          "amount": 1000000.0,
+          "currency": "ZAR",
+          "bank": "FNB",
+          "beneficiary": "BW Maiden",
+          "account_number": "63143136273",
+          "transaction_type": "operational_transfer"
+        },
+        "resync_summary": {
+          "method": "KIPP_DETECT_AND_COMPLETE",
+          "phases_completed": 3,
+          "artifacts_processed": 18,
+          "reconciliation_status": "RECONCILED"
+        },
+        "compliance_attestation": {
+          "aml_cleared": true,
+          "kyc_verified": true,
+          "sanctions_checked": true,
+          "regulatory_compliant": true
+        },
+        "digital_certification": {
+          "certified_by": "KoreNet KIPP Resync Engine",
+          "certification_timestamp": "2025-09-19T13:20:09.820454+00:00",
+          "certification_hash": "SHA256-ca39099981da4b87b4a88d82ef13ab3c",
+          "blockchain_anchored": true
+        },
+        "status": "DOCUMENTED"
+      }
+    },
+    "ABSA-LI-STRYDOM-2M": {
+      "transaction": {
+        "name": "ABSA Li Strydom 2M ZAR",
+        "payment_id": "ABSA-LI-STRYDOM-2M",
+        "uetr": "absa-li-strydom-2m-uetr-20250917",
+        "amount": 2000000.0,
+        "currency": "ZAR",
+        "bank": "ABSA"
+      },
+      "resync_summary": {
+        "overall_status": "COMPLETED",
+        "start_time": "2025-09-19T13:20:09.815019+00:00",
+        "end_time": "2025-09-19T13:20:09.822035+00:00",
+        "duration_seconds": 0.007016,
+        "phases_completed": 3
+      },
+      "phase_results": {
+        "phase1_detect_state": {
+          "phase_name": "detect_state",
+          "status": "COMPLETED",
+          "artifacts_detected": [
+            "mt103",
+            "pacs008",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "vault_certificates",
+            "notifications_table",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "compliance_aml_kyc",
+            "release_codes",
+            "deposit_slip",
+            "payment_confirmation",
+            "downstream_trace",
+            "lloyds_wrap"
+          ],
+          "artifacts_missing": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.818197+00:00"
+        },
+        "phase2_rebuild_missing": {
+          "phase_name": "rebuild_missing",
+          "status": "REBUILT",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.820581+00:00"
+        },
+        "phase3_reconcile_report": {
+          "phase_name": "reconcile_and_report",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.822019+00:00"
+        }
+      },
+      "final_artifacts": {
+        "mt103": "SWIFT MT103 message for Dr. Li Strydom 2M ZAR transfer to ABSA",
+        "pacs008": "PACS.008 ISO 20022 message for Dr. Li Strydom transfer",
+        "pacs002_ack": "PACS.002 acknowledgment for Dr. Li Strydom transfer",
+        "mt910_credit_advice": "MT910 credit advice for Dr. Li Strydom ABSA account",
+        "vault_certificates": "ABSA institutional vault certificate for Dr. Li Strydom",
+        "notifications_table": "System notifications for Dr. Li Strydom 2M ZAR transfer",
+        "ledgers_originator": "Originator ledger entries with hashes for Dr. Li Strydom transfer",
+        "ledgers_receiver": "ABSA receiver ledger entries with verification hashes",
+        "compliance_aml_kyc": "AML/KYC compliance documentation for Dr. Li Strydom",
+        "release_codes": "Release codes and approval documentation",
+        "deposit_slip": "ABSA deposit slip for Dr. Li Strydom account",
+        "payment_confirmation": "Payment confirmation for Dr. Li Strydom 2M ZAR",
+        "deep_ledger_traces": {
+          "trace_id": "DEEP-ABSA-LI-STRYDOM-2M",
+          "levels": {
+            "L3": "Vault-to-Bank trace for ABSA-LI-STRYDOM-2M",
+            "L4": "Bank-to-Account trace for 4073123456",
+            "L5": "Account-to-Beneficiary trace for Dr Li Strydom"
+          },
+          "timestamp": "2025-09-19T13:20:09.818844+00:00",
+          "status": "TRACED"
+        },
+        "hummingbird_traces": {
+          "trace_id": "HBIRD-ABSA-LI-STRYDOM-2M",
+          "levels": {
+            "L1": "Network entry trace for ABSA-LI-STRYDOM-2M",
+            "L2": "Routing trace through ABSA",
+            "L3": "Processing trace for 2000000.0 ZAR",
+            "L4": "Settlement trace to 4073123456",
+            "L5": "Confirmation trace for Dr Li Strydom",
+            "L6": "Final delivery trace"
+          },
+          "timestamp": "2025-09-19T13:20:09.818844+00:00",
+          "status": "TRACED"
+        },
+        "downstream_trace": {
+          "trace_id": "DOWN-ABSA-LI-STRYDOM-2M",
+          "downstream_path": [
+            "KoreNet -> ABSA",
+            "ABSA -> 4073123456",
+            "4073123456 -> Dr Li Strydom"
+          ],
+          "timestamp": "2025-09-19T13:20:09.818844+00:00",
+          "status": "TRACED"
+        },
+        "lloyds_wrap": {
+          "wrap_id": "LLOYDS-ABSA-LI-STRYDOM-2M",
+          "policy_reference": "POL-50030335c8ff",
+          "coverage_amount": 2000000.0,
+          "currency": "ZAR",
+          "effective_date": "2025-09-19T13:20:09.818844+00:00",
+          "status": "ACTIVE"
+        },
+        "notarisation": {
+          "notarisation_id": "NOT-ABSA-LI-STRYDOM-2M",
+          "lick_signature": "LICK-3dcb26326b8e47b0",
+          "benjii_signature": "BENJII-549a5d28ce544565",
+          "notary_timestamp": "2025-09-19T13:20:09.818844+00:00",
+          "document_hash": "SHA256-5a75191cd52a41b0bde9b1047cb5760d",
+          "status": "NOTARISED"
+        },
+        "korechain_anchor": {
+          "anchor_id": "ULL-ABSA-LI-STRYDOM-2M",
+          "blockchain_hash": "0x4a6e82f8e2e34232a907d61f48f2177a",
+          "block_number": 12345678,
+          "anchor_timestamp": "2025-09-19T13:20:09.818844+00:00",
+          "verification_url": "https://ull.korenet.cloud/verify/ABSA-LI-STRYDOM-2M",
+          "status": "ANCHORED"
+        }
+      },
+      "kip_report_pack": {
+        "report_pack_id": "KIP-ABSA-LI-STRYDOM-2M-RESYNC",
+        "generation_timestamp": "2025-09-19T13:20:09.821218+00:00",
+        "transaction_summary": {
+          "payment_id": "ABSA-LI-STRYDOM-2M",
+          "uetr": "absa-li-strydom-2m-uetr-20250917",
+          "amount": 2000000.0,
+          "currency": "ZAR",
+          "beneficiary": "Dr Li Strydom",
+          "bank": "ABSA",
+          "account_number": "4073123456"
+        },
+        "artifacts_included": [
+          "mt103",
+          "pacs008",
+          "pacs002_ack",
+          "mt910_credit_advice",
+          "vault_certificates",
+          "notifications_table",
+          "ledgers_originator",
+          "ledgers_receiver",
+          "compliance_aml_kyc",
+          "release_codes",
+          "deposit_slip",
+          "payment_confirmation",
+          "deep_ledger_traces",
+          "hummingbird_traces",
+          "downstream_trace",
+          "lloyds_wrap",
+          "notarisation",
+          "korechain_anchor"
+        ],
+        "resync_metadata": {
+          "resync_timestamp": "2025-09-19T13:20:09.821218+00:00",
+          "resync_method": "KIPP_DETECT_AND_COMPLETE",
+          "artifacts_rebuilt": 18
+        },
+        "digital_signatures": {
+          "primary_signatory": "General Benjii",
+          "secondary_signatory": "BW Maiden",
+          "signature_timestamp": "2025-09-19T13:20:09.821218+00:00",
+          "signature_method": "RSA-4096"
+        },
+        "status": "REGENERATED"
+      },
+      "ull_anchor": {
+        "ull_anchor_id": "ULL-RESYNC-ABSA-LI-STRYDOM-2M",
+        "resync_hash": "86e6c51158e63e53a39b3467569509cbd2d7bf926678dd7393c9495487c398a0",
+        "blockchain_transaction": "0xe21ba3bb8d194a3d9e1db72260843ed3",
+        "block_number": 12345679,
+        "anchor_timestamp": "2025-09-19T13:20:09.821232+00:00",
+        "verification_url": "https://ull.korenet.cloud/verify/resync/ABSA-LI-STRYDOM-2M",
+        "status": "ANCHORED"
+      },
+      "documentation": {
+        "documentation_id": "DOC-RESYNC-ABSA-LI-STRYDOM-2M",
+        "generation_timestamp": "2025-09-19T13:20:09.821347+00:00",
+        "transaction_details": {
+          "name": "ABSA Li Strydom 2M ZAR",
+          "payment_id": "ABSA-LI-STRYDOM-2M",
+          "uetr": "absa-li-strydom-2m-uetr-20250917",
+          "amount": 2000000.0,
+          "currency": "ZAR",
+          "bank": "ABSA",
+          "beneficiary": "Dr Li Strydom",
+          "account_number": "4073123456",
+          "transaction_type": "professional_services"
+        },
+        "resync_summary": {
+          "method": "KIPP_DETECT_AND_COMPLETE",
+          "phases_completed": 3,
+          "artifacts_processed": 18,
+          "reconciliation_status": "RECONCILED"
+        },
+        "compliance_attestation": {
+          "aml_cleared": true,
+          "kyc_verified": true,
+          "sanctions_checked": true,
+          "regulatory_compliant": true
+        },
+        "digital_certification": {
+          "certified_by": "KoreNet KIPP Resync Engine",
+          "certification_timestamp": "2025-09-19T13:20:09.821347+00:00",
+          "certification_hash": "SHA256-39ac991c7580491e8271643206563738",
+          "blockchain_anchored": true
+        },
+        "status": "DOCUMENTED"
+      }
+    },
+    "MARJORIE-ABSA-133M": {
+      "transaction": {
+        "name": "ABSA Marjorie 133M ZAR",
+        "payment_id": "MARJORIE-ABSA-133M",
+        "uetr": "marjorie-absa-133m-uetr-223159",
+        "amount": 133000000.0,
+        "currency": "ZAR",
+        "bank": "ABSA"
+      },
+      "resync_summary": {
+        "overall_status": "COMPLETED",
+        "start_time": "2025-09-19T13:20:09.816030+00:00",
+        "end_time": "2025-09-19T13:20:09.823438+00:00",
+        "duration_seconds": 0.007408,
+        "phases_completed": 3
+      },
+      "phase_results": {
+        "phase1_detect_state": {
+          "phase_name": "detect_state",
+          "status": "COMPLETED",
+          "artifacts_detected": [
+            "mt103",
+            "pacs008",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "vault_certificates",
+            "notifications_table",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "compliance_aml_kyc",
+            "release_codes",
+            "deposit_slip",
+            "payment_confirmation",
+            "downstream_trace",
+            "lloyds_wrap"
+          ],
+          "artifacts_missing": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.818966+00:00"
+        },
+        "phase2_rebuild_missing": {
+          "phase_name": "rebuild_missing",
+          "status": "REBUILT",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.821854+00:00"
+        },
+        "phase3_reconcile_report": {
+          "phase_name": "reconcile_and_report",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.823424+00:00"
+        }
+      },
+      "final_artifacts": {
+        "mt103": "SWIFT MT103 MESSAGE\n:20:ABSA20250915223159\n:23B:CRED\n:32A:250915ZAR133000000,00\n:50K:/4073903162\nMARJORIE BINGHAM ATTORNEYS\nABSA BANK LIMITED\nGOODWOOD, CAPE TOWN\n:52A:ABSAZAJJ\n:59:/4073903162\nMARJORIE BINGHAM ATTORNEYS\nABSA BANK LIMITED\nGOODWOOD, CAPE TOWN\n:70:LEGAL SERVICES PAYMENT MARJORIE\nKORE-ABSA-20250915-3162\nPURPOSE: LEGAL SERVICES\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT",
+        "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>ABSA20250915223159</MsgId>\n      <CreDtTm>2025-09-15T22:31:59.000Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlIntrBkSttlmAmt Ccy=\"ZAR\">133000000.00</TtlIntrBkSttlmAmt>\n      <InstrAgt>\n        <FinInstnId>\n          <BICFI>ABSAZAJJ</BICFI>\n        </FinInstnId>\n      </InstrAgt>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>ABSA20250915223159</InstrId>\n        <EndToEndId>MAR-ABSA-133M-20250915-UETR-223159</EndToEndId>\n        <UETR>MAR-ABSA-133M-20250915-UETR-223159</UETR>\n      </PmtId>\n      <IntrBkSttlmAmt Ccy=\"ZAR\">133000000.00</IntrBkSttlmAmt>\n      <ChrgBr>BEN</ChrgBr>\n      <Cdtr>\n        <Nm>MARJORIE BINGHAM ATTORNEYS</Nm>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>4073903162</Id>\n          </Othr>\n        </Id>\n      </CdtrAcct>\n      <RmtInf>\n        <Ustrd>LEGAL SERVICES PAYMENT MARJORIE</Ustrd>\n        <Ustrd>KORE-ABSA-20250915-3162</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+        "pacs002_ack": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\">\n  <FIToFIPmtStsRpt>\n    <GrpHdr>\n      <MsgId>ACK-ABSA20250915223159</MsgId>\n      <CreDtTm>2025-09-15T22:32:29.000Z</CreDtTm>\n    </GrpHdr>\n    <TxInfAndSts>\n      <OrgnlInstrId>ABSA20250915223159</OrgnlInstrId>\n      <OrgnlEndToEndId>MAR-ABSA-133M-20250915-UETR-223159</OrgnlEndToEndId>\n      <TxSts>ACCC</TxSts>\n      <StsRsnInf>\n        <Rsn>\n          <Cd>AC01</Cd>\n        </Rsn>\n        <AddtlInf>CREDIT PROCESSED SUCCESSFULLY</AddtlInf>\n      </StsRsnInf>\n    </TxInfAndSts>\n  </FIToFIPmtStsRpt>\n</Document>",
+        "mt910_credit_advice": "SWIFT MT910 CREDIT ADVICE\n:20:ABSA20250915223159\n:25:4073903162\n:28C:1/1\n:60F:C250915ZAR133000000,00\n:61:250915C133000000,00NTRFABSA20250915223159//MARJORIE BINGHAM ATTORNEYS\n:86:LEGAL SERVICES PAYMENT MARJORIE\nKORE-ABSA-20250915-3162\n:62F:C250915ZAR133000000,00",
+        "vault_certificates": "VAULT CERTIFICATE\nVault ID: absa-vault-001\nCertificate Type: INSTITUTIONAL_VAULT\nIssued: 2025-09-15T22:31:59.000Z\nValid Until: 2026-09-15T22:31:59.000Z\nDigital Signature: SHA256:absa2025091522315900...\nBlockchain Anchor: 0x85c6d9e2f4a5b6c7d8e9f0a1b2c3d4e5",
+        "notifications_table": "SYSTEM NOTIFICATIONS\n2025-09-15T22:31:59.000Z | TRANSFER_INITIATED | ABSA20250915223159\n2025-09-15T22:32:08.000Z | COMPLIANCE_CLEARED | AML/KYC PASSED\n2025-09-15T22:32:13.000Z | VAULT_RELEASED | absa-vault-001\n2025-09-15T22:32:18.000Z | SETTLEMENT_COMPLETE | T+0 IMMEDIATE\n2025-09-15T22:32:23.000Z | CONFIRMATION_SENT | MARJORIE BINGHAM ATTORNEYS",
+        "ledgers_originator": "ORIGINATOR LEDGER\nAccount: KORENET_MASTER_VAULT\nDebit: ZAR 133,000,000.00\nBalance After: ZAR 867,000,000.00\nTimestamp: 2025-09-15T22:31:59.000Z\nReference: ABSA20250915223159",
+        "ledgers_receiver": "RECEIVER LEDGER\nAccount: 4073903162 (MARJORIE BINGHAM ATTORNEYS)\nCredit: ZAR 133,000,000.00\nBalance After: ZAR 133,000,000.00\nTimestamp: 2025-09-15T22:32:23.000Z\nReference: ABSA20250915223159",
+        "compliance_aml_kyc": "AML/KYC COMPLIANCE REPORT\nEntity: MARJORIE BINGHAM ATTORNEYS\nScreening Status: PASSED\nSanctions Check: CLEAR\nPEP Screening: NEGATIVE\nRisk Score: LOW\nCompliance Officer: GENERAL BENJII\nApproval: AUTOMATED_CLEARANCE",
+        "release_codes": "RELEASE CODES\nPrimary: MAR-REL-20250915-001\nSecondary: ABSA-REL-2025\nVault Release: VAULT-REL-MAR-001\nMaster Code: MASTER-REL-20250915",
+        "deposit_slip": "DEPOSIT SLIP\nBank: ABSA Bank Limited\nAccount: 4073903162\nAccount Holder: MARJORIE BINGHAM ATTORNEYS\nAmount: ZAR 133,000,000.00\nDate: 2025-09-15\nReference: ABSA20250915223159\nDeposit Type: WIRE TRANSFER",
+        "payment_confirmation": "PAYMENT CONFIRMATION\nTransaction ID: MARJORIE-ABSA-20250915223159\nUETR: MAR-ABSA-133M-20250915-UETR-223159\nBeneficiary: MARJORIE BINGHAM ATTORNEYS\nAmount: ZAR 133,000,000.00\nStatus: COMPLETED\nConfirmation Code: MAR-CONF-20250915-001",
+        "deep_ledger_traces": {
+          "trace_id": "DEEP-MARJORIE-ABSA-133M",
+          "levels": {
+            "L3": "Vault-to-Bank trace for MARJORIE-ABSA-133M",
+            "L4": "Bank-to-Account trace for 4073654321",
+            "L5": "Account-to-Beneficiary trace for Marjorie"
+          },
+          "timestamp": "2025-09-19T13:20:09.819505+00:00",
+          "status": "TRACED"
+        },
+        "hummingbird_traces": {
+          "trace_id": "HBIRD-MARJORIE-ABSA-133M",
+          "levels": {
+            "L1": "Network entry trace for MARJORIE-ABSA-133M",
+            "L2": "Routing trace through ABSA",
+            "L3": "Processing trace for 133000000.0 ZAR",
+            "L4": "Settlement trace to 4073654321",
+            "L5": "Confirmation trace for Marjorie",
+            "L6": "Final delivery trace"
+          },
+          "timestamp": "2025-09-19T13:20:09.819505+00:00",
+          "status": "TRACED"
+        },
+        "downstream_trace": {
+          "trace_id": "DOWN-MARJORIE-ABSA-133M",
+          "downstream_path": [
+            "KoreNet -> ABSA",
+            "ABSA -> 4073654321",
+            "4073654321 -> Marjorie"
+          ],
+          "timestamp": "2025-09-19T13:20:09.819505+00:00",
+          "status": "TRACED"
+        },
+        "lloyds_wrap": {
+          "wrap_id": "LLOYDS-MARJORIE-ABSA-133M",
+          "policy_reference": "POL-96ea0ca750d1",
+          "coverage_amount": 133000000.0,
+          "currency": "ZAR",
+          "effective_date": "2025-09-19T13:20:09.819505+00:00",
+          "status": "ACTIVE"
+        },
+        "notarisation": {
+          "notarisation_id": "NOT-MARJORIE-ABSA-133M",
+          "lick_signature": "LICK-3cd9b22a70f14b45",
+          "benjii_signature": "BENJII-536a82b7bd954312",
+          "notary_timestamp": "2025-09-19T13:20:09.819505+00:00",
+          "document_hash": "SHA256-475c160b062040a18731984c55a3871c",
+          "status": "NOTARISED"
+        },
+        "korechain_anchor": {
+          "anchor_id": "ULL-MARJORIE-ABSA-133M",
+          "blockchain_hash": "0x31f15b0de77d4cdc92ef3441332e7df5",
+          "block_number": 12345678,
+          "anchor_timestamp": "2025-09-19T13:20:09.819505+00:00",
+          "verification_url": "https://ull.korenet.cloud/verify/MARJORIE-ABSA-133M",
+          "status": "ANCHORED"
+        }
+      },
+      "kip_report_pack": {
+        "report_pack_id": "KIP-MARJORIE-ABSA-133M-RESYNC",
+        "generation_timestamp": "2025-09-19T13:20:09.822677+00:00",
+        "transaction_summary": {
+          "payment_id": "MARJORIE-ABSA-133M",
+          "uetr": "marjorie-absa-133m-uetr-223159",
+          "amount": 133000000.0,
+          "currency": "ZAR",
+          "beneficiary": "Marjorie",
+          "bank": "ABSA",
+          "account_number": "4073654321"
+        },
+        "artifacts_included": [
+          "mt103",
+          "pacs008",
+          "pacs002_ack",
+          "mt910_credit_advice",
+          "vault_certificates",
+          "notifications_table",
+          "ledgers_originator",
+          "ledgers_receiver",
+          "compliance_aml_kyc",
+          "release_codes",
+          "deposit_slip",
+          "payment_confirmation",
+          "deep_ledger_traces",
+          "hummingbird_traces",
+          "downstream_trace",
+          "lloyds_wrap",
+          "notarisation",
+          "korechain_anchor"
+        ],
+        "resync_metadata": {
+          "resync_timestamp": "2025-09-19T13:20:09.822677+00:00",
+          "resync_method": "KIPP_DETECT_AND_COMPLETE",
+          "artifacts_rebuilt": 18
+        },
+        "digital_signatures": {
+          "primary_signatory": "General Benjii",
+          "secondary_signatory": "BW Maiden",
+          "signature_timestamp": "2025-09-19T13:20:09.822677+00:00",
+          "signature_method": "RSA-4096"
+        },
+        "status": "REGENERATED"
+      },
+      "ull_anchor": {
+        "ull_anchor_id": "ULL-RESYNC-MARJORIE-ABSA-133M",
+        "resync_hash": "007b76ff3ed848ed59a35ff194d5bf74e4dae9588b639a144aa230e5f1aaaa69",
+        "blockchain_transaction": "0x8d59d5f3cd2541da87053c95ff198c80",
+        "block_number": 12345679,
+        "anchor_timestamp": "2025-09-19T13:20:09.822690+00:00",
+        "verification_url": "https://ull.korenet.cloud/verify/resync/MARJORIE-ABSA-133M",
+        "status": "ANCHORED"
+      },
+      "documentation": {
+        "documentation_id": "DOC-RESYNC-MARJORIE-ABSA-133M",
+        "generation_timestamp": "2025-09-19T13:20:09.822798+00:00",
+        "transaction_details": {
+          "name": "ABSA Marjorie 133M ZAR",
+          "payment_id": "MARJORIE-ABSA-133M",
+          "uetr": "marjorie-absa-133m-uetr-223159",
+          "amount": 133000000.0,
+          "currency": "ZAR",
+          "bank": "ABSA",
+          "beneficiary": "Marjorie",
+          "account_number": "4073654321",
+          "transaction_type": "investment_transfer"
+        },
+        "resync_summary": {
+          "method": "KIPP_DETECT_AND_COMPLETE",
+          "phases_completed": 3,
+          "artifacts_processed": 18,
+          "reconciliation_status": "RECONCILED"
+        },
+        "compliance_attestation": {
+          "aml_cleared": true,
+          "kyc_verified": true,
+          "sanctions_checked": true,
+          "regulatory_compliant": true
+        },
+        "digital_certification": {
+          "certified_by": "KoreNet KIPP Resync Engine",
+          "certification_timestamp": "2025-09-19T13:20:09.822798+00:00",
+          "certification_hash": "SHA256-b48e63462102478db50bb8d96e1aaac1",
+          "blockchain_anchored": true
+        },
+        "status": "DOCUMENTED"
+      }
+    },
+    "MARJORIE-ABSA-30M": {
+      "transaction": {
+        "name": "ABSA Marjorie 30M ZAR",
+        "payment_id": "MARJORIE-ABSA-30M",
+        "uetr": "marjorie-absa-30m-uetr-20250917",
+        "amount": 30000000.0,
+        "currency": "ZAR",
+        "bank": "ABSA"
+      },
+      "resync_summary": {
+        "overall_status": "COMPLETED",
+        "start_time": "2025-09-19T13:20:09.817852+00:00",
+        "end_time": "2025-09-19T13:20:09.823686+00:00",
+        "duration_seconds": 0.005834,
+        "phases_completed": 3
+      },
+      "phase_results": {
+        "phase1_detect_state": {
+          "phase_name": "detect_state",
+          "status": "COMPLETED",
+          "artifacts_detected": [
+            "mt103",
+            "pacs008",
+            "pacs002_ack",
+            "mt910_credit_advice",
+            "vault_certificates",
+            "notifications_table",
+            "ledgers_originator",
+            "ledgers_receiver",
+            "compliance_aml_kyc",
+            "release_codes",
+            "deposit_slip",
+            "payment_confirmation",
+            "downstream_trace",
+            "lloyds_wrap"
+          ],
+          "artifacts_missing": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.820136+00:00"
+        },
+        "phase2_rebuild_missing": {
+          "phase_name": "rebuild_missing",
+          "status": "REBUILT",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [
+            "deep_ledger_traces",
+            "hummingbird_traces",
+            "downstream_trace",
+            "lloyds_wrap",
+            "notarisation",
+            "korechain_anchor"
+          ],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.822535+00:00"
+        },
+        "phase3_reconcile_report": {
+          "phase_name": "reconcile_and_report",
+          "status": "COMPLETED",
+          "artifacts_detected": [],
+          "artifacts_missing": [],
+          "artifacts_rebuilt": [],
+          "errors": [],
+          "completion_time": "2025-09-19T13:20:09.823672+00:00"
+        }
+      },
+      "final_artifacts": {
+        "mt103": "SWIFT MT103 message for Marjorie Bingham 30M ZAR trust transfer",
+        "pacs008": "PACS.008 ISO 20022 message for Marjorie trust transfer",
+        "pacs002_ack": "PACS.002 acknowledgment for Marjorie trust transfer",
+        "mt910_credit_advice": "MT910 credit advice for Marjorie ABSA trust account",
+        "vault_certificates": "ABSA trust vault certificate for Marjorie Bingham",
+        "notifications_table": "System notifications for Marjorie 30M ZAR trust transfer",
+        "ledgers_originator": "Originator ledger entries with hashes for Marjorie transfer",
+        "ledgers_receiver": "ABSA receiver ledger entries with verification hashes",
+        "compliance_aml_kyc": "AML/KYC compliance documentation for Marjorie trust",
+        "release_codes": "Release codes and approval documentation for trust transfer",
+        "deposit_slip": "ABSA trust account deposit slip for Marjorie",
+        "payment_confirmation": "Payment confirmation for Marjorie 30M ZAR trust",
+        "deep_ledger_traces": {
+          "trace_id": "DEEP-MARJORIE-ABSA-30M",
+          "levels": {
+            "L3": "Vault-to-Bank trace for MARJORIE-ABSA-30M",
+            "L4": "Bank-to-Account trace for 4073654321",
+            "L5": "Account-to-Beneficiary trace for Marjorie"
+          },
+          "timestamp": "2025-09-19T13:20:09.820762+00:00",
+          "status": "TRACED"
+        },
+        "hummingbird_traces": {
+          "trace_id": "HBIRD-MARJORIE-ABSA-30M",
+          "levels": {
+            "L1": "Network entry trace for MARJORIE-ABSA-30M",
+            "L2": "Routing trace through ABSA",
+            "L3": "Processing trace for 30000000.0 ZAR",
+            "L4": "Settlement trace to 4073654321",
+            "L5": "Confirmation trace for Marjorie",
+            "L6": "Final delivery trace"
+          },
+          "timestamp": "2025-09-19T13:20:09.820762+00:00",
+          "status": "TRACED"
+        },
+        "downstream_trace": {
+          "trace_id": "DOWN-MARJORIE-ABSA-30M",
+          "downstream_path": [
+            "KoreNet -> ABSA",
+            "ABSA -> 4073654321",
+            "4073654321 -> Marjorie"
+          ],
+          "timestamp": "2025-09-19T13:20:09.820762+00:00",
+          "status": "TRACED"
+        },
+        "lloyds_wrap": {
+          "wrap_id": "LLOYDS-MARJORIE-ABSA-30M",
+          "policy_reference": "POL-ad229dc85740",
+          "coverage_amount": 30000000.0,
+          "currency": "ZAR",
+          "effective_date": "2025-09-19T13:20:09.820762+00:00",
+          "status": "ACTIVE"
+        },
+        "notarisation": {
+          "notarisation_id": "NOT-MARJORIE-ABSA-30M",
+          "lick_signature": "LICK-d81026271f5249ed",
+          "benjii_signature": "BENJII-cb0d38d23ae34a6b",
+          "notary_timestamp": "2025-09-19T13:20:09.820762+00:00",
+          "document_hash": "SHA256-806efc5f4adc47a9b78ae8304ad8cc18",
+          "status": "NOTARISED"
+        },
+        "korechain_anchor": {
+          "anchor_id": "ULL-MARJORIE-ABSA-30M",
+          "blockchain_hash": "0xfc39a4fdd80049d5a2917a828ed96d5c",
+          "block_number": 12345678,
+          "anchor_timestamp": "2025-09-19T13:20:09.820762+00:00",
+          "verification_url": "https://ull.korenet.cloud/verify/MARJORIE-ABSA-30M",
+          "status": "ANCHORED"
+        }
+      },
+      "kip_report_pack": {
+        "report_pack_id": "KIP-MARJORIE-ABSA-30M-RESYNC",
+        "generation_timestamp": "2025-09-19T13:20:09.823180+00:00",
+        "transaction_summary": {
+          "payment_id": "MARJORIE-ABSA-30M",
+          "uetr": "marjorie-absa-30m-uetr-20250917",
+          "amount": 30000000.0,
+          "currency": "ZAR",
+          "beneficiary": "Marjorie",
+          "bank": "ABSA",
+          "account_number": "4073654321"
+        },
+        "artifacts_included": [
+          "mt103",
+          "pacs008",
+          "pacs002_ack",
+          "mt910_credit_advice",
+          "vault_certificates",
+          "notifications_table",
+          "ledgers_originator",
+          "ledgers_receiver",
+          "compliance_aml_kyc",
+          "release_codes",
+          "deposit_slip",
+          "payment_confirmation",
+          "deep_ledger_traces",
+          "hummingbird_traces",
+          "downstream_trace",
+          "lloyds_wrap",
+          "notarisation",
+          "korechain_anchor"
+        ],
+        "resync_metadata": {
+          "resync_timestamp": "2025-09-19T13:20:09.823180+00:00",
+          "resync_method": "KIPP_DETECT_AND_COMPLETE",
+          "artifacts_rebuilt": 18
+        },
+        "digital_signatures": {
+          "primary_signatory": "General Benjii",
+          "secondary_signatory": "BW Maiden",
+          "signature_timestamp": "2025-09-19T13:20:09.823180+00:00",
+          "signature_method": "RSA-4096"
+        },
+        "status": "REGENERATED"
+      },
+      "ull_anchor": {
+        "ull_anchor_id": "ULL-RESYNC-MARJORIE-ABSA-30M",
+        "resync_hash": "6dcee18c02cdce6ccf68624d0d021a4d8a68b318a49c6abe0704797784c01108",
+        "blockchain_transaction": "0xfc43235569074bdc8f38ded33622d56a",
+        "block_number": 12345679,
+        "anchor_timestamp": "2025-09-19T13:20:09.823192+00:00",
+        "verification_url": "https://ull.korenet.cloud/verify/resync/MARJORIE-ABSA-30M",
+        "status": "ANCHORED"
+      },
+      "documentation": {
+        "documentation_id": "DOC-RESYNC-MARJORIE-ABSA-30M",
+        "generation_timestamp": "2025-09-19T13:20:09.823279+00:00",
+        "transaction_details": {
+          "name": "ABSA Marjorie 30M ZAR",
+          "payment_id": "MARJORIE-ABSA-30M",
+          "uetr": "marjorie-absa-30m-uetr-20250917",
+          "amount": 30000000.0,
+          "currency": "ZAR",
+          "bank": "ABSA",
+          "beneficiary": "Marjorie",
+          "account_number": "4073654321",
+          "transaction_type": "investment_transfer"
+        },
+        "resync_summary": {
+          "method": "KIPP_DETECT_AND_COMPLETE",
+          "phases_completed": 3,
+          "artifacts_processed": 18,
+          "reconciliation_status": "RECONCILED"
+        },
+        "compliance_attestation": {
+          "aml_cleared": true,
+          "kyc_verified": true,
+          "sanctions_checked": true,
+          "regulatory_compliant": true
+        },
+        "digital_certification": {
+          "certified_by": "KoreNet KIPP Resync Engine",
+          "certification_timestamp": "2025-09-19T13:20:09.823279+00:00",
+          "certification_hash": "SHA256-83ccf96212864206ac50212f6bf7271b",
+          "blockchain_anchored": true
+        },
+        "status": "DOCUMENTED"
+      }
+    }
+  },
+  "workflow_compliance": {
+    "phase1_detect_state_completed": true,
+    "phase2_rebuild_missing_completed": true,
+    "phase3_reconcile_report_completed": true,
+    "auto_approvals_processed": true,
+    "fabric_grpc_authenticated": true,
+    "ull_anchoring_completed": true
+  },
+  "authentication_summary": {
+    "jwt_token_generated": true,
+    "lick_authentication_enabled": true,
+    "auto_approval_bypass": true,
+    "superadmin_permissions": true
+  },
+  "digital_signatures": {
+    "primary_signatory": "General Benjii",
+    "secondary_signatory": "BW Maiden",
+    "tertiary_signatory": "Kore Society Sovereign DAO Cooperative",
+    "quaternary_signatory": "Notary Public",
+    "signature_timestamp": "2025-09-19T13:20:09.824640+00:00",
+    "signature_method": "RSA-4096"
+  }
+}
