@@ -8,10 +8,7 @@ namespace Common.Fabric.Services
     public interface IKoreIdService
     {
         string GenerateKoreId(KoreIdType type = KoreIdType.Standard);
-<<<<<<< HEAD
         Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string parentKoreId = null, string currency = "USD");
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         string GenerateVaultKoreId();
         string GenerateTransactionKoreId();
         string GenerateMessageKoreId();
@@ -24,7 +21,6 @@ namespace Common.Fabric.Services
         string GenerateQuantumSatelliteKoreId();
         string GenerateAssetRegistryKoreId();
         string GenerateClearingChannelKoreId();
-<<<<<<< HEAD
         string GenerateCertificateKoreId();
         string GenerateSpecialKoreId(string prefix, string typeCode);
         bool ValidateKoreId(string koreId);
@@ -40,12 +36,7 @@ namespace Common.Fabric.Services
         Task<Guid?> GetFullGuidAsync(string displayId);
     }
 
-=======
-        bool ValidateKoreId(string koreId);
-        KoreIdType GetKoreIdType(string koreId);
-    }
 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     public enum KoreIdType
     {
         Standard,

@@ -45,11 +45,7 @@ namespace Common.Fabric.Services
         public async Task<AlphaOmegaSyncResponse> InitializeAlphaOmegaSyncAsync(AlphaOmegaSyncRequest request)
         {
             var syncKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-<<<<<<< HEAD
 
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("AlphaOmegaSyncInitialization", new
             {
                 syncKoreId = syncKoreId,
@@ -59,11 +55,7 @@ namespace Common.Fabric.Services
                 syncType = request.SyncType
             });
 
-<<<<<<< HEAD
             _logger.LogInformation("Initializing Alpha-Omega sync {SyncKoreId} for asset {AssetKoreId} and vault {VaultKoreId}",
-=======
-            _logger.LogInformation("Initializing Alpha-Omega sync {SyncKoreId} for asset {AssetKoreId} and vault {VaultKoreId}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 syncKoreId, request.AssetKoreId, request.VaultKoreId);
 
             var genesisBlockLink = await CreateGenesisBlockLinkAsync(request.AssetKoreId);
@@ -103,11 +95,7 @@ namespace Common.Fabric.Services
         public async Task<GenesisBlockLinkResponse> LinkToGenesisBlockAsync(GenesisBlockLinkRequest request)
         {
             var linkKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-<<<<<<< HEAD
 
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("GenesisBlockLinking", new
             {
                 linkKoreId = linkKoreId,
@@ -115,11 +103,7 @@ namespace Common.Fabric.Services
                 blockchainNetwork = request.BlockchainNetwork
             });
 
-<<<<<<< HEAD
             _logger.LogInformation("Linking asset {AssetKoreId} to Genesis Block on {BlockchainNetwork}",
-=======
-            _logger.LogInformation("Linking asset {AssetKoreId} to Genesis Block on {BlockchainNetwork}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 request.AssetKoreId, request.BlockchainNetwork);
 
             var genesisBlockHash = GetGenesisBlockHash(request.BlockchainNetwork);
@@ -140,11 +124,7 @@ namespace Common.Fabric.Services
         public async Task<SovereignFundMirrorResponse> MirrorSovereignFundAsync(SovereignFundMirrorRequest request)
         {
             var mirrorKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-<<<<<<< HEAD
 
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("SovereignFundMirroring", new
             {
                 mirrorKoreId = mirrorKoreId,
@@ -153,11 +133,7 @@ namespace Common.Fabric.Services
                 jurisdiction = request.Jurisdiction
             });
 
-<<<<<<< HEAD
             _logger.LogInformation("Mirroring sovereign fund {SovereignFundKoreId} with value {FundValue} in {Jurisdiction}",
-=======
-            _logger.LogInformation("Mirroring sovereign fund {SovereignFundKoreId} with value {FundValue} in {Jurisdiction}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 request.SovereignFundKoreId, request.FundValue, request.Jurisdiction);
 
             var mirrorHash = await GenerateSovereignFundMirrorHashAsync(request);
