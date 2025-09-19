@@ -49,7 +49,6 @@ namespace Common.Fabric.Services
 
             if (string.IsNullOrEmpty(id.UUID) || !id.UUID.StartsWith("77-"))
                 errors.Add("Invalid UUID prefix - must start with '77-'.");
-<<<<<<< HEAD
 
             if (string.IsNullOrEmpty(id.IdentityLayer?.BIOMETRIC_HASH))
                 errors.Add("Missing biometric hash.");
@@ -63,31 +62,13 @@ namespace Common.Fabric.Services
             if (!DateTime.TryParse(id.Timestamp, out _))
                 errors.Add("Invalid timestamp format.");
 
-=======
-            
-            if (string.IsNullOrEmpty(id.IdentityLayer?.BIOMETRIC_HASH))
-                errors.Add("Missing biometric hash.");
-            
-            if (string.IsNullOrEmpty(id.IdentityLayer?.KYC_L2_CERT))
-                errors.Add("Missing KYC level 2 certificate.");
-            
-            if (string.IsNullOrEmpty(id.SigHash))
-                errors.Add("Missing signature hash.");
-            
-            if (!DateTime.TryParse(id.Timestamp, out _))
-                errors.Add("Invalid timestamp format.");
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+
             if (id.KoreVaultAccess != "GRANTED")
                 errors.Add("KoreVault access not granted.");
 
             if (errors.Count > 0)
             {
-<<<<<<< HEAD
                 _logger.LogWarning("KoreID validation failed for UUID {UUID}: {Errors}",
-=======
-                _logger.LogWarning("KoreID validation failed for UUID {UUID}: {Errors}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     id.UUID, string.Join(", ", errors));
             }
 
@@ -165,19 +146,12 @@ namespace Common.Fabric.Services
 
             if (!_validator.Validate(id, out var errors))
             {
-<<<<<<< HEAD
                 _logger.LogWarning("KoreID {UUID} invalid. Auto-fixing... Errors: {Errors}",
                     id.UUID, string.Join(", ", errors));
 
                 await _auditTrail.LogAsync("KoreIDAutoFixTriggered", new { UUID = id.UUID, Errors = errors });
 
-=======
-                _logger.LogWarning("KoreID {UUID} invalid. Auto-fixing... Errors: {Errors}", 
-                    id.UUID, string.Join(", ", errors));
-                
-                await _auditTrail.LogAsync("KoreIDAutoFixTriggered", new { UUID = id.UUID, Errors = errors });
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+
                 id = _fixer.AutoFix(id);
             }
 
