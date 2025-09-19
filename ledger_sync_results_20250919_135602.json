@@ -1,0 +1,20 @@
+{
+  "sync_timestamp": "2025-09-19T13:56:00.951374",
+  "results": [
+    {
+      "vault_type": "master_vault",
+      "status": "failed",
+      "error": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    },
+    {
+      "vault_type": "hsbc_hk",
+      "status": "failed",
+      "error": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    },
+    {
+      "vault_type": "investec_nostro",
+      "status": "failed",
+      "error": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+    }
+  ]
+}
