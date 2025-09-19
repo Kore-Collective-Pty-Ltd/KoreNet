@@ -22,16 +22,19 @@ namespace Common.Fabric.Services
         private readonly ILogger<DeploymentConfigurationService> _logger;
         private readonly IConfigurationManager _configManager;
         private readonly IAuditTrail _auditTrail;
+        private readonly IFabricClient _fabricClient;
         private readonly Dictionary<string, KoreNowDeploymentConfig> _deploymentConfigs;
 
         public DeploymentConfigurationService(
             ILogger<DeploymentConfigurationService> logger,
             IConfigurationManager configManager,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IFabricClient fabricClient)
         {
             _logger = logger;
             _configManager = configManager;
             _auditTrail = auditTrail;
+            _fabricClient = fabricClient ?? throw new ArgumentNullException(nameof(fabricClient));
             _deploymentConfigs = new Dictionary<string, KoreNowDeploymentConfig>();
         }
 
@@ -60,21 +63,25 @@ namespace Common.Fabric.Services
                 var configJson = JsonSerializer.Serialize(config);
                 await _configManager.SetAsync($"deployment_config:{config.DeploymentId}", configJson);
                 _deploymentConfigs[config.DeploymentId] = config;
-<<<<<<< HEAD
 
                 await _auditTrail.LogAsync("deployment_config_stored", new
                 {
-=======
-                
-                await _auditTrail.LogAsync("deployment_config_stored", new { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     deploymentId = config.DeploymentId,
                     status = config.Status,
                     banksCount = config.GlobalBanks?.Count ?? 0,
                     paymentSystemsCount = config.PaymentSystems?.Count ?? 0
                 });
 
-                await NotifyKoreNowAdminPortalAsync(config);
+                // Notify admin/fabric via internal gRPC fabric client instead of calling external HTTP API
+                try
+                {
+                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    await _fabricClient.NotifyDeploymentAsync(config.DeploymentId, config.Status, ts, "KoreNet-VaultSetup");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to notify fabric/admin via gRPC for deployment {DeploymentId}", config.DeploymentId);
+                }
 
                 return true;
             }
@@ -85,59 +92,7 @@ namespace Common.Fabric.Services
             }
         }
 
-        private async Task NotifyKoreNowAdminPortalAsync(KoreNowDeploymentConfig config)
-        {
-            try
-            {
-                using var httpClient = new HttpClient();
-                httpClient.BaseAddress = new Uri("https://admin.korenow.global/");
-                httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-DeploymentConfig/1.0");
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
-                var notificationPayload = new
-                {
-                    eventType = "DEPLOYMENT_CONFIG_STORED",
-                    deploymentId = config.DeploymentId,
-                    status = config.Status,
-                    timestamp = DateTime.UtcNow,
-                    source = "KoreNet-VaultSetup"
-                };
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
-                var jsonContent = new StringContent(
-                    JsonSerializer.Serialize(notificationPayload),
-                    System.Text.Encoding.UTF8,
-                    "application/json"
-                );
-<<<<<<< HEAD
-
-                var response = await httpClient.PostAsync("api/deployment-notifications", jsonContent);
-
-=======
-                
-                var response = await httpClient.PostAsync("api/deployment-notifications", jsonContent);
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
-                if (response.IsSuccessStatusCode)
-                {
-                    _logger.LogInformation("Successfully notified KoreNow admin portal about deployment config {DeploymentId}", config.DeploymentId);
-                }
-                else
-                {
-                    _logger.LogWarning("Failed to notify KoreNow admin portal, status: {StatusCode}", response.StatusCode);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to notify KoreNow admin portal about deployment config {DeploymentId}", config.DeploymentId);
-            }
-        }
+        // Notification moved to internal fabric gRPC client (see usage in StoreDeploymentConfigAsync)
 
         public async Task<List<string>> GetActiveDeploymentIdsAsync()
         {

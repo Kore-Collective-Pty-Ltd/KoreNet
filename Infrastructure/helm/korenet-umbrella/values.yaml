@@ -210,8 +210,7 @@ korenet-api:
       value: "1.0"
     - name: ULL__BaselRiskWeights__RETAIL
       value: "0.75"
-    ...existing code up to the last security: block...
-    security:
+    # Additional environment variables
     - name: ULL__DecayLambdas__OVERNIGHT
       value: "0.9"
     - name: ULL__DecayLambdas__SHORT
@@ -220,9 +219,13 @@ korenet-api:
       value: "0.4"
     - name: ULL__DecayLambdas__LONG
       value: "0.1"
+    - name: ULL__DecayLambdas__MEDIUM
+      value: "0.4"
+    - name: ULL__DecayLambdas__LONG
+      value: "0.1"
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -547,7 +550,7 @@ korenet-api:
       value: "0.1"
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -875,7 +878,7 @@ korenet-api:
       value: "0.1"
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -1178,7 +1181,7 @@ korenet-api:
       value: "0.1"
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -1481,7 +1484,7 @@ korenet-api:
       value: "0.1"
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -1784,7 +1787,7 @@ korenet-api:
       value: "0.1"
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -1890,7 +1893,7 @@ paylockx-monitor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     pullPolicy: IfNotPresent
     tag: "7.7.7"
     repository: nginx
@@ -1974,7 +1977,7 @@ koredoctor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
@@ -1998,7 +2001,7 @@ koreoracle:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2030,7 +2033,7 @@ korebridge:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2064,7 +2067,7 @@ korerouter:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2095,7 +2098,7 @@ koretunnel:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2127,7 +2130,7 @@ web3-vault:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2161,7 +2164,7 @@ enhanced-compliance:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2195,7 +2198,7 @@ payment-channel:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2233,7 +2236,7 @@ dynamic-liquidity:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2265,7 +2268,7 @@ korevault-master:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2367,7 +2370,7 @@ korehq:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: IfNotPresent
   service:
@@ -2397,7 +2400,7 @@ koreledger:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
@@ -2427,7 +2430,7 @@ korenow:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
+    repository: korenetsacr.azurecr.io/korenet/korenet-api
     tag: "7.7.7"
     pullPolicy: Always
   service:
