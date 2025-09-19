@@ -6,6 +6,10 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib import colors
+from reportlab.platypus import Image as RLImage
+import qrcode
+from io import BytesIO
+from PIL import Image
 
 
 def generate_kip_report(json_path: str, output_path: str):
@@ -112,6 +116,22 @@ def generate_kip_report(json_path: str, output_path: str):
     anchor_url = anchor.get('verification_url') or ''
     if anchor_url:
         story.append(Paragraph(f"Blockchain Anchor: {anchor_url}", styles['Normal']))
+        # Generate a QR code and embed in the PDF
+        try:
+            qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M)
+            qr.add_data(anchor_url)
+            qr.make(fit=True)
+            img = qr.make_image(fill_color="black", back_color="white")
+            buf = BytesIO()
+            img.save(buf, format='PNG')
+            buf.seek(0)
+            # ReportLab Image expects a filename or file-like object
+            rl_img = RLImage(buf, width=120, height=120)
+            story.append(Paragraph('Scan to verify on-chain:', styles['Normal']))
+            story.append(rl_img)
+            story.append(Spacer(1, 12))
+        except Exception as e:
+            story.append(Paragraph(f"QR generation failed: {e}", styles['Normal']))
     story.append(Spacer(1, 12))
 
     # Footer
