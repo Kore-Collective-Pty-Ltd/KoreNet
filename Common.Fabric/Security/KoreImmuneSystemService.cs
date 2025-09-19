@@ -37,11 +37,7 @@ namespace Common.Fabric.Security
         public async Task<ThreatAssessment> DetectAnomaliesAsync()
         {
             var startTime = DateTime.UtcNow;
-<<<<<<< HEAD
 
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 _logger.LogInformation("Starting anomaly detection with Kore Immune System");
@@ -63,15 +59,9 @@ namespace Common.Fabric.Security
                 };
 
                 await LogThreatAssessmentAsync(assessment);
-<<<<<<< HEAD
 
                 _logger.LogInformation($"Anomaly detection completed in {assessment.AssessmentTimeMs}ms with threat level {assessment.OverallThreatLevel}");
 
-=======
-                
-                _logger.LogInformation($"Anomaly detection completed in {assessment.AssessmentTimeMs}ms with threat level {assessment.OverallThreatLevel}");
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return assessment;
             }
             catch (Exception ex)
@@ -84,11 +74,7 @@ namespace Common.Fabric.Security
         public async Task<List<SecurityThreat>> ScanForThreatsAsync()
         {
             var threats = new List<SecurityThreat>();
-<<<<<<< HEAD
 
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             try
             {
                 _logger.LogInformation("Scanning for security threats using homomorphic encryption analysis");
@@ -105,11 +91,7 @@ namespace Common.Fabric.Security
                 }
 
                 _lastThreatScans["full_scan"] = DateTime.UtcNow;
-<<<<<<< HEAD
 
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return threats;
             }
             catch (Exception ex)
