@@ -11,7 +11,7 @@ namespace Common.Fabric.Auth
         public string Audience { get; set; } = "https://api.korenet.cloud";
         public string JwksUri { get; set; } = "https://api.korenet.cloud/.well-known/jwks.json";
         public bool RequireHttpsMetadata { get; set; } = true;
-    }
+
         public static TokenValidationParameters CreateTokenValidationParameters(JwtValidationOptions options)
         {
             var secret = Environment.GetEnvironmentVariable("JWT_SECRET")
@@ -34,5 +34,5 @@ namespace Common.Fabric.Auth
                 ClockSkew = TimeSpan.FromMinutes(2)
             };
         }
-
+    }
 }
