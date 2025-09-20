@@ -2,13 +2,18 @@
 
 import sys
 import os
+import pytest
+
+# allow tests to import a local service folder if present, but do not exit on failure
 sys.path.append(os.path.join(os.path.dirname(__file__), 'simple-validator-api-production'))
 
 try:
     import app
-    print("✅ simple-validator-api-production imports successfully")
-    print(f"✅ Production mode: {app.PRODUCTION_MODE}")
-    print(f"✅ Environment: {app.ENVIRONMENT}")
 except Exception as e:
-    print(f"❌ Error importing simple-validator-api-production: {e}")
-    sys.exit(1)
+    pytest.fail(f"Error importing simple-validator-api-production: {e}")
+
+
+def test_app_attributes():
+    # Basic smoke assertions if import succeeded
+    assert hasattr(app, 'PRODUCTION_MODE')
+    assert hasattr(app, 'ENVIRONMENT')
