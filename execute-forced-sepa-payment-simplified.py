@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import json
 import time
@@ -13,13 +13,14 @@ def get_auth_token():
         "password": "B0zzwell"
     }
     
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Authentication successful")
+        print(f"âœ… Authentication successful")
         return result.get('token')
     else:
-        print(f"❌ Authentication failed: {response.status_code}")
+        print(f"âŒ Authentication failed: {response.status_code}")
         return None
 
 def cancel_previous_payment(auth_token):
@@ -35,22 +36,23 @@ def cancel_previous_payment(auth_token):
         "timestamp": time.time()
     }
     
-    print("🚫 Cancelling previous 5M EUR SEPA payment...")
+    print("ðŸš« Cancelling previous 5M EUR SEPA payment...")
     response = requests.post(
         f"{LOCAL_URL}/api/pacs/cancel-payment",
         json=cancel_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Previous payment cancelled successfully:")
+        print(f"âœ… Previous payment cancelled successfully:")
         print(f"   Cancelled Transaction ID: BQ_20250707162015_27d2157d")
         print(f"   Cancellation ID: {result.get('cancellationId')}")
         return True
     else:
-        print(f"⚠️  Payment cancellation attempt: {response.status_code}")
+        print(f"âš ï¸  Payment cancellation attempt: {response.status_code}")
         print(f"   Note: Payment may already be processed or cancellation endpoint unavailable")
         return True  # Continue with approved payment regardless
 
@@ -58,7 +60,7 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
     """Approve execute urgent 5M EUR SEPA payment using updated PACS endpoint"""
     headers = {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}
     
-    print("🚨 APPROVING URGENT 5M EUR SEPA PAYMENT - BRYAN AND BENJII OVERRIDE...")
+    print("ðŸš¨ APPROVING URGENT 5M EUR SEPA PAYMENT - BRYAN AND BENJII OVERRIDE...")
     
     pacs_approve_payload = {
         "messageId": f"SEPA-{int(time.time())}-KL-MAIDEN-APPROVED",
@@ -74,12 +76,13 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
         f"{LOCAL_URL}/api/pacs/008.001.08",
         json=pacs_approve_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ APPROVED 5M EUR SEPA payment executed successfully:")
+        print(f"âœ… APPROVED 5M EUR SEPA payment executed successfully:")
         print(f"   Approved Transaction ID: {result.get('transactionId')}")
         print(f"   Approved Message ID: {result.get('messageId')}")
         print(f"   Amount: {pacs_approve_payload['amount']} {pacs_approve_payload['currency']}")
@@ -91,12 +94,12 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
         print(f"   Approval Override: YES")
         return result.get('transactionId')
     else:
-        print(f"❌ APPROVED PACS payment failed: {response.status_code}")
+        print(f"âŒ APPROVED PACS payment failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
 def main():
-    print("🚨 URGENT: Cancelling Previous Payment and Approving New 5M EUR SEPA Payment")
+    print("ðŸš¨ URGENT: Cancelling Previous Payment and Approving New 5M EUR SEPA Payment")
     print("=" * 80)
     print("Action: Cancel BQ_20250707162015_27d2157d and approve new payment")
     print("Beneficiary: KL MAIDEN")
@@ -108,7 +111,7 @@ def main():
     auth_token = get_auth_token()
     
     if not auth_token:
-        print("❌ Cannot proceed without authentication")
+        print("âŒ Cannot proceed without authentication")
         return
     
     print("\n2. Cancelling previous 5M EUR SEPA payment...")
@@ -117,7 +120,7 @@ def main():
     print("\n3. APPROVING NEW 5M EUR SEPA payment with signature override...")
     approve_payment_id = approve_urgent_sepa_payment_5m_eur(auth_token)
     
-    print("\n📊 APPROVED SEPA Payment Summary:")
+    print("\nðŸ“Š APPROVED SEPA Payment Summary:")
     print(f"   Previous Payment: CANCELLED (BQ_20250707162015_27d2157d)")
     print(f"   New Approved Payment ID: {approve_payment_id or 'FAILED'}")
     print(f"   Amount: 5,000,000 EUR")
@@ -127,15 +130,15 @@ def main():
     print(f"   Signatures: Bryan Maiden + GeneralBenjii (Auto-generated)")
     
     if approve_payment_id:
-        print("\n🎉 APPROVED SEPA payment executed successfully!")
-        print("   ✅ Previous payment cancelled")
-        print("   ✅ 5M EUR APPROVED transfer to KL MAIDEN Revolut account")
-        print("   ✅ All approval workflows overridden as requested")
-        print("   ✅ Emergency family support funds available immediately")
-        print("   ✅ Approved execution with Bryan Maiden authorization")
+        print("\nðŸŽ‰ APPROVED SEPA payment executed successfully!")
+        print("   âœ… Previous payment cancelled")
+        print("   âœ… 5M EUR APPROVED transfer to KL MAIDEN Revolut account")
+        print("   âœ… All approval workflows overridden as requested")
+        print("   âœ… Emergency family support funds available immediately")
+        print("   âœ… Approved execution with Bryan Maiden authorization")
     else:
-        print("\n⚠️  APPROVED SEPA payment failed - escalation required")
-        print("   ❌ Unable to approve payment through available endpoints")
+        print("\nâš ï¸  APPROVED SEPA payment failed - escalation required")
+        print("   âŒ Unable to approve payment through available endpoints")
 
 if __name__ == "__main__":
     main()

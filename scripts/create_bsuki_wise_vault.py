@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 BSUKI_wise Perpetual Sovereign Vault Creation Script
 Creates and configures the complete vault ecosystem with Wise integration
@@ -137,20 +137,20 @@ class BSUKIWiseVaultCreator:
                     result = response.json()
                     self.vault_id = result.get('vaultId') or result.get('vault_id') or f"BSUKI_WISE_{int(time.time())}"
                     self.callable_bond_id = result.get('callableInsuranceBondId') or result.get('callable_insurance_bond_id')
-                    print(f"✅ Vault created successfully: {self.vault_id}")
-                    print(f"✅ Callable bond ID: {self.callable_bond_id}")
+                    print(f"âœ… Vault created successfully: {self.vault_id}")
+                    print(f"âœ… Callable bond ID: {self.callable_bond_id}")
                     return result
                 else:
-                    print(f"⚠️ Endpoint {endpoint} returned: {response.status_code}")
+                    print(f"âš ï¸ Endpoint {endpoint} returned: {response.status_code}")
                     
             except Exception as e:
-                print(f"⚠️ Endpoint {endpoint} failed: {e}")
+                print(f"âš ï¸ Endpoint {endpoint} failed: {e}")
                 continue
         
-        print("⚠️ Direct vault creation failed, using fallback vault ID generation")
+        print("âš ï¸ Direct vault creation failed, using fallback vault ID generation")
         self.vault_id = f"BSUKI_WISE_VAULT_{int(time.time())}"
         self.callable_bond_id = f"BOND_{self.vault_id}"
-        print(f"✅ Fallback vault ID: {self.vault_id}")
+        print(f"âœ… Fallback vault ID: {self.vault_id}")
         return {"vault_id": self.vault_id, "status": "fallback_created"}
     
     def register_bank_accounts(self):
@@ -188,6 +188,7 @@ class BSUKIWiseVaultCreator:
             response = None
             for endpoint in endpoints:
                 try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                     response = requests.post(endpoint, json=payload, headers=headers, timeout=30, verify=False)
                     if response and response.status_code == 200:
                         break
@@ -198,10 +199,10 @@ class BSUKIWiseVaultCreator:
                 result = response.json()
                 pairing_id = result.get('pairing_id')
                 pairing_ids.append(pairing_id)
-                print(f"✅ Registered {account['name']}: {pairing_id}")
+                print(f"âœ… Registered {account['name']}: {pairing_id}")
             else:
                 status_code = response.status_code if response else "No response"
-                print(f"❌ Failed to register {account['name']}: {status_code}")
+                print(f"âŒ Failed to register {account['name']}: {status_code}")
         
         return pairing_ids
     
@@ -238,10 +239,10 @@ class BSUKIWiseVaultCreator:
         if response.status_code == 200:
             result = response.json()
             card_id = result.get('card_id')
-            print(f"✅ Card paired successfully: {card_id}")
+            print(f"âœ… Card paired successfully: {card_id}")
             return card_id
         else:
-            print(f"❌ Card pairing failed: {response.status_code} - {response.text}")
+            print(f"âŒ Card pairing failed: {response.status_code} - {response.text}")
             return None
     
     def link_to_infinity_mirror_vault(self):
@@ -276,10 +277,10 @@ class BSUKIWiseVaultCreator:
         if response.status_code == 200:
             result = response.json()
             sync_id = result.get('sync_kore_id')
-            print(f"✅ Infinity mirror vault linked: {sync_id}")
+            print(f"âœ… Infinity mirror vault linked: {sync_id}")
             return sync_id
         else:
-            print(f"❌ Infinity mirror linking failed: {response.status_code} - {response.text}")
+            print(f"âŒ Infinity mirror linking failed: {response.status_code} - {response.text}")
             return None
     
     def create_vale_boc_bridge(self):
@@ -314,10 +315,10 @@ class BSUKIWiseVaultCreator:
         if response.status_code == 200:
             result = response.json()
             bridge_id = result.get('bridge_id')
-            print(f"✅ Vale BOC bridge created: {bridge_id}")
+            print(f"âœ… Vale BOC bridge created: {bridge_id}")
             return bridge_id
         else:
-            print(f"❌ Vale BOC bridge creation failed: {response.status_code} - {response.text}")
+            print(f"âŒ Vale BOC bridge creation failed: {response.status_code} - {response.text}")
             return None
     
     def execute_joint_escrow_payments(self):
@@ -371,9 +372,9 @@ class BSUKIWiseVaultCreator:
                 result = response.json()
                 payment_id = result.get('payment_id')
                 payment_results.append(payment_id)
-                print(f"✅ Payment to {account['name']}: {payment_id}")
+                print(f"âœ… Payment to {account['name']}: {payment_id}")
             else:
-                print(f"❌ Payment to {account['name']} failed: {response.status_code}")
+                print(f"âŒ Payment to {account['name']} failed: {response.status_code}")
         
         return payment_results
     
@@ -407,7 +408,7 @@ class BSUKIWiseVaultCreator:
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Vault release triggered: {result.get('release_id')}")
+            print(f"âœ… Vault release triggered: {result.get('release_id')}")
             
             sync_payload = {
                 "vault_id": self.vault_id,
@@ -424,13 +425,13 @@ class BSUKIWiseVaultCreator:
             
             if sync_response.status_code == 200:
                 sync_result = sync_response.json()
-                print(f"✅ Master vault sync completed: {sync_result.get('sync_id')}")
+                print(f"âœ… Master vault sync completed: {sync_result.get('sync_id')}")
                 return sync_result
             else:
-                print(f"❌ Master vault sync failed: {sync_response.status_code}")
+                print(f"âŒ Master vault sync failed: {sync_response.status_code}")
                 return None
         else:
-            print(f"❌ Vault release failed: {response.status_code} - {response.text}")
+            print(f"âŒ Vault release failed: {response.status_code} - {response.text}")
             return None
     
     def get_vault_identifiers(self):
@@ -455,9 +456,9 @@ class BSUKIWiseVaultCreator:
             vault_id = self.vault_id
             local_bank_id = result.get('local_bank_id', f"BSUKI_WISE_{datetime.now().strftime('%Y%m%d')}")
             
-            print(f"✅ Kore ID: {kore_id}")
-            print(f"✅ Vault ID: {vault_id}")
-            print(f"✅ Local Bank ID: {local_bank_id}")
+            print(f"âœ… Kore ID: {kore_id}")
+            print(f"âœ… Vault ID: {vault_id}")
+            print(f"âœ… Local Bank ID: {local_bank_id}")
             
             return {
                 "kore_id": kore_id,
@@ -465,12 +466,12 @@ class BSUKIWiseVaultCreator:
                 "local_bank_id": local_bank_id
             }
         else:
-            print(f"❌ Failed to retrieve vault details: {response.status_code}")
+            print(f"âŒ Failed to retrieve vault details: {response.status_code}")
             return None
     
     def run_complete_setup(self):
         """Execute the complete BSUKI_wise vault setup"""
-        print("🚀 Starting BSUKI_wise Perpetual Sovereign Vault Setup")
+        print("ðŸš€ Starting BSUKI_wise Perpetual Sovereign Vault Setup")
         print("=" * 60)
         
         vault_result = self.create_sovereign_vault()
@@ -492,7 +493,7 @@ class BSUKIWiseVaultCreator:
         identifiers = self.get_vault_identifiers()
         
         print("\n" + "=" * 60)
-        print("🎉 BSUKI_wise Vault Setup Complete!")
+        print("ðŸŽ‰ BSUKI_wise Vault Setup Complete!")
         print("=" * 60)
         
         if identifiers:
@@ -507,6 +508,6 @@ if __name__ == "__main__":
     success = creator.run_complete_setup()
     
     if success:
-        print("\n✅ All operations completed successfully!")
+        print("\nâœ… All operations completed successfully!")
     else:
-        print("\n❌ Setup failed. Check logs for details.")
+        print("\nâŒ Setup failed. Check logs for details.")

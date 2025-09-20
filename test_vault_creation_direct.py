@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Direct test of vault creation endpoint to debug 400 error
 """
@@ -29,6 +29,7 @@ def test_vault_creation():
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
@@ -39,15 +40,15 @@ def test_vault_creation():
         if response.status_code == 200:
             result = response.json()
             vault_id = result.get('vaultId', 'N/A')
-            print(f"✅ Vault created: {vault_id}")
+            print(f"âœ… Vault created: {vault_id}")
             return vault_id
         else:
-            print(f"❌ Vault creation failed: {response.status_code}")
+            print(f"âŒ Vault creation failed: {response.status_code}")
             print(f"Error details: {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f"âŒ Error: {e}")
         return None
 
 if __name__ == "__main__":

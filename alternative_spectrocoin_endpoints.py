@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Alternative SpectroCoin Transfer Endpoints Investigation
 Find working endpoints for 5M USDT/USD transfers
@@ -40,10 +40,10 @@ def test_alternative_transfer_endpoints():
     
     token = generate_working_jwt_token()
     
-    print("🔍 Alternative SpectroCoin Transfer Endpoints Investigation")
+    print("ðŸ” Alternative SpectroCoin Transfer Endpoints Investigation")
     print("=" * 70)
-    print("✅ JWT Authentication: WORKING")
-    print("🎯 Goal: Find working endpoints for 5M USDT/USD transfers")
+    print("âœ… JWT Authentication: WORKING")
+    print("ðŸŽ¯ Goal: Find working endpoints for 5M USDT/USD transfers")
     print("=" * 70)
     
     headers = {
@@ -137,6 +137,7 @@ def test_alternative_transfer_endpoints():
                 json=scenario['data'],
                 headers=request_headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
@@ -145,20 +146,20 @@ def test_alternative_transfer_endpoints():
             print(f"Response: {response.text[:200]}...")
             
             if response.status_code == 200:
-                print(f"✅ SUCCESS - {scenario['name']} working!")
+                print(f"âœ… SUCCESS - {scenario['name']} working!")
                 results.append({"scenario": scenario['name'], "status": "SUCCESS", "endpoint": scenario['endpoint']})
             elif response.status_code == 400:
-                print(f"⚠️ VALIDATION - {scenario['name']} needs adjustment")
+                print(f"âš ï¸ VALIDATION - {scenario['name']} needs adjustment")
                 results.append({"scenario": scenario['name'], "status": "VALIDATION_ERROR", "endpoint": scenario['endpoint']})
             elif response.status_code == 401:
-                print(f"❌ AUTH FAILED - {scenario['name']} authentication issue")
+                print(f"âŒ AUTH FAILED - {scenario['name']} authentication issue")
                 results.append({"scenario": scenario['name'], "status": "AUTH_FAILED", "endpoint": scenario['endpoint']})
             else:
-                print(f"⚠️ STATUS {response.status_code} - {scenario['name']}")
+                print(f"âš ï¸ STATUS {response.status_code} - {scenario['name']}")
                 results.append({"scenario": scenario['name'], "status": f"STATUS_{response.status_code}", "endpoint": scenario['endpoint']})
                 
         except Exception as e:
-            print(f"💥 ERROR - {scenario['name']}: {e}")
+            print(f"ðŸ’¥ ERROR - {scenario['name']}: {e}")
             results.append({"scenario": scenario['name'], "status": "CONNECTION_ERROR", "endpoint": scenario['endpoint']})
     
     print(f"\n{'='*70}")
@@ -169,25 +170,25 @@ def test_alternative_transfer_endpoints():
     validation_endpoints = [r for r in results if r["status"] == "VALIDATION_ERROR"]
     
     if working_endpoints:
-        print(f"✅ {len(working_endpoints)} endpoint(s) working perfectly:")
+        print(f"âœ… {len(working_endpoints)} endpoint(s) working perfectly:")
         for result in working_endpoints:
             print(f"  - {result['scenario']} ({result['endpoint']})")
     
     if validation_endpoints:
-        print(f"⚠️ {len(validation_endpoints)} endpoint(s) have authentication working but need validation fixes:")
+        print(f"âš ï¸ {len(validation_endpoints)} endpoint(s) have authentication working but need validation fixes:")
         for result in validation_endpoints:
             print(f"  - {result['scenario']} ({result['endpoint']})")
     
-    print(f"\n🚀 RECOMMENDED APPROACH FOR SPECTROCOIN TRANSFERS:")
+    print(f"\nðŸš€ RECOMMENDED APPROACH FOR SPECTROCOIN TRANSFERS:")
     print("1. Use crypto-transfer endpoint with proper vault ID")
     print("2. Use liquidity-bridge-crypto-transfer with correct bridge configuration")
     print("3. Use vault-to-vault transfer if SpectroCoin vault exists")
     print("4. Use crypto-transfer-legacy as fallback (no auth required)")
     
-    print(f"\n🔑 WORKING JWT TOKEN FOR ALL TRANSFERS:")
+    print(f"\nðŸ”‘ WORKING JWT TOKEN FOR ALL TRANSFERS:")
     print(f"export KORENET_SPECTROCOIN_TOKEN='{token}'")
     
-    print(f"\n📋 NEXT STEPS:")
+    print(f"\nðŸ“‹ NEXT STEPS:")
     print("1. Fix vault ID configuration for crypto-transfer")
     print("2. Configure proper bridge settings for liquidity-bridge-crypto-transfer")
     print("3. Create SpectroCoin vault for vault-to-vault transfers")

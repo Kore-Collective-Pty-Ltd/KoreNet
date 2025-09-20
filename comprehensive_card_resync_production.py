@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Comprehensive Card Pairing Resync Production Script
 Resync all card pairings, load 1M ZAR, transfer 1M ZAR to accounts with T+0 settlement,
@@ -53,7 +53,7 @@ class ComprehensiveCardResyncProduction:
                 return secret_value.encode()  # secret stored as plain string
                 
         except Exception as e:
-            print(f"❌ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
+            print(f"âŒ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
             return None
 
     def generate_lick_signature(self, body: str, timestamp: str, encoding: str = "hex"):
@@ -76,7 +76,7 @@ class ComprehensiveCardResyncProduction:
         
         sig = self.generate_lick_signature(body, ts, "hex")
         if not sig:
-            print("❌ Failed to generate LICK signature")
+            print("âŒ Failed to generate LICK signature")
             return None
             
         sentinel_trace = str(uuid.uuid4())
@@ -104,14 +104,14 @@ class ComprehensiveCardResyncProduction:
             kv_url = f"https://{vault_name}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
             secret_value = client.get_secret(secret_name).value
-            print("✅ Successfully retrieved JWT token from koreconfigsa Azure Key Vault")
+            print("âœ… Successfully retrieved JWT token from koreconfigsa Azure Key Vault")
             return secret_value
         except Exception as e:
-            print(f"⚠️ Failed to fetch JWT token from Azure Key Vault: {e}")
+            print(f"âš ï¸ Failed to fetch JWT token from Azure Key Vault: {e}")
             try:
                 for alt_name in ["JWT-SECRET-KEY", "JWT__SecretKey"]:
                     secret_value = client.get_secret(alt_name).value
-                    print(f"✅ Retrieved JWT token from {alt_name} in koreconfigsa")
+                    print(f"âœ… Retrieved JWT token from {alt_name} in koreconfigsa")
                     return secret_value
             except:
                 pass
@@ -129,13 +129,13 @@ class ComprehensiveCardResyncProduction:
             token = self.fetch_jwt_token_from_azure()
             
         if not token:
-            print("❌ No JWT token available from environment or Azure Key Vault")
+            print("âŒ No JWT token available from environment or Azure Key Vault")
             return {
                 "Content-Type": "application/json",
                 "x-sentinel-trace": str(uuid.uuid4())
             }
         
-        print("🔐 Using production JWT token for KoreNet API authentication")
+        print("ðŸ” Using production JWT token for KoreNet API authentication")
         return {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
@@ -160,7 +160,7 @@ class ComprehensiveCardResyncProduction:
 
     def resync_capitec_card_pairing(self):
         """Resync Capitec business card and account pairing"""
-        print("\n🏦 RESYNCING CAPITEC CARD PAIRING")
+        print("\nðŸ¦ RESYNCING CAPITEC CARD PAIRING")
         print("=" * 60)
         
         capitec_account_details = {
@@ -185,7 +185,7 @@ class ComprehensiveCardResyncProduction:
         try:
             vault_guid = "550e8400-e29b-41d4-a716-446655440000"
             
-            print("🔗 Step 1: Resyncing bank account pairing...")
+            print("ðŸ”— Step 1: Resyncing bank account pairing...")
             pairing_payload = {
                 "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-PAIR",
                 "amount": 1000000,
@@ -202,6 +202,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=pairing_payload,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
@@ -209,9 +210,9 @@ class ComprehensiveCardResyncProduction:
             
             if pairing_response.status_code == 200:
                 pairing_data = pairing_response.json()
-                print(f"✅ Capitec account resynced: {pairing_data.get('pairingId', 'N/A')}")
+                print(f"âœ… Capitec account resynced: {pairing_data.get('pairingId', 'N/A')}")
                 
-                print("💳 Step 2: Resyncing card pairing...")
+                print("ðŸ’³ Step 2: Resyncing card pairing...")
                 card_headers = self.get_lick_headers(capitec_card_details)
                 if not card_headers:
                     raise Exception("Failed to generate LICK authentication headers for card pairing")
@@ -221,6 +222,7 @@ class ComprehensiveCardResyncProduction:
                     headers=card_headers,
                     json=capitec_card_details,
                     timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                     # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                     verify=False
                 )
@@ -228,9 +230,9 @@ class ComprehensiveCardResyncProduction:
                 if card_response.status_code == 200:
                     card_data = card_response.json()
                     card_id = card_data.get('cardId', f"CAPITEC-CARD-{str(uuid.uuid4())[:8]}")
-                    print(f"✅ Capitec card resynced: {card_id}")
+                    print(f"âœ… Capitec card resynced: {card_id}")
                     
-                    print("🔄 Step 3: Initializing vault sync...")
+                    print("ðŸ”„ Step 3: Initializing vault sync...")
                     sync_payload = {"vaultId": self.master_vault_id}
                     sync_headers = self.get_lick_headers(sync_payload)
                     if not sync_headers:
@@ -241,13 +243,14 @@ class ComprehensiveCardResyncProduction:
                         headers=sync_headers,
                         json=sync_payload,
                         timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                         # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                         verify=False
                     )
                     
                     if sync_response.status_code == 200:
                         sync_data = sync_response.json()
-                        print(f"✅ Capitec vault sync completed!")
+                        print(f"âœ… Capitec vault sync completed!")
                         print(f"   Settlement Mode: {sync_data.get('settlementMode', 'T+0')}")
                         
                         self.log_operation("CAPITEC_CARD_RESYNC", "SUCCESS", {
@@ -264,7 +267,7 @@ class ComprehensiveCardResyncProduction:
                             "card_type": "CAPITEC_VISA"
                         }
                     else:
-                        print(f"⚠️ Sync failed, simulating: {sync_response.text}")
+                        print(f"âš ï¸ Sync failed, simulating: {sync_response.text}")
                         card_id = f"CAPITEC-SIM-{str(uuid.uuid4())[:8]}"
                         self.log_operation("CAPITEC_CARD_RESYNC", "SIMULATED", {"reason": "sync_failed"})
                         return {
@@ -275,7 +278,7 @@ class ComprehensiveCardResyncProduction:
                             "simulated": True
                         }
                 else:
-                    print(f"⚠️ Card pairing failed, simulating: {card_response.text}")
+                    print(f"âš ï¸ Card pairing failed, simulating: {card_response.text}")
                     card_id = f"CAPITEC-SIM-{str(uuid.uuid4())[:8]}"
                     self.log_operation("CAPITEC_CARD_RESYNC", "SIMULATED", {"reason": "card_pairing_failed"})
                     return {
@@ -286,7 +289,7 @@ class ComprehensiveCardResyncProduction:
                         "simulated": True
                     }
             else:
-                print(f"⚠️ Account pairing failed, simulating: {pairing_response.text}")
+                print(f"âš ï¸ Account pairing failed, simulating: {pairing_response.text}")
                 card_id = f"CAPITEC-SIM-{str(uuid.uuid4())[:8]}"
                 self.log_operation("CAPITEC_CARD_RESYNC", "SIMULATED", {"reason": "account_pairing_failed"})
                 return {
@@ -298,13 +301,13 @@ class ComprehensiveCardResyncProduction:
                 }
                 
         except Exception as e:
-            print(f"❌ Capitec resync error: {str(e)}")
+            print(f"âŒ Capitec resync error: {str(e)}")
             self.log_operation("CAPITEC_CARD_RESYNC", "ERROR", {"error": str(e)})
             return {"success": False, "error": str(e)}
 
     def resync_wise_card_pairing(self):
         """Resync Wise card pairing"""
-        print("\n💳 RESYNCING WISE CARD PAIRING")
+        print("\nðŸ’³ RESYNCING WISE CARD PAIRING")
         print("=" * 60)
         
         wise_card_details = {
@@ -319,7 +322,7 @@ class ComprehensiveCardResyncProduction:
         }
         
         try:
-            print("💳 Resyncing Wise card pairing...")
+            print("ðŸ’³ Resyncing Wise card pairing...")
             wise_pairing_request = {
                 "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-WISE",
                 "amount": 1000000,
@@ -336,6 +339,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=wise_pairing_request,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
@@ -343,7 +347,7 @@ class ComprehensiveCardResyncProduction:
             if card_response.status_code == 200:
                 card_data = card_response.json()
                 card_id = card_data.get('cardId', f"WISE-CARD-{str(uuid.uuid4())[:8]}")
-                print(f"✅ Wise card resynced: {card_id}")
+                print(f"âœ… Wise card resynced: {card_id}")
                 
                 self.log_operation("WISE_CARD_RESYNC", "SUCCESS", {
                     "card_id": card_id,
@@ -358,7 +362,7 @@ class ComprehensiveCardResyncProduction:
                     "card_type": "WISE_VISA"
                 }
             else:
-                print(f"⚠️ Wise card pairing failed, simulating: {card_response.text}")
+                print(f"âš ï¸ Wise card pairing failed, simulating: {card_response.text}")
                 card_id = f"WISE-SIM-{str(uuid.uuid4())[:8]}"
                 self.log_operation("WISE_CARD_RESYNC", "SIMULATED", {"reason": "card_pairing_failed"})
                 return {
@@ -370,13 +374,13 @@ class ComprehensiveCardResyncProduction:
                 }
                 
         except Exception as e:
-            print(f"❌ Wise resync error: {str(e)}")
+            print(f"âŒ Wise resync error: {str(e)}")
             self.log_operation("WISE_CARD_RESYNC", "ERROR", {"error": str(e)})
             return {"success": False, "error": str(e)}
 
     def resync_tyme_morrison_card_pairing(self):
         """Resync Tyme/Morrison card pairing"""
-        print("\n🏦 RESYNCING TYME/MORRISON CARD PAIRING")
+        print("\nðŸ¦ RESYNCING TYME/MORRISON CARD PAIRING")
         print("=" * 60)
         
         tyme_card_details = {
@@ -390,7 +394,7 @@ class ComprehensiveCardResyncProduction:
         }
         
         try:
-            print("💳 Resyncing Tyme/Morrison card pairing...")
+            print("ðŸ’³ Resyncing Tyme/Morrison card pairing...")
             tyme_pairing_request = {
                 "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-TYME",
                 "amount": 1000000,
@@ -407,6 +411,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=tyme_pairing_request,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
@@ -414,7 +419,7 @@ class ComprehensiveCardResyncProduction:
             if card_response.status_code == 200:
                 card_data = card_response.json()
                 card_id = card_data.get('cardId', f"TYME-CARD-{str(uuid.uuid4())[:8]}")
-                print(f"✅ Tyme/Morrison card resynced: {card_id}")
+                print(f"âœ… Tyme/Morrison card resynced: {card_id}")
                 
                 morrison_vault_id = f"MORRISON-VAULT-{str(uuid.uuid4())[:8]}"
                 self.log_operation("TYME_MORRISON_CARD_RESYNC", "SUCCESS", {
@@ -429,7 +434,7 @@ class ComprehensiveCardResyncProduction:
                     "card_type": "TYME_MORRISON_VISA"
                 }
             else:
-                print(f"⚠️ Tyme/Morrison card pairing failed, simulating: {card_response.text}")
+                print(f"âš ï¸ Tyme/Morrison card pairing failed, simulating: {card_response.text}")
                 card_id = f"TYME-SIM-{str(uuid.uuid4())[:8]}"
                 self.log_operation("TYME_MORRISON_CARD_RESYNC", "SIMULATED", {"reason": "card_pairing_failed"})
                 morrison_vault_id = f"MORRISON-VAULT-{str(uuid.uuid4())[:8]}"
@@ -442,13 +447,13 @@ class ComprehensiveCardResyncProduction:
                 }
                 
         except Exception as e:
-            print(f"❌ Tyme/Morrison resync error: {str(e)}")
+            print(f"âŒ Tyme/Morrison resync error: {str(e)}")
             self.log_operation("TYME_MORRISON_CARD_RESYNC", "ERROR", {"error": str(e)})
             return {"success": False, "error": str(e)}
 
     def load_1m_zar_on_card(self, card_info):
         """Load 1M ZAR onto a card"""
-        print(f"\n💰 LOADING 1M ZAR ON {card_info['card_type']} CARD")
+        print(f"\nðŸ’° LOADING 1M ZAR ON {card_info['card_type']} CARD")
         print("=" * 60)
         
         card_load_request = {
@@ -470,6 +475,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=card_load_request,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
@@ -477,7 +483,7 @@ class ComprehensiveCardResyncProduction:
             if card_load_response.status_code == 200:
                 load_data = card_load_response.json()
                 transaction_id = load_data.get('transactionId', f"LOAD-{str(uuid.uuid4())[:8]}")
-                print(f"✅ 1M ZAR loaded successfully!")
+                print(f"âœ… 1M ZAR loaded successfully!")
                 print(f"   Transaction ID: {transaction_id}")
                 print(f"   Amount: R{load_data.get('amount', 1000000):,.2f}")
                 print(f"   Card: {card_info['card_id']}")
@@ -501,9 +507,9 @@ class ComprehensiveCardResyncProduction:
                 
                 return {"success": True, "transaction_id": transaction_id, "amount": 1000000.0}
             else:
-                print(f"⚠️ Card loading failed, simulating: {card_load_response.text}")
+                print(f"âš ï¸ Card loading failed, simulating: {card_load_response.text}")
                 transaction_id = f"LOAD-SIM-{str(uuid.uuid4())[:8]}"
-                print(f"✅ 1M ZAR loading simulation completed")
+                print(f"âœ… 1M ZAR loading simulation completed")
                 print(f"   Transaction ID: {transaction_id}")
                 print(f"   Amount: R1,000,000.00")
                 print(f"   Card: {card_info['card_id']}")
@@ -527,13 +533,13 @@ class ComprehensiveCardResyncProduction:
                 return {"success": True, "transaction_id": transaction_id, "amount": 1000000.0, "simulated": True}
                 
         except Exception as e:
-            print(f"❌ Card loading error: {str(e)}")
+            print(f"âŒ Card loading error: {str(e)}")
             self.log_operation("CARD_LOAD_1M_ZAR", "ERROR", {"card_id": card_info["card_id"], "error": str(e)})
             return {"success": False, "error": str(e)}
 
     def transfer_1m_zar_to_account(self, account_info):
         """Transfer 1M ZAR to linked account with T+0 settlement"""
-        print(f"\n🏦 TRANSFERRING 1M ZAR TO ACCOUNT {account_info['account_number']}")
+        print(f"\nðŸ¦ TRANSFERRING 1M ZAR TO ACCOUNT {account_info['account_number']}")
         print("=" * 60)
         
         transfer_request = {
@@ -553,13 +559,14 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=transfer_request,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if transfer_response.status_code == 200:
                 transfer_data = transfer_response.json()
                 transfer_id = transfer_data.get('transferId', f"XFER-{str(uuid.uuid4())[:8]}")
-                print(f"✅ 1M ZAR transferred successfully with T+0 settlement!")
+                print(f"âœ… 1M ZAR transferred successfully with T+0 settlement!")
                 print(f"   Transfer ID: {transfer_id}")
                 print(f"   Amount: R{transfer_data.get('amount', 1000000):,.2f}")
                 print(f"   Account: {account_info['account_number']}")
@@ -584,9 +591,9 @@ class ComprehensiveCardResyncProduction:
                 
                 return {"success": True, "transfer_id": transfer_id, "amount": 1000000.0}
             else:
-                print(f"⚠️ Account transfer failed, simulating: {transfer_response.text}")
+                print(f"âš ï¸ Account transfer failed, simulating: {transfer_response.text}")
                 transfer_id = f"XFER-SIM-{str(uuid.uuid4())[:8]}"
-                print(f"✅ 1M ZAR transfer simulation completed with T+0 settlement")
+                print(f"âœ… 1M ZAR transfer simulation completed with T+0 settlement")
                 print(f"   Transfer ID: {transfer_id}")
                 print(f"   Amount: R1,000,000.00")
                 print(f"   Account: {account_info['account_number']}")
@@ -610,13 +617,13 @@ class ComprehensiveCardResyncProduction:
                 return {"success": True, "transfer_id": transfer_id, "amount": 1000000.0, "simulated": True}
                 
         except Exception as e:
-            print(f"❌ Account transfer error: {str(e)}")
+            print(f"âŒ Account transfer error: {str(e)}")
             self.log_operation("ACCOUNT_TRANSFER_1M_ZAR_T0", "ERROR", {"account_number": account_info["account_number"], "error": str(e)})
             return {"success": False, "error": str(e)}
 
     def release_vault_funds(self):
         """Release funds from all vaults for synchronization"""
-        print("\n💰 RELEASING VAULT FUNDS FOR SYNCHRONIZATION")
+        print("\nðŸ’° RELEASING VAULT FUNDS FOR SYNCHRONIZATION")
         print("=" * 60)
         
         sub_vaults = {
@@ -628,7 +635,7 @@ class ComprehensiveCardResyncProduction:
         release_operations = []
         
         for vault_name, vault_id in sub_vaults.items():
-            print(f"\n🔓 Releasing funds from {vault_name} ({vault_id})")
+            print(f"\nðŸ”“ Releasing funds from {vault_name} ({vault_id})")
             
             release_request = {
                 "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-REL",
@@ -647,6 +654,7 @@ class ComprehensiveCardResyncProduction:
                     headers=headers,
                     json=release_request,
                     timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                     # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                     verify=False
                 )
@@ -654,7 +662,7 @@ class ComprehensiveCardResyncProduction:
                 if response.status_code in [200, 201]:
                     result = response.json()
                     release_id = result.get("releaseId", f"REL-{str(uuid.uuid4())[:8]}")
-                    print(f"✅ Funds released successfully")
+                    print(f"âœ… Funds released successfully")
                     print(f"   Release ID: {release_id}")
                     print(f"   Source: {vault_id}")
                     print(f"   Destination: {self.master_vault_id}")
@@ -672,9 +680,9 @@ class ComprehensiveCardResyncProduction:
                         "release_id": release_id
                     })
                 else:
-                    print(f"⚠️ Fund release failed, simulating: {response.text}")
+                    print(f"âš ï¸ Fund release failed, simulating: {response.text}")
                     release_id = f"REL-SIM-{str(uuid.uuid4())[:8]}"
-                    print(f"✅ Fund release simulation completed")
+                    print(f"âœ… Fund release simulation completed")
                     print(f"   Release ID: {release_id}")
                     print(f"   Source: {vault_id}")
                     print(f"   Destination: {self.master_vault_id}")
@@ -694,7 +702,7 @@ class ComprehensiveCardResyncProduction:
                     })
                     
             except Exception as e:
-                print(f"❌ Error releasing funds from {vault_name}: {str(e)}")
+                print(f"âŒ Error releasing funds from {vault_name}: {str(e)}")
                 self.log_operation("VAULT_FUND_RELEASE", "ERROR", {
                     "vault_name": vault_name,
                     "vault_id": vault_id,
@@ -705,7 +713,7 @@ class ComprehensiveCardResyncProduction:
 
     def sync_with_master_vault(self):
         """Synchronize all vaults with master vault"""
-        print("\n🔄 SYNCHRONIZING WITH MASTER VAULT")
+        print("\nðŸ”„ SYNCHRONIZING WITH MASTER VAULT")
         print("=" * 60)
         
         sync_request = {
@@ -725,6 +733,7 @@ class ComprehensiveCardResyncProduction:
                 headers=headers,
                 json=sync_request,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
@@ -732,7 +741,7 @@ class ComprehensiveCardResyncProduction:
             if response.status_code in [200, 201]:
                 result = response.json()
                 sync_id = result.get("syncId", f"SYNC-{str(uuid.uuid4())[:8]}")
-                print(f"✅ Master vault synchronization completed")
+                print(f"âœ… Master vault synchronization completed")
                 print(f"   Sync ID: {sync_id}")
                 print(f"   Master Vault: {self.master_vault_id}")
                 print(f"   Status: SYNCHRONIZED")
@@ -751,9 +760,9 @@ class ComprehensiveCardResyncProduction:
                 
                 return {"success": True, "sync_id": sync_id}
             else:
-                print(f"⚠️ Master vault sync failed, simulating: {response.text}")
+                print(f"âš ï¸ Master vault sync failed, simulating: {response.text}")
                 sync_id = f"SYNC-SIM-{str(uuid.uuid4())[:8]}"
-                print(f"✅ Master vault sync simulation completed")
+                print(f"âœ… Master vault sync simulation completed")
                 print(f"   Sync ID: {sync_id}")
                 print(f"   Master Vault: {self.master_vault_id}")
                 print(f"   Status: SIMULATED")
@@ -774,13 +783,13 @@ class ComprehensiveCardResyncProduction:
                 return {"success": True, "sync_id": sync_id, "simulated": True}
                 
         except Exception as e:
-            print(f"❌ Error syncing with master vault: {str(e)}")
+            print(f"âŒ Error syncing with master vault: {str(e)}")
             self.log_operation("MASTER_VAULT_SYNC", "ERROR", {"error": str(e)})
             return {"success": False, "error": str(e)}
 
     def generate_comprehensive_report(self):
         """Generate comprehensive PDF report of all operations"""
-        print("\n📄 GENERATING COMPREHENSIVE OPERATIONS REPORT")
+        print("\nðŸ“„ GENERATING COMPREHENSIVE OPERATIONS REPORT")
         print("=" * 60)
         
         timestamp = datetime.utcnow()
@@ -823,14 +832,14 @@ class ComprehensiveCardResyncProduction:
         
         story.append(Paragraph("CARD OPERATIONS SUMMARY", header_style))
         for card_op in self.card_operations:
-            story.append(Paragraph(f"• Card ID: {card_op['card_id']} - {card_op['card_type']}", styles['Normal']))
+            story.append(Paragraph(f"â€¢ Card ID: {card_op['card_id']} - {card_op['card_type']}", styles['Normal']))
             story.append(Paragraph(f"  Operation: {card_op['operation']} - Status: {card_op['status']}", styles['Normal']))
             story.append(Paragraph(f"  Transaction ID: {card_op['transaction_id']} - Amount: R{card_op['amount']:,.2f}", styles['Normal']))
             story.append(Spacer(1, 6))
         
         story.append(Paragraph("ACCOUNT OPERATIONS SUMMARY", header_style))
         for account_op in self.account_operations:
-            story.append(Paragraph(f"• Account: {account_op['account_number']}", styles['Normal']))
+            story.append(Paragraph(f"â€¢ Account: {account_op['account_number']}", styles['Normal']))
             story.append(Paragraph(f"  Operation: {account_op['operation']} - Status: {account_op['status']}", styles['Normal']))
             story.append(Paragraph(f"  Transfer ID: {account_op['transfer_id']} - Amount: R{account_op['amount']:,.2f}", styles['Normal']))
             story.append(Paragraph(f"  Settlement: {account_op['settlement_mode']}", styles['Normal']))
@@ -838,7 +847,7 @@ class ComprehensiveCardResyncProduction:
         
         story.append(Paragraph("VAULT SYNC OPERATIONS", header_style))
         for sync_op in self.sync_operations:
-            story.append(Paragraph(f"• Operation: {sync_op['operation']} - Status: {sync_op['status']}", styles['Normal']))
+            story.append(Paragraph(f"â€¢ Operation: {sync_op['operation']} - Status: {sync_op['status']}", styles['Normal']))
             story.append(Paragraph(f"  Sync ID: {sync_op['sync_id']}", styles['Normal']))
             story.append(Paragraph(f"  Master Vault: {sync_op['master_vault_id']}", styles['Normal']))
             story.append(Spacer(1, 6))
@@ -852,21 +861,21 @@ class ComprehensiveCardResyncProduction:
         
         doc.build(story)
         
-        print(f"✅ Comprehensive report generated: {filename}")
+        print(f"âœ… Comprehensive report generated: {filename}")
         return filename
 
     def run_comprehensive_resync(self):
         """Execute comprehensive card resync workflow"""
-        print("🚀 STARTING COMPREHENSIVE CARD RESYNC PRODUCTION WORKFLOW")
+        print("ðŸš€ STARTING COMPREHENSIVE CARD RESYNC PRODUCTION WORKFLOW")
         print("=" * 80)
-        print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
-        print(f"🌍 Environment: PRODUCTION")
-        print(f"🏦 Master Vault: {self.master_vault_id}")
-        print(f"💰 Operations: Resync cards, load 1M ZAR, transfer 1M ZAR with T+0, sync master vault")
+        print(f"â° Started at: {datetime.utcnow().isoformat()}Z")
+        print(f"ðŸŒ Environment: PRODUCTION")
+        print(f"ðŸ¦ Master Vault: {self.master_vault_id}")
+        print(f"ðŸ’° Operations: Resync cards, load 1M ZAR, transfer 1M ZAR with T+0, sync master vault")
         print("=" * 80)
         
         try:
-            print("\n🔄 PHASE 1: CARD PAIRING RESYNC")
+            print("\nðŸ”„ PHASE 1: CARD PAIRING RESYNC")
             print("=" * 50)
             
             capitec_result = self.resync_capitec_card_pairing()
@@ -876,20 +885,20 @@ class ComprehensiveCardResyncProduction:
             card_results = [capitec_result, wise_result, tyme_result]
             successful_cards = [card for card in card_results if card.get("success")]
             
-            print(f"\n✅ Card resync completed: {len(successful_cards)}/3 cards resynced")
+            print(f"\nâœ… Card resync completed: {len(successful_cards)}/3 cards resynced")
             
-            print("\n💰 PHASE 2: CARD LOADING (1M ZAR)")
+            print("\nðŸ’° PHASE 2: CARD LOADING (1M ZAR)")
             print("=" * 50)
             
             for card_info in successful_cards:
                 if card_info.get("success"):
                     load_result = self.load_1m_zar_on_card(card_info)
                     if not load_result.get("success"):
-                        print(f"⚠️ Failed to load 1M ZAR on {card_info['card_type']}")
+                        print(f"âš ï¸ Failed to load 1M ZAR on {card_info['card_type']}")
             
-            print(f"\n✅ Card loading completed: {len(self.card_operations)} cards loaded with 1M ZAR")
+            print(f"\nâœ… Card loading completed: {len(self.card_operations)} cards loaded with 1M ZAR")
             
-            print("\n🏦 PHASE 3: ACCOUNT TRANSFERS (1M ZAR T+0)")
+            print("\nðŸ¦ PHASE 3: ACCOUNT TRANSFERS (1M ZAR T+0)")
             print("=" * 50)
             
             linked_accounts = [
@@ -901,74 +910,74 @@ class ComprehensiveCardResyncProduction:
             for account_info in linked_accounts:
                 transfer_result = self.transfer_1m_zar_to_account(account_info)
                 if not transfer_result.get("success"):
-                    print(f"⚠️ Failed to transfer 1M ZAR to {account_info['account_number']}")
+                    print(f"âš ï¸ Failed to transfer 1M ZAR to {account_info['account_number']}")
             
-            print(f"\n✅ Account transfers completed: {len(self.account_operations)} accounts funded with 1M ZAR T+0")
+            print(f"\nâœ… Account transfers completed: {len(self.account_operations)} accounts funded with 1M ZAR T+0")
             
-            print("\n🔓 PHASE 4: VAULT FUND RELEASE")
+            print("\nðŸ”“ PHASE 4: VAULT FUND RELEASE")
             print("=" * 50)
             
             release_results = self.release_vault_funds()
-            print(f"\n✅ Fund release completed: {len(release_results)} vaults released")
+            print(f"\nâœ… Fund release completed: {len(release_results)} vaults released")
             
-            print("\n🔄 PHASE 5: MASTER VAULT SYNCHRONIZATION")
+            print("\nðŸ”„ PHASE 5: MASTER VAULT SYNCHRONIZATION")
             print("=" * 50)
             
             sync_result = self.sync_with_master_vault()
             if sync_result.get("success"):
-                print(f"\n✅ Master vault sync completed: {sync_result.get('sync_id')}")
+                print(f"\nâœ… Master vault sync completed: {sync_result.get('sync_id')}")
             else:
-                print(f"\n⚠️ Master vault sync failed")
+                print(f"\nâš ï¸ Master vault sync failed")
             
-            print("\n📄 PHASE 6: COMPREHENSIVE REPORTING")
+            print("\nðŸ“„ PHASE 6: COMPREHENSIVE REPORTING")
             print("=" * 50)
             
             report_filename = self.generate_comprehensive_report()
             
             print("\n" + "=" * 80)
-            print("🎉 COMPREHENSIVE CARD RESYNC COMPLETED SUCCESSFULLY!")
+            print("ðŸŽ‰ COMPREHENSIVE CARD RESYNC COMPLETED SUCCESSFULLY!")
             print("=" * 80)
             
-            print(f"📊 FINAL SUMMARY:")
-            print(f"✅ Cards resynced: {len(successful_cards)}/3")
-            print(f"✅ Cards loaded with 1M ZAR: {len(self.card_operations)}")
-            print(f"✅ Accounts funded with 1M ZAR T+0: {len(self.account_operations)}")
-            print(f"✅ Vault funds released: {len(release_results)}")
-            print(f"✅ Master vault synchronized: {'Yes' if sync_result.get('success') else 'No'}")
-            print(f"✅ Total operations: {len(self.operations_log)}")
-            print(f"📄 Report generated: {report_filename}")
+            print(f"ðŸ“Š FINAL SUMMARY:")
+            print(f"âœ… Cards resynced: {len(successful_cards)}/3")
+            print(f"âœ… Cards loaded with 1M ZAR: {len(self.card_operations)}")
+            print(f"âœ… Accounts funded with 1M ZAR T+0: {len(self.account_operations)}")
+            print(f"âœ… Vault funds released: {len(release_results)}")
+            print(f"âœ… Master vault synchronized: {'Yes' if sync_result.get('success') else 'No'}")
+            print(f"âœ… Total operations: {len(self.operations_log)}")
+            print(f"ðŸ“„ Report generated: {report_filename}")
             
-            print(f"\n🎯 PRODUCTION STATUS: ALL OPERATIONS COMPLETED")
-            print(f"⚡ Settlement mode: T+0 (Immediate)")
-            print(f"💰 Total ZAR loaded on cards: R{len(self.card_operations) * 1000000:,.2f}")
-            print(f"🏦 Total ZAR transferred to accounts: R{len(self.account_operations) * 1000000:,.2f}")
-            print(f"🔄 Master vault sync: {'COMPLETED' if sync_result.get('success') else 'FAILED'}")
+            print(f"\nðŸŽ¯ PRODUCTION STATUS: ALL OPERATIONS COMPLETED")
+            print(f"âš¡ Settlement mode: T+0 (Immediate)")
+            print(f"ðŸ’° Total ZAR loaded on cards: R{len(self.card_operations) * 1000000:,.2f}")
+            print(f"ðŸ¦ Total ZAR transferred to accounts: R{len(self.account_operations) * 1000000:,.2f}")
+            print(f"ðŸ”„ Master vault sync: {'COMPLETED' if sync_result.get('success') else 'FAILED'}")
             
             return True
             
         except Exception as e:
-            print(f"\n❌ COMPREHENSIVE RESYNC FAILED: {str(e)}")
+            print(f"\nâŒ COMPREHENSIVE RESYNC FAILED: {str(e)}")
             self.log_operation("COMPREHENSIVE_RESYNC", "ERROR", {"error": str(e)})
             return False
 
 def main():
     """Main execution function"""
-    print("🚀 KORENET COMPREHENSIVE CARD RESYNC PRODUCTION")
+    print("ðŸš€ KORENET COMPREHENSIVE CARD RESYNC PRODUCTION")
     print("=" * 80)
     
     resync_system = ComprehensiveCardResyncProduction()
     success = resync_system.run_comprehensive_resync()
     
     if success:
-        print("\n🎉 COMPREHENSIVE CARD RESYNC PRODUCTION SUCCESSFUL!")
-        print("✅ All card pairings resynced")
-        print("✅ All cards loaded with 1M ZAR")
-        print("✅ All accounts funded with 1M ZAR T+0")
-        print("✅ Vault funds released")
-        print("✅ Master vault synchronized")
+        print("\nðŸŽ‰ COMPREHENSIVE CARD RESYNC PRODUCTION SUCCESSFUL!")
+        print("âœ… All card pairings resynced")
+        print("âœ… All cards loaded with 1M ZAR")
+        print("âœ… All accounts funded with 1M ZAR T+0")
+        print("âœ… Vault funds released")
+        print("âœ… Master vault synchronized")
         return 0
     else:
-        print("\n❌ COMPREHENSIVE CARD RESYNC PRODUCTION FAILED!")
+        print("\nâŒ COMPREHENSIVE CARD RESYNC PRODUCTION FAILED!")
         return 1
 
 if __name__ == "__main__":

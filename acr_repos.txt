@@ -79,7 +79,7 @@ korenet/security-module
 korenet/smartcontract-module
 korenet/stablecoin
 korenet/stablecoin-module
-korenet/stripe-webhook
+korenet/stripehook
 korenet/treasury
 korenet/treasury-module
 korenet/unify-module
@@ -108,7 +108,7 @@ korepulse
 korerouter
 korerouter-module
 koresettlement
-koresettlement-module
+koresettlement
 korevalues
 korevault-api
 korevault-master

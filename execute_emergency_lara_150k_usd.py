@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 EMERGENCY TRANSFER: 150,000 USD to Lara at Bank of America IOLTA
 Media Law Group - Emergency Legal Services Payment
@@ -66,7 +66,7 @@ def execute_lara_emergency_transfer():
         "emergencyTransfer": True
     }
     
-    print("🚨 EMERGENCY TRANSFER EXECUTION - LARA LEGAL SERVICES")
+    print("ðŸš¨ EMERGENCY TRANSFER EXECUTION - LARA LEGAL SERVICES")
     print("=" * 60)
     print(f"EMERGENCY: Legal Services Payment")
     print(f"Beneficiary: Lara - Media Law Group")
@@ -128,11 +128,12 @@ def execute_lara_emergency_transfer():
     ]
     
     for attempt in transfer_attempts:
-        print(f"\n🔄 Trying {attempt['description']}: {attempt['endpoint']}")
+        print(f"\nðŸ”„ Trying {attempt['description']}: {attempt['endpoint']}")
         
         for approach in approaches:
             try:
-                print(f"\n🔐 Trying {approach['name']} authentication...")
+                print(f"\nðŸ” Trying {approach['name']} authentication...")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(attempt['endpoint'], json=attempt['payload'], headers=approach['headers'], verify=False, timeout=60)
                 
                 print(f"Status Code: {response.status_code}")
@@ -140,7 +141,7 @@ def execute_lara_emergency_transfer():
                 
                 if response.status_code == 200:
                     result = response.json()
-                    print("✅ EMERGENCY TRANSFER SUCCESSFUL!")
+                    print("âœ… EMERGENCY TRANSFER SUCCESSFUL!")
                     print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                     print(f"Status: {result.get('status', 'N/A')}")
                     print(f"Amount: ${result.get('amount', 'N/A')} USD")
@@ -171,36 +172,36 @@ def execute_lara_emergency_transfer():
                     
                 elif response.status_code == 400:
                     error_response = response.json() if response.content else {}
-                    print(f"❌ TRANSFER FAILED - Bad Request")
+                    print(f"âŒ TRANSFER FAILED - Bad Request")
                     print(f"Error: {error_response.get('error', 'Unknown error')}")
                 elif response.status_code == 401:
-                    print(f"❌ AUTHENTICATION FAILED - Unauthorized")
+                    print(f"âŒ AUTHENTICATION FAILED - Unauthorized")
                 elif response.status_code == 404:
-                    print(f"❌ ENDPOINT NOT FOUND")
+                    print(f"âŒ ENDPOINT NOT FOUND")
                 else:
-                    print(f"❌ UNEXPECTED STATUS: {response.status_code}")
+                    print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
                     if response.content:
                         print(f"Response: {response.text[:500]}")
                         
             except requests.exceptions.RequestException as e:
-                print(f"❌ REQUEST ERROR with {approach['name']}: {str(e)}")
+                print(f"âŒ REQUEST ERROR with {approach['name']}: {str(e)}")
     
-    print("\n❌ ALL AUTHENTICATION METHODS AND ENDPOINTS FAILED")
+    print("\nâŒ ALL AUTHENTICATION METHODS AND ENDPOINTS FAILED")
     return False
 
 if __name__ == "__main__":
-    print("🚨 STARTING EMERGENCY LEGAL SERVICES TRANSFER FOR LARA")
+    print("ðŸš¨ STARTING EMERGENCY LEGAL SERVICES TRANSFER FOR LARA")
     print("Bank of America IOLTA - Media Law Group - 150,000 USD")
     print("URGENT: Emergency Legal Services Requiring Immediate Processing")
     
     success = execute_lara_emergency_transfer()
     
     if success:
-        print("\n🎉 EMERGENCY TRANSFER COMPLETED SUCCESSFULLY!")
-        print("✅ $150,000 USD has been transferred to Lara at Bank of America IOLTA")
-        print("✅ Media Law Group emergency legal services payment processed")
-        print("✅ Legal emergency resolved")
+        print("\nðŸŽ‰ EMERGENCY TRANSFER COMPLETED SUCCESSFULLY!")
+        print("âœ… $150,000 USD has been transferred to Lara at Bank of America IOLTA")
+        print("âœ… Media Law Group emergency legal services payment processed")
+        print("âœ… Legal emergency resolved")
     else:
-        print("\n⚠️ EMERGENCY TRANSFER FAILED")
-        print("❌ Legal emergency transfer could not be completed")
-        print("❌ Please check API configuration and try alternative methods")
+        print("\nâš ï¸ EMERGENCY TRANSFER FAILED")
+        print("âŒ Legal emergency transfer could not be completed")
+        print("âŒ Please check API configuration and try alternative methods")

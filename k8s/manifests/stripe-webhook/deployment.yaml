@@ -1,23 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: stripe-webhook
+  name: stripehook
   namespace: default
   labels:
-    app: stripe-webhook
+    app: stripehook
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: stripe-webhook
+      app: stripehook
   template:
     metadata:
       labels:
-        app: stripe-webhook
+        app: stripehook
     spec:
       containers:
-        - name: stripe-webhook
-          image: korenetsacr.azurecr.io/stripe-webhook:7.7.7
+        - name: stripehook
+          image: korenetsacr.azurecr.io/stripe:7.7.7-webhook:7.7.7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -45,15 +45,15 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: stripe-webhook
+  name: stripehook
   namespace: default
   labels:
-    app: stripe-webhook
+    app: stripehook
   annotations:
     service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /health
 spec:
   selector:
-    app: stripe-webhook
+    app: stripehook
   ports:
     - name: http
       port: 80
@@ -63,7 +63,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: stripe-webhook
+  name: stripehook
   namespace: default
   annotations:
     kubernetes.io/ingress.class: nginx
@@ -71,16 +71,16 @@ metadata:
 spec:
   tls:
     - hosts:
-        - stripe-webhook.korenet.cloud
+        - stripehook.korenet.cloud
       secretName: korenetcloud
   rules:
-    - host: stripe-webhook.korenet.cloud
+    - host: stripehook.korenet.cloud
       http:
         paths:
           - path: /api/v1/webhooks/stripe-vault
             pathType: Prefix
             backend:
               service:
-                name: stripe-webhook
+                name: stripehook
                 port:
                   number: 80
