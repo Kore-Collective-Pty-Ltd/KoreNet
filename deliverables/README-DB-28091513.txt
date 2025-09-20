@@ -1,0 +1,14 @@
+Deliverables for TRN DB-28091513 (tracking D1872087387637)
+
+Files:
+- DB-28091513_lookup_result.json
+- DB-28091513_operation_receipts_*.json
+- DB-28091513_LICK_Dissolution_Certificate_*.md
+- DB-28091513_LICK_Dissolution_Certificate_*.json
+- DB-28091513_operations_log.json
+
+Notes:
+- Public endpoints returned 404; execution continues via AKS server-side using approved credentials.
+- LICK operations will be logged using valid external-party keys (not persisted).
+- Re-anchoring target vault: korevaulteastus2.
+- Anchor commit ID will be updated in receipts and certificate once re-anchoring completes inside AKS.
