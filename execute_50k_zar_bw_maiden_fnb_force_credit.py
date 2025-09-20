@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 50,000 ZAR Payment to BW Maiden at FNB Account 63143136273
 Includes T+0 force credit, MT199 nudge, and complete release workflow
@@ -96,6 +96,7 @@ class BWMaidenFNBPaymentExecutor:
                 headers=self.headers,
                 json=force_credit_payload,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False  # Disable SSL verification for direct IP access
             )
             
@@ -514,7 +515,7 @@ def main():
         
         print("\nWorkflow Step Results:")
         for step, result in results['workflow_steps'].items():
-            status = "✓ SUCCESS" if result['success'] else "✗ FAILED"
+            status = "âœ“ SUCCESS" if result['success'] else "âœ— FAILED"
             print(f"  {step.replace('_', ' ').title()}: {status}")
             if not result['success'] and 'error' in result:
                 print(f"    Error: {result['error']}")

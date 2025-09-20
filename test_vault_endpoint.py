@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import jwt
 import hashlib
@@ -28,6 +28,7 @@ headers = {
 }
 
 print("Testing vault creation endpoint...")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 response = requests.get('https://4.156.27.147/api/vault/paylockx', headers=headers, verify=False, timeout=10)
 print(f'GET Status: {response.status_code}')
 print(f'GET Response: {response.text[:200]}')
@@ -39,6 +40,7 @@ vault_data = {
     "signatureThreshold": 2
 }
 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
 response = requests.post('https://4.156.27.147/api/vault/paylockx', headers=headers, json=vault_data, verify=False, timeout=10)
 print(f'POST Status: {response.status_code}')
 print(f'POST Response: {response.text[:500]}')

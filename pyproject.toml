@@ -1,3 +1,19 @@
+[tool.poetry]
+name = "korenet"
+version = "0.1.0"
+description = "KIP workflow report generator"
+authors = ["Kore Collective <devnull@kore.example>"]
+
+[tool.black]
+line-length = 88
+target-version = ['py310']
+
+[tool.isort]
+profile = "black"
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
 [build-system]
 requires = ["setuptools>=42", "wheel"]
 build-backend = "setuptools.build_meta"

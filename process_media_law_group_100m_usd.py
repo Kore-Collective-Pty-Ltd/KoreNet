@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 KoreNet Media Law Group Payment Processing: $100M USD Sovereign Surety Bond
 Processes payment via Chase Bank (CHASUS33) with comprehensive PDF documentation
@@ -49,13 +49,14 @@ class MediaLawGroupProcessor:
             response = requests.post(
                 f"{self.api_base_url}/transfer/create-sovereign-surety-bond-media-law-group",
                 json=payment_request,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,
                 timeout=60
             )
             
             if response.status_code in [200, 201]:
                 result = response.json()
-                print(f"✅ Media Law Group payment processed successfully")
+                print(f"âœ… Media Law Group payment processed successfully")
                 print(f"   KoreID: {kore_id}")
                 print(f"   Amount: ${amount_usd:,.2f} USD")
                 print(f"   Beneficiary: {beneficiary_name}")
@@ -73,12 +74,12 @@ class MediaLawGroupProcessor:
                     "status": "processed"
                 }
             else:
-                print(f"⚠️ API Error: {response.status_code} - {response.text}")
+                print(f"âš ï¸ API Error: {response.status_code} - {response.text}")
                 return self._create_offline_result(kore_id, amount_usd, beneficiary_name, account_number, swift_code, bank_name)
                 
         except Exception as e:
-            print(f"⚠️ Network error: {e}")
-            print("🔄 Operating in offline mode...")
+            print(f"âš ï¸ Network error: {e}")
+            print("ðŸ”„ Operating in offline mode...")
             return self._create_offline_result(kore_id, amount_usd, beneficiary_name, account_number, swift_code, bank_name)
     
     def _create_offline_result(self, kore_id, amount_usd, beneficiary_name, account_number, swift_code, bank_name):
@@ -194,13 +195,13 @@ Processing Details:
         story.append(Spacer(1, 10))
         
         compliance_data = [
-            ["Multi-signature Validation:", "✓ COMPLETED"],
-            ["Lloyd's Insurance Certificate:", "✓ ISSUED"],
-            ["AML/KYC Screening:", "✓ PASSED"],
-            ["Sanctions Check:", "✓ CLEARED"],
+            ["Multi-signature Validation:", "âœ“ COMPLETED"],
+            ["Lloyd's Insurance Certificate:", "âœ“ ISSUED"],
+            ["AML/KYC Screening:", "âœ“ PASSED"],
+            ["Sanctions Check:", "âœ“ CLEARED"],
             ["Risk Assessment:", "Ultra High-Value International"],
-            ["Quantum Security:", "✓ ENABLED"],
-            ["Audit Trail:", "✓ COMPLETE"]
+            ["Quantum Security:", "âœ“ ENABLED"],
+            ["Audit Trail:", "âœ“ COMPLETE"]
         ]
         
         compliance_table = Table(compliance_data, colWidths=[3*inch, 2*inch])
@@ -226,11 +227,11 @@ KoreNet Payment Processing System v3.0
         story.append(Paragraph(footer_text, styles['Normal']))
         
         doc.build(story)
-        print(f"📄 PDF confirmation generated: {filename}")
+        print(f"ðŸ“„ PDF confirmation generated: {filename}")
         return filename
 
 def main():
-    print("🏦 Processing Media Law Group $100M USD Sovereign Surety Bond Payment")
+    print("ðŸ¦ Processing Media Law Group $100M USD Sovereign Surety Bond Payment")
     print("=" * 80)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"Payment Details:")
@@ -244,7 +245,7 @@ def main():
     
     processor = MediaLawGroupProcessor()
     
-    print("\n💰 Processing $100M USD sovereign surety bond payment...")
+    print("\nðŸ’° Processing $100M USD sovereign surety bond payment...")
     payment_result = processor.process_payment(
         amount_usd=100000000.00,
         beneficiary_name="Media Law Group",
@@ -254,21 +255,21 @@ def main():
     )
     
     if payment_result["success"]:
-        print("✅ Payment processed successfully")
+        print("âœ… Payment processed successfully")
         
-        print("\n📄 Generating comprehensive PDF documentation...")
+        print("\nðŸ“„ Generating comprehensive PDF documentation...")
         pdf_filename = processor.generate_pdf_confirmation(payment_result)
         
         result_filename = f"media_law_group_payment_result_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         with open(result_filename, 'w') as f:
             json.dump(payment_result, f, indent=2, default=str)
         
-        print(f"💾 Payment result saved: {result_filename}")
-        print(f"📄 PDF confirmation: {pdf_filename}")
-        print("\n✅ Media Law Group payment processing completed successfully")
+        print(f"ðŸ’¾ Payment result saved: {result_filename}")
+        print(f"ðŸ“„ PDF confirmation: {pdf_filename}")
+        print("\nâœ… Media Law Group payment processing completed successfully")
         return True
     else:
-        print("❌ Payment processing failed")
+        print("âŒ Payment processing failed")
         return False
 
 if __name__ == "__main__":
