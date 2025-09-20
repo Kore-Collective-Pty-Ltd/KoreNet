@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Test alternative KoreNet endpoints for card resync operations"""
 
 import requests
@@ -17,15 +17,15 @@ def fetch_jwt_token_from_azure():
         kv_url = f"https://{vault_name}.vault.azure.net"
         client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
         secret_value = client.get_secret(secret_name).value
-        print("✅ Successfully retrieved JWT token from koreconfigsa Azure Key Vault")
+        print("âœ… Successfully retrieved JWT token from koreconfigsa Azure Key Vault")
         return secret_value
     except Exception as e:
-        print(f"⚠️ Failed to fetch JWT token from Azure Key Vault: {e}")
+        print(f"âš ï¸ Failed to fetch JWT token from Azure Key Vault: {e}")
         return None
 
 def test_nostro_transfer():
     """Test nostro transfer endpoint"""
-    print("🔄 Testing nostro transfer endpoint")
+    print("ðŸ”„ Testing nostro transfer endpoint")
     
     token = fetch_jwt_token_from_azure()
     if not token:
@@ -47,7 +47,7 @@ def test_nostro_transfer():
         "signers": ["bryan-maiden"]
     }
     
-    print(f"📦 Nostro payload: {json.dumps(payload, indent=2)}")
+    print(f"ðŸ“¦ Nostro payload: {json.dumps(payload, indent=2)}")
     
     try:
         response = requests.post(
@@ -55,26 +55,27 @@ def test_nostro_transfer():
             headers=headers,
             json=payload,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"📊 Status: {response.status_code}")
+        print(f"ðŸ“Š Status: {response.status_code}")
         if response.text:
             try:
                 response_json = response.json()
-                print(f"📄 Response: {json.dumps(response_json, indent=2)}")
+                print(f"ðŸ“„ Response: {json.dumps(response_json, indent=2)}")
             except:
-                print(f"📄 Response: {response.text}")
+                print(f"ðŸ“„ Response: {response.text}")
         
         return response.status_code == 200
         
     except Exception as e:
-        print(f"❌ Nostro transfer failed: {e}")
+        print(f"âŒ Nostro transfer failed: {e}")
         return False
 
 def test_vault_to_vault():
     """Test vault-to-vault transfer endpoint"""
-    print("\n🔄 Testing vault-to-vault transfer endpoint")
+    print("\nðŸ”„ Testing vault-to-vault transfer endpoint")
     
     token = fetch_jwt_token_from_azure()
     if not token:
@@ -95,7 +96,7 @@ def test_vault_to_vault():
         "signers": ["bryan-maiden"]
     }
     
-    print(f"📦 Vault-to-vault payload: {json.dumps(payload, indent=2)}")
+    print(f"ðŸ“¦ Vault-to-vault payload: {json.dumps(payload, indent=2)}")
     
     try:
         response = requests.post(
@@ -103,26 +104,27 @@ def test_vault_to_vault():
             headers=headers,
             json=payload,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"📊 Status: {response.status_code}")
+        print(f"ðŸ“Š Status: {response.status_code}")
         if response.text:
             try:
                 response_json = response.json()
-                print(f"📄 Response: {json.dumps(response_json, indent=2)}")
+                print(f"ðŸ“„ Response: {json.dumps(response_json, indent=2)}")
             except:
-                print(f"📄 Response: {response.text}")
+                print(f"ðŸ“„ Response: {response.text}")
         
         return response.status_code == 200
         
     except Exception as e:
-        print(f"❌ Vault-to-vault transfer failed: {e}")
+        print(f"âŒ Vault-to-vault transfer failed: {e}")
         return False
 
 def test_pair_bank_account():
     """Test pair bank account endpoint"""
-    print("\n🔄 Testing pair bank account endpoint")
+    print("\nðŸ”„ Testing pair bank account endpoint")
     
     token = fetch_jwt_token_from_azure()
     if not token:
@@ -144,7 +146,7 @@ def test_pair_bank_account():
         "swiftCode": "CABLZAJJ"
     }
     
-    print(f"📦 Bank pairing payload: {json.dumps(payload, indent=2)}")
+    print(f"ðŸ“¦ Bank pairing payload: {json.dumps(payload, indent=2)}")
     
     try:
         response = requests.post(
@@ -152,25 +154,26 @@ def test_pair_bank_account():
             headers=headers,
             json=payload,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"📊 Status: {response.status_code}")
+        print(f"ðŸ“Š Status: {response.status_code}")
         if response.text:
             try:
                 response_json = response.json()
-                print(f"📄 Response: {json.dumps(response_json, indent=2)}")
+                print(f"ðŸ“„ Response: {json.dumps(response_json, indent=2)}")
             except:
-                print(f"📄 Response: {response.text}")
+                print(f"ðŸ“„ Response: {response.text}")
         
         return response.status_code == 200
         
     except Exception as e:
-        print(f"❌ Bank pairing failed: {e}")
+        print(f"âŒ Bank pairing failed: {e}")
         return False
 
 if __name__ == "__main__":
-    print("🧪 Testing Alternative KoreNet Endpoints")
+    print("ðŸ§ª Testing Alternative KoreNet Endpoints")
     print("=" * 60)
     
     results = []
@@ -185,19 +188,19 @@ if __name__ == "__main__":
     results.append(("pair-bank-account", success3))
     
     print("\n" + "=" * 60)
-    print("📊 ALTERNATIVE ENDPOINT TEST RESULTS")
+    print("ðŸ“Š ALTERNATIVE ENDPOINT TEST RESULTS")
     print("=" * 60)
     
     for endpoint, success in results:
-        status = "✅ SUCCESS" if success else "❌ FAILED"
+        status = "âœ… SUCCESS" if success else "âŒ FAILED"
         print(f"{endpoint}: {status}")
     
     successful_tests = sum(1 for _, success in results if success)
     total_tests = len(results)
     
-    print(f"\n🎯 Overall Result: {successful_tests}/{total_tests} endpoints working")
+    print(f"\nðŸŽ¯ Overall Result: {successful_tests}/{total_tests} endpoints working")
     
     if successful_tests > 0:
-        print("✅ Found working alternative endpoints for card resync operations")
+        print("âœ… Found working alternative endpoints for card resync operations")
     else:
-        print("❌ All alternative endpoints failed - may need server-side execution")
+        print("âŒ All alternative endpoints failed - may need server-side execution")

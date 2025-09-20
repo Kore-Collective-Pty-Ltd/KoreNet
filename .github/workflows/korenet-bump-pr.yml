@@ -117,7 +117,7 @@ jobs:
 
           printf "%s\n" "${!NAMES[@]}" | sort -u > base_images_names.txt
           jq -R . < base_images_names.txt | jq -s . > base_images.json
-          jq -r '.[]' base_images.json | awk -v tag="${TAG}" '{print "korenetsacr.azurecr.io/korenet"$1":"tag}' \
+          jq -r '.[]' base_images.json | awk -v tag="${TAG}" '{print "korenetsacr.azurecr.io/korenet:7.7.7"$1":"tag}' \
             | jq -R . | jq -s . > base_images_qualified.json
 
           echo "names=$(cat base_images.json | jq -c .)" >> "$GITHUB_OUTPUT"

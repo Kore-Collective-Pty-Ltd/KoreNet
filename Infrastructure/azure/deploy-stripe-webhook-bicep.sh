@@ -6,7 +6,7 @@ set -e
 ENVIRONMENT=${1:-prod}
 RESOURCE_GROUP="korenetprod"
 LOCATION="South Africa North"
-DEPLOYMENT_NAME="stripe-webhook-${ENVIRONMENT}-$(date +%Y%m%d-%H%M%S)"
+DEPLOYMENT_NAME="stripehook-${ENVIRONMENT}-$(date +%Y%m%d-%H%M%S)"
 
 echo "🚀 Deploying Stripe Webhook infrastructure for environment: $ENVIRONMENT"
 
@@ -35,7 +35,7 @@ echo "📦 Deploying Bicep template..."
 az deployment group create \
     --resource-group "$RESOURCE_GROUP" \
     --name "$DEPLOYMENT_NAME" \
-    --template-file "stripe-webhook-bicep/main.bicep" \
+    --template-file "stripehook-bicep/main.bicep" \
     --parameters \
         environment="$ENVIRONMENT" \
         location="$LOCATION" \
@@ -60,8 +60,8 @@ echo "🔗 Connection String: $APP_INSIGHTS_CONNECTION"
 echo "📝 Log Analytics ID: $LOG_ANALYTICS_ID"
 
 echo "🔧 Updating Kubernetes secrets..."
-kubectl create secret generic stripe-webhook-secrets \
-    --from-literal=stripe-webhook-secret="$STRIPE_WEBHOOK_SECRET" \
+kubectl create secret generic stripehook-secrets \
+    --from-literal=stripehook-secret="$STRIPE_WEBHOOK_SECRET" \
     --from-literal=stripe-secret-key="$STRIPE_SECRET_KEY" \
     --from-literal=app-insights-key="$APP_INSIGHTS_KEY" \
     --from-literal=app-insights-connection="$APP_INSIGHTS_CONNECTION" \

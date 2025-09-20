@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
       - name: korepay-server
-        image: korenetsacr.azurecr.io/korepay-server:7.7.7
+        image: korenetsacr.azurecr.io/korepay:7.7.7-server:7.7.7
         ports:
         - containerPort: 3000
           protocol: TCP
