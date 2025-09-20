@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 1M GBP payment to Zaheer Sheikh Wise account
 """
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 def execute_wise_gbp_payment():
     """Execute 1M GBP payment to Zaheer Sheikh Wise account"""
-    logger.info("💷 EXECUTING 1M GBP PAYMENT TO ZAHEER SHEIKH")
+    logger.info("ðŸ’· EXECUTING 1M GBP PAYMENT TO ZAHEER SHEIKH")
     
     kore_id = f"WISE-GBP-ZAHEER-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     
@@ -40,6 +40,7 @@ def execute_wise_gbp_payment():
             "https://api.korenet.cloud/api/transfer/wise-gbp",
             json=payment_data,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=60
         )
@@ -48,7 +49,7 @@ def execute_wise_gbp_payment():
         
         if response.status_code == 200:
             result = response.json()
-            logger.info("✅ 1M GBP payment to Zaheer Sheikh executed successfully")
+            logger.info("âœ… 1M GBP payment to Zaheer Sheikh executed successfully")
             
             payment_result = {
                 "status": "SUCCESS",
@@ -67,15 +68,15 @@ def execute_wise_gbp_payment():
             with open("wise_gbp_payment_result.json", "w") as f:
                 json.dump(payment_result, f, indent=2)
             
-            logger.info(f"📄 Payment result saved to: wise_gbp_payment_result.json")
+            logger.info(f"ðŸ“„ Payment result saved to: wise_gbp_payment_result.json")
             return payment_result
             
         else:
-            logger.error(f"❌ Wise GBP payment failed: {response.status_code} - {response.text}")
+            logger.error(f"âŒ Wise GBP payment failed: {response.status_code} - {response.text}")
             return None
             
     except Exception as e:
-        logger.error(f"❌ Error executing Wise GBP payment: {e}")
+        logger.error(f"âŒ Error executing Wise GBP payment: {e}")
         return None
 
 def main():

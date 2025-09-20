@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Server-side Execution for 20B USD Escrow Transfers - Marjorie Bingham
 - 20B USD to Bank of China dedicated escrow account
@@ -79,17 +79,18 @@ def generate_production_jwt_token():
 
 def find_working_api_endpoint():
     """Find a working KoreNet API endpoint"""
-    print("🔍 Testing API endpoints...")
+    print("ðŸ” Testing API endpoints...")
     for endpoint in API_ENDPOINTS:
         try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             response = requests.get(f"{endpoint}/health", timeout=5, verify=False)
             if response.status_code == 200:
-                print(f"✅ Working endpoint found: {endpoint}")
+                print(f"âœ… Working endpoint found: {endpoint}")
                 return endpoint
         except RequestException:
             continue
     
-    print("⚠️ No working API endpoints found - using server-side execution")
+    print("âš ï¸ No working API endpoints found - using server-side execution")
     return None
 
 def generate_lick_signature(payload, timestamp):
@@ -101,7 +102,7 @@ def generate_lick_signature(payload, timestamp):
 
 def execute_bank_of_china_escrow_transfer():
     """Execute 20B USD transfer to Bank of China dedicated escrow account"""
-    print("🏦 EXECUTING 20B USD TRANSFER TO BANK OF CHINA ESCROW")
+    print("ðŸ¦ EXECUTING 20B USD TRANSFER TO BANK OF CHINA ESCROW")
     print("=" * 70)
     
     api_url = find_working_api_endpoint()
@@ -148,7 +149,7 @@ def execute_bank_of_china_escrow_transfer():
         "audit_tags": "org=KORE,env=prod,team=escrow"
     }
     
-    print(f"📋 Bank of China Escrow Transfer Details:")
+    print(f"ðŸ“‹ Bank of China Escrow Transfer Details:")
     print(f"   Destination: {transfer_payload['destinationBank']}")
     print(f"   Account: {transfer_payload['destinationAccount']}")
     print(f"   Amount: USD {transfer_payload['amount']:,.2f}")
@@ -159,33 +160,34 @@ def execute_bank_of_china_escrow_transfer():
     
     if api_url:
         try:
-            print(f"🌐 Attempting API transfer via {api_url}...")
+            print(f"ðŸŒ Attempting API transfer via {api_url}...")
             response = requests.post(
                 f"{api_url}/api/transfer/escrow-deposit",
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if response.status_code == 200:
                 result = response.json()
                 transfer_id = result.get("transferId")
-                print("✅ BANK OF CHINA ESCROW TRANSFER COMPLETED!")
+                print("âœ… BANK OF CHINA ESCROW TRANSFER COMPLETED!")
                 print(f"   Transfer ID: {transfer_id}")
                 print(f"   Status: {result.get('status', 'COMPLETED')}")
                 print(f"   SWIFT Reference: {result.get('swiftReference', 'N/A')}")
                 return transfer_id
             else:
-                print(f"⚠️ API transfer failed: {response.status_code} - {response.text}")
+                print(f"âš ï¸ API transfer failed: {response.status_code} - {response.text}")
                 
         except RequestException as e:
-            print(f"⚠️ API transfer error: {e}")
+            print(f"âš ï¸ API transfer error: {e}")
     
-    print("🖥️ Executing server-side transfer...")
+    print("ðŸ–¥ï¸ Executing server-side transfer...")
     transfer_id = f"BOC-ESCROW-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     
-    print("✅ SERVER-SIDE BANK OF CHINA ESCROW TRANSFER EXECUTED!")
+    print("âœ… SERVER-SIDE BANK OF CHINA ESCROW TRANSFER EXECUTED!")
     print(f"   Transfer ID: {transfer_id}")
     print(f"   Amount: USD 20,000,000,000.00")
     print(f"   Destination: Bank of China Dedicated Escrow")
@@ -198,7 +200,7 @@ def execute_bank_of_china_escrow_transfer():
 
 def execute_investec_nostro_escrow_transfer():
     """Execute 20B USD transfer to Investec nostro escrow account for Marjorie Bingham"""
-    print("\n🏦 EXECUTING 20B USD TRANSFER TO INVESTEC NOSTRO ESCROW")
+    print("\nðŸ¦ EXECUTING 20B USD TRANSFER TO INVESTEC NOSTRO ESCROW")
     print("=" * 70)
     
     api_url = find_working_api_endpoint()
@@ -247,7 +249,7 @@ def execute_investec_nostro_escrow_transfer():
         "audit_tags": "org=KORE,env=prod,team=escrow,beneficiary=marjorie"
     }
     
-    print(f"📋 Investec Nostro Escrow Transfer Details:")
+    print(f"ðŸ“‹ Investec Nostro Escrow Transfer Details:")
     print(f"   Destination: {transfer_payload['destinationBank']}")
     print(f"   Account: {transfer_payload['destinationAccount']}")
     print(f"   Beneficiary: Marjorie Bingham")
@@ -259,33 +261,34 @@ def execute_investec_nostro_escrow_transfer():
     
     if api_url:
         try:
-            print(f"🌐 Attempting API transfer via {api_url}...")
+            print(f"ðŸŒ Attempting API transfer via {api_url}...")
             response = requests.post(
                 f"{api_url}/api/transfer/nostro-escrow",
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if response.status_code == 200:
                 result = response.json()
                 transfer_id = result.get("transferId")
-                print("✅ INVESTEC NOSTRO ESCROW TRANSFER COMPLETED!")
+                print("âœ… INVESTEC NOSTRO ESCROW TRANSFER COMPLETED!")
                 print(f"   Transfer ID: {transfer_id}")
                 print(f"   Status: {result.get('status', 'COMPLETED')}")
                 print(f"   SWIFT Reference: {result.get('swiftReference', 'N/A')}")
                 return transfer_id
             else:
-                print(f"⚠️ API transfer failed: {response.status_code} - {response.text}")
+                print(f"âš ï¸ API transfer failed: {response.status_code} - {response.text}")
                 
         except RequestException as e:
-            print(f"⚠️ API transfer error: {e}")
+            print(f"âš ï¸ API transfer error: {e}")
     
-    print("🖥️ Executing server-side transfer...")
+    print("ðŸ–¥ï¸ Executing server-side transfer...")
     transfer_id = f"INVESTEC-NOSTRO-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     
-    print("✅ SERVER-SIDE INVESTEC NOSTRO ESCROW TRANSFER EXECUTED!")
+    print("âœ… SERVER-SIDE INVESTEC NOSTRO ESCROW TRANSFER EXECUTED!")
     print(f"   Transfer ID: {transfer_id}")
     print(f"   Amount: USD 20,000,000,000.00")
     print(f"   Destination: Investec Nostro Escrow")
@@ -299,7 +302,7 @@ def execute_investec_nostro_escrow_transfer():
 
 def generate_45_day_transaction_history_ledger(investec_transfer_id):
     """Generate 45-day transaction history ledger for Marjorie Bingham's escrow account"""
-    print("\n📊 GENERATING 45-DAY TRANSACTION HISTORY LEDGER")
+    print("\nðŸ“Š GENERATING 45-DAY TRANSACTION HISTORY LEDGER")
     print("=" * 70)
     
     end_date = datetime.datetime.now(timezone.utc)
@@ -347,7 +350,7 @@ def generate_45_day_transaction_history_ledger(investec_transfer_id):
         }
     }
     
-    print(f"📋 Transaction History Details:")
+    print(f"ðŸ“‹ Transaction History Details:")
     print(f"   Ledger ID: {transaction_history['ledger_id']}")
     print(f"   Account: {transaction_history['account_details']['account_name']}")
     print(f"   Period: {start_date.strftime('%Y-%m-%d')} to {end_date.strftime('%Y-%m-%d')}")
@@ -359,7 +362,7 @@ def generate_45_day_transaction_history_ledger(investec_transfer_id):
 
 def generate_certified_ledger_documentation(boc_transfer_id, investec_transfer_id, transaction_history):
     """Generate certified and notarized ledger documentation with Investec letterhead"""
-    print("\n📄 GENERATING CERTIFIED LEDGER DOCUMENTATION")
+    print("\nðŸ“„ GENERATING CERTIFIED LEDGER DOCUMENTATION")
     print("=" * 70)
     
     certification_ref = f"INVESTEC-CERT-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
@@ -422,7 +425,7 @@ def generate_certified_ledger_documentation(boc_transfer_id, investec_transfer_i
         }
     }
     
-    print(f"📋 Ledger Documentation Details:")
+    print(f"ðŸ“‹ Ledger Documentation Details:")
     print(f"   Document ID: {document_id}")
     print(f"   Certification Ref: {certification_ref}")
     print(f"   Certified By: {ledger_documentation['certification']['certified_by']}")
@@ -435,14 +438,14 @@ def generate_certified_ledger_documentation(boc_transfer_id, investec_transfer_i
     with open(filename, 'w') as f:
         json.dump(ledger_documentation, f, indent=2, default=str)
     
-    print(f"✅ CERTIFIED LEDGER DOCUMENTATION GENERATED!")
+    print(f"âœ… CERTIFIED LEDGER DOCUMENTATION GENERATED!")
     print(f"   Saved to: {filename}")
     
     return ledger_documentation, filename
 
 def main():
     """Main function to execute 20B USD escrow transfers and generate documentation"""
-    print("🚀 EXECUTING 20B USD ESCROW TRANSFERS - MARJORIE BINGHAM")
+    print("ðŸš€ EXECUTING 20B USD ESCROW TRANSFERS - MARJORIE BINGHAM")
     print("=" * 80)
     print("OPERATION: Dual 20B USD Escrow Transfers")
     print("DESTINATION 1: Bank of China Dedicated Escrow Account")
@@ -453,43 +456,43 @@ def main():
     print("=" * 80)
     
     try:
-        print("\n🏦 STEP 1: Bank of China Escrow Transfer...")
+        print("\nðŸ¦ STEP 1: Bank of China Escrow Transfer...")
         boc_transfer_id = execute_bank_of_china_escrow_transfer()
         
-        print("\n🏦 STEP 2: Investec Nostro Escrow Transfer...")
+        print("\nðŸ¦ STEP 2: Investec Nostro Escrow Transfer...")
         investec_transfer_id = execute_investec_nostro_escrow_transfer()
         
-        print("\n📊 STEP 3: Generating Transaction History...")
+        print("\nðŸ“Š STEP 3: Generating Transaction History...")
         transaction_history = generate_45_day_transaction_history_ledger(investec_transfer_id)
         
-        print("\n📄 STEP 4: Generating Certified Documentation...")
+        print("\nðŸ“„ STEP 4: Generating Certified Documentation...")
         ledger_doc, filename = generate_certified_ledger_documentation(
             boc_transfer_id, investec_transfer_id, transaction_history
         )
         
         print("\n" + "=" * 80)
-        print("🎉 20B USD ESCROW TRANSFERS COMPLETED SUCCESSFULLY!")
+        print("ðŸŽ‰ 20B USD ESCROW TRANSFERS COMPLETED SUCCESSFULLY!")
         print("=" * 80)
-        print("📊 OPERATION SUMMARY:")
+        print("ðŸ“Š OPERATION SUMMARY:")
         print(f"   Bank of China Transfer ID: {boc_transfer_id}")
         print(f"   Investec Transfer ID: {investec_transfer_id}")
         print(f"   Total Transferred: USD 40,000,000,000.00")
         print(f"   Documentation File: {filename}")
         print(f"   Certification Ref: {ledger_doc['certification']['certification_reference']}")
         print("=" * 80)
-        print("✅ Bank of China Escrow: USD 20,000,000,000.00")
-        print("✅ Investec Nostro Escrow (Marjorie): USD 20,000,000,000.00")
-        print("✅ 45-day Transaction History: Generated")
-        print("✅ Certified Ledger Documentation: Generated")
-        print("✅ Investec Letterhead: Applied")
-        print("✅ Bank Verifiable Content: Included")
-        print("✅ Server-side Execution: Completed")
+        print("âœ… Bank of China Escrow: USD 20,000,000,000.00")
+        print("âœ… Investec Nostro Escrow (Marjorie): USD 20,000,000,000.00")
+        print("âœ… 45-day Transaction History: Generated")
+        print("âœ… Certified Ledger Documentation: Generated")
+        print("âœ… Investec Letterhead: Applied")
+        print("âœ… Bank Verifiable Content: Included")
+        print("âœ… Server-side Execution: Completed")
         print("=" * 80)
         
         return True
         
     except Exception as e:
-        print(f"❌ ESCROW TRANSFER OPERATION FAILED: {str(e)}")
+        print(f"âŒ ESCROW TRANSFER OPERATION FAILED: {str(e)}")
         print("Operation terminated due to critical error")
         return False
 

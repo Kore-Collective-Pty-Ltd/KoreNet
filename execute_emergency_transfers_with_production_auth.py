@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 EMERGENCY TRANSFERS: 150,000 EUR to Luke + 150,000 USD to Lara
 Using Production JWT Secret and LICK Authentication
@@ -73,11 +73,11 @@ def execute_luke_emergency_transfer():
         "dryRun": False
     }
     
-    print("🚨 EMERGENCY TRANSFER EXECUTION - LUKE MEDICAL")
+    print("ðŸš¨ EMERGENCY TRANSFER EXECUTION - LUKE MEDICAL")
     print("=" * 60)
     print(f"EMERGENCY: Hospital Surgery Payment")
     print(f"Beneficiary: Luke")
-    print(f"Amount: €{transfer_payload['amount']:,.2f} EUR")
+    print(f"Amount: â‚¬{transfer_payload['amount']:,.2f} EUR")
     print(f"Destination: Wise Account {transfer_payload['iban']}")
     print(f"Reference: {transfer_payload['reference']}")
     print("=" * 60)
@@ -103,7 +103,7 @@ def execute_lara_emergency_transfer():
         "beneficiaryCountry": "UNITED STATES"
     }
     
-    print("🚨 EMERGENCY TRANSFER EXECUTION - LARA LEGAL SERVICES")
+    print("ðŸš¨ EMERGENCY TRANSFER EXECUTION - LARA LEGAL SERVICES")
     print("=" * 60)
     print(f"EMERGENCY: Legal Services Payment")
     print(f"Beneficiary: Lara - Media Law Group")
@@ -176,18 +176,19 @@ def execute_transfer_with_auth(payload, endpoint_type, description):
     ]
     
     for endpoint in endpoints:
-        print(f"\n🔄 Trying endpoint: {endpoint}")
+        print(f"\nðŸ”„ Trying endpoint: {endpoint}")
         
         for approach in auth_approaches:
             try:
-                print(f"\n🔐 Trying {approach['name']} authentication...")
+                print(f"\nðŸ” Trying {approach['name']} authentication...")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(endpoint, json=payload, headers=approach['headers'], verify=False, timeout=60)
                 
                 print(f"Status Code: {response.status_code}")
                 
                 if response.status_code == 200:
                     result = response.json()
-                    print("✅ EMERGENCY TRANSFER SUCCESSFUL!")
+                    print("âœ… EMERGENCY TRANSFER SUCCESSFUL!")
                     print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                     print(f"Status: {result.get('status', 'N/A')}")
                     print(f"Amount: {result.get('amount', 'N/A')} {result.get('currency', 'N/A')}")
@@ -218,27 +219,27 @@ def execute_transfer_with_auth(payload, endpoint_type, description):
                     
                 elif response.status_code == 400:
                     error_response = response.json() if response.content else {}
-                    print(f"❌ TRANSFER FAILED - Bad Request")
+                    print(f"âŒ TRANSFER FAILED - Bad Request")
                     print(f"Error: {error_response.get('error', 'Unknown error')}")
                 elif response.status_code == 401:
-                    print(f"❌ AUTHENTICATION FAILED - Unauthorized")
+                    print(f"âŒ AUTHENTICATION FAILED - Unauthorized")
                     if response.content:
                         print(f"Auth Error: {response.text[:200]}")
                 elif response.status_code == 404:
-                    print(f"❌ ENDPOINT NOT FOUND")
+                    print(f"âŒ ENDPOINT NOT FOUND")
                 else:
-                    print(f"❌ UNEXPECTED STATUS: {response.status_code}")
+                    print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
                     if response.content:
                         print(f"Response: {response.text[:500]}")
                         
             except requests.exceptions.RequestException as e:
-                print(f"❌ REQUEST ERROR with {approach['name']}: {str(e)}")
+                print(f"âŒ REQUEST ERROR with {approach['name']}: {str(e)}")
     
     return False, None
 
 def main():
     """Execute both emergency transfers"""
-    print("🚨 STARTING EMERGENCY TRANSFERS")
+    print("ðŸš¨ STARTING EMERGENCY TRANSFERS")
     print("Medical Emergency: Luke - 150,000 EUR")
     print("Legal Emergency: Lara - 150,000 USD")
     print("=" * 80)
@@ -253,26 +254,26 @@ def main():
     lara_success, lara_result = execute_lara_emergency_transfer()
     results.append(("Lara USD Transfer", lara_success, lara_result))
     
-    print("\n🎯 EMERGENCY TRANSFER SUMMARY")
+    print("\nðŸŽ¯ EMERGENCY TRANSFER SUMMARY")
     print("=" * 80)
     
     for name, success, result in results:
         if success:
-            print(f"✅ {name}: SUCCESSFUL")
+            print(f"âœ… {name}: SUCCESSFUL")
             print(f"   Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"   Status: {result.get('status', 'N/A')}")
         else:
-            print(f"❌ {name}: FAILED")
+            print(f"âŒ {name}: FAILED")
     
     all_successful = all(success for _, success, _ in results)
     
     if all_successful:
-        print("\n🎉 ALL EMERGENCY TRANSFERS COMPLETED SUCCESSFULLY!")
-        print("✅ Luke's medical emergency resolved - €150,000 EUR transferred")
-        print("✅ Lara's legal emergency resolved - $150,000 USD transferred")
+        print("\nðŸŽ‰ ALL EMERGENCY TRANSFERS COMPLETED SUCCESSFULLY!")
+        print("âœ… Luke's medical emergency resolved - â‚¬150,000 EUR transferred")
+        print("âœ… Lara's legal emergency resolved - $150,000 USD transferred")
     else:
-        print("\n⚠️ SOME EMERGENCY TRANSFERS FAILED")
-        print("❌ Please check authentication and try alternative methods")
+        print("\nâš ï¸ SOME EMERGENCY TRANSFERS FAILED")
+        print("âŒ Please check authentication and try alternative methods")
     
     return all_successful
 

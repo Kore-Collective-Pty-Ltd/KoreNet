@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Create Banking Circle Dual Vaults for 2x374M USD Payments
 """
@@ -18,7 +18,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
-    logger.info("🔐 Obtaining production authentication token...")
+    logger.info("ðŸ” Obtaining production authentication token...")
     
     prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if prod_token and not prod_token.startswith("eyJ"):
@@ -47,11 +47,11 @@ def get_production_auth_token():
         }
         
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-        logger.info("✅ Generated production JWT token with enhanced permissions")
+        logger.info("âœ… Generated production JWT token with enhanced permissions")
         return token
         
     except ImportError:
-        logger.warning("⚠ PyJWT not available, installing...")
+        logger.warning("âš  PyJWT not available, installing...")
         try:
             import subprocess
             subprocess.check_call(["pip", "install", "PyJWT"])
@@ -73,19 +73,19 @@ def get_production_auth_token():
             }
             jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
             token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-            logger.info("✅ Generated production JWT token after installing PyJWT")
+            logger.info("âœ… Generated production JWT token after installing PyJWT")
             return token
         except Exception as e:
-            logger.error(f"❌ Failed to install PyJWT or generate token: {e}")
+            logger.error(f"âŒ Failed to install PyJWT or generate token: {e}")
     
     except Exception as e:
-        logger.warning(f"⚠ Failed to generate JWT token: {e}")
+        logger.warning(f"âš  Failed to generate JWT token: {e}")
     
     if prod_token:
-        logger.info("✅ Using existing JWT token from environment")
+        logger.info("âœ… Using existing JWT token from environment")
         return prod_token
     
-    logger.error("❌ Failed to obtain production authentication token")
+    logger.error("âŒ Failed to obtain production authentication token")
     return None
 
 def create_banking_circle_vault(auth_token, vault_number):
@@ -120,7 +120,7 @@ def create_banking_circle_vault(auth_token, vault_number):
         "enableGlobalMeshConnectivity": True
     }
     
-    logger.info(f"🏦 Creating Banking Circle vault {vault_number}...")
+    logger.info(f"ðŸ¦ Creating Banking Circle vault {vault_number}...")
     logger.info(f"   Capacity: USD 374,000,000.00")
     logger.info(f"   Bank: Banking Circle S.A. (BCSLLULL)")
     logger.info(f"   Country: Luxembourg")
@@ -131,24 +131,25 @@ def create_banking_circle_vault(auth_token, vault_number):
             f"{API_BASE_URL}/vault/create-banking-circle-vault",
             json=vault_payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=60
         )
         
         if response.status_code == 200:
             result = response.json()
-            logger.info(f"✅ Banking Circle vault {vault_number} created successfully:")
+            logger.info(f"âœ… Banking Circle vault {vault_number} created successfully:")
             logger.info(f"   Vault ID: {result.get('vaultId')}")
             logger.info(f"   Internal Bank ID: {result.get('internalBankId')}")
             logger.info(f"   Registration Status: {result.get('bankRegistrationStatus')}")
             return result
         else:
-            logger.error(f"❌ Banking Circle vault {vault_number} creation failed: {response.status_code}")
+            logger.error(f"âŒ Banking Circle vault {vault_number} creation failed: {response.status_code}")
             logger.error(f"   Error: {response.text}")
             return None
             
     except RequestException as e:
-        logger.error(f"❌ Failed to create Banking Circle vault {vault_number}: {e}")
+        logger.error(f"âŒ Failed to create Banking Circle vault {vault_number}: {e}")
         return None
 
 def configure_banking_circle_pairing(auth_token, vault_id, vault_number):
@@ -171,7 +172,7 @@ def configure_banking_circle_pairing(auth_token, vault_id, vault_number):
         "kcsaReference": f"BANKING-CIRCLE-VAULT-{vault_number}"
     }
     
-    logger.info(f"🔗 Configuring Banking Circle vault {vault_number} pairing...")
+    logger.info(f"ðŸ”— Configuring Banking Circle vault {vault_number} pairing...")
     logger.info(f"   Destination Account: {pairing_payload['bankAccountId']}")
     logger.info(f"   Bank: {pairing_payload['bankName']}")
     logger.info(f"   SWIFT Code: {pairing_payload['swiftCode']}")
@@ -181,28 +182,29 @@ def configure_banking_circle_pairing(auth_token, vault_id, vault_number):
             f"{API_BASE_URL}/vault/{vault_id}/pair-bank-account",
             json=pairing_payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=60
         )
         
         if response.status_code == 200:
             result = response.json()
-            logger.info(f"✅ Banking Circle vault {vault_number} pairing configured successfully:")
+            logger.info(f"âœ… Banking Circle vault {vault_number} pairing configured successfully:")
             logger.info(f"   Pairing ID: {result.get('pairingId')}")
             logger.info(f"   Status: {result.get('status')}")
             return result
         else:
-            logger.error(f"❌ Banking Circle vault {vault_number} pairing failed: {response.status_code}")
+            logger.error(f"âŒ Banking Circle vault {vault_number} pairing failed: {response.status_code}")
             logger.error(f"   Error: {response.text}")
             return None
             
     except RequestException as e:
-        logger.error(f"❌ Failed to configure Banking Circle vault {vault_number} pairing: {e}")
+        logger.error(f"âŒ Failed to configure Banking Circle vault {vault_number} pairing: {e}")
         return None
 
 def main():
     """Main execution function for Banking Circle dual vault creation"""
-    logger.info("🏛️ KoreNet Banking Circle Dual Vault Creation")
+    logger.info("ðŸ›ï¸ KoreNet Banking Circle Dual Vault Creation")
     logger.info("=" * 80)
     logger.info("Creating 2x374M USD Banking Circle vaults")
     logger.info("Configuring pairing with Citibank destination account 3200708998")
@@ -211,7 +213,7 @@ def main():
     try:
         auth_token = get_production_auth_token()
         if not auth_token:
-            logger.error("❌ Failed to obtain authentication token")
+            logger.error("âŒ Failed to obtain authentication token")
             return None
         
         vault_results = []
@@ -230,16 +232,16 @@ def main():
                     "pairing_result": pairing_result
                 })
                 
-                logger.info(f"✅ Banking Circle vault {vault_number} setup completed")
+                logger.info(f"âœ… Banking Circle vault {vault_number} setup completed")
             else:
-                logger.error(f"❌ Banking Circle vault {vault_number} creation failed")
+                logger.error(f"âŒ Banking Circle vault {vault_number} creation failed")
                 return None
         
-        logger.info("\n🎉 Banking Circle Dual Vault Setup COMPLETED Successfully!")
-        logger.info("💰 2x USD 374,000,000.00 capacity vaults created")
-        logger.info("🏦 Banking Circle S.A. (SWIFT: BCSLLULL)")
-        logger.info("🔗 Both vaults paired with Citibank destination account 3200708998")
-        logger.info("✅ Ready for 2x374M USD transfer operations")
+        logger.info("\nðŸŽ‰ Banking Circle Dual Vault Setup COMPLETED Successfully!")
+        logger.info("ðŸ’° 2x USD 374,000,000.00 capacity vaults created")
+        logger.info("ðŸ¦ Banking Circle S.A. (SWIFT: BCSLLULL)")
+        logger.info("ðŸ”— Both vaults paired with Citibank destination account 3200708998")
+        logger.info("âœ… Ready for 2x374M USD transfer operations")
         
         timestamp = datetime.now()
         execution_record = {
@@ -266,11 +268,11 @@ def main():
         with open(record_filename, 'w') as f:
             json.dump(execution_record, f, indent=2)
         
-        logger.info(f"📁 Execution record saved: {record_filename}")
+        logger.info(f"ðŸ“ Execution record saved: {record_filename}")
         return vault_results
         
     except Exception as e:
-        logger.error(f"❌ Execution failed: {e}")
+        logger.error(f"âŒ Execution failed: {e}")
         return None
 
 if __name__ == "__main__":

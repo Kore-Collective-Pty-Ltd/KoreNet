@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 250k GBP transfer to Blackstone UK Investments via Wise Payments
 Using KoreNet REST API endpoints for Wise business transfers
@@ -60,22 +60,22 @@ def execute_blackstone_transfer_rest():
         "X-Source-Bridge": "vale"
     }
     
-    print("🏦 EXECUTING 250K GBP TRANSFER TO BLACKSTONE UK INVESTMENTS (REST API)")
+    print("ðŸ¦ EXECUTING 250K GBP TRANSFER TO BLACKSTONE UK INVESTMENTS (REST API)")
     print("=" * 70)
-    print(f"💰 Amount: £{transfer_payload['amount']:,}")
-    print(f"🏢 Beneficiary: {transfer_payload['recipientName']}")
-    print(f"🏦 Bank: {transfer_payload['recipientBankName']}")
-    print(f"📧 IBAN: {transfer_payload['recipientIban']}")
-    print(f"🔄 Reference: {transfer_payload['reference']}")
-    print(f"🌉 Source Bridge: {transfer_payload['sourceBridge']}")
-    print(f"📋 Idempotency Key: {transfer_payload['idempotencyKey']}")
+    print(f"ðŸ’° Amount: Â£{transfer_payload['amount']:,}")
+    print(f"ðŸ¢ Beneficiary: {transfer_payload['recipientName']}")
+    print(f"ðŸ¦ Bank: {transfer_payload['recipientBankName']}")
+    print(f"ðŸ“§ IBAN: {transfer_payload['recipientIban']}")
+    print(f"ðŸ”„ Reference: {transfer_payload['reference']}")
+    print(f"ðŸŒ‰ Source Bridge: {transfer_payload['sourceBridge']}")
+    print(f"ðŸ“‹ Idempotency Key: {transfer_payload['idempotencyKey']}")
     print("=" * 70)
     
     success = False
     
     for endpoint in endpoints:
         url = f"{API_BASE_URL}{endpoint}"
-        print(f"\n🚀 Trying endpoint: {endpoint}")
+        print(f"\nðŸš€ Trying endpoint: {endpoint}")
         
         try:
             response = requests.post(
@@ -86,20 +86,20 @@ def execute_blackstone_transfer_rest():
                 verify=True
             )
             
-            print(f"📡 Response Status: {response.status_code}")
+            print(f"ðŸ“¡ Response Status: {response.status_code}")
             
             if response.status_code == 200:
-                print("✅ TRANSFER EXECUTED SUCCESSFULLY!")
-                print(f"📋 Response: {response.text}")
+                print("âœ… TRANSFER EXECUTED SUCCESSFULLY!")
+                print(f"ðŸ“‹ Response: {response.text}")
                 
                 try:
                     response_data = response.json()
                     if 'transactionId' in response_data:
-                        print(f"🆔 Transaction ID: {response_data['transactionId']}")
+                        print(f"ðŸ†” Transaction ID: {response_data['transactionId']}")
                     if 'status' in response_data:
-                        print(f"📊 Status: {response_data['status']}")
+                        print(f"ðŸ“Š Status: {response_data['status']}")
                     if 'swiftReference' in response_data:
-                        print(f"🏦 SWIFT Reference: {response_data['swiftReference']}")
+                        print(f"ðŸ¦ SWIFT Reference: {response_data['swiftReference']}")
                 except:
                     pass
                 
@@ -107,30 +107,30 @@ def execute_blackstone_transfer_rest():
                 break
                 
             elif response.status_code == 401:
-                print("🔐 Authentication failed - checking next endpoint")
-                print(f"📋 Response: {response.text}")
+                print("ðŸ” Authentication failed - checking next endpoint")
+                print(f"ðŸ“‹ Response: {response.text}")
                 
             elif response.status_code == 404:
-                print("🔍 Endpoint not found - trying next endpoint")
+                print("ðŸ” Endpoint not found - trying next endpoint")
                 
             else:
-                print(f"⚠️  Request failed with status {response.status_code}")
-                print(f"📋 Response: {response.text}")
+                print(f"âš ï¸  Request failed with status {response.status_code}")
+                print(f"ðŸ“‹ Response: {response.text}")
                 
         except requests.exceptions.ConnectionError:
-            print("🌐 Connection error - API may be down")
+            print("ðŸŒ Connection error - API may be down")
         except requests.exceptions.Timeout:
-            print("⏰ Request timed out")
+            print("â° Request timed out")
         except Exception as e:
-            print(f"💥 Unexpected error: {e}")
+            print(f"ðŸ’¥ Unexpected error: {e}")
     
     if not success:
-        print("\n❌ ALL ENDPOINTS FAILED - TRYING ALTERNATIVE APPROACH")
+        print("\nâŒ ALL ENDPOINTS FAILED - TRYING ALTERNATIVE APPROACH")
         
         direct_ip_url = f"https://4.236.240.87/api/transfer/wise-business-transfer"
         headers["Host"] = "api.korenet.cloud"
         
-        print(f"🚀 Trying direct IP: {direct_ip_url}")
+        print(f"ðŸš€ Trying direct IP: {direct_ip_url}")
         
         try:
             response = requests.post(
@@ -138,46 +138,47 @@ def execute_blackstone_transfer_rest():
                 json=transfer_payload,
                 headers=headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False  # Skip SSL verification for direct IP
             )
             
-            print(f"📡 Direct IP Response Status: {response.status_code}")
-            print(f"📋 Response: {response.text}")
+            print(f"ðŸ“¡ Direct IP Response Status: {response.status_code}")
+            print(f"ðŸ“‹ Response: {response.text}")
             
             if response.status_code == 200:
-                print("✅ TRANSFER EXECUTED SUCCESSFULLY VIA DIRECT IP!")
+                print("âœ… TRANSFER EXECUTED SUCCESSFULLY VIA DIRECT IP!")
                 success = True
                 
                 try:
                     response_data = response.json()
                     if 'transactionId' in response_data:
-                        print(f"🆔 Transaction ID: {response_data['transactionId']}")
+                        print(f"ðŸ†” Transaction ID: {response_data['transactionId']}")
                     if 'status' in response_data:
-                        print(f"📊 Status: {response_data['status']}")
+                        print(f"ðŸ“Š Status: {response_data['status']}")
                 except:
                     pass
             
         except Exception as e:
-            print(f"💥 Direct IP request failed: {e}")
+            print(f"ðŸ’¥ Direct IP request failed: {e}")
     
     return success
 
 def main():
     """Main execution function"""
-    print("🏦 KoreNet REST API - Blackstone UK Transfer")
+    print("ðŸ¦ KoreNet REST API - Blackstone UK Transfer")
     print("=" * 70)
     
     success = execute_blackstone_transfer_rest()
     
     print("\n" + "=" * 70)
     if success:
-        print("✅ BLACKSTONE TRANSFER EXECUTION COMPLETED SUCCESSFULLY")
-        print("📋 Transfer initiated via KoreNet REST API")
-        print("🔍 Monitor transaction status through KoreNet audit logs")
+        print("âœ… BLACKSTONE TRANSFER EXECUTION COMPLETED SUCCESSFULLY")
+        print("ðŸ“‹ Transfer initiated via KoreNet REST API")
+        print("ðŸ” Monitor transaction status through KoreNet audit logs")
     else:
-        print("❌ BLACKSTONE TRANSFER EXECUTION FAILED")
-        print("🔧 All REST API endpoints failed - infrastructure issues detected")
-        print("💡 Consider direct server access or alternative execution methods")
+        print("âŒ BLACKSTONE TRANSFER EXECUTION FAILED")
+        print("ðŸ”§ All REST API endpoints failed - infrastructure issues detected")
+        print("ðŸ’¡ Consider direct server access or alternative execution methods")
     
     return 0 if success else 1
 

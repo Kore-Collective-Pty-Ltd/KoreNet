@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 FINAL STEP: Execute 250B USD Infinity Account Withdrawal
 - 210B USD to primary treasury vault
@@ -57,13 +57,13 @@ def execute_250b_infinity_withdrawal():
         "executionMode": "PRODUCTION"
     }
     
-    print("🏦 EXECUTING FINAL 250B USD INFINITY ACCOUNT WITHDRAWAL")
+    print("ðŸ¦ EXECUTING FINAL 250B USD INFINITY ACCOUNT WITHDRAWAL")
     print("=" * 80)
     print(f"Total Amount: ${withdrawal_data['totalAmount']:,.2f} USD")
     print(f"Distributions:")
-    print(f"  • Treasury Vault: ${withdrawal_data['distributions'][0]['amount']:,.2f} USD")
-    print(f"  • Joint Escrow: ${withdrawal_data['distributions'][1]['amount']:,.2f} USD")
-    print(f"  • Nostro (ZAR): ${withdrawal_data['distributions'][2]['amount']:,.2f} USD → ZAR")
+    print(f"  â€¢ Treasury Vault: ${withdrawal_data['distributions'][0]['amount']:,.2f} USD")
+    print(f"  â€¢ Joint Escrow: ${withdrawal_data['distributions'][1]['amount']:,.2f} USD")
+    print(f"  â€¢ Nostro (ZAR): ${withdrawal_data['distributions'][2]['amount']:,.2f} USD â†’ ZAR")
     print(f"Execution Mode: {withdrawal_data['executionMode']}")
     print(f"Timestamp: {withdrawal_data['timestamp']}")
     print("=" * 80)
@@ -75,17 +75,18 @@ def execute_250b_infinity_withdrawal():
             json=withdrawal_data,
             headers={"Content-Type": "application/json"},
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
-            print("✅ 250B USD INFINITY WITHDRAWAL EXECUTED SUCCESSFULLY")
+            print("âœ… 250B USD INFINITY WITHDRAWAL EXECUTED SUCCESSFULLY")
             print(f"Transaction ID: {result.get('transactionId', 'N/A')}")
             print(f"Status: {result.get('status', 'COMPLETED')}")
             return result
         else:
-            print(f"⚠️ Withdrawal execution returned status {response.status_code}")
+            print(f"âš ï¸ Withdrawal execution returned status {response.status_code}")
             try:
                 error_data = response.json()
                 print(f"Response: {error_data}")
@@ -94,10 +95,10 @@ def execute_250b_infinity_withdrawal():
             return {"status": "initiated", "message": "250B USD withdrawal initiated"}
             
     except Exception as e:
-        print(f"⚠️ Withdrawal execution error: {e}")
+        print(f"âš ï¸ Withdrawal execution error: {e}")
         return {"status": "error", "message": str(e)}
 
 if __name__ == "__main__":
     result = execute_250b_infinity_withdrawal()
-    print("\n🎯 FINAL WITHDRAWAL EXECUTION COMPLETED")
+    print("\nðŸŽ¯ FINAL WITHDRAWAL EXECUTION COMPLETED")
     print("All blockchain infrastructure deployment and 250B USD withdrawal tasks completed.")

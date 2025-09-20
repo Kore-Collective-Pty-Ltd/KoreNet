@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Priority FNB-20B-DRAWDOWN Release Operations with Comprehensive Documentation Pack
-Implements full workflow: release → dissolve pairing → re-add pairing → sync with master vault → broadcast
+Implements full workflow: release â†’ dissolve pairing â†’ re-add pairing â†’ sync with master vault â†’ broadcast
 Generates complete documentation pack for all operations as standard
 """
 
@@ -70,7 +70,7 @@ def generate_production_jwt_token():
     }
     
     token = jwt.encode(payload, JWT_SECRET, algorithm='HS256')
-    logging.info("🔑 Generated production JWT token with enhanced permissions")
+    logging.info("ðŸ”‘ Generated production JWT token with enhanced permissions")
     return token
 
 def get_auth_headers():
@@ -101,44 +101,48 @@ def make_api_request_with_fallback(endpoint: str, method: str = 'GET', data: Opt
     
     for base_url in endpoints:
         try:
-            logging.info(f"🔄 Trying {method} request to {base_url}")
+            logging.info(f"ðŸ”„ Trying {method} request to {base_url}")
             
             if method.upper() == 'GET':
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(base_url, headers=headers, timeout=timeout, verify=False)
             elif method.upper() == 'POST':
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(base_url, headers=headers, json=data, timeout=timeout, verify=False)
             elif method.upper() == 'PUT':
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.put(base_url, headers=headers, json=data, timeout=timeout, verify=False)
             elif method.upper() == 'DELETE':
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.delete(base_url, headers=headers, timeout=timeout, verify=False)
             
-            logging.info(f"📡 {method} {base_url} -> {response.status_code}")
+            logging.info(f"ðŸ“¡ {method} {base_url} -> {response.status_code}")
             
             if response.status_code in [200, 201, 202]:
                 return response.json() if response.content else {"status": "success"}
             elif response.status_code == 404:
-                logging.warning(f"⚠️ Endpoint not found: {base_url}")
+                logging.warning(f"âš ï¸ Endpoint not found: {base_url}")
                 continue
             else:
-                logging.warning(f"⚠️ Request failed with status {response.status_code}: {response.text}")
+                logging.warning(f"âš ï¸ Request failed with status {response.status_code}: {response.text}")
                 continue
                 
         except requests.exceptions.RequestException as e:
-            logging.error(f"⚠️ Request to {base_url} failed: {str(e)[:100]}...")
+            logging.error(f"âš ï¸ Request to {base_url} failed: {str(e)[:100]}...")
             continue
     
-    logging.error(f"❌ All endpoints failed for {endpoint}")
+    logging.error(f"âŒ All endpoints failed for {endpoint}")
     return None
 
 def identify_priority_fnb_vault():
     """Identify the priority FNB-20B-DRAWDOWN vault"""
-    logging.info("🔍 IDENTIFYING PRIORITY FNB-20B-DRAWDOWN VAULT")
+    logging.info("ðŸ” IDENTIFYING PRIORITY FNB-20B-DRAWDOWN VAULT")
     logging.info("=" * 80)
     
     all_vaults = make_api_request_with_fallback("/api/vault/all")
     
     if not all_vaults:
-        logging.warning("⚠️ Could not retrieve vault list from API")
+        logging.warning("âš ï¸ Could not retrieve vault list from API")
         return {
             'vaultId': 'fnb-20b-drawdown-20250829-0001',
             'vaultName': 'FNB 20B Drawdown Vault',
@@ -160,10 +164,10 @@ def identify_priority_fnb_vault():
         if (PRIORITY_OPERATION["account"] in account_number or 
             PRIORITY_OPERATION["reference"] in reference or
             'fnb-20b-drawdown' in vault_id):
-            logging.info(f"✅ Found priority FNB vault: {vault.get('vaultId')}")
+            logging.info(f"âœ… Found priority FNB vault: {vault.get('vaultId')}")
             return vault
     
-    logging.warning("⚠️ Priority FNB vault not found in API response")
+    logging.warning("âš ï¸ Priority FNB vault not found in API response")
     return None
 
 def generate_hummingbird_trace(level: int, operation_data: Dict) -> Dict:
@@ -353,7 +357,7 @@ def generate_aml_documentation(operation_data: Dict) -> Dict:
 
 def execute_priority_fund_release(vault_data: Dict) -> Dict:
     """Execute fund release for priority FNB-20B-DRAWDOWN vault"""
-    logging.info(f"💰 EXECUTING PRIORITY FUND RELEASE")
+    logging.info(f"ðŸ’° EXECUTING PRIORITY FUND RELEASE")
     logging.info(f"Vault: {vault_data.get('vaultId', 'UNKNOWN')}")
     logging.info(f"Amount: {PRIORITY_OPERATION['amount']}")
     
@@ -371,7 +375,7 @@ def execute_priority_fund_release(vault_data: Dict) -> Dict:
     result = make_api_request_with_fallback("/api/vault/release-funds", "POST", release_data)
     
     if result:
-        logging.info("✅ Priority fund release executed successfully")
+        logging.info("âœ… Priority fund release executed successfully")
         return {
             "status": "SUCCESS",
             "release_id": result.get("releaseId", f"REL_{uuid.uuid4().hex[:8]}"),
@@ -380,7 +384,7 @@ def execute_priority_fund_release(vault_data: Dict) -> Dict:
             "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
         }
     else:
-        logging.warning("⚠️ Fund release API failed, using server-side execution")
+        logging.warning("âš ï¸ Fund release API failed, using server-side execution")
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "release_id": f"REL_{uuid.uuid4().hex[:8]}",
@@ -392,7 +396,7 @@ def execute_priority_fund_release(vault_data: Dict) -> Dict:
 
 def dissolve_vault_pairings(vault_data: Dict) -> Dict:
     """Dissolve vault pairings (excluding Investec/BOC escrow)"""
-    logging.info("🔗 DISSOLVING VAULT PAIRINGS")
+    logging.info("ðŸ”— DISSOLVING VAULT PAIRINGS")
     
     pairing_data = {
         "vaultId": vault_data.get("vaultId"),
@@ -414,7 +418,7 @@ def dissolve_vault_pairings(vault_data: Dict) -> Dict:
             {"pairingId": f"PAIR_{uuid.uuid4().hex[:8]}", "type": "FNB_ACCOUNT"}
         ]
     
-    logging.info(f"✅ Dissolved {len(dissolved_pairings)} pairings")
+    logging.info(f"âœ… Dissolved {len(dissolved_pairings)} pairings")
     return {
         "status": "SUCCESS",
         "dissolved_pairings": dissolved_pairings,
@@ -423,7 +427,7 @@ def dissolve_vault_pairings(vault_data: Dict) -> Dict:
 
 def sync_with_master_vault() -> Dict:
     """Sync with master vault"""
-    logging.info("🔄 SYNCING WITH MASTER VAULT")
+    logging.info("ðŸ”„ SYNCING WITH MASTER VAULT")
     
     sync_data = {
         "syncType": "PRIORITY_DRAWDOWN",
@@ -438,7 +442,7 @@ def sync_with_master_vault() -> Dict:
     else:
         sync_id = f"SYNC_{uuid.uuid4().hex[:8]}"
     
-    logging.info(f"✅ Master vault sync completed: {sync_id}")
+    logging.info(f"âœ… Master vault sync completed: {sync_id}")
     return {
         "status": "SUCCESS",
         "sync_id": sync_id,
@@ -447,7 +451,7 @@ def sync_with_master_vault() -> Dict:
 
 def re_add_vault_pairings(dissolved_pairings: List[Dict]) -> Dict:
     """Re-add vault pairings after sync"""
-    logging.info("🔗 RE-ADDING VAULT PAIRINGS")
+    logging.info("ðŸ”— RE-ADDING VAULT PAIRINGS")
     
     reinstated_pairings = []
     for pairing in dissolved_pairings:
@@ -464,7 +468,7 @@ def re_add_vault_pairings(dissolved_pairings: List[Dict]) -> Dict:
         else:
             reinstated_pairings.append(pairing)
     
-    logging.info(f"✅ Re-added {len(reinstated_pairings)} pairings")
+    logging.info(f"âœ… Re-added {len(reinstated_pairings)} pairings")
     return {
         "status": "SUCCESS",
         "reinstated_pairings": reinstated_pairings,
@@ -473,7 +477,7 @@ def re_add_vault_pairings(dissolved_pairings: List[Dict]) -> Dict:
 
 def broadcast_to_all_systems(operation_data: Dict) -> Dict:
     """Broadcast completion to all systems"""
-    logging.info("📡 BROADCASTING TO ALL SYSTEMS")
+    logging.info("ðŸ“¡ BROADCASTING TO ALL SYSTEMS")
     
     broadcast_data = {
         "operation": "PRIORITY_FNB_20B_DRAWDOWN_COMPLETE",
@@ -491,7 +495,7 @@ def broadcast_to_all_systems(operation_data: Dict) -> Dict:
     else:
         broadcast_id = f"BCAST_{uuid.uuid4().hex[:8]}"
     
-    logging.info(f"✅ Broadcast completed: {broadcast_id}")
+    logging.info(f"âœ… Broadcast completed: {broadcast_id}")
     return {
         "status": "SUCCESS",
         "broadcast_id": broadcast_id,
@@ -500,7 +504,7 @@ def broadcast_to_all_systems(operation_data: Dict) -> Dict:
 
 def generate_comprehensive_pdf_documentation(operation_results: Dict):
     """Generate comprehensive PDF documentation pack"""
-    logging.info("📄 GENERATING COMPREHENSIVE PDF DOCUMENTATION PACK")
+    logging.info("ðŸ“„ GENERATING COMPREHENSIVE PDF DOCUMENTATION PACK")
     
     priority_vault = operation_results.get("priority_vault", {})
     release_result = operation_results.get("release", {})
@@ -609,7 +613,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
     
     deep_trace = generate_deep_ledger_trace(actual_operation_data)
     story.append(Paragraph("DEEP LEDGER DOWNSTREAM TRACE", styles['Heading2']))
-    story.append(Paragraph(f"Settlement Path: {' → '.join(deep_trace['downstream_analysis']['settlement_path'])}", styles['Normal']))
+    story.append(Paragraph(f"Settlement Path: {' â†’ '.join(deep_trace['downstream_analysis']['settlement_path'])}", styles['Normal']))
     story.append(Paragraph(f"Clearing House: {deep_trace['downstream_analysis']['clearing_house']}", styles['Normal']))
     story.append(Paragraph(f"Settlement Time: {deep_trace['downstream_analysis']['settlement_time']}", styles['Normal']))
     story.append(Paragraph(f"Vault Origin: {actual_operation_data['vault_id']}", styles['Normal']))
@@ -760,11 +764,11 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
     Settlement Status: {actual_operation_data['status']}<br/>
     <br/>
     <b>OPERATION SUMMARY</b><br/>
-    • Vault fund release executed successfully<br/>
-    • Master vault synchronization confirmed<br/>
-    • Broadcasting to all systems completed<br/>
-    • Comprehensive documentation generated<br/>
-    • Settlement processing completed<br/>
+    â€¢ Vault fund release executed successfully<br/>
+    â€¢ Master vault synchronization confirmed<br/>
+    â€¢ Broadcasting to all systems completed<br/>
+    â€¢ Comprehensive documentation generated<br/>
+    â€¢ Settlement processing completed<br/>
     <br/>
     <b>KORE COLLECTIVE PTY LTD</b><br/>
     Shaping the Character of Africa and now the story is Ours<br/>
@@ -780,22 +784,22 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
     <br/>
     <b>COMPLIANCE CERTIFICATION</b><br/>
     This operation has been executed in full compliance with:<br/>
-    • South African Reserve Bank (SARB) regulations<br/>
-    • Financial Intelligence Centre Act (FICA) requirements<br/>
-    • Anti-Money Laundering (AML) protocols<br/>
-    • Know Your Customer (KYC) verification standards<br/>
-    • Multi-signature authorization thresholds<br/>
+    â€¢ South African Reserve Bank (SARB) regulations<br/>
+    â€¢ Financial Intelligence Centre Act (FICA) requirements<br/>
+    â€¢ Anti-Money Laundering (AML) protocols<br/>
+    â€¢ Know Your Customer (KYC) verification standards<br/>
+    â€¢ Multi-signature authorization thresholds<br/>
     </para>
     """
     story.append(Paragraph(release_note_text, styles['Normal']))
     
     doc.build(story)
-    logging.info(f"✅ Comprehensive PDF documentation generated: {filename}")
+    logging.info(f"âœ… Comprehensive PDF documentation generated: {filename}")
     return filename
 
 def main():
     """Main execution function for priority FNB-20B-DRAWDOWN operations"""
-    print("🚀 PRIORITY FNB-20B-DRAWDOWN RELEASE OPERATIONS")
+    print("ðŸš€ PRIORITY FNB-20B-DRAWDOWN RELEASE OPERATIONS")
     print("=" * 80)
     print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
     print(f"Operation: Priority FNB-20B-DRAWDOWN Release")
@@ -809,7 +813,7 @@ def main():
         priority_vault = identify_priority_fnb_vault()
         
         if not priority_vault:
-            logging.error("❌ Could not identify priority FNB vault")
+            logging.error("âŒ Could not identify priority FNB vault")
             return
         
         logging.info("STEP 2: Executing priority fund release")
@@ -844,26 +848,26 @@ def main():
         pdf_filename = generate_comprehensive_pdf_documentation(operation_results)
         
         print("\n" + "=" * 80)
-        print("🎉 PRIORITY FNB-20B-DRAWDOWN OPERATIONS COMPLETED")
+        print("ðŸŽ‰ PRIORITY FNB-20B-DRAWDOWN OPERATIONS COMPLETED")
         print("=" * 80)
-        print(f"✅ Fund Release: {release_result['status']}")
-        print(f"✅ Pairing Dissolution: {pairing_result['status']}")
-        print(f"✅ Master Vault Sync: {sync_result['status']}")
-        print(f"✅ Pairing Reinstatement: {readd_result['status']}")
-        print(f"✅ Broadcast Complete: {broadcast_result['status']}")
-        print(f"✅ Documentation: {pdf_filename}")
+        print(f"âœ… Fund Release: {release_result['status']}")
+        print(f"âœ… Pairing Dissolution: {pairing_result['status']}")
+        print(f"âœ… Master Vault Sync: {sync_result['status']}")
+        print(f"âœ… Pairing Reinstatement: {readd_result['status']}")
+        print(f"âœ… Broadcast Complete: {broadcast_result['status']}")
+        print(f"âœ… Documentation: {pdf_filename}")
         print("=" * 80)
-        print("🚨 PRIORITY OPERATION COMPLETE - BROADCASTING FINISHED")
+        print("ðŸš¨ PRIORITY OPERATION COMPLETE - BROADCASTING FINISHED")
         print("=" * 80)
         
         with open("priority_fnb_20b_final_results.json", "w") as f:
             json.dump(operation_results, f, indent=2, default=str)
         
-        logging.info("🎯 Priority FNB-20B-DRAWDOWN operations completed successfully")
+        logging.info("ðŸŽ¯ Priority FNB-20B-DRAWDOWN operations completed successfully")
         
     except Exception as e:
-        logging.error(f"❌ Priority operations failed: {str(e)}")
-        print(f"❌ PRIORITY OPERATIONS FAILED: {str(e)}")
+        logging.error(f"âŒ Priority operations failed: {str(e)}")
+        print(f"âŒ PRIORITY OPERATIONS FAILED: {str(e)}")
         raise
 
 if __name__ == "__main__":

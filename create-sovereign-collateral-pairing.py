@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import json
 import time
@@ -15,13 +15,14 @@ def get_auth_token():
     }
     
     try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Authentication successful")
+            print(f"âœ… Authentication successful")
             return result.get('token')
         else:
-            print(f"❌ Authentication failed: {response.status_code}")
+            print(f"âŒ Authentication failed: {response.status_code}")
             print(f"   Response: {response.text}")
             
             vip_login_data = {
@@ -30,17 +31,18 @@ def get_auth_token():
                 "loginType": "vip"
             }
             
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         # WARNING: TLS verification disabled. Remove verify=False and validate certs.
         vip_response = requests.post(f"{BASE_URL}/api/onboarding/vip-login", json=vip_login_data, verify=False)
             if vip_response.status_code == 200:
                 vip_result = vip_response.json()
-                print(f"✅ VIP Authentication successful")
+                print(f"âœ… VIP Authentication successful")
                 return vip_result.get('token')
             else:
-                print(f"❌ VIP Authentication also failed: {vip_response.status_code}")
+                print(f"âŒ VIP Authentication also failed: {vip_response.status_code}")
                 return None
     except Exception as e:
-        print(f"❌ Authentication error: {str(e)}")
+        print(f"âŒ Authentication error: {str(e)}")
         return None
 
 def create_sovereign_collateral_vault(auth_token):
@@ -78,17 +80,18 @@ def create_sovereign_collateral_vault(auth_token):
         "enableInfinityFeatures": True
     }
     
-    print("🏦 Creating sovereign infinity global collateral vault with shared ownership...")
+    print("ðŸ¦ Creating sovereign infinity global collateral vault with shared ownership...")
     response = requests.post(
         f"{BASE_URL}/api/institutionalvault/investec/create-nostro-vault",
         json=vault_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Sovereign collateral vault created successfully:")
+        print(f"âœ… Sovereign collateral vault created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(f"   Shared Ownership: Julius Divinigracia & #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]")
         print(f"   Bank: {result.get('bankName')}")
@@ -108,12 +111,12 @@ def create_sovereign_collateral_vault(auth_token):
         print(f"   Gold Certificate ID: {result.get('goldCertificateId')}")
         return result.get('vaultId')
     else:
-        print(f"❌ Sovereign collateral vault creation failed: {response.status_code}")
+        print(f"âŒ Sovereign collateral vault creation failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
 def main():
-    print("🏛️ Sovereign Infinity Global Collateral Account Pairing")
+    print("ðŸ›ï¸ Sovereign Infinity Global Collateral Account Pairing")
     print("=" * 80)
     print("Task: Create shared vault ownership between Julius Divinigracia & #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]")
     print("Global Collateral Account Holders:")
@@ -126,12 +129,12 @@ def main():
     
     auth_token = get_auth_token()
     if not auth_token:
-        print("❌ Cannot proceed without authentication")
+        print("âŒ Cannot proceed without authentication")
         return
     
     vault_id = create_sovereign_collateral_vault(auth_token)
     
-    print(f"\n📊 Sovereign Collateral Account Pairing Summary:")
+    print(f"\nðŸ“Š Sovereign Collateral Account Pairing Summary:")
     print(f"   Creation: {'SUCCESS' if vault_id else 'FAILED'}")
     print(f"   Vault ID: {vault_id or 'N/A'}")
     print(f"   Shared Ownership: Julius Divinigracia & #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]")
@@ -143,26 +146,26 @@ def main():
     print(f"   Shared Escrow Facility: Enabled")
     
     if vault_id:
-        print("\n🎉 Sovereign infinity global collateral account pairing completed!")
-        print("   ✅ Shared vault ownership established (#NOMFC branding; registered entity remains The 4one7 Movement NPO):")
+        print("\nðŸŽ‰ Sovereign infinity global collateral account pairing completed!")
+        print("   âœ… Shared vault ownership established (#NOMFC branding; registered entity remains The 4one7 Movement NPO):")
         print("      - Julius Divinigracia")
         print("      - #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]")
-        print("   ✅ Global collateral accounts paired:")
+        print("   âœ… Global collateral accounts paired:")
         print("      - Spiritual Wonder Boy")
         print("      - White Spiritual Boy (2398521453)")
         print("      - Indrawan Hery Widyanto (103.357.777)")
-        print("   ✅ Authority structure configured:")
+        print("   âœ… Authority structure configured:")
         print("      - Manny Potes")
         print("      - Bryan Maiden")
         print("      - Thabiso Mokoena")
-        print("   ✅ Shared escrow facility enabled")
-        print("   ✅ Nostro account linking established")
-        print("   ✅ Infinity features activated")
-        print("   ✅ Gold certificates generation enabled")
-        print("   ✅ Multi-signature threshold: 3 of 8 signers")
+        print("   âœ… Shared escrow facility enabled")
+        print("   âœ… Nostro account linking established")
+        print("   âœ… Infinity features activated")
+        print("   âœ… Gold certificates generation enabled")
+        print("   âœ… Multi-signature threshold: 3 of 8 signers")
         return vault_id
     else:
-        print("\n⚠️  Sovereign collateral account pairing failed")
+        print("\nâš ï¸  Sovereign collateral account pairing failed")
         print("   Note: Authentication may be required. Set KORENET_EMAIL and KORENET_PASSWORD environment variables.")
         print("   Alternative: Set KORENET_VIP_PASSWORD for VIP access.")
         return None
