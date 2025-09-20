@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Comprehensive 10 ETH transfer execution using all available KoreNet ETH services
 Tests multiple endpoints to find working real blockchain implementation
@@ -49,7 +49,7 @@ def get_auth_headers():
 
 def test_eth_service(service_name, endpoint, payload, description):
     """Test individual ETH service endpoint"""
-    print(f"\n🔍 Testing {service_name}")
+    print(f"\nðŸ” Testing {service_name}")
     print(f"   Description: {description}")
     print(f"   Endpoint: {endpoint}")
     
@@ -61,6 +61,7 @@ def test_eth_service(service_name, endpoint, payload, description):
             json=payload,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
@@ -68,7 +69,7 @@ def test_eth_service(service_name, endpoint, payload, description):
         
         if response.status_code == 200:
             result = response.json()
-            print(f"   ✅ SUCCESS - Service responded successfully")
+            print(f"   âœ… SUCCESS - Service responded successfully")
             
             tx_hash = (result.get('TransactionHash') or 
                       result.get('transactionHash') or 
@@ -84,40 +85,40 @@ def test_eth_service(service_name, endpoint, payload, description):
             print(f"   Error: {error}")
             
             if success and tx_hash and not error:
-                print(f"   🎉 REAL TRANSACTION DETECTED!")
+                print(f"   ðŸŽ‰ REAL TRANSACTION DETECTED!")
                 return True, result, tx_hash
             else:
-                print(f"   ⚠️ Mock or failed transaction")
+                print(f"   âš ï¸ Mock or failed transaction")
                 return False, result, tx_hash
                 
         elif response.status_code == 401:
-            print(f"   ❌ Authentication failed")
+            print(f"   âŒ Authentication failed")
             return False, None, None
         elif response.status_code == 400:
             try:
                 error_data = response.json()
                 error_msg = error_data.get('error', 'Unknown error')
-                print(f"   ❌ Bad request: {error_msg}")
+                print(f"   âŒ Bad request: {error_msg}")
             except:
-                print(f"   ❌ Bad request: {response.text}")
+                print(f"   âŒ Bad request: {response.text}")
             return False, None, None
         else:
-            print(f"   ❌ Failed with status {response.status_code}")
+            print(f"   âŒ Failed with status {response.status_code}")
             return False, None, None
             
     except RequestException as e:
-        print(f"   ❌ Connection failed: {e}")
+        print(f"   âŒ Connection failed: {e}")
         return False, None, None
 
 def execute_comprehensive_eth_transfer():
     """Test all available ETH transfer services in KoreNet"""
     
     print("=" * 80)
-    print("🔍 COMPREHENSIVE KORENET ETH TRANSFER SERVICE DISCOVERY")
+    print("ðŸ” COMPREHENSIVE KORENET ETH TRANSFER SERVICE DISCOVERY")
     print("=" * 80)
-    print(f"🎯 Target: {TARGET_ADDRESS}")
-    print(f"💰 Amount: {AMOUNT} ETH")
-    print(f"⏰ Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"ðŸŽ¯ Target: {TARGET_ADDRESS}")
+    print(f"ðŸ’° Amount: {AMOUNT} ETH")
+    print(f"â° Timestamp: {datetime.utcnow().isoformat()}Z")
     print()
     
     eth_services = [
@@ -211,18 +212,18 @@ def execute_comprehensive_eth_transfer():
             })
     
     print("\n" + "=" * 80)
-    print("🎯 COMPREHENSIVE ETH TRANSFER RESULTS")
+    print("ðŸŽ¯ COMPREHENSIVE ETH TRANSFER RESULTS")
     print("=" * 80)
     
     if successful_transfers:
-        print(f"✅ Found {len(successful_transfers)} working ETH transfer service(s)!")
+        print(f"âœ… Found {len(successful_transfers)} working ETH transfer service(s)!")
         
         for transfer in successful_transfers:
-            print(f"\n🎉 SUCCESSFUL TRANSFER:")
+            print(f"\nðŸŽ‰ SUCCESSFUL TRANSFER:")
             print(f"   Service: {transfer['service']}")
             print(f"   Transaction Hash: {transfer['tx_hash']}")
             print(f"   Endpoint: {transfer['endpoint']}")
-            print(f"   🔗 Etherscan: https://etherscan.io/tx/{transfer['tx_hash']}")
+            print(f"   ðŸ”— Etherscan: https://etherscan.io/tx/{transfer['tx_hash']}")
         
         best_transfer = successful_transfers[0]
         
@@ -243,31 +244,31 @@ def execute_comprehensive_eth_transfer():
         with open(filename, 'w') as f:
             json.dump(transaction_record, f, indent=2)
         
-        print(f"\n💾 Transaction record saved: {filename}")
+        print(f"\nðŸ’¾ Transaction record saved: {filename}")
         
         print("\n" + "=" * 80)
-        print("🎯 FINAL TRANSACTION SUMMARY")
+        print("ðŸŽ¯ FINAL TRANSACTION SUMMARY")
         print("=" * 80)
-        print(f"✅ Status: SUCCESS")
-        print(f"💰 Amount: {AMOUNT} ETH")
-        print(f"🎯 Recipient: {TARGET_ADDRESS}")
-        print(f"📝 Primary Transaction Hash: {best_transfer['tx_hash']}")
-        print(f"⚙️ Working Service: {best_transfer['service']}")
-        print(f"🌐 Network: Ethereum Mainnet")
-        print(f"🔗 Etherscan: https://etherscan.io/tx/{best_transfer['tx_hash']}")
-        print(f"🏆 Total Working Services: {len(successful_transfers)}")
+        print(f"âœ… Status: SUCCESS")
+        print(f"ðŸ’° Amount: {AMOUNT} ETH")
+        print(f"ðŸŽ¯ Recipient: {TARGET_ADDRESS}")
+        print(f"ðŸ“ Primary Transaction Hash: {best_transfer['tx_hash']}")
+        print(f"âš™ï¸ Working Service: {best_transfer['service']}")
+        print(f"ðŸŒ Network: Ethereum Mainnet")
+        print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{best_transfer['tx_hash']}")
+        print(f"ðŸ† Total Working Services: {len(successful_transfers)}")
         print("=" * 80)
         
         return True, best_transfer
     else:
-        print("❌ No working ETH transfer services found")
-        print("🔍 All tested services either:")
+        print("âŒ No working ETH transfer services found")
+        print("ðŸ” All tested services either:")
         print("   - Returned authentication errors (401)")
         print("   - Returned 'integration pending' messages")
         print("   - Generated mock transaction hashes")
         print("   - Threw NotImplementedException")
         
-        print("\n📋 Investigation Summary:")
+        print("\nðŸ“‹ Investigation Summary:")
         print("   - ValidatorController: KoreChain validator integration pending")
         print("   - BunkerVaultController: Requires specific authorization")
         print("   - TransferHandler: Only supports BUNKER_ETHEREUM_RESERVE")
@@ -283,7 +284,7 @@ def verify_transaction_on_blockchain(tx_hash):
         return False
     
     try:
-        print(f"\n🔍 Verifying transaction {tx_hash} on Ethereum blockchain...")
+        print(f"\nðŸ” Verifying transaction {tx_hash} on Ethereum blockchain...")
         
         verify_endpoints = [
             f"{API_BASE_URL}/api/blockchain/verify/{tx_hash}",
@@ -295,11 +296,12 @@ def verify_transaction_on_blockchain(tx_hash):
         
         for endpoint in verify_endpoints:
             try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(endpoint, headers=headers, timeout=30, verify=False)
                 
                 if response.status_code == 200:
                     verification = response.json()
-                    print("✅ Transaction verified via KoreNet")
+                    print("âœ… Transaction verified via KoreNet")
                     print(f"   Status: {verification.get('status', 'Unknown')}")
                     print(f"   Confirmations: {verification.get('confirmations', 'Unknown')}")
                     print(f"   Block Number: {verification.get('blockNumber', 'Unknown')}")
@@ -307,20 +309,20 @@ def verify_transaction_on_blockchain(tx_hash):
             except:
                 continue
         
-        print("⏳ Transaction submitted to blockchain - verification pending")
-        print("🔗 Check status at: https://etherscan.io/tx/" + tx_hash)
+        print("â³ Transaction submitted to blockchain - verification pending")
+        print("ðŸ”— Check status at: https://etherscan.io/tx/" + tx_hash)
         return True
         
     except Exception as e:
-        print(f"⚠️ Verification check failed: {e}")
-        print("🔗 Manual verification: https://etherscan.io/tx/" + tx_hash)
+        print(f"âš ï¸ Verification check failed: {e}")
+        print("ðŸ”— Manual verification: https://etherscan.io/tx/" + tx_hash)
         return True
 
 def main():
     """Main execution function"""
     
-    print("🚀 Starting Comprehensive KoreNet ETH Transfer Service Discovery")
-    print(f"📅 Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print("ðŸš€ Starting Comprehensive KoreNet ETH Transfer Service Discovery")
+    print(f"ðŸ“… Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
     
     success, best_transfer = execute_comprehensive_eth_transfer()
@@ -331,16 +333,16 @@ def main():
         if tx_hash:
             verify_transaction_on_blockchain(tx_hash)
         
-        print(f"\n🎉 COMPREHENSIVE ETH TRANSFER COMPLETED SUCCESSFULLY!")
-        print(f"📝 Transaction Hash: {tx_hash}")
-        print(f"⚙️ Working Service: {best_transfer['service']}")
-        print(f"🔗 Etherscan: https://etherscan.io/tx/{tx_hash}")
+        print(f"\nðŸŽ‰ COMPREHENSIVE ETH TRANSFER COMPLETED SUCCESSFULLY!")
+        print(f"ðŸ“ Transaction Hash: {tx_hash}")
+        print(f"âš™ï¸ Working Service: {best_transfer['service']}")
+        print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
         
         return True
     else:
-        print("\n💥 COMPREHENSIVE ETH TRANSFER FAILED!")
-        print("🔧 No working real blockchain ETH transfer services found in KoreNet")
-        print("🔍 Current KoreNet ETH infrastructure status:")
+        print("\nðŸ’¥ COMPREHENSIVE ETH TRANSFER FAILED!")
+        print("ðŸ”§ No working real blockchain ETH transfer services found in KoreNet")
+        print("ðŸ” Current KoreNet ETH infrastructure status:")
         print("   - All services return mock transactions or integration pending")
         print("   - Real blockchain connectivity not yet implemented")
         print("   - Production ETH transfers require additional development")

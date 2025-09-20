@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import json
 import time
@@ -14,13 +14,14 @@ def get_auth_token():
         "password": os.getenv("KORENET_PASSWORD", "")
     }
     
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Authentication successful")
+        print(f"âœ… Authentication successful")
         return result.get('token')
     else:
-        print(f"❌ Authentication failed: {response.status_code}")
+        print(f"âŒ Authentication failed: {response.status_code}")
         return None
 
 def create_abn_amro_vault_1b_eur(auth_token):
@@ -56,7 +57,7 @@ def create_abn_amro_vault_1b_eur(auth_token):
         }
     }
     
-    print("🏦 Creating 1B EUR Kore Collective vault in ABN AMRO...")
+    print("ðŸ¦ Creating 1B EUR Kore Collective vault in ABN AMRO...")
     dubai_vault_payload = {
         "custodianId": "kore-collective-abn-amro-netherlands",
         "reserveAmount": 1000000000.0,  # 1B EUR equivalent
@@ -71,12 +72,13 @@ def create_abn_amro_vault_1b_eur(auth_token):
         f"{LOCAL_URL}/api/institutionalvault/dubai/create-vault",
         json=dubai_vault_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ ABN AMRO vault created successfully:")
+        print(f"âœ… ABN AMRO vault created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(f"   Bank: ABN AMRO Bank N.V.")
         print(f"   Amount: 1,000,000,000 EUR")
@@ -86,7 +88,7 @@ def create_abn_amro_vault_1b_eur(auth_token):
         print(f"   Custodian: kore-collective-abn-amro")
         return result.get('vaultId')
     else:
-        print(f"❌ ABN AMRO vault creation failed: {response.status_code}")
+        print(f"âŒ ABN AMRO vault creation failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
@@ -114,7 +116,7 @@ def execute_10m_eur_payment_em_swart(auth_token):
         }
     }
     
-    print("💰 Executing 10M EUR payment to EM SWART...")
+    print("ðŸ’° Executing 10M EUR payment to EM SWART...")
     
     pacs_payload = {
         "messageId": f"SEPA-{int(time.time())}-EM-SWART",
@@ -139,12 +141,13 @@ def execute_10m_eur_payment_em_swart(auth_token):
         f"{LOCAL_URL}/api/institutionalvault/dubai/payment",
         json=dubai_payment_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
         
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ 10M EUR payment to EM SWART executed successfully:")
+        print(f"âœ… 10M EUR payment to EM SWART executed successfully:")
         print(f"   Payment ID: {result.get('paymentId')}")
         print(f"   Transaction ID: {result.get('transactionId')}")
         print(f"   Amount: 10,000,000 EUR")
@@ -154,12 +157,12 @@ def execute_10m_eur_payment_em_swart(auth_token):
         print(f"   Status: EXECUTED")
         return result.get('transactionId')
     else:
-        print(f"❌ Payment execution failed: {response.status_code}")
+        print(f"âŒ Payment execution failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
 def main():
-    print("🏦 ABN AMRO Vault Creation & 10M EUR Payment to EM SWART")
+    print("ðŸ¦ ABN AMRO Vault Creation & 10M EUR Payment to EM SWART")
     print("=" * 70)
     print("Task 1: Create 1B EUR Kore Collective vault in ABN AMRO")
     print("Task 2: Execute 10M EUR payment to EM SWART")
@@ -172,7 +175,7 @@ def main():
     auth_token = get_auth_token()
     
     if not auth_token:
-        print("❌ Cannot proceed without authentication")
+        print("âŒ Cannot proceed without authentication")
         return
     
     print("\n2. Creating 1B EUR Kore Collective vault in ABN AMRO...")
@@ -181,7 +184,7 @@ def main():
     print("\n3. Executing 10M EUR payment to EM SWART...")
     payment_id = execute_10m_eur_payment_em_swart(auth_token)
     
-    print("\n📊 ABN AMRO Operations Summary:")
+    print("\nðŸ“Š ABN AMRO Operations Summary:")
     print(f"   Vault Creation: {'SUCCESS' if vault_id else 'FAILED'}")
     print(f"   Vault ID: {vault_id or 'N/A'}")
     print(f"   Vault Amount: 1,000,000,000 EUR")
@@ -193,12 +196,12 @@ def main():
     print(f"   Bank: ABN AMRO Bank N.V.")
     
     if vault_id and payment_id:
-        print("\n🎉 ABN AMRO operations completed successfully!")
-        print("   ✅ 1B EUR Kore Collective vault created")
-        print("   ✅ 10M EUR payment to EM SWART executed")
-        print("   ✅ All operations routed through ABN AMRO Netherlands")
+        print("\nðŸŽ‰ ABN AMRO operations completed successfully!")
+        print("   âœ… 1B EUR Kore Collective vault created")
+        print("   âœ… 10M EUR payment to EM SWART executed")
+        print("   âœ… All operations routed through ABN AMRO Netherlands")
     else:
-        print("\n⚠️  Some ABN AMRO operations failed - review required")
+        print("\nâš ï¸  Some ABN AMRO operations failed - review required")
 
 if __name__ == "__main__":
     main()

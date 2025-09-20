@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Test nostro transfer endpoint with different authentication methods"""
 
 import requests
@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 def test_nostro_with_jwt():
     """Test nostro transfer with JWT authentication"""
-    print("🔐 Testing nostro transfer with JWT authentication")
+    print("ðŸ” Testing nostro transfer with JWT authentication")
     
     token = os.getenv("KORENET_PROD_TOKEN") or "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY5NzM5ODIsImlhdCI6MTc1NjgwMTE4Miwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6InRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxrb3JldmF1bHQud3JpdGUiLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiJ9.-uEyEFkh8GBBYFmGP_Tbst-oPUP2o63n6aZR4tnlT0Y"
     
@@ -27,13 +27,14 @@ def test_nostro_with_jwt():
         "signers": ["bryan-maiden"]
     }
     
-    print("\n🌐 Testing with domain: api.korenet.cloud")
+    print("\nðŸŒ Testing with domain: api.korenet.cloud")
     try:
         response = requests.post(
             "https://api.korenet.cloud/api/transfer/nostro-transfer",
             headers=headers,
             json=payload,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         print(f"Status: {response.status_code}")
@@ -42,13 +43,14 @@ def test_nostro_with_jwt():
     except Exception as e:
         print(f"Domain test failed: {e}")
     
-    print("\n🌐 Testing with direct IP: 4.236.240.87")
+    print("\nðŸŒ Testing with direct IP: 4.236.240.87")
     try:
         response = requests.post(
             "https://4.236.240.87/api/transfer/nostro-transfer",
             headers={**headers, "Host": "api.korenet.cloud"},
             json=payload,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         print(f"Status: {response.status_code}")
@@ -59,7 +61,7 @@ def test_nostro_with_jwt():
 
 def test_available_endpoints():
     """Test what endpoints are available"""
-    print("\n🔍 Testing available endpoints")
+    print("\nðŸ” Testing available endpoints")
     
     token = os.getenv("KORENET_PROD_TOKEN") or "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTY5NzM5ODIsImlhdCI6MTc1NjgwMTE4Miwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6InRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxrb3JldmF1bHQud3JpdGUiLCJwZXJtaXNzaW9ucyI6InZhdWx0OmNyZWF0ZSx2YXVsdDpyZWFkLHZhdWx0OnVwZGF0ZSx2YXVsdDpkZWxldGUsdHJhbnNmZXI6ZXhlY3V0ZSx0cmFuc2ZlcjpyZWFkLHRyYW5zZmVyOmFwcHJvdmUsYmxvY2tjaGFpbjphY2Nlc3MsYmxvY2tjaGFpbjptYWlubmV0LGJsb2NrY2hhaW46cHJvZHVjdGlvbixhZG1pbjphY2Nlc3MsdmF1bHRfYWRtaW46YWNjZXNzIiwidmF1bHRfYWNjZXNzIjpbIioiXSwiYmxvY2tjaGFpbl9tb2RlIjoiUFJPRFVDVElPTiJ9.-uEyEFkh8GBBYFmGP_Tbst-oPUP2o63n6aZR4tnlT0Y"
     
@@ -84,6 +86,7 @@ def test_available_endpoints():
                 f"https://api.korenet.cloud{endpoint}",
                 headers=headers,
                 timeout=10,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             print(f"{endpoint}: {response.status_code}")
@@ -93,7 +96,7 @@ def test_available_endpoints():
             print(f"{endpoint}: ERROR - {e}")
 
 if __name__ == "__main__":
-    print("🧪 Testing Nostro Transfer Authentication")
+    print("ðŸ§ª Testing Nostro Transfer Authentication")
     print("=" * 50)
     
     test_nostro_with_jwt()

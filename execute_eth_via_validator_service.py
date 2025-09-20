@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 10 ETH transfer using KoreNet EthereumValidatorService
 Direct API call to the validator service for real blockchain operations
@@ -35,7 +35,7 @@ def get_auth_headers():
 def check_validator_health():
     """Check EthereumValidatorService health"""
     try:
-        print("🔍 Checking EthereumValidatorService health...")
+        print("ðŸ” Checking EthereumValidatorService health...")
         
         health_endpoints = [
             f"{API_BASE_URL}/api/validator/ethereum/health",
@@ -47,37 +47,38 @@ def check_validator_health():
         
         for endpoint in health_endpoints:
             try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(endpoint, headers=headers, timeout=10, verify=False)
                 if response.status_code == 200:
-                    print(f"✅ Validator service accessible at: {endpoint}")
+                    print(f"âœ… Validator service accessible at: {endpoint}")
                     return True
             except:
                 continue
         
-        print("⚠️ Direct validator health check failed, proceeding with transfer attempt")
+        print("âš ï¸ Direct validator health check failed, proceeding with transfer attempt")
         return True
         
     except Exception as e:
-        print(f"⚠️ Health check error: {e}")
+        print(f"âš ï¸ Health check error: {e}")
         return True
 
 def execute_eth_transfer_via_validator():
     """Execute ETH transfer using EthereumValidatorService"""
     
     print("=" * 80)
-    print("🔷 KoreNet EthereumValidatorService ETH Transfer")
+    print("ðŸ”· KoreNet EthereumValidatorService ETH Transfer")
     print("=" * 80)
     print()
     
     if not check_validator_health():
-        print("❌ Validator service health check failed")
+        print("âŒ Validator service health check failed")
         return False, None
     
-    print("🚀 Executing 10 ETH transfer via EthereumValidatorService...")
-    print(f"⏰ Timestamp: {datetime.utcnow().isoformat()}Z")
-    print(f"🎯 Target Address: {TARGET_ADDRESS}")
-    print(f"💰 Amount: {AMOUNT} {CURRENCY}")
-    print(f"🌐 Network: Ethereum Mainnet")
+    print("ðŸš€ Executing 10 ETH transfer via EthereumValidatorService...")
+    print(f"â° Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
+    print(f"ðŸ’° Amount: {AMOUNT} {CURRENCY}")
+    print(f"ðŸŒ Network: Ethereum Mainnet")
     print()
     
     validator_endpoints = [
@@ -99,22 +100,23 @@ def execute_eth_transfer_via_validator():
     
     for endpoint in validator_endpoints:
         try:
-            print(f"🔗 Attempting transfer via: {endpoint}")
+            print(f"ðŸ”— Attempting transfer via: {endpoint}")
             
             response = requests.post(
                 endpoint,
                 json=transfer_payload,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
-            print(f"📡 Response Status: {response.status_code}")
+            print(f"ðŸ“¡ Response Status: {response.status_code}")
             
             if response.status_code == 200:
                 result = response.json()
-                print("✅ ETH Transfer via Validator Service Successful!")
-                print("📋 Transaction Details:")
+                print("âœ… ETH Transfer via Validator Service Successful!")
+                print("ðŸ“‹ Transaction Details:")
                 
                 tx_hash = result.get('transactionHash') or result.get('txHash') or result.get('hash')
                 block_number = result.get('blockNumber')
@@ -131,27 +133,27 @@ def execute_eth_transfer_via_validator():
                 
                 if tx_hash:
                     print()
-                    print(f"🔍 Transaction Hash: {tx_hash}")
-                    print(f"🔗 Etherscan: https://etherscan.io/tx/{tx_hash}")
-                    print(f"🌐 KoreNet Explorer: https://explorer.korenet.cloud/tx/{tx_hash}")
+                    print(f"ðŸ” Transaction Hash: {tx_hash}")
+                    print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
+                    print(f"ðŸŒ KoreNet Explorer: https://explorer.korenet.cloud/tx/{tx_hash}")
                 
                 print()
                 print("=" * 80)
-                print("🎉 ETH TRANSFER VIA VALIDATOR SERVICE COMPLETED!")
-                print(f"📝 Transaction Hash: {tx_hash}")
-                print(f"🏭 Production Mode: True")
-                print(f"🌐 Ethereum Mainnet: True")
-                print(f"⚙️ Service: EthereumValidatorService")
+                print("ðŸŽ‰ ETH TRANSFER VIA VALIDATOR SERVICE COMPLETED!")
+                print(f"ðŸ“ Transaction Hash: {tx_hash}")
+                print(f"ðŸ­ Production Mode: True")
+                print(f"ðŸŒ Ethereum Mainnet: True")
+                print(f"âš™ï¸ Service: EthereumValidatorService")
                 print("=" * 80)
                 
                 return True, result
                 
             elif response.status_code == 404:
-                print(f"❌ Endpoint not found: {endpoint}")
+                print(f"âŒ Endpoint not found: {endpoint}")
                 continue
                 
             else:
-                print(f"❌ Transfer failed with status {response.status_code}")
+                print(f"âŒ Transfer failed with status {response.status_code}")
                 try:
                     error_data = response.json()
                     print(f"Error details: {json.dumps(error_data, indent=2)}")
@@ -160,17 +162,17 @@ def execute_eth_transfer_via_validator():
                 continue
                 
         except RequestException as e:
-            print(f"❌ Failed to connect to {endpoint}: {e}")
+            print(f"âŒ Failed to connect to {endpoint}: {e}")
             continue
     
-    print("❌ All validator endpoints failed")
+    print("âŒ All validator endpoints failed")
     return False, None
 
 def main():
     """Main execution function"""
     
-    print("🚀 Starting KoreNet EthereumValidatorService ETH Transfer")
-    print(f"📅 Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print("ðŸš€ Starting KoreNet EthereumValidatorService ETH Transfer")
+    print(f"ðŸ“… Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
     
     success, result = execute_eth_transfer_via_validator()
@@ -194,11 +196,11 @@ def main():
         with open(filename, 'w') as f:
             json.dump(transaction_record, f, indent=2)
         
-        print(f"\n💾 Transaction record saved: {filename}")
+        print(f"\nðŸ’¾ Transaction record saved: {filename}")
         return True
     else:
-        print("\n💥 ETH TRANSFER VIA VALIDATOR SERVICE FAILED!")
-        print("🔧 Check the error details above")
+        print("\nðŸ’¥ ETH TRANSFER VIA VALIDATOR SERVICE FAILED!")
+        print("ðŸ”§ Check the error details above")
         return False
 
 if __name__ == "__main__":

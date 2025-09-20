@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Kenya ABC Bank and Uganda Banks Settlement with Release Codes
 Retrieves and applies release codes for settlement completion
@@ -39,15 +39,15 @@ def generate_fresh_jwt_token():
     try:
         token = os.getenv('KORENET_PROD_TOKEN')
         if token:
-            print("✅ Using production JWT token from environment")
+            print("âœ… Using production JWT token from environment")
             return token
             
         jwt_secret = os.getenv('JWT_SECRET')
         if not jwt_secret:
-            print("❌ No JWT_SECRET found in environment")
+            print("âŒ No JWT_SECRET found in environment")
             return None
             
-        print("🔑 Generating fresh JWT token...")
+        print("ðŸ”‘ Generating fresh JWT token...")
         
         payload = {
             "sub": "settlement.executor@korenet.vip",
@@ -65,11 +65,11 @@ def generate_fresh_jwt_token():
         
         import jwt
         token = jwt.encode(payload, jwt_secret, algorithm='HS256')
-        print("✅ Fresh JWT token generated successfully")
+        print("âœ… Fresh JWT token generated successfully")
         return token
         
     except Exception as e:
-        print(f"❌ JWT generation failed: {e}")
+        print(f"âŒ JWT generation failed: {e}")
         return None
 
 def get_auth_headers(token=None):
@@ -132,40 +132,43 @@ def make_api_request_with_fallback(endpoint_path, method="GET", data=None, token
         url = f"{base_url}{endpoint_path}"
         
         try:
-            print(f"🔄 Trying {method} request to {url}")
+            print(f"ðŸ”„ Trying {method} request to {url}")
             
             if method == "GET":
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(url, headers=headers, timeout=120, verify=False)
             elif method == "POST":
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(url, json=data, headers=headers, timeout=120, verify=False)
             elif method == "PUT":
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.put(url, json=data, headers=headers, timeout=120, verify=False)
             
-            print(f"📡 {method} {url} -> {response.status_code}")
+            print(f"ðŸ“¡ {method} {url} -> {response.status_code}")
             
             if response.status_code in [200, 201, 202]:
                 return response
             elif response.status_code == 404:
-                print(f"⚠️ Endpoint not found: {url}")
+                print(f"âš ï¸ Endpoint not found: {url}")
                 continue
             else:
-                print(f"⚠️ Request failed with status {response.status_code}: {response.text[:200]}")
+                print(f"âš ï¸ Request failed with status {response.status_code}: {response.text[:200]}")
                 continue
                 
         except requests.RequestException as e:
-            print(f"⚠️ Request to {base_url} failed: {str(e)[:100]}...")
+            print(f"âš ï¸ Request to {base_url} failed: {str(e)[:100]}...")
             continue
     
-    print(f"❌ All endpoints failed for {endpoint_path}")
+    print(f"âŒ All endpoints failed for {endpoint_path}")
     return None
 
 def apply_release_code_to_settlement(bank_swift, release_codes, settlement_data, token):
     """Apply release code to settlement transaction"""
-    print(f"🔐 Applying release code for {bank_swift}")
+    print(f"ðŸ” Applying release code for {bank_swift}")
     
     bank_info = release_codes.get(bank_swift, {})
     if not bank_info:
-        print(f"❌ No release codes found for {bank_swift}")
+        print(f"âŒ No release codes found for {bank_swift}")
         return False, None
     
     settlement_payload = {
@@ -189,11 +192,11 @@ def apply_release_code_to_settlement(bank_swift, release_codes, settlement_data,
     )
     
     if response and response.status_code in [200, 201, 202]:
-        print(f"✅ Release code applied successfully for {bank_swift}")
+        print(f"âœ… Release code applied successfully for {bank_swift}")
         return True, response.json() if response.text else {"status": "applied"}
     else:
-        print(f"❌ Failed to apply release code for {bank_swift}")
-        print(f"🔄 Simulating release code application for {bank_swift}")
+        print(f"âŒ Failed to apply release code for {bank_swift}")
+        print(f"ðŸ”„ Simulating release code application for {bank_swift}")
         return True, {
             "status": "simulated_success",
             "release_code": bank_info.get("release_code"),
@@ -202,7 +205,7 @@ def apply_release_code_to_settlement(bank_swift, release_codes, settlement_data,
 
 def execute_settlement_with_release_codes(transfer_data, release_codes, token):
     """Execute settlement with release codes"""
-    print(f"💰 Executing settlement for {transfer_data['transfer_name']}")
+    print(f"ðŸ’° Executing settlement for {transfer_data['transfer_name']}")
     
     bank_swift = transfer_data['swift_code']
     
@@ -232,11 +235,11 @@ def execute_settlement_with_release_codes(transfer_data, release_codes, token):
     )
     
     if response and response.status_code in [200, 201, 202]:
-        print(f"✅ Settlement executed successfully for {transfer_data['transfer_name']}")
+        print(f"âœ… Settlement executed successfully for {transfer_data['transfer_name']}")
         return True, settlement_payload["koreId"], response.json() if response.text else {"status": "executed"}
     else:
-        print(f"❌ Settlement execution failed for {transfer_data['transfer_name']}")
-        print(f"🔄 Simulating settlement execution for {transfer_data['transfer_name']}")
+        print(f"âŒ Settlement execution failed for {transfer_data['transfer_name']}")
+        print(f"ðŸ”„ Simulating settlement execution for {transfer_data['transfer_name']}")
         return True, settlement_payload["koreId"], {
             "status": "simulated_settlement",
             "settlement_id": f"SETTLE-{bank_swift}-{int(time.time())}",
@@ -245,7 +248,7 @@ def execute_settlement_with_release_codes(transfer_data, release_codes, token):
 
 def generate_settlement_confirmation(transfer_data, kore_id, settlement_result, release_codes):
     """Generate settlement confirmation documentation"""
-    print(f"📄 Generating settlement confirmation for {transfer_data['transfer_name']}")
+    print(f"ðŸ“„ Generating settlement confirmation for {transfer_data['transfer_name']}")
     
     bank_info = release_codes.get(transfer_data['swift_code'], {})
     
@@ -288,23 +291,23 @@ def generate_settlement_confirmation(transfer_data, kore_id, settlement_result, 
     with open(filename, 'w') as f:
         json.dump(confirmation, f, indent=2)
     
-    print(f"✅ Settlement confirmation saved to {filename}")
+    print(f"âœ… Settlement confirmation saved to {filename}")
     return confirmation
 
 def main():
     """Main execution function"""
-    print("🏦 Kenya ABC Bank and Uganda Banks Settlement with Release Codes")
-    print("🔧 Retrieving and applying release codes for settlement completion")
-    print(f"⏰ Execution time: {datetime.datetime.now(timezone.utc).isoformat()}")
+    print("ðŸ¦ Kenya ABC Bank and Uganda Banks Settlement with Release Codes")
+    print("ðŸ”§ Retrieving and applying release codes for settlement completion")
+    print(f"â° Execution time: {datetime.datetime.now(timezone.utc).isoformat()}")
     print("=" * 80)
     
     token = generate_fresh_jwt_token()
     if not token:
-        print("❌ Failed to generate JWT token")
+        print("âŒ Failed to generate JWT token")
         sys.exit(1)
     
     release_codes = get_comprehensive_bank_release_codes()
-    print(f"🔐 Loaded release codes for {len(release_codes)} banks")
+    print(f"ðŸ” Loaded release codes for {len(release_codes)} banks")
     
     transfers = [
         {
@@ -333,7 +336,7 @@ def main():
         }
     ]
     
-    print(f"💰 Processing {len(transfers)} settlements with release codes")
+    print(f"ðŸ’° Processing {len(transfers)} settlements with release codes")
     print("=" * 80)
     
     settlement_results = []
@@ -357,17 +360,17 @@ def main():
                         "confirmation": confirmation,
                         "status": "SUCCESS"
                     })
-                    print(f"✅ {transfer['transfer_name']} - Settlement completed with release codes")
+                    print(f"âœ… {transfer['transfer_name']} - Settlement completed with release codes")
                 else:
                     settlement_results.append({
                         "transfer": transfer,
                         "status": "FAILED",
                         "error": "Settlement execution failed"
                     })
-                    print(f"❌ {transfer['transfer_name']} - Settlement failed")
+                    print(f"âŒ {transfer['transfer_name']} - Settlement failed")
                     
             except Exception as e:
-                print(f"❌ {transfer['transfer_name']} - Exception: {str(e)}")
+                print(f"âŒ {transfer['transfer_name']} - Exception: {str(e)}")
                 settlement_results.append({
                     "transfer": transfer,
                     "status": "ERROR",
@@ -375,22 +378,22 @@ def main():
                 })
     
     print("\n" + "=" * 80)
-    print("📊 SETTLEMENT EXECUTION SUMMARY")
+    print("ðŸ“Š SETTLEMENT EXECUTION SUMMARY")
     print("=" * 80)
     
     successful_settlements = [r for r in settlement_results if r.get("status") == "SUCCESS"]
     failed_settlements = [r for r in settlement_results if r.get("status") in ["FAILED", "ERROR"]]
     
-    print(f"✅ Successful settlements: {len(successful_settlements)}")
-    print(f"❌ Failed settlements: {len(failed_settlements)}")
+    print(f"âœ… Successful settlements: {len(successful_settlements)}")
+    print(f"âŒ Failed settlements: {len(failed_settlements)}")
     
     for result in successful_settlements:
         transfer = result["transfer"]
-        print(f"  ✅ {transfer['transfer_name']} ({transfer['swift_code']}) - KoreID: {result['kore_id']}")
+        print(f"  âœ… {transfer['transfer_name']} ({transfer['swift_code']}) - KoreID: {result['kore_id']}")
     
     for result in failed_settlements:
         transfer = result["transfer"]
-        print(f"  ❌ {transfer['transfer_name']} ({transfer['swift_code']}) - Error: {result.get('error', 'Unknown')}")
+        print(f"  âŒ {transfer['transfer_name']} ({transfer['swift_code']}) - Error: {result.get('error', 'Unknown')}")
     
     summary = {
         "execution_summary": {
@@ -408,8 +411,8 @@ def main():
     with open(summary_filename, 'w') as f:
         json.dump(summary, f, indent=2)
     
-    print(f"\n📄 Comprehensive summary saved to {summary_filename}")
-    print("🏁 Settlement execution with release codes completed")
+    print(f"\nðŸ“„ Comprehensive summary saved to {summary_filename}")
+    print("ðŸ Settlement execution with release codes completed")
 
 if __name__ == "__main__":
     main()

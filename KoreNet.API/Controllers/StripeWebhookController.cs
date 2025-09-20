@@ -87,30 +87,30 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpGet("stripe-webhook/health")]
+        [HttpGet("stripehook/health")]
         public IActionResult Health()
         {
             return Ok(new
             {
                 status = "healthy",
-                service = "stripe-webhook",
+                service = "stripehook",
                 timestamp = DateTime.UtcNow,
                 version = "2.0.0"
             });
         }
 
-        [HttpGet("stripe-webhook/ready")]
+        [HttpGet("stripehook/ready")]
         public IActionResult Ready()
         {
             return Ok(new
             {
                 status = "ready",
-                service = "stripe-webhook",
+                service = "stripehook",
                 timestamp = DateTime.UtcNow
             });
         }
 
-        [HttpPost("stripe-webhook/test")]
+        [HttpPost("stripehook/test")]
         public async Task<IActionResult> TestWebhook([FromBody] JsonElement testPayload)
         {
             try
@@ -131,7 +131,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        [HttpGet("stripe-webhook/status/{paymentIntentId}")]
+        [HttpGet("stripehook/status/{paymentIntentId}")]
         public async Task<IActionResult> GetPaymentStatus(string paymentIntentId)
         {
             try

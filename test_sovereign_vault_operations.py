@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Test Sovereign Vault Operations
 Comprehensive testing of Kore_Sasfin and Kore_Capitec vault functionality
@@ -36,7 +36,7 @@ def get_auth_headers():
 
 def test_vault_balance(vault_id, vault_name, expected_balance):
     """Test vault balance verification"""
-    logger.info(f"🔍 Testing {vault_name} balance...")
+    logger.info(f"ðŸ” Testing {vault_name} balance...")
     
     headers = get_auth_headers()
     
@@ -45,6 +45,7 @@ def test_vault_balance(vault_id, vault_name, expected_balance):
             f"{VAULT_URL}/{vault_id}/balance",
             headers=headers,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
@@ -53,22 +54,22 @@ def test_vault_balance(vault_id, vault_name, expected_balance):
             balance = result.get("balance", 0)
             
             if balance >= expected_balance * 0.9:  # Allow 10% variance
-                logger.info(f"✅ {vault_name} Balance Test PASSED: R{balance:,.2f}")
+                logger.info(f"âœ… {vault_name} Balance Test PASSED: R{balance:,.2f}")
                 return True
             else:
-                logger.error(f"❌ {vault_name} Balance Test FAILED: R{balance:,.2f} (Expected: R{expected_balance:,.2f})")
+                logger.error(f"âŒ {vault_name} Balance Test FAILED: R{balance:,.2f} (Expected: R{expected_balance:,.2f})")
                 return False
         else:
-            logger.error(f"❌ {vault_name} Balance API Error: {response.status_code}")
+            logger.error(f"âŒ {vault_name} Balance API Error: {response.status_code}")
             return False
             
     except Exception as e:
-        logger.error(f"❌ {vault_name} Balance Test Error: {str(e)}")
+        logger.error(f"âŒ {vault_name} Balance Test Error: {str(e)}")
         return False
 
 def test_card_transaction(vault_id, card_id):
     """Test card transaction processing"""
-    logger.info("💳 Testing Mastercard transaction...")
+    logger.info("ðŸ’³ Testing Mastercard transaction...")
     
     headers = get_auth_headers()
     
@@ -87,25 +88,26 @@ def test_card_transaction(vault_id, card_id):
             json=payload,
             headers=headers,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
             transaction_id = result.get("transactionId")
-            logger.info(f"✅ Card Transaction Test PASSED: {transaction_id}")
+            logger.info(f"âœ… Card Transaction Test PASSED: {transaction_id}")
             return True
         else:
-            logger.warning(f"⚠️ Card Transaction Test: {response.status_code} - {response.text}")
+            logger.warning(f"âš ï¸ Card Transaction Test: {response.status_code} - {response.text}")
             return False
             
     except Exception as e:
-        logger.warning(f"⚠️ Card Transaction Test Error: {str(e)}")
+        logger.warning(f"âš ï¸ Card Transaction Test Error: {str(e)}")
         return False
 
 def test_vault_transfer(from_vault_id, to_vault_id):
     """Test vault-to-vault transfer"""
-    logger.info("💸 Testing vault-to-vault transfer...")
+    logger.info("ðŸ’¸ Testing vault-to-vault transfer...")
     
     headers = get_auth_headers()
     
@@ -124,25 +126,26 @@ def test_vault_transfer(from_vault_id, to_vault_id):
             json=payload,
             headers=headers,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
             transfer_id = result.get("transferId")
-            logger.info(f"✅ Vault Transfer Test PASSED: {transfer_id}")
+            logger.info(f"âœ… Vault Transfer Test PASSED: {transfer_id}")
             return True
         else:
-            logger.warning(f"⚠️ Vault Transfer Test: {response.status_code} - {response.text}")
+            logger.warning(f"âš ï¸ Vault Transfer Test: {response.status_code} - {response.text}")
             return False
             
     except Exception as e:
-        logger.warning(f"⚠️ Vault Transfer Test Error: {str(e)}")
+        logger.warning(f"âš ï¸ Vault Transfer Test Error: {str(e)}")
         return False
 
 def test_drawdown_functionality(vault_id):
     """Test drawdown functionality"""
-    logger.info("💰 Testing drawdown functionality...")
+    logger.info("ðŸ’° Testing drawdown functionality...")
     
     headers = get_auth_headers()
     
@@ -162,25 +165,26 @@ def test_drawdown_functionality(vault_id):
             json=payload,
             headers=headers,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
             drawdown_id = result.get("transferId")
-            logger.info(f"✅ Drawdown Test PASSED: {drawdown_id}")
+            logger.info(f"âœ… Drawdown Test PASSED: {drawdown_id}")
             return True
         else:
-            logger.warning(f"⚠️ Drawdown Test: {response.status_code} - {response.text}")
+            logger.warning(f"âš ï¸ Drawdown Test: {response.status_code} - {response.text}")
             return False
             
     except Exception as e:
-        logger.warning(f"⚠️ Drawdown Test Error: {str(e)}")
+        logger.warning(f"âš ï¸ Drawdown Test Error: {str(e)}")
         return False
 
 def run_comprehensive_tests():
     """Run comprehensive test suite"""
-    logger.info("🧪 COMPREHENSIVE SOVEREIGN VAULT TESTING")
+    logger.info("ðŸ§ª COMPREHENSIVE SOVEREIGN VAULT TESTING")
     logger.info("=" * 60)
     
     test_vaults = {
@@ -197,7 +201,7 @@ def run_comprehensive_tests():
     
     test_results = {}
     
-    logger.info("\n📍 TEST 1: Vault Balance Verification")
+    logger.info("\nðŸ“ TEST 1: Vault Balance Verification")
     for vault_name, vault_data in test_vaults.items():
         result = test_vault_balance(
             vault_data["vault_id"], 
@@ -206,7 +210,7 @@ def run_comprehensive_tests():
         )
         test_results[f"{vault_name}_balance"] = result
     
-    logger.info("\n📍 TEST 2: Card Transaction Processing")
+    logger.info("\nðŸ“ TEST 2: Card Transaction Processing")
     if "card_id" in test_vaults["Kore_Capitec"]:
         result = test_card_transaction(
             test_vaults["Kore_Capitec"]["vault_id"],
@@ -214,36 +218,36 @@ def run_comprehensive_tests():
         )
         test_results["card_transaction"] = result
     
-    logger.info("\n📍 TEST 3: Vault-to-Vault Transfer")
+    logger.info("\nðŸ“ TEST 3: Vault-to-Vault Transfer")
     result = test_vault_transfer(
         test_vaults["Kore_Sasfin"]["vault_id"],
         test_vaults["Kore_Capitec"]["vault_id"]
     )
     test_results["vault_transfer"] = result
     
-    logger.info("\n📍 TEST 4: Drawdown Functionality")
+    logger.info("\nðŸ“ TEST 4: Drawdown Functionality")
     result = test_drawdown_functionality(test_vaults["Kore_Capitec"]["vault_id"])
     test_results["drawdown"] = result
     
     logger.info("\n" + "=" * 60)
-    logger.info("📊 TEST RESULTS SUMMARY")
+    logger.info("ðŸ“Š TEST RESULTS SUMMARY")
     logger.info("=" * 60)
     
     passed_tests = sum(1 for result in test_results.values() if result)
     total_tests = len(test_results)
     
     for test_name, result in test_results.items():
-        status = "✅ PASSED" if result else "❌ FAILED"
+        status = "âœ… PASSED" if result else "âŒ FAILED"
         logger.info(f"{test_name}: {status}")
     
     logger.info("=" * 60)
     logger.info(f"OVERALL: {passed_tests}/{total_tests} tests passed")
     
     if passed_tests == total_tests:
-        logger.info("🎯 ALL TESTS PASSED - Sovereign vaults fully operational!")
+        logger.info("ðŸŽ¯ ALL TESTS PASSED - Sovereign vaults fully operational!")
         return True
     else:
-        logger.warning(f"⚠️ {total_tests - passed_tests} tests failed - Review implementation")
+        logger.warning(f"âš ï¸ {total_tests - passed_tests} tests failed - Review implementation")
         return False
 
 if __name__ == "__main__":
