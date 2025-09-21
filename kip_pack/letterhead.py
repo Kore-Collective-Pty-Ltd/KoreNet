@@ -1,6 +1,6 @@
 import os
 from dataclasses import dataclass
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 @dataclass
 class LetterheadConfig:
@@ -10,6 +10,15 @@ class LetterheadConfig:
     footer_text: str
     theme_color: str
     bank_display_name: str
+    logo_path: Optional[str] = None
+    header_bar_color: Optional[str] = None
+    accent_color: Optional[str] = None
+    font_family: Optional[str] = None
+    body_font_size: int = 9
+    heading_font_size: int = 14
+    footer_font_size: int = 8
+    slip_layout: bool = False
+    header_compact: bool = True
 
 DEFAULT_LETTERHEAD = LetterheadConfig(
     company_name="Kore Collective Pty Ltd",
@@ -36,6 +45,15 @@ def load_bank_template(name: str) -> LetterheadConfig:
             footer_text=d.get("footer_text", DEFAULT_LETTERHEAD.footer_text),
             theme_color=d.get("theme_color", DEFAULT_LETTERHEAD.theme_color),
             bank_display_name=d.get("bank_display_name", DEFAULT_LETTERHEAD.bank_display_name),
+            logo_path=d.get("logo_path"),
+            header_bar_color=d.get("header_bar_color"),
+            accent_color=d.get("accent_color"),
+            font_family=d.get("font_family"),
+            body_font_size=int(d.get("body_font_size", DEFAULT_LETTERHEAD.body_font_size)),
+            heading_font_size=int(d.get("heading_font_size", DEFAULT_LETTERHEAD.heading_font_size)),
+            footer_font_size=int(d.get("footer_font_size", DEFAULT_LETTERHEAD.footer_font_size)),
+            slip_layout=bool(d.get("slip_layout", DEFAULT_LETTERHEAD.slip_layout)),
+            header_compact=bool(d.get("header_compact", DEFAULT_LETTERHEAD.header_compact)),
         )
     except Exception:
         return DEFAULT_LETTERHEAD
