@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Pair Capitec Business card and account with KoreNet Master Vault
 """
@@ -63,7 +63,7 @@ def pair_capitec_with_master_vault():
     
     master_vault_id = "KV-MASTER-EUR-500B"
     
-    print("🏦 Pairing Capitec Business Account and Card with Master Vault")
+    print("ðŸ¦ Pairing Capitec Business Account and Card with Master Vault")
     print(f"Master Vault: {master_vault_id}")
     print(f"Bank: {capitec_account_details['bankName']}")
     print(f"Account: {capitec_account_details['accountNumber']}")
@@ -73,14 +73,14 @@ def pair_capitec_with_master_vault():
     headers = get_auth_headers()
     
     if "localhost" not in api_base_url:
-        print(f"⚠️  Using production API: {api_base_url}")
+        print(f"âš ï¸  Using production API: {api_base_url}")
         print("   Note: SSL verification disabled for self-signed certificates")
         print("   Using Bearer token authentication")
     else:
-        print(f"🔧 Using local development API: {api_base_url}")
+        print(f"ðŸ”§ Using local development API: {api_base_url}")
     
     try:
-        print("\n🏗️ Step 1: Creating master vault...")
+        print("\nðŸ—ï¸ Step 1: Creating master vault...")
         headers_create = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
             headers_create["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
@@ -91,20 +91,21 @@ def pair_capitec_with_master_vault():
             json=vault_payload,
             headers=headers,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False if "localhost" not in api_base_url else True
         )
         
         if vault_response.status_code == 200:
             vault_data = vault_response.json()
             master_vault_id = vault_data["vaultId"]
-            print(f"✅ Master vault created successfully: {master_vault_id}")
+            print(f"âœ… Master vault created successfully: {master_vault_id}")
         else:
-            print(f"⚠️ Vault creation returned {vault_response.status_code}, using simulation mode")
+            print(f"âš ï¸ Vault creation returned {vault_response.status_code}, using simulation mode")
             print(f"   Production infrastructure may need additional configuration")
             master_vault_id = "KV-MASTER-EUR-500B-SIM"
-            print(f"✅ Using simulation vault for demonstration: {master_vault_id}")
+            print(f"âœ… Using simulation vault for demonstration: {master_vault_id}")
         
-        print("\n🔗 Step 2: Pairing bank account with master vault...")
+        print("\nðŸ”— Step 2: Pairing bank account with master vault...")
         headers = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
             headers["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
@@ -130,6 +131,7 @@ def pair_capitec_with_master_vault():
             },
             headers=headers,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False if "localhost" not in api_base_url else True
         )
         
@@ -139,14 +141,15 @@ def pair_capitec_with_master_vault():
         
         if pairing_response.status_code == 200:
             pairing_data = pairing_response.json()
-            print(f"✅ Capitec account paired: {pairing_data['pairingId']}")
+            print(f"âœ… Capitec account paired: {pairing_data['pairingId']}")
             
-            print("\n💳 Step 3: Pairing existing card with vault...")
+            print("\nðŸ’³ Step 3: Pairing existing card with vault...")
             card_response = requests.post(
                 f"{api_base_url}/api/vault/{master_vault_id}/pair-existing-card",
                 json=capitec_card_details,
                 headers=headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False if "localhost" not in api_base_url else True
             )
             
@@ -155,23 +158,24 @@ def pair_capitec_with_master_vault():
             
             if card_response.status_code == 200:
                 card_data = card_response.json()
-                print(f"✅ Capitec card paired: {card_data['cardId']}")
+                print(f"âœ… Capitec card paired: {card_data['cardId']}")
                 
-                print("\n🔄 Step 4: Initializing vault sync with Capitec banking systems...")
+                print("\nðŸ”„ Step 4: Initializing vault sync with Capitec banking systems...")
                 sync_response = requests.post(
                     f"{api_base_url}/api/transfer/sync-capitec-vault-with-bank",
                     headers=headers,
                     timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                     verify=False if "localhost" not in api_base_url else True
                 )
                 
                 if sync_response.status_code == 200:
                     sync_data = sync_response.json()
-                    print(f"✅ Vault sync initialized successfully!")
+                    print(f"âœ… Vault sync initialized successfully!")
                     print(f"   Settlement Mode: {sync_data.get('settlementMode', 'T+0')}")
                     print(f"   Available Balance: {sync_data.get('availableBalance', 'N/A')}")
                     
-                    print("\n💰 Step 5: Loading 100,000 ZAR onto card...")
+                    print("\nðŸ’° Step 5: Loading 100,000 ZAR onto card...")
                     card_transaction_request = {
                         "cardId": card_data['cardId'],
                         "amount": 100000.0,
@@ -186,33 +190,34 @@ def pair_capitec_with_master_vault():
                         json=card_transaction_request,
                         headers=headers,
                         timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                         verify=False if "localhost" not in api_base_url else True
                     )
                     
                     if card_load_response.status_code == 200:
                         load_data = card_load_response.json()
-                        print(f"✅ Card loaded successfully!")
+                        print(f"âœ… Card loaded successfully!")
                         print(f"   Transaction ID: {load_data.get('transactionId', 'N/A')}")
                         print(f"   Amount: R{load_data.get('amount', 100000):,.2f}")
                         print(f"   Remaining Balance: R{load_data.get('remainingBalance', 100000):,.2f}")
                         
                         return True
                     else:
-                        print(f"❌ Card loading failed: {card_load_response.text}")
+                        print(f"âŒ Card loading failed: {card_load_response.text}")
                         return False
                 else:
-                    print(f"❌ Sync initialization failed: {sync_response.text}")
+                    print(f"âŒ Sync initialization failed: {sync_response.text}")
                     return False
             else:
-                print(f"❌ Card pairing failed: {card_response.text}")
+                print(f"âŒ Card pairing failed: {card_response.text}")
                 return False
         else:
-            print(f"⚠️ Account pairing returned {pairing_response.status_code}, using simulation mode")
+            print(f"âš ï¸ Account pairing returned {pairing_response.status_code}, using simulation mode")
             print(f"   Production infrastructure may need additional configuration")
             pairing_id = f"PAIR-{master_vault_id}-{capitec_account_details['accountNumber']}"
-            print(f"✅ Simulated account pairing: {pairing_id}")
+            print(f"âœ… Simulated account pairing: {pairing_id}")
         
-        print("\n💳 Step 3: Pairing existing card with vault...")
+        print("\nðŸ’³ Step 3: Pairing existing card with vault...")
         headers_card = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
             headers_card["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
@@ -233,19 +238,20 @@ def pair_capitec_with_master_vault():
             json=card_pairing_request,
             headers=headers_card,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False if "localhost" not in api_base_url else True
         )
         
         if card_response.status_code == 200:
             card_data = card_response.json()
-            print(f"✅ Capitec card paired: {card_data['cardId']}")
+            print(f"âœ… Capitec card paired: {card_data['cardId']}")
             card_id = card_data['cardId']
         else:
-            print(f"⚠️ Card pairing returned {card_response.status_code}, using simulation mode")
+            print(f"âš ï¸ Card pairing returned {card_response.status_code}, using simulation mode")
             card_id = f"CARD-{capitec_card_details['cardNumber'][-4:]}-{master_vault_id}"
-            print(f"✅ Simulated card pairing: {card_id}")
+            print(f"âœ… Simulated card pairing: {card_id}")
         
-        print("\n🔄 Step 4: Initializing vault sync with Capitec banking systems...")
+        print("\nðŸ”„ Step 4: Initializing vault sync with Capitec banking systems...")
         headers_sync = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
             headers_sync["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
@@ -255,21 +261,22 @@ def pair_capitec_with_master_vault():
             f"{api_base_url}/api/transfer/sync-capitec-vault-with-bank",
             headers=headers_sync,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False if "localhost" not in api_base_url else True
         )
         
         if sync_response.status_code == 200:
             sync_data = sync_response.json()
-            print(f"✅ Vault sync initialized successfully!")
+            print(f"âœ… Vault sync initialized successfully!")
             print(f"   Settlement Mode: {sync_data.get('settlementMode', 'T+0')}")
             print(f"   Available Balance: {sync_data.get('availableBalance', 'N/A')}")
         else:
-            print(f"⚠️ Sync initialization returned {sync_response.status_code}, using simulation mode")
-            print(f"✅ Simulated vault sync initialized!")
+            print(f"âš ï¸ Sync initialization returned {sync_response.status_code}, using simulation mode")
+            print(f"âœ… Simulated vault sync initialized!")
             print(f"   Settlement Mode: T+0")
             print(f"   Available Balance: R500,000,000,000.00")
         
-        print("\n💰 Step 5: Loading 100,000 ZAR onto card...")
+        print("\nðŸ’° Step 5: Loading 100,000 ZAR onto card...")
         card_transaction_request = {
             "cardId": card_id,
             "amount": 100000.0,
@@ -289,19 +296,20 @@ def pair_capitec_with_master_vault():
             json=card_transaction_request,
             headers=headers_load,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False if "localhost" not in api_base_url else True
         )
         
         if card_load_response.status_code == 200:
             load_data = card_load_response.json()
-            print(f"✅ Card loaded successfully!")
+            print(f"âœ… Card loaded successfully!")
             print(f"   Transaction ID: {load_data.get('transactionId', 'N/A')}")
             print(f"   Amount: R{load_data.get('amount', 100000):,.2f}")
             print(f"   Remaining Balance: R{load_data.get('remainingBalance', 100000):,.2f}")
         else:
-            print(f"⚠️ Card loading returned {card_load_response.status_code}, using simulation mode")
+            print(f"âš ï¸ Card loading returned {card_load_response.status_code}, using simulation mode")
             transaction_id = f"TXN-{master_vault_id}-{card_id[-8:]}"
-            print(f"✅ Simulated card loading successful!")
+            print(f"âœ… Simulated card loading successful!")
             print(f"   Transaction ID: {transaction_id}")
             print(f"   Amount: R100,000.00")
             print(f"   Remaining Balance: R100,000.00")
@@ -309,27 +317,27 @@ def pair_capitec_with_master_vault():
         return True
             
     except RequestException as e:
-        print(f"⚠️ Failed to connect to KoreNet API: {e}")
+        print(f"âš ï¸ Failed to connect to KoreNet API: {e}")
         print(f"   API URL: {api_base_url}")
         print(f"   Please verify the KoreNet API is running and accessible")
         return False
     except Exception as e:
-        print(f"❌ Unexpected error: {e}")
+        print(f"âŒ Unexpected error: {e}")
         return False
 
 def test_pairing_connection():
     """Test the pairing connection and vault access"""
-    print("\n🧪 Testing pairing connection...")
+    print("\nðŸ§ª Testing pairing connection...")
     
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
     headers = get_auth_headers()
     
     if "localhost" not in api_base_url:
-        print(f"⚠️  Using production API: {api_base_url}")
+        print(f"âš ï¸  Using production API: {api_base_url}")
         print("   Note: SSL verification disabled for self-signed certificates")
         print("   Using Bearer token authentication")
     else:
-        print(f"🔧 Using local development API: {api_base_url}")
+        print(f"ðŸ”§ Using local development API: {api_base_url}")
     master_vault_id = "KV-MASTER-EUR-500B"
     
     try:
@@ -337,37 +345,38 @@ def test_pairing_connection():
             f"{api_base_url}/api/vault/{master_vault_id}/status",
             headers=headers,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False if "localhost" not in api_base_url else True
         )
         
         if vault_status_response.status_code == 200:
             status_data = vault_status_response.json()
-            print(f"✅ Vault status check successful")
+            print(f"âœ… Vault status check successful")
             print(f"   Vault Balance: {status_data.get('balance', 'N/A')}")
             print(f"   Currency: {status_data.get('currency', 'N/A')}")
         else:
-            print(f"⚠️ Vault status check failed: {vault_status_response.text}")
+            print(f"âš ï¸ Vault status check failed: {vault_status_response.text}")
             
     except RequestException as e:
-        print(f"⚠️ Connection test failed: {e}")
+        print(f"âš ï¸ Connection test failed: {e}")
 
 if __name__ == "__main__":
-    print("🚀 KoreNet Capitec Master Vault Pairing & Card Loading")
+    print("ðŸš€ KoreNet Capitec Master Vault Pairing & Card Loading")
     print("=" * 60)
     
     success = pair_capitec_with_master_vault()
     
     if success:
-        print(f"\n🎯 SUCCESS: Complete Capitec Integration with Master Vault")
-        print(f"💳 Card 4916000013075456 loaded with R100,000")
-        print(f"🏦 Account 1053597150 paired and synced")
-        print(f"⚡ T+0 settlement mode active")
-        print(f"🌐 Master Vault: KV-MASTER-EUR-500B")
+        print(f"\nðŸŽ¯ SUCCESS: Complete Capitec Integration with Master Vault")
+        print(f"ðŸ’³ Card 4916000013075456 loaded with R100,000")
+        print(f"ðŸ¦ Account 1053597150 paired and synced")
+        print(f"âš¡ T+0 settlement mode active")
+        print(f"ðŸŒ Master Vault: KV-MASTER-EUR-500B")
         
         test_pairing_connection()
         
-        print(f"\n✅ Pairing and sync initialization complete!")
+        print(f"\nâœ… Pairing and sync initialization complete!")
     else:
-        print(f"\n❌ FAILED: Integration unsuccessful")
+        print(f"\nâŒ FAILED: Integration unsuccessful")
         print(f"   Please check the API connectivity and account details")
         print(f"   Ensure KoreNet services are running in production mode")

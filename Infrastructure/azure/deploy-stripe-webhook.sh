@@ -9,7 +9,7 @@ RESOURCE_GROUP="${RESOURCE_GROUP:-korenetprod}"
 ACR_NAME="${ACR_NAME:-korenetsacr}"
 AKS_CLUSTER="${AKS_CLUSTER:-akskoreneet}"
 KEY_VAULT="${KEY_VAULT:-koreconfigsa}"
-IMAGE_NAME="korenet/stripe-webhook"
+IMAGE_NAME="korenet/stripehook"
 IMAGE_TAG="${IMAGE_TAG:-$(date +%s)}"
 NAMESPACE="${NAMESPACE:-korenet}"
 
@@ -89,7 +89,7 @@ deploy_infrastructure() {
     
     az deployment group create \
         --resource-group "$RESOURCE_GROUP" \
-        --template-file "$SCRIPT_DIR/stripe-webhook-deployment.bicep" \
+        --template-file "$SCRIPT_DIR/stripehook-deployment.bicep" \
         --parameters \
             acrName="$ACR_NAME" \
             aksClusterName="$AKS_CLUSTER" \
@@ -119,7 +119,7 @@ create_secrets() {
     
     STRIPE_WEBHOOK_SECRET=$(az keyvault secret show \
         --vault-name "$KEY_VAULT" \
-        --name "stripe-webhook-secret" \
+        --name "stripehook-secret" \
         --query value -o tsv 2>/dev/null || echo "")
     
     if [[ -z "$STRIPE_WEBHOOK_SECRET" ]]; then
@@ -128,13 +128,13 @@ create_secrets() {
         
         az keyvault secret set \
             --vault-name "$KEY_VAULT" \
-            --name "stripe-webhook-secret" \
+            --name "stripehook-secret" \
             --value "$STRIPE_WEBHOOK_SECRET" >/dev/null
         
         success "Generated and stored new Stripe webhook secret"
     fi
     
-    kubectl create secret generic stripe-webhook-secrets \
+    kubectl create secret generic stripehook-secrets \
         --namespace="$NAMESPACE" \
         --from-literal=STRIPE_WEBHOOK_SECRET="$STRIPE_WEBHOOK_SECRET" \
         --from-literal=STRIPE_API_KEY="${STRIPE_API_KEY:-sk_test_placeholder}" \
@@ -148,8 +148,8 @@ deploy_helm_chart() {
     
     helm dependency update "$PROJECT_ROOT/Infrastructure/helm/korenet-umbrella" || warning "Failed to update Helm dependencies"
     
-    helm upgrade --install stripe-webhook \
-        "$PROJECT_ROOT/Infrastructure/helm/korenet-umbrella/charts/stripe-webhook" \
+    helm upgrade --install stripehook \
+        "$PROJECT_ROOT/Infrastructure/helm/korenet-umbrella/charts/stripehook" \
         --namespace="$NAMESPACE" \
         --set image.tag="$IMAGE_TAG" \
         --set image.repository="$ACR_NAME.azurecr.io/$IMAGE_NAME" \
@@ -163,11 +163,11 @@ verify_deployment() {
     log "Verifying deployment..."
     
     kubectl wait --for=condition=ready pod \
-        --selector=app.kubernetes.io/name=stripe-webhook \
+        --selector=app.kubernetes.io/name=stripehook \
         --namespace="$NAMESPACE" \
         --timeout=300s || error "Pods failed to become ready"
     
-    kubectl get ingress -n "$NAMESPACE" | grep stripe-webhook || warning "Ingress not found"
+    kubectl get ingress -n "$NAMESPACE" | grep stripehook || warning "Ingress not found"
     
     WEBHOOK_URL="https://stripe.korenet.cloud/health"
     if curl -f -s "$WEBHOOK_URL" >/dev/null 2>&1; then
@@ -198,7 +198,7 @@ main() {
     echo "1. Configure Stripe webhook endpoint: https://stripe.korenet.cloud/api/v1/webhooks/stripe-vault"
     echo "2. Update Stripe dashboard with webhook URL"
     echo "3. Test webhook with Stripe CLI: stripe listen --forward-to https://stripe.korenet.cloud/api/v1/webhooks/stripe-vault"
-    echo "4. Monitor logs: kubectl logs -f deployment/stripe-webhook -n $NAMESPACE"
+    echo "4. Monitor logs: kubectl logs -f deployment/stripehook -n $NAMESPACE"
 }
 
 main "$@"

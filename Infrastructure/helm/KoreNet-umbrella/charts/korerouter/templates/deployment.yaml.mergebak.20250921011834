@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/korerouter/templates/deployment.yaml
+  name: {{ include "koredoctor.fullname" . }}
+  labels:
+    {{- include "koredoctor.labels" . | nindent 4 }}
+========
+  name: {{ include "koreoracle.fullname" . }}
+  labels:
+    {{- include "koreoracle.labels" . | nindent 4 }}
+>>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/koreoracle/templates/deployment.yaml
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/korerouter/templates/deployment.yaml
+      {{- include "koredoctor.selectorLabels" . | nindent 6 }}
+========
+      {{- include "koreoracle.selectorLabels" . | nindent 6 }}
+>>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/koreoracle/templates/deployment.yaml
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/korerouter/templates/deployment.yaml
+        {{- include "koredoctor.selectorLabels" . | nindent 8 }}
+========
+        {{- include "koreoracle.selectorLabels" . | nindent 8 }}
+>>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/koreoracle/templates/deployment.yaml
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/korerouter/templates/deployment.yaml
+      serviceAccountName: {{ include "koredoctor.serviceAccountName" . }}
+========
+      serviceAccountName: {{ include "koreoracle.serviceAccountName" . }}
+>>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/koreoracle/templates/deployment.yaml
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 5008
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          env:
+            {{- toYaml .Values.env | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

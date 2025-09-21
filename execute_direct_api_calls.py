@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Execute comprehensive card resync via direct API calls using production JWT"""
 
 import requests
@@ -18,16 +18,16 @@ def fetch_jwt_token_from_azure():
         kv_url = f"https://{vault_name}.vault.azure.net"
         client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
         secret_value = client.get_secret(secret_name).value
-        print(f"✅ Retrieved JWT token from Azure Key Vault ({len(secret_value)} chars)")
+        print(f"âœ… Retrieved JWT token from Azure Key Vault ({len(secret_value)} chars)")
         return secret_value
     except Exception as e:
-        print(f"❌ Failed to fetch JWT token: {e}")
+        print(f"âŒ Failed to fetch JWT token: {e}")
         return None
 
 def execute_direct_api_call(endpoint, payload, description):
     """Execute direct API call with production JWT"""
-    print(f"\n🔄 {description}")
-    print(f"📍 Endpoint: {endpoint}")
+    print(f"\nðŸ”„ {description}")
+    print(f"ðŸ“ Endpoint: {endpoint}")
     
     token = fetch_jwt_token_from_azure()
     if not token:
@@ -44,7 +44,7 @@ def execute_direct_api_call(endpoint, payload, description):
         "audit_tags": "direct-api-production-execution"
     }
     
-    print(f"📦 Payload: {json.dumps(payload, indent=2)}")
+    print(f"ðŸ“¦ Payload: {json.dumps(payload, indent=2)}")
     
     try:
         api_endpoints = [
@@ -54,47 +54,48 @@ def execute_direct_api_call(endpoint, payload, description):
         
         for api_url in api_endpoints:
             try:
-                print(f"🔗 Trying: {api_url}")
+                print(f"ðŸ”— Trying: {api_url}")
                 response = requests.post(
                     api_url,
                     headers=headers,
                     json=payload,
                     timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                     verify=False
                 )
                 
-                print(f"📊 Status: {response.status_code}")
+                print(f"ðŸ“Š Status: {response.status_code}")
                 if response.text:
                     try:
                         response_json = response.json()
-                        print(f"📄 Response: {json.dumps(response_json, indent=2)}")
+                        print(f"ðŸ“„ Response: {json.dumps(response_json, indent=2)}")
                     except:
-                        print(f"📄 Response: {response.text}")
+                        print(f"ðŸ“„ Response: {response.text}")
                 
                 if response.status_code == 200:
-                    print(f"✅ {description} - SUCCESS")
+                    print(f"âœ… {description} - SUCCESS")
                     return True
                 elif response.status_code in [400, 401, 404]:
-                    print(f"⚠️ {description} - API Error: {response.status_code}")
+                    print(f"âš ï¸ {description} - API Error: {response.status_code}")
                     continue
                 else:
-                    print(f"⚠️ {description} - Unexpected status: {response.status_code}")
+                    print(f"âš ï¸ {description} - Unexpected status: {response.status_code}")
                     continue
                     
             except requests.exceptions.RequestException as e:
-                print(f"❌ Connection failed to {api_url}: {e}")
+                print(f"âŒ Connection failed to {api_url}: {e}")
                 continue
         
-        print(f"❌ {description} - All endpoints failed")
+        print(f"âŒ {description} - All endpoints failed")
         return False
         
     except Exception as e:
-        print(f"❌ {description} - Exception: {e}")
+        print(f"âŒ {description} - Exception: {e}")
         return False
 
 def execute_comprehensive_card_resync():
     """Execute comprehensive card resync operations via direct API calls"""
-    print("🚀 KoreNet Direct API Card Resync Execution")
+    print("ðŸš€ KoreNet Direct API Card Resync Execution")
     print("=" * 70)
     
     operations = []
@@ -173,24 +174,24 @@ def execute_comprehensive_card_resync():
         results.append((operation["description"], success))
     
     print("\n" + "=" * 70)
-    print("📊 DIRECT API EXECUTION RESULTS")
+    print("ðŸ“Š DIRECT API EXECUTION RESULTS")
     print("=" * 70)
     
     successful_operations = 0
     for description, success in results:
-        status = "✅ SUCCESS" if success else "❌ FAILED"
+        status = "âœ… SUCCESS" if success else "âŒ FAILED"
         print(f"{description}: {status}")
         if success:
             successful_operations += 1
     
-    print(f"\n🎯 Overall Result: {successful_operations}/{len(results)} operations successful")
+    print(f"\nðŸŽ¯ Overall Result: {successful_operations}/{len(results)} operations successful")
     
     if successful_operations > 0:
-        print("✅ Some operations executed successfully in production mode")
-        print("🔄 Card resync operations partially completed")
+        print("âœ… Some operations executed successfully in production mode")
+        print("ðŸ”„ Card resync operations partially completed")
     else:
-        print("❌ All operations failed - infrastructure may need attention")
-        print("💡 Consider alternative execution methods or infrastructure fixes")
+        print("âŒ All operations failed - infrastructure may need attention")
+        print("ðŸ’¡ Consider alternative execution methods or infrastructure fixes")
     
     return successful_operations > 0
 

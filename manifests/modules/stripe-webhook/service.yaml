@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: stripe-webhook
+  name: stripehook
   namespace: default
   labels:
-    app: stripe-webhook
+    app: stripehook
 spec:
   type: ClusterIP
   selector:
-    app: stripe-webhook
+    app: stripehook
   ports:
     - name: http
       port: 8080
