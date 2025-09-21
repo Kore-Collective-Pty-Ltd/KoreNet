@@ -28,11 +28,6 @@ namespace KoreDoctor.Module.Controllers
             try
             {
                 var diagnosis = await _diagnosticService.DiagnoseSystemHealthAsync();
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return Ok(new
                 {
                     Success = true,
@@ -56,11 +51,6 @@ namespace KoreDoctor.Module.Controllers
             try
             {
                 var diagnosis = await _diagnosticService.DiagnoseFATFComplianceAsync(koreId);
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return Ok(new
                 {
                     Success = true,
@@ -85,11 +75,6 @@ namespace KoreDoctor.Module.Controllers
             try
             {
                 var diagnosis = await _diagnosticService.DiagnoseValidatorHealthAsync(network);
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return Ok(new
                 {
                     Success = true,
@@ -114,11 +99,6 @@ namespace KoreDoctor.Module.Controllers
             try
             {
                 var treatmentPlan = await _treatmentService.PrescribeTreatmentAsync(diagnosis);
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return Ok(new
                 {
                     Success = true,
@@ -148,11 +128,6 @@ namespace KoreDoctor.Module.Controllers
                 }
 
                 var result = await _treatmentService.ExecuteTreatmentAsync(treatmentPlan);
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return Ok(new
                 {
                     Success = result.Success,
@@ -177,11 +152,6 @@ namespace KoreDoctor.Module.Controllers
             try
             {
                 var emergencyTreatment = await _treatmentService.CreateEmergencyTreatmentAsync(issueType, severity);
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return Ok(new
                 {
                     Success = true,
@@ -205,11 +175,6 @@ namespace KoreDoctor.Module.Controllers
             try
             {
                 var anomalies = await _diagnosticService.DetectAnomaliesAsync();
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 return Ok(new
                 {
                     Success = true,
@@ -236,11 +201,6 @@ namespace KoreDoctor.Module.Controllers
                 _logger.LogInformation($"Starting FATF Travel Rule cure for KoreID: {koreId}");
 
                 var diagnosis = await _diagnosticService.DiagnoseFATFComplianceAsync(koreId);
-<<<<<<< HEAD
-
-=======
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (diagnosis.OverallHealthScore == 100.0)
                 {
                     return Ok(new
@@ -268,13 +228,8 @@ namespace KoreDoctor.Module.Controllers
                         TreatmentId = treatmentPlan.TreatmentId,
                         StepsCompleted = executionResult.StepResults?.Count(s => s.Success) ?? 0
                     },
-<<<<<<< HEAD
                     Message = executionResult.Success
                         ? "FATF Travel Rule violation cured successfully"
-=======
-                    Message = executionResult.Success 
-                        ? "FATF Travel Rule violation cured successfully" 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         : "FATF cure failed - escalating to human surgeon",
                     DiagnosisDetails = diagnosis,
                     TreatmentDetails = treatmentPlan,

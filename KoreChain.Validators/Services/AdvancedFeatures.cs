@@ -47,20 +47,10 @@ namespace KoreChain.Validators.Services
                 IsValid = results.All(r => r.IsValid),
                 ConfidenceScore = results.Any() ? results.Average(r => r.ConfidenceScore) : 1.0
             };
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             foreach (var error in results.SelectMany(r => r.Errors))
             {
                 combinedResult.Errors.Add(error);
             }
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             foreach (var warning in results.SelectMany(r => r.Warnings))
             {
                 combinedResult.Warnings.Add(warning);
@@ -103,20 +93,10 @@ namespace KoreChain.Validators.Services
                 IsValid = results.All(r => r.IsValid),
                 ConfidenceScore = results.Any() ? results.Average(r => r.ConfidenceScore) : 1.0
             };
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             foreach (var error in results.SelectMany(r => r.Errors))
             {
                 combinedResult.Errors.Add(error);
             }
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             foreach (var warning in results.SelectMany(r => r.Warnings))
             {
                 combinedResult.Warnings.Add(warning);

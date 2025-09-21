@@ -7,20 +7,12 @@ using Xunit;
 
 namespace KoreNet.API.Tests
 {
-<<<<<<< HEAD
     public class KoreNowGlobalPatchIntegrationTest : IClassFixture<TestWebApplicationFactory>
-=======
-    public class KoreNowGlobalPatchIntegrationTest : IClassFixture<WebApplicationFactory<Program>>
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     {
         private readonly WebApplicationFactory<Program> _factory;
         private readonly HttpClient _client;
 
-<<<<<<< HEAD
         public KoreNowGlobalPatchIntegrationTest(TestWebApplicationFactory factory)
-=======
-        internal KoreNowGlobalPatchIntegrationTest(WebApplicationFactory<Program> factory)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             _factory = factory;
             _client = _factory.CreateClient();
@@ -30,11 +22,6 @@ namespace KoreNet.API.Tests
         public async Task GetBankOfCommonwealthConfig_ShouldReturnValidConfiguration()
         {
             var response = await _client.GetAsync("/api/korenow/bank-of-commonwealth/config");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var config = JsonSerializer.Deserialize<BankOfCommonwealthConfig>(content, new JsonSerializerOptions
@@ -46,11 +33,7 @@ namespace KoreNet.API.Tests
             Assert.Equal("Bank of Commonwealth", config.BankName);
             Assert.Equal("Montserrat, British West Indies", config.Domicile);
             Assert.Equal("L0004/2018", config.Registration);
-<<<<<<< HEAD
             Assert.Equal("250125a1/b231f4e5-840c-0a1b-03e8-001540009abc", config.KoreIdBinding.KoreId);
-=======
-            Assert.Equal("KORE-ID:COMMBANK-UK-MT", config.KoreIdBinding.KoreId);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             Assert.Equal("KOREVAULT-MT-13", config.KoreIdBinding.VaultId);
         }
 
@@ -58,11 +41,6 @@ namespace KoreNet.API.Tests
         public async Task InitializeKoreNowPatch7777_ShouldReturnSuccess()
         {
             var response = await _client.PostAsync("/api/korenow/initialize-patch-7777", null);
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(content);
@@ -76,11 +54,6 @@ namespace KoreNet.API.Tests
         public async Task GetCorrespondentAccounts_ShouldReturnAllAccounts()
         {
             var response = await _client.GetAsync("/api/korenow/correspondent-accounts");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var accounts = JsonSerializer.Deserialize<List<CorrespondentAccount>>(content, new JsonSerializerOptions
@@ -90,11 +63,6 @@ namespace KoreNet.API.Tests
 
             Assert.NotNull(accounts);
             Assert.True(accounts.Count >= 12); // Should have at least 12 correspondent accounts
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var usdAccount = accounts.FirstOrDefault(a => a.Currency == "USD" && a.Swift == "CHASUS33");
             Assert.NotNull(usdAccount);
             Assert.Equal("JPMorgan Chase Bank", usdAccount.Bank);
@@ -105,11 +73,6 @@ namespace KoreNet.API.Tests
         public async Task GetCorrespondentAccountsByCurrency_USD_ShouldReturnUSDAccounts()
         {
             var response = await _client.GetAsync("/api/korenow/correspondent-accounts/USD");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var accounts = JsonSerializer.Deserialize<List<CorrespondentAccount>>(content, new JsonSerializerOptions
@@ -126,11 +89,6 @@ namespace KoreNet.API.Tests
         public async Task GetLedgerMapping_ShouldGenerateCorrectMapping()
         {
             var response = await _client.GetAsync("/api/korenow/ledger-mapping?currency=EUR&bank=PIRAEUS&entity=BKCOM");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(content);
@@ -149,15 +107,8 @@ namespace KoreNet.API.Tests
                 Currency = "USD"
             };
 
-<<<<<<< HEAD
             var response = await _client.PostAsync("/api/korenow/validate-correspondent-account",
                 new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
-
-=======
-            var response = await _client.PostAsync("/api/korenow/validate-correspondent-account", 
-                new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(content);
@@ -176,15 +127,8 @@ namespace KoreNet.API.Tests
                 Currency = "USD"
             };
 
-<<<<<<< HEAD
             var response = await _client.PostAsync("/api/korenow/validate-correspondent-account",
                 new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
-
-=======
-            var response = await _client.PostAsync("/api/korenow/validate-correspondent-account", 
-                new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(content);
@@ -196,21 +140,11 @@ namespace KoreNet.API.Tests
         public async Task GetActivatedSystems_ShouldReturnAllSystems()
         {
             var response = await _client.GetAsync("/api/korenow/activated-systems");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(content);
 
             var systems = result.GetProperty("activatedSystems").EnumerateArray().Select(s => s.GetString()).ToList();
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             Assert.Contains("KoreSat", systems);
             Assert.Contains("KoreDoctor", systems);
             Assert.Contains("RumbleTPS", systems);
@@ -225,35 +159,20 @@ namespace KoreNet.API.Tests
         {
             var request = new
             {
-<<<<<<< HEAD
                 KoreId = "250125a1/b231f4e5-840c-0a1b-03e8-001540009abc",
-=======
-                KoreId = "KORE-ID:COMMBANK-UK-MT",
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 Amount = 1000.00m,
                 Currency = "USD",
                 TargetAccount = "123456789"
             };
 
-<<<<<<< HEAD
             var response = await _client.PostAsync("/api/korenow/process-payment",
                 new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
-
-=======
-            var response = await _client.PostAsync("/api/korenow/process-payment", 
-                new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(content);
 
             Assert.True(result.GetProperty("success").GetBoolean());
-<<<<<<< HEAD
             Assert.Equal("250125a1/b231f4e5-840c-0a1b-03e8-001540009abc", result.GetProperty("koreId").GetString());
-=======
-            Assert.Equal("KORE-ID:COMMBANK-UK-MT", result.GetProperty("koreId").GetString());
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             Assert.Equal(1000.00m, result.GetProperty("amount").GetDecimal());
             Assert.Equal("USD", result.GetProperty("currency").GetString());
             Assert.Equal("PROCESSED", result.GetProperty("status").GetString());
@@ -264,21 +183,11 @@ namespace KoreNet.API.Tests
         public async Task GetPaymentSystems_ShouldReturnAllIntegratedSystems()
         {
             var response = await _client.GetAsync("/api/korenow/payment-systems");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(content);
 
             var paymentSystems = result.GetProperty("paymentSystems").EnumerateArray().Select(s => s.GetString()).ToList();
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             Assert.Contains("SWIFT", paymentSystems);
             Assert.Contains("MT103", paymentSystems);
             Assert.Contains("SEPA", paymentSystems);
@@ -293,21 +202,11 @@ namespace KoreNet.API.Tests
         public async Task GetExchanges_ShouldReturnAllSyncedExchanges()
         {
             var response = await _client.GetAsync("/api/korenow/exchanges");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var result = JsonSerializer.Deserialize<JsonElement>(content);
 
             var exchanges = result.GetProperty("exchanges").EnumerateArray().Select(s => s.GetString()).ToList();
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             Assert.Contains("Binance", exchanges);
             Assert.Contains("Coinbase", exchanges);
             Assert.Contains("Huobi", exchanges);
@@ -323,11 +222,6 @@ namespace KoreNet.API.Tests
         public async Task GetKoreIdBinding_ShouldReturnCorrectBinding()
         {
             var response = await _client.GetAsync("/api/korenow/kore-id-binding");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
             var binding = JsonSerializer.Deserialize<KoreIdBinding>(content, new JsonSerializerOptions
@@ -337,11 +231,7 @@ namespace KoreNet.API.Tests
 
             Assert.NotNull(binding);
             Assert.Equal("Bank of Commonwealth", binding.Entity);
-<<<<<<< HEAD
             Assert.Equal("250125a1/b231f4e5-840c-0a1b-03e8-001540009abc", binding.KoreId);
-=======
-            Assert.Equal("KORE-ID:COMMBANK-UK-MT", binding.KoreId);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             Assert.Equal("KOREVAULT-MT-13", binding.VaultId);
         }
 
@@ -350,11 +240,7 @@ namespace KoreNet.API.Tests
         {
             using var scope = _factory.Services.CreateScope();
             var service = scope.ServiceProvider.GetService<IKoreNowGlobalPatchService>();
-<<<<<<< HEAD
 
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             Assert.NotNull(service);
             Assert.IsType<KoreNowGlobalPatchService>(service);
         }
