@@ -201,10 +201,7 @@ namespace KoreMesh.Module.Services
         public async Task<QuantumEntanglementResponse> InitiateQuantumEntanglementAsync(QuantumEntanglementRequest request)
         {
             var entanglementKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("QuantumEntanglementInitiation", new
             {
                 initiatorKoreId = request.InitiatorKoreId,
@@ -214,10 +211,7 @@ namespace KoreMesh.Module.Services
                 quantumProtocol = request.QuantumProtocol
             });
 
-<<<<<<< HEAD
             _logger.LogInformation("Initiating quantum entanglement {EntanglementKoreId} between {InitiatorKoreId} and {TargetKoreId}",
-            _logger.LogInformation("Initiating quantum entanglement {EntanglementKoreId} between {InitiatorKoreId} and {TargetKoreId}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 entanglementKoreId, request.InitiatorKoreId, request.TargetKoreId);
 
             var quantumKey = await GenerateQuantumKeyAsync(request.QuantumProtocol, request.KeyLength);
@@ -255,10 +249,7 @@ namespace KoreMesh.Module.Services
         public async Task<ConsensusValidationResponse> ValidateConsensusAsync(ConsensusValidationRequest request)
         {
             var validationKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("ConsensusValidation", new
             {
                 validatorKoreId = request.ValidatorKoreId,
@@ -268,10 +259,7 @@ namespace KoreMesh.Module.Services
                 validatorCount = request.ValidatorSignatures.Count
             });
 
-<<<<<<< HEAD
             _logger.LogInformation("Validating consensus {ConsensusKoreId} using {ConsensusAlgorithm} with {ValidatorCount} validators",
-            _logger.LogInformation("Validating consensus {ConsensusKoreId} using {ConsensusAlgorithm} with {ValidatorCount} validators", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 request.ConsensusKoreId, request.ConsensusAlgorithm, request.ValidatorSignatures.Count);
 
             var validatorResults = new List<ValidatorResult>();

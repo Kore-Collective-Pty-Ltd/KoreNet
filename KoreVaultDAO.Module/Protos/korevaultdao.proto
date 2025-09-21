@@ -140,17 +140,6 @@ message GovernanceVoteResponse {
   string status_message = 7;
 }
 
-<<<<<<< HEAD
-=======
-message AssetTokenizationRequest {
-  string asset_kore_id = 1; // Asset KoreID
-  string asset_class = 2; // "SOVEREIGN_CREDIT", "DIGITAL_GOLD", "REAL_ESTATE", "COMMODITY"
-  double asset_value = 3;
-  string currency = 4;
-  string tokenization_standard = 5; // "ERC20", "ERC721", "SPL", "KORE_NATIVE"
-  repeated string regulatory_compliance = 6;
-}
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
 message AssetTokenizationResponse {
   string tokenization_kore_id = 1; // Tokenization KoreID
@@ -181,7 +170,6 @@ message DigitalGoldResponse {
   string audit_hash = 6;
   string vault_receipt = 7;
   string status_message = 8;
-<<<<<<< HEAD
   string token_contract_address = 9;
   string token_id = 10;
   string tokenization_status = 11; // "TOKENIZED", "PENDING", "FAILED"
@@ -189,15 +177,6 @@ message DigitalGoldResponse {
   string blockchain_network = 13;
   string custody_proof = 14;
   string tokenization_timestamp = 15;
-=======
-  string token_contract_address = 2;
-  string token_id = 3;
-  string tokenization_status = 4; // "TOKENIZED", "PENDING", "FAILED"
-  double total_supply = 5;
-  string blockchain_network = 6;
-  string custody_proof = 7;
-  string tokenization_timestamp = 8;
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 }
 
 message TokenizationStatusRequest {
