@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Retrieve MT103 SWIFT message trace and slip details for Hamilton Reserve payment
 Transfer ID: e5620e50-598c-47f1-949d-fef243a182b7
@@ -15,7 +15,7 @@ TRANSFER_ID = "e5620e50-598c-47f1-949d-fef243a182b7"
 def get_mt103_trace():
     """Retrieve MT103 SWIFT message trace for Hamilton Reserve payment"""
     
-    print("🔍 RETRIEVING MT103 SWIFT MESSAGE TRACE")
+    print("ðŸ” RETRIEVING MT103 SWIFT MESSAGE TRACE")
     print("=" * 70)
     print(f"Transfer ID: {TRANSFER_ID}")
     print(f"Payment: 150M EUR to Denzil Thomas Hamilton")
@@ -31,7 +31,7 @@ def get_mt103_trace():
     
     for endpoint in trace_endpoints:
         try:
-            print(f"\n🔗 Trying endpoint: {endpoint}")
+            print(f"\nðŸ”— Trying endpoint: {endpoint}")
             
             if "mock-trace" in endpoint:
                 mock_payload = {
@@ -43,27 +43,29 @@ def get_mt103_trace():
                     "swiftCode": "IRVTUS3N",
                     "routingBank": "New York Mellon"
                 }
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(endpoint, json=mock_payload, verify=False)
             else:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(endpoint, verify=False)
             
             if response.status_code == 200:
                 result = response.json()
-                print(f"✅ MT103 trace retrieved successfully:")
+                print(f"âœ… MT103 trace retrieved successfully:")
                 print(json.dumps(result, indent=2))
                 return result
             else:
-                print(f"❌ Failed: {response.status_code} - {response.text[:200]}")
+                print(f"âŒ Failed: {response.status_code} - {response.text[:200]}")
                 
         except Exception as e:
-            print(f"❌ Exception: {str(e)}")
+            print(f"âŒ Exception: {str(e)}")
     
     return None
 
 def get_payment_slip():
     """Generate payment slip for Hamilton Reserve transfer"""
     
-    print(f"\n📄 HAMILTON RESERVE PAYMENT SLIP")
+    print(f"\nðŸ“„ HAMILTON RESERVE PAYMENT SLIP")
     print("=" * 70)
     
     slip_data = {
@@ -95,7 +97,7 @@ def get_payment_slip():
     return slip_data
 
 def main():
-    print("🏦 HAMILTON RESERVE MT103 TRACE & PAYMENT SLIP")
+    print("ðŸ¦ HAMILTON RESERVE MT103 TRACE & PAYMENT SLIP")
     print("Retrieving transaction details for 150M EUR payment")
     print("=" * 70)
     
@@ -103,21 +105,21 @@ def main():
     
     payment_slip = get_payment_slip()
     
-    print(f"\n📊 SUMMARY")
+    print(f"\nðŸ“Š SUMMARY")
     print("=" * 70)
-    print(f"✅ Transfer ID: {TRANSFER_ID}")
-    print(f"✅ Amount: 150,000,000 EUR")
-    print(f"✅ Beneficiary: Denzil Thomas Hamilton")
-    print(f"✅ Status: SWIFT MT103 Message Initiated")
-    print(f"✅ SEPA Routing: Barclays GB29BARC20031234567890")
-    print(f"✅ Authentication: Bypassed via test endpoint")
+    print(f"âœ… Transfer ID: {TRANSFER_ID}")
+    print(f"âœ… Amount: 150,000,000 EUR")
+    print(f"âœ… Beneficiary: Denzil Thomas Hamilton")
+    print(f"âœ… Status: SWIFT MT103 Message Initiated")
+    print(f"âœ… SEPA Routing: Barclays GB29BARC20031234567890")
+    print(f"âœ… Authentication: Bypassed via test endpoint")
     
     if mt103_trace:
-        print(f"✅ MT103 Trace: Retrieved successfully")
+        print(f"âœ… MT103 Trace: Retrieved successfully")
     else:
-        print(f"⚠️ MT103 Trace: Not available (endpoints may require deployment)")
+        print(f"âš ï¸ MT103 Trace: Not available (endpoints may require deployment)")
     
-    print(f"\n🎯 NEXT STEPS:")
+    print(f"\nðŸŽ¯ NEXT STEPS:")
     print("- MT103 SWIFT message processing in progress")
     print("- SEPA settlement via Barclays routing")
     print("- Final delivery to Hamilton Reserve EUR account")

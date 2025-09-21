@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Test script using the exact JWT token provided by the user
 """
@@ -17,7 +17,7 @@ def test_with_user_token():
     ]
     
     for vault_id in vault_ids:
-        print(f"\n🔍 Testing vault ID: {vault_id}")
+        print(f"\nðŸ” Testing vault ID: {vault_id}")
         
         headers = {
             'Authorization': f'Bearer {user_jwt_token}',
@@ -28,21 +28,22 @@ def test_with_user_token():
         balance_url = f"{api_url}/vault/{vault_id}/balance"
         
         try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             response = requests.get(balance_url, headers=headers, timeout=30, verify=False)
             
             print(f"Status code: {response.status_code}")
             print(f"Response: {response.text}")
             
             if response.status_code == 200:
-                print("✅ SUCCESS: Vault balance check successful")
+                print("âœ… SUCCESS: Vault balance check successful")
                 return True
             else:
-                print("❌ FAILED: Vault balance check failed")
+                print("âŒ FAILED: Vault balance check failed")
                 
         except Exception as e:
-            print(f"❌ ERROR: {str(e)}")
+            print(f"âŒ ERROR: {str(e)}")
     
-    print(f"\n🔍 Testing get-vaults endpoint")
+    print(f"\nðŸ” Testing get-vaults endpoint")
     
     headers = {
         'Authorization': f'Bearer {user_jwt_token}',
@@ -53,30 +54,31 @@ def test_with_user_token():
     vaults_url = f"{api_url}/vault/get-vaults"
     
     try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         response = requests.get(vaults_url, headers=headers, timeout=30, verify=False)
         
         print(f"Status code: {response.status_code}")
         print(f"Response: {response.text[:500]}...")  # Truncate long responses
         
         if response.status_code == 200:
-            print("✅ SUCCESS: Get vaults successful")
+            print("âœ… SUCCESS: Get vaults successful")
             return True
         else:
-            print("❌ FAILED: Get vaults failed")
+            print("âŒ FAILED: Get vaults failed")
             
     except Exception as e:
-        print(f"❌ ERROR: {str(e)}")
+        print(f"âŒ ERROR: {str(e)}")
     
     return False
 
 if __name__ == "__main__":
     print("=" * 80)
-    print("🔐 Testing with User's JWT Token")
+    print("ðŸ” Testing with User's JWT Token")
     print("=" * 80)
     
     success = test_with_user_token()
     
     if success:
-        print("\n✅ Authentication successful! Ready to run USDT purchase.")
+        print("\nâœ… Authentication successful! Ready to run USDT purchase.")
     else:
-        print("\n❌ Authentication failed. Need to investigate further.")
+        print("\nâŒ Authentication failed. Need to investigate further.")

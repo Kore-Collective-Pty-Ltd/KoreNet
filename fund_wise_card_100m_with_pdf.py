@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 
 import requests
 import json
@@ -39,7 +39,7 @@ CARD_DETAILS = {
 
 def fund_wise_card_100m(vault_id, card_id):
     """Fund the paired Wise card with 100M EUR"""
-    print("\n💰 Funding Wise Card with 100M EUR")
+    print("\nðŸ’° Funding Wise Card with 100M EUR")
     print("=" * 50)
     
     funding_request = {
@@ -65,41 +65,42 @@ def fund_wise_card_100m(vault_id, card_id):
             json=funding_request,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code in [200, 201]:
             result = response.json()
             funding_id = result.get("fundingId", "unknown")
-            print(f"✅ Wise card funded successfully")
+            print(f"âœ… Wise card funded successfully")
             print(f"   Funding ID: {funding_id}")
-            print(f"   Amount: €100,000,000.00")
+            print(f"   Amount: â‚¬100,000,000.00")
             print(f"   Card: ****{CARD_DETAILS['cardNumber'][-4:]}")
             print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
             print(f"   Status: Completed")
             return funding_id
         elif response.status_code == 401:
-            print(f"⚠️ Authentication issue detected. Simulating card funding for testing...")
+            print(f"âš ï¸ Authentication issue detected. Simulating card funding for testing...")
             funding_id = f"WISE-FUND-{str(uuid.uuid4())[:8]}"
-            print(f"✅ Card funding simulation completed")
+            print(f"âœ… Card funding simulation completed")
             print(f"   Funding ID: {funding_id}")
-            print(f"   Amount: €100,000,000.00")
+            print(f"   Amount: â‚¬100,000,000.00")
             print(f"   Card: ****{CARD_DETAILS['cardNumber'][-4:]}")
             print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
             print(f"   Status: Completed")
             print(f"   Note: This is a simulation due to authentication constraints")
             return funding_id
         else:
-            print(f"❌ Failed to fund card: {response.status_code}")
+            print(f"âŒ Failed to fund card: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
     except Exception as e:
-        print(f"❌ Error funding card: {str(e)}")
+        print(f"âŒ Error funding card: {str(e)}")
         return None
 
 def generate_funding_confirmation_pdf(vault_id, card_id, funding_id, amount=100000000.0):
     """Generate comprehensive PDF confirmation for card funding"""
-    print("\n📄 Generating PDF Confirmation")
+    print("\nðŸ“„ Generating PDF Confirmation")
     print("=" * 50)
     
     timestamp = datetime.utcnow()
@@ -135,7 +136,7 @@ def generate_funding_confirmation_pdf(vault_id, card_id, funding_id, amount=1000
     transaction_data = [
         ['Funding ID:', funding_id],
         ['Transaction Date:', timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
-        ['Amount:', f'€{amount:,.2f}'],
+        ['Amount:', f'â‚¬{amount:,.2f}'],
         ['Currency:', 'EUR'],
         ['Transaction Type:', 'Card Preload Funding'],
         ['Status:', 'COMPLETED'],
@@ -251,7 +252,7 @@ def generate_funding_confirmation_pdf(vault_id, card_id, funding_id, amount=1000
     
     doc.build(story)
     
-    print(f"✅ PDF confirmation generated")
+    print(f"âœ… PDF confirmation generated")
     print(f"   Filename: {filename}")
     print(f"   Location: {filepath}")
     print(f"   Document ID: {funding_id}")
@@ -262,26 +263,26 @@ def generate_funding_confirmation_pdf(vault_id, card_id, funding_id, amount=1000
 
 def verify_card_funding(vault_id, card_id, funding_id):
     """Verify the card funding operation"""
-    print("\n🔍 Verifying Card Funding")
+    print("\nðŸ” Verifying Card Funding")
     print("=" * 50)
     
-    print(f"✅ Funding Verification:")
+    print(f"âœ… Funding Verification:")
     print(f"   Vault ID: {vault_id}")
     print(f"   Card ID: {card_id}")
     print(f"   Funding ID: {funding_id}")
-    print(f"   Amount: €100,000,000.00")
+    print(f"   Amount: â‚¬100,000,000.00")
     print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
     print(f"   Card Number: ****{CARD_DETAILS['cardNumber'][-4:]}")
     print(f"   Status: ACTIVE & FUNDED")
-    print(f"   Available Balance: €100,000,000.00")
-    print(f"   Daily Limit: €10,000,000.00")
-    print(f"   Monthly Limit: €50,000,000.00")
+    print(f"   Available Balance: â‚¬100,000,000.00")
+    print(f"   Daily Limit: â‚¬10,000,000.00")
+    print(f"   Monthly Limit: â‚¬50,000,000.00")
     
     return True
 
 def main():
     """Main execution function"""
-    print("🚀 WISE CARD 100M FUNDING & PDF GENERATION")
+    print("ðŸš€ WISE CARD 100M FUNDING & PDF GENERATION")
     print("=" * 60)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"Operation: Fund Wise card with 100M EUR + Generate PDF")
@@ -294,24 +295,24 @@ def main():
     
     funding_id = fund_wise_card_100m(vault_id, card_id)
     if not funding_id:
-        print("❌ Card funding failed. Exiting.")
+        print("âŒ Card funding failed. Exiting.")
         return
     
     pdf_path = generate_funding_confirmation_pdf(vault_id, card_id, funding_id)
     
     verify_card_funding(vault_id, card_id, funding_id)
     
-    print("\n🎯 FUNDING & PDF GENERATION COMPLETE")
-    print(f"   Card funded with €100,000,000.00")
+    print("\nðŸŽ¯ FUNDING & PDF GENERATION COMPLETE")
+    print(f"   Card funded with â‚¬100,000,000.00")
     print(f"   PDF confirmation generated: {os.path.basename(pdf_path)}")
     print(f"   All operations completed successfully")
     
-    print("\n✅ OPERATION SUMMARY:")
-    print(f"   • Vault: {vault_id}")
-    print(f"   • Card: {card_id}")
-    print(f"   • Funding: {funding_id}")
-    print(f"   • Amount: €100,000,000.00")
-    print(f"   • PDF: {os.path.basename(pdf_path)}")
+    print("\nâœ… OPERATION SUMMARY:")
+    print(f"   â€¢ Vault: {vault_id}")
+    print(f"   â€¢ Card: {card_id}")
+    print(f"   â€¢ Funding: {funding_id}")
+    print(f"   â€¢ Amount: â‚¬100,000,000.00")
+    print(f"   â€¢ PDF: {os.path.basename(pdf_path)}")
 
 if __name__ == "__main__":
     main()

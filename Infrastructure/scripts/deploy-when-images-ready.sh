@@ -45,7 +45,7 @@ while [[ $(date +%s) -lt $deadline ]]; do
   for r in \
     "korenet/api" \
     "korenet/korevault-module" \
-    "korenet/stripe-webhook" \
+    "korenet/stripehook" \
     "korenet/korebridge-module" \
     "korenet/bitcoin-service" \
     "korenet/treasury" \

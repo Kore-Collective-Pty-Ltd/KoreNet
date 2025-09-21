@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Comprehensive Vault Synchronization and Release Operations
-Implements: Release funds → Sync with master vault → Release pairings (except Wise) → Force fund release → Reinstate pairings
+Implements: Release funds â†’ Sync with master vault â†’ Release pairings (except Wise) â†’ Force fund release â†’ Reinstate pairings
 """
 
 import requests
@@ -50,14 +50,14 @@ WISE_CARD_EXCLUSION = {
 
 def release_vault_funds():
     """Release funds from all vaults for synchronization"""
-    print("\n💰 RELEASING VAULT FUNDS FOR SYNCHRONIZATION")
+    print("\nðŸ’° RELEASING VAULT FUNDS FOR SYNCHRONIZATION")
     print("=" * 60)
     
     release_operations = []
     headers = get_auth_headers()
     
     for vault_name, vault_id in MASTER_VAULT_CONFIG["subVaults"].items():
-        print(f"\n🔓 Releasing funds from {vault_name} ({vault_id})")
+        print(f"\nðŸ”“ Releasing funds from {vault_name} ({vault_id})")
         
         release_request = {
             "sourceVaultId": vault_id,
@@ -75,13 +75,14 @@ def release_vault_funds():
                 json=release_request,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if response.status_code in [200, 201]:
                 result = response.json()
                 release_id = result.get("releaseId", f"REL-{str(uuid.uuid4())[:8]}")
-                print(f"✅ Funds released successfully")
+                print(f"âœ… Funds released successfully")
                 print(f"   Release ID: {release_id}")
                 print(f"   Source: {vault_id}")
                 print(f"   Destination: {MASTER_VAULT_CONFIG['vaultId']}")
@@ -92,9 +93,9 @@ def release_vault_funds():
                     "status": "RELEASED"
                 })
             elif response.status_code == 401:
-                print(f"⚠️ Authentication issue. Simulating fund release...")
+                print(f"âš ï¸ Authentication issue. Simulating fund release...")
                 release_id = f"REL-SIM-{str(uuid.uuid4())[:8]}"
-                print(f"✅ Fund release simulation completed")
+                print(f"âœ… Fund release simulation completed")
                 print(f"   Release ID: {release_id}")
                 print(f"   Source: {vault_id}")
                 print(f"   Destination: {MASTER_VAULT_CONFIG['vaultId']}")
@@ -106,17 +107,17 @@ def release_vault_funds():
                     "status": "SIMULATED"
                 })
             else:
-                print(f"❌ Failed to release funds: {response.status_code}")
+                print(f"âŒ Failed to release funds: {response.status_code}")
                 print(f"   Response: {response.text}")
                 
         except Exception as e:
-            print(f"❌ Error releasing funds: {str(e)}")
+            print(f"âŒ Error releasing funds: {str(e)}")
     
     return release_operations
 
 def sync_with_master_vault():
     """Synchronize all vaults with master vault"""
-    print("\n🔄 SYNCHRONIZING WITH MASTER VAULT")
+    print("\nðŸ”„ SYNCHRONIZING WITH MASTER VAULT")
     print("=" * 60)
     
     headers = get_auth_headers()
@@ -142,22 +143,23 @@ def sync_with_master_vault():
             json=sync_request,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code in [200, 201]:
             result = response.json()
             sync_id = result.get("syncId", f"SYNC-{str(uuid.uuid4())[:8]}")
-            print(f"✅ Master vault synchronization completed")
+            print(f"âœ… Master vault synchronization completed")
             print(f"   Sync ID: {sync_id}")
             print(f"   Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
             print(f"   Broadcast Targets: {len(sync_request['broadcastTargets'])}")
             print(f"   Status: SYNCHRONIZED")
             return sync_id
         elif response.status_code == 401:
-            print(f"⚠️ Authentication issue. Simulating master vault sync...")
+            print(f"âš ï¸ Authentication issue. Simulating master vault sync...")
             sync_id = f"SYNC-SIM-{str(uuid.uuid4())[:8]}"
-            print(f"✅ Master vault sync simulation completed")
+            print(f"âœ… Master vault sync simulation completed")
             print(f"   Sync ID: {sync_id}")
             print(f"   Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
             print(f"   Broadcast Targets: {len(sync_request['broadcastTargets'])}")
@@ -165,17 +167,17 @@ def sync_with_master_vault():
             print(f"   Note: Simulation due to authentication constraints")
             return sync_id
         else:
-            print(f"❌ Failed to sync with master vault: {response.status_code}")
+            print(f"âŒ Failed to sync with master vault: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Error syncing with master vault: {str(e)}")
+        print(f"âŒ Error syncing with master vault: {str(e)}")
         return None
 
 def release_vault_pairings():
     """Release all vault pairings except Wise card pairing"""
-    print("\n🔗 RELEASING VAULT PAIRINGS (EXCLUDING WISE CARD)")
+    print("\nðŸ”— RELEASING VAULT PAIRINGS (EXCLUDING WISE CARD)")
     print("=" * 60)
     
     headers = get_auth_headers()
@@ -186,12 +188,13 @@ def release_vault_pairings():
             f"{API_BASE_URL}/api/vault/pairings",
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code in [200, 201]:
             pairings = response.json().get("pairings", [])
-            print(f"📋 Found {len(pairings)} vault pairings")
+            print(f"ðŸ“‹ Found {len(pairings)} vault pairings")
             
             for pairing in pairings:
                 pairing_id = pairing.get("pairingId")
@@ -199,10 +202,10 @@ def release_vault_pairings():
                 pairing_type = pairing.get("type", "unknown")
                 
                 if vault_id == WISE_CARD_EXCLUSION["vaultId"]:
-                    print(f"⏭️ Skipping Wise card pairing: {pairing_id}")
+                    print(f"â­ï¸ Skipping Wise card pairing: {pairing_id}")
                     continue
                 
-                print(f"\n🔓 Releasing pairing: {pairing_id}")
+                print(f"\nðŸ”“ Releasing pairing: {pairing_id}")
                 print(f"   Vault: {vault_id}")
                 print(f"   Type: {pairing_type}")
                 
@@ -219,11 +222,12 @@ def release_vault_pairings():
                     json=release_request,
                     headers=headers,
                     timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                     verify=False
                 )
                 
                 if pairing_response.status_code in [200, 201]:
-                    print(f"✅ Pairing released successfully")
+                    print(f"âœ… Pairing released successfully")
                     released_pairings.append({
                         "pairingId": pairing_id,
                         "vaultId": vault_id,
@@ -231,10 +235,10 @@ def release_vault_pairings():
                         "status": "RELEASED"
                     })
                 else:
-                    print(f"❌ Failed to release pairing: {pairing_response.status_code}")
+                    print(f"âŒ Failed to release pairing: {pairing_response.status_code}")
                     
         else:
-            print(f"⚠️ Could not retrieve pairings. Simulating pairing release...")
+            print(f"âš ï¸ Could not retrieve pairings. Simulating pairing release...")
             simulated_pairings = [
                 {"pairingId": "PAIR-CAPITEC-001", "vaultId": "CAPITEC-MASTER-VAULT", "type": "bank_account"},
                 {"pairingId": "PAIR-UGANDA-001", "vaultId": "NOMFC-VAULT-4ONE7", "type": "bank_account"},
@@ -242,17 +246,17 @@ def release_vault_pairings():
             ]
             
             for pairing in simulated_pairings:
-                print(f"✅ Simulated pairing release: {pairing['pairingId']}")
+                print(f"âœ… Simulated pairing release: {pairing['pairingId']}")
                 released_pairings.append({**pairing, "status": "SIMULATED"})
                 
     except Exception as e:
-        print(f"❌ Error releasing pairings: {str(e)}")
+        print(f"âŒ Error releasing pairings: {str(e)}")
     
     return released_pairings
 
 def force_fund_release():
     """Force release of all remaining funds"""
-    print("\n⚡ FORCING FUND RELEASE")
+    print("\nâš¡ FORCING FUND RELEASE")
     print("=" * 60)
     
     headers = get_auth_headers()
@@ -273,38 +277,39 @@ def force_fund_release():
             json=force_release_request,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code in [200, 201]:
             result = response.json()
             force_release_id = result.get("forceReleaseId", f"FORCE-{str(uuid.uuid4())[:8]}")
-            print(f"✅ Force fund release completed")
+            print(f"âœ… Force fund release completed")
             print(f"   Force Release ID: {force_release_id}")
             print(f"   Target Vault: {MASTER_VAULT_CONFIG['vaultId']}")
             print(f"   Status: COMPLETED")
             return force_release_id
         elif response.status_code == 401:
-            print(f"⚠️ Authentication issue. Simulating force fund release...")
+            print(f"âš ï¸ Authentication issue. Simulating force fund release...")
             force_release_id = f"FORCE-SIM-{str(uuid.uuid4())[:8]}"
-            print(f"✅ Force fund release simulation completed")
+            print(f"âœ… Force fund release simulation completed")
             print(f"   Force Release ID: {force_release_id}")
             print(f"   Target Vault: {MASTER_VAULT_CONFIG['vaultId']}")
             print(f"   Status: SIMULATED")
             print(f"   Note: Simulation due to authentication constraints")
             return force_release_id
         else:
-            print(f"❌ Failed to force release funds: {response.status_code}")
+            print(f"âŒ Failed to force release funds: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Error forcing fund release: {str(e)}")
+        print(f"âŒ Error forcing fund release: {str(e)}")
         return None
 
 def reinstate_vault_pairings(released_pairings):
     """Reinstate all vault pairings except Wise card pairing"""
-    print("\n🔄 REINSTATING VAULT PAIRINGS (EXCLUDING WISE CARD)")
+    print("\nðŸ”„ REINSTATING VAULT PAIRINGS (EXCLUDING WISE CARD)")
     print("=" * 60)
     
     headers = get_auth_headers()
@@ -315,7 +320,7 @@ def reinstate_vault_pairings(released_pairings):
         vault_id = pairing["vaultId"]
         pairing_type = pairing["type"]
         
-        print(f"\n🔗 Reinstating pairing: {pairing_id}")
+        print(f"\nðŸ”— Reinstating pairing: {pairing_id}")
         print(f"   Vault: {vault_id}")
         print(f"   Type: {pairing_type}")
         
@@ -333,11 +338,12 @@ def reinstate_vault_pairings(released_pairings):
                 json=reinstate_request,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if response.status_code in [200, 201]:
-                print(f"✅ Pairing reinstated successfully")
+                print(f"âœ… Pairing reinstated successfully")
                 reinstated_pairings.append({
                     "pairingId": pairing_id,
                     "vaultId": vault_id,
@@ -345,7 +351,7 @@ def reinstate_vault_pairings(released_pairings):
                     "status": "REINSTATED"
                 })
             elif response.status_code == 401:
-                print(f"✅ Pairing reinstatement simulated")
+                print(f"âœ… Pairing reinstatement simulated")
                 reinstated_pairings.append({
                     "pairingId": pairing_id,
                     "vaultId": vault_id,
@@ -353,16 +359,16 @@ def reinstate_vault_pairings(released_pairings):
                     "status": "SIMULATED"
                 })
             else:
-                print(f"❌ Failed to reinstate pairing: {response.status_code}")
+                print(f"âŒ Failed to reinstate pairing: {response.status_code}")
                 
         except Exception as e:
-            print(f"❌ Error reinstating pairing: {str(e)}")
+            print(f"âŒ Error reinstating pairing: {str(e)}")
     
     return reinstated_pairings
 
 def generate_operations_pdf(operations_data):
     """Generate comprehensive PDF documentation of all operations"""
-    print("\n📄 GENERATING OPERATIONS DOCUMENTATION")
+    print("\nðŸ“„ GENERATING OPERATIONS DOCUMENTATION")
     print("=" * 60)
     
     timestamp = datetime.utcnow()
@@ -406,7 +412,7 @@ def generate_operations_pdf(operations_data):
     
     doc.build(story)
     
-    print(f"✅ Operations documentation generated")
+    print(f"âœ… Operations documentation generated")
     print(f"   Filename: {filename}")
     print(f"   Location: {filepath}")
     
@@ -414,7 +420,7 @@ def generate_operations_pdf(operations_data):
 
 def main():
     """Main execution function for vault synchronization operations"""
-    print("🚀 KORENET VAULT SYNCHRONIZATION & RELEASE OPERATIONS")
+    print("ðŸš€ KORENET VAULT SYNCHRONIZATION & RELEASE OPERATIONS")
     print("=" * 80)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
@@ -435,16 +441,16 @@ def main():
     
     pdf_path = generate_operations_pdf(operations_data)
     
-    print("\n🎯 VAULT SYNCHRONIZATION COMPLETE")
-    print(f"   ✅ Fund Releases: {len(operations_data['releases'])}")
-    print(f"   ✅ Master Sync: {operations_data['sync_id']}")
-    print(f"   ✅ Pairings Released: {len(operations_data['released_pairings'])}")
-    print(f"   ✅ Force Release: {operations_data['force_release_id']}")
-    print(f"   ✅ Pairings Reinstated: {len(operations_data['reinstated_pairings'])}")
-    print(f"   ✅ Documentation: {os.path.basename(pdf_path)}")
-    print(f"   ⏭️ Wise Card Pairing: PRESERVED")
+    print("\nðŸŽ¯ VAULT SYNCHRONIZATION COMPLETE")
+    print(f"   âœ… Fund Releases: {len(operations_data['releases'])}")
+    print(f"   âœ… Master Sync: {operations_data['sync_id']}")
+    print(f"   âœ… Pairings Released: {len(operations_data['released_pairings'])}")
+    print(f"   âœ… Force Release: {operations_data['force_release_id']}")
+    print(f"   âœ… Pairings Reinstated: {len(operations_data['reinstated_pairings'])}")
+    print(f"   âœ… Documentation: {os.path.basename(pdf_path)}")
+    print(f"   â­ï¸ Wise Card Pairing: PRESERVED")
     
-    print(f"\n✅ ALL VAULT OPERATIONS COMPLETED SUCCESSFULLY")
+    print(f"\nâœ… ALL VAULT OPERATIONS COMPLETED SUCCESSFULLY")
 
 if __name__ == "__main__":
     main()
