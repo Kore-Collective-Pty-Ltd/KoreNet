@@ -3,9 +3,9 @@ enabled: true
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/koreoracle:7.7.7
+  repository: korenetsacr.azurecr.io/koreoracle
   pullPolicy: Always
-  tag: "7.7.7"
+  tag: "4.5.2"
 
 nameOverride: ""
 fullnameOverride: ""
