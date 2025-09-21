@@ -22,16 +22,19 @@ namespace Common.Fabric.Services
         private readonly ILogger<DeploymentConfigurationService> _logger;
         private readonly IConfigurationManager _configManager;
         private readonly IAuditTrail _auditTrail;
+        private readonly IFabricClient _fabricClient;
         private readonly Dictionary<string, KoreNowDeploymentConfig> _deploymentConfigs;
 
         public DeploymentConfigurationService(
             ILogger<DeploymentConfigurationService> logger,
             IConfigurationManager configManager,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IFabricClient fabricClient)
         {
             _logger = logger;
             _configManager = configManager;
             _auditTrail = auditTrail;
+            _fabricClient = fabricClient ?? throw new ArgumentNullException(nameof(fabricClient));
             _deploymentConfigs = new Dictionary<string, KoreNowDeploymentConfig>();
         }
 
@@ -60,7 +63,8 @@ namespace Common.Fabric.Services
                 var configJson = JsonSerializer.Serialize(config);
                 await _configManager.SetAsync($"deployment_config:{config.DeploymentId}", configJson);
                 _deploymentConfigs[config.DeploymentId] = config;
-                
+
+
                 await _auditTrail.LogAsync("deployment_config_stored", new { 
                     deploymentId = config.DeploymentId,
                     status = config.Status,
@@ -68,7 +72,16 @@ namespace Common.Fabric.Services
                     paymentSystemsCount = config.PaymentSystems?.Count ?? 0
                 });
 
-                await NotifyKoreNowAdminPortalAsync(config);
+                // Notify admin/fabric via internal gRPC fabric client instead of calling external HTTP API
+                try
+                {
+                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                    await _fabricClient.NotifyDeploymentAsync(config.DeploymentId, config.Status, ts, "KoreNet-VaultSetup");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to notify fabric/admin via gRPC for deployment {DeploymentId}", config.DeploymentId);
+                }
 
                 return true;
             }

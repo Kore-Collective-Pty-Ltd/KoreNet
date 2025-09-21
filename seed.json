@@ -4,7 +4,7 @@
   "governance","isdo","keymanager","korebridge","koredoctor","korehq","koreid","koreledger",
   "korenet-api","korenow","koreoracle","korepulse","korerouter","koretunnel","korevalues",
   "korevault-master","korevault","lick","mesh","paylockx-monitor","quest","security",
-  "smartcontract","stablecoin","stripe-webhook","treasury","unify","korevault-services",
+  "smartcontract","stablecoin","stripehook","treasury","unify","korevault-services",
   "koreconx","korenetwork","Korebank","korepayx","korepay","korechainexplorer","verify",
   "auth","saharasands","one","paylockx","backend","paylockx-frontend","payblockx-backend","payblockx-frontend",
   "kip","kip-workflow","kip-sync","sync","sync-workflow","wise","vale"

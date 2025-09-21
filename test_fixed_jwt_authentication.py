@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Test crypto-transfer endpoints with fixed JWT token containing proper role claims
 """
@@ -19,19 +19,19 @@ def generate_fixed_jwt_token():
         decoded_secret = base64.b64decode(jwt_secret)
         secret_string = decoded_secret.decode('utf-8')
         key_bytes = base64.b64decode(secret_string)
-        print(f"✅ Using double base64 decoded secret, length: {len(key_bytes)} bytes")
+        print(f"âœ… Using double base64 decoded secret, length: {len(key_bytes)} bytes")
     except Exception:
         try:
             key_bytes = base64.b64decode(jwt_secret)
-            print(f"✅ Using single base64 decoded secret, length: {len(key_bytes)} bytes")
+            print(f"âœ… Using single base64 decoded secret, length: {len(key_bytes)} bytes")
         except Exception:
             key_bytes = jwt_secret.encode('utf-8')
-            print(f"✅ Using UTF8 encoded secret, length: {len(key_bytes)} bytes")
+            print(f"âœ… Using UTF8 encoded secret, length: {len(key_bytes)} bytes")
     
     if len(key_bytes) not in [16, 24, 32]:
         import hashlib
         key_bytes = hashlib.sha256(key_bytes).digest()
-        print(f"✅ Applied SHA256 hash, final length: {len(key_bytes)} bytes")
+        print(f"âœ… Applied SHA256 hash, final length: {len(key_bytes)} bytes")
     
     payload = {
         'iss': 'korenet.cloud',
@@ -60,7 +60,7 @@ def test_crypto_transfer_endpoints():
     
     token = generate_fixed_jwt_token()
     
-    print("🔧 Testing Crypto-Transfer Endpoints with Fixed JWT Token")
+    print("ðŸ”§ Testing Crypto-Transfer Endpoints with Fixed JWT Token")
     print("=" * 70)
     print(f"Token: {token[:50]}...")
     
@@ -119,6 +119,7 @@ def test_crypto_transfer_endpoints():
                 json=data,
                 headers=headers,
                 timeout=15,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
@@ -126,20 +127,20 @@ def test_crypto_transfer_endpoints():
             print(f"Response: {response.text[:300]}...")
             
             if response.status_code == 200:
-                print(f"✅ SUCCESS - {endpoint['name']} working!")
+                print(f"âœ… SUCCESS - {endpoint['name']} working!")
                 results.append({"endpoint": endpoint["name"], "status": "SUCCESS", "code": 200})
             elif response.status_code == 401:
-                print(f"❌ AUTHENTICATION FAILED - {endpoint['name']} still has JWT issues")
+                print(f"âŒ AUTHENTICATION FAILED - {endpoint['name']} still has JWT issues")
                 results.append({"endpoint": endpoint["name"], "status": "AUTH_FAILED", "code": 401})
             elif response.status_code == 400:
-                print(f"⚠️ BAD REQUEST - {endpoint['name']} auth works but request validation failed")
+                print(f"âš ï¸ BAD REQUEST - {endpoint['name']} auth works but request validation failed")
                 results.append({"endpoint": endpoint["name"], "status": "VALIDATION_FAILED", "code": 400})
             else:
-                print(f"⚠️ UNEXPECTED STATUS - {endpoint['name']} returned {response.status_code}")
+                print(f"âš ï¸ UNEXPECTED STATUS - {endpoint['name']} returned {response.status_code}")
                 results.append({"endpoint": endpoint["name"], "status": f"STATUS_{response.status_code}", "code": response.status_code})
                 
         except Exception as e:
-            print(f"💥 CONNECTION ERROR - {endpoint['name']}: {e}")
+            print(f"ðŸ’¥ CONNECTION ERROR - {endpoint['name']}: {e}")
             results.append({"endpoint": endpoint["name"], "status": "CONNECTION_ERROR", "code": None})
     
     print(f"\n{'='*70}")
@@ -150,29 +151,29 @@ def test_crypto_transfer_endpoints():
     auth_fixed = [r for r in results if r["code"] not in [401, None]]
     
     if working_endpoints:
-        print(f"✅ {len(working_endpoints)} endpoint(s) working completely:")
+        print(f"âœ… {len(working_endpoints)} endpoint(s) working completely:")
         for result in working_endpoints:
             print(f"  - {result['endpoint']}")
     
     if auth_fixed:
-        print(f"✅ {len(auth_fixed)} endpoint(s) have authentication fixed (no 401 errors):")
+        print(f"âœ… {len(auth_fixed)} endpoint(s) have authentication fixed (no 401 errors):")
         for result in auth_fixed:
             if result["status"] != "SUCCESS":
                 print(f"  - {result['endpoint']} (status: {result['code']})")
     
     auth_failed = [r for r in results if r["code"] == 401]
     if auth_failed:
-        print(f"❌ {len(auth_failed)} endpoint(s) still have authentication issues:")
+        print(f"âŒ {len(auth_failed)} endpoint(s) still have authentication issues:")
         for result in auth_failed:
             print(f"  - {result['endpoint']}")
     
-    print(f"\n🔑 WORKING JWT TOKEN FOR SPECTROCOIN TRANSFERS:")
+    print(f"\nðŸ”‘ WORKING JWT TOKEN FOR SPECTROCOIN TRANSFERS:")
     print(f"export KORENET_PROD_TOKEN='{token}'")
     
     with open('/home/ubuntu/korenet_fixed_jwt_token.txt', 'w') as f:
         f.write(token)
     
-    print(f"\n💾 Fixed token saved to: /home/ubuntu/korenet_fixed_jwt_token.txt")
+    print(f"\nðŸ’¾ Fixed token saved to: /home/ubuntu/korenet_fixed_jwt_token.txt")
     
     return results
 

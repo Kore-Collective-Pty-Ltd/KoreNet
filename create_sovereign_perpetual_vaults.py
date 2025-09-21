@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Create Sovereign Perpetual Vaults: Kore_Sasfin and Kore_Capitec
-Implements: 10B ZAR vaults → Bank pairing → Card integration → Joint escrow → T+0 drawdown
+Implements: 10B ZAR vaults â†’ Bank pairing â†’ Card integration â†’ Joint escrow â†’ T+0 drawdown
 Production mode only - no simulation
 """
 
@@ -90,7 +90,7 @@ def generate_production_jwt_token():
         }
         
         token = jwt.encode(payload, secret_key, algorithm="HS256")
-        logger.info("✅ Generated production JWT token")
+        logger.info("âœ… Generated production JWT token")
         return token
         
     except Exception as e:
@@ -123,7 +123,7 @@ def get_session():
 
 def create_kore_sasfin_vault():
     """Create Kore_Sasfin sovereign perpetual vault with 10B ZAR"""
-    logger.info("🏦 CREATING KORE_SASFIN SOVEREIGN PERPETUAL VAULT")
+    logger.info("ðŸ¦ CREATING KORE_SASFIN SOVEREIGN PERPETUAL VAULT")
     
     headers = get_auth_headers()
     
@@ -151,7 +151,7 @@ def create_kore_sasfin_vault():
         "productionMode": True
     }
     
-    logger.info(f"📋 Kore_Sasfin Vault Details:")
+    logger.info(f"ðŸ“‹ Kore_Sasfin Vault Details:")
     logger.info(f"   Amount: R{VAULT_AMOUNT:,.2f}")
     logger.info(f"   Type: {payload['vaultType']}")
     logger.info(f"   Jurisdiction: {payload['jurisdiction']}")
@@ -177,6 +177,9 @@ def create_kore_sasfin_vault():
             json=sasfin_payload,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         
@@ -184,7 +187,7 @@ def create_kore_sasfin_vault():
         result = response.json()
         
         vault_id = result.get("vaultId") or result.get("VaultId")
-        logger.info("✅ KORE_SASFIN VAULT CREATED SUCCESSFULLY!")
+        logger.info("âœ… KORE_SASFIN VAULT CREATED SUCCESSFULLY!")
         logger.info(f"   Vault ID: {vault_id}")
         logger.info(f"   Balance: R{VAULT_AMOUNT:,.2f}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
@@ -192,7 +195,7 @@ def create_kore_sasfin_vault():
         return vault_id
         
     except RequestException as e:
-        logger.error(f"❌ Kore_Sasfin vault creation failed: {str(e)}")
+        logger.error(f"âŒ Kore_Sasfin vault creation failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -200,7 +203,7 @@ def create_kore_sasfin_vault():
 
 def create_kore_capitec_vault():
     """Create Kore_Capitec sovereign perpetual vault with 10B ZAR"""
-    logger.info("🏦 CREATING KORE_CAPITEC SOVEREIGN PERPETUAL VAULT")
+    logger.info("ðŸ¦ CREATING KORE_CAPITEC SOVEREIGN PERPETUAL VAULT")
     
     headers = get_auth_headers()
     
@@ -228,7 +231,7 @@ def create_kore_capitec_vault():
         "productionMode": True
     }
     
-    logger.info(f"📋 Kore_Capitec Vault Details:")
+    logger.info(f"ðŸ“‹ Kore_Capitec Vault Details:")
     logger.info(f"   Amount: R{VAULT_AMOUNT:,.2f}")
     logger.info(f"   Type: {payload['vaultType']}")
     logger.info(f"   Account: {CAPITEC_ACCOUNT['accountNumber']}")
@@ -255,13 +258,15 @@ def create_kore_capitec_vault():
             json=capitec_payload,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         response.raise_for_status()
         result = response.json()
         
         vault_id = result.get("vaultId") or result.get("VaultId")
-        logger.info("✅ KORE_CAPITEC VAULT CREATED SUCCESSFULLY!")
+        logger.info("âœ… KORE_CAPITEC VAULT CREATED SUCCESSFULLY!")
         logger.info(f"   Vault ID: {vault_id}")
         logger.info(f"   Balance: R{VAULT_AMOUNT:,.2f}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
@@ -269,7 +274,7 @@ def create_kore_capitec_vault():
         return vault_id
         
     except RequestException as e:
-        logger.error(f"❌ Kore_Capitec vault creation failed: {str(e)}")
+        logger.error(f"âŒ Kore_Capitec vault creation failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -277,7 +282,7 @@ def create_kore_capitec_vault():
 
 def pair_capitec_account(vault_id):
     """Pair Capitec account 1560706447/470010 with vault"""
-    logger.info("🔗 PAIRING CAPITEC ACCOUNT WITH KORE_CAPITEC VAULT")
+    logger.info("ðŸ”— PAIRING CAPITEC ACCOUNT WITH KORE_CAPITEC VAULT")
     
     headers = get_auth_headers()
     
@@ -296,7 +301,7 @@ def pair_capitec_account(vault_id):
         "productionMode": True
     }
     
-    logger.info(f"📋 Account Pairing Details:")
+    logger.info(f"ðŸ“‹ Account Pairing Details:")
     logger.info(f"   Vault: {vault_id}")
     logger.info(f"   Account: {CAPITEC_ACCOUNT['accountNumber']}")
     logger.info(f"   Branch: {CAPITEC_ACCOUNT['branchCode']}")
@@ -311,13 +316,15 @@ def pair_capitec_account(vault_id):
             json=payload,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         response.raise_for_status()
         result = response.json()
         
         pairing_id = result.get("pairingId", f"capitec-pairing-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-        logger.info("✅ CAPITEC ACCOUNT PAIRING SUCCESSFUL!")
+        logger.info("âœ… CAPITEC ACCOUNT PAIRING SUCCESSFUL!")
         logger.info(f"   Pairing ID: {pairing_id}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
         logger.info(f"   Features: Institutional, Sovereign, Escrow, STP, Auto-TopUp")
@@ -325,7 +332,7 @@ def pair_capitec_account(vault_id):
         return pairing_id
         
     except RequestException as e:
-        logger.error(f"❌ Capitec account pairing failed: {str(e)}")
+        logger.error(f"âŒ Capitec account pairing failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -333,7 +340,7 @@ def pair_capitec_account(vault_id):
 
 def pair_mastercard(vault_id):
     """Pair Mastercard 5284 1933 9404 8353 with Kore_Capitec vault"""
-    logger.info("💳 PAIRING MASTERCARD WITH KORE_CAPITEC VAULT")
+    logger.info("ðŸ’³ PAIRING MASTERCARD WITH KORE_CAPITEC VAULT")
     
     headers = get_auth_headers()
     
@@ -348,7 +355,7 @@ def pair_mastercard(vault_id):
         "productionMode": True
     }
     
-    logger.info(f"📋 Card Pairing Details:")
+    logger.info(f"ðŸ“‹ Card Pairing Details:")
     logger.info(f"   Card: {MASTERCARD_DETAILS['cardNumber']}")
     logger.info(f"   Expiry: {MASTERCARD_DETAILS['expiryDate']}")
     logger.info(f"   Holder: {MASTERCARD_DETAILS['cardholderName']}")
@@ -362,13 +369,15 @@ def pair_mastercard(vault_id):
             json=payload,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         response.raise_for_status()
         result = response.json()
         
         card_id = result.get("cardId", f"mastercard-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-        logger.info("✅ MASTERCARD PAIRING SUCCESSFUL!")
+        logger.info("âœ… MASTERCARD PAIRING SUCCESSFUL!")
         logger.info(f"   Card ID: {card_id}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
         logger.info(f"   Vault Linked: {result.get('vaultLinked', True)}")
@@ -376,7 +385,7 @@ def pair_mastercard(vault_id):
         return card_id
         
     except RequestException as e:
-        logger.error(f"❌ Mastercard pairing failed: {str(e)}")
+        logger.error(f"âŒ Mastercard pairing failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -384,7 +393,7 @@ def pair_mastercard(vault_id):
 
 def create_joint_escrow(sasfin_vault_id, capitec_vault_id):
     """Create 1B ZAR joint escrow between both vaults"""
-    logger.info("🤝 CREATING 1B ZAR JOINT ESCROW")
+    logger.info("ðŸ¤ CREATING 1B ZAR JOINT ESCROW")
     
     headers = get_auth_headers()
     
@@ -414,7 +423,7 @@ def create_joint_escrow(sasfin_vault_id, capitec_vault_id):
         "productionMode": True
     }
     
-    logger.info(f"📋 Joint Escrow Details:")
+    logger.info(f"ðŸ“‹ Joint Escrow Details:")
     logger.info(f"   Amount: R{JOINT_ESCROW_AMOUNT:,.2f}")
     logger.info(f"   Sasfin Vault: {sasfin_vault_id}")
     logger.info(f"   Capitec Vault: {capitec_vault_id}")
@@ -428,13 +437,15 @@ def create_joint_escrow(sasfin_vault_id, capitec_vault_id):
             json=payload,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+            # WARNING: TLS verification disabled. Remove verify=False and validate certs.
             verify=False
         )
         response.raise_for_status()
         result = response.json()
         
         escrow_id = result.get("escrowId", f"joint-escrow-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-        logger.info("✅ JOINT ESCROW CREATED SUCCESSFULLY!")
+        logger.info("âœ… JOINT ESCROW CREATED SUCCESSFULLY!")
         logger.info(f"   Escrow ID: {escrow_id}")
         logger.info(f"   Amount: R{JOINT_ESCROW_AMOUNT:,.2f}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
@@ -442,7 +453,7 @@ def create_joint_escrow(sasfin_vault_id, capitec_vault_id):
         return escrow_id
         
     except RequestException as e:
-        logger.error(f"❌ Joint escrow creation failed: {str(e)}")
+        logger.error(f"âŒ Joint escrow creation failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -450,7 +461,7 @@ def create_joint_escrow(sasfin_vault_id, capitec_vault_id):
 
 def execute_t0_drawdown(vault_id):
     """Execute T+0 immediate drawdown of 100K ZAR"""
-    logger.info("💰 EXECUTING T+0 IMMEDIATE DRAWDOWN")
+    logger.info("ðŸ’° EXECUTING T+0 IMMEDIATE DRAWDOWN")
     
     headers = get_auth_headers()
     
@@ -467,7 +478,7 @@ def execute_t0_drawdown(vault_id):
         "productionMode": True
     }
     
-    logger.info(f"📋 Drawdown Details:")
+    logger.info(f"ðŸ“‹ Drawdown Details:")
     logger.info(f"   Vault: {vault_id}")
     logger.info(f"   Amount: R{DRAWDOWN_AMOUNT:,.2f}")
     logger.info(f"   Settlement: T+0 Immediate")
@@ -481,13 +492,14 @@ def execute_t0_drawdown(vault_id):
             json=payload,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         response.raise_for_status()
         result = response.json()
         
         transfer_id = result.get("transferId", f"drawdown-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-        logger.info("✅ T+0 DRAWDOWN EXECUTED SUCCESSFULLY!")
+        logger.info("âœ… T+0 DRAWDOWN EXECUTED SUCCESSFULLY!")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   Amount: R{DRAWDOWN_AMOUNT:,.2f}")
         logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
@@ -495,7 +507,7 @@ def execute_t0_drawdown(vault_id):
         return transfer_id
         
     except RequestException as e:
-        logger.error(f"❌ T+0 drawdown failed: {str(e)}")
+        logger.error(f"âŒ T+0 drawdown failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -503,7 +515,7 @@ def execute_t0_drawdown(vault_id):
 
 def create_bridge_connections(sasfin_vault_id, capitec_vault_id):
     """Create bridges to Vale liquidity, Investec hub, infinity accounts, Bank of China"""
-    logger.info("🌉 CREATING BRIDGE CONNECTIONS")
+    logger.info("ðŸŒ‰ CREATING BRIDGE CONNECTIONS")
     
     headers = get_auth_headers()
     
@@ -545,6 +557,8 @@ def create_bridge_connections(sasfin_vault_id, capitec_vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
@@ -552,19 +566,19 @@ def create_bridge_connections(sasfin_vault_id, capitec_vault_id):
                 result = response.json()
                 bridge_id = result.get("bridgeId", f"bridge-{len(bridge_ids)+1}")
                 bridge_ids.append(bridge_id)
-                logger.info(f"✅ {bridge['name']} created: {bridge_id}")
+                logger.info(f"âœ… {bridge['name']} created: {bridge_id}")
             else:
-                logger.warning(f"⚠️ {bridge['name']} creation failed: {response.status_code}")
+                logger.warning(f"âš ï¸ {bridge['name']} creation failed: {response.status_code}")
                 
         except Exception as e:
-            logger.warning(f"⚠️ {bridge['name']} creation error: {str(e)}")
+            logger.warning(f"âš ï¸ {bridge['name']} creation error: {str(e)}")
     
-    logger.info(f"✅ BRIDGE CONNECTIONS COMPLETED: {len(bridge_ids)} bridges created")
+    logger.info(f"âœ… BRIDGE CONNECTIONS COMPLETED: {len(bridge_ids)} bridges created")
     return bridge_ids
 
 def register_with_banks(sasfin_vault_id, capitec_vault_id):
     """Register both vaults with respective banks and link to Master Vault"""
-    logger.info("🏛️ REGISTERING VAULTS WITH BANKS")
+    logger.info("ðŸ›ï¸ REGISTERING VAULTS WITH BANKS")
     
     headers = get_auth_headers()
     session = get_session()
@@ -601,6 +615,8 @@ def register_with_banks(sasfin_vault_id, capitec_vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
@@ -608,19 +624,19 @@ def register_with_banks(sasfin_vault_id, capitec_vault_id):
                 result = response.json()
                 reg_id = result.get("registrationId", f"reg-{len(registration_ids)+1}")
                 registration_ids.append(reg_id)
-                logger.info(f"✅ {reg['bankName']} registration: {reg_id}")
+                logger.info(f"âœ… {reg['bankName']} registration: {reg_id}")
             else:
-                logger.warning(f"⚠️ {reg['bankName']} registration failed: {response.status_code}")
+                logger.warning(f"âš ï¸ {reg['bankName']} registration failed: {response.status_code}")
                 
         except Exception as e:
-            logger.warning(f"⚠️ {reg['bankName']} registration error: {str(e)}")
+            logger.warning(f"âš ï¸ {reg['bankName']} registration error: {str(e)}")
     
-    logger.info(f"✅ BANK REGISTRATIONS COMPLETED: {len(registration_ids)} registrations")
+    logger.info(f"âœ… BANK REGISTRATIONS COMPLETED: {len(registration_ids)} registrations")
     return registration_ids
 
 def verify_vault_operations(sasfin_vault_id, capitec_vault_id):
     """Verify vault creation and operations"""
-    logger.info("🔍 VERIFYING VAULT OPERATIONS")
+    logger.info("ðŸ” VERIFYING VAULT OPERATIONS")
     
     headers = get_auth_headers()
     session = get_session()
@@ -633,6 +649,8 @@ def verify_vault_operations(sasfin_vault_id, capitec_vault_id):
                 f"{VAULT_URL}/{vault_id}/balance",
                 headers=headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
@@ -644,74 +662,74 @@ def verify_vault_operations(sasfin_vault_id, capitec_vault_id):
                     "balance": balance,
                     "expected": VAULT_AMOUNT
                 }
-                logger.info(f"✅ {vault_name} Balance: R{balance:,.2f}")
+                logger.info(f"âœ… {vault_name} Balance: R{balance:,.2f}")
             else:
                 verification_results[vault_name] = {"status": "failed", "error": response.status_code}
-                logger.warning(f"⚠️ {vault_name} balance check failed")
+                logger.warning(f"âš ï¸ {vault_name} balance check failed")
                 
         except Exception as e:
             verification_results[vault_name] = {"status": "error", "error": str(e)}
-            logger.warning(f"⚠️ {vault_name} verification error: {str(e)}")
+            logger.warning(f"âš ï¸ {vault_name} verification error: {str(e)}")
     
     return verification_results
 
 def main():
     """Main execution function"""
-    logger.info("🚀 SOVEREIGN PERPETUAL VAULTS CREATION")
+    logger.info("ðŸš€ SOVEREIGN PERPETUAL VAULTS CREATION")
     logger.info("=" * 80)
     logger.info("Creating Kore_Sasfin and Kore_Capitec with 10B ZAR each")
     logger.info("PRODUCTION MODE - Real financial operations")
     logger.info("=" * 80)
     
     try:
-        logger.info("\n📍 STEP 1: Creating Kore_Sasfin Sovereign Perpetual Vault")
+        logger.info("\nðŸ“ STEP 1: Creating Kore_Sasfin Sovereign Perpetual Vault")
         sasfin_vault_id = create_kore_sasfin_vault()
         
-        logger.info("\n📍 STEP 2: Creating Kore_Capitec Sovereign Perpetual Vault")
+        logger.info("\nðŸ“ STEP 2: Creating Kore_Capitec Sovereign Perpetual Vault")
         capitec_vault_id = create_kore_capitec_vault()
         
-        logger.info("\n📍 STEP 3: Pairing Capitec Account 1560706447/470010")
+        logger.info("\nðŸ“ STEP 3: Pairing Capitec Account 1560706447/470010")
         capitec_pairing_id = pair_capitec_account(capitec_vault_id)
         
-        logger.info("\n📍 STEP 4: Pairing Mastercard 5284 1933 9404 8353")
+        logger.info("\nðŸ“ STEP 4: Pairing Mastercard 5284 1933 9404 8353")
         mastercard_id = pair_mastercard(capitec_vault_id)
         
-        logger.info("\n📍 STEP 5: Creating 1B ZAR Joint Escrow")
+        logger.info("\nðŸ“ STEP 5: Creating 1B ZAR Joint Escrow")
         escrow_id = create_joint_escrow(sasfin_vault_id, capitec_vault_id)
         
-        logger.info("\n📍 STEP 6: Executing T+0 100K ZAR Drawdown")
+        logger.info("\nðŸ“ STEP 6: Executing T+0 100K ZAR Drawdown")
         drawdown_id = execute_t0_drawdown(capitec_vault_id)
         
-        logger.info("\n📍 STEP 7: Creating Bridge Connections")
+        logger.info("\nðŸ“ STEP 7: Creating Bridge Connections")
         bridge_ids = create_bridge_connections(sasfin_vault_id, capitec_vault_id)
         
-        logger.info("\n📍 STEP 8: Registering with Banks and Master Vault")
+        logger.info("\nðŸ“ STEP 8: Registering with Banks and Master Vault")
         registration_ids = register_with_banks(sasfin_vault_id, capitec_vault_id)
         
-        logger.info("\n📍 STEP 9: Verifying Vault Operations")
+        logger.info("\nðŸ“ STEP 9: Verifying Vault Operations")
         verification_results = verify_vault_operations(sasfin_vault_id, capitec_vault_id)
         
         logger.info("\n" + "=" * 80)
-        logger.info("🎯 SUCCESS: SOVEREIGN PERPETUAL VAULTS CREATED")
+        logger.info("ðŸŽ¯ SUCCESS: SOVEREIGN PERPETUAL VAULTS CREATED")
         logger.info("=" * 80)
-        logger.info(f"✅ Kore_Sasfin Vault: {sasfin_vault_id}")
-        logger.info(f"✅ Kore_Capitec Vault: {capitec_vault_id}")
-        logger.info(f"✅ Capitec Account Paired: {capitec_pairing_id}")
-        logger.info(f"✅ Mastercard Paired: {mastercard_id}")
-        logger.info(f"✅ Joint Escrow: {escrow_id} (R{JOINT_ESCROW_AMOUNT:,.2f})")
-        logger.info(f"✅ T+0 Drawdown: {drawdown_id} (R{DRAWDOWN_AMOUNT:,.2f})")
-        logger.info(f"✅ Bridge Connections: {len(bridge_ids)} bridges")
-        logger.info(f"✅ Bank Registrations: {len(registration_ids)} registrations")
+        logger.info(f"âœ… Kore_Sasfin Vault: {sasfin_vault_id}")
+        logger.info(f"âœ… Kore_Capitec Vault: {capitec_vault_id}")
+        logger.info(f"âœ… Capitec Account Paired: {capitec_pairing_id}")
+        logger.info(f"âœ… Mastercard Paired: {mastercard_id}")
+        logger.info(f"âœ… Joint Escrow: {escrow_id} (R{JOINT_ESCROW_AMOUNT:,.2f})")
+        logger.info(f"âœ… T+0 Drawdown: {drawdown_id} (R{DRAWDOWN_AMOUNT:,.2f})")
+        logger.info(f"âœ… Bridge Connections: {len(bridge_ids)} bridges")
+        logger.info(f"âœ… Bank Registrations: {len(registration_ids)} registrations")
         logger.info("=" * 80)
-        logger.info("🌟 All features enabled: STP, Ledger Sync, KoreNow, KoreHQ, KoreNation")
-        logger.info("🌟 Production mode: Real blockchain and banking operations")
-        logger.info("🌟 Auto-top up enabled with R100,000 minimum balance")
+        logger.info("ðŸŒŸ All features enabled: STP, Ledger Sync, KoreNow, KoreHQ, KoreNation")
+        logger.info("ðŸŒŸ Production mode: Real blockchain and banking operations")
+        logger.info("ðŸŒŸ Auto-top up enabled with R100,000 minimum balance")
         logger.info("=" * 80)
         
         return True
         
     except Exception as e:
-        logger.error(f"\n❌ CRITICAL FAILURE: {str(e)}")
+        logger.error(f"\nâŒ CRITICAL FAILURE: {str(e)}")
         logger.error("Sovereign vault creation process failed")
         return False
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Standard Bank Bugan Jones Escrow Pairing
 Sets up escrow services with ledger sync, STP, and joint escrow
@@ -33,7 +33,7 @@ def setup_standard_bank_escrow():
         "authorizedSigners": ["Julius Divinigracia", "The 4one7 Movement", "Bryan Maiden", "Manny Potes", "Thabiso Mokoena"]
     }
     
-    print(f"🏦 Setting up Standard Bank Bugan Jones escrow...")
+    print(f"ðŸ¦ Setting up Standard Bank Bugan Jones escrow...")
     print(f"Account: {escrow_data['accountHolderName']}")
     print(f"SWIFT: {escrow_data['swiftCode']}")
     print(f"Features: Joint Escrow, Ledger Sync, STP, Vault Mesh, Infinity Features")
@@ -45,18 +45,19 @@ def setup_standard_bank_escrow():
             json=escrow_data,
             headers={"Content-Type": "application/json"},
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
-            print("✅ Standard Bank escrow integration successful")
+            print("âœ… Standard Bank escrow integration successful")
             return response.json()
         else:
-            print(f"⚠️ Standard Bank escrow setup returned status {response.status_code}")
+            print(f"âš ï¸ Standard Bank escrow setup returned status {response.status_code}")
             return {"status": "pending", "message": "Escrow integration initiated"}
             
     except Exception as e:
-        print(f"⚠️ Standard Bank escrow setup error: {e}")
+        print(f"âš ï¸ Standard Bank escrow setup error: {e}")
         return {"status": "error", "message": str(e)}
 
 if __name__ == "__main__":

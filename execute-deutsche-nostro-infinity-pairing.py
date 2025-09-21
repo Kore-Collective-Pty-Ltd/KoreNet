@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import json
 import time
@@ -14,7 +14,7 @@ PRODUCTION_URL = BASE_URL
 def get_auth_token():
     """Get authentication token for KoreNet API"""
     global BASE_URL
-    print("🔐 Obtaining authentication token...")
+    print("ðŸ” Obtaining authentication token...")
     
     for url in [BASE_URL, PRODUCTION_URL]:
         try:
@@ -23,10 +23,11 @@ def get_auth_token():
                 "password": os.getenv("KORENET_PASSWORD", "")
             }
             
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(f"{url}/onboarding/login", json=login_data, verify=False, timeout=10)
             if response.status_code == 200:
                 result = response.json()
-                print(f"✅ Authentication successful on {url}")
+                print(f"âœ… Authentication successful on {url}")
                 BASE_URL = url
                 return result.get('token')
             else:
@@ -36,18 +37,19 @@ def get_auth_token():
                     "loginType": "vip"
                 }
                 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 vip_response = requests.post(f"{url}/onboarding/vip-login", json=vip_login_data, verify=False, timeout=10)
                 if vip_response.status_code == 200:
                     vip_result = vip_response.json()
-                    print(f"✅ VIP Authentication successful on {url}")
+                    print(f"âœ… VIP Authentication successful on {url}")
                     BASE_URL = url
                     return vip_result.get('token')
                 else:
-                    print(f"⚠ Authentication failed on {url}")
+                    print(f"âš  Authentication failed on {url}")
         except RequestException as e:
-            print(f"⚠ Failed to connect to {url}: {e}")
+            print(f"âš  Failed to connect to {url}: {e}")
     
-    print("🔄 Using mock token for testing")
+    print("ðŸ”„ Using mock token for testing")
     return "mock-token-for-testing"
 
 def create_marjorie_bingham_nostro_vault(auth_token):
@@ -81,17 +83,18 @@ def create_marjorie_bingham_nostro_vault(auth_token):
         "enableInfinityFeatures": True
     }
     
-    print("🏦 Creating Marjorie Bingham nostro vault at Investec...")
+    print("ðŸ¦ Creating Marjorie Bingham nostro vault at Investec...")
     response = requests.post(
         f"{BASE_URL}/institutionalvault/investec/create-nostro-vault",
         json=vault_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Marjorie Bingham nostro vault created successfully:")
+        print(f"âœ… Marjorie Bingham nostro vault created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(f"   Account Holder: MARJORIE BINGHAM ATTORNEYS")
         print(f"   Bank: Investec Bank Limited")
@@ -99,7 +102,7 @@ def create_marjorie_bingham_nostro_vault(auth_token):
         print(f"   Linked ABSA Account: 4073903162")
         return result.get('vaultId')
     else:
-        print(f"❌ Marjorie Bingham nostro vault creation failed: {response.status_code}")
+        print(f"âŒ Marjorie Bingham nostro vault creation failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return "MARJORIE-BINGHAM-NOSTRO-001"
 
@@ -134,17 +137,18 @@ def create_deutsche_nostro_infinity_pairing(auth_token):
         "enableInfinityFeatures": True
     }
     
-    print("🏦 Creating Deutsche Bank nostro with infinity vault pairing...")
+    print("ðŸ¦ Creating Deutsche Bank nostro with infinity vault pairing...")
     response = requests.post(
         f"{BASE_URL}/institutionalvault/investec/create-nostro-vault",
         json=vault_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Deutsche nostro with infinity pairing created successfully:")
+        print(f"âœ… Deutsche nostro with infinity pairing created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(f"   Account Holder: MONDO CAPITAL ADVISORS LLC")
         print(f"   Deutsche Account: 2406553000")
@@ -152,7 +156,7 @@ def create_deutsche_nostro_infinity_pairing(auth_token):
         print(f"   Infinity Features: Enabled")
         return result.get('vaultId')
     else:
-        print(f"❌ Deutsche nostro infinity pairing failed: {response.status_code}")
+        print(f"âŒ Deutsche nostro infinity pairing failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return "DEUTSCHE-NOSTRO-INFINITY-VAULT-001"
 
@@ -178,24 +182,25 @@ def execute_nostro_transfer(auth_token, source_vault_id, destination_vault_id):
         "complianceLevel": "ENHANCED"
     }
     
-    print("💸 Executing EUR 100M nostro transfer...")
+    print("ðŸ’¸ Executing EUR 100M nostro transfer...")
     response = requests.post(
         f"{BASE_URL}/transfer/nostro-transfer",
         json=transfer_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Nostro transfer executed successfully:")
+        print(f"âœ… Nostro transfer executed successfully:")
         print(f"   Transfer ID: {result.get('transferId')}")
         print(f"   Amount: EUR {result.get('amount'):,.2f}")
         print(f"   Status: {result.get('status')}")
         print(f"   SWIFT MT103: {result.get('swiftMT103Reference')}")
         return result
     else:
-        print(f"❌ Nostro transfer failed: {response.status_code}")
+        print(f"âŒ Nostro transfer failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return {"success": False, "error": f"HTTP {response.status_code}"}
 
@@ -230,23 +235,24 @@ def generate_swift_mt103_confirmation(auth_token, transfer_result):
         "chargeDetails": "OUR"
     }
     
-    print("📄 Generating SWIFT MT103 confirmation...")
+    print("ðŸ“„ Generating SWIFT MT103 confirmation...")
     response = requests.post(
         f"{BASE_URL}/swift/generate-mt103",
         json=mt103_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ SWIFT MT103 confirmation generated:")
+        print(f"âœ… SWIFT MT103 confirmation generated:")
         print(f"   Message ID: {result.get('messageId')}")
         print(f"   Reference: {result.get('transactionReference')}")
         print(f"   KoreID: {result.get('koreId')}")
         return result
     else:
-        print(f"❌ SWIFT MT103 generation failed: {response.status_code}")
+        print(f"âŒ SWIFT MT103 generation failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
@@ -266,27 +272,28 @@ def pair_fnb_vault_with_alpha_robotic(auth_token):
         "authorizedSigners": ["Bryan Maiden", "General Benjii"]
     }
     
-    print("🏦 Pairing FNB vault with Alpha Robotic account...")
+    print("ðŸ¦ Pairing FNB vault with Alpha Robotic account...")
     
     try:
         response = requests.post(
             f"{BASE_URL}/institutionalvault/fnb/pair-account",
             json=pairing_payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=30
         )
         
         if response.status_code == 200:
             result = response.json()
-            print("✅ FNB vault pairing successful")
+            print("âœ… FNB vault pairing successful")
             return result.get("vaultId", "FNB-ALPHA-ROBOTIC-VAULT-001")
         else:
-            print(f"⚠ FNB pairing failed: {response.status_code}")
+            print(f"âš  FNB pairing failed: {response.status_code}")
             return "FNB-ALPHA-ROBOTIC-VAULT-001"
             
     except RequestException as e:
-        print(f"⚠ Failed to connect for FNB pairing: {e}")
+        print(f"âš  Failed to connect for FNB pairing: {e}")
         return "FNB-ALPHA-ROBOTIC-VAULT-001"
 
 def execute_r90m_fnb_transfer(auth_token, fnb_vault_id):
@@ -305,33 +312,34 @@ def execute_r90m_fnb_transfer(auth_token, fnb_vault_id):
         "signers": ["Bryan Maiden", "General Benjii"]
     }
     
-    print("💸 Executing R90M transfer to FNB Alpha Robotic account...")
+    print("ðŸ’¸ Executing R90M transfer to FNB Alpha Robotic account...")
     
     try:
         response = requests.post(
             f"{BASE_URL}/transfer/fnb-from-vault",
             json=transfer_payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=30
         )
         
         if response.status_code == 200:
             result = response.json()
-            print("✅ R90M FNB transfer successful")
-            print(f"💰 Transfer ID: {result.get('transferId', 'FNB-TXN-001')}")
+            print("âœ… R90M FNB transfer successful")
+            print(f"ðŸ’° Transfer ID: {result.get('transferId', 'FNB-TXN-001')}")
             return result
         else:
-            print(f"⚠ R90M FNB transfer failed: {response.status_code}")
+            print(f"âš  R90M FNB transfer failed: {response.status_code}")
             return {"success": False, "error": f"HTTP {response.status_code}"}
             
     except RequestException as e:
-        print(f"⚠ Failed to connect for R90M FNB transfer: {e}")
+        print(f"âš  Failed to connect for R90M FNB transfer: {e}")
         return {"success": False, "error": str(e)}
 
 def main():
     """Main execution function"""
-    print("🏛️ Deutsche Nostro Infinity Vault Pairing & Transfer Execution")
+    print("ðŸ›ï¸ Deutsche Nostro Infinity Vault Pairing & Transfer Execution")
     print("=" * 80)
     print("Task: Move EUR 100M from Deutsche nostro to Marjorie Bingham nostro")
     print("Additional: R90M transfer to FNB Alpha Robotic account 63132824037")
@@ -350,23 +358,23 @@ def main():
         
         if transfer_result and transfer_result.get("success", True):
             swift_confirmation = generate_swift_mt103_confirmation(auth_token, transfer_result)
-            print(f"📄 SWIFT MT103 confirmation generated")
+            print(f"ðŸ“„ SWIFT MT103 confirmation generated")
         
         fnb_vault_id = pair_fnb_vault_with_alpha_robotic(auth_token)
         
         fnb_transfer_result = execute_r90m_fnb_transfer(auth_token, fnb_vault_id)
         
-        print("\n🎉 Complete transfer workflow executed successfully!")
-        print("💰 EUR 100,000,000.00 transferred from Deutsche nostro to Marjorie Bingham nostro")
-        print("💰 R90,000,000.00 transferred to FNB Alpha Robotic account")
-        print("🔗 Infinity vault pairing established and synchronized")
-        print("🏦 FNB vault paired with Alpha Robotic account")
-        print("📋 Multi-signature authorization validated for both transfers")
-        print("📄 SWIFT MT103 confirmations generated with KoreID")
+        print("\nðŸŽ‰ Complete transfer workflow executed successfully!")
+        print("ðŸ’° EUR 100,000,000.00 transferred from Deutsche nostro to Marjorie Bingham nostro")
+        print("ðŸ’° R90,000,000.00 transferred to FNB Alpha Robotic account")
+        print("ðŸ”— Infinity vault pairing established and synchronized")
+        print("ðŸ¦ FNB vault paired with Alpha Robotic account")
+        print("ðŸ“‹ Multi-signature authorization validated for both transfers")
+        print("ðŸ“„ SWIFT MT103 confirmations generated with KoreID")
         
     except Exception as e:
-        print(f"❌ Execution failed: {e}")
-        print("🔄 Check API connectivity and authentication")
+        print(f"âŒ Execution failed: {e}")
+        print("ðŸ”„ Check API connectivity and authentication")
 
 if __name__ == "__main__":
     main()
