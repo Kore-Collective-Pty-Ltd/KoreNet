@@ -20,11 +20,11 @@ az acr login --name "$ACR_NAME" >/dev/null
 ROOT_DIR="$(git rev-parse --show-toplevel)"
 cd "$ROOT_DIR"
 
-docker build -t "${ACR_LOGIN_SERVER}/korenet/stripe-webhook:${VERSION}" -f KoreNet.StripeWebhook/Dockerfile .
-docker push "${ACR_LOGIN_SERVER}/korenet/stripe-webhook:${VERSION}"
+docker build -t "${ACR_LOGIN_SERVER}/korenet/stripehook:${VERSION}" -f KoreNet.StripeWebhook/Dockerfile .
+docker push "${ACR_LOGIN_SERVER}/korenet/stripehook:${VERSION}"
 
 for repo in \
-  korenet/stripe-webhook \
+  korenet/stripehook \
   korenet/paystack \
   korenet/vale \
   korenet/coinbase \

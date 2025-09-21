@@ -1,14 +1,14 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  name: stripe-webhook-alerts
+  name: stripehook-alerts
   namespace: default
   labels:
-    app: stripe-webhook
+    app: stripehook
     component: monitoring
 spec:
   groups:
-  - name: stripe-webhook.rules
+  - name: stripehook.rules
     rules:
     - alert: StripeWebhookHighErrorRate
       expr: |
@@ -19,7 +19,7 @@ spec:
       for: 2m
       labels:
         severity: warning
-        service: stripe-webhook
+        service: stripehook
       annotations:
         summary: "High error rate for Stripe webhooks"
         description: "Stripe webhook error rate is {{ $value }}% over the last 5 minutes"
@@ -32,18 +32,18 @@ spec:
       for: 5m
       labels:
         severity: warning
-        service: stripe-webhook
+        service: stripehook
       annotations:
         summary: "High latency for Stripe webhooks"
         description: "95th percentile latency is {{ $value }}s for Stripe webhooks"
 
     - alert: StripeWebhookDown
       expr: |
-        up{job="stripe-webhook"} == 0
+        up{job="stripehook"} == 0
       for: 1m
       labels:
         severity: critical
-        service: stripe-webhook
+        service: stripehook
       annotations:
         summary: "Stripe webhook service is down"
         description: "Stripe webhook service has been down for more than 1 minute"
@@ -54,7 +54,7 @@ spec:
       for: 2m
       labels:
         severity: critical
-        service: stripe-webhook
+        service: stripehook
       annotations:
         summary: "Stripe settlement processing failures"
         description: "Settlement processing error rate: {{ $value }} errors/sec"
@@ -65,7 +65,7 @@ spec:
       for: 1m
       labels:
         severity: warning
-        service: stripe-webhook
+        service: stripehook
       annotations:
         summary: "Stripe webhook rate limit exceeded"
         description: "Rate limiting is being triggered for Stripe webhooks"
@@ -76,7 +76,7 @@ spec:
       for: 2m
       labels:
         severity: warning
-        service: stripe-webhook
+        service: stripehook
       annotations:
         summary: "High Stripe webhook signature validation failures"
         description: "Signature validation failure rate: {{ $value }} failures/sec"

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 749M USD T+0 Flash Settlement Transfer
 From: Marjorie's Investec Nostro Account 50023258486
@@ -23,7 +23,7 @@ PRODUCTION_URL = "https://api.korenet.cloud/api"
 
 def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
-    logger.info("🔐 Obtaining production authentication token...")
+    logger.info("ðŸ” Obtaining production authentication token...")
     
     prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if prod_token and not prod_token.startswith("eyJ"):
@@ -52,14 +52,14 @@ def get_production_auth_token():
         }
         
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-        logger.info("✅ Generated production JWT token with enhanced permissions")
+        logger.info("âœ… Generated production JWT token with enhanced permissions")
         logger.info(f"   Issuer: {payload['iss']}")
         logger.info(f"   Audience: {payload['aud']}")
         logger.info(f"   Roles: {payload['roles']}")
         return token
         
     except ImportError:
-        logger.warning("⚠ PyJWT not available, installing...")
+        logger.warning("âš  PyJWT not available, installing...")
         try:
             import subprocess
             subprocess.check_call(["pip", "install", "PyJWT"])
@@ -81,19 +81,19 @@ def get_production_auth_token():
             }
             jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
             token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-            logger.info("✅ Generated production JWT token after installing PyJWT")
+            logger.info("âœ… Generated production JWT token after installing PyJWT")
             return token
         except Exception as e:
-            logger.error(f"❌ Failed to install PyJWT or generate token: {e}")
+            logger.error(f"âŒ Failed to install PyJWT or generate token: {e}")
     
     except Exception as e:
-        logger.warning(f"⚠ Failed to generate JWT token: {e}")
+        logger.warning(f"âš  Failed to generate JWT token: {e}")
     
     if prod_token:
-        logger.info("✅ Using existing JWT token from environment")
+        logger.info("âœ… Using existing JWT token from environment")
         return prod_token
     
-    logger.error("❌ Failed to obtain production authentication token")
+    logger.error("âŒ Failed to obtain production authentication token")
     return None
 
 def execute_749m_usd_nostro_transfer(auth_token):
@@ -151,7 +151,7 @@ def execute_749m_usd_nostro_transfer(auth_token):
         "riskAssessment": "international"
     }
     
-    logger.info("💸 Executing 749M USD nostro transfer to CITIBANK F.S.B...")
+    logger.info("ðŸ’¸ Executing 749M USD nostro transfer to CITIBANK F.S.B...")
     logger.info(f"   From: Marjorie's Investec Nostro 50023258486")
     logger.info(f"   To: EMPRESA TEJEDA MONTILLA, SRL Account 3200708998")
     logger.info(f"   Bank: CITIBANK F.S.B (SWIFT: CTIUS33)")
@@ -163,13 +163,14 @@ def execute_749m_usd_nostro_transfer(auth_token):
             f"{PRODUCTION_URL}/transfer/nostro-transfer",
             json=transfer_payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=60
         )
         
         if response.status_code == 200:
             result = response.json()
-            logger.info("✅ 749M USD nostro transfer executed successfully:")
+            logger.info("âœ… 749M USD nostro transfer executed successfully:")
             logger.info(f"   Transfer ID: {result.get('transferId')}")
             logger.info(f"   Amount: USD {result.get('amount', 749000000):,.2f}")
             logger.info(f"   Status: {result.get('status')}")
@@ -177,12 +178,12 @@ def execute_749m_usd_nostro_transfer(auth_token):
             logger.info(f"   Settlement: {result.get('settlementStatus', 'T+0 COMPLETED')}")
             return result
         else:
-            logger.error(f"❌ 749M USD nostro transfer failed: {response.status_code}")
+            logger.error(f"âŒ 749M USD nostro transfer failed: {response.status_code}")
             logger.error(f"   Error: {response.text}")
             return {"success": False, "error": f"HTTP {response.status_code}", "details": response.text}
             
     except RequestException as e:
-        logger.error(f"❌ Failed to execute 749M USD nostro transfer: {e}")
+        logger.error(f"âŒ Failed to execute 749M USD nostro transfer: {e}")
         return {"success": False, "error": str(e)}
 
 def generate_swift_mt103_confirmation(auth_token, transfer_result):
@@ -224,31 +225,32 @@ def generate_swift_mt103_confirmation(auth_token, transfer_result):
         "riskAssessment": "international"
     }
     
-    logger.info("📄 Generating SWIFT MT103 confirmation for 749M USD transfer...")
+    logger.info("ðŸ“„ Generating SWIFT MT103 confirmation for 749M USD transfer...")
     
     try:
         response = requests.post(
             f"{PRODUCTION_URL}/swift/generate-mt103",
             json=mt103_payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=30
         )
         
         if response.status_code == 200:
             result = response.json()
-            logger.info("✅ SWIFT MT103 confirmation generated:")
+            logger.info("âœ… SWIFT MT103 confirmation generated:")
             logger.info(f"   Message ID: {result.get('messageId')}")
             logger.info(f"   Reference: {result.get('transactionReference')}")
             logger.info(f"   KoreID: {result.get('koreId')}")
             return result
         else:
-            logger.error(f"❌ SWIFT MT103 generation failed: {response.status_code}")
+            logger.error(f"âŒ SWIFT MT103 generation failed: {response.status_code}")
             logger.error(f"   Error: {response.text}")
             return None
             
     except RequestException as e:
-        logger.error(f"❌ Failed to generate SWIFT MT103: {e}")
+        logger.error(f"âŒ Failed to generate SWIFT MT103: {e}")
         return None
 
 def generate_comprehensive_pdf_documentation(auth_token, transfer_result, mt103_result):
@@ -289,30 +291,31 @@ def generate_comprehensive_pdf_documentation(auth_token, transfer_result, mt103_
         "telephoneNumber": "+1 305 599 5909"
     }
     
-    logger.info("📋 Generating comprehensive PDF documentation...")
+    logger.info("ðŸ“‹ Generating comprehensive PDF documentation...")
     
     try:
         response = requests.post(
             f"{PRODUCTION_URL}/documents/generate-comprehensive-pdf",
             json=pdf_payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=60
         )
         
         if response.status_code == 200:
             result = response.json()
-            logger.info("✅ Comprehensive PDF documentation generated:")
+            logger.info("âœ… Comprehensive PDF documentation generated:")
             logger.info(f"   PDF Path: {result.get('pdfPath')}")
             logger.info(f"   Document ID: {result.get('documentId')}")
             return result
         else:
-            logger.error(f"❌ PDF generation failed: {response.status_code}")
+            logger.error(f"âŒ PDF generation failed: {response.status_code}")
             logger.error(f"   Error: {response.text}")
             return None
             
     except RequestException as e:
-        logger.error(f"❌ Failed to generate PDF documentation: {e}")
+        logger.error(f"âŒ Failed to generate PDF documentation: {e}")
         return None
 
 def verify_transfer_status(auth_token, transfer_id):
@@ -322,35 +325,36 @@ def verify_transfer_status(auth_token, transfer_id):
         "Content-Type": "application/json"
     }
     
-    logger.info(f"🔍 Verifying transfer status for ID: {transfer_id}")
+    logger.info(f"ðŸ” Verifying transfer status for ID: {transfer_id}")
     
     try:
         response = requests.get(
             f"{PRODUCTION_URL}/transfer/status/{transfer_id}",
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=30
         )
         
         if response.status_code == 200:
             result = response.json()
-            logger.info("✅ Transfer status verification:")
+            logger.info("âœ… Transfer status verification:")
             logger.info(f"   Status: {result.get('status')}")
             logger.info(f"   Settlement: {result.get('settlementStatus', 'COMPLETED')}")
             logger.info(f"   Created: {result.get('createdAt')}")
             logger.info(f"   Completed: {result.get('completedAt')}")
             return result
         else:
-            logger.error(f"❌ Transfer status check failed: {response.status_code}")
+            logger.error(f"âŒ Transfer status check failed: {response.status_code}")
             return None
             
     except RequestException as e:
-        logger.error(f"❌ Failed to verify transfer status: {e}")
+        logger.error(f"âŒ Failed to verify transfer status: {e}")
         return None
 
 def main():
     """Main execution function for 749M USD nostro transfer"""
-    logger.info("🏛️ KoreNet 749M USD T+0 Flash Settlement Execution")
+    logger.info("ðŸ›ï¸ KoreNet 749M USD T+0 Flash Settlement Execution")
     logger.info("=" * 80)
     logger.info("Source: Marjorie's Investec Nostro Account 50023258486")
     logger.info("Destination: EMPRESA TEJEDA MONTILLA, SRL")
@@ -363,7 +367,7 @@ def main():
     try:
         auth_token = get_production_auth_token()
         if not auth_token:
-            logger.error("❌ Failed to obtain authentication token")
+            logger.error("âŒ Failed to obtain authentication token")
             return
         
         transfer_result = execute_749m_usd_nostro_transfer(auth_token)
@@ -377,13 +381,13 @@ def main():
             
             status_result = verify_transfer_status(auth_token, transfer_id)
             
-            logger.info("\n🎉 749M USD T+0 Flash Settlement COMPLETED Successfully!")
-            logger.info("💰 USD 749,000,000.00 transferred to EMPRESA TEJEDA MONTILLA, SRL")
-            logger.info("🏦 CITIBANK F.S.B Account 3200708998")
-            logger.info("⚡ T+0 Flash Settlement Executed")
-            logger.info("📄 SWIFT MT103 Confirmation Generated")
-            logger.info("📋 Comprehensive PDF Documentation Created")
-            logger.info("✅ Transfer Status Verified")
+            logger.info("\nðŸŽ‰ 749M USD T+0 Flash Settlement COMPLETED Successfully!")
+            logger.info("ðŸ’° USD 749,000,000.00 transferred to EMPRESA TEJEDA MONTILLA, SRL")
+            logger.info("ðŸ¦ CITIBANK F.S.B Account 3200708998")
+            logger.info("âš¡ T+0 Flash Settlement Executed")
+            logger.info("ðŸ“„ SWIFT MT103 Confirmation Generated")
+            logger.info("ðŸ“‹ Comprehensive PDF Documentation Created")
+            logger.info("âœ… Transfer Status Verified")
             
             timestamp = datetime.now()
             execution_record = {
@@ -419,15 +423,15 @@ def main():
             with open(record_filename, 'w') as f:
                 json.dump(execution_record, f, indent=2)
             
-            logger.info(f"📁 Execution record saved: {record_filename}")
+            logger.info(f"ðŸ“ Execution record saved: {record_filename}")
             
         else:
-            logger.error("❌ 749M USD nostro transfer failed")
+            logger.error("âŒ 749M USD nostro transfer failed")
             logger.error(f"   Error: {transfer_result.get('error', 'Unknown error')}")
             
     except Exception as e:
-        logger.error(f"❌ Execution failed: {e}")
-        logger.error("🔄 Check API connectivity and authentication")
+        logger.error(f"âŒ Execution failed: {e}")
+        logger.error("ðŸ”„ Check API connectivity and authentication")
 
 if __name__ == "__main__":
     main()
