@@ -343,7 +343,9 @@ def main():
     
     import glob
     additional_kip_files = glob.glob("*_KIP_Pack_*.json")
-    for kip_file in additional_kip_files:
+    comprehensive_kip_files = glob.glob("*_Comprehensive_KIP_Pack_*.json")
+    
+    for kip_file in additional_kip_files + comprehensive_kip_files:
         if kip_file not in json_files:
             json_files.append(kip_file)
     
