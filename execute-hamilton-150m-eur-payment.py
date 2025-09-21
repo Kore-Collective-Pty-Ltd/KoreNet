@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 #!/usr/bin/env python3
 """
 Execute 150M EUR payment to Hamilton Reserve for Denzil Thomas Hamilton

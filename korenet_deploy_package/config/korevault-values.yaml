@@ -39,15 +39,9 @@ worker:
 migration:
   enabled: true
   image:
-<<<<<<<< HEAD:korenet_deploy_package/config/korevault-values.yaml
     repository: korenetsacr.azurecr.io/korevault-services
     pullPolicy: Always
     tag: "2.0.0"
-========
-    repository: korenetsacr.azurecr.io/korenet-api
-    pullPolicy: Always
-    tag: "4.5.2"
->>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/korevault/values.yaml
 
 nameOverride: ""
 fullnameOverride: ""
@@ -55,11 +49,7 @@ fullnameOverride: ""
 serviceAccount:
   create: true
   annotations: {}
-<<<<<<<< HEAD:korenet_deploy_package/config/korevault-values.yaml
   name: ""
-========
-  name: "korenet-deploy"
->>>>>>>> origin/devin/1756642591-implement-ull-system:Infrastructure/helm/korenet-umbrella/charts/korevault/values.yaml
 
 podAnnotations: {}
 

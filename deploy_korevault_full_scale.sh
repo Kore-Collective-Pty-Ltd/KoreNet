@@ -40,15 +40,9 @@ else
 fi
 
 : "${KV_DB_DSN:=postgresql://user:pass@host:5432/korevault}"
-<<<<<<< HEAD
 : "${KV_API_IMAGE:=korenetsacr.azurecr.io/korevault-api:7.7.7}"
 : "${KV_WORKER_IMAGE:=korenetsacr.azurecr.io/korevault-worker:7.7.7}"
 : "${KV_MIGRATION_IMAGE:=korenetsacr.azurecr.io/korevault-migrate:7.7.7}"
-=======
-: "${KV_API_IMAGE:=korenetsacr.azurecr.io/korevault-services:latest}"
-: "${KV_WORKER_IMAGE:=korenetsacr.azurecr.io/korevault-services:latest}"
-: "${KV_MIGRATION_IMAGE:=korenetsacr.azurecr.io/korevault-services:latest}"
->>>>>>> devin/1755443104-korevault-production-deployment
 : "${KV_JWT_SECRET_B64:?KV_JWT_SECRET_B64 is required}"
 : "${KV_HMAC_KEY_B64:?KV_HMAC_KEY_B64 is required}"
 

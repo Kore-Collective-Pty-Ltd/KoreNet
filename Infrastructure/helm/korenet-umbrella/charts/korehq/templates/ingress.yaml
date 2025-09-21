@@ -1,9 +1,5 @@
 {{- if .Values.ingress.enabled -}}
-<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/korehq/templates/ingress.yaml
 {{- $fullName := include "korehq.fullname" . -}}
-========
-{{- $fullName := include "koreledger.fullname" . -}}
->>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/koreledger/templates/ingress.yaml
 {{- $svcPort := .Values.service.port -}}
 {{- if and .Values.ingress.className (not (hasKey .Values.ingress.annotations "kubernetes.io/ingress.class")) }}
   {{- $_ := set .Values.ingress.annotations "kubernetes.io/ingress.class" .Values.ingress.className}}
@@ -19,11 +15,7 @@ kind: Ingress
 metadata:
   name: {{ $fullName }}
   labels:
-<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/korehq/templates/ingress.yaml
     {{- include "korehq.labels" . | nindent 4 }}
-========
-    {{- include "koreledger.labels" . | nindent 4 }}
->>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/koreledger/templates/ingress.yaml
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

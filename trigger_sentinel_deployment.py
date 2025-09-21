@@ -1,17 +1,9 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
 import requests
 import json
 import sys
 import os
 from datetime import datetime
 from requests.exceptions import RequestException
-=======
-import requests
-import json
-import sys
-from datetime import datetime
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
 def trigger_sentinel_deployment():
     """Trigger Sentinel ecosystem to deploy KoreNet to production api.korenet.cloud"""

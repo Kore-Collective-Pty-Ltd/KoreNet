@@ -1,26 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/koredoctor/templates/deployment.yaml
   name: {{ include "koredoctor.fullname" . }}
   labels:
     {{- include "koredoctor.labels" . | nindent 4 }}
-========
-  name: {{ include "korerouter.fullname" . }}
-  labels:
-    {{- include "korerouter.labels" . | nindent 4 }}
->>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/korerouter/templates/deployment.yaml
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/koredoctor/templates/deployment.yaml
       {{- include "koredoctor.selectorLabels" . | nindent 6 }}
-========
-      {{- include "korerouter.selectorLabels" . | nindent 6 }}
->>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/korerouter/templates/deployment.yaml
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -28,21 +18,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/koredoctor/templates/deployment.yaml
         {{- include "koredoctor.selectorLabels" . | nindent 8 }}
-========
-        {{- include "korerouter.selectorLabels" . | nindent 8 }}
->>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/korerouter/templates/deployment.yaml
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-<<<<<<<< HEAD:Infrastructure/helm/korenet-umbrella/charts/koredoctor/templates/deployment.yaml
       serviceAccountName: {{ include "koredoctor.serviceAccountName" . }}
-========
-      serviceAccountName: {{ include "korerouter.serviceAccountName" . }}
->>>>>>>> origin/devin/1756670018-tls-http2-grpc-ingress-fixes:Infrastructure/helm/korenet-umbrella/charts/korerouter/templates/deployment.yaml
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
