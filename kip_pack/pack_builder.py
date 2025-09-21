@@ -30,7 +30,7 @@ class PaymentContext:
     beneficiary_country: str
     bank_style: str | None = None
 
-def build_kip_pack(ctx: PaymentContext, out_dir: str) -> Dict[str, Any]:
+def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full") -> Dict[str, Any]:
     os.makedirs(out_dir, exist_ok=True)
     assert_format_continuity(ctx.mode)
     validate_beneficiary_account_is_numeric(ctx.beneficiary_account)
@@ -96,6 +96,7 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str) -> Dict[str, Any]:
     payload = json.dumps(meta, indent=2).encode()
     meta["assurance"]["verification_hash"] = verification_hash(payload)
     letter = get_letterhead(ctx.bank_style)
+    effective_slip = letter.slip_layout or (layout == "slip")
     json_path = os.path.join(out_dir, f"{meta['metadata']['report_id']}.json")
     csv_path = os.path.join(out_dir, f"{meta['metadata']['report_id']}.csv")
     pdf_path = os.path.join(out_dir, f"{meta['metadata']['report_id']}.pdf")
@@ -112,9 +113,9 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str) -> Dict[str, Any]:
                     w.writerow([sec, k, v])
     except Exception:
         pass
-    write_pdf(pdf_path, letter, meta)
+    write_pdf(pdf_path, letter, meta, slip=effective_slip)
     try:
-        write_docx(docx_path, letter, meta)
+        write_docx(docx_path, letter, meta, slip=effective_slip)
     except Exception:
         pass
     return {"json": json_path, "csv": csv_path, "pdf": pdf_path, "docx": docx_path}
