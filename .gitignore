@@ -63,6 +63,7 @@ cli-exports/
 *.so
 *.dylib
 *.yml
+!.github/workflows/*.yml
 
 # CLI tools and exports
 SentinelCLI/bin/
