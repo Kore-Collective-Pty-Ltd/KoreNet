@@ -13,7 +13,7 @@ class ABSAGhanaCyberdynEmergencyRelief:
         self.timestamp = datetime.now(timezone.utc)
         self.kore_id = f"KORE-TXN-{int(time.time())}-{uuid.uuid4().hex[:4].upper()}"
         self.payment_amount = "10100000.00"  # R10.1M
-        self.currency = "GHS"
+        self.currency = "USD"
         self.beneficiary_name = "Cyberdyn Inc."
         self.beneficiary_account = "036/1041917"
         self.bank_name = "ABSA Bank Ghana"
