@@ -40,6 +40,8 @@ def main():
     common.add_argument("--mode", choices=["swift", "iso"], default="swift")
     common.add_argument("--beneficiary-country", required=True)
     common.add_argument("--bank-style", default=None)
+    common.add_argument("--layout", choices=["full", "slip"], default="full")
+    common.add_argument("--append-pdf", action="append", default=[], help="Additional PDF paths to append into final PDF pack")
     common.add_argument("--out-dir", default="kip_out")
 
     p_gen = sub.add_parser("generate", parents=[common])
@@ -62,7 +64,7 @@ def main():
     if args.cmd == "postpaymentreport":
         os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
-    res = build_kip_pack(ctx, out_dir)
+    res = build_kip_pack(ctx, out_dir, layout=args.layout, append_pdfs=args.append_pdf)
     print(res)
 
 if __name__ == "__main__":
