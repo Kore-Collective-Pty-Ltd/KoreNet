@@ -1,8 +1,16 @@
-{{- define "stablecoin-module.name" -}}
+{{/*
+Expand the name of the chart.
+*/}}
+{{- define "stablecoin.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "stablecoin-module.fullname" -}}
+{{/*
+Create a default fully qualified app name.
+We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
+If release name contains chart name it will be used as a full name.
+*/}}
+{{- define "stablecoin.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +23,39 @@
 {{- end }}
 {{- end }}
 
-{{- define "stablecoin-module.chart" -}}
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
+{{- define "stablecoin.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "stablecoin-module.labels" -}}
-helm.sh/chart: {{ include "stablecoin-module.chart" . }}
-{{ include "stablecoin-module.selectorLabels" . }}
+{{/*
+Common labels
+*/}}
+{{- define "stablecoin.labels" -}}
+helm.sh/chart: {{ include "stablecoin.chart" . }}
+{{ include "stablecoin.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "stablecoin-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "stablecoin-module.name" . }}
+{{/*
+Selector labels
+*/}}
+{{- define "stablecoin.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "stablecoin.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "stablecoin-module.serviceAccountName" -}}
+{{/*
+Create the name of the service account to use
+*/}}
+{{- define "stablecoin.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "stablecoin-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "stablecoin.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
