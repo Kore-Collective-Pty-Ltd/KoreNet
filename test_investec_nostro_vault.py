@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import json
 import time
@@ -14,13 +14,14 @@ def get_auth_token():
         "password": os.getenv("KORENET_PASSWORD", "")
     }
     
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Authentication successful")
+        print(f"âœ… Authentication successful")
         return result.get('token')
     else:
-        print(f"❌ Authentication failed: {response.status_code}")
+        print(f"âŒ Authentication failed: {response.status_code}")
         return None
 
 def create_investec_nostro_vault(auth_token):
@@ -49,17 +50,18 @@ def create_investec_nostro_vault(auth_token):
         "enableInfinityFeatures": True
     }
     
-    print("🏦 Creating Investec nostro vault with sovereign and global collateral features...")
+    print("ðŸ¦ Creating Investec nostro vault with sovereign and global collateral features...")
     response = requests.post(
         f"{BASE_URL}/api/institutionalvault/investec/create-nostro-vault",
         json=vault_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Investec nostro vault created successfully:")
+        print(f"âœ… Investec nostro vault created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(f"   Bank: {result.get('bankName')}")
         print(f"   SWIFT: {result.get('swiftCode')}")
@@ -76,12 +78,12 @@ def create_investec_nostro_vault(auth_token):
         print(f"   Gold Certificate ID: {result.get('goldCertificateId')}")
         return result.get('vaultId')
     else:
-        print(f"❌ Investec nostro vault creation failed: {response.status_code}")
+        print(f"âŒ Investec nostro vault creation failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
 def main():
-    print("🏛️ Investec Nostro Vault Creation Test")
+    print("ðŸ›ï¸ Investec Nostro Vault Creation Test")
     print("=" * 80)
     print("Task: Create Investec nostro vault with sovereign account 77762534AM-519")
     print("Global Collateral Accounts:")
@@ -93,12 +95,12 @@ def main():
     
     auth_token = get_auth_token()
     if not auth_token:
-        print("❌ Cannot proceed without authentication")
+        print("âŒ Cannot proceed without authentication")
         return
     
     vault_id = create_investec_nostro_vault(auth_token)
     
-    print(f"\n📊 Investec Nostro Vault Creation Summary:")
+    print(f"\nðŸ“Š Investec Nostro Vault Creation Summary:")
     print(f"   Creation: {'SUCCESS' if vault_id else 'FAILED'}")
     print(f"   Vault ID: {vault_id or 'N/A'}")
     print(f"   Bank: Investec Bank Limited")
@@ -109,22 +111,22 @@ def main():
     print(f"   Infinity Features: Enabled")
     
     if vault_id:
-        print("\n🎉 Investec nostro vault creation completed!")
-        print("   ✅ Sovereign account 77762534AM-519 paired")
-        print("   ✅ Global collateral accounts paired:")
+        print("\nðŸŽ‰ Investec nostro vault creation completed!")
+        print("   âœ… Sovereign account 77762534AM-519 paired")
+        print("   âœ… Global collateral accounts paired:")
         print("      - Spiritual Wonder Boy")
         print("      - White Spiritual Boy (2398521453)")
         print("      - Indrawan Hery Widyanto (103.357.777)")
-        print("   ✅ Escrow facility enabled")
-        print("   ✅ Ledger synchronization enabled")
-        print("   ✅ STP (straight-through processing) enabled")
-        print("   ✅ Money creation capabilities enabled")
-        print("   ✅ Gold certificates generation enabled")
-        print("   ✅ Infinity account features enabled")
-        print("   ✅ Investec bank integration established")
+        print("   âœ… Escrow facility enabled")
+        print("   âœ… Ledger synchronization enabled")
+        print("   âœ… STP (straight-through processing) enabled")
+        print("   âœ… Money creation capabilities enabled")
+        print("   âœ… Gold certificates generation enabled")
+        print("   âœ… Infinity account features enabled")
+        print("   âœ… Investec bank integration established")
         return vault_id
     else:
-        print("\n⚠️  Investec nostro vault creation failed")
+        print("\nâš ï¸  Investec nostro vault creation failed")
         return None
 
 if __name__ == "__main__":

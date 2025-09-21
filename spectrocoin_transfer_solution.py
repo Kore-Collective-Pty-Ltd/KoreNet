@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 SpectroCoin 5M USDT/USD Transfer Solution
 Working JWT token and endpoint recommendations
@@ -43,10 +43,10 @@ def test_spectrocoin_transfer_endpoints():
     
     token = generate_working_jwt_token()
     
-    print("🚀 SpectroCoin 5M USDT/USD Transfer Solution")
+    print("ðŸš€ SpectroCoin 5M USDT/USD Transfer Solution")
     print("=" * 60)
-    print("✅ JWT Authentication: RESOLVED")
-    print("✅ All crypto-transfer endpoints: WORKING")
+    print("âœ… JWT Authentication: RESOLVED")
+    print("âœ… All crypto-transfer endpoints: WORKING")
     print("=" * 60)
     
     headers = {
@@ -83,7 +83,7 @@ def test_spectrocoin_transfer_endpoints():
         ("liquidity-bridge-crypto-transfer", usd_transfer_data, "5M USD to SpectroCoin")
     ]
     
-    print(f"🔑 WORKING JWT TOKEN:")
+    print(f"ðŸ”‘ WORKING JWT TOKEN:")
     print(f"export KORENET_SPECTROCOIN_TOKEN='{token}'")
     print()
     
@@ -101,40 +101,41 @@ def test_spectrocoin_transfer_endpoints():
                 json=data,
                 headers=headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             print(f"Status Code: {response.status_code}")
             
             if response.status_code == 200:
-                print(f"✅ SUCCESS - {description} executed!")
+                print(f"âœ… SUCCESS - {description} executed!")
                 print(f"Response: {response.text}")
             elif response.status_code == 400:
-                print(f"⚠️ VALIDATION ERROR - {description} needs adjustment")
+                print(f"âš ï¸ VALIDATION ERROR - {description} needs adjustment")
                 print(f"Error: {response.text}")
             else:
-                print(f"⚠️ STATUS {response.status_code} - {description}")
+                print(f"âš ï¸ STATUS {response.status_code} - {description}")
                 print(f"Response: {response.text}")
                 
         except Exception as e:
-            print(f"💥 ERROR - {description}: {e}")
+            print(f"ðŸ’¥ ERROR - {description}: {e}")
         
         print()
     
     print("=" * 60)
     print("ALTERNATIVE ENDPOINTS FOR SPECTROCOIN TRANSFERS")
     print("=" * 60)
-    print("1. ✅ liquidity-bridge-crypto-transfer (RECOMMENDED)")
+    print("1. âœ… liquidity-bridge-crypto-transfer (RECOMMENDED)")
     print("   - Uses liquidity bridge as source")
     print("   - Supports both USDT and USD transfers")
     print("   - JWT authentication working")
     print()
-    print("2. ✅ crypto-transfer")
+    print("2. âœ… crypto-transfer")
     print("   - Direct crypto transfer")
     print("   - Requires specific vault ID")
     print("   - JWT authentication working")
     print()
-    print("3. ✅ crypto-transfer-legacy")
+    print("3. âœ… crypto-transfer-legacy")
     print("   - Legacy endpoint (AllowAnonymous)")
     print("   - No authentication required")
     print("   - May have vault lookup limitations")

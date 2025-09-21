@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 SASFI $20K USD Payment Authentication Fix
 Support user's SASFI payment to SEKIKUBO BADRU at Exim Bank Uganda
@@ -41,11 +41,11 @@ def test_sasfi_payment_endpoints():
     
     token = generate_sasfi_jwt_token()
     
-    print("🏦 SASFI $20K USD Payment Authentication Fix")
+    print("ðŸ¦ SASFI $20K USD Payment Authentication Fix")
     print("=" * 60)
-    print("✅ JWT Authentication: RESOLVED")
-    print("🎯 Target: SEKIKUBO BADRU at Exim Bank Uganda")
-    print("💰 Amount: $20,000 USD")
+    print("âœ… JWT Authentication: RESOLVED")
+    print("ðŸŽ¯ Target: SEKIKUBO BADRU at Exim Bank Uganda")
+    print("ðŸ’° Amount: $20,000 USD")
     print("=" * 60)
     
     headers = {
@@ -86,7 +86,7 @@ def test_sasfi_payment_endpoints():
         }, "Liquidity Bridge Payment")
     ]
     
-    print(f"🔑 WORKING JWT TOKEN FOR SASFI PAYMENT:")
+    print(f"ðŸ”‘ WORKING JWT TOKEN FOR SASFI PAYMENT:")
     print(f"export KORENET_SASFI_TOKEN='{token}'")
     print()
     
@@ -104,6 +104,7 @@ def test_sasfi_payment_endpoints():
                 json=data,
                 headers=headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
@@ -111,20 +112,20 @@ def test_sasfi_payment_endpoints():
             print(f"Response: {response.text[:200]}...")
             
             if response.status_code == 200:
-                print(f"✅ SUCCESS - {description} executed!")
+                print(f"âœ… SUCCESS - {description} executed!")
                 results.append({"endpoint": endpoint, "status": "SUCCESS"})
             elif response.status_code == 400:
-                print(f"⚠️ VALIDATION - {description} needs adjustment")
+                print(f"âš ï¸ VALIDATION - {description} needs adjustment")
                 results.append({"endpoint": endpoint, "status": "VALIDATION_ERROR"})
             elif response.status_code == 401:
-                print(f"❌ AUTH FAILED - {description} authentication issue")
+                print(f"âŒ AUTH FAILED - {description} authentication issue")
                 results.append({"endpoint": endpoint, "status": "AUTH_FAILED"})
             else:
-                print(f"⚠️ STATUS {response.status_code} - {description}")
+                print(f"âš ï¸ STATUS {response.status_code} - {description}")
                 results.append({"endpoint": endpoint, "status": f"STATUS_{response.status_code}"})
                 
         except Exception as e:
-            print(f"💥 ERROR - {description}: {e}")
+            print(f"ðŸ’¥ ERROR - {description}: {e}")
             results.append({"endpoint": endpoint, "status": "CONNECTION_ERROR"})
         
         print()
@@ -137,29 +138,29 @@ def test_sasfi_payment_endpoints():
     auth_working = [r for r in results if r["status"] in ["SUCCESS", "VALIDATION_ERROR"]]
     
     if working_endpoints:
-        print(f"✅ {len(working_endpoints)} endpoint(s) working perfectly:")
+        print(f"âœ… {len(working_endpoints)} endpoint(s) working perfectly:")
         for result in working_endpoints:
             print(f"  - {result['endpoint']}")
     
     if auth_working:
-        print(f"✅ {len(auth_working)} endpoint(s) have authentication working:")
+        print(f"âœ… {len(auth_working)} endpoint(s) have authentication working:")
         for result in auth_working:
             print(f"  - {result['endpoint']} ({result['status']})")
     
     auth_failed = [r for r in results if r["status"] == "AUTH_FAILED"]
     if auth_failed:
-        print(f"❌ {len(auth_failed)} endpoint(s) still have authentication issues:")
+        print(f"âŒ {len(auth_failed)} endpoint(s) still have authentication issues:")
         for result in auth_failed:
             print(f"  - {result['endpoint']}")
     
-    print(f"\n🚀 RECOMMENDED APPROACH FOR SASFI PAYMENT:")
+    print(f"\nðŸš€ RECOMMENDED APPROACH FOR SASFI PAYMENT:")
     print("1. Use the working JWT token above")
     print("2. Try wise-transfer endpoint first (most likely to work)")
     print("3. Use vault-to-vault if Exim Bank Uganda vault exists")
     print("4. Use liquidity-bridge with wise bridge for SWIFT transfers")
     print("5. Ensure proper beneficiary details and SWIFT codes")
     
-    print(f"\n📋 SASFI PAYMENT EXECUTION STEPS:")
+    print(f"\nðŸ“‹ SASFI PAYMENT EXECUTION STEPS:")
     print("1. Verify beneficiary: SEKIKUBO BADRU")
     print("2. Confirm bank: Exim Bank Uganda (SWIFT: EXIMUGKA)")
     print("3. Amount: $20,000 USD")

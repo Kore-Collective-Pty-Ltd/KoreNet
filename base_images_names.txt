@@ -70,7 +70,7 @@ security
 sentinel-api
 smartcontract
 stablecoin
-stripe-webhook
+stripehook
 treasury
 unify
 vale
