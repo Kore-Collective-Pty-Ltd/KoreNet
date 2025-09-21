@@ -270,20 +270,14 @@ namespace KoreMesh.Module.Services
             {
                 var validatorResult = await ValidateSignatureAsync(signature, request.TransactionData);
                 validatorResults.Add(validatorResult);
-<<<<<<< HEAD
 
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 totalStakeWeight += validatorResult.StakeWeight;
                 if (validatorResult.Vote == "ACCEPT")
                     acceptVotes += validatorResult.StakeWeight;
             }
 
             var consensusConfidence = totalStakeWeight > 0 ? acceptVotes / totalStakeWeight : 0;
-<<<<<<< HEAD
             var consensusResult = consensusConfidence >= 0.67 ? "ACCEPTED" :
-            var consensusResult = consensusConfidence >= 0.67 ? "ACCEPTED" : 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                                 consensusConfidence >= 0.33 ? "PENDING" : "REJECTED";
 
             var quantumProof = await GenerateConsensusQuantumProofAsync(request.TransactionData, validatorResults);
@@ -302,10 +296,7 @@ namespace KoreMesh.Module.Services
         public async Task<OfflineCapabilitiesResponse> GetOfflineCapabilitiesAsync(OfflineCapabilitiesRequest request)
         {
             var capabilitiesKoreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("OfflineCapabilitiesQuery", new
             {
                 nodeKoreId = request.NodeKoreId,
@@ -363,10 +354,7 @@ namespace KoreMesh.Module.Services
         {
             await Task.Delay(5);
             var peers = new List<string>();
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             foreach (var node in _registeredNodes.Values)
             {
                 if (node.AssignedCluster == cluster && node.Status == "ACTIVE")
@@ -375,10 +363,7 @@ namespace KoreMesh.Module.Services
                     if (peers.Count >= 5) break;
                 }
             }
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return peers;
         }
 
@@ -400,16 +385,10 @@ namespace KoreMesh.Module.Services
         private async Task<SyncResult> SynchronizeWithTargetNodeAsync(string sourceNode, string targetNode, string quantumState, string entanglementProof)
         {
             await Task.Delay(Random.Shared.Next(50, 200));
-<<<<<<< HEAD
 
             var success = Random.Shared.NextDouble() > 0.1;
             var latency = Random.Shared.NextDouble() * 100;
 
-            
-            var success = Random.Shared.NextDouble() > 0.1;
-            var latency = Random.Shared.NextDouble() * 100;
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new SyncResult
             {
                 NodeKoreId = targetNode,
