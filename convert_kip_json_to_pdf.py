@@ -320,13 +320,32 @@ def main():
         "FNB_100K_ZAR_NOMBULELO_KIP_Pack_20250921_073938.json",
         "SASFI_20K_USD_Exim_Bank_Evidence_Pack_20250921_073846.json",
         "bw_maiden_50k_comprehensive_documentation_20250912_185730.json",
-        "Wells_Fargo_80M_Iron_Horse_LKIP_KIP_Pack_20250921_081805.json"
+        "Wells_Fargo_80M_Iron_Horse_LKIP_KIP_Pack_20250921_081805.json",
+        "citibank_200m_payment_trace_20250813_212146.json",
+        "citibank_200m_payment_trace_20250813_212540.json", 
+        "citibank_200m_payment_trace_20250813_220915.json",
+        "citibank_banking_circle_comprehensive_workflow_results_20250912_211824.json",
+        "citibank_banking_circle_comprehensive_workflow_results_20250916_060039.json",
+        "citibank_banking_circle_comprehensive_workflow_results_20250912_211746.json",
+        "real_sunnex_25m_force_credit_reversal_report_20250910_091438.json",
+        "real_sunnex_alpha_refinery_level34_traces_report_20250910_071407.json",
+        "stanbic_uganda_real_sunnex_limited_trace_20250906_122915.json",
+        "Real_Sunnex_25M_USD_Force_Credit_Reversal_KIP_Pack_20250921_090815.json",
+        "Real_Sunnex_10M_USD_Escrow_Operation_KIP_Pack_20250921_090815.json",
+        "Real_Sunnex_100M_USD_Redirected_From_Alpha_Refinery_KIP_Pack_20250921_090815.json",
+        "Bank_of_China_HK_100M_USD_KIP_Pack_20250921_090853.json"
     ]
     
     text_kip_files = [
         "emirates_5m_usd_kip_report_pack_1758440304.txt",
         "emirates_9b_zar_usd_kip_report_pack_1758440304.txt"
     ]
+    
+    import glob
+    additional_kip_files = glob.glob("*_KIP_Pack_*.json")
+    for kip_file in additional_kip_files:
+        if kip_file not in json_files:
+            json_files.append(kip_file)
     
     for json_file in json_files:
         if os.path.exists(json_file):
