@@ -1,3 +1,19 @@
+Resync all historical payments with KIP (LICK authorized)
+- Env:
+  - KORENET_API_URL=https://api.korenet.cloud/api/v1
+  - LICK_BEARER=... (or LICK_TOKEN=...)
+  - KIP_OUT_DIR=kip_out_resync (optional)
+  - KIP_BANK_STYLE=hsbc_hk (optional)
+  - KIP_LAYOUT=slip|full (optional)
+  - KIP_OFFLINE_PAYMENTS_JSON=/path/to/offline_payments.json (fallback)
+- Run:
+  python scripts/resync_all_payments_with_kip.py
+- Output: Consolidated packs under KIP_OUT_DIR with an index json of generated packs.
+- Optional:
+  - KIP_FORCE_OFFLINE=1 to always use KIP_OFFLINE_PAYMENTS_JSON
+
+
+
 KIP Packs
 
 Usage
