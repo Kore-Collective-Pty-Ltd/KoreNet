@@ -56,7 +56,7 @@ FAST_TRACK_OPERATIONS = [
         "name": "Alpha_Refinery_100M",
         "type": "ESCROW_DRAWDOWN",
         "amount": "USD 100,000,000.00",
-        "beneficiary": "Alpha Refinery Limited",
+        "beneficiary": "Real Sunnex Limited",
         "reference": "ALPHA_REFINERY_100M_20250908_135815",
         "escrow_type": "IMMEDIATE_DRAWDOWN"
     },
