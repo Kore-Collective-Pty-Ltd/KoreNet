@@ -60,13 +60,9 @@ namespace KoreChain.Validators.Services
                 if (string.IsNullOrEmpty(toAddress) || (!toAddress.StartsWith("1") && !toAddress.StartsWith("3") && !toAddress.StartsWith("bc1")))
                 {
                     await _auditTrail.LogAsync("BitcoinValidatorInvalidAddress", new { toAddress, amount, currency });
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    return new ValidatorTransactionResult
                     {
                         Success = false,
-                    return new ValidatorTransactionResult 
-                    { 
-                        Success = false, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         Error = "Invalid Bitcoin address format",
                         TransactionHash = string.Empty
                     };
@@ -79,13 +75,9 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     await _auditTrail.LogAsync("BitcoinValidatorUnsupportedCurrency", new { toAddress, amount, currency });
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult
+                    return new ValidatorTransactionResult
                     {
                         Success = false,
-                    return new ValidatorTransactionResult 
-                    { 
-                        Success = false, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         Error = $"Unsupported currency: {currency}",
                         TransactionHash = string.Empty
                     };
@@ -94,22 +86,16 @@ namespace KoreChain.Validators.Services
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("BitcoinValidatorError", new { error = ex.Message, toAddress, amount, currency });
-                return new KoreChain.Validators.Types.ValidatorTransactionResult
+                return new ValidatorTransactionResult
                 {
                     Success = false,
-                return new ValidatorTransactionResult 
-                { 
-                    Success = false, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     Error = ex.Message,
                     TransactionHash = string.Empty
                 };
             }
         }
 
-        private async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBtcTransactionAsync(string toAddress, double amount)
         private async Task<ValidatorTransactionResult> CreateBtcTransactionAsync(string toAddress, double amount)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             try
             {
