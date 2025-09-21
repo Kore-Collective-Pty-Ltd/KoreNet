@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Comprehensive test suite for Tyme card Morrison vault integration
@@ -507,4 +506,3 @@ def main():
 if __name__ == "__main__":
     success = main()
     exit(0 if success else 1)
->>>>>>> origin/main
