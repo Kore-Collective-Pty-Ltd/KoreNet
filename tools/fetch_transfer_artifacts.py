@@ -6,31 +6,47 @@ import requests
 
 API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
 TOKEN = os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
+TRACE_TAG = os.environ.get("TRACKING_ID", "D1872087387637")
+TLS_IGNORE = os.environ.get("TLS_IGNORE", "0") == "1"
 
 def _headers():
-    return {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+    h = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+    if TRACE_TAG:
+        h["X-Trace-Tag"] = TRACE_TAG
+    return h
+
+def _session():
+    s = requests.Session()
+    if TLS_IGNORE:
+        s.verify = False
+        try:
+            import urllib3
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+        except Exception:
+            pass
+    return s
 
 def fetch_mt103_by_payload(payload: dict):
     url = f"{API_BASE}/api/KoreVaultMaster/swift/mt103"
-    r = requests.post(url, headers=_headers(), json=payload, timeout=60)
+    r = _session().post(url, headers=_headers(), json=payload, timeout=60)
     r.raise_for_status()
     return r.text
 
 def fetch_pacs008_by_payload(payload: dict):
     url = f"{API_BASE}/api/KoreVaultMaster/swift/mx"
-    r = requests.post(url, headers=_headers(), json=payload, timeout=60)
+    r = _session().post(url, headers=_headers(), json=payload, timeout=60)
     r.raise_for_status()
     return r.text
 
 def route_payment(payload: dict):
     url = f"{API_BASE}/api/KoreVaultMaster/swift/route-payment"
-    r = requests.post(url, headers=_headers(), json=payload, timeout=60)
+    r = _session().post(url, headers=_headers(), json=payload, timeout=60)
     r.raise_for_status()
     return r.json()
 
 def fetch_operator_audit(transfer_id: str):
     url = f"{API_BASE}/api/transfer/{transfer_id}/audit"
-    r = requests.get(url, headers=_headers(), timeout=60)
+    r = _session().get(url, headers=_headers(), timeout=60)
     if r.status_code == 404:
         return []
     r.raise_for_status()
@@ -38,7 +54,7 @@ def fetch_operator_audit(transfer_id: str):
 
 def fetch_mt103_pdf_path(transfer_id: str):
     url = f"{API_BASE}/api/transfer/nostro/confirmations/mt103?transferId={transfer_id}"
-    r = requests.get(url, headers=_headers(), timeout=60)
+    r = _session().get(url, headers=_headers(), timeout=60)
     if r.status_code == 404:
         return None
     r.raise_for_status()
@@ -47,7 +63,7 @@ def fetch_mt103_pdf_path(transfer_id: str):
 
 def fetch_transfer_by_koreid(kore_id: str):
     url = f"{API_BASE}/api/transfer/lookup?koreId={kore_id}"
-    r = requests.get(url, headers=_headers(), timeout=60)
+    r = _session().get(url, headers=_headers(), timeout=60)
     if r.status_code == 404:
         return None
     r.raise_for_status()
@@ -55,7 +71,7 @@ def fetch_transfer_by_koreid(kore_id: str):
 
 def fetch_transfer_by_trn(trn: str):
     url = f"{API_BASE}/api/transfer/lookup?trn={trn}"
-    r = requests.get(url, headers=_headers(), timeout=60)
+    r = _session().get(url, headers=_headers(), timeout=60)
     if r.status_code == 404:
         return None
     r.raise_for_status()
@@ -63,7 +79,7 @@ def fetch_transfer_by_trn(trn: str):
 
 def fetch_transfer_by_uetr(uetr: str):
     url = f"{API_BASE}/api/transfer/lookup?uetr={uetr}"
-    r = requests.get(url, headers=_headers(), timeout=60)
+    r = _session().get(url, headers=_headers(), timeout=60)
     if r.status_code == 404:
         return None
     r.raise_for_status()
