@@ -1389,7 +1389,7 @@ namespace KoreNet.API.Handlers
         {
 
             var koreIdService = new Common.Fabric.Services.KoreIdService();
-            var koreId = koreIdService.GenerateKoreId();
+            var koreId = koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
 
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
@@ -2391,7 +2391,7 @@ namespace KoreNet.API.Handlers
                     PdfPath = pdfPath
                 };
             }
-            var wiseServiceRequest = new KoreNet.API.Services.WiseBeneficiaryRequest
+            var wiseServiceRequest = new Models.WiseBeneficiaryRequest
             {
                 AccountHolder = request.AccountHolder,
                 Iban = request.Iban,
@@ -2421,6 +2421,70 @@ namespace KoreNet.API.Handlers
                 Message = "Wise GBP transfer executed"
             };
         }
+
+        public async Task<TransferResult> ProcessSpectroCoinLiquidityBridgeTransferAsync(TransferRequest request)
+        {
+            var transferId = Guid.NewGuid().ToString();
+            
+            await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferInitiated", new
+            {
+                transferId,
+                currency = request.Currency,
+                amount = request.Amount,
+                destinationAddress = request.DestinationAddress,
+                network = request.Network,
+                executionApproved = request.ExecutionApproved,
+                timestamp = DateTime.UtcNow
+            });
+
+            if (!request.ExecutionApproved)
+            {
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = "Transfer execution not approved",
+                    TransferId = transferId
+                };
+            }
+
+            var result = await _blockchainService.CreateSpectroCoinLiquidityBridgeTransferAsync(
+                request.Currency, request.Amount, request.DestinationAddress, request.Network);
+
+            if (result.Success)
+            {
+                await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferCompleted", new
+                {
+                    transferId,
+                    transactionId = result.TransactionId,
+                    currency = request.Currency,
+                    amount = request.Amount,
+                    network = request.Network,
+                    success = true,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new TransferResult
+                {
+                    Success = true,
+                    TransferId = transferId,
+                    BlockchainTxId = result.TransactionId,
+                    Message = $"SpectroCoin liquidity bridge transfer of {request.Amount} {request.Currency} completed successfully",
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    Network = request.Network,
+                    Destination = request.DestinationAddress
+                };
+            }
+            else
+            {
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = result.Error,
+                    TransferId = transferId
+                };
+            }
+        }
     }
 
     public class BankTransferResult
@@ -2436,79 +2500,4 @@ namespace KoreNet.API.Handlers
         public string Error { get; set; } = string.Empty;
     }
 
-    public class TransferHandler
-    {
-        private readonly IProductionBlockchainService _blockchainService;
-        private readonly IAuditTrail _auditTrail;
-        private readonly Dictionary<string, TransferStatus> _transferStatuses;
-
-        public TransferHandler(IProductionBlockchainService blockchainService, IAuditTrail auditTrail)
-        {
-            _blockchainService = blockchainService;
-            _auditTrail = auditTrail;
-            _transferStatuses = new Dictionary<string, TransferStatus>();
-        }
-
-        public async Task<TransferResult> ProcessOKXUSDTTransferAsync(TransferRequest request)
-        {
-            var transferId = Guid.NewGuid().ToString();
-            
-            _transferStatuses[transferId] = new TransferStatus
-            {
-                Status = "Processing",
-                TransferId = transferId,
-                Amount = request.Amount,
-                Currency = "USDT",
-                ToAddress = "OKX_EXCHANGE_ACCOUNT",
-                Timestamp = DateTime.UtcNow
-            };
-
-            await _auditTrail.LogAsync("OKXUSDTTransferInitiated", new
-            {
-                transferId,
-                amount = request.Amount,
-                currency = "USDT",
-                destination = "OKX_EXCHANGE_ACCOUNT",
-                timestamp = DateTime.UtcNow
-            });
-
-            var result = await _blockchainService.CreateVaultToOKXUSDTTransferAsync(request.Amount);
-
-            if (result.Success)
-            {
-                _transferStatuses[transferId].Status = "Completed";
-                _transferStatuses[transferId].TransactionHash = result.TransactionId;
-
-                await _auditTrail.LogAsync("OKXUSDTTransferCompleted", new
-                {
-                    transferId,
-                    transactionId = result.TransactionId,
-                    amount = request.Amount,
-                    currency = "USDT",
-                    success = true,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new TransferResult
-                {
-                    Success = true,
-                    TransferId = transferId,
-                    BlockchainTxId = result.TransactionId,
-                    Message = $"USDT transfer of {request.Amount} USDT to OKX completed successfully"
-                };
-            }
-            else
-            {
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = result.Error;
-
-                return new TransferResult
-                {
-                    Success = false,
-                    Error = result.Error,
-                    TransferId = transferId
-                };
-            }
-        }
-    }
 }
