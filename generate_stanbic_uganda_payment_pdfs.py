@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate comprehensive PDF documentation for Stanbic Bank Uganda payments
-$55M USD to Real Sunex Limited and $255M USD to Alpha Refinery Limited
+$55M USD to Real Sunex Limited and $255M USD to Real Sunnex Limited
 """
 
 import datetime
@@ -126,7 +126,7 @@ class StanbicUgandaPaymentPDFGenerator:
         return filename
     
     def generate_255m_usd_pdf(self):
-        """Generate PDF for $255M USD payment to Alpha Refinery Limited"""
+        """Generate PDF for $255M USD payment to Real Sunnex Limited"""
         
         filename = f"payment_confirmations/KoreNet_Payment_Confirmation_Stanbic_Uganda_255M_USD_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         doc = SimpleDocTemplate(filename, pagesize=A4)
@@ -144,11 +144,11 @@ class StanbicUgandaPaymentPDFGenerator:
             ["Transfer ID:", f"ALPHA-REF-255M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"],
             ["KoreID:", kore_id],
             ["Amount:", "$255,000,000.00 USD"],
-            ["Beneficiary:", "Alpha Refinery Limited"],
-            ["Account Number:", "9030025516612"],
+            ["Beneficiary:", "Real Sunnex Limited"],
+            ["Account Number:", "9030018774606"],
             ["Bank:", "Stanbic Bank Uganda Limited"],
             ["SWIFT Code:", "SBICUGKX"],
-            ["Address:", "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda"],
+            ["Address:", "Lugogo, Kampala"],
             ["Country:", "Uganda"],
             ["Correspondent Bank:", "Citibank New York"],
             ["Correspondent SWIFT:", "CITIUS33"],

@@ -2,7 +2,7 @@
 """
 KoreNet Stanbic Uganda Vault Infrastructure Creation Script
 Creates Reserve Vault (1B USD), Callable Institutional Vault (5B USD), and Infinity Vault
-Pairs with Real Sunnex Limited and Alpha Refinery Limited accounts
+Pairs with Real Sunnex Limited and Real Sunnex Limited accounts
 Configures joint escrow facility and enables all production features
 """
 
@@ -45,10 +45,10 @@ class StanbicUgandaVaultInfrastructure:
             "country": "UGANDA"
         }
         
-        self.alpha_refinery_config = {
-            "account_holder": "Alpha Refinery Limited", 
-            "account_number": "9030025516612",
-            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
+        self.real_sunnex_config = {
+            "account_holder": "Real Sunnex Limited", 
+            "account_number": "9030018774606",
+            "address": "Lugogo, Kampala",
             "country": "UGANDA"
         }
         
@@ -236,7 +236,7 @@ class StanbicUgandaVaultInfrastructure:
             "sovereignAccountNumber": "STANBIC-UG-INFINITY-001",
             "globalCollateralAccounts": [
                 self.real_sunnex_config["account_number"],
-                self.alpha_refinery_config["account_number"]
+                self.real_sunnex_config["account_number"]
             ],
             "authorizedSigners": ["General Benjii", "BW Maiden", "Treasury Authority", "Stanbic Uganda Authority"],
             "multiSignatureThreshold": 3,
@@ -345,9 +345,9 @@ class StanbicUgandaVaultInfrastructure:
                 "account_holder": self.real_sunnex_config["account_holder"]
             }
 
-    def pair_alpha_refinery_account(self, vault_id: str) -> Dict[str, Any]:
-        """Pair Alpha Refinery Limited account with vault"""
-        logger.info("🔗 Pairing Alpha Refinery Limited Account")
+    def pair_real_sunnex_account(self, vault_id: str) -> Dict[str, Any]:
+        """Pair Real Sunnex Limited account with vault"""
+        logger.info("🔗 Pairing Real Sunnex Limited Account")
         
         kore_id = self.generate_kore_id()
         
@@ -356,11 +356,11 @@ class StanbicUgandaVaultInfrastructure:
             "bankName": self.stanbic_config["bank_name"],
             "swiftCode": self.stanbic_config["swift_code"],
             "routingNumber": "STANBIC-UG-ROUTING",
-            "iban": f"UG{self.alpha_refinery_config['account_number']}",
-            "accountNumber": self.alpha_refinery_config["account_number"],
-            "accountHolder": self.alpha_refinery_config["account_holder"],
-            "accountAddress": self.alpha_refinery_config["address"],
-            "authorizedSigners": ["General Benjii", "BW Maiden", "Alpha Refinery Authority"],
+            "iban": f"UG{self.real_sunnex_config['account_number']}",
+            "accountNumber": self.real_sunnex_config["account_number"],
+            "accountHolder": self.real_sunnex_config["account_holder"],
+            "accountAddress": self.real_sunnex_config["address"],
+            "authorizedSigners": ["General Benjii", "BW Maiden", "Real Sunnex Authority"],
             "jurisdiction": self.stanbic_config["jurisdiction"],
             "pairingType": "escrow_account",
             "enableRealTimeSettlement": True,
@@ -377,22 +377,22 @@ class StanbicUgandaVaultInfrastructure:
             response.raise_for_status()
             result = response.json()
             
-            logger.info(f"✅ Alpha Refinery Account Paired: {result.get('pairingId', 'Unknown')}")
+            logger.info(f"✅ Real Sunnex Account Paired: {result.get('pairingId', 'Unknown')}")
             return {
                 "success": True,
                 "pairing_id": result.get('pairingId'),
-                "account_holder": self.alpha_refinery_config["account_holder"],
-                "account_number": self.alpha_refinery_config["account_number"],
+                "account_holder": self.real_sunnex_config["account_holder"],
+                "account_number": self.real_sunnex_config["account_number"],
                 "kore_id": kore_id,
                 "response": result
             }
             
         except Exception as e:
-            logger.error(f"❌ Alpha Refinery Account Pairing Failed: {str(e)}")
+            logger.error(f"❌ Real Sunnex Account Pairing Failed: {str(e)}")
             return {
                 "success": False,
                 "error": str(e),
-                "account_holder": self.alpha_refinery_config["account_holder"]
+                "account_holder": self.real_sunnex_config["account_holder"]
             }
 
     def create_joint_escrow_facility(self, vault_ids: List[str]) -> Dict[str, Any]:
@@ -419,9 +419,9 @@ class StanbicUgandaVaultInfrastructure:
                     "role": "primary_beneficiary"
                 },
                 {
-                    "name": self.alpha_refinery_config["account_holder"],
+                    "name": self.real_sunnex_config["account_holder"],
                     "type": "corporate_entity", 
-                    "account": self.alpha_refinery_config["account_number"],
+                    "account": self.real_sunnex_config["account_number"],
                     "role": "secondary_beneficiary"
                 }
             ],
@@ -626,7 +626,7 @@ def main():
     print(f"🎯 Creating Callable Institutional Vault (5B USD)")
     print(f"🎯 Creating Infinity Vault with Global Mesh")
     print(f"🎯 Pairing Real Sunnex Limited Account (9030018774606)")
-    print(f"🎯 Pairing Alpha Refinery Limited Account (9030025516612)")
+    print(f"🎯 Pairing Real Sunnex Limited Account (9030018774606)")
     print(f"🎯 Creating Joint Escrow Facility")
     print(f"🎯 Registering with Stanbic Uganda Bank (SBICUGKX)")
     print("=" * 100)
@@ -657,8 +657,8 @@ def main():
             sunnex_result = infrastructure.pair_real_sunnex_account(primary_vault_id)
             results["real_sunnex_pairing"] = sunnex_result
             
-            alpha_result = infrastructure.pair_alpha_refinery_account(primary_vault_id)
-            results["alpha_refinery_pairing"] = alpha_result
+            alpha_result = infrastructure.pair_real_sunnex_account(primary_vault_id)
+            results["real_sunnex_pairing"] = alpha_result
             
             escrow_result = infrastructure.create_joint_escrow_facility(vault_ids)
             results["joint_escrow"] = escrow_result
@@ -688,7 +688,7 @@ def main():
         print(f"✅ Vaults Created: {len(successful_vaults)}")
         print(f"💰 Total Vault Value: ${total_value:,.2f} USD")
         print(f"🏦 Bank: {infrastructure.stanbic_config['bank_name']} ({infrastructure.stanbic_config['swift_code']})")
-        print(f"🔗 Accounts Paired: Real Sunnex + Alpha Refinery")
+        print(f"🔗 Accounts Paired: Real Sunnex + Real Sunnex")
         print(f"🤝 Joint Escrow: ACTIVE")
         print(f"📊 Report: {report_filename}")
         print("=" * 100)
