@@ -344,7 +344,6 @@ namespace KoreOracle.Module.Services
 
         public async Task<FxRatesResponse> GetFxRatesAsync(FxRatesRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Processing FX rates request for {BaseCurrency}/{TargetCurrency}",
                 request.BaseCurrency, request.TargetCurrency);
 
@@ -370,7 +369,6 @@ namespace KoreOracle.Module.Services
                 ConfidenceScore = 0.95
             };
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("OracleFxRatesResponse", new
             {
                 OracleKoreId = response.OracleKoreId,
@@ -435,7 +433,6 @@ namespace KoreOracle.Module.Services
 
         public async Task<PredictiveAnalysisResponse> GetPredictiveAnalysisAsync(PredictiveAnalysisRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Processing predictive analysis for {AnalysisKoreId} of type {PredictionType}",
                 request.AnalysisKoreId, request.PredictionType);
 

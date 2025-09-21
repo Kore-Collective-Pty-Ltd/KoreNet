@@ -54,7 +54,6 @@ namespace KoreChain.Validators.Services
             };
         }
 
-<<<<<<< HEAD
         protected async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateStandardEVMTransaction(string toAddress, double amount, string currency, string contractAddress)
         {
             return await CreateRealEVMTransaction(toAddress, amount, currency, contractAddress);
@@ -101,7 +100,6 @@ namespace KoreChain.Validators.Services
 
         public virtual async Task<bool> IsValidatorRunningAsync()
         {
-<<<<<<< HEAD
             await _auditTrail.LogAsync($"{_blockchainName}ValidatorService", new
             {
                 action = "HealthCheck"

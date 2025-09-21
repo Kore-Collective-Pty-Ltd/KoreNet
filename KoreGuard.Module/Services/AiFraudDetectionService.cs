@@ -209,15 +209,11 @@ namespace KoreGuard.Module.Services
         private async Task<double> CalculateHeuristicFraudScoreAsync(TransactionFeatures features)
         {
             await Task.Delay(1);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             double score = 0.0;
 
             if (features.Amount > 100000) score += 0.3;
             if (features.Amount > 1000000) score += 0.4;
-<<<<<<< HEAD
 
             if (features.HourOfDay < 6 || features.HourOfDay > 22) score += 0.2;
 
@@ -243,10 +239,7 @@ namespace KoreGuard.Module.Services
         private async Task<List<string>> AnalyzeTransactionPatternsAsync(TransactionAnalysisRequest request)
         {
             await Task.Delay(1);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var patterns = new List<string>();
 
             if (request.Amount > 10000)
@@ -267,10 +260,7 @@ namespace KoreGuard.Module.Services
         private async Task<List<string>> IdentifyRiskFactorsAsync(TransactionAnalysisRequest request)
         {
             await Task.Delay(1);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var riskFactors = new List<string>();
 
             if (await IsHighRiskCountryAsync(request.CountryCode))
@@ -289,7 +279,6 @@ namespace KoreGuard.Module.Services
         {
             if (fraudScore > 0.8)
                 return "BLOCK_TRANSACTION - High fraud probability detected";
-<<<<<<< HEAD
 
             if (fraudScore > 0.6)
                 return "MANUAL_REVIEW - Enhanced due diligence required";
@@ -302,10 +291,7 @@ namespace KoreGuard.Module.Services
         private async Task<List<AnomalyAlert>> DetectTransactionAnomaliesAsync(List<TransactionData> transactions, string userId)
         {
             await Task.Delay(1);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var anomalies = new List<AnomalyAlert>();
 
             var amounts = transactions.Select(t => t.Amount).ToList();
@@ -377,7 +363,6 @@ namespace KoreGuard.Module.Services
         {
             if (overallRiskScore > 0.8)
                 return "IMMEDIATE_REVIEW - Critical anomalies detected";
-<<<<<<< HEAD
 
             if (overallRiskScore > 0.5)
                 return "ENHANCED_MONITORING - Multiple anomalies require attention";
