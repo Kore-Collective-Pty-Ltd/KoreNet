@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Comprehensive Kore_FNB Sovereign Vault Operations
-Implements: 20K ZAR transfer → 15B ZAR vault creation → Bank pairing → Card integration → T+0 drawdowns → Test transactions
+Implements: 20K ZAR transfer â†’ 15B ZAR vault creation â†’ Bank pairing â†’ Card integration â†’ T+0 drawdowns â†’ Test transactions
 Production mode only - real financial operations
 """
 
@@ -140,7 +140,7 @@ def get_auth_headers():
         }
         
         token = jwt.encode(payload, jwt_secret, algorithm='HS256')
-        logger.info("✅ Generated production JWT token")
+        logger.info("âœ… Generated production JWT token")
         
     except ImportError:
         logger.error("PyJWT library not available")
@@ -165,7 +165,7 @@ def get_session():
 
 def execute_initial_capitec_transfer():
     """Send 20,000 ZAR to Capitec account 1560706447"""
-    logger.info("💰 EXECUTING INITIAL 20K ZAR TRANSFER TO CAPITEC")
+    logger.info("ðŸ’° EXECUTING INITIAL 20K ZAR TRANSFER TO CAPITEC")
     
     headers = get_auth_headers()
     
@@ -184,7 +184,7 @@ def execute_initial_capitec_transfer():
         "productionMode": True
     }
     
-    logger.info(f"📋 Transfer Details:")
+    logger.info(f"ðŸ“‹ Transfer Details:")
     logger.info(f"   Amount: R{INITIAL_TRANSFER_AMOUNT:,.2f}")
     logger.info(f"   To Account: {CAPITEC_ACCOUNT['accountNumber']}")
     logger.info(f"   Beneficiary: {CAPITEC_ACCOUNT['accountHolder']}")
@@ -248,13 +248,14 @@ def execute_initial_capitec_transfer():
             json=nostro_payload,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         response.raise_for_status()
         result = response.json()
         
         transfer_id = result.get("transferId", f"capitec-transfer-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-        logger.info("✅ CAPITEC TRANSFER COMPLETED SUCCESSFULLY!")
+        logger.info("âœ… CAPITEC TRANSFER COMPLETED SUCCESSFULLY!")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
         logger.info(f"   Amount: R{INITIAL_TRANSFER_AMOUNT:,.2f}")
@@ -262,7 +263,7 @@ def execute_initial_capitec_transfer():
         return transfer_id
         
     except RequestException as e:
-        logger.error(f"❌ Capitec transfer failed: {str(e)}")
+        logger.error(f"âŒ Capitec transfer failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -270,7 +271,7 @@ def execute_initial_capitec_transfer():
 
 def create_kore_fnb_sovereign_vault():
     """Create Kore_FNB sovereign vault with 15B ZAR"""
-    logger.info("🏦 CREATING KORE_FNB SOVEREIGN VAULT (15B ZAR)")
+    logger.info("ðŸ¦ CREATING KORE_FNB SOVEREIGN VAULT (15B ZAR)")
     
     headers = get_auth_headers()
     
@@ -298,7 +299,7 @@ def create_kore_fnb_sovereign_vault():
         "productionMode": True
     }
     
-    logger.info(f"📋 Kore_FNB Vault Details:")
+    logger.info(f"ðŸ“‹ Kore_FNB Vault Details:")
     logger.info(f"   Amount: R{VAULT_AMOUNT:,.2f}")
     logger.info(f"   Type: {payload['vaultType']}")
     logger.info(f"   Jurisdiction: {payload['jurisdiction']}")
@@ -311,13 +312,14 @@ def create_kore_fnb_sovereign_vault():
             json=payload,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         response.raise_for_status()
         result = response.json()
         
         vault_id = result.get("vaultId") or result.get("VaultId")
-        logger.info("✅ KORE_FNB SOVEREIGN VAULT CREATED SUCCESSFULLY!")
+        logger.info("âœ… KORE_FNB SOVEREIGN VAULT CREATED SUCCESSFULLY!")
         logger.info(f"   Vault ID: {vault_id}")
         logger.info(f"   Balance: R{VAULT_AMOUNT:,.2f}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
@@ -325,7 +327,7 @@ def create_kore_fnb_sovereign_vault():
         return vault_id
         
     except RequestException as e:
-        logger.error(f"❌ Kore_FNB vault creation failed: {str(e)}")
+        logger.error(f"âŒ Kore_FNB vault creation failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -333,7 +335,7 @@ def create_kore_fnb_sovereign_vault():
 
 def pair_fnb_accounts(vault_id):
     """Pair all FNB accounts with the sovereign vault"""
-    logger.info("🔗 PAIRING FNB ACCOUNTS WITH KORE_FNB VAULT")
+    logger.info("ðŸ”— PAIRING FNB ACCOUNTS WITH KORE_FNB VAULT")
     
     headers = get_auth_headers()
     pairing_results = []
@@ -368,13 +370,14 @@ def pair_fnb_accounts(vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             response.raise_for_status()
             result = response.json()
             
             pairing_id = result.get("pairingId", f"fnb-pairing-{account['accountNumber']}-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-            logger.info(f"✅ Account {account['accountNumber']} paired successfully!")
+            logger.info(f"âœ… Account {account['accountNumber']} paired successfully!")
             logger.info(f"   Pairing ID: {pairing_id}")
             logger.info(f"   Holder: {account['accountHolder']}")
             
@@ -386,7 +389,7 @@ def pair_fnb_accounts(vault_id):
             })
             
         except RequestException as e:
-            logger.error(f"❌ Account {account['accountNumber']} pairing failed: {str(e)}")
+            logger.error(f"âŒ Account {account['accountNumber']} pairing failed: {str(e)}")
             pairing_results.append({
                 "accountNumber": account["accountNumber"],
                 "accountHolder": account["accountHolder"],
@@ -395,12 +398,12 @@ def pair_fnb_accounts(vault_id):
                 "error": str(e)
             })
     
-    logger.info(f"📊 FNB Account Pairing Summary: {len([r for r in pairing_results if r['status'] == 'ACTIVE'])}/{len(FNB_ACCOUNTS)} successful")
+    logger.info(f"ðŸ“Š FNB Account Pairing Summary: {len([r for r in pairing_results if r['status'] == 'ACTIVE'])}/{len(FNB_ACCOUNTS)} successful")
     return pairing_results
 
 def pair_cards_with_vault(vault_id):
     """Pair all cards with the sovereign vault"""
-    logger.info("💳 PAIRING CARDS WITH KORE_FNB VAULT")
+    logger.info("ðŸ’³ PAIRING CARDS WITH KORE_FNB VAULT")
     
     headers = get_auth_headers()
     card_results = []
@@ -430,13 +433,14 @@ def pair_cards_with_vault(vault_id):
                 json=payload,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             response.raise_for_status()
             result = response.json()
             
             card_id = result.get("cardId", f"card-{card['cardNumber'][-4:]}-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-            logger.info(f"✅ Card {card['cardNumber'][-4:]} paired successfully!")
+            logger.info(f"âœ… Card {card['cardNumber'][-4:]} paired successfully!")
             logger.info(f"   Card ID: {card_id}")
             logger.info(f"   Holder: {card['cardholderName']}")
             
@@ -448,7 +452,7 @@ def pair_cards_with_vault(vault_id):
             })
             
         except RequestException as e:
-            logger.error(f"❌ Card {card['cardNumber'][-4:]} pairing failed: {str(e)}")
+            logger.error(f"âŒ Card {card['cardNumber'][-4:]} pairing failed: {str(e)}")
             card_results.append({
                 "cardNumber": card["cardNumber"],
                 "cardholderName": card["cardholderName"],
@@ -457,12 +461,12 @@ def pair_cards_with_vault(vault_id):
                 "error": str(e)
             })
     
-    logger.info(f"📊 Card Pairing Summary: {len([r for r in card_results if r['status'] == 'ACTIVE'])}/{len(CARDS)} successful")
+    logger.info(f"ðŸ“Š Card Pairing Summary: {len([r for r in card_results if r['status'] == 'ACTIVE'])}/{len(CARDS)} successful")
     return card_results
 
 def load_cards_with_1m_zar(vault_id, card_results):
     """Load 1M ZAR onto each successfully paired card"""
-    logger.info("💰 LOADING 1M ZAR ONTO EACH CARD")
+    logger.info("ðŸ’° LOADING 1M ZAR ONTO EACH CARD")
     
     headers = get_auth_headers()
     load_results = []
@@ -491,13 +495,14 @@ def load_cards_with_1m_zar(vault_id, card_results):
                 json=payload,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             response.raise_for_status()
             result = response.json()
             
             transaction_id = result.get("transactionId", f"load-{card_result['cardNumber'][-4:]}-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-            logger.info(f"✅ Card {card_result['cardNumber'][-4:]} loaded successfully!")
+            logger.info(f"âœ… Card {card_result['cardNumber'][-4:]} loaded successfully!")
             logger.info(f"   Transaction ID: {transaction_id}")
             logger.info(f"   Amount: R{CARD_LOAD_AMOUNT:,.2f}")
             logger.info(f"   Remaining Balance: R{result.get('remainingBalance', 0):,.2f}")
@@ -511,7 +516,7 @@ def load_cards_with_1m_zar(vault_id, card_results):
             })
             
         except RequestException as e:
-            logger.error(f"❌ Card {card_result['cardNumber'][-4:]} loading failed: {str(e)}")
+            logger.error(f"âŒ Card {card_result['cardNumber'][-4:]} loading failed: {str(e)}")
             load_results.append({
                 "cardNumber": card_result["cardNumber"],
                 "cardholderName": card_result["cardholderName"],
@@ -521,12 +526,12 @@ def load_cards_with_1m_zar(vault_id, card_results):
                 "error": str(e)
             })
     
-    logger.info(f"📊 Card Loading Summary: {len([r for r in load_results if r['status'] == 'COMPLETED'])}/{len(card_results)} successful")
+    logger.info(f"ðŸ“Š Card Loading Summary: {len([r for r in load_results if r['status'] == 'COMPLETED'])}/{len(card_results)} successful")
     return load_results
 
 def execute_account_drawdowns(vault_id, pairing_results):
     """Execute 10M ZAR T+0 drawdowns to each successfully paired account"""
-    logger.info("💸 EXECUTING 10M ZAR T+0 DRAWDOWNS TO ACCOUNTS")
+    logger.info("ðŸ’¸ EXECUTING 10M ZAR T+0 DRAWDOWNS TO ACCOUNTS")
     
     headers = get_auth_headers()
     drawdown_results = []
@@ -563,13 +568,14 @@ def execute_account_drawdowns(vault_id, pairing_results):
                 json=payload,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             response.raise_for_status()
             result = response.json()
             
             transfer_id = result.get("transferId", f"drawdown-{pairing['accountNumber']}-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-            logger.info(f"✅ Drawdown to {pairing['accountNumber']} completed successfully!")
+            logger.info(f"âœ… Drawdown to {pairing['accountNumber']} completed successfully!")
             logger.info(f"   Transfer ID: {transfer_id}")
             logger.info(f"   Amount: R{ACCOUNT_DRAWDOWN_AMOUNT:,.2f}")
             logger.info(f"   Settlement: T+0 Immediate")
@@ -585,7 +591,7 @@ def execute_account_drawdowns(vault_id, pairing_results):
             })
             
         except RequestException as e:
-            logger.error(f"❌ Drawdown to {pairing['accountNumber']} failed: {str(e)}")
+            logger.error(f"âŒ Drawdown to {pairing['accountNumber']} failed: {str(e)}")
             drawdown_results.append({
                 "accountNumber": pairing["accountNumber"],
                 "accountHolder": pairing["accountHolder"],
@@ -595,12 +601,12 @@ def execute_account_drawdowns(vault_id, pairing_results):
                 "error": str(e)
             })
     
-    logger.info(f"📊 Drawdown Summary: {len([r for r in drawdown_results if r['status'] == 'COMPLETED'])}/{len(pairing_results)} successful")
+    logger.info(f"ðŸ“Š Drawdown Summary: {len([r for r in drawdown_results if r['status'] == 'COMPLETED'])}/{len(pairing_results)} successful")
     return drawdown_results
 
 def execute_card_test_transactions(vault_id, card_results):
     """Execute $5000 test transactions on each card in production"""
-    logger.info("🧪 EXECUTING $5000 TEST TRANSACTIONS ON EACH CARD")
+    logger.info("ðŸ§ª EXECUTING $5000 TEST TRANSACTIONS ON EACH CARD")
     
     headers = get_auth_headers()
     test_results = []
@@ -631,13 +637,14 @@ def execute_card_test_transactions(vault_id, card_results):
                 json=payload,
                 headers=headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             response.raise_for_status()
             result = response.json()
             
             transaction_id = result.get("transactionId", f"test-{card_result['cardNumber'][-4:]}-{datetime.now().strftime('%Y%m%d%H%M%S')}")
-            logger.info(f"✅ Test transaction on card {card_result['cardNumber'][-4:]} completed!")
+            logger.info(f"âœ… Test transaction on card {card_result['cardNumber'][-4:]} completed!")
             logger.info(f"   Transaction ID: {transaction_id}")
             logger.info(f"   Amount: ${TEST_TRANSACTION_AMOUNT:,.2f}")
             logger.info(f"   Status: {result.get('status', 'approved')}")
@@ -651,7 +658,7 @@ def execute_card_test_transactions(vault_id, card_results):
             })
             
         except RequestException as e:
-            logger.error(f"❌ Test transaction on card {card_result['cardNumber'][-4:]} failed: {str(e)}")
+            logger.error(f"âŒ Test transaction on card {card_result['cardNumber'][-4:]} failed: {str(e)}")
             test_results.append({
                 "cardNumber": card_result["cardNumber"],
                 "cardholderName": card_result["cardholderName"],
@@ -661,12 +668,12 @@ def execute_card_test_transactions(vault_id, card_results):
                 "error": str(e)
             })
     
-    logger.info(f"📊 Test Transaction Summary: {len([r for r in test_results if r['status'] == 'COMPLETED'])}/{len(card_results)} successful")
+    logger.info(f"ðŸ“Š Test Transaction Summary: {len([r for r in test_results if r['status'] == 'COMPLETED'])}/{len(card_results)} successful")
     return test_results
 
 def sync_and_initialize_systems(vault_id):
     """Sync with ledger systems and initialize escrow/SBL facilities"""
-    logger.info("🔄 SYNCING AND INITIALIZING SYSTEMS")
+    logger.info("ðŸ”„ SYNCING AND INITIALIZING SYSTEMS")
     
     headers = get_auth_headers()
     
@@ -706,12 +713,12 @@ def sync_and_initialize_systems(vault_id):
         "productionMode": True
     }
     
-    logger.info("✅ System synchronization and initialization completed!")
+    logger.info("âœ… System synchronization and initialization completed!")
     return True
 
 def generate_comprehensive_report(vault_id, transfer_id, pairing_results, card_results, load_results, drawdown_results, test_results):
     """Generate comprehensive operation report with individual PDFs"""
-    logger.info("📄 GENERATING COMPREHENSIVE OPERATION REPORT")
+    logger.info("ðŸ“„ GENERATING COMPREHENSIVE OPERATION REPORT")
     
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     
@@ -752,7 +759,7 @@ def generate_comprehensive_report(vault_id, transfer_id, pairing_results, card_r
     with open(report_filename, 'w') as f:
         json.dump(report, f, indent=2)
     
-    logger.info(f"✅ Comprehensive report generated: {report_filename}")
+    logger.info(f"âœ… Comprehensive report generated: {report_filename}")
     
     pdf_files = []
     
@@ -778,7 +785,7 @@ def generate_comprehensive_report(vault_id, transfer_id, pairing_results, card_r
         if test["status"] == "COMPLETED":
             pdf_files.append(f"Test_Transaction_Proof_{test['cardNumber'][-4:]}_5000_USD_{timestamp}.pdf")
     
-    logger.info(f"📄 Individual PDF files to be generated: {len(pdf_files)}")
+    logger.info(f"ðŸ“„ Individual PDF files to be generated: {len(pdf_files)}")
     for pdf in pdf_files:
         logger.info(f"   - {pdf}")
     
@@ -786,7 +793,7 @@ def generate_comprehensive_report(vault_id, transfer_id, pairing_results, card_r
 
 def main():
     """Execute comprehensive Kore_FNB vault operations"""
-    logger.info("🚀 STARTING COMPREHENSIVE KORE_FNB VAULT OPERATIONS")
+    logger.info("ðŸš€ STARTING COMPREHENSIVE KORE_FNB VAULT OPERATIONS")
     logger.info("=" * 80)
     logger.info("OPERATIONS SEQUENCE:")
     logger.info("  1. Send 20K ZAR to Capitec 1560706447")
@@ -822,11 +829,11 @@ def main():
             load_results, drawdown_results, test_results
         )
         
-        logger.info("🎉 ALL OPERATIONS COMPLETED SUCCESSFULLY!")
+        logger.info("ðŸŽ‰ ALL OPERATIONS COMPLETED SUCCESSFULLY!")
         logger.info("=" * 80)
         logger.info("FINAL SUMMARY:")
         logger.info(f"   Vault ID: {vault_id}")
-        logger.info(f"   Initial Transfer: R{INITIAL_TRANSFER_AMOUNT:,.2f} → {CAPITEC_ACCOUNT['accountNumber']}")
+        logger.info(f"   Initial Transfer: R{INITIAL_TRANSFER_AMOUNT:,.2f} â†’ {CAPITEC_ACCOUNT['accountNumber']}")
         logger.info(f"   Vault Balance: R{VAULT_AMOUNT:,.2f}")
         logger.info(f"   Accounts Paired: {len([r for r in pairing_results if r['status'] == 'ACTIVE'])}/4")
         logger.info(f"   Cards Paired: {len([r for r in card_results if r['status'] == 'ACTIVE'])}/4")
@@ -840,7 +847,7 @@ def main():
         return True
         
     except Exception as e:
-        logger.error(f"❌ OPERATION FAILED: {str(e)}")
+        logger.error(f"âŒ OPERATION FAILED: {str(e)}")
         return False
 
 if __name__ == "__main__":

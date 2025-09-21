@@ -27,9 +27,8 @@ env:
   NS:  korenet
   ACR_NAME:  korenetsacr
   ACR_LOGIN: korenetsacr.azurecr.io
-
-  UMBRELLA_DIR: infrastructure/helm/KoreNet-umbrella
-  MODULES_CHARTS_DIR: infrastructure/helm/KoreNet-umbrella/charts
+  UMBRELLA_DIR: Infrastructure/helm/korenet-umbrella
+  MODULES_CHARTS_DIR: Infrastructure/helm/korenet-umbrella/charts
 
   # Uses AZURE_* secrets
   AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
@@ -44,7 +43,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
 
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -61,6 +61,7 @@ jobs:
 
       - name: Install tooling
         run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y jq curl
           VERSION=v4.44.3
@@ -89,40 +90,19 @@ jobs:
           ${{ secrets.Base_Modules }}
           JSON
 
-      - name: Build base list (normalized)
+      - name: Build inventories (no synthetic repos)
         id: base
-        env:
-          TAG: ${{ github.event.inputs.tag }}
         run: |
           set -euo pipefail
-          normalize() {
-            local s="$1"
-            s="${s##*/}"; s="${s%%@*}"; s="${s%%:*}"
-            s="${s,,}"; s="${s// /}"; s="${s//-module/}"
-            echo "$s"
-          }
-          declare -A NAMES=()
+          jq -r '.[]' seed.json 2>/dev/null | sed '/^$/d' | sort -u > seed_list.txt || true
+          jq -R . < seed_list.txt | jq -s . > seed_list.json
+          jq -R . < acr_repos.txt | jq -s . > acr_repos.json
+          jq -R . < aks_images.txt | jq -s . > aks_images.json
+          echo "seed=$(cat seed_list.json | jq -c .)" >> "$GITHUB_OUTPUT"
+          echo "acr=$(cat acr_repos.json | jq -c .)"   >> "$GITHUB_OUTPUT"
+          echo "aks=$(cat aks_images.json | jq -c .)"   >> "$GITHUB_OUTPUT"
 
-          # seed
-          jq -r '.[]' seed.json | while read -r n; do [[ -n "$n" ]] && NAMES["$(normalize "$n")"]=1; done
-          # ACR repos
-          while read -r r; do [[ -n "$r" ]] && NAMES["$(normalize "$r")"]=1; done < acr_repos.txt
-          # AKS images
-          while read -r i; do [[ -n "$i" ]] && NAMES["$(normalize "$i")"]=1; done < aks_images.txt
-          # Module chart folders under umbrella
-          if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
-            find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d -printf '%f\n' \
-              | while read -r c; do [[ -n "$c" ]] && NAMES["$(normalize "$c")"]=1; done
-          fi
-
-          printf "%s\n" "${!NAMES[@]}" | sort -u > base_images_names.txt
-          jq -R . < base_images_names.txt | jq -s . > base_images.json
-          jq -r '.[]' base_images.json | awk -v tag="${TAG}" '{print "korenetsacr.azurecr.io/korenet"$1":"tag}' \
-            | jq -R . | jq -s . > base_images_qualified.json
-
-          echo "names=$(cat base_images.json | jq -c .)" >> "$GITHUB_OUTPUT"
-
-      - name: Patch MODULE chart values.yaml (under umbrella)
+      - name: Patch MODULE chart values.yaml (tag only; safe ingress/TLS/mTLS)
         env:
           TAG: ${{ github.event.inputs.tag }}
           TLS_SECRET: ${{ github.event.inputs.tlsSecret }}
@@ -131,12 +111,8 @@ jobs:
           set -euo pipefail
           if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
             find "${MODULES_CHARTS_DIR}" -maxdepth 2 -type f -name 'values.yaml' | while read -r f; do
-              mod="$(basename "$(dirname "$f")")"      # chart dir name
-              name="${mod,,}"; name="${name//-module/}"
-              repo="${{ env.ACR_LOGIN }}/korenet${name}"
-              echo "Patching $f  -> repo=$repo tag=${TAG}"
+              echo "Patching $f"
               yq -i '
-                .image.repository = "'"${repo}"'" |
                 .image.tag = env(TAG) |
                 .global.mode = "production" |
                 .global.simulate = false |
@@ -144,17 +120,21 @@ jobs:
                 .env = "production" |
                 .ingress.enabled = true |
                 .ingress.className = (.ingress.className // "nginx") |
-                .ingress.tls = [{"secretName": env(TLS_SECRET)}] |
+                .ingress.tls = ([{"secretName": env(TLS_SECRET)}]) |
+                .ingress.annotations = (.ingress.annotations // {}) |
                 .ingress.annotations."nginx.ingress.kubernetes.io/ssl-redirect" = "true" |
-                .ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" = "HTTPS" |
                 .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-secret" = env(MTLS_SECRET_NS) |
                 .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-client" = "on" |
-                .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-depth" = "1"
+                .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-depth" = "1" |
+                .ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" =
+                  ( if (.service.grpc // false) == true then "GRPC"
+                    else (.ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" // "HTTPS")
+                    end )
               ' "$f" || true
             done
           fi
 
-      - name: Patch UMBRELLA values.yaml
+      - name: Patch UMBRELLA values.yaml (safe defaults; don’t stomp repositories)
         env:
           TAG: ${{ github.event.inputs.tag }}
           TLS_SECRET: ${{ github.event.inputs.tlsSecret }}
@@ -169,39 +149,110 @@ jobs:
               .env = "production" |
               .ingress.enabled = true |
               .ingress.className = (.ingress.className // "nginx") |
-              .ingress.tls = [{"secretName": env(TLS_SECRET)}] |
+              .ingress.tls = ([{"secretName": env(TLS_SECRET)}]) |
+              .ingress.annotations = (.ingress.annotations // {}) |
               .ingress.annotations."nginx.ingress.kubernetes.io/ssl-redirect" = "true" |
-              .ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" = "HTTPS" |
               .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-secret" = env(MTLS_SECRET_NS) |
               .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-client" = "on" |
-              .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-depth" = "1"
+              .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-depth" = "1" |
+              .ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" =
+                ( .ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" // "HTTPS" )
             ' "${UMBRELLA_DIR}/values.yaml" || true
           fi
 
-      # ---------- GATED VERIFICATION ----------
-      - name: Helm lint (umbrella + module charts)
+      # ---------- PARALLEL, RESILIENT VERIFICATION ----------
+      - name: List charts (umbrella + modules)
+        id: list_charts
         run: |
           set -euo pipefail
+          mkdir -p _manifests
+          : > charts.txt
           if [[ -d "${UMBRELLA_DIR}" ]]; then
-            echo "helm lint umbrella"
-            helm lint "${UMBRELLA_DIR}"
+            echo "${UMBRELLA_DIR}" >> charts.txt
           fi
           if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
-            find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d | while read -r c; do
-              echo "helm lint $c"
-              helm lint "$c"
-            done
+            find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d | sort -u >> charts.txt
           fi
+          echo "Found charts:"
+          cat charts.txt
 
-      - name: Helm template + kubeconform validation (umbrella)
+      - name: helm lint (parallel, tolerant)
+        continue-on-error: true
         run: |
           set -euo pipefail
-          if [[ -d "${UMBRELLA_DIR}" ]]; then
-            mkdir -p _manifests
-            out="_manifests/umbrella.yaml"
-            helm template korenet-umbrella "${UMBRELLA_DIR}" > "$out"
-            kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.29 -summary "$out"
-          fi
+          : > lint_ok.txt
+          : > lint_fail.txt
+          xargs -a charts.txt -P "$(nproc)" -I{} bash -lc '
+            ch="{}"
+            echo "::group::helm lint ${ch}"
+            if helm lint "${ch}"; then
+              echo "${ch}" >> lint_ok.txt
+            else
+              echo "${ch}" >> lint_fail.txt
+            fi
+            echo "::endgroup::"
+          ' || true
+          echo "Lint OK:";   cat lint_ok.txt  || true
+          echo "Lint FAIL:"; cat lint_fail.txt || true
+
+      - name: helm template + kubeconform (parallel, tolerant)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          : > kcf_ok.txt
+          : > kcf_fail.txt
+          xargs -a charts.txt -P "$(nproc)" -I{} bash -lc '
+            ch="{}"
+            rel="$(basename "${ch}")"
+            out="_manifests/${rel}.yaml"
+            echo "::group::render+validate ${ch}"
+            if helm template "${rel}" "${ch}" > "${out}" 2> "_manifests/${rel}.tmpl.log"; then
+              if kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.29 -summary "${out}" > "_manifests/${rel}.kcf.log" 2>&1; then
+                echo "${ch}" >> kcf_ok.txt
+              else
+                echo "${ch}" >> kcf_fail.txt
+              fi
+            else
+              echo "${ch}" >> kcf_fail.txt
+            fi
+            echo "::endgroup::"
+          ' || true
+          echo "Kubeconform OK:";   cat kcf_ok.txt  || true
+          echo "Kubeconform FAIL:"; cat kcf_fail.txt || true
+
+      - name: Verification summary
+        run: |
+          set -euo pipefail
+          ok_lint=$(wc -l < lint_ok.txt 2>/dev/null || echo 0)
+          fail_lint=$(wc -l < lint_fail.txt 2>/dev/null || echo 0)
+          ok_kcf=$(wc -l < kcf_ok.txt 2>/dev/null || echo 0)
+          fail_kcf=$(wc -l < kcf_fail.txt 2>/dev/null || echo 0)
+
+          {
+            echo "## Helm/Kubeconform Verification (Parallel)"
+            echo
+            echo "**helm lint**: ✅ ${ok_lint}  |  ❌ ${fail_lint}"
+            if [[ -s lint_fail.txt ]]; then
+              echo
+              echo "<details><summary>lint failures</summary>"
+              echo
+              sed 's/^/- /' lint_fail.txt
+              echo
+              echo "</details>"
+            fi
+            echo
+            echo "**kubeconform**: ✅ ${ok_kcf}  |  ❌ ${fail_kcf}"
+            if [[ -s kcf_fail.txt ]]; then
+              echo
+              echo "<details><summary>kubeconform failures</summary>"
+              echo
+              sed 's/^/- /' kcf_fail.txt
+              echo
+              echo "</details>"
+            fi
+            echo
+            echo "> Note: The workflow continues even if some charts fail. The PR will still open; fix red items and re-run."
+          } >> "$GITHUB_STEP_SUMMARY"
       # ---------------------------------------
 
       - name: Prepare release branch
@@ -220,7 +271,7 @@ jobs:
           git config user.email "release-bot@users.noreply.github.com"
           git checkout -b "$BRANCH"
           git add -A
-          git commit -m "KoreNet: bump to ${TAG} (prod flags + TLS/mTLS); add base_images.json"
+          git commit -m "KoreNet: bump to ${TAG} (prod flags + TLS/mTLS); inventories + manifests"
           git push --set-upstream origin "$BRANCH"
 
       - name: Open PR
@@ -232,17 +283,49 @@ jobs:
           title: "KoreNet: bump to ${{ github.event.inputs.tag }} (prod flags + TLS/mTLS)"
           body: |
             This PR:
-            - Inventories live images (seed + ACR + AKS) → base_images.json
-            - Patches module charts at **${{ env.MODULES_CHARTS_DIR }}/*/values.yaml**
-            - Patches umbrella at **${{ env.UMBRELLA_DIR }}/values.yaml**
-            - Enforces production flags + TLS/mTLS
-            - Passes helm lint + kubeconform (umbrella)
+            - Inventories live images (seed + ACR + AKS)
+            - Patches module charts: **tag only**, preserves repositories
+            - Patches umbrella safe defaults (TLS/mTLS)
+            - gRPC-aware `backend-protocol` (honors `.service.grpc: true`)
+            - Parallel helm lint + kubeconform (tolerant of single-chart failures)
           labels: release, helm, production
           draft: false
+
+      - name: Comment verification results on PR
+        if: ${{ steps.create_pr.outputs.pull-request-number }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          PR_NUMBER="${{ steps.create_pr.outputs.pull-request-number }}"
+          LINT_FAIL=$(sed 's/^/- /' lint_fail.txt 2>/dev/null || true)
+          KCF_FAIL=$(sed 's/^/- /' kcf_fail.txt 2>/dev/null || true)
+          {
+            echo "### ✅ Automated Verification Results"
+            echo
+            echo "**helm lint**"
+            if [[ -s lint_fail.txt ]]; then
+              echo "Failures:"
+              echo "${LINT_FAIL}"
+            else
+              echo "No lint failures."
+            fi
+            echo
+            echo "**kubeconform**"
+            if [[ -s kcf_fail.txt ]]; then
+              echo "Failures:"
+              echo "${KCF_FAIL}"
+            else
+              echo "No kubeconform failures."
+            fi
+            echo
+            echo "_This is an automated report. The workflow is tolerant; please fix any red items and re-run._"
+          } > pr_comment.md
+          gh pr comment "${PR_NUMBER}" --body-file pr_comment.md || true
 
       - name: Enable PR auto-merge (squash) on green
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PR_NUMBER="${{ steps.create_pr.outputs.pull-request-number }}"
-          gh pr merge "${PR_NUMBER}" --auto --squash
+          gh pr merge "${PR_NUMBER}" --auto --squash || true

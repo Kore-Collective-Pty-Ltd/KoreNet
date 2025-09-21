@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 250B USD Infinity Account Withdrawal with Bank of America IOLTA Integration
 Distribution: Vault transfer, 30B joint escrow, 10B ZAR nostro account
@@ -21,14 +21,15 @@ def get_auth_token():
     }
     
     try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False, timeout=30)
         if response.status_code == 200:
             return response.json().get("token")
         else:
-            print(f"❌ Authentication failed: {response.status_code} - {response.text}")
+            print(f"âŒ Authentication failed: {response.status_code} - {response.text}")
             return None
     except Exception as e:
-        print(f"❌ Authentication error: {e}")
+        print(f"âŒ Authentication error: {e}")
         return None
 
 def create_standard_bank_bugan_jones_escrow(auth_token):
@@ -74,19 +75,20 @@ def create_standard_bank_bugan_jones_escrow(auth_token):
     
     try:
         response = requests.post(f"{BASE_URL}/api/institutional-vault/create-investec-nostro-vault", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                json=escrow_data, headers=headers, verify=False, timeout=60)
         
-        print(f"🏦 Standard Bank Bugan Jones escrow response: {response.status_code}")
+        print(f"ðŸ¦ Standard Bank Bugan Jones escrow response: {response.status_code}")
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"✅ Standard Bank escrow pairing successful: {result.get('message', 'Success')}")
+            print(f"âœ… Standard Bank escrow pairing successful: {result.get('message', 'Success')}")
             return result
         else:
-            print(f"⚠️ Standard Bank escrow response: {response.text}")
+            print(f"âš ï¸ Standard Bank escrow response: {response.text}")
             return {"success": False, "error": response.text}
             
     except Exception as e:
-        print(f"❌ Standard Bank escrow error: {e}")
+        print(f"âŒ Standard Bank escrow error: {e}")
         return {"success": False, "error": str(e)}
 
 def create_bank_of_america_iolta_pairing(auth_token):
@@ -132,19 +134,20 @@ def create_bank_of_america_iolta_pairing(auth_token):
     
     try:
         response = requests.post(f"{BASE_URL}/api/institutional-vault/create-investec-nostro-vault", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                json=pairing_data, headers=headers, verify=False, timeout=60)
         
-        print(f"🏦 Bank of America IOLTA pairing response: {response.status_code}")
+        print(f"ðŸ¦ Bank of America IOLTA pairing response: {response.status_code}")
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"✅ IOLTA pairing successful: {result.get('message', 'Success')}")
+            print(f"âœ… IOLTA pairing successful: {result.get('message', 'Success')}")
             return result
         else:
-            print(f"⚠️ IOLTA pairing response: {response.text}")
+            print(f"âš ï¸ IOLTA pairing response: {response.text}")
             return {"success": False, "error": response.text}
             
     except Exception as e:
-        print(f"❌ IOLTA pairing error: {e}")
+        print(f"âŒ IOLTA pairing error: {e}")
         return {"success": False, "error": str(e)}
 
 def execute_infinity_withdrawal(auth_token):
@@ -165,15 +168,16 @@ def execute_infinity_withdrawal(auth_token):
     
     try:
         vault_response = requests.post(f"{BASE_URL}/api/vault/create-callable-vault", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                      json=vault_creation_data, headers=headers, verify=False, timeout=60)
         
         if vault_response.status_code in [200, 201]:
             vault_result = vault_response.json()
             vault_id = vault_result.get("vaultId", "infinity-sovereign-vault")
-            print(f"✅ Infinity vault created/verified: {vault_id}")
+            print(f"âœ… Infinity vault created/verified: {vault_id}")
         else:
             vault_id = "infinity-sovereign-vault"
-            print(f"⚠️ Using default vault ID: {vault_id}")
+            print(f"âš ï¸ Using default vault ID: {vault_id}")
         
         withdrawal_data = {
             "vaultId": vault_id,
@@ -211,40 +215,42 @@ def execute_infinity_withdrawal(auth_token):
         }
         
         response = requests.post(f"{BASE_URL}/api/transfer/execute-vault-transfer", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                json=withdrawal_data, headers=headers, verify=False, timeout=120)
         
-        print(f"💰 Withdrawal execution response: {response.status_code}")
+        print(f"ðŸ’° Withdrawal execution response: {response.status_code}")
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"✅ 250B USD withdrawal executed successfully")
+            print(f"âœ… 250B USD withdrawal executed successfully")
             return result
         else:
-            print(f"⚠️ Withdrawal response: {response.text}")
+            print(f"âš ï¸ Withdrawal response: {response.text}")
             return {"success": False, "error": response.text}
             
     except Exception as e:
-        print(f"❌ Withdrawal execution error: {e}")
+        print(f"âŒ Withdrawal execution error: {e}")
         return {"success": False, "error": str(e)}
 
 def verify_treasury_module():
     """Verify treasury module is operational"""
     try:
         response = requests.get("https://koreTreasury.korenet.cloud/api/treasury/status", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                               verify=False, timeout=30)
         
         if response.status_code == 200:
-            print("✅ Treasury module is operational")
+            print("âœ… Treasury module is operational")
             return True
         else:
-            print(f"⚠️ Treasury module status: {response.status_code}")
+            print(f"âš ï¸ Treasury module status: {response.status_code}")
             return False
             
     except Exception as e:
-        print(f"❌ Treasury module verification error: {e}")
+        print(f"âŒ Treasury module verification error: {e}")
         return False
 
 def main():
-    print("🏦 Executing 250B USD Infinity Account Withdrawal")
+    print("ðŸ¦ Executing 250B USD Infinity Account Withdrawal")
     print("=" * 80)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"Distribution Plan:")
@@ -259,33 +265,33 @@ def main():
     print("=" * 80)
     
     if not verify_treasury_module():
-        print("❌ Treasury module not operational - deployment required")
+        print("âŒ Treasury module not operational - deployment required")
         return False
     
     auth_token = get_auth_token()
     if not auth_token:
-        print("❌ Authentication failed - cannot proceed")
+        print("âŒ Authentication failed - cannot proceed")
         return False
     
-    print("✅ Authentication successful")
+    print("âœ… Authentication successful")
     
-    print("\n🏦 Creating Bank of America IOLTA Media Law Group pairing...")
+    print("\nðŸ¦ Creating Bank of America IOLTA Media Law Group pairing...")
     iolta_result = create_bank_of_america_iolta_pairing(auth_token)
     
     if iolta_result.get("success", True):
-        print("✅ Bank of America IOLTA pairing completed")
+        print("âœ… Bank of America IOLTA pairing completed")
     else:
-        print(f"⚠️ IOLTA pairing issues: {iolta_result.get('error', 'Unknown error')}")
+        print(f"âš ï¸ IOLTA pairing issues: {iolta_result.get('error', 'Unknown error')}")
     
-    print("\n💰 Executing 250B USD infinity account withdrawal...")
+    print("\nðŸ’° Executing 250B USD infinity account withdrawal...")
     withdrawal_result = execute_infinity_withdrawal(auth_token)
     
     if withdrawal_result.get("success", True):
-        print("✅ 250B USD withdrawal executed successfully")
+        print("âœ… 250B USD withdrawal executed successfully")
         print(f"Transfer details: {json.dumps(withdrawal_result, indent=2)}")
         return True
     else:
-        print(f"❌ Withdrawal failed: {withdrawal_result.get('error', 'Unknown error')}")
+        print(f"âŒ Withdrawal failed: {withdrawal_result.get('error', 'Unknown error')}")
         return False
 
 if __name__ == "__main__":

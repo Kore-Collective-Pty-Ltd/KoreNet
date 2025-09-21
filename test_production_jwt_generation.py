@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Test KoreNet API with production JWT secret key"""
 
 import requests
@@ -28,14 +28,14 @@ def generate_production_jwt():
     }
     
     token = jwt.encode(payload, secret_key, algorithm="HS256")
-    print(f"✅ Generated production JWT token")
-    print(f"🔑 Token length: {len(token)} characters")
-    print(f"🔑 Token preview: {token[:50]}...")
+    print(f"âœ… Generated production JWT token")
+    print(f"ðŸ”‘ Token length: {len(token)} characters")
+    print(f"ðŸ”‘ Token preview: {token[:50]}...")
     return token
 
 def test_api_with_production_jwt():
     """Test KoreNet API with production-generated JWT token"""
-    print("🔐 Testing KoreNet API with production JWT secret key")
+    print("ðŸ” Testing KoreNet API with production JWT secret key")
     print("=" * 60)
     
     token = generate_production_jwt()
@@ -58,9 +58,9 @@ def test_api_with_production_jwt():
         "targetAccount": "1053597150"
     }
     
-    print(f"\n📦 Testing payload: {json.dumps(payload, indent=2)}")
-    print(f"🔗 Headers: {json.dumps({k: v for k, v in headers.items() if k != 'Authorization'}, indent=2)}")
-    print(f"🔐 Authorization: Bearer {token[:20]}...")
+    print(f"\nðŸ“¦ Testing payload: {json.dumps(payload, indent=2)}")
+    print(f"ðŸ”— Headers: {json.dumps({k: v for k, v in headers.items() if k != 'Authorization'}, indent=2)}")
+    print(f"ðŸ” Authorization: Bearer {token[:20]}...")
     
     try:
         response = requests.post(
@@ -68,47 +68,48 @@ def test_api_with_production_jwt():
             headers=headers,
             json=payload,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"\n📊 Status Code: {response.status_code}")
-        print(f"📋 Response Headers: {dict(response.headers)}")
+        print(f"\nðŸ“Š Status Code: {response.status_code}")
+        print(f"ðŸ“‹ Response Headers: {dict(response.headers)}")
         
         if response.text:
             try:
                 response_json = response.json()
-                print(f"📄 Response Body: {json.dumps(response_json, indent=2)}")
+                print(f"ðŸ“„ Response Body: {json.dumps(response_json, indent=2)}")
             except:
-                print(f"📄 Response Body (text): {response.text}")
+                print(f"ðŸ“„ Response Body (text): {response.text}")
         
         if response.status_code == 200:
-            print("✅ API call successful - Production mode working!")
+            print("âœ… API call successful - Production mode working!")
             return True
         elif response.status_code == 401:
-            print("❌ Authentication failed (401) - JWT token invalid")
+            print("âŒ Authentication failed (401) - JWT token invalid")
             return False
         elif response.status_code == 400:
-            print("⚠️ Bad request (400) - Payload validation failed")
+            print("âš ï¸ Bad request (400) - Payload validation failed")
             return False
         elif response.status_code == 404:
-            print("⚠️ Endpoint not found (404) - API may be down")
+            print("âš ï¸ Endpoint not found (404) - API may be down")
             return False
         else:
-            print(f"⚠️ Unexpected status code: {response.status_code}")
+            print(f"âš ï¸ Unexpected status code: {response.status_code}")
             return False
             
     except requests.exceptions.RequestException as e:
-        print(f"❌ Request failed: {e}")
+        print(f"âŒ Request failed: {e}")
         return False
 
 if __name__ == "__main__":
-    print("🧪 Testing KoreNet API with Production JWT Secret Key")
+    print("ðŸ§ª Testing KoreNet API with Production JWT Secret Key")
     print("=" * 70)
     
     success = test_api_with_production_jwt()
     
     print("\n" + "=" * 70)
     if success:
-        print("✅ Production JWT authentication working - API accessible")
+        print("âœ… Production JWT authentication working - API accessible")
     else:
-        print("❌ Production JWT authentication failed - API not accessible")
+        print("âŒ Production JWT authentication failed - API not accessible")

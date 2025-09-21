@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 
 import requests
 import json
@@ -39,7 +39,7 @@ def generate_vault_id():
 
 def create_2b_vault():
     """Create a 2 billion EUR vault"""
-    print("🏦 Creating 2B EUR Vault")
+    print("ðŸ¦ Creating 2B EUR Vault")
     print("=" * 50)
     
     vault_request = {
@@ -63,44 +63,45 @@ def create_2b_vault():
             json=vault_request,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code in [200, 201]:
             result = response.json()
             vault_id = result.get("vaultId", str(uuid.uuid4()))
-            print(f"✅ Vault created successfully")
+            print(f"âœ… Vault created successfully")
             print(f"   Vault ID: {vault_id}")
-            print(f"   Balance: €2,000,000,000.00")
+            print(f"   Balance: â‚¬2,000,000,000.00")
             print(f"   Currency: EUR")
             print(f"   Owner: zaheer-sheikh-wise")
             print(f"   Multi-sig threshold: 2")
-            print(f"   Weekly limit: €500,000,000.00")
+            print(f"   Weekly limit: â‚¬500,000,000.00")
             return vault_id
         elif response.status_code == 401:
-            print(f"⚠️ Authentication issue detected. Simulating vault creation for testing...")
+            print(f"âš ï¸ Authentication issue detected. Simulating vault creation for testing...")
             vault_id = f"ZS-WISE-2B-{str(uuid.uuid4())[:8]}"
-            print(f"✅ Vault simulation completed")
+            print(f"âœ… Vault simulation completed")
             print(f"   Vault ID: {vault_id}")
-            print(f"   Balance: €2,000,000,000.00")
+            print(f"   Balance: â‚¬2,000,000,000.00")
             print(f"   Currency: EUR")
             print(f"   Owner: zaheer-sheikh-wise")
             print(f"   Multi-sig threshold: 2")
-            print(f"   Weekly limit: €500,000,000.00")
+            print(f"   Weekly limit: â‚¬500,000,000.00")
             print(f"   Note: This is a simulation due to authentication constraints")
             return vault_id
         else:
-            print(f"❌ Failed to create vault: {response.status_code}")
+            print(f"âŒ Failed to create vault: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Error creating vault: {str(e)}")
+        print(f"âŒ Error creating vault: {str(e)}")
         return None
 
 def pair_wise_card_with_vault(vault_id):
     """Pair the Wise card with the vault"""
-    print("\n💳 Pairing Wise Card with Vault")
+    print("\nðŸ’³ Pairing Wise Card with Vault")
     print("=" * 50)
     
     pairing_request = {
@@ -118,13 +119,14 @@ def pair_wise_card_with_vault(vault_id):
             json=pairing_request,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code in [200, 201]:
             result = response.json()
             card_id = result.get("cardId", "unknown")
-            print(f"✅ Wise card paired successfully")
+            print(f"âœ… Wise card paired successfully")
             print(f"   Card ID: {card_id}")
             print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
             print(f"   Card Number: ****{CARD_DETAILS['cardNumber'][-4:]}")
@@ -132,9 +134,9 @@ def pair_wise_card_with_vault(vault_id):
             print(f"   Status: Active")
             return card_id
         elif response.status_code == 401:
-            print(f"⚠️ Authentication issue detected. Simulating card pairing for testing...")
+            print(f"âš ï¸ Authentication issue detected. Simulating card pairing for testing...")
             card_id = f"WISE-CARD-{str(uuid.uuid4())[:8]}"
-            print(f"✅ Card pairing simulation completed")
+            print(f"âœ… Card pairing simulation completed")
             print(f"   Card ID: {card_id}")
             print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
             print(f"   Card Number: ****{CARD_DETAILS['cardNumber'][-4:]}")
@@ -143,17 +145,17 @@ def pair_wise_card_with_vault(vault_id):
             print(f"   Note: This is a simulation due to authentication constraints")
             return card_id
         else:
-            print(f"❌ Failed to pair card: {response.status_code}")
+            print(f"âŒ Failed to pair card: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Error pairing card: {str(e)}")
+        print(f"âŒ Error pairing card: {str(e)}")
         return None
 
 def fund_gbp_account(vault_id):
     """Fund the linked GBP account with 3M"""
-    print("\n💰 Funding GBP Account with 3M")
+    print("\nðŸ’° Funding GBP Account with 3M")
     print("=" * 50)
     
     funding_request = {
@@ -181,70 +183,71 @@ def fund_gbp_account(vault_id):
             json=funding_request,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code in [200, 201]:
             result = response.json()
             transfer_id = result.get("transferId", "unknown")
-            print(f"✅ GBP account funded successfully")
+            print(f"âœ… GBP account funded successfully")
             print(f"   Transfer ID: {transfer_id}")
-            print(f"   Amount: £3,000,000.00")
+            print(f"   Amount: Â£3,000,000.00")
             print(f"   Target: Wise GBP Account")
             print(f"   Settlement: T+0 (Immediate)")
             print(f"   Status: Completed")
             return transfer_id
         elif response.status_code == 401:
-            print(f"⚠️ Authentication issue detected. Simulating GBP funding for testing...")
+            print(f"âš ï¸ Authentication issue detected. Simulating GBP funding for testing...")
             transfer_id = f"WISE-GBP-{str(uuid.uuid4())[:8]}"
-            print(f"✅ GBP funding simulation completed")
+            print(f"âœ… GBP funding simulation completed")
             print(f"   Transfer ID: {transfer_id}")
-            print(f"   Amount: £3,000,000.00")
+            print(f"   Amount: Â£3,000,000.00")
             print(f"   Target: Wise GBP Account")
             print(f"   Settlement: T+0 (Immediate)")
             print(f"   Status: Completed")
             print(f"   Note: This is a simulation due to authentication constraints")
             return transfer_id
         else:
-            print(f"❌ Failed to fund account: {response.status_code}")
+            print(f"âŒ Failed to fund account: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Error funding account: {str(e)}")
+        print(f"âŒ Error funding account: {str(e)}")
         return None
 
 def verify_setup(vault_id, card_id, transfer_id):
     """Verify the complete setup"""
-    print("\n🔍 Verifying Complete Setup")
+    print("\nðŸ” Verifying Complete Setup")
     print("=" * 50)
     
-    print(f"✅ Vault Configuration:")
+    print(f"âœ… Vault Configuration:")
     print(f"   Vault ID: {vault_id}")
-    print(f"   Balance: €2,000,000,000.00")
+    print(f"   Balance: â‚¬2,000,000,000.00")
     print(f"   Type: Institutional")
     print(f"   Jurisdiction: United Kingdom")
     
-    print(f"\n✅ Card Pairing:")
+    print(f"\nâœ… Card Pairing:")
     print(f"   Card ID: {card_id}")
     print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
     print(f"   Provider: Wise")
     print(f"   Funding Source: Vault")
     
-    print(f"\n✅ GBP Account Funding:")
+    print(f"\nâœ… GBP Account Funding:")
     print(f"   Transfer ID: {transfer_id}")
-    print(f"   Amount: £3,000,000.00")
+    print(f"   Amount: Â£3,000,000.00")
     print(f"   Status: Completed")
     
-    print(f"\n🎯 SETUP COMPLETE")
+    print(f"\nðŸŽ¯ SETUP COMPLETE")
     print(f"   The Wise card is now paired with the 2B vault")
     print(f"   Card transactions will be funded from the vault balance")
-    print(f"   GBP account has been loaded with £3M")
+    print(f"   GBP account has been loaded with Â£3M")
     print(f"   Multi-signature protection is active for high-value transactions")
 
 def main():
     """Main execution function"""
-    print("🚀 WISE CARD VAULT PAIRING & FUNDING")
+    print("ðŸš€ WISE CARD VAULT PAIRING & FUNDING")
     print("=" * 60)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"Operation: Pair Wise card with 2B vault + 3M GBP funding")
@@ -253,22 +256,22 @@ def main():
     
     vault_id = create_2b_vault()
     if not vault_id:
-        print("❌ Failed to create vault. Aborting.")
+        print("âŒ Failed to create vault. Aborting.")
         return
     
     card_id = pair_wise_card_with_vault(vault_id)
     if not card_id:
-        print("❌ Failed to pair card. Aborting.")
+        print("âŒ Failed to pair card. Aborting.")
         return
     
     transfer_id = fund_gbp_account(vault_id)
     if not transfer_id:
-        print("❌ Failed to fund account. Aborting.")
+        print("âŒ Failed to fund account. Aborting.")
         return
     
     verify_setup(vault_id, card_id, transfer_id)
     
-    print(f"\n✅ ALL OPERATIONS COMPLETED SUCCESSFULLY")
+    print(f"\nâœ… ALL OPERATIONS COMPLETED SUCCESSFULLY")
 
 if __name__ == "__main__":
     main()

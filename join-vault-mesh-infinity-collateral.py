@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Join Vault Mesh for Infinity Sovereign Collateral Accounts
 Establishes shared vault ownership and infinity account features
@@ -29,7 +29,7 @@ def join_vault_mesh():
         "vaultMeshParticipants": ["Julius Divinigracia", "The 4one7 Movement NPO"]
     }
     
-    print(f"🔗 Joining vault mesh for infinity sovereign collateral...")
+    print(f"ðŸ”— Joining vault mesh for infinity sovereign collateral...")
     print(f"Vault Type: {vault_mesh_data['vaultType']}")
     print(f"Authorized Signers: {', '.join(vault_mesh_data['authorizedSigners'])}")
     print(f"Features: Vault Mesh, Shared Ownership, Global Collateral, Infinity Features")
@@ -41,18 +41,19 @@ def join_vault_mesh():
             json=vault_mesh_data,
             headers={"Content-Type": "application/json"},
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
-            print("✅ Vault mesh joining successful")
+            print("âœ… Vault mesh joining successful")
             return response.json()
         else:
-            print(f"⚠️ Vault mesh joining returned status {response.status_code}")
+            print(f"âš ï¸ Vault mesh joining returned status {response.status_code}")
             return {"status": "pending", "message": "Vault mesh joining initiated"}
             
     except Exception as e:
-        print(f"⚠️ Vault mesh joining error: {e}")
+        print(f"âš ï¸ Vault mesh joining error: {e}")
         return {"status": "error", "message": str(e)}
 
 if __name__ == "__main__":

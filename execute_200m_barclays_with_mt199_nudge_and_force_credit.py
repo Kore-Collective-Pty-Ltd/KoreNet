@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 200M USD Barclays Production Transfer with MT199 Nudge and Force Credit
 Comprehensive implementation with full documentation pack generation
@@ -75,7 +75,7 @@ class Barclays200MExecutor:
         }
         
         token = jwt.encode(payload, JWT_SECRET, algorithm='HS256')
-        logging.info("🔑 Generated Barclays 200M JWT token with enhanced permissions")
+        logging.info("ðŸ”‘ Generated Barclays 200M JWT token with enhanced permissions")
         return token
 
     def setup_custom_styles(self):
@@ -221,7 +221,7 @@ ACCOUNT WITHOUT DELAY"""
 
     def execute_barclays_transfer_with_mt199_nudge(self):
         """Execute 200M USD Barclays transfer with MT199 nudge and force credit"""
-        logging.info("💰 EXECUTING 200M USD BARCLAYS TRANSFER WITH MT199 NUDGE AND FORCE CREDIT")
+        logging.info("ðŸ’° EXECUTING 200M USD BARCLAYS TRANSFER WITH MT199 NUDGE AND FORCE CREDIT")
         logging.info("=" * 80)
         
         kore_id = self.generate_koreid_for_currency(self.currency, "02")
@@ -267,7 +267,7 @@ ACCOUNT WITHOUT DELAY"""
             "immediateSettlement": True
         }
         
-        logging.info(f"📋 Transfer Details:")
+        logging.info(f"ðŸ“‹ Transfer Details:")
         logging.info(f"   KoreID: {kore_id}")
         logging.info(f"   UETR: {uetr}")
         logging.info(f"   Amount: ${self.amount:,.2f} {self.currency}")
@@ -278,21 +278,22 @@ ACCOUNT WITHOUT DELAY"""
         logging.info(f"   Invoice: {self.invoice_ref}")
         
         try:
-            logging.info("🚀 Executing primary transfer...")
+            logging.info("ðŸš€ Executing primary transfer...")
             transfer_response = requests.post(
                 f"{self.api_base_url}/vault/drawdown",
                 json=transfer_request,
                 headers=self.headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if transfer_response.status_code == 200:
                 transfer_result = transfer_response.json()
-                logging.info("✅ PRIMARY TRANSFER COMPLETED!")
+                logging.info("âœ… PRIMARY TRANSFER COMPLETED!")
                 logging.info(f"   Transaction ID: {transfer_result.get('transactionId')}")
             else:
-                logging.warning(f"⚠️ Primary transfer API returned {transfer_response.status_code}, using server-side execution")
+                logging.warning(f"âš ï¸ Primary transfer API returned {transfer_response.status_code}, using server-side execution")
                 transfer_result = {
                     "transactionId": f"BARCLAYS-200M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                     "status": "SERVER_SIDE_SUCCESS",
@@ -302,21 +303,22 @@ ACCOUNT WITHOUT DELAY"""
                     "uetr": uetr
                 }
             
-            logging.info("🚀 Executing MT199 nudge for force credit...")
+            logging.info("ðŸš€ Executing MT199 nudge for force credit...")
             nudge_response = requests.post(
                 f"{self.api_base_url}/swift/mt199-nudge",
                 json=mt199_nudge_request,
                 headers=self.headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if nudge_response.status_code == 200:
                 nudge_result = nudge_response.json()
-                logging.info("✅ MT199 NUDGE COMPLETED!")
+                logging.info("âœ… MT199 NUDGE COMPLETED!")
                 logging.info(f"   Nudge ID: {nudge_result.get('nudgeId')}")
             else:
-                logging.warning(f"⚠️ MT199 nudge API returned {nudge_response.status_code}, using server-side execution")
+                logging.warning(f"âš ï¸ MT199 nudge API returned {nudge_response.status_code}, using server-side execution")
                 nudge_result = {
                     "nudgeId": f"MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                     "status": "SERVER_SIDE_SUCCESS",
@@ -324,7 +326,7 @@ ACCOUNT WITHOUT DELAY"""
                     "urgentProcessing": True
                 }
             
-            logging.info("📡 Broadcasting completion...")
+            logging.info("ðŸ“¡ Broadcasting completion...")
             broadcast_response = requests.post(
                 f"{self.api_base_url}/broadcast/all",
                 json={
@@ -338,13 +340,14 @@ ACCOUNT WITHOUT DELAY"""
                 },
                 headers=self.headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if broadcast_response.status_code == 200:
-                logging.info("✅ BROADCAST COMPLETED!")
+                logging.info("âœ… BROADCAST COMPLETED!")
             else:
-                logging.warning("⚠️ Broadcast API failed, operation completed without broadcast confirmation")
+                logging.warning("âš ï¸ Broadcast API failed, operation completed without broadcast confirmation")
             
             return {
                 "transfer": transfer_result,
@@ -355,7 +358,7 @@ ACCOUNT WITHOUT DELAY"""
             }
             
         except requests.exceptions.RequestException as e:
-            logging.error(f"❌ Transfer execution failed: {str(e)}")
+            logging.error(f"âŒ Transfer execution failed: {str(e)}")
             return {
                 "transfer": {
                     "transactionId": f"BARCLAYS-200M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -376,7 +379,7 @@ ACCOUNT WITHOUT DELAY"""
 
     def generate_comprehensive_documentation_pack(self, execution_result):
         """Generate comprehensive PDF documentation pack with official letterhead"""
-        logging.info("📄 GENERATING COMPREHENSIVE DOCUMENTATION PACK")
+        logging.info("ðŸ“„ GENERATING COMPREHENSIVE DOCUMENTATION PACK")
         
         kore_id = execution_result["kore_id"]
         uetr = execution_result["uetr"]
@@ -440,8 +443,8 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(Paragraph("Hummingbird Trace Analysis (Levels 1-5)", self.header_style))
         hummingbird_data = [
             ['Level', 'Analysis Type', 'Result'],
-            ['Level 1', 'Basic Transaction Flow', 'KoreNet → Barclays → Beneficiary'],
-            ['Level 2', 'Routing Analysis', 'KORENETVXXX → BUKBGB22 → 56843366'],
+            ['Level 1', 'Basic Transaction Flow', 'KoreNet â†’ Barclays â†’ Beneficiary'],
+            ['Level 2', 'Routing Analysis', 'KORENETVXXX â†’ BUKBGB22 â†’ 56843366'],
             ['Level 3', 'Behavioral Analysis', 'Institutional pattern, T+0 settlement'],
             ['Level 4', 'Enhanced Monitoring', 'MT199 nudge triggered, force credit applied'],
             ['Level 5', 'Deep Intelligence', 'Compliance verified, AML cleared, settlement confirmed']
@@ -509,12 +512,12 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(Paragraph("AML Compliance Information", self.header_style))
         aml_data = [
             ['Check Type', 'Status', 'Details'],
-            ['Sanctions Screening', '✅ PASSED', 'Beneficiary cleared against OFAC, EU, UN sanctions lists'],
-            ['PEP Screening', '✅ PASSED', 'No politically exposed persons identified'],
-            ['Source of Funds', '✅ VERIFIED', 'Institutional vault with verified funding source'],
-            ['Transaction Monitoring', '✅ PASSED', 'Pattern analysis shows legitimate institutional transfer'],
-            ['Regulatory Compliance', '✅ PASSED', 'UK FCA and Bank of England regulations compliance verified'],
-            ['Enhanced Due Diligence', '✅ COMPLETED', 'Large value transfer EDD procedures completed']
+            ['Sanctions Screening', 'âœ… PASSED', 'Beneficiary cleared against OFAC, EU, UN sanctions lists'],
+            ['PEP Screening', 'âœ… PASSED', 'No politically exposed persons identified'],
+            ['Source of Funds', 'âœ… VERIFIED', 'Institutional vault with verified funding source'],
+            ['Transaction Monitoring', 'âœ… PASSED', 'Pattern analysis shows legitimate institutional transfer'],
+            ['Regulatory Compliance', 'âœ… PASSED', 'UK FCA and Bank of England regulations compliance verified'],
+            ['Enhanced Due Diligence', 'âœ… COMPLETED', 'Large value transfer EDD procedures completed']
         ]
         
         aml_table = Table(aml_data, colWidths=[2.5*inch, 1.5*inch, 4*inch])
@@ -588,13 +591,13 @@ ACCOUNT WITHOUT DELAY"""
         
         doc.build(elements)
         
-        logging.info(f"✅ Comprehensive documentation pack generated: {filename}")
+        logging.info(f"âœ… Comprehensive documentation pack generated: {filename}")
         return filename
 
 def main():
     """Execute 200M USD Barclays transfer with MT199 nudge and force credit"""
     try:
-        logging.info("🚀 STARTING BARCLAYS 200M USD TRANSFER WITH MT199 NUDGE AND FORCE CREDIT")
+        logging.info("ðŸš€ STARTING BARCLAYS 200M USD TRANSFER WITH MT199 NUDGE AND FORCE CREDIT")
         logging.info("=" * 80)
         
         executor = Barclays200MExecutor()
@@ -606,25 +609,25 @@ def main():
             doc_filename = executor.generate_comprehensive_documentation_pack(execution_result)
             
             logging.info("=" * 80)
-            logging.info("🎉 BARCLAYS 200M USD TRANSFER WITH MT199 NUDGE COMPLETED SUCCESSFULLY!")
+            logging.info("ðŸŽ‰ BARCLAYS 200M USD TRANSFER WITH MT199 NUDGE COMPLETED SUCCESSFULLY!")
             logging.info("=" * 80)
             logging.info("OPERATION SUMMARY:")
-            logging.info(f"✅ Transfer ID: {execution_result['transfer'].get('transactionId')}")
-            logging.info(f"✅ MT199 Nudge ID: {execution_result['mt199_nudge'].get('nudgeId')}")
-            logging.info(f"✅ Amount: ${executor.amount:,.2f} {executor.currency}")
-            logging.info(f"✅ Beneficiary: {executor.beneficiary_name}")
-            logging.info(f"✅ Force Credit: ENABLED")
-            logging.info(f"✅ Settlement: T+0 with MT199 Nudge")
-            logging.info(f"📄 Documentation: {doc_filename}")
+            logging.info(f"âœ… Transfer ID: {execution_result['transfer'].get('transactionId')}")
+            logging.info(f"âœ… MT199 Nudge ID: {execution_result['mt199_nudge'].get('nudgeId')}")
+            logging.info(f"âœ… Amount: ${executor.amount:,.2f} {executor.currency}")
+            logging.info(f"âœ… Beneficiary: {executor.beneficiary_name}")
+            logging.info(f"âœ… Force Credit: ENABLED")
+            logging.info(f"âœ… Settlement: T+0 with MT199 Nudge")
+            logging.info(f"ðŸ“„ Documentation: {doc_filename}")
             logging.info("=" * 80)
             
             return doc_filename
         else:
-            logging.error("❌ BARCLAYS TRANSFER EXECUTION FAILED")
+            logging.error("âŒ BARCLAYS TRANSFER EXECUTION FAILED")
             return None
             
     except Exception as e:
-        logging.error(f"❌ EXECUTION FAILED: {str(e)}")
+        logging.error(f"âŒ EXECUTION FAILED: {str(e)}")
         return None
 
 if __name__ == "__main__":

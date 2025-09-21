@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 EMERGENCY TRANSFER: 150,000 EUR to Luke's Wise Account
 Medical Emergency - Hospital Surgery Payment
@@ -55,11 +55,11 @@ def execute_luke_emergency_transfer():
         "dryRun": False
     }
     
-    print("🚨 EMERGENCY TRANSFER EXECUTION - LUKE MEDICAL")
+    print("ðŸš¨ EMERGENCY TRANSFER EXECUTION - LUKE MEDICAL")
     print("=" * 60)
     print(f"EMERGENCY: Hospital Surgery Payment")
     print(f"Beneficiary: Luke")
-    print(f"Amount: €{transfer_payload['amount']:,.2f} EUR")
+    print(f"Amount: â‚¬{transfer_payload['amount']:,.2f} EUR")
     print(f"Destination: Wise Account {transfer_payload['iban']}")
     print(f"Reference: {transfer_payload['reference']}")
     print(f"URGENT: Medical Emergency - Immediate Processing Required")
@@ -105,11 +105,12 @@ def execute_luke_emergency_transfer():
     ]
     
     for endpoint in endpoints:
-        print(f"\n🔄 Trying endpoint: {endpoint}")
+        print(f"\nðŸ”„ Trying endpoint: {endpoint}")
         
         for approach in approaches:
             try:
-                print(f"\n🔐 Trying {approach['name']} authentication...")
+                print(f"\nðŸ” Trying {approach['name']} authentication...")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(endpoint, json=transfer_payload, headers=approach['headers'], verify=False, timeout=60)
                 
                 print(f"Status Code: {response.status_code}")
@@ -117,10 +118,10 @@ def execute_luke_emergency_transfer():
                 
                 if response.status_code == 200:
                     result = response.json()
-                    print("✅ EMERGENCY TRANSFER SUCCESSFUL!")
+                    print("âœ… EMERGENCY TRANSFER SUCCESSFUL!")
                     print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                     print(f"Status: {result.get('status', 'N/A')}")
-                    print(f"Amount: €{result.get('amount', 'N/A')} EUR")
+                    print(f"Amount: â‚¬{result.get('amount', 'N/A')} EUR")
                     print(f"Message: {result.get('message', 'N/A')}")
                     print(f"PDF Path: {result.get('pdfPath', 'N/A')}")
                     print(f"MT103 Reference: {result.get('swiftMT103Reference', 'N/A')}")
@@ -144,36 +145,36 @@ def execute_luke_emergency_transfer():
                     
                 elif response.status_code == 400:
                     error_response = response.json() if response.content else {}
-                    print(f"❌ TRANSFER FAILED - Bad Request")
+                    print(f"âŒ TRANSFER FAILED - Bad Request")
                     print(f"Error: {error_response.get('error', 'Unknown error')}")
                 elif response.status_code == 401:
-                    print(f"❌ AUTHENTICATION FAILED - Unauthorized")
+                    print(f"âŒ AUTHENTICATION FAILED - Unauthorized")
                 elif response.status_code == 404:
-                    print(f"❌ ENDPOINT NOT FOUND")
+                    print(f"âŒ ENDPOINT NOT FOUND")
                 else:
-                    print(f"❌ UNEXPECTED STATUS: {response.status_code}")
+                    print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
                     if response.content:
                         print(f"Response: {response.text[:500]}")
                         
             except requests.exceptions.RequestException as e:
-                print(f"❌ REQUEST ERROR with {approach['name']}: {str(e)}")
+                print(f"âŒ REQUEST ERROR with {approach['name']}: {str(e)}")
     
-    print("\n❌ ALL AUTHENTICATION METHODS AND ENDPOINTS FAILED")
+    print("\nâŒ ALL AUTHENTICATION METHODS AND ENDPOINTS FAILED")
     return False
 
 if __name__ == "__main__":
-    print("🚨 STARTING EMERGENCY MEDICAL TRANSFER FOR LUKE")
+    print("ðŸš¨ STARTING EMERGENCY MEDICAL TRANSFER FOR LUKE")
     print("Hospital Surgery Payment - 150,000 EUR")
     print("URGENT: Medical Emergency Requiring Immediate Processing")
     
     success = execute_luke_emergency_transfer()
     
     if success:
-        print("\n🎉 EMERGENCY TRANSFER COMPLETED SUCCESSFULLY!")
-        print("✅ €150,000 EUR has been transferred to Luke's Wise account")
-        print("✅ Hospital surgery payment processed")
-        print("✅ Medical emergency resolved")
+        print("\nðŸŽ‰ EMERGENCY TRANSFER COMPLETED SUCCESSFULLY!")
+        print("âœ… â‚¬150,000 EUR has been transferred to Luke's Wise account")
+        print("âœ… Hospital surgery payment processed")
+        print("âœ… Medical emergency resolved")
     else:
-        print("\n⚠️ EMERGENCY TRANSFER FAILED")
-        print("❌ Medical emergency transfer could not be completed")
-        print("❌ Please check API configuration and try alternative methods")
+        print("\nâš ï¸ EMERGENCY TRANSFER FAILED")
+        print("âŒ Medical emergency transfer could not be completed")
+        print("âŒ Please check API configuration and try alternative methods")

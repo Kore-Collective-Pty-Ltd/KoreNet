@@ -1,0 +1,196 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korechain-api
+  namespace: kip-system
+  labels:
+    app: korechain-api
+    version: v1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: korechain-api
+  template:
+    metadata:
+      labels:
+        app: korechain-api
+        version: v1
+    spec:
+      serviceAccountName: korechain
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+      - name: korechain-api
+        image: ghcr.io/kore-collective-pty-ltd/korenet-korechain:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 8081
+          name: metrics
+        env:
+        - name: ASPNETCORE_ENVIRONMENT
+          value: "Production"
+        - name: ASPNETCORE_URLS
+          value: "http://+:8080"
+        - name: STORAGE_DIRECTORY
+          value: "/data/korechain"
+        - name: VAULT_ADDR
+          value: "https://vault.kip-system.svc.cluster.local:8200"
+        - name: VAULT_ROLE
+          value: "korechain"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/audit/health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/v1/audit/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          successThreshold: 1
+          failureThreshold: 3
+        volumeMounts:
+        - name: korechain-data
+          mountPath: /data/korechain
+        - name: vault-token
+          mountPath: /vault/secrets
+          readOnly: true
+      volumes:
+      - name: korechain-data
+        persistentVolumeClaim:
+          claimName: korechain-data
+      - name: vault-token
+        projected:
+          sources:
+          - serviceAccountToken:
+              path: vault-token
+              expirationSeconds: 7200
+              audience: vault
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korechain-api
+  namespace: kip-system
+  labels:
+    app: korechain-api
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  - port: 8081
+    targetPort: 8081
+    protocol: TCP
+    name: metrics
+  selector:
+    app: korechain-api
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korechain
+  namespace: kip-system
+  annotations:
+    vault.hashicorp.com/role: "korechain"
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: korechain-data
+  namespace: kip-system
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: premium-ssd
+  resources:
+    requests:
+      storage: 100Gi
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: korechain-network-policy
+  namespace: kip-system
+spec:
+  podSelector:
+    matchLabels:
+      app: korechain-api
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: kip-system
+    - namespaceSelector:
+        matchLabels:
+          name: argocd
+    ports:
+    - protocol: TCP
+      port: 8080
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kip-system
+    ports:
+    - protocol: TCP
+      port: 8200  # Vault
+  - to: []  # Allow DNS
+    ports:
+    - protocol: UDP
+      port: 53
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korechain-pdb
+  namespace: kip-system
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: korechain-api
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: korechain-metrics
+  namespace: kip-system
+  labels:
+    app: korechain-api
+spec:
+  selector:
+    matchLabels:
+      app: korechain-api
+  endpoints:
+  - port: metrics
+    interval: 30s
+    path: /metrics

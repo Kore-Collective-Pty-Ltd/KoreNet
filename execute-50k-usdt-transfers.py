@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import json
 import time
@@ -12,13 +12,14 @@ def get_auth_token():
         "password": "B0zzwell"
     }
     
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Authentication successful")
+        print(f"âœ… Authentication successful")
         return result.get('token')
     else:
-        print(f"❌ Authentication failed: {response.status_code}")
+        print(f"âŒ Authentication failed: {response.status_code}")
         return None
 
 def execute_tron_transfer(auth_token):
@@ -38,18 +39,19 @@ def execute_tron_transfer(auth_token):
         f"{BASE_URL}/api/validator/tron/transfer",
         json=transfer_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Tron transfer successful:")
+        print(f"âœ… Tron transfer successful:")
         print(f"   Transaction Hash: {result.get('transactionHash')}")
         print(f"   Amount: {result.get('amount')} {result.get('currency')}")
         print(f"   To Address: {result.get('toAddress')}")
         return result.get('transactionHash')
     else:
-        print(f"❌ Tron transfer failed: {response.status_code}")
+        print(f"âŒ Tron transfer failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
@@ -70,30 +72,31 @@ def execute_ovex_transfer(auth_token):
         f"{BASE_URL}/api/validator/ethereum/transfer",
         json=transfer_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ OVEX transfer successful:")
+        print(f"âœ… OVEX transfer successful:")
         print(f"   Transaction Hash: {result.get('transactionHash')}")
         print(f"   Amount: {result.get('amount')} {result.get('currency')}")
         print(f"   OVEX Integration: {result.get('ovexIntegration')}")
         return result.get('transactionHash')
     else:
-        print(f"❌ OVEX transfer failed: {response.status_code}")
+        print(f"âŒ OVEX transfer failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
 def main():
-    print("💰 Executing 50,000 USDT Transfers")
+    print("ðŸ’° Executing 50,000 USDT Transfers")
     print("=" * 50)
     
     print("1. Getting authentication token...")
     auth_token = get_auth_token()
     
     if not auth_token:
-        print("❌ Cannot proceed without authentication")
+        print("âŒ Cannot proceed without authentication")
         return
     
     print("\n2. Executing 50,000 USDT transfer to Tron wallet...")
@@ -102,14 +105,14 @@ def main():
     print("\n3. Executing 50,000 USDT ERC20 transfer to OVEX...")
     ovex_hash = execute_ovex_transfer(auth_token)
     
-    print("\n📊 Transfer Summary:")
+    print("\nðŸ“Š Transfer Summary:")
     print(f"   Tron Transfer Hash: {tron_hash or 'FAILED'}")
     print(f"   OVEX Transfer Hash: {ovex_hash or 'FAILED'}")
     
     if tron_hash and ovex_hash:
-        print("\n🎉 All transfers completed successfully!")
+        print("\nðŸŽ‰ All transfers completed successfully!")
     else:
-        print("\n⚠️  Some transfers failed - check logs above")
+        print("\nâš ï¸  Some transfers failed - check logs above")
 
 if __name__ == "__main__":
     main()
