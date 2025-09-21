@@ -5,17 +5,12 @@ option csharp_namespace = "KoreOracle.Module.Protos";
 package koreoracle;
 
 service KoreOracleService {
-<<<<<<< HEAD
   rpc GetFxRates(FxRatesRequest) returns (FxRatesResponse);
-=======
-  rpc GetFXRates(FXRateRequest) returns (FXRateResponse);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
   rpc GetAssetPricing(AssetPricingRequest) returns (AssetPricingResponse);
   rpc GetBondMaturity(BondMaturityRequest) returns (BondMaturityResponse);
   rpc GetRealWorldData(RealWorldDataRequest) returns (RealWorldDataResponse);
   rpc UpdateDataFeed(UpdateDataFeedRequest) returns (UpdateDataFeedResponse);
   rpc PredictiveAnalysis(PredictiveAnalysisRequest) returns (PredictiveAnalysisResponse);
-<<<<<<< HEAD
 }
 
 message FxRatesRequest {
@@ -33,25 +28,6 @@ message FxRatesResponse {
   double ask_rate = 4;
   string timestamp = 5;
   string data_source = 6;
-=======
-  rpc GetRealWorldData(RealWorldDataRequest) returns (RealWorldDataResponse);
-}
-
-message FXRateRequest {
-  string base_currency = 1;
-  string target_currency = 2;
-  string data_source = 3; // "REUTERS", "BLOOMBERG", "CENTRAL_BANK"
-  string timestamp = 4;
-}
-
-message FXRateResponse {
-  string rate_kore_id = 1; // Rate KoreID
-  double exchange_rate = 2;
-  double bid_rate = 3;
-  double ask_rate = 4;
-  string source = 5;
-  string timestamp = 6;
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
   double confidence_score = 7;
 }
 
@@ -59,11 +35,7 @@ message AssetPricingRequest {
   string asset_kore_id = 1; // Asset KoreID
   string asset_type = 2; // "BOND", "CRYPTO", "COMMODITY", "EQUITY"
   string pricing_source = 3;
-<<<<<<< HEAD
   string pricing_model = 4;
-=======
-  string pricing_model = 3;
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 }
 
 message AssetPricingResponse {
