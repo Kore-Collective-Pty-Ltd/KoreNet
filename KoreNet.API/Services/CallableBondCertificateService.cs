@@ -11,6 +11,8 @@ namespace KoreNet.API.Services
     {
         Task<CallableBondResult> GenerateCallableBondCertificateAsync(CallableBondRequest request);
         Task<string> GenerateBondCertificateDocumentAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName);
+        Task<CallableBondResult> GenerateLWDixonFormatCertificateAsync(CallableBondRequest request);
+        Task<CallableBondResult> GenerateNonLloydsFormatCertificateAsync(CallableBondRequest request);
     }
 
     public class CallableBondCertificateService : ICallableBondCertificateService
@@ -98,6 +100,138 @@ namespace KoreNet.API.Services
             document.AppendLine($"*Generated on {issueDate:yyyy-MM-dd HH:mm:ss} UTC by KoreNet Bond Certificate Service*");
 
             _logger.LogInformation("Generated bond certificate document for bond {BondId}", bondId);
+            return await Task.FromResult(document.ToString());
+        }
+
+        public async Task<CallableBondResult> GenerateLWDixonFormatCertificateAsync(CallableBondRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Generating LW Dixon format callable bond certificate for {BeneficiaryName} - {Amount} {Currency}", 
+                    request.BeneficiaryName, request.BondAmount, request.Currency);
+
+                var bondId = _koreIdService.GenerateTransactionKoreId();
+                var certificateDocument = await GenerateLWDixonBondDocumentAsync(bondId, request.BondAmount, request.Currency, request.BeneficiaryName);
+
+                return new CallableBondResult
+                {
+                    Success = true,
+                    BondId = bondId,
+                    CertificateDocument = certificateDocument,
+                    BondAmount = request.BondAmount,
+                    Currency = request.Currency,
+                    BeneficiaryName = request.BeneficiaryName,
+                    IssueDate = DateTime.UtcNow,
+                    Status = "ISSUED"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate LW Dixon format callable bond certificate");
+                return new CallableBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        public async Task<CallableBondResult> GenerateNonLloydsFormatCertificateAsync(CallableBondRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Generating Non-Lloyds format callable bond certificate for {BeneficiaryName} - {Amount} {Currency}", 
+                    request.BeneficiaryName, request.BondAmount, request.Currency);
+
+                var bondId = _koreIdService.GenerateTransactionKoreId();
+                var certificateDocument = await GenerateNonLloydsFormatBondDocumentAsync(bondId, request.BondAmount, request.Currency, request.BeneficiaryName);
+
+                return new CallableBondResult
+                {
+                    Success = true,
+                    BondId = bondId,
+                    CertificateDocument = certificateDocument,
+                    BondAmount = request.BondAmount,
+                    Currency = request.Currency,
+                    BeneficiaryName = request.BeneficiaryName,
+                    IssueDate = DateTime.UtcNow,
+                    Status = "ISSUED"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate Non-Lloyds format callable bond certificate");
+                return new CallableBondResult
+                {
+                    Success = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+        private async Task<string> GenerateLWDixonBondDocumentAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName)
+        {
+            var issueDate = DateTime.UtcNow;
+            var document = new StringBuilder();
+
+            document.AppendLine("# LW DIXON FORMAT CALLABLE SURETY BOND");
+            document.AppendLine();
+            document.AppendLine($"**Certificate Number:** {bondId}");
+            document.AppendLine($"**Issue Date:** {issueDate:yyyy-MM-dd HH:mm:ss} UTC");
+            document.AppendLine($"**Format:** LW Dixon Compliant");
+            document.AppendLine($"**Issuing Authority:** KoreNet-Sovereign-Authority");
+            document.AppendLine();
+            document.AppendLine("---");
+            document.AppendLine();
+            document.AppendLine("## LW DIXON BOND SPECIFICATIONS");
+            document.AppendLine($"**Bond ID:** {bondId}");
+            document.AppendLine($"**Principal Amount:** {bondAmount:C} {currency}");
+            document.AppendLine($"**Beneficiary:** {beneficiaryName}");
+            document.AppendLine($"**Format Compliance:** LW Dixon Standards");
+            document.AppendLine($"**Jurisdiction:** International Commercial Law");
+            document.AppendLine();
+            document.AppendLine("## DIXON FORMAT TERMS");
+            document.AppendLine("- Immediately callable upon beneficiary demand");
+            document.AppendLine("- LW Dixon format compliance certified");
+            document.AppendLine("- International commercial law jurisdiction");
+            document.AppendLine("- Transferable with proper endorsement");
+            document.AppendLine();
+            document.AppendLine("---");
+            document.AppendLine($"*LW Dixon Format Certificate generated on {issueDate:yyyy-MM-dd HH:mm:ss} UTC*");
+
+            return await Task.FromResult(document.ToString());
+        }
+
+        private async Task<string> GenerateNonLloydsFormatBondDocumentAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName)
+        {
+            var issueDate = DateTime.UtcNow;
+            var document = new StringBuilder();
+
+            document.AppendLine("# NON-LLOYDS FORMAT CALLABLE SURETY BOND");
+            document.AppendLine();
+            document.AppendLine($"**Certificate Number:** {bondId}");
+            document.AppendLine($"**Issue Date:** {issueDate:yyyy-MM-dd HH:mm:ss} UTC");
+            document.AppendLine($"**Format:** Non-Lloyds Compliant");
+            document.AppendLine($"**Issuing Authority:** KoreNet-Sovereign-Authority");
+            document.AppendLine();
+            document.AppendLine("---");
+            document.AppendLine();
+            document.AppendLine("## NON-LLOYDS BOND SPECIFICATIONS");
+            document.AppendLine($"**Bond ID:** {bondId}");
+            document.AppendLine($"**Principal Amount:** {bondAmount:C} {currency}");
+            document.AppendLine($"**Beneficiary:** {beneficiaryName}");
+            document.AppendLine($"**Format Compliance:** Non-Lloyds Standards");
+            document.AppendLine($"**Alternative Format:** Independent Surety Bond");
+            document.AppendLine();
+            document.AppendLine("## NON-LLOYDS FORMAT TERMS");
+            document.AppendLine("- Immediately callable upon beneficiary demand");
+            document.AppendLine("- Non-Lloyds format compliance certified");
+            document.AppendLine("- Independent surety bond structure");
+            document.AppendLine("- Alternative to traditional Lloyds format");
+            document.AppendLine();
+            document.AppendLine("---");
+            document.AppendLine($"*Non-Lloyds Format Certificate generated on {issueDate:yyyy-MM-dd HH:mm:ss} UTC*");
+
             return await Task.FromResult(document.ToString());
         }
     }
