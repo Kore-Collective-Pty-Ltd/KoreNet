@@ -27,16 +27,24 @@ namespace Fabric.Data.Repositories.Impl
 
         public async Task<BankAccountPairing> GetByIdAsync(string koreId)
         {
-            return await _context.BankAccountPairings
-                .Include(b => b.Vault)
-                .FirstOrDefaultAsync(b => b.Id == koreId);
+            if (Guid.TryParse(koreId, out var guidId))
+            {
+                return await _context.BankAccountPairings
+                    .Include(b => b.Vault)
+                    .FirstOrDefaultAsync(b => b.Id == guidId);
+            }
+            return null;
         }
 
         public async Task<BankAccountPairing> GetByVaultIdAsync(string vaultKoreId)
         {
-            return await _context.BankAccountPairings
-                .Include(b => b.Vault)
-                .FirstOrDefaultAsync(b => b.VaultId == vaultKoreId);
+            if (Guid.TryParse(vaultKoreId, out var guidVaultId))
+            {
+                return await _context.BankAccountPairings
+                    .Include(b => b.Vault)
+                    .FirstOrDefaultAsync(b => b.VaultId == guidVaultId);
+            }
+            return null;
         }
 
         public async Task<BankAccountPairing> GetByIdAsync(Guid id)
