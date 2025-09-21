@@ -167,14 +167,16 @@ namespace KoreNet.API.Services
 
             var institutions = new[]
             {
-                new InstitutionLiquidity(
-                    request.ObligeeKoreId,
-                    new Dictionary<string, double> { { "USD", (double)request.ObligeeAmount } }
-                ),
-                new InstitutionLiquidity(
-                    request.LenderKoreId,
-                    new Dictionary<string, double> { { "USD", (double)request.LenderAmount } }
-                )
+                new InstitutionLiquidity
+                {
+                    Liquidity = (double)request.ObligeeAmount,
+                    CapacityWeight = 1.0
+                },
+                new InstitutionLiquidity
+                {
+                    Liquidity = (double)request.LenderAmount,
+                    CapacityWeight = 1.0
+                }
             };
 
             var maslParams = new MASLParams { Threshold = 1000000, Weight = 1.0, Policy = "STANDARD" };
