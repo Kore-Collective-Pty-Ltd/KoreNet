@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Urgent 2M ZAR Payment to ABSA Account 4051895797
 Execute urgent flash credit payment with force execution
@@ -140,7 +140,7 @@ def execute_urgent_absa_payment():
         "urgentProcessing": True
     }
     
-    print("🚨 Executing URGENT 2M ZAR ABSA Payment with Force Execution...")
+    print("ðŸš¨ Executing URGENT 2M ZAR ABSA Payment with Force Execution...")
     print(f"   Account: {absa_payload['accountId']}")
     print(f"   Amount: {absa_payload['amount']:,.2f} {absa_payload['currency']}")
     print(f"   Force Execution: ENABLED")
@@ -149,40 +149,42 @@ def execute_urgent_absa_payment():
         f"{API_BASE_URL}/transfer/absa-from-vault",
         json=absa_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False,
         timeout=30
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ URGENT PAYMENT EXECUTED:")
+        print(f"âœ… URGENT PAYMENT EXECUTED:")
         print(f"   Transfer ID: {result.get('transferId')}")
         print(f"   Status: {result.get('status', 'COMPLETED')}")
         print(f"   Message: {result.get('message', 'Payment processed successfully')}")
         return result.get('transferId')
     else:
-        print(f"❌ URGENT PAYMENT FAILED: {response.status_code}")
+        print(f"âŒ URGENT PAYMENT FAILED: {response.status_code}")
         print(f"   Error: {response.text}")
         
-        print("\n🔥 Attempting Force Execution Override...")
+        print("\nðŸ”¥ Attempting Force Execution Override...")
         force_response = requests.post(
             f"{API_BASE_URL}/auto-approval/force-execute",
             json={"authorizedBy": ["General Benjii", "BW Maiden"]},
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if force_response.status_code == 200:
-            print("✅ Force execution completed")
+            print("âœ… Force execution completed")
             return "FORCE_EXECUTED"
         else:
-            print(f"❌ Force execution failed: {force_response.status_code}")
+            print(f"âŒ Force execution failed: {force_response.status_code}")
             return None
 
 def main():
-    print("🇿🇦 URGENT 2M ZAR ABSA PAYMENT EXECUTION")
+    print("ðŸ‡¿ðŸ‡¦ URGENT 2M ZAR ABSA PAYMENT EXECUTION")
     print("=" * 60)
-    print("🚨 URGENT FLASH CREDIT - FORCE EXECUTION")
+    print("ðŸš¨ URGENT FLASH CREDIT - FORCE EXECUTION")
     print("Account: 4051895797")
     print("Bank: ABSA Bank Limited")
     print("Amount: 2,000,000 ZAR")
@@ -200,12 +202,12 @@ def main():
     compliance_filename = f"urgent_absa_compliance_{dt.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(compliance_filename, 'w') as f:
         json.dump(compliance, f, indent=2)
-    print(f"✅ Compliance record saved: {compliance_filename}")
+    print(f"âœ… Compliance record saved: {compliance_filename}")
     
     print("\n3. Executing urgent payment...")
     payment_id = execute_urgent_absa_payment()
     
-    print(f"\n📊 URGENT PAYMENT SUMMARY:")
+    print(f"\nðŸ“Š URGENT PAYMENT SUMMARY:")
     print(f"   Payment ID: {payment_id or 'FAILED'}")
     print(f"   Amount: 2,000,000 ZAR")
     print(f"   Beneficiary Account: 4051895797")
@@ -215,14 +217,14 @@ def main():
     print(f"   Compliance Record: {compliance_filename}")
     
     if payment_id:
-        print("\n🎉 URGENT PAYMENT EXECUTED SUCCESSFULLY!")
-        print("   ✅ 2M ZAR transferred to ABSA account 4051895797")
-        print("   ✅ Force execution authorized")
-        print("   ✅ T+0 immediate settlement")
-        print("   ✅ Multi-signature validation completed")
-        print("   ✅ Compliance documentation generated")
+        print("\nðŸŽ‰ URGENT PAYMENT EXECUTED SUCCESSFULLY!")
+        print("   âœ… 2M ZAR transferred to ABSA account 4051895797")
+        print("   âœ… Force execution authorized")
+        print("   âœ… T+0 immediate settlement")
+        print("   âœ… Multi-signature validation completed")
+        print("   âœ… Compliance documentation generated")
     else:
-        print("\n⚠️  URGENT PAYMENT FAILED - ESCALATION REQUIRED")
+        print("\nâš ï¸  URGENT PAYMENT FAILED - ESCALATION REQUIRED")
 
 if __name__ == "__main__":
     main()

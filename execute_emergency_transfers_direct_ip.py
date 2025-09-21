@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 EMERGENCY TRANSFERS - DIRECT IP ACCESS
 Bypassing DNS resolution issues using direct IP address
@@ -28,7 +28,7 @@ def fetch_lick_hmac_key():
         
         for secret_name in secret_names:
             try:
-                print(f"🔍 Trying HMAC secret: {secret_name}")
+                print(f"ðŸ” Trying HMAC secret: {secret_name}")
                 secret_value = client.get_secret(secret_name).value
                 
                 try:
@@ -37,13 +37,13 @@ def fetch_lick_hmac_key():
                     return secret_value.encode()
                     
             except Exception as e:
-                print(f"❌ Failed to fetch {secret_name}: {str(e)}")
+                print(f"âŒ Failed to fetch {secret_name}: {str(e)}")
                 continue
         
         return None
         
     except Exception as e:
-        print(f"❌ Failed to connect to koreconfigsa vault: {str(e)}")
+        print(f"âŒ Failed to connect to koreconfigsa vault: {str(e)}")
         return None
 
 def generate_lick_signature(body: str, timestamp: str) -> str:
@@ -86,9 +86,9 @@ def generate_superadmin_jwt():
 
 def execute_emergency_transfers_direct_ip():
     """Execute emergency transfers using direct IP address"""
-    print("🚨 EMERGENCY TRANSFERS - DIRECT IP ACCESS")
+    print("ðŸš¨ EMERGENCY TRANSFERS - DIRECT IP ACCESS")
     print("=" * 70)
-    print("Target: €150,000 EUR to Luke (Wise) + $150,000 USD to Lara (BOA IOLTA)")
+    print("Target: â‚¬150,000 EUR to Luke (Wise) + $150,000 USD to Lara (BOA IOLTA)")
     print("Method: Direct IP access bypassing DNS resolution")
     print("IP: 4.236.240.87 (KoreNet production load balancer)")
     print("=" * 70)
@@ -152,14 +152,14 @@ def execute_emergency_transfers_direct_ip():
     ]
     
     for transfer in transfers:
-        print(f"\n💰 EXECUTING {transfer['name']} TRANSFER")
+        print(f"\nðŸ’° EXECUTING {transfer['name']} TRANSFER")
         print("-" * 50)
         
         body = json.dumps(transfer['payload'], separators=(',', ':'))
         timestamp = str(int(time.time()))
         
-        print(f"📋 Payload: {body[:100]}...")
-        print(f"⏰ Timestamp: {timestamp}")
+        print(f"ðŸ“‹ Payload: {body[:100]}...")
+        print(f"â° Timestamp: {timestamp}")
         
         transfer_successful = False
         
@@ -167,7 +167,7 @@ def execute_emergency_transfers_direct_ip():
             if transfer_successful:
                 break
                 
-            print(f"\n🔐 Trying {auth_method['name']} authentication")
+            print(f"\nðŸ” Trying {auth_method['name']} authentication")
             
             headers = {
                 'Content-Type': 'application/json',
@@ -186,9 +186,9 @@ def execute_emergency_transfers_direct_ip():
                         'idempotency_key': str(uuid.uuid4()),
                         'audit_tags': 'emergency-transfer'
                     })
-                    print(f"✅ Added LICK headers with signature: {signature[:50]}...")
+                    print(f"âœ… Added LICK headers with signature: {signature[:50]}...")
                 else:
-                    print("❌ Failed to generate LICK signature")
+                    print("âŒ Failed to generate LICK signature")
                     continue
             
             if auth_method['use_jwt']:
@@ -199,7 +199,7 @@ def execute_emergency_transfers_direct_ip():
                     'X-Emergency-Transfer': 'true',
                     'X-Superadmin-Override': 'true'
                 })
-                print(f"✅ Added JWT token: {token[:50]}...")
+                print(f"âœ… Added JWT token: {token[:50]}...")
             
             endpoints = [
                 f'http://{base_ip}/api/transfer/nostro-transfer',
@@ -214,7 +214,7 @@ def execute_emergency_transfers_direct_ip():
                     
                 protocol = "HTTPS" if endpoint.startswith("https") else "HTTP"
                 endpoint_name = endpoint.split('/')[-1]
-                print(f"🎯 Trying {protocol} {endpoint_name}")
+                print(f"ðŸŽ¯ Trying {protocol} {endpoint_name}")
                 
                 try:
                     response = requests.post(
@@ -222,6 +222,7 @@ def execute_emergency_transfers_direct_ip():
                         data=body,
                         headers=headers,
                         timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                         verify=False  # Skip SSL verification for direct IP
                     )
                     
@@ -235,7 +236,7 @@ def execute_emergency_transfers_direct_ip():
                         status = result.get('status', 'UNKNOWN')
                         
                         if amount > 0 and status not in [None, 'null', '']:
-                            print(f"✅ {transfer['name']} transfer SUCCESSFUL!")
+                            print(f"âœ… {transfer['name']} transfer SUCCESSFUL!")
                             print(f"Transaction ID: {result.get('transactionId', result.get('id', 'UNKNOWN'))}")
                             print(f"Amount: {transfer['payload']['currency']}{amount:,.2f}")
                             print(f"Status: {status}")
@@ -265,16 +266,16 @@ def execute_emergency_transfers_direct_ip():
                             success_count += 1
                             transfer_successful = True
                         else:
-                            print(f"⚠️ {transfer['name']} returned mock execution (amount: {amount}, status: {status})")
+                            print(f"âš ï¸ {transfer['name']} returned mock execution (amount: {amount}, status: {status})")
                     elif response.status_code == 401:
-                        print(f"❌ {transfer['name']} authentication failed: {response.text}")
+                        print(f"âŒ {transfer['name']} authentication failed: {response.text}")
                     elif response.status_code == 404:
-                        print(f"❌ {transfer['name']} endpoint not found: {response.text}")
+                        print(f"âŒ {transfer['name']} endpoint not found: {response.text}")
                     else:
-                        print(f"❌ {transfer['name']} failed: HTTP {response.status_code}")
+                        print(f"âŒ {transfer['name']} failed: HTTP {response.status_code}")
                         
                 except Exception as e:
-                    print(f"❌ {transfer['name']} error: {str(e)}")
+                    print(f"âŒ {transfer['name']} error: {str(e)}")
     
     print("\n" + "=" * 70)
     print("EMERGENCY TRANSFER EXECUTION SUMMARY")
@@ -283,15 +284,15 @@ def execute_emergency_transfers_direct_ip():
     print(f"Access method: Direct IP ({base_ip})")
     
     if success_count == 2:
-        print("🎉 Both emergency transfers completed successfully!")
-        print("✅ Real funds transferred using direct IP access")
-        print("✅ DNS resolution issues bypassed")
+        print("ðŸŽ‰ Both emergency transfers completed successfully!")
+        print("âœ… Real funds transferred using direct IP access")
+        print("âœ… DNS resolution issues bypassed")
         return True
     elif success_count == 1:
-        print("⚠️ Partial success - one transfer completed")
+        print("âš ï¸ Partial success - one transfer completed")
         return False
     else:
-        print("❌ Both transfers failed")
+        print("âŒ Both transfers failed")
         print("Infrastructure connectivity issues persist")
         return False
 

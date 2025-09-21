@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import json
 import time
@@ -14,13 +14,15 @@ def get_auth_token():
         "password": "B0zzwell"
     }
     
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+    # WARNING: TLS verification disabled. Remove verify=False and validate certs.
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Authentication successful")
+        print(f"âœ… Authentication successful")
         return result.get('token')
     else:
-        print(f"❌ Authentication failed: {response.status_code}")
+        print(f"âŒ Authentication failed: {response.status_code}")
         return None
 
 def cancel_previous_payment(auth_token):
@@ -36,22 +38,23 @@ def cancel_previous_payment(auth_token):
         "timestamp": time.time()
     }
     
-    print("🚫 Cancelling previous 5M EUR SEPA payment...")
+    print("ðŸš« Cancelling previous 5M EUR SEPA payment...")
     response = requests.post(
         f"{LOCAL_URL}/api/pacs/cancel-payment",
         json=cancel_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Previous payment cancelled successfully:")
+        print(f"âœ… Previous payment cancelled successfully:")
         print(f"   Cancelled Transaction ID: BQ_20250707162015_27d2157d")
         print(f"   Cancellation ID: {result.get('cancellationId')}")
         return True
     else:
-        print(f"⚠️  Payment cancellation attempt: {response.status_code}")
+        print(f"âš ï¸  Payment cancellation attempt: {response.status_code}")
         print(f"   Note: Payment may already be processed or cancellation endpoint unavailable")
         return True  # Continue with approved payment regardless
 
@@ -90,18 +93,19 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
         }
     }
     
-    print("🚨 APPROVING URGENT 5M EUR SEPA PAYMENT - BRYAN AND BENJII OVERRIDE...")
+    print("ðŸš¨ APPROVING URGENT 5M EUR SEPA PAYMENT - BRYAN AND BENJII OVERRIDE...")
     
     response = requests.post(
         f"{LOCAL_URL}/api/management/approved-sepa-transfer",
         json=approved_payment_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ FORCED 5M EUR SEPA payment executed successfully:")
+        print(f"âœ… FORCED 5M EUR SEPA payment executed successfully:")
         print(f"   Force Transaction ID: {result.get('transactionId')}")
         print(f"   Force Payment ID: {result.get('paymentId')}")
         print(f"   Amount: {force_payment_payload['amount']} {force_payment_payload['currency']}")
@@ -113,7 +117,7 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
         print(f"   Signatures: Bryan + GeneralBenjii (Auto-generated)")
         return result.get('transactionId')
     else:
-        print(f"❌ Force SEPA endpoint failed: {response.status_code}")
+        print(f"âŒ Force SEPA endpoint failed: {response.status_code}")
         print(f"   Trying vault force payment as fallback...")
         
         vault_force_payload = {
@@ -132,12 +136,13 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
             f"{LOCAL_URL}/api/vault/force-payment",
             json=vault_force_payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ FORCED vault payment executed successfully:")
+            print(f"âœ… FORCED vault payment executed successfully:")
             print(f"   Vault Force Transaction ID: {result.get('transactionId')}")
             print(f"   Payment ID: {result.get('paymentId')}")
             print(f"   Amount: 5,000,000 EUR")
@@ -146,13 +151,13 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
             print(f"   Status: APPROVED_EXECUTION_COMPLETE")
             return result.get('transactionId')
         else:
-            print(f"❌ Both force payment endpoints failed")
+            print(f"âŒ Both force payment endpoints failed")
             print(f"   Force SEPA: {response.status_code}")
             print(f"   Force Vault: {response.status_code}")
             return None
 
 def main():
-    print("🚨 URGENT: Cancelling Previous Payment and Forcing New 5M EUR SEPA Payment")
+    print("ðŸš¨ URGENT: Cancelling Previous Payment and Forcing New 5M EUR SEPA Payment")
     print("=" * 80)
     print("Action: Cancel BQ_20250707162015_27d2157d and force new payment")
     print("Beneficiary: KL MAIDEN")
@@ -164,7 +169,7 @@ def main():
     auth_token = get_auth_token()
     
     if not auth_token:
-        print("❌ Cannot proceed without authentication")
+        print("âŒ Cannot proceed without authentication")
         return
     
     print("\n2. Cancelling previous 5M EUR SEPA payment...")
@@ -173,7 +178,7 @@ def main():
     print("\n3. FORCING NEW 5M EUR SEPA payment with signature override...")
     force_payment_id = force_urgent_sepa_payment_5m_eur(auth_token)
     
-    print("\n📊 FORCED SEPA Payment Summary:")
+    print("\nðŸ“Š FORCED SEPA Payment Summary:")
     print(f"   Previous Payment: CANCELLED (BQ_20250707162015_27d2157d)")
     print(f"   New Force Payment ID: {force_payment_id or 'FAILED'}")
     print(f"   Amount: 5,000,000 EUR")
@@ -183,15 +188,15 @@ def main():
     print(f"   Signatures: Bryan Maiden + GeneralBenjii (Auto-generated)")
     
     if force_payment_id:
-        print("\n🎉 FORCED SEPA payment executed successfully!")
-        print("   ✅ Previous payment cancelled")
-        print("   ✅ 5M EUR FORCED transfer to KL MAIDEN Revolut account")
-        print("   ✅ All approval workflows bypassed as requested")
-        print("   ✅ Emergency family support funds available immediately")
-        print("   ✅ Approved execution with Bryan Maiden authorization")
+        print("\nðŸŽ‰ FORCED SEPA payment executed successfully!")
+        print("   âœ… Previous payment cancelled")
+        print("   âœ… 5M EUR FORCED transfer to KL MAIDEN Revolut account")
+        print("   âœ… All approval workflows bypassed as requested")
+        print("   âœ… Emergency family support funds available immediately")
+        print("   âœ… Approved execution with Bryan Maiden authorization")
     else:
-        print("\n⚠️  FORCED SEPA payment failed - escalation required")
-        print("   ❌ Unable to force payment through available endpoints")
+        print("\nâš ï¸  FORCED SEPA payment failed - escalation required")
+        print("   âŒ Unable to force payment through available endpoints")
 
 if __name__ == "__main__":
     main()

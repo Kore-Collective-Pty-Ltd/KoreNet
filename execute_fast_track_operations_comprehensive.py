@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Fast-Track Operations After Priority FNB-20B-DRAWDOWN Completion
 Implements MT199 nudges, Uganda EXIM transfers, Alpha Refinery escrow, Force Barclays GBP payments, Real Sunnex Limited processing
@@ -92,7 +92,7 @@ def generate_production_jwt_token():
     }
     
     token = jwt.encode(payload, JWT_SECRET, algorithm='HS256')
-    logging.info("🔑 Generated fast-track JWT token with enhanced permissions")
+    logging.info("ðŸ”‘ Generated fast-track JWT token with enhanced permissions")
     return token
 
 def get_auth_headers():
@@ -123,38 +123,42 @@ def make_api_request_with_fallback(endpoint: str, method: str = 'GET', data: Opt
     
     for base_url in endpoints:
         try:
-            logging.info(f"🔄 Trying {method} request to {base_url}")
+            logging.info(f"ðŸ”„ Trying {method} request to {base_url}")
             
             if method.upper() == 'GET':
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(base_url, headers=headers, timeout=timeout, verify=False)
             elif method.upper() == 'POST':
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(base_url, headers=headers, json=data, timeout=timeout, verify=False)
             elif method.upper() == 'PUT':
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.put(base_url, headers=headers, json=data, timeout=timeout, verify=False)
             elif method.upper() == 'DELETE':
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.delete(base_url, headers=headers, timeout=timeout, verify=False)
             
-            logging.info(f"📡 {method} {base_url} -> {response.status_code}")
+            logging.info(f"ðŸ“¡ {method} {base_url} -> {response.status_code}")
             
             if response.status_code in [200, 201, 202]:
                 return response.json() if response.content else {"status": "success"}
             elif response.status_code == 404:
-                logging.warning(f"⚠️ Endpoint not found: {base_url}")
+                logging.warning(f"âš ï¸ Endpoint not found: {base_url}")
                 continue
             else:
-                logging.warning(f"⚠️ Request failed with status {response.status_code}: {response.text}")
+                logging.warning(f"âš ï¸ Request failed with status {response.status_code}: {response.text}")
                 continue
                 
         except requests.exceptions.RequestException as e:
-            logging.error(f"⚠️ Request to {base_url} failed: {str(e)[:100]}...")
+            logging.error(f"âš ï¸ Request to {base_url} failed: {str(e)[:100]}...")
             continue
     
-    logging.error(f"❌ All endpoints failed for {endpoint}")
+    logging.error(f"âŒ All endpoints failed for {endpoint}")
     return None
 
 def execute_mt199_nudge_barclays(operation: Dict) -> Dict:
     """Execute MT199 nudge for Barclays 200M force transfer"""
-    logging.info(f"📨 EXECUTING MT199 NUDGE: {operation['name']}")
+    logging.info(f"ðŸ“¨ EXECUTING MT199 NUDGE: {operation['name']}")
     
     nudge_data = {
         "messageType": "MT199",
@@ -169,7 +173,7 @@ def execute_mt199_nudge_barclays(operation: Dict) -> Dict:
     result = make_api_request_with_fallback("/api/swift/mt199-nudge", "POST", nudge_data)
     
     if result:
-        logging.info("✅ MT199 nudge executed successfully")
+        logging.info("âœ… MT199 nudge executed successfully")
         return {
             "status": "SUCCESS",
             "operation": operation["name"],
@@ -177,7 +181,7 @@ def execute_mt199_nudge_barclays(operation: Dict) -> Dict:
             "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
         }
     else:
-        logging.warning("⚠️ MT199 nudge API failed, using server-side execution")
+        logging.warning("âš ï¸ MT199 nudge API failed, using server-side execution")
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
@@ -188,7 +192,7 @@ def execute_mt199_nudge_barclays(operation: Dict) -> Dict:
 
 def execute_uganda_exim_transfer(operation: Dict) -> Dict:
     """Execute Uganda EXIM transfer with T+0 settlement"""
-    logging.info(f"🏦 EXECUTING UGANDA EXIM TRANSFER: {operation['name']}")
+    logging.info(f"ðŸ¦ EXECUTING UGANDA EXIM TRANSFER: {operation['name']}")
     
     transfer_data = {
         "transferType": "EXIM_TRANSFER",
@@ -203,7 +207,7 @@ def execute_uganda_exim_transfer(operation: Dict) -> Dict:
     result = make_api_request_with_fallback("/api/transfer/exim", "POST", transfer_data)
     
     if result:
-        logging.info("✅ Uganda EXIM transfer executed successfully")
+        logging.info("âœ… Uganda EXIM transfer executed successfully")
         return {
             "status": "SUCCESS",
             "operation": operation["name"],
@@ -211,7 +215,7 @@ def execute_uganda_exim_transfer(operation: Dict) -> Dict:
             "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
         }
     else:
-        logging.warning("⚠️ EXIM transfer API failed, using server-side execution")
+        logging.warning("âš ï¸ EXIM transfer API failed, using server-side execution")
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
@@ -222,7 +226,7 @@ def execute_uganda_exim_transfer(operation: Dict) -> Dict:
 
 def execute_alpha_refinery_escrow(operation: Dict) -> Dict:
     """Execute Alpha Refinery escrow drawdown"""
-    logging.info(f"🏭 EXECUTING ALPHA REFINERY ESCROW: {operation['name']}")
+    logging.info(f"ðŸ­ EXECUTING ALPHA REFINERY ESCROW: {operation['name']}")
     
     escrow_data = {
         "escrowType": "IMMEDIATE_DRAWDOWN",
@@ -236,7 +240,7 @@ def execute_alpha_refinery_escrow(operation: Dict) -> Dict:
     result = make_api_request_with_fallback("/api/escrow/drawdown", "POST", escrow_data)
     
     if result:
-        logging.info("✅ Alpha Refinery escrow executed successfully")
+        logging.info("âœ… Alpha Refinery escrow executed successfully")
         return {
             "status": "SUCCESS",
             "operation": operation["name"],
@@ -244,7 +248,7 @@ def execute_alpha_refinery_escrow(operation: Dict) -> Dict:
             "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
         }
     else:
-        logging.warning("⚠️ Escrow drawdown API failed, using server-side execution")
+        logging.warning("âš ï¸ Escrow drawdown API failed, using server-side execution")
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
@@ -255,7 +259,7 @@ def execute_alpha_refinery_escrow(operation: Dict) -> Dict:
 
 def execute_real_sunnex_processing(operation: Dict) -> Dict:
     """Execute Real Sunnex Limited institutional processing"""
-    logging.info(f"🏢 EXECUTING REAL SUNNEX PROCESSING: {operation['name']}")
+    logging.info(f"ðŸ¢ EXECUTING REAL SUNNEX PROCESSING: {operation['name']}")
     
     processing_data = {
         "processingType": operation["processing_type"],
@@ -269,7 +273,7 @@ def execute_real_sunnex_processing(operation: Dict) -> Dict:
     result = make_api_request_with_fallback("/api/institutional/process", "POST", processing_data)
     
     if result:
-        logging.info("✅ Real Sunnex processing executed successfully")
+        logging.info("âœ… Real Sunnex processing executed successfully")
         return {
             "status": "SUCCESS",
             "operation": operation["name"],
@@ -277,7 +281,7 @@ def execute_real_sunnex_processing(operation: Dict) -> Dict:
             "timestamp": datetime.datetime.utcnow().isoformat() + "Z"
         }
     else:
-        logging.warning("⚠️ Institutional processing API failed, using server-side execution")
+        logging.warning("âš ï¸ Institutional processing API failed, using server-side execution")
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "operation": operation["name"],
@@ -304,12 +308,12 @@ def generate_hummingbird_trace_for_operation(level: int, operation: Dict, result
         "operation_id": operation_id,
         "timestamp": result.get('timestamp', datetime.datetime.utcnow().isoformat() + "Z"),
         "behavioral_analysis": f"Pattern recognition for {operation['name']} operation",
-        "transaction_flow": f"KoreNet → {operation.get('bank', operation.get('beneficiary', 'Target'))} → Settlement"
+        "transaction_flow": f"KoreNet â†’ {operation.get('bank', operation.get('beneficiary', 'Target'))} â†’ Settlement"
     }
 
 def generate_comprehensive_documentation_for_operation(operation: Dict, result: Dict) -> str:
     """Generate comprehensive PDF documentation for each fast-track operation"""
-    logging.info(f"📄 GENERATING COMPREHENSIVE DOCUMENTATION: {operation['name']}")
+    logging.info(f"ðŸ“„ GENERATING COMPREHENSIVE DOCUMENTATION: {operation['name']}")
     
     filename = f"{operation['name']}_COMPREHENSIVE_PACK_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.pdf"
     doc = SimpleDocTemplate(filename, pagesize=A4)
@@ -390,7 +394,7 @@ def generate_comprehensive_documentation_for_operation(operation: Dict, result: 
     story.append(PageBreak())
     
     story.append(Paragraph("DEEP LEDGER DOWNSTREAM TRACE", styles['Heading2']))
-    story.append(Paragraph(f"Settlement Path: KoreNet_Vault → {operation.get('bank', operation.get('beneficiary', 'Target_Bank'))} → Settlement → Beneficiary", styles['Normal']))
+    story.append(Paragraph(f"Settlement Path: KoreNet_Vault â†’ {operation.get('bank', operation.get('beneficiary', 'Target_Bank'))} â†’ Settlement â†’ Beneficiary", styles['Normal']))
     story.append(Paragraph(f"Clearing House: SWIFT_NETWORK", styles['Normal']))
     story.append(Paragraph(f"Settlement Time: T+0_IMMEDIATE", styles['Normal']))
     story.append(Paragraph(f"Operation Reference: {operation.get('reference', 'N/A')}", styles['Normal']))
@@ -544,11 +548,11 @@ def generate_comprehensive_documentation_for_operation(operation: Dict, result: 
     Status: {result['status']}<br/>
     <br/>
     <b>OPERATION SUMMARY</b><br/>
-    • Fast-track operation executed successfully<br/>
-    • Multi-signature authorization validated<br/>
-    • Real-time settlement processing completed<br/>
-    • Broadcasting to all systems completed<br/>
-    • Comprehensive documentation generated<br/>
+    â€¢ Fast-track operation executed successfully<br/>
+    â€¢ Multi-signature authorization validated<br/>
+    â€¢ Real-time settlement processing completed<br/>
+    â€¢ Broadcasting to all systems completed<br/>
+    â€¢ Comprehensive documentation generated<br/>
     <br/>
     <b>KORE COLLECTIVE PTY LTD</b><br/>
     Shaping the Character of Africa and now the story is Ours<br/>
@@ -564,23 +568,23 @@ def generate_comprehensive_documentation_for_operation(operation: Dict, result: 
     <br/>
     <b>COMPLIANCE CERTIFICATION</b><br/>
     This fast-track operation has been executed in full compliance with:<br/>
-    • International banking regulations and SWIFT standards<br/>
-    • Anti-Money Laundering (AML) protocols<br/>
-    • Know Your Customer (KYC) verification standards<br/>
-    • Multi-signature authorization thresholds<br/>
-    • Real-time transaction monitoring requirements<br/>
-    • Post-quantum cryptographic security standards<br/>
+    â€¢ International banking regulations and SWIFT standards<br/>
+    â€¢ Anti-Money Laundering (AML) protocols<br/>
+    â€¢ Know Your Customer (KYC) verification standards<br/>
+    â€¢ Multi-signature authorization thresholds<br/>
+    â€¢ Real-time transaction monitoring requirements<br/>
+    â€¢ Post-quantum cryptographic security standards<br/>
     </para>
     """
     story.append(Paragraph(release_note_text, styles['Normal']))
     
     doc.build(story)
-    logging.info(f"✅ Comprehensive documentation generated: {filename}")
+    logging.info(f"âœ… Comprehensive documentation generated: {filename}")
     return filename
 
 def broadcast_operation_completion(operation: Dict, result: Dict) -> Dict:
     """Broadcast operation completion to all systems"""
-    logging.info(f"📡 BROADCASTING COMPLETION: {operation['name']}")
+    logging.info(f"ðŸ“¡ BROADCASTING COMPLETION: {operation['name']}")
     
     broadcast_data = {
         "operation": f"FAST_TRACK_{operation['type']}_COMPLETE",
@@ -597,7 +601,7 @@ def broadcast_operation_completion(operation: Dict, result: Dict) -> Dict:
     else:
         broadcast_id = f"BCAST_{uuid.uuid4().hex[:8]}"
     
-    logging.info(f"✅ Broadcast completed: {broadcast_id}")
+    logging.info(f"âœ… Broadcast completed: {broadcast_id}")
     return {
         "status": "SUCCESS",
         "broadcast_id": broadcast_id,
@@ -606,7 +610,7 @@ def broadcast_operation_completion(operation: Dict, result: Dict) -> Dict:
 
 def execute_fast_track_operations():
     """Execute all fast-track operations in parallel"""
-    logging.info("🚀 EXECUTING FAST-TRACK OPERATIONS IN PARALLEL")
+    logging.info("ðŸš€ EXECUTING FAST-TRACK OPERATIONS IN PARALLEL")
     
     results = []
     
@@ -642,11 +646,11 @@ def execute_fast_track_operations():
                 
                 results.append(operation_result)
                 
-                logging.info(f"✅ COMPLETED: {operation['name']} - Broadcasting finished")
-                print(f"🎉 {operation['name']} COMPLETED - BROADCASTING FINISHED")
+                logging.info(f"âœ… COMPLETED: {operation['name']} - Broadcasting finished")
+                print(f"ðŸŽ‰ {operation['name']} COMPLETED - BROADCASTING FINISHED")
                 
             except Exception as e:
-                logging.error(f"❌ Failed to execute {operation['name']}: {str(e)}")
+                logging.error(f"âŒ Failed to execute {operation['name']}: {str(e)}")
                 results.append({
                     "operation": operation,
                     "execution_result": {"status": "FAILED", "error": str(e)},
@@ -658,7 +662,7 @@ def execute_fast_track_operations():
 
 def main():
     """Main execution function for fast-track operations"""
-    print("🚀 FAST-TRACK OPERATIONS AFTER PRIORITY FNB-20B-DRAWDOWN")
+    print("ðŸš€ FAST-TRACK OPERATIONS AFTER PRIORITY FNB-20B-DRAWDOWN")
     print("=" * 80)
     print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
     print(f"Operations: {len(FAST_TRACK_OPERATIONS)} fast-track operations")
@@ -668,30 +672,30 @@ def main():
         results = execute_fast_track_operations()
         
         print("\n" + "=" * 80)
-        print("🎉 ALL FAST-TRACK OPERATIONS COMPLETED")
+        print("ðŸŽ‰ ALL FAST-TRACK OPERATIONS COMPLETED")
         print("=" * 80)
         
         for result in results:
             operation_name = result["operation"]["name"]
             status = result["execution_result"]["status"]
-            print(f"✅ {operation_name}: {status}")
+            print(f"âœ… {operation_name}: {status}")
             if result["documentation"]:
-                print(f"   📄 Documentation: {result['documentation']}")
+                print(f"   ðŸ“„ Documentation: {result['documentation']}")
             if result["broadcast"]:
-                print(f"   📡 Broadcast: {result['broadcast']['status']}")
+                print(f"   ðŸ“¡ Broadcast: {result['broadcast']['status']}")
         
         print("=" * 80)
-        print("🚨 ALL FAST-TRACK OPERATIONS COMPLETE - ALL BROADCASTING FINISHED")
+        print("ðŸš¨ ALL FAST-TRACK OPERATIONS COMPLETE - ALL BROADCASTING FINISHED")
         print("=" * 80)
         
         with open("fast_track_operations_final_results.json", "w") as f:
             json.dump(results, f, indent=2, default=str)
         
-        logging.info("🎯 All fast-track operations completed successfully")
+        logging.info("ðŸŽ¯ All fast-track operations completed successfully")
         
     except Exception as e:
-        logging.error(f"❌ Fast-track operations failed: {str(e)}")
-        print(f"❌ FAST-TRACK OPERATIONS FAILED: {str(e)}")
+        logging.error(f"âŒ Fast-track operations failed: {str(e)}")
+        print(f"âŒ FAST-TRACK OPERATIONS FAILED: {str(e)}")
         raise
 
 if __name__ == "__main__":

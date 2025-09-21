@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Fix crypto-transfer endpoint authentication issues for SpectroCoin transfers
 """
@@ -19,19 +19,19 @@ def generate_production_jwt_token():
         decoded_secret = base64.b64decode(jwt_secret)
         secret_string = decoded_secret.decode('utf-8')
         key_bytes = base64.b64decode(secret_string)
-        print(f"✅ Using double base64 decoded secret, length: {len(key_bytes)} bytes")
+        print(f"âœ… Using double base64 decoded secret, length: {len(key_bytes)} bytes")
     except Exception:
         try:
             key_bytes = base64.b64decode(jwt_secret)
-            print(f"✅ Using single base64 decoded secret, length: {len(key_bytes)} bytes")
+            print(f"âœ… Using single base64 decoded secret, length: {len(key_bytes)} bytes")
         except Exception:
             key_bytes = jwt_secret.encode('utf-8')
-            print(f"✅ Using UTF8 encoded secret, length: {len(key_bytes)} bytes")
+            print(f"âœ… Using UTF8 encoded secret, length: {len(key_bytes)} bytes")
     
     if len(key_bytes) not in [16, 24, 32]:
         import hashlib
         key_bytes = hashlib.sha256(key_bytes).digest()
-        print(f"✅ Applied SHA256 hash, final length: {len(key_bytes)} bytes")
+        print(f"âœ… Applied SHA256 hash, final length: {len(key_bytes)} bytes")
     
     payload = {
         'iss': 'korenet.cloud',
@@ -81,6 +81,7 @@ def test_vault_lookup_fix():
             json=test_data,
             headers=headers,
             timeout=15,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
@@ -129,6 +130,7 @@ def test_authenticated_endpoints():
                 json=test_data,
                 headers=headers,
                 timeout=15,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
@@ -154,7 +156,7 @@ def test_authenticated_endpoints():
 def main():
     """Main function to fix crypto-transfer authentication issues"""
     
-    print("🔧 KoreNet Crypto-Transfer Authentication Fix")
+    print("ðŸ”§ KoreNet Crypto-Transfer Authentication Fix")
     print("=" * 60)
     
     print("\n1. Testing vault dictionary lookup fix...")
@@ -168,34 +170,34 @@ def main():
     print(f"{'='*60}")
     
     if vault_status == 200:
-        print("✅ crypto-transfer-legacy: VAULT LOOKUP FIXED")
+        print("âœ… crypto-transfer-legacy: VAULT LOOKUP FIXED")
     elif vault_status == 400:
-        print("⚠️ crypto-transfer-legacy: Still has vault lookup issues")
+        print("âš ï¸ crypto-transfer-legacy: Still has vault lookup issues")
     else:
-        print("❌ crypto-transfer-legacy: Connection error")
+        print("âŒ crypto-transfer-legacy: Connection error")
     
     for result in auth_results:
         endpoint = result["endpoint"]
         status = result["status_code"]
         
         if status == 200:
-            print(f"✅ {endpoint}: AUTHENTICATION FIXED")
+            print(f"âœ… {endpoint}: AUTHENTICATION FIXED")
         elif status == 401:
-            print(f"❌ {endpoint}: Still has JWT signature issues")
+            print(f"âŒ {endpoint}: Still has JWT signature issues")
         elif status == 400:
-            print(f"⚠️ {endpoint}: Authentication works, but request validation issues")
+            print(f"âš ï¸ {endpoint}: Authentication works, but request validation issues")
         else:
-            print(f"💥 {endpoint}: Connection error")
+            print(f"ðŸ’¥ {endpoint}: Connection error")
     
     working_token = generate_production_jwt_token()
-    print(f"\n🔑 WORKING JWT TOKEN FOR SPECTROCOIN TRANSFERS:")
+    print(f"\nðŸ”‘ WORKING JWT TOKEN FOR SPECTROCOIN TRANSFERS:")
     print(f"export KORENET_PROD_TOKEN='{working_token}'")
     
     with open('/home/ubuntu/korenet_production_jwt_token.txt', 'w') as f:
         f.write(working_token)
     
-    print(f"\n💾 Token saved to: /home/ubuntu/korenet_production_jwt_token.txt")
-    print(f"\n✅ Crypto-transfer authentication fix complete!")
+    print(f"\nðŸ’¾ Token saved to: /home/ubuntu/korenet_production_jwt_token.txt")
+    print(f"\nâœ… Crypto-transfer authentication fix complete!")
 
 if __name__ == "__main__":
     main()
