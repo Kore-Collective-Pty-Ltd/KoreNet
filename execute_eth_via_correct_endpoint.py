@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 10 ETH transfer using ValidatorController.ExecuteEthereumTransfer
 Direct API call to the correct endpoint for real blockchain operations
@@ -68,41 +68,42 @@ def get_auth_headers():
 def check_validator_health():
     """Check ValidatorController health"""
     try:
-        print("🔍 Checking ValidatorController health...")
+        print("ðŸ” Checking ValidatorController health...")
         
         endpoint = f"{API_BASE_URL}/api/validator/health"
         headers = get_auth_headers()
         
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         response = requests.get(endpoint, headers=headers, timeout=30, verify=False)
         
         if response.status_code == 200:
-            print("✅ ValidatorController accessible")
+            print("âœ… ValidatorController accessible")
             return True
         else:
-            print(f"⚠️ ValidatorController status: {response.status_code}")
+            print(f"âš ï¸ ValidatorController status: {response.status_code}")
             return True
             
     except Exception as e:
-        print(f"⚠️ Health check error: {e}")
+        print(f"âš ï¸ Health check error: {e}")
         return True
 
 def execute_eth_transfer_via_validator_controller():
     """Execute ETH transfer using ValidatorController.ExecuteEthereumTransfer"""
     
     print("=" * 80)
-    print("🔷 KoreNet ValidatorController.ExecuteEthereumTransfer")
+    print("ðŸ”· KoreNet ValidatorController.ExecuteEthereumTransfer")
     print("=" * 80)
     print()
     
     if not check_validator_health():
-        print("❌ ValidatorController health check failed")
+        print("âŒ ValidatorController health check failed")
         return False, None
     
-    print("🚀 Executing 10 ETH transfer via ValidatorController.ExecuteEthereumTransfer...")
-    print(f"⏰ Timestamp: {datetime.utcnow().isoformat()}Z")
-    print(f"🎯 Target Address: {TARGET_ADDRESS}")
-    print(f"💰 Amount: {AMOUNT} {CURRENCY}")
-    print(f"🌐 Network: Ethereum Mainnet")
+    print("ðŸš€ Executing 10 ETH transfer via ValidatorController.ExecuteEthereumTransfer...")
+    print(f"â° Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
+    print(f"ðŸ’° Amount: {AMOUNT} {CURRENCY}")
+    print(f"ðŸŒ Network: Ethereum Mainnet")
     print()
     
     endpoint = f"{API_BASE_URL}/api/validator/ethereum/transfer"
@@ -120,24 +121,25 @@ def execute_eth_transfer_via_validator_controller():
     headers = get_auth_headers()
     
     try:
-        print(f"🔗 Sending request to: {endpoint}")
-        print(f"📦 Payload: {json.dumps(transfer_payload, indent=2)}")
+        print(f"ðŸ”— Sending request to: {endpoint}")
+        print(f"ðŸ“¦ Payload: {json.dumps(transfer_payload, indent=2)}")
         
         response = requests.post(
             endpoint,
             json=transfer_payload,
             headers=headers,
             timeout=120,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"📡 Response Status: {response.status_code}")
-        print(f"📋 Response Headers: {dict(response.headers)}")
+        print(f"ðŸ“¡ Response Status: {response.status_code}")
+        print(f"ðŸ“‹ Response Headers: {dict(response.headers)}")
         
         if response.status_code == 200:
             result = response.json()
-            print("✅ ETH Transfer via ValidatorController Successful!")
-            print("📋 Transaction Details:")
+            print("âœ… ETH Transfer via ValidatorController Successful!")
+            print("ðŸ“‹ Transaction Details:")
             print(f"   Full Response: {json.dumps(result, indent=2)}")
             
             success = result.get('Success') or result.get('success', True)
@@ -158,26 +160,26 @@ def execute_eth_transfer_via_validator_controller():
             
             if success and tx_hash:
                 print()
-                print(f"🔍 Transaction Hash: {tx_hash}")
-                print(f"🔗 Etherscan: https://etherscan.io/tx/{tx_hash}")
-                print(f"🌐 KoreNet Explorer: https://explorer.korenet.cloud/tx/{tx_hash}")
+                print(f"ðŸ” Transaction Hash: {tx_hash}")
+                print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
+                print(f"ðŸŒ KoreNet Explorer: https://explorer.korenet.cloud/tx/{tx_hash}")
                 
                 print()
                 print("=" * 80)
-                print("🎉 ETH TRANSFER VIA VALIDATORCONTROLLER COMPLETED!")
-                print(f"📝 Transaction Hash: {tx_hash}")
-                print(f"🏭 Production Mode: True")
-                print(f"🌐 Ethereum Mainnet: True")
-                print(f"⚙️ Service: ValidatorController.ExecuteEthereumTransfer")
+                print("ðŸŽ‰ ETH TRANSFER VIA VALIDATORCONTROLLER COMPLETED!")
+                print(f"ðŸ“ Transaction Hash: {tx_hash}")
+                print(f"ðŸ­ Production Mode: True")
+                print(f"ðŸŒ Ethereum Mainnet: True")
+                print(f"âš™ï¸ Service: ValidatorController.ExecuteEthereumTransfer")
                 print("=" * 80)
                 
                 return True, result
             else:
-                print(f"❌ Transfer failed or no transaction hash")
+                print(f"âŒ Transfer failed or no transaction hash")
                 return False, result
                 
         elif response.status_code == 401:
-            print("❌ Authentication failed - JWT token invalid")
+            print("âŒ Authentication failed - JWT token invalid")
             try:
                 error_data = response.json()
                 print(f"Auth error details: {json.dumps(error_data, indent=2)}")
@@ -186,7 +188,7 @@ def execute_eth_transfer_via_validator_controller():
             return False, None
             
         else:
-            print(f"❌ Transfer failed with status {response.status_code}")
+            print(f"âŒ Transfer failed with status {response.status_code}")
             try:
                 error_data = response.json()
                 print(f"Error details: {json.dumps(error_data, indent=2)}")
@@ -195,7 +197,7 @@ def execute_eth_transfer_via_validator_controller():
             return False, None
                 
     except RequestException as e:
-        print(f"❌ Failed to connect to {endpoint}: {e}")
+        print(f"âŒ Failed to connect to {endpoint}: {e}")
         return False, None
 
 def verify_transaction_on_blockchain(tx_hash):
@@ -204,7 +206,7 @@ def verify_transaction_on_blockchain(tx_hash):
         return False
     
     try:
-        print(f"\n🔍 Verifying transaction {tx_hash} on Ethereum blockchain...")
+        print(f"\nðŸ” Verifying transaction {tx_hash} on Ethereum blockchain...")
         
         verify_endpoints = [
             f"{API_BASE_URL}/api/blockchain/verify/{tx_hash}",
@@ -216,11 +218,12 @@ def verify_transaction_on_blockchain(tx_hash):
         
         for endpoint in verify_endpoints:
             try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(endpoint, headers=headers, timeout=30, verify=False)
                 
                 if response.status_code == 200:
                     verification = response.json()
-                    print("✅ Transaction verified via KoreNet")
+                    print("âœ… Transaction verified via KoreNet")
                     print(f"   Status: {verification.get('status', 'Unknown')}")
                     print(f"   Confirmations: {verification.get('confirmations', 'Unknown')}")
                     print(f"   Block Number: {verification.get('blockNumber', 'Unknown')}")
@@ -228,20 +231,20 @@ def verify_transaction_on_blockchain(tx_hash):
             except:
                 continue
         
-        print("⏳ Transaction submitted to blockchain - verification pending")
-        print("🔗 Check status at: https://etherscan.io/tx/" + tx_hash)
+        print("â³ Transaction submitted to blockchain - verification pending")
+        print("ðŸ”— Check status at: https://etherscan.io/tx/" + tx_hash)
         return True
         
     except Exception as e:
-        print(f"⚠️ Verification check failed: {e}")
-        print("🔗 Manual verification: https://etherscan.io/tx/" + tx_hash)
+        print(f"âš ï¸ Verification check failed: {e}")
+        print("ðŸ”— Manual verification: https://etherscan.io/tx/" + tx_hash)
         return True
 
 def main():
     """Main execution function"""
     
-    print("🚀 Starting KoreNet ValidatorController ETH Transfer")
-    print(f"📅 Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print("ðŸš€ Starting KoreNet ValidatorController ETH Transfer")
+    print(f"ðŸ“… Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
     
     success, result = execute_eth_transfer_via_validator_controller()
@@ -268,25 +271,25 @@ def main():
         with open(filename, 'w') as f:
             json.dump(transaction_record, f, indent=2)
         
-        print(f"\n💾 Transaction record saved: {filename}")
+        print(f"\nðŸ’¾ Transaction record saved: {filename}")
         
         print("\n" + "=" * 80)
-        print("🎯 TRANSACTION SUMMARY")
+        print("ðŸŽ¯ TRANSACTION SUMMARY")
         print("=" * 80)
-        print(f"✅ Status: SUCCESS")
-        print(f"💰 Amount: {AMOUNT} ETH")
-        print(f"🎯 Recipient: {TARGET_ADDRESS}")
-        print(f"📝 Transaction Hash: {tx_hash}")
-        print(f"⚙️ Service: ValidatorController.ExecuteEthereumTransfer")
-        print(f"🌐 Network: Ethereum Mainnet")
-        print(f"🔗 Etherscan: https://etherscan.io/tx/{tx_hash}")
+        print(f"âœ… Status: SUCCESS")
+        print(f"ðŸ’° Amount: {AMOUNT} ETH")
+        print(f"ðŸŽ¯ Recipient: {TARGET_ADDRESS}")
+        print(f"ðŸ“ Transaction Hash: {tx_hash}")
+        print(f"âš™ï¸ Service: ValidatorController.ExecuteEthereumTransfer")
+        print(f"ðŸŒ Network: Ethereum Mainnet")
+        print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
         print("=" * 80)
         
         return True
     else:
-        print("\n💥 ETH TRANSFER VIA VALIDATORCONTROLLER FAILED!")
-        print("🔧 Check the error details above")
-        print("🔍 Possible issues:")
+        print("\nðŸ’¥ ETH TRANSFER VIA VALIDATORCONTROLLER FAILED!")
+        print("ðŸ”§ Check the error details above")
+        print("ðŸ” Possible issues:")
         print("   - JWT authentication failed")
         print("   - ValidatorController endpoint not available")
         print("   - Mock transaction implementation")

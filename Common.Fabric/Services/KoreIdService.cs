@@ -239,13 +239,13 @@ namespace Common.Fabric.Services
         public string GenerateSpecialKoreId(string specialType, string typeCode)
         {
             var timestamp = DateTime.UtcNow;
-            var randomPart = GenerateRandomAlphanumeric(6);
+            var randomPart = GenerateRandomAlphanumeric(4);
             return $"KORE-{specialType}-{typeCode}-{timestamp:yyyyMMdd}-{randomPart}";
         }
 
         public string GenerateCertificateKoreId()
         {
-            return GenerateSpecialKoreId("CERT", "01");
+            return GenerateSpecialKoreId("CERT", "CRT");
         }
 
         private string GenerateRandomAlphanumeric(int length)

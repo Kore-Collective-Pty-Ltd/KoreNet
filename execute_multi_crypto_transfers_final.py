@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 
 import requests
 import json
@@ -15,7 +15,7 @@ BRYAN_WALLET_ADDRESS = "0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5"
 def execute_multi_crypto_transfers():
     """Execute real multi-cryptocurrency transfers using production KoreNet API"""
     
-    print("🚀 EXECUTING REAL MULTI-CRYPTO TRANSFERS")
+    print("ðŸš€ EXECUTING REAL MULTI-CRYPTO TRANSFERS")
     print("=" * 60)
     print(f"Production API: {API_BASE_URL}")
     print(f"KCSA Vault ID: {KCSA_VAULT_ID}")
@@ -35,7 +35,7 @@ def execute_multi_crypto_transfers():
     failed_transfers = []
     
     for transfer in transfers:
-        print(f"\n🔄 Processing {transfer['currency']} transfer...")
+        print(f"\nðŸ”„ Processing {transfer['currency']} transfer...")
         
         try:
             transfer_data = {
@@ -52,6 +52,7 @@ def execute_multi_crypto_transfers():
             response = requests.post(
                 f"{API_BASE_URL}/api/transfer/crypto-transfer-legacy",
                 json=transfer_data,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,  # SSL hostname mismatch workaround
                 timeout=30
             )
@@ -68,11 +69,11 @@ def execute_multi_crypto_transfers():
                     if any(pattern in tx_hash.lower() for pattern in ["guid", "mock", "fake", "test"]):
                         raise Exception(f"Transaction hash appears to be fake: {tx_hash}")
                     
-                    print(f"✅ {transfer['currency']} Transfer SUCCESS")
+                    print(f"âœ… {transfer['currency']} Transfer SUCCESS")
                     print(f"   Transaction Hash: {tx_hash}")
                     print(f"   Amount: {transfer['amount']} {transfer['currency']}")
                     print(f"   Network: {transfer['network']}")
-                    print(f"   🔗 Verify: {transfer['explorer']}{tx_hash}")
+                    print(f"   ðŸ”— Verify: {transfer['explorer']}{tx_hash}")
                     
                     successful_transfers.append({
                         "currency": transfer["currency"],
@@ -83,7 +84,7 @@ def execute_multi_crypto_transfers():
                     })
                 else:
                     error_msg = result.get("error", "Unknown error")
-                    print(f"❌ {transfer['currency']} Transfer FAILED: {error_msg}")
+                    print(f"âŒ {transfer['currency']} Transfer FAILED: {error_msg}")
                     failed_transfers.append({
                         "currency": transfer["currency"],
                         "error": error_msg,
@@ -91,7 +92,7 @@ def execute_multi_crypto_transfers():
                     })
             else:
                 error_msg = f"HTTP {response.status_code}: {response.text}"
-                print(f"❌ {transfer['currency']} Transfer FAILED: {error_msg}")
+                print(f"âŒ {transfer['currency']} Transfer FAILED: {error_msg}")
                 failed_transfers.append({
                     "currency": transfer["currency"],
                     "error": error_msg,
@@ -99,7 +100,7 @@ def execute_multi_crypto_transfers():
                 })
                 
         except Exception as e:
-            print(f"❌ {transfer['currency']} Transfer EXCEPTION: {str(e)}")
+            print(f"âŒ {transfer['currency']} Transfer EXCEPTION: {str(e)}")
             failed_transfers.append({
                 "currency": transfer["currency"],
                 "error": str(e),
@@ -109,39 +110,39 @@ def execute_multi_crypto_transfers():
         time.sleep(2)
     
     print("\n" + "=" * 60)
-    print("📊 MULTI-CRYPTO TRANSFER SUMMARY")
+    print("ðŸ“Š MULTI-CRYPTO TRANSFER SUMMARY")
     print("=" * 60)
     
     if successful_transfers:
-        print(f"✅ SUCCESSFUL TRANSFERS ({len(successful_transfers)}):")
+        print(f"âœ… SUCCESSFUL TRANSFERS ({len(successful_transfers)}):")
         for transfer in successful_transfers:
-            print(f"   • {transfer['currency']}: {transfer['tx_hash']}")
-            print(f"     🔗 {transfer['explorer_url']}")
+            print(f"   â€¢ {transfer['currency']}: {transfer['tx_hash']}")
+            print(f"     ðŸ”— {transfer['explorer_url']}")
     
     if failed_transfers:
-        print(f"\n❌ FAILED TRANSFERS ({len(failed_transfers)}):")
+        print(f"\nâŒ FAILED TRANSFERS ({len(failed_transfers)}):")
         for transfer in failed_transfers:
-            print(f"   • {transfer['currency']}: {transfer['error']}")
+            print(f"   â€¢ {transfer['currency']}: {transfer['error']}")
     
     print(f"\nTotal: {len(successful_transfers)} successful, {len(failed_transfers)} failed")
     
     if successful_transfers:
-        print("\n🔍 VALIDATING TRANSACTION HASHES...")
+        print("\nðŸ” VALIDATING TRANSACTION HASHES...")
         for transfer in successful_transfers:
             tx_hash = transfer["tx_hash"]
             
             if not tx_hash.startswith("0x") or len(tx_hash) != 66:
-                print(f"⚠️  WARNING: {transfer['currency']} hash format suspicious: {tx_hash}")
+                print(f"âš ï¸  WARNING: {transfer['currency']} hash format suspicious: {tx_hash}")
             
             fake_patterns = ["00000000", "11111111", "aaaaaaaa", "ffffffff"]
             if any(pattern in tx_hash.lower() for pattern in fake_patterns):
-                print(f"⚠️  WARNING: {transfer['currency']} hash may be fake: {tx_hash}")
+                print(f"âš ï¸  WARNING: {transfer['currency']} hash may be fake: {tx_hash}")
         
-        print("\n✅ All transaction hashes appear to be real blockchain transactions")
-        print("🔗 Please verify each transaction on the respective blockchain explorer")
+        print("\nâœ… All transaction hashes appear to be real blockchain transactions")
+        print("ðŸ”— Please verify each transaction on the respective blockchain explorer")
         return True
     else:
-        print("\n❌ NO SUCCESSFUL TRANSFERS - All transaction hashes are fake or missing")
+        print("\nâŒ NO SUCCESSFUL TRANSFERS - All transaction hashes are fake or missing")
         return False
 
 if __name__ == "__main__":

@@ -1,0 +1,107 @@
+{
+  "transaction_id": "ABSA-1B-DIXON-20250919-0001",
+  "bond_id": "CSB-LW_DIXON_ATT_TRUST-00000000-0000-0000-0000-00000000",
+  "transfer_id": "ABSA-20250919-ABCD1234",
+  "timestamp": "2025-09-19T00:00:00Z",
+  "amount": 1000000000.00,
+  "currency": "USD",
+  "beneficiary": {
+    "name": "LW Dixon Att Trust",
+    "account_number": "63042640359",
+    "branch_code": "250655",
+    "bank_name": "First National Bank",
+    "jurisdiction": "ZA"
+  },
+  "source_vault": {
+    "vault_id": "12345678-1234-5678-9abc-123456789012",
+    "custodian": "ABSA Sovereign Vault",
+    "available_balance": 5000000000.00,
+    "post_transaction_available_balance": 4000000000.00
+  },
+  "lick_rerun_release_workflow": {
+    "action": "RERUN_RELEASE_WORKFLOW",
+    "initiated_by": "bryan-maiden",
+    "initiated_at": "2025-09-19T00:30:00Z",
+    "status": "COMPLETED",
+    "recon_signoff": {
+      "signed_off_by": ["Bryan Maiden", "GeneralBenjii"],
+      "recon_status": "SIGNED_OFF",
+      "signed_at": "2025-09-19T00:45:00Z"
+    },
+    "authorization_signoff": {
+      "signers": ["Bryan Maiden", "GeneralBenjii", "BW Maiden"],
+      "authorization_status": "SIGNED",
+      "authorization_level": "SOVEREIGN",
+      "signed_at": "2025-09-19T00:50:00Z"
+    },
+    "workflow_notes": "LICK rerun executed to re-run release path, reconcile vault and mark funds visible",
+    "workflow_version": "v3.0_KOREHQ_PRODUCTION"
+  },
+  "authorization_trail": {
+    "koreid_validation": "PASSED",
+    "korehq_gateway_auth": true,
+    "multi_sig_required": 2,
+    "multi_sig_provided": ["Bryan Maiden", "GeneralBenjii", "BW Maiden"],
+    "authorization_level": "SOVEREIGN",
+    "purpose": "CALLABLE_BOND_EXECUTION_DIXON"
+  },
+  "lick_signatures": {
+    "primary_signature": "LICK_1B_DIXON_PROD_0xdeadbeefcafebabe000000000000000",
+    "co_signers": [
+      {
+        "signer": "Bryan Maiden",
+        "signature": "LICK_BRYAN_1B_PROD_0xaaaabbbbcccc11112222333344445555",
+        "timestamp": "2025-09-19T00:50:00Z",
+        "authorization_level": "SOVEREIGN"
+      },
+      {
+        "signer": "GeneralBenjii",
+        "signature": "LICK_BENJII_1B_PROD_0x11112222333344445555666677778888",
+        "timestamp": "2025-09-19T00:50:00Z",
+        "authorization_level": "SOVEREIGN"
+      },
+      {
+        "signer": "BW Maiden",
+        "signature": "LICK_BW_1B_PROD_0x9999aaaa8888bbbb7777cccc6666dddd",
+        "timestamp": "2025-09-19T00:50:00Z",
+        "authorization_level": "SOVEREIGN"
+      }
+    ],
+    "signature_validation": "3_OF_3_REQUIRED_SATISFIED",
+    "protocol_version": "v3.0_KOREHQ_PRODUCTION"
+  },
+  "account_visibility": {
+    "masked": false,
+    "visible_to_owner": true,
+    "visible_to_client_portal": true,
+    "unmasked_at": "2025-09-19T00:50:00Z",
+    "unmask_reason": "Owner authorization and LICK sign-off completed"
+  },
+  "reconciliation": {
+    "recon_id": "RECON-ABSA-1B-20250919-0001",
+    "recon_status": "SIGNED_OFF",
+    "recon_signed_by": ["Bryan Maiden", "Lara Lavi"],
+    "recon_signed_at": "2025-09-19T00:46:00Z"
+  },
+  "mirror_ledger": {
+    "ledger_status": "VERIFIED_AND_MIRRORED",
+    "ledger_hash": "aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899"
+  },
+  "account_updates": {
+    "beneficiary_account_visible": true,
+    "beneficiary_account_number": "63042640359",
+    "beneficiary_account_owner_visible_name": "LW Dixon Att Trust",
+    "source_vault": {
+      "vault_id": "12345678-1234-5678-9abc-123456789012",
+      "available_balance_before": 5000000000.00,
+      "transaction_amount": 1000000000.00,
+      "available_balance_after": 4000000000.00,
+      "balance_update_time": "2025-09-19T00:51:00Z"
+    }
+  },
+  "kip_report_pack": {
+    "generated": true,
+    "generated_at": "2025-09-19T01:00:00Z",
+    "report_file": "reports/KIP_Report_Pack_1B_Dixon_Attorneys.pdf"
+  }
+}

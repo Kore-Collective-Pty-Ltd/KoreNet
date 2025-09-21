@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 KoreNet Dynamic Compliance Digest Generator
 Integrates with KoreNet API to generate real-time compliance digests
@@ -22,7 +22,7 @@ class KoreNetComplianceClient:
         self.jwt_token = jwt_token or os.getenv("KORENET_JWT_TOKEN")
         
         if not self.jwt_token:
-            print("❌ JWT token required. Set KORENET_JWT_TOKEN environment variable or pass --token")
+            print("âŒ JWT token required. Set KORENET_JWT_TOKEN environment variable or pass --token")
             sys.exit(1)
             
         self.headers = {
@@ -30,7 +30,7 @@ class KoreNetComplianceClient:
             "Content-Type": "application/json"
         }
         
-        print(f"🔗 Connecting to KoreNet API: {self.api_base_url}")
+        print(f"ðŸ”— Connecting to KoreNet API: {self.api_base_url}")
 
     def test_connection(self) -> bool:
         """Test API connectivity and authentication"""
@@ -38,54 +38,57 @@ class KoreNetComplianceClient:
             response = requests.get(
                 f"{self.api_base_url}/health",
                 headers=self.headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,
                 timeout=10
             )
             
             if response.status_code == 200:
-                print("✅ KoreNet API connection successful")
+                print("âœ… KoreNet API connection successful")
                 return True
             else:
-                print(f"❌ API connection failed: {response.status_code}")
+                print(f"âŒ API connection failed: {response.status_code}")
                 return False
                 
         except requests.exceptions.RequestException as e:
-            print(f"❌ Connection error: {e}")
+            print(f"âŒ Connection error: {e}")
             return False
 
     def generate_compliance_digest(self, format_type: str = "json") -> Optional[Dict]:
         """Generate compliance digest from KoreNet API"""
         try:
-            print(f"📊 Generating compliance digest (format: {format_type})...")
+            print(f"ðŸ“Š Generating compliance digest (format: {format_type})...")
             
             response = requests.get(
                 f"{self.api_base_url}/ComplianceDigest/generate",
                 params={"format": format_type},
                 headers=self.headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,
                 timeout=30
             )
             
             if response.status_code == 200:
-                print("✅ Compliance digest generated successfully")
+                print("âœ… Compliance digest generated successfully")
                 return response.json()
             else:
-                print(f"❌ Failed to generate digest: {response.status_code}")
+                print(f"âŒ Failed to generate digest: {response.status_code}")
                 print(f"   Response: {response.text}")
                 return None
                 
         except requests.exceptions.RequestException as e:
-            print(f"❌ Request error: {e}")
+            print(f"âŒ Request error: {e}")
             return None
 
     def get_vault_status(self, vault_name: str) -> Optional[Dict]:
         """Get individual vault status"""
         try:
-            print(f"🔍 Getting status for vault: {vault_name}")
+            print(f"ðŸ” Getting status for vault: {vault_name}")
             
             response = requests.get(
                 f"{self.api_base_url}/ComplianceDigest/vault/{vault_name}/status",
                 headers=self.headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,
                 timeout=15
             )
@@ -93,17 +96,17 @@ class KoreNetComplianceClient:
             if response.status_code == 200:
                 return response.json()
             else:
-                print(f"❌ Failed to get vault status: {response.status_code}")
+                print(f"âŒ Failed to get vault status: {response.status_code}")
                 return None
                 
         except requests.exceptions.RequestException as e:
-            print(f"❌ Request error: {e}")
+            print(f"âŒ Request error: {e}")
             return None
 
     def export_digest(self, format_type: str = "json", include_details: bool = True) -> Optional[bytes]:
         """Export compliance digest as file"""
         try:
-            print(f"📤 Exporting compliance digest (format: {format_type})...")
+            print(f"ðŸ“¤ Exporting compliance digest (format: {format_type})...")
             
             response = requests.post(
                 f"{self.api_base_url}/ComplianceDigest/export",
@@ -112,29 +115,31 @@ class KoreNetComplianceClient:
                     "includeDetails": include_details
                 },
                 headers=self.headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,
                 timeout=30
             )
             
             if response.status_code == 200:
-                print("✅ Digest exported successfully")
+                print("âœ… Digest exported successfully")
                 return response.content
             else:
-                print(f"❌ Failed to export digest: {response.status_code}")
+                print(f"âŒ Failed to export digest: {response.status_code}")
                 return None
                 
         except requests.exceptions.RequestException as e:
-            print(f"❌ Request error: {e}")
+            print(f"âŒ Request error: {e}")
             return None
 
     def get_compliance_summary(self) -> Optional[Dict]:
         """Get compliance summary"""
         try:
-            print("📈 Getting compliance summary...")
+            print("ðŸ“ˆ Getting compliance summary...")
             
             response = requests.get(
                 f"{self.api_base_url}/ComplianceDigest/summary",
                 headers=self.headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,
                 timeout=15
             )
@@ -142,11 +147,11 @@ class KoreNetComplianceClient:
             if response.status_code == 200:
                 return response.json()
             else:
-                print(f"❌ Failed to get summary: {response.status_code}")
+                print(f"âŒ Failed to get summary: {response.status_code}")
                 return None
                 
         except requests.exceptions.RequestException as e:
-            print(f"❌ Request error: {e}")
+            print(f"âŒ Request error: {e}")
             return None
 
 def print_digest_summary(digest: Dict):
@@ -165,9 +170,9 @@ def print_digest_summary(digest: Dict):
     summary = digest.get('complianceSummary', {})
     print(f"\nVault Summary:")
     print(f"  Total Vaults: {summary.get('totalVaults', 0)}")
-    print(f"  ✅ Synced: {summary.get('syncedVaults', 0)}")
-    print(f"  🟡 Pending Bank ID: {summary.get('pendingBankId', 0)}")
-    print(f"  🔴 Blocked Signatures: {summary.get('blockedSignatures', 0)}")
+    print(f"  âœ… Synced: {summary.get('syncedVaults', 0)}")
+    print(f"  ðŸŸ¡ Pending Bank ID: {summary.get('pendingBankId', 0)}")
+    print(f"  ðŸ”´ Blocked Signatures: {summary.get('blockedSignatures', 0)}")
     print(f"  Average Compliance Score: {summary.get('averageComplianceScore', 0):.2f}")
     
     vault_entries = digest.get('vaultEntries', [])
@@ -183,7 +188,7 @@ def print_digest_summary(digest: Dict):
     if next_actions:
         print(f"\nRecommended Actions:")
         for action in next_actions:
-            print(f"  • {action}")
+            print(f"  â€¢ {action}")
     
     print("="*60)
 
@@ -204,14 +209,14 @@ def main():
     
     if args.test_connection:
         if client.test_connection():
-            print("✅ Connection test successful")
+            print("âœ… Connection test successful")
             sys.exit(0)
         else:
-            print("❌ Connection test failed")
+            print("âŒ Connection test failed")
             sys.exit(1)
     
     if not client.test_connection():
-        print("❌ Cannot connect to KoreNet API")
+        print("âŒ Cannot connect to KoreNet API")
         sys.exit(1)
     
     if args.vault:
@@ -235,7 +240,7 @@ def main():
             with open(filename, 'wb') as f:
                 f.write(export_data)
             
-            print(f"📄 Digest exported to: {filename}")
+            print(f"ðŸ“„ Digest exported to: {filename}")
         sys.exit(0)
     
     digest = client.generate_compliance_digest(args.format)
@@ -244,7 +249,7 @@ def main():
             if args.output_file:
                 with open(args.output_file, 'w') as f:
                     json.dump(digest, f, indent=2)
-                print(f"📄 Digest saved to: {args.output_file}")
+                print(f"ðŸ“„ Digest saved to: {args.output_file}")
             else:
                 print_digest_summary(digest)
         else:
@@ -252,7 +257,7 @@ def main():
             if args.output_file:
                 with open(args.output_file, 'w') as f:
                     f.write(digest_text)
-                print(f"📄 Digest saved to: {args.output_file}")
+                print(f"ðŸ“„ Digest saved to: {args.output_file}")
             else:
                 print(digest_text)
 

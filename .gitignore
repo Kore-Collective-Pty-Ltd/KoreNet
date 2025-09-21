@@ -77,3 +77,6 @@ Chart.lock
 
 # Exclude production MT199 PDFs
 PRODUCTION_MT199_*.pdf
+
+# Backup files created by automated merge-marker removal
+*.mergebak
