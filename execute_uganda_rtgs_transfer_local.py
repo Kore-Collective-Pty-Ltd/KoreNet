@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Execute 500K USD RTGS transfer from KCSA vault to NCBA Bank Uganda Limited

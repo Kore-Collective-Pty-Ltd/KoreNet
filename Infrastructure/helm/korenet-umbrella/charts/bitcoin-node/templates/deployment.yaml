@@ -44,12 +44,9 @@ spec:
             - -txindex={{ .Values.bitcoin.txIndex | int }}
             - -daemon={{ .Values.bitcoin.daemon | int }}
             - -printtoconsole={{ .Values.bitcoin.printToConsole | int }}
-<<<<<<< HEAD
             - -dbcache={{ .Values.bitcoin.dbCache | default 4096 }}
             - -maxmempool={{ .Values.bitcoin.maxMempool | default 2048 }}
             - -maxconnections={{ .Values.bitcoin.maxConnections | default 125 }}
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
           ports:
             - name: rpc
               containerPort: {{ .Values.service.rpcPort }}
@@ -65,11 +62,7 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
             - name: bitcoin-data
-<<<<<<< HEAD
               mountPath: /.bitcoin
-=======
-              mountPath: /home/bitcoin/.bitcoin
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
       volumes:
         - name: bitcoin-data
           {{- if .Values.persistence.enabled }}

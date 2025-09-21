@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 #!/usr/bin/env python3
 """
 Generate comprehensive audit reports and verification ledgers for Sasfin Bank and Standard Bank
@@ -16,11 +12,7 @@ import requests
 
 class AuditReportGenerator:
     def __init__(self):
-<<<<<<< HEAD
         self.korenet_api_base = "https://api.korenet.cloud/api"
-=======
-        self.korenet_api_base = "http://localhost:8081"
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         self.report_timestamp = datetime.utcnow()
         
     def generate_sasfin_bank_audit_report(self) -> Dict[str, Any]:

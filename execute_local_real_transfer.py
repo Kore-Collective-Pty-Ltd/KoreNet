@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 import requests
 import json
 import sys
@@ -11,11 +7,7 @@ def create_kcsa_vault_local():
     """Create KCSA vault using local KoreNet API server"""
     
     print("=== Creating KCSA Vault via Local KoreNet API ===")
-<<<<<<< HEAD
     print("API Endpoint: https://api.korenet.cloud/api")
-=======
-    print("API Endpoint: http://localhost:8081")
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     print("Local server has updated code with all mock hash generation removed")
     
     vault_data = {
@@ -29,11 +21,7 @@ def create_kcsa_vault_local():
     
     try:
         response = requests.post(
-<<<<<<< HEAD
             "https://api.korenet.cloud/api/vault/paylockx",
-=======
-            "http://localhost:8081/api/vault/paylockx",
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             json=vault_data,
             headers={"Content-Type": "application/json"},
             timeout=15
@@ -63,11 +51,7 @@ def execute_real_usdc_transfer_local(vault_id):
     print("Source: KCSA Vault (500B EUR)")
     print("Target: 0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5")
     print("Amount: 1000 USDC")
-<<<<<<< HEAD
     print("API: https://api.korenet.cloud/api")
-=======
-    print("API: http://localhost:8081")
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     print("Using real blockchain services - NO MOCK HASHES")
     
     transfer_data = {
@@ -85,11 +69,7 @@ def execute_real_usdc_transfer_local(vault_id):
         print(f"Transfer request: {json.dumps(transfer_data, indent=2)}")
         
         response = requests.post(
-<<<<<<< HEAD
             "https://api.korenet.cloud/api/transfer/execute",
-=======
-            "http://localhost:8081/api/transfer/execute",
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             json=transfer_data,
             headers={"Content-Type": "application/json"},
             timeout=60  # Longer timeout for blockchain operations
