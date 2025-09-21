@@ -1,3 +1,6 @@
+kip_out/
+kip_out_*/
+
 *.tgz
 
 .env
@@ -62,8 +65,8 @@ cli-exports/
 *.dll
 *.so
 *.dylib
-*.tgz
 *.yml
+!.github/workflows/*.yml
 
 # CLI tools and exports
 SentinelCLI/bin/
