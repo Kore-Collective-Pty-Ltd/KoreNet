@@ -375,10 +375,7 @@ namespace KoreGuard.Module.Services
         private async Task<List<ThreatIndicator>> AnalyzeThreatIndicatorsAsync(ThreatIntelligenceRequest request)
         {
             await Task.Delay(1);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var threats = new List<ThreatIndicator>();
 
             if (await IsKnownMaliciousIpAsync(request.IpAddress))
@@ -433,7 +430,6 @@ namespace KoreGuard.Module.Services
         {
             if (threatScore > 0.8)
                 return "BLOCK_IMMEDIATELY - High threat level detected";
-<<<<<<< HEAD
 
             if (threatScore > 0.5)
                 return "ENHANCED_VERIFICATION - Additional authentication required";
@@ -441,14 +437,6 @@ namespace KoreGuard.Module.Services
             if (threats.Any())
                 return "MONITOR_TRANSACTION - Low-level threats detected";
 
-            
-            if (threatScore > 0.5)
-                return "ENHANCED_VERIFICATION - Additional authentication required";
-            
-            if (threats.Any())
-                return "MONITOR_TRANSACTION - Low-level threats detected";
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return "PROCEED_NORMALLY - No significant threats";
         }
 
@@ -474,10 +462,7 @@ namespace KoreGuard.Module.Services
         private async Task<double> GetCountryRiskScoreAsync(string countryCode)
         {
             await Task.Delay(1);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var highRiskCountries = new[] { "AF", "IR", "KP", "SY" };
             return highRiskCountries.Contains(countryCode) ? 0.8 : 0.1;
         }
@@ -523,10 +508,7 @@ namespace KoreGuard.Module.Services
         private double CalculateStandardDeviation(List<double> values)
         {
             if (values.Count < 2) return 0;
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var avg = values.Average();
             var sumOfSquares = values.Sum(v => Math.Pow(v - avg, 2));
             return Math.Sqrt(sumOfSquares / (values.Count - 1));
@@ -536,12 +518,8 @@ namespace KoreGuard.Module.Services
         {
             _logger.LogInformation("Adapting to regulatory changes for jurisdiction {Jurisdiction}", request.Jurisdiction);
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("RegulatoryAdaptationInitiated", new
             {
-            await _auditTrail.LogAsync("RegulatoryAdaptationInitiated", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 AdaptationKoreId = request.AdaptationKoreId,
                 Jurisdiction = request.Jurisdiction,
                 RegulatoryFramework = request.RegulatoryFramework,
@@ -551,9 +529,7 @@ namespace KoreGuard.Module.Services
             var complianceRules = await LoadRegulatoryFramework(request.Jurisdiction, request.RegulatoryFramework);
             var adaptationResult = await ProcessRegulatoryAdaptation(request, complianceRules);
             var zkProofValidation = await ValidateZeroKnowledgeCompliance(request);
-<<<<<<< HEAD
             var sandboxValidation = await ValidateRegulatorySandboxAsync(request);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
             var response = new RegulatoryComplianceResponse
             {
@@ -562,15 +538,12 @@ namespace KoreGuard.Module.Services
                 AdaptedRules = adaptationResult.AdaptedRules,
                 ZkProofValidation = zkProofValidation,
                 LegalArbitrageResolution = await ResolveLegalArbitrage(request),
-<<<<<<< HEAD
                 SandboxTestResults = sandboxValidation,
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
             response.ComplianceChecks.AddRange(adaptationResult.ComplianceChecks);
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("RegulatoryAdaptationCompleted", new
             {
                 AdaptationKoreId = request.AdaptationKoreId,
@@ -578,13 +551,6 @@ namespace KoreGuard.Module.Services
                 AdaptedRulesCount = response.AdaptedRules.Count,
                 ZkProofValid = zkProofValidation,
                 SandboxValidation = sandboxValidation.TestsPassed
-            await _auditTrail.LogAsync("RegulatoryAdaptationCompleted", new 
-            { 
-                AdaptationKoreId = request.AdaptationKoreId,
-                ComplianceStatus = response.ComplianceStatus,
-                AdaptedRulesCount = response.AdaptedRules.Count,
-                ZkProofValid = zkProofValidation
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             });
 
             return response;
@@ -593,14 +559,9 @@ namespace KoreGuard.Module.Services
         private async Task<List<string>> LoadRegulatoryFramework(string jurisdiction, string framework)
         {
             await Task.Delay(100);
-<<<<<<< HEAD
 
             var rules = new List<string>();
 
-            
-            var rules = new List<string>();
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             switch (jurisdiction.ToUpper())
             {
                 case "US":
@@ -627,10 +588,7 @@ namespace KoreGuard.Module.Services
             RegulatoryAdaptationRequest request, List<string> complianceRules)
         {
             await Task.Delay(200);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var adaptedRules = new List<string>();
             var complianceChecks = new List<string>();
             var isCompliant = true;
@@ -639,16 +597,10 @@ namespace KoreGuard.Module.Services
             {
                 var adaptedRule = $"ADAPTED_{rule}_{request.ChangeType}";
                 adaptedRules.Add(adaptedRule);
-<<<<<<< HEAD
 
                 var checkResult = $"CHECK_{rule}_PASSED";
                 complianceChecks.Add(checkResult);
 
-                
-                var checkResult = $"CHECK_{rule}_PASSED";
-                complianceChecks.Add(checkResult);
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (rule.Contains("SANCTIONS") && request.ChangeType == "SANCTIONS_UPDATE")
                 {
                     isCompliant = await ValidateSanctionsCompliance(request);
@@ -661,26 +613,17 @@ namespace KoreGuard.Module.Services
         private async Task<bool> ValidateZeroKnowledgeCompliance(RegulatoryAdaptationRequest request)
         {
             await Task.Delay(150);
-<<<<<<< HEAD
 
             var zkProofData = $"ZK_PROOF_{request.AdaptationKoreId}_{request.Jurisdiction}_{DateTime.UtcNow.Ticks}";
             var zkProofHash = await _encryption.GenerateHashAsync(zkProofData);
 
-            
-            var zkProofData = $"ZK_PROOF_{request.AdaptationKoreId}_{request.Jurisdiction}_{DateTime.UtcNow.Ticks}";
-            var zkProofHash = await _encryption.GenerateHashAsync(zkProofData);
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return zkProofHash.Length > 32;
         }
 
         private async Task<string> ResolveLegalArbitrage(RegulatoryAdaptationRequest request)
         {
             await Task.Delay(100);
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var arbitrageResolution = request.Jurisdiction switch
             {
                 "MULTI_JURISDICTION" => "HIGHEST_STANDARD_APPLIED",
@@ -696,7 +639,6 @@ namespace KoreGuard.Module.Services
             await Task.Delay(50);
             return !request.EntityIdentifiers.Any(id => id.Contains("SANCTIONED"));
         }
-<<<<<<< HEAD
 
         private async Task<RegulatorySandboxTestResult> ValidateRegulatorySandboxAsync(RegulatoryAdaptationRequest request)
         {
@@ -733,7 +675,6 @@ namespace KoreGuard.Module.Services
                 CertificateIssued = testResults.Count > 0 ? "sandbox_cert_2025.pdf" : null
             };
         }
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 
     public class RegulatoryAdaptationRequest
@@ -753,7 +694,6 @@ namespace KoreGuard.Module.Services
         public bool ZkProofValidation { get; set; }
         public string LegalArbitrageResolution { get; set; } = string.Empty;
         public List<string> ComplianceChecks { get; set; } = new();
-<<<<<<< HEAD
         public RegulatorySandboxTestResult SandboxTestResults { get; set; } = new();
         public string Timestamp { get; set; } = string.Empty;
     }
@@ -765,11 +705,6 @@ namespace KoreGuard.Module.Services
         public double ComplianceScore { get; set; }
         public string? CertificateIssued { get; set; }
     }
-
-        public string Timestamp { get; set; } = string.Empty;
-    }
-
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     public class TransactionFeatures
     {
         public float Amount { get; set; }
