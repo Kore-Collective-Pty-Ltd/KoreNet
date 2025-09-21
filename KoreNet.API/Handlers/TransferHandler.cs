@@ -2421,94 +2421,72 @@ namespace KoreNet.API.Handlers
                 Message = "Wise GBP transfer executed"
             };
         }
-    }
 
-    public class BankTransferResult
+        public async Task<TransferResult> ProcessSpectroCoinLiquidityBridgeTransferAsync(TransferRequest request)
     {
-        public bool Success { get; set; }
-        public string TransactionId { get; set; } = string.Empty;
-        public double Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string BeneficiaryAccount { get; set; } = string.Empty;
-        public string BeneficiaryName { get; set; } = string.Empty;
-        public string BankName { get; set; } = string.Empty;
-        public string SwiftCode { get; set; } = string.Empty;
-        public string Error { get; set; } = string.Empty;
-    }
-
-    public class TransferHandler
-    {
-        private readonly IProductionBlockchainService _blockchainService;
-        private readonly IAuditTrail _auditTrail;
-        private readonly Dictionary<string, TransferStatus> _transferStatuses;
-
-        public TransferHandler(IProductionBlockchainService blockchainService, IAuditTrail auditTrail)
+        var transferId = Guid.NewGuid().ToString();
+        
+        await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferInitiated", new
         {
-            _blockchainService = blockchainService;
-            _auditTrail = auditTrail;
-            _transferStatuses = new Dictionary<string, TransferStatus>();
-        }
+            transferId,
+            amount = request.Amount,
+            currency = request.Currency,
+            destinationAddress = request.DestinationAddress,
+            network = request.Network,
+            timestamp = DateTime.UtcNow
+        });
 
-        public async Task<TransferResult> ProcessOKXUSDTTransferAsync(TransferRequest request)
+        try
         {
-            var transferId = Guid.NewGuid().ToString();
-            
-            _transferStatuses[transferId] = new TransferStatus
-            {
-                Status = "Processing",
-                TransferId = transferId,
-                Amount = request.Amount,
-                Currency = "USDT",
-                ToAddress = "OKX_EXCHANGE_ACCOUNT",
-                Timestamp = DateTime.UtcNow
-            };
+            var result = await ProcessLiquidityBridgeCryptoTransferAsync(
+                "SPECTROCOIN_BRIDGE", 
+                request.DestinationAddress, 
+                request.Amount, 
+                request.Currency, 
+                request.Network, 
+                request.RequiredSigners, 
+                request.ExecutionApproved
+            );
 
-            await _auditTrail.LogAsync("OKXUSDTTransferInitiated", new
+            await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferCompleted", new
             {
                 transferId,
-                amount = request.Amount,
-                currency = "USDT",
-                destination = "OKX_EXCHANGE_ACCOUNT",
+                success = result.Success,
+                transactionId = result.TransactionId,
                 timestamp = DateTime.UtcNow
             });
 
-            var result = await _blockchainService.CreateVaultToOKXUSDTTransferAsync(request.Amount);
-
-            if (result.Success)
+            return result;
+        }
+        catch (Exception ex)
+        {
+            await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferFailed", new
             {
-                _transferStatuses[transferId].Status = "Completed";
-                _transferStatuses[transferId].TransactionHash = result.TransactionId;
+                transferId,
+                error = ex.Message,
+                timestamp = DateTime.UtcNow
+            });
 
-                await _auditTrail.LogAsync("OKXUSDTTransferCompleted", new
-                {
-                    transferId,
-                    transactionId = result.TransactionId,
-                    amount = request.Amount,
-                    currency = "USDT",
-                    success = true,
-                    timestamp = DateTime.UtcNow
-                });
-
-                return new TransferResult
-                {
-                    Success = true,
-                    TransferId = transferId,
-                    BlockchainTxId = result.TransactionId,
-                    Message = $"USDT transfer of {request.Amount} USDT to OKX completed successfully"
-                };
-            }
-            else
+            return new TransferResult
             {
-                _transferStatuses[transferId].Status = "Failed";
-                _transferStatuses[transferId].Error = result.Error;
+                Success = false,
+                Error = ex.Message,
+                TransferId = transferId
+            };
+        }
+    }
 
-                return new TransferResult
-                {
-                    Success = false,
-                    Error = result.Error,
-                    TransferId = transferId
-                };
-            }
+        public class BankTransferResult
+        {
+            public bool Success { get; set; }
+            public string TransactionId { get; set; } = string.Empty;
+            public double Amount { get; set; }
+            public string Currency { get; set; } = string.Empty;
+            public string BeneficiaryAccount { get; set; } = string.Empty;
+            public string BeneficiaryName { get; set; } = string.Empty;
+            public string BankName { get; set; } = string.Empty;
+            public string SwiftCode { get; set; } = string.Empty;
+            public string Error { get; set; } = string.Empty;
         }
     }
 }
