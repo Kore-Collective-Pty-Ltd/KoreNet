@@ -5,6 +5,7 @@ namespace KoreNet.API.Services
     public interface IRealTimeSettlementService
     {
         Task<SettlementResult> ProcessRealTimeSettlementAsync(SettlementRequest request);
+        Task<SettlementResult> ProcessSettlementAsync(SettlementRequest request);
         Task<bool> ValidateSettlementEligibilityAsync(string transactionId);
         Task<SettlementStatus> GetSettlementStatusAsync(string settlementId);
     }
@@ -14,6 +15,11 @@ namespace KoreNet.API.Services
         public async Task<SettlementResult> ProcessRealTimeSettlementAsync(SettlementRequest request)
         {
             return await Task.FromResult(new SettlementResult { Success = true, SettlementId = Guid.NewGuid().ToString() });
+        }
+
+        public async Task<SettlementResult> ProcessSettlementAsync(SettlementRequest request)
+        {
+            return await ProcessRealTimeSettlementAsync(request);
         }
 
         public async Task<bool> ValidateSettlementEligibilityAsync(string transactionId)
@@ -30,8 +36,11 @@ namespace KoreNet.API.Services
     public class SettlementRequest
     {
         public string TransactionId { get; set; } = string.Empty;
+        public string TransactionKoreId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
+        public string SettlementRail { get; set; } = string.Empty;
+        public string Priority { get; set; } = string.Empty;
     }
 
     public class SettlementResult
