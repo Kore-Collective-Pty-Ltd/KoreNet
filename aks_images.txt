@@ -17,7 +17,7 @@ korenetsacr.azurecr.io/korenet/unify:7.7.7
 korenetsacr.azurecr.io/korepulse:7.7.7
 korenetsacr.azurecr.io/korevalues:7.7.7
 quay.io/jetstack/cert-manager-acmesolver:v1.18.2ostgresql:17.6.0-debian-12-r4
-korenetsacr.azurecr.io/fabric:7.7.7-data:4.5.2
+korenetsacr.azurecr.io/fabric:7.7.7-data:7.7.7
 korenetsacr.azurecr.io/koreid:7.7.7
 korenetsacr.azurecr.io/korenet/api:7.7.7
 korenetsacr.azurecr.io/korenet/docs-module:7.7.7
