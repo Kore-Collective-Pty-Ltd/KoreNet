@@ -2,7 +2,7 @@ import os
 import json
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from .letterhead import get_letterhead
 from .messages.swift_mt103 import MT103Data, build_mt103_text, build_mt103_fields
 from .messages.iso_pacs008 import build_pacs008_xml
@@ -30,7 +30,7 @@ class PaymentContext:
     beneficiary_country: str
     bank_style: str | None = None
 
-def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full") -> Dict[str, Any]:
+def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full", append_pdfs: Optional[List[str]] = None) -> Dict[str, Any]:
     os.makedirs(out_dir, exist_ok=True)
     assert_format_continuity(ctx.mode)
     validate_beneficiary_account_is_numeric(ctx.beneficiary_account)
@@ -116,6 +116,26 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full") -> D
     write_pdf(pdf_path, letter, meta, slip=effective_slip)
     try:
         write_docx(docx_path, letter, meta, slip=effective_slip)
+    except Exception:
+        pass
+    try:
+        if append_pdfs:
+            extras = [p for p in append_pdfs if p and os.path.exists(p)]
+            if extras:
+                from PyPDF2 import PdfMerger
+                merged_path = pdf_path + ".merged.pdf"
+                merger = PdfMerger()
+                with open(pdf_path, "rb") as f0:
+                    merger.append(f0)
+                for ep in extras:
+                    try:
+                        with open(ep, "rb") as fe:
+                            merger.append(fe)
+                    except Exception:
+                        continue
+                with open(merged_path, "wb") as out:
+                    merger.write(out)
+                os.replace(merged_path, pdf_path)
     except Exception:
         pass
     return {"json": json_path, "csv": csv_path, "pdf": pdf_path, "docx": docx_path}
