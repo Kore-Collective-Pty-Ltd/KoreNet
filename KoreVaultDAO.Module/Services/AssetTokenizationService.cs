@@ -666,19 +666,11 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<AssetTokenizationResponse> TokenizeAssetAsync(AssetTokenizationRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Tokenizing asset {AssetKoreId} of type {AssetType} with value {AssetValue} {AssetCurrency}",
                 request.AssetKoreId, request.AssetType, request.AssetValue, request.AssetCurrency);
 
             await _auditTrail.LogAsync("AssetTokenizationInitiated", new
             {
-=======
-            _logger.LogInformation("Tokenizing asset {AssetKoreId} of type {AssetType} with value {AssetValue} {AssetCurrency}", 
-                request.AssetKoreId, request.AssetType, request.AssetValue, request.AssetCurrency);
-
-            await _auditTrail.LogAsync("AssetTokenizationInitiated", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 TokenizationKoreId = request.TokenizationKoreId,
                 AssetKoreId = request.AssetKoreId,
                 AssetType = request.AssetType,
@@ -791,19 +783,11 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<CustodyResponse> ManageAssetCustodyAsync(CustodyRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Managing asset custody for {AssetKoreId} with action {CustodyAction}",
                 request.AssetKoreId, request.CustodyAction);
 
             await _auditTrail.LogAsync("AssetCustodyRequest", new
             {
-=======
-            _logger.LogInformation("Managing asset custody for {AssetKoreId} with action {CustodyAction}", 
-                request.AssetKoreId, request.CustodyAction);
-
-            await _auditTrail.LogAsync("AssetCustodyRequest", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 CustodyKoreId = request.CustodyKoreId,
                 AssetKoreId = request.AssetKoreId,
                 CustodyAction = request.CustodyAction,
@@ -2212,19 +2196,11 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<AssetTokenizationResponse> TokenizeAssetAsync(AssetTokenizationRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Tokenizing asset {AssetKoreId} of type {AssetType} with value {AssetValue} {AssetCurrency}",
                 request.AssetKoreId, request.AssetType, request.AssetValue, request.AssetCurrency);
 
             await _auditTrail.LogAsync("AssetTokenizationInitiated", new
             {
-=======
-            _logger.LogInformation("Tokenizing asset {AssetKoreId} of type {AssetType} with value {AssetValue} {AssetCurrency}", 
-                request.AssetKoreId, request.AssetType, request.AssetValue, request.AssetCurrency);
-
-            await _auditTrail.LogAsync("AssetTokenizationInitiated", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 TokenizationKoreId = request.TokenizationKoreId,
                 AssetKoreId = request.AssetKoreId,
                 AssetType = request.AssetType,
@@ -2337,19 +2313,11 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<CustodyResponse> ManageAssetCustodyAsync(CustodyRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Managing asset custody for {AssetKoreId} with action {CustodyAction}",
                 request.AssetKoreId, request.CustodyAction);
 
             await _auditTrail.LogAsync("AssetCustodyRequest", new
             {
-=======
-            _logger.LogInformation("Managing asset custody for {AssetKoreId} with action {CustodyAction}", 
-                request.AssetKoreId, request.CustodyAction);
-
-            await _auditTrail.LogAsync("AssetCustodyRequest", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 CustodyKoreId = request.CustodyKoreId,
                 AssetKoreId = request.AssetKoreId,
                 CustodyAction = request.CustodyAction,
