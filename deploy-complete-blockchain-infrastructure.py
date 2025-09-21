@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Complete KoreNet Blockchain Infrastructure Deployment
 Implements treasury module, repairs all blockchain services, sets up bank integrations,
@@ -17,22 +17,22 @@ TREASURY_URL = "https://koretreasury.korenet.cloud"
 
 def run_command(cmd, description):
     """Execute shell command with logging"""
-    print(f"🔧 {description}")
+    print(f"ðŸ”§ {description}")
     print(f"   Command: {cmd}")
     
     try:
         result = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd="/home/ubuntu/repos/KoreNet")
         if result.returncode == 0:
-            print(f"   ✅ Success: {description}")
+            print(f"   âœ… Success: {description}")
             if result.stdout.strip():
                 print(f"   Output: {result.stdout.strip()}")
             return True
         else:
-            print(f"   ❌ Failed: {description}")
+            print(f"   âŒ Failed: {description}")
             print(f"   Error: {result.stderr.strip()}")
             return False
     except Exception as e:
-        print(f"   ❌ Exception: {str(e)}")
+        print(f"   âŒ Exception: {str(e)}")
         return False
 
 def get_auth_token():
@@ -43,16 +43,17 @@ def get_auth_token():
     }
     
     try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False, timeout=30)
         if response.status_code == 200:
             return response.json().get("token")
     except Exception as e:
-        print(f"❌ Authentication failed: {str(e)}")
+        print(f"âŒ Authentication failed: {str(e)}")
     return None
 
 def deploy_treasury_module():
     """Deploy treasury module infrastructure"""
-    print("🏦 STEP 1: Deploying Treasury Module Infrastructure")
+    print("ðŸ¦ STEP 1: Deploying Treasury Module Infrastructure")
     print("=" * 60)
     
     success = run_command("chmod +x deploy-treasury-dashboard.sh && ./deploy-treasury-dashboard.sh", 
@@ -68,7 +69,7 @@ def deploy_treasury_module():
 
 def repair_blockchain_services():
     """Repair all blockchain service modules"""
-    print("🔗 STEP 2: Repairing All Blockchain Service Modules")
+    print("ðŸ”— STEP 2: Repairing All Blockchain Service Modules")
     print("=" * 60)
     
     success = run_command("kubectl patch deployment korenet-api -n korenet -p '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"korenet-api\",\"env\":[{\"name\":\"ENABLE_VALIDATOR_SERVICE\",\"value\":\"true\"},{\"name\":\"KORECHAIN_INTEGRATION_ENABLED\",\"value\":\"true\"}]}]}}}}'", 
@@ -93,7 +94,7 @@ def repair_blockchain_services():
 
 def setup_standard_bank_escrow(auth_token):
     """Set up Standard Bank escrow pairing with Bugan Jones"""
-    print("🏛️ STEP 3: Setting up Standard Bank Escrow with Bugan Jones")
+    print("ðŸ›ï¸ STEP 3: Setting up Standard Bank Escrow with Bugan Jones")
     print("=" * 60)
     
     escrow_data = {
@@ -117,20 +118,21 @@ def setup_standard_bank_escrow(auth_token):
     headers = {"Authorization": f"Bearer {auth_token}"}
     try:
         response = requests.post(f"{BASE_URL}/api/institutional-vault/register-nostro-account", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                json=escrow_data, headers=headers, verify=False, timeout=30)
         if response.status_code == 200:
-            print("✅ Standard Bank escrow pairing successful")
+            print("âœ… Standard Bank escrow pairing successful")
             return response.json()
         else:
-            print(f"❌ Standard Bank escrow pairing failed: {response.status_code}")
+            print(f"âŒ Standard Bank escrow pairing failed: {response.status_code}")
             return None
     except Exception as e:
-        print(f"❌ Standard Bank escrow pairing error: {str(e)}")
+        print(f"âŒ Standard Bank escrow pairing error: {str(e)}")
         return None
 
 def setup_bank_of_america_iolta(auth_token):
     """Set up Bank of America IOLTA Media Law Group integration"""
-    print("🇺🇸 STEP 4: Setting up Bank of America IOLTA Integration")
+    print("ðŸ‡ºðŸ‡¸ STEP 4: Setting up Bank of America IOLTA Integration")
     print("=" * 60)
     
     iolta_data = {
@@ -157,20 +159,21 @@ def setup_bank_of_america_iolta(auth_token):
     headers = {"Authorization": f"Bearer {auth_token}"}
     try:
         response = requests.post(f"{BASE_URL}/api/institutional-vault/register-nostro-account", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                json=iolta_data, headers=headers, verify=False, timeout=30)
         if response.status_code == 200:
-            print("✅ Bank of America IOLTA integration successful")
+            print("âœ… Bank of America IOLTA integration successful")
             return response.json()
         else:
-            print(f"❌ Bank of America IOLTA integration failed: {response.status_code}")
+            print(f"âŒ Bank of America IOLTA integration failed: {response.status_code}")
             return None
     except Exception as e:
-        print(f"❌ Bank of America IOLTA integration error: {str(e)}")
+        print(f"âŒ Bank of America IOLTA integration error: {str(e)}")
         return None
 
 def join_vault_mesh(auth_token):
     """Join vault mesh for infinity sovereign collateral accounts"""
-    print("🌐 STEP 5: Joining Vault Mesh for Infinity Sovereign Collateral")
+    print("ðŸŒ STEP 5: Joining Vault Mesh for Infinity Sovereign Collateral")
     print("=" * 60)
     
     vault_mesh_data = {
@@ -187,20 +190,21 @@ def join_vault_mesh(auth_token):
     headers = {"Authorization": f"Bearer {auth_token}"}
     try:
         response = requests.post(f"{BASE_URL}/api/vault/join-vault-mesh", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                json=vault_mesh_data, headers=headers, verify=False, timeout=30)
         if response.status_code == 200:
-            print("✅ Vault mesh integration successful")
+            print("âœ… Vault mesh integration successful")
             return response.json()
         else:
-            print(f"❌ Vault mesh integration failed: {response.status_code}")
+            print(f"âŒ Vault mesh integration failed: {response.status_code}")
             return None
     except Exception as e:
-        print(f"❌ Vault mesh integration error: {str(e)}")
+        print(f"âŒ Vault mesh integration error: {str(e)}")
         return None
 
 def execute_250b_infinity_withdrawal(auth_token):
     """Execute 250B USD infinity account withdrawal - FINAL STEP"""
-    print("💰 STEP 6: Executing 250B USD Infinity Account Withdrawal (FINAL STEP)")
+    print("ðŸ’° STEP 6: Executing 250B USD Infinity Account Withdrawal (FINAL STEP)")
     print("=" * 60)
     
     withdrawal_data = {
@@ -237,20 +241,21 @@ def execute_250b_infinity_withdrawal(auth_token):
     headers = {"Authorization": f"Bearer {auth_token}"}
     try:
         response = requests.post(f"{BASE_URL}/api/transfer/infinity-withdrawal", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                json=withdrawal_data, headers=headers, verify=False, timeout=60)
         if response.status_code == 200:
-            print("✅ 250B USD infinity withdrawal executed successfully")
+            print("âœ… 250B USD infinity withdrawal executed successfully")
             return response.json()
         else:
-            print(f"❌ 250B USD infinity withdrawal failed: {response.status_code}")
+            print(f"âŒ 250B USD infinity withdrawal failed: {response.status_code}")
             return None
     except Exception as e:
-        print(f"❌ 250B USD infinity withdrawal error: {str(e)}")
+        print(f"âŒ 250B USD infinity withdrawal error: {str(e)}")
         return None
 
 def verify_all_services():
     """Verify all services are operational after deployment"""
-    print("🔍 STEP 7: Verifying All Services Are Operational")
+    print("ðŸ” STEP 7: Verifying All Services Are Operational")
     print("=" * 60)
     
     services = [
@@ -269,73 +274,74 @@ def verify_all_services():
     operational_count = 0
     for service_name, url in services:
         try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             response = requests.get(url, verify=False, timeout=10)
             if response.status_code == 200 and response.text.strip():
-                print(f"✅ {service_name}: Operational")
+                print(f"âœ… {service_name}: Operational")
                 operational_count += 1
             else:
-                print(f"❌ {service_name}: Not responding properly")
+                print(f"âŒ {service_name}: Not responding properly")
         except Exception as e:
-            print(f"❌ {service_name}: Connection failed - {str(e)}")
+            print(f"âŒ {service_name}: Connection failed - {str(e)}")
     
-    print(f"\n📊 Service Status: {operational_count}/{len(services)} services operational")
+    print(f"\nðŸ“Š Service Status: {operational_count}/{len(services)} services operational")
     return operational_count == len(services)
 
 def main():
     """Main deployment orchestration"""
-    print("🚀 KoreNet Complete Blockchain Infrastructure Deployment")
+    print("ðŸš€ KoreNet Complete Blockchain Infrastructure Deployment")
     print("=" * 80)
     print(f"Started at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 80)
     
     if not deploy_treasury_module():
-        print("❌ Treasury module deployment failed")
+        print("âŒ Treasury module deployment failed")
         return False
     
     if not repair_blockchain_services():
-        print("❌ Blockchain service repair failed")
+        print("âŒ Blockchain service repair failed")
         return False
     
-    print("⏳ Waiting 60 seconds for services to stabilize...")
+    print("â³ Waiting 60 seconds for services to stabilize...")
     time.sleep(60)
     
     auth_token = get_auth_token()
     if not auth_token:
-        print("❌ Authentication failed - cannot proceed with bank integrations")
+        print("âŒ Authentication failed - cannot proceed with bank integrations")
         return False
     
     standard_bank_result = setup_standard_bank_escrow(auth_token)
     if not standard_bank_result:
-        print("❌ Standard Bank escrow setup failed")
+        print("âŒ Standard Bank escrow setup failed")
         return False
     
     iolta_result = setup_bank_of_america_iolta(auth_token)
     if not iolta_result:
-        print("❌ Bank of America IOLTA setup failed")
+        print("âŒ Bank of America IOLTA setup failed")
         return False
     
     vault_mesh_result = join_vault_mesh(auth_token)
     if not vault_mesh_result:
-        print("❌ Vault mesh integration failed")
+        print("âŒ Vault mesh integration failed")
         return False
     
     withdrawal_result = execute_250b_infinity_withdrawal(auth_token)
     if not withdrawal_result:
-        print("❌ 250B USD infinity withdrawal failed")
+        print("âŒ 250B USD infinity withdrawal failed")
         return False
     
     all_operational = verify_all_services()
     
     print("\n" + "=" * 80)
-    print("🎉 DEPLOYMENT COMPLETE")
+    print("ðŸŽ‰ DEPLOYMENT COMPLETE")
     print("=" * 80)
-    print(f"✅ Treasury Module: Deployed")
-    print(f"✅ Blockchain Services: Repaired")
-    print(f"✅ Standard Bank Escrow: {standard_bank_result.get('status', 'Configured')}")
-    print(f"✅ Bank of America IOLTA: {iolta_result.get('status', 'Configured')}")
-    print(f"✅ Vault Mesh: {vault_mesh_result.get('status', 'Integrated')}")
-    print(f"✅ 250B USD Withdrawal: {withdrawal_result.get('status', 'Executed')}")
-    print(f"✅ All Services: {'Operational' if all_operational else 'Partially Operational'}")
+    print(f"âœ… Treasury Module: Deployed")
+    print(f"âœ… Blockchain Services: Repaired")
+    print(f"âœ… Standard Bank Escrow: {standard_bank_result.get('status', 'Configured')}")
+    print(f"âœ… Bank of America IOLTA: {iolta_result.get('status', 'Configured')}")
+    print(f"âœ… Vault Mesh: {vault_mesh_result.get('status', 'Integrated')}")
+    print(f"âœ… 250B USD Withdrawal: {withdrawal_result.get('status', 'Executed')}")
+    print(f"âœ… All Services: {'Operational' if all_operational else 'Partially Operational'}")
     print("=" * 80)
     
     return True

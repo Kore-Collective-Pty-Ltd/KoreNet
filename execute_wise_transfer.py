@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import json
 import jwt
@@ -42,7 +42,7 @@ def execute_wise_business_transfer():
         "wiseApiToken": os.getenv("WISE_API", "")
     }
     
-    print("🏦 KoreNet Wise Business Transfer Execution")
+    print("ðŸ¦ KoreNet Wise Business Transfer Execution")
     print("=" * 50)
     print(f"Amount: ${transfer_payload['amount']} {transfer_payload['currency']}")
     print(f"Recipient: {transfer_payload['beneficiaryName']}")
@@ -81,14 +81,15 @@ def execute_wise_business_transfer():
     
     for approach in approaches:
         try:
-            print(f"\n🔐 Trying {approach['name']} authentication...")
+            print(f"\nðŸ” Trying {approach['name']} authentication...")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(url, json=transfer_payload, headers=approach['headers'], verify=False, timeout=30)
             
             print(f"Status Code: {response.status_code}")
             
             if response.status_code == 200:
                 result = response.json()
-                print("✅ TRANSFER SUCCESSFUL!")
+                print("âœ… TRANSFER SUCCESSFUL!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'N/A')}")
                 print(f"Amount: ${result.get('amount', 'N/A')} {result.get('currency', 'N/A')}")
@@ -97,39 +98,40 @@ def execute_wise_business_transfer():
                 return True
             elif response.status_code == 400:
                 error_response = response.json() if response.content else {}
-                print(f"❌ TRANSFER FAILED - Bad Request")
+                print(f"âŒ TRANSFER FAILED - Bad Request")
                 print(f"Error: {error_response.get('error', 'Unknown error')}")
             elif response.status_code == 401:
-                print(f"❌ AUTHENTICATION FAILED - Unauthorized")
+                print(f"âŒ AUTHENTICATION FAILED - Unauthorized")
             elif response.status_code == 404:
-                print(f"❌ ENDPOINT NOT FOUND - API may not be running")
+                print(f"âŒ ENDPOINT NOT FOUND - API may not be running")
             else:
-                print(f"❌ UNEXPECTED STATUS: {response.status_code}")
+                print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
                 if response.content:
                     print(f"Response: {response.text[:200]}")
                     
         except requests.exceptions.RequestException as e:
-            print(f"❌ REQUEST ERROR with {approach['name']}: {str(e)}")
+            print(f"âŒ REQUEST ERROR with {approach['name']}: {str(e)}")
     
-    print("\n❌ ALL AUTHENTICATION METHODS FAILED")
+    print("\nâŒ ALL AUTHENTICATION METHODS FAILED")
     return False
 
 def test_api_connectivity():
     """Test if the KoreNet API is accessible"""
     try:
-        print("\n🔍 Testing API connectivity...")
+        print("\nðŸ” Testing API connectivity...")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         health_response = requests.get(API_BASE_URL.replace("/api","") + "/health", timeout=10, verify=False)
         print(f"Health check: {health_response.status_code}")
         
         if health_response.status_code == 200:
-            print("✅ API is accessible")
+            print("âœ… API is accessible")
             return True
         else:
-            print("⚠️ API health check returned non-200 status")
+            print("âš ï¸ API health check returned non-200 status")
             return False
             
     except Exception as e:
-        print(f"❌ API connectivity test failed: {e}")
+        print(f"âŒ API connectivity test failed: {e}")
         return False
 
 if __name__ == "__main__":
@@ -139,9 +141,9 @@ if __name__ == "__main__":
         success = execute_wise_business_transfer()
         
         if success:
-            print("\n🎉 TRANSFER COMPLETED SUCCESSFULLY!")
+            print("\nðŸŽ‰ TRANSFER COMPLETED SUCCESSFULLY!")
             print("The $50 USD has been transferred to infiinnitepowersystemsllc via Wise Business API")
         else:
-            print("\n⚠️ TRANSFER FAILED - Please check API configuration and credentials")
+            print("\nâš ï¸ TRANSFER FAILED - Please check API configuration and credentials")
     else:
-        print("\n❌ Cannot connect to KoreNet API - Transfer aborted")
+        print("\nâŒ Cannot connect to KoreNet API - Transfer aborted")

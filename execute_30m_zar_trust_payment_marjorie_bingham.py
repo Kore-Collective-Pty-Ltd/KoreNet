@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 30M ZAR Trust Account Payment to Marjorie Bingham Attorneys
 Execute payment to ABSA trust account with comprehensive ledger tracing
@@ -21,13 +21,14 @@ def get_auth_token():
         "password": "B0zzwell"
     }
     
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Authentication successful")
+        print(f"âœ… Authentication successful")
         return result.get('token')
     else:
-        print(f"❌ Authentication failed: {response.status_code}")
+        print(f"âŒ Authentication failed: {response.status_code}")
         return None
 
 def generate_trust_account_mt103():
@@ -195,7 +196,7 @@ def execute_30m_zar_trust_payment(auth_token):
         "trustAccountVerification": True
     }
     
-    print("🏦 Using PACS.008.001.08 endpoint for 30M ZAR trust account transfer...")
+    print("ðŸ¦ Using PACS.008.001.08 endpoint for 30M ZAR trust account transfer...")
     pacs_payload = {
         "messageId": f"ABSA-TRUST-{int(time.time())}-MARJORIE-BINGHAM",
         "amount": 30000000.0,
@@ -213,9 +214,9 @@ def execute_30m_zar_trust_payment(auth_token):
     }
     
     if MOCK_MODE:
-        print("🧪 MOCK MODE: Simulating trust account payment execution...")
+        print("ðŸ§ª MOCK MODE: Simulating trust account payment execution...")
         mock_transaction_id = f"ABSA-TRUST-MOCK-{int(time.time())}-MARJORIE"
-        print(f"✅ 30M ZAR trust account payment executed via PACS.008.001.08 (MOCK):")
+        print(f"âœ… 30M ZAR trust account payment executed via PACS.008.001.08 (MOCK):")
         print(f"   Message ID: {pacs_payload['messageId']}")
         print(f"   Transaction ID: {mock_transaction_id}")
         print(f"   Approval ID: MOCK-TRUST-APPROVAL-{int(time.time())}")
@@ -224,7 +225,7 @@ def execute_30m_zar_trust_payment(auth_token):
         print(f"   Account: 407 390 3162 (Trust Account-cheque)")
         print(f"   Bank: Absa Bank N1 City (ABSAZAJJ)")
         print(f"   Branch Code: 632005")
-        print(f"   Trust Validation: ✅ VERIFIED")
+        print(f"   Trust Validation: âœ… VERIFIED")
         print(f"   Status: executed (MOCK)")
         return mock_transaction_id
     
@@ -232,12 +233,13 @@ def execute_30m_zar_trust_payment(auth_token):
         f"{LOCAL_URL}/api/pacs/008.001.08",
         json=pacs_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ 30M ZAR trust account payment executed via PACS.008.001.08:")
+        print(f"âœ… 30M ZAR trust account payment executed via PACS.008.001.08:")
         print(f"   Message ID: {result.get('messageId')}")
         print(f"   Transaction ID: {result.get('transactionId')}")
         print(f"   Approval ID: {result.get('approvalId')}")
@@ -245,16 +247,16 @@ def execute_30m_zar_trust_payment(auth_token):
         print(f"   Beneficiary: MARJORIE BINGHAM ATTORNEYS")
         print(f"   Account: 407 390 3162 (Trust Account-cheque)")
         print(f"   Bank: Absa Bank N1 City (ABSAZAJJ)")
-        print(f"   Trust Validation: ✅ VERIFIED")
+        print(f"   Trust Validation: âœ… VERIFIED")
         print(f"   Status: {result.get('status', 'pending_approval')}")
         return result.get('transactionId')
     else:
-        print(f"❌ Trust account payment failed: {response.status_code}")
+        print(f"âŒ Trust account payment failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
 def main():
-    print("🇿🇦 Executing 30M ZAR Trust Account Payment")
+    print("ðŸ‡¿ðŸ‡¦ Executing 30M ZAR Trust Account Payment")
     print("=" * 70)
     print("Beneficiary: MARJORIE BINGHAM ATTORNEYS")
     print("Account: 407 390 3162 (Trust Account-cheque)")
@@ -263,14 +265,14 @@ def main():
     print("SWIFT: ABSAZAJJ")
     print("Amount: 30,000,000 ZAR")
     if MOCK_MODE:
-        print("🧪 MODE: MOCK (Simulation)")
+        print("ðŸ§ª MODE: MOCK (Simulation)")
     print("=" * 70)
     
     print("1. Getting authentication token...")
     auth_token = get_auth_token()
     
     if not auth_token:
-        print("❌ Cannot proceed without authentication")
+        print("âŒ Cannot proceed without authentication")
         return
     
     print("\n2. Generating MT103 SWIFT message for trust account...")
@@ -283,29 +285,29 @@ def main():
     trace_filename = f"absa_trust_ledger_trace_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(trace_filename, 'w') as f:
         json.dump(ledger_trace, f, indent=2)
-    print(f"✅ Ledger trace saved: {trace_filename}")
+    print(f"âœ… Ledger trace saved: {trace_filename}")
     
     print("\n4. Executing 30M ZAR trust account payment...")
     payment_id = execute_30m_zar_trust_payment(auth_token)
     
-    print("\n📊 Trust Account Payment Summary:")
+    print("\nðŸ“Š Trust Account Payment Summary:")
     print(f"   Payment ID: {payment_id or 'FAILED'}")
     print(f"   Amount: 30,000,000 ZAR")
     print(f"   Beneficiary: MARJORIE BINGHAM ATTORNEYS")
     print(f"   Account: 407 390 3162 (Trust Account-cheque)")
     print(f"   Bank: Absa Bank N1 City")
-    print(f"   Trust Validation: ✅ VERIFIED")
+    print(f"   Trust Validation: âœ… VERIFIED")
     print(f"   Ledger Trace: {trace_filename}")
     
     if payment_id:
-        print("\n🎉 Trust account payment executed successfully!")
-        print("   ✅ 30M ZAR transferred to Marjorie Bingham Attorneys trust account")
-        print("   ✅ Payment processed via domestic transfer system")
-        print("   ✅ T+0 settlement with proper MT103 SWIFT message")
-        print("   ✅ Trust account compliance verified")
-        print("   ✅ Deep ledger trace generated")
+        print("\nðŸŽ‰ Trust account payment executed successfully!")
+        print("   âœ… 30M ZAR transferred to Marjorie Bingham Attorneys trust account")
+        print("   âœ… Payment processed via domestic transfer system")
+        print("   âœ… T+0 settlement with proper MT103 SWIFT message")
+        print("   âœ… Trust account compliance verified")
+        print("   âœ… Deep ledger trace generated")
     else:
-        print("\n⚠️  Trust account payment failed - escalation required")
+        print("\nâš ï¸  Trust account payment failed - escalation required")
 
 if __name__ == "__main__":
     main()

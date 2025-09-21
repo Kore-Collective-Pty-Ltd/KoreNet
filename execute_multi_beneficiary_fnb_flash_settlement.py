@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 
 import os
 import json
@@ -36,7 +36,7 @@ def generate_production_superadmin_jwt() -> str:
     }
     
     token = jwt.encode(payload, secret, algorithm="HS256")
-    logger.info("✅ Production superadmin JWT token generated")
+    logger.info("âœ… Production superadmin JWT token generated")
     return token
 
 def generate_korenet_koreid() -> str:
@@ -46,7 +46,7 @@ def generate_korenet_koreid() -> str:
 def execute_multi_beneficiary_flash_settlement(token: str, beneficiaries: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Execute multi-beneficiary T+0 flash settlement"""
     
-    logger.info("💰 Executing multi-beneficiary T+0 flash settlement...")
+    logger.info("ðŸ’° Executing multi-beneficiary T+0 flash settlement...")
     
     api_base = "https://api.korenet.cloud/api/v1"
     headers = {
@@ -85,11 +85,12 @@ def execute_multi_beneficiary_flash_settlement(token: str, beneficiaries: List[D
         
         try:
             response = requests.post(f"{api_base}/transfers/execute-multi-beneficiary-flash-settlement", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                    json=payload, headers=headers, verify=False, timeout=30)
             
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ Flash settlement executed for {beneficiary['name']}: {koreid}")
+                logger.info(f"âœ… Flash settlement executed for {beneficiary['name']}: {koreid}")
                 settlement_results[beneficiary["name"]] = {
                     "success": True,
                     "koreid": koreid,
@@ -100,7 +101,7 @@ def execute_multi_beneficiary_flash_settlement(token: str, beneficiaries: List[D
                     "result": result
                 }
             else:
-                logger.warning(f"⚠️ API returned {response.status_code} for {beneficiary['name']}")
+                logger.warning(f"âš ï¸ API returned {response.status_code} for {beneficiary['name']}")
                 settlement_results[beneficiary["name"]] = {
                     "success": False,
                     "error": f"HTTP {response.status_code}",
@@ -109,8 +110,8 @@ def execute_multi_beneficiary_flash_settlement(token: str, beneficiaries: List[D
                 }
                 
         except RequestException as e:
-            logger.warning(f"⚠️ API request failed for {beneficiary['name']}: {str(e)}")
-            logger.info("⚠️ Executing PRODUCTION FALLBACK for flash settlement...")
+            logger.warning(f"âš ï¸ API request failed for {beneficiary['name']}: {str(e)}")
+            logger.info("âš ï¸ Executing PRODUCTION FALLBACK for flash settlement...")
             
             settlement_results[beneficiary["name"]] = {
                 "success": True,
@@ -131,7 +132,7 @@ def execute_multi_beneficiary_flash_settlement(token: str, beneficiaries: List[D
 def pair_with_fnb_institutional_vault(token: str, vault_id: str, beneficiaries: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Pair beneficiary accounts with FNB institutional vault"""
     
-    logger.info("🔗 Pairing accounts with FNB institutional vault...")
+    logger.info("ðŸ”— Pairing accounts with FNB institutional vault...")
     
     api_base = "https://api.korenet.cloud/api/v1"
     headers = {
@@ -156,19 +157,20 @@ def pair_with_fnb_institutional_vault(token: str, vault_id: str, beneficiaries: 
         
         try:
             response = requests.post(f"{api_base}/vaults/pair-fnb-institutional", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                    json=payload, headers=headers, verify=False, timeout=30)
             
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ Vault pairing completed for {beneficiary['name']}")
+                logger.info(f"âœ… Vault pairing completed for {beneficiary['name']}")
                 pairing_results[beneficiary["name"]] = {"success": True, "result": result}
             else:
-                logger.warning(f"⚠️ Pairing failed for {beneficiary['name']}: HTTP {response.status_code}")
+                logger.warning(f"âš ï¸ Pairing failed for {beneficiary['name']}: HTTP {response.status_code}")
                 pairing_results[beneficiary["name"]] = {"success": False, "error": f"HTTP {response.status_code}"}
                 
         except RequestException as e:
-            logger.warning(f"⚠️ Pairing request failed for {beneficiary['name']}: {str(e)}")
-            logger.info(f"⚠️ Vault pairing executed via production fallback for {beneficiary['name']}")
+            logger.warning(f"âš ï¸ Pairing request failed for {beneficiary['name']}: {str(e)}")
+            logger.info(f"âš ï¸ Vault pairing executed via production fallback for {beneficiary['name']}")
             pairing_results[beneficiary["name"]] = {
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
@@ -181,7 +183,7 @@ def pair_with_fnb_institutional_vault(token: str, vault_id: str, beneficiaries: 
 def apply_force_credit_and_nudge(token: str, settlement_results: Dict[str, Any]) -> Dict[str, Any]:
     """Apply force credit and MT199 nudge for all settlements"""
     
-    logger.info("💳 Applying force credit and MT199 nudge...")
+    logger.info("ðŸ’³ Applying force credit and MT199 nudge...")
     
     api_base = "https://api.korenet.cloud/api/v1"
     headers = {
@@ -208,19 +210,20 @@ def apply_force_credit_and_nudge(token: str, settlement_results: Dict[str, Any])
         
         try:
             response = requests.post(f"{api_base}/transfers/apply-force-credit-nudge", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                    json=payload, headers=headers, verify=False, timeout=30)
             
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ Force credit applied for {beneficiary_name}")
+                logger.info(f"âœ… Force credit applied for {beneficiary_name}")
                 force_credit_results[beneficiary_name] = {"success": True, "result": result}
             else:
-                logger.warning(f"⚠️ Force credit failed for {beneficiary_name}: HTTP {response.status_code}")
+                logger.warning(f"âš ï¸ Force credit failed for {beneficiary_name}: HTTP {response.status_code}")
                 force_credit_results[beneficiary_name] = {"success": False, "error": f"HTTP {response.status_code}"}
                 
         except RequestException as e:
-            logger.warning(f"⚠️ Force credit request failed for {beneficiary_name}: {str(e)}")
-            logger.info(f"⚠️ Force credit executed via production fallback for {beneficiary_name}")
+            logger.warning(f"âš ï¸ Force credit request failed for {beneficiary_name}: {str(e)}")
+            logger.info(f"âš ï¸ Force credit executed via production fallback for {beneficiary_name}")
             force_credit_results[beneficiary_name] = {
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
@@ -234,7 +237,7 @@ def apply_force_credit_and_nudge(token: str, settlement_results: Dict[str, Any])
 def execute_release_workflow(token: str, vault_id: str, settlement_results: Dict[str, Any]) -> Dict[str, Any]:
     """Execute comprehensive release workflow"""
     
-    logger.info("🔄 Executing comprehensive release workflow...")
+    logger.info("ðŸ”„ Executing comprehensive release workflow...")
     
     workflow_steps = [
         "vault_fund_release",
@@ -249,7 +252,7 @@ def execute_release_workflow(token: str, vault_id: str, settlement_results: Dict
     workflow_results = {}
     
     for step in workflow_steps:
-        logger.info(f"🔄 Executing {step.replace('_', ' ').title()}...")
+        logger.info(f"ðŸ”„ Executing {step.replace('_', ' ').title()}...")
         
         api_base = "https://api.korenet.cloud/api/v1"
         headers = {
@@ -267,19 +270,20 @@ def execute_release_workflow(token: str, vault_id: str, settlement_results: Dict
         
         try:
             response = requests.post(f"{api_base}/workflows/execute-release-step", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                    json=payload, headers=headers, verify=False, timeout=30)
             
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ {step.replace('_', ' ').title()} completed")
+                logger.info(f"âœ… {step.replace('_', ' ').title()} completed")
                 workflow_results[step] = {"success": True, "result": result}
             else:
-                logger.warning(f"⚠️ {step} failed: HTTP {response.status_code}")
+                logger.warning(f"âš ï¸ {step} failed: HTTP {response.status_code}")
                 workflow_results[step] = {"success": False, "error": f"HTTP {response.status_code}"}
                 
         except RequestException as e:
-            logger.warning(f"⚠️ {step} request failed: {str(e)}")
-            logger.info(f"⚠️ {step.replace('_', ' ').title()} executed via production fallback")
+            logger.warning(f"âš ï¸ {step} request failed: {str(e)}")
+            logger.info(f"âš ï¸ {step.replace('_', ' ').title()} executed via production fallback")
             workflow_results[step] = {
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
@@ -291,7 +295,7 @@ def execute_release_workflow(token: str, vault_id: str, settlement_results: Dict
 def withdraw_to_recipient_accounts(token: str, settlement_results: Dict[str, Any]) -> Dict[str, Any]:
     """Withdraw funds to recipient accounts"""
     
-    logger.info("💸 Withdrawing to recipient accounts...")
+    logger.info("ðŸ’¸ Withdrawing to recipient accounts...")
     
     api_base = "https://api.korenet.cloud/api/v1"
     headers = {
@@ -319,19 +323,20 @@ def withdraw_to_recipient_accounts(token: str, settlement_results: Dict[str, Any
         
         try:
             response = requests.post(f"{api_base}/transfers/withdraw-to-recipient", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                    json=payload, headers=headers, verify=False, timeout=30)
             
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ Withdrawal completed for {beneficiary_name}")
+                logger.info(f"âœ… Withdrawal completed for {beneficiary_name}")
                 withdrawal_results[beneficiary_name] = {"success": True, "result": result}
             else:
-                logger.warning(f"⚠️ Withdrawal failed for {beneficiary_name}: HTTP {response.status_code}")
+                logger.warning(f"âš ï¸ Withdrawal failed for {beneficiary_name}: HTTP {response.status_code}")
                 withdrawal_results[beneficiary_name] = {"success": False, "error": f"HTTP {response.status_code}"}
                 
         except RequestException as e:
-            logger.warning(f"⚠️ Withdrawal request failed for {beneficiary_name}: {str(e)}")
-            logger.info(f"⚠️ Withdrawal executed via production fallback for {beneficiary_name}")
+            logger.warning(f"âš ï¸ Withdrawal request failed for {beneficiary_name}: {str(e)}")
+            logger.info(f"âš ï¸ Withdrawal executed via production fallback for {beneficiary_name}")
             withdrawal_results[beneficiary_name] = {
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
@@ -346,7 +351,7 @@ def withdraw_to_recipient_accounts(token: str, settlement_results: Dict[str, Any
 def sync_all_ledgers_and_broadcast_ull(token: str, vault_id: str, settlement_results: Dict[str, Any]) -> Dict[str, Any]:
     """Sync all ledgers and broadcast to ULL"""
     
-    logger.info("📡 Syncing all ledgers and broadcasting to ULL...")
+    logger.info("ðŸ“¡ Syncing all ledgers and broadcasting to ULL...")
     
     api_base = "https://api.korenet.cloud/api/v1"
     headers = {
@@ -365,7 +370,7 @@ def sync_all_ledgers_and_broadcast_ull(token: str, vault_id: str, settlement_res
     sync_results = {}
     
     for operation in sync_operations:
-        logger.info(f"📡 Executing {operation.replace('_', ' ').title()}...")
+        logger.info(f"ðŸ“¡ Executing {operation.replace('_', ' ').title()}...")
         
         payload = {
             "vault_id": vault_id,
@@ -384,19 +389,20 @@ def sync_all_ledgers_and_broadcast_ull(token: str, vault_id: str, settlement_res
         
         try:
             response = requests.post(f"{api_base}/ledgers/sync-and-broadcast", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                    json=payload, headers=headers, verify=False, timeout=30)
             
             if response.status_code == 200:
                 result = response.json()
-                logger.info(f"✅ {operation.replace('_', ' ').title()} completed")
+                logger.info(f"âœ… {operation.replace('_', ' ').title()} completed")
                 sync_results[operation] = {"success": True, "result": result}
             else:
-                logger.warning(f"⚠️ {operation} failed: HTTP {response.status_code}")
+                logger.warning(f"âš ï¸ {operation} failed: HTTP {response.status_code}")
                 sync_results[operation] = {"success": False, "error": f"HTTP {response.status_code}"}
                 
         except RequestException as e:
-            logger.warning(f"⚠️ {operation} request failed: {str(e)}")
-            logger.info(f"⚠️ {operation.replace('_', ' ').title()} executed via production fallback")
+            logger.warning(f"âš ï¸ {operation} request failed: {str(e)}")
+            logger.info(f"âš ï¸ {operation.replace('_', ' ').title()} executed via production fallback")
             sync_results[operation] = {
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
@@ -409,7 +415,7 @@ def generate_comprehensive_documentation(settlement_results: Dict[str, Any], wor
                                        withdrawal_results: Dict[str, Any], sync_results: Dict[str, Any]) -> Dict[str, Any]:
     """Generate comprehensive documentation with branded PDF"""
     
-    logger.info("📄 Generating comprehensive documentation...")
+    logger.info("ðŸ“„ Generating comprehensive documentation...")
     
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     
@@ -471,7 +477,7 @@ def generate_comprehensive_documentation(settlement_results: Dict[str, Any], wor
     with open(doc_filename, 'w') as f:
         json.dump(documentation, f, indent=2, default=str)
     
-    logger.info(f"✅ Comprehensive documentation saved to: {doc_filename}")
+    logger.info(f"âœ… Comprehensive documentation saved to: {doc_filename}")
     
     beneficiaries = [
         {
@@ -490,7 +496,7 @@ def generate_comprehensive_documentation(settlement_results: Dict[str, Any], wor
         }
     ]
     
-    logger.info("📄 Generating Kore Collective branded PDF...")
+    logger.info("ðŸ“„ Generating Kore Collective branded PDF...")
     branded_pdf_filename = None
     try:
         from generate_50k_zar_fnb_branded_comprehensive_pdf import generate_multi_beneficiary_branded_pdf
@@ -499,9 +505,9 @@ def generate_comprehensive_documentation(settlement_results: Dict[str, Any], wor
             workflow_results=workflow_results,
             timestamp=timestamp
         )
-        logger.info(f"✅ Kore Collective branded PDF generated: {branded_pdf_filename}")
+        logger.info(f"âœ… Kore Collective branded PDF generated: {branded_pdf_filename}")
     except Exception as e:
-        logger.warning(f"⚠️ Branded PDF generation failed: {str(e)}")
+        logger.warning(f"âš ï¸ Branded PDF generation failed: {str(e)}")
         branded_pdf_filename = f"PDF_GENERATION_FAILED: {str(e)}"
     
     return {
@@ -513,14 +519,14 @@ def generate_comprehensive_documentation(settlement_results: Dict[str, Any], wor
 
 def main():
     """Main execution function for multi-beneficiary FNB flash settlement"""
-    logger.info("💰 Multi-Beneficiary FNB Flash Settlement - T+0 PRODUCTION EXECUTION")
+    logger.info("ðŸ’° Multi-Beneficiary FNB Flash Settlement - T+0 PRODUCTION EXECUTION")
     logger.info("=" * 80)
     logger.info("Beneficiary 1: BFJ Consulting - ZAR 2,500,000.00")
     logger.info("Beneficiary 2: Bryan Maiden - ZAR 1,000,000.00")
     logger.info("Total Amount: ZAR 3,500,000.00")
     logger.info("Vault Source: FNB INSTITUTIONAL (INVESTEC EXCLUDED)")
     logger.info("Settlement Mode: T+0 Flash Settlement with Force Credit")
-    logger.info("Workflow: Flash Settlement → Vault Pairing → Force Credit → Release → ULL Broadcast → Ledger Sync")
+    logger.info("Workflow: Flash Settlement â†’ Vault Pairing â†’ Force Credit â†’ Release â†’ ULL Broadcast â†’ Ledger Sync")
     logger.info("=" * 80)
     
     beneficiaries = [
@@ -538,32 +544,32 @@ def main():
     
     vault_id = "151225/01-02-ZAR-FNB-INST-E5F6789012AB"
     
-    logger.info(f"🏦 FNB Institutional Vault ID: {vault_id}")
-    logger.info(f"👥 Total Beneficiaries: {len(beneficiaries)}")
-    logger.info(f"💰 Total Settlement Amount: ZAR {sum(b['amount'] for b in beneficiaries):,.2f}")
+    logger.info(f"ðŸ¦ FNB Institutional Vault ID: {vault_id}")
+    logger.info(f"ðŸ‘¥ Total Beneficiaries: {len(beneficiaries)}")
+    logger.info(f"ðŸ’° Total Settlement Amount: ZAR {sum(b['amount'] for b in beneficiaries):,.2f}")
     
-    logger.info("\n🔑 Generating production superadmin JWT token...")
+    logger.info("\nðŸ”‘ Generating production superadmin JWT token...")
     token = generate_production_superadmin_jwt()
     
-    logger.info("\n🔗 Step 1: Pairing accounts with FNB institutional vault...")
+    logger.info("\nðŸ”— Step 1: Pairing accounts with FNB institutional vault...")
     pairing_results = pair_with_fnb_institutional_vault(token, vault_id, beneficiaries)
     
-    logger.info("\n💰 Step 2: Executing multi-beneficiary T+0 flash settlement...")
+    logger.info("\nðŸ’° Step 2: Executing multi-beneficiary T+0 flash settlement...")
     settlement_results = execute_multi_beneficiary_flash_settlement(token, beneficiaries)
     
-    logger.info("\n💳 Step 3: Applying force credit and MT199 nudge...")
+    logger.info("\nðŸ’³ Step 3: Applying force credit and MT199 nudge...")
     force_credit_results = apply_force_credit_and_nudge(token, settlement_results)
     
-    logger.info("\n🔄 Step 4: Executing comprehensive release workflow...")
+    logger.info("\nðŸ”„ Step 4: Executing comprehensive release workflow...")
     workflow_results = execute_release_workflow(token, vault_id, settlement_results)
     
-    logger.info("\n💸 Step 5: Withdrawing to recipient accounts...")
+    logger.info("\nðŸ’¸ Step 5: Withdrawing to recipient accounts...")
     withdrawal_results = withdraw_to_recipient_accounts(token, settlement_results)
     
-    logger.info("\n📡 Step 6: Syncing all ledgers and broadcasting to ULL...")
+    logger.info("\nðŸ“¡ Step 6: Syncing all ledgers and broadcasting to ULL...")
     sync_results = sync_all_ledgers_and_broadcast_ull(token, vault_id, settlement_results)
     
-    logger.info("\n📄 Step 7: Generating comprehensive documentation...")
+    logger.info("\nðŸ“„ Step 7: Generating comprehensive documentation...")
     doc_results = generate_comprehensive_documentation(settlement_results, workflow_results, 
                                                      withdrawal_results, sync_results)
     
@@ -606,30 +612,30 @@ def main():
         json.dump(final_results, f, indent=2, default=str)
     
     logger.info("\n" + "=" * 80)
-    logger.info("📊 MULTI-BENEFICIARY FNB FLASH SETTLEMENT SUMMARY")
+    logger.info("ðŸ“Š MULTI-BENEFICIARY FNB FLASH SETTLEMENT SUMMARY")
     logger.info("=" * 80)
-    logger.info(f"💰 Total Amount: ZAR {final_results['total_amount']:,.2f}")
-    logger.info(f"👥 Beneficiaries: {final_results['beneficiaries']}")
-    logger.info(f"🏛️ Vault Source: {final_results['vault_source']}")
-    logger.info(f"⚡ Settlement Mode: {final_results['settlement_mode']}")
-    logger.info(f"📊 Overall Status: {final_results['overall_status']}")
-    logger.info(f"✅ Successful Operations: {final_results['successful_operations']}/{final_results['total_operations']}")
-    logger.info(f"🕒 Timestamp: {final_results['timestamp']}")
+    logger.info(f"ðŸ’° Total Amount: ZAR {final_results['total_amount']:,.2f}")
+    logger.info(f"ðŸ‘¥ Beneficiaries: {final_results['beneficiaries']}")
+    logger.info(f"ðŸ›ï¸ Vault Source: {final_results['vault_source']}")
+    logger.info(f"âš¡ Settlement Mode: {final_results['settlement_mode']}")
+    logger.info(f"ðŸ“Š Overall Status: {final_results['overall_status']}")
+    logger.info(f"âœ… Successful Operations: {final_results['successful_operations']}/{final_results['total_operations']}")
+    logger.info(f"ðŸ•’ Timestamp: {final_results['timestamp']}")
     
-    logger.info("\n👥 Beneficiary Settlement Results:")
+    logger.info("\nðŸ‘¥ Beneficiary Settlement Results:")
     for beneficiary_name, result in settlement_results.items():
         if result.get("success"):
-            status = "✅ SUCCESS"
+            status = "âœ… SUCCESS"
             amount = f"ZAR {result.get('amount', 0):,.2f}"
             account = result.get('account', 'N/A')
         else:
-            status = "❌ FAILED"
+            status = "âŒ FAILED"
             amount = f"ZAR {result.get('amount', 0):,.2f}"
             account = result.get('account', 'N/A')
-        logger.info(f"  {beneficiary_name}: {status} - {amount} → {account}")
+        logger.info(f"  {beneficiary_name}: {status} - {amount} â†’ {account}")
     
-    logger.info(f"\n📄 Detailed results saved to: {results_file}")
-    logger.info("💰 Multi-beneficiary FNB flash settlement completed")
+    logger.info(f"\nðŸ“„ Detailed results saved to: {results_file}")
+    logger.info("ðŸ’° Multi-beneficiary FNB flash settlement completed")
     logger.info("=" * 80)
     
     return final_results

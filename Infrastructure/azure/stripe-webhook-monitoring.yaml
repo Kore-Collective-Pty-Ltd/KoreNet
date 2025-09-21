@@ -1,12 +1,12 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: stripe-webhook-grafana-dashboard
+  name: stripehook-grafana-dashboard
   namespace: monitoring
   labels:
     grafana_dashboard: "1"
 data:
-  stripe-webhook-dashboard.json: |
+  stripehook-dashboard.json: |
     {
       "dashboard": {
         "id": null,
@@ -20,7 +20,7 @@ data:
             "type": "graph",
             "targets": [
               {
-                "expr": "rate(http_requests_total{job=\"stripe-webhook\", path=\"/api/v1/webhooks/stripe-vault\"}[1m])",
+                "expr": "rate(http_requests_total{job=\"stripehook\", path=\"/api/v1/webhooks/stripe-vault\"}[1m])",
                 "legendFormat": "{{status_code}}"
               }
             ],
@@ -42,7 +42,7 @@ data:
             "type": "singlestat",
             "targets": [
               {
-                "expr": "sum(rate(http_requests_total{job=\"stripe-webhook\", status_code=~\"5..\"}[5m])) / sum(rate(http_requests_total{job=\"stripe-webhook\"}[5m]))",
+                "expr": "sum(rate(http_requests_total{job=\"stripehook\", status_code=~\"5..\"}[5m])) / sum(rate(http_requests_total{job=\"stripehook\"}[5m]))",
                 "format": "percent"
               }
             ],
@@ -61,7 +61,7 @@ data:
             "type": "graph",
             "targets": [
               {
-                "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"stripe-webhook\"}[5m])) by (le))"
+                "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"stripehook\"}[5m])) by (le))"
               }
             ],
             "yAxes": [
@@ -121,14 +121,14 @@ data:
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: stripe-webhook
+  name: stripehook
   namespace: monitoring
   labels:
-    app: stripe-webhook
+    app: stripehook
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: stripe-webhook
+      app.kubernetes.io/name: stripehook
   endpoints:
   - port: http
     path: /metrics
@@ -139,24 +139,24 @@ spec:
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  name: stripe-webhook-alerts
+  name: stripehook-alerts
   namespace: monitoring
   labels:
-    app: stripe-webhook
+    app: stripehook
 spec:
   groups:
-  - name: stripe-webhook
+  - name: stripehook
     rules:
     - alert: StripeWebhookHighErrorRate
       expr: |
         (
-          sum(rate(http_requests_total{job="stripe-webhook", status_code=~"5.."}[5m])) /
-          sum(rate(http_requests_total{job="stripe-webhook"}[5m]))
+          sum(rate(http_requests_total{job="stripehook", status_code=~"5.."}[5m])) /
+          sum(rate(http_requests_total{job="stripehook"}[5m]))
         ) > 0.05
       for: 2m
       labels:
         severity: warning
-        service: stripe-webhook
+        service: stripehook
       annotations:
         summary: "High error rate in Stripe webhook handler"
         description: "Stripe webhook error rate is {{ $value | humanizePercentage }} over the last 5 minutes"
@@ -164,22 +164,22 @@ spec:
     - alert: StripeWebhookHighLatency
       expr: |
         histogram_quantile(0.95,
-          sum(rate(http_request_duration_seconds_bucket{job="stripe-webhook"}[5m])) by (le)
+          sum(rate(http_request_duration_seconds_bucket{job="stripehook"}[5m])) by (le)
         ) > 2
       for: 5m
       labels:
         severity: warning
-        service: stripe-webhook
+        service: stripehook
       annotations:
         summary: "High latency in Stripe webhook handler"
         description: "95th percentile latency is {{ $value }}s over the last 5 minutes"
     
     - alert: StripeWebhookDown
-      expr: up{job="stripe-webhook"} == 0
+      expr: up{job="stripehook"} == 0
       for: 1m
       labels:
         severity: critical
-        service: stripe-webhook
+        service: stripehook
       annotations:
         summary: "Stripe webhook handler is down"
         description: "Stripe webhook handler has been down for more than 1 minute"

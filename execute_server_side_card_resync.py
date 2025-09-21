@@ -65,7 +65,7 @@ def create_server_side_transfer_job():
                 "spec": {
                     "containers": [{
                         "name": "card-resync",
-                        "image": "korenetsacr.azurecr.io/korenet-api:latest",
+                        "image": "korenetsacr.azurecr.io/korenet:7.7.7-api:latest",
                         "command": ["/bin/sh"],
                         "args": ["-c", """
                             echo 'Starting comprehensive card resync operations...'
