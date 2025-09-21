@@ -384,6 +384,11 @@ namespace KoreNet.API.Models
         public bool CallableStatus { get; set; }
         public bool LloydsWrapped { get; set; }
         public bool BinanceRegistered { get; set; }
+        public bool PaymentOnInvoice { get; set; }
+        public bool TransferFeesCovered { get; set; }
+        public bool PropertyTitleTransfer { get; set; }
+        public string GuarantorName { get; set; } = string.Empty;
+        public string BranchCode { get; set; } = string.Empty;
         public DateTime IssuedAt { get; set; }
         public string Error { get; set; } = string.Empty;
     }
