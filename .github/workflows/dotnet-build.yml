@@ -3,8 +3,26 @@ name: dotnet-build
 on:
   pull_request:
     branches: [ "main" ]
+    paths:
+      - '**/*.sln'
+      - '**/*.csproj'
+      - '**/*.cs'
+      - 'Common.Fabric/**'
+      - 'KoreNet.API/**'
+      - 'Kore*.Module/**'
+      - '!kip_pack/**'
+      - '!.github/workflows/python-kip-pack.yml'
   push:
     branches: [ "main" ]
+    paths:
+      - '**/*.sln'
+      - '**/*.csproj'
+      - '**/*.cs'
+      - 'Common.Fabric/**'
+      - 'KoreNet.API/**'
+      - 'Kore*.Module/**'
+      - '!kip_pack/**'
+      - '!.github/workflows/python-kip-pack.yml'
 
 jobs:
   build:
