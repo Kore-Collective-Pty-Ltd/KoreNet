@@ -154,7 +154,7 @@ paylockx-monitor:
           - monitor.korenet.cloud
   image:
     repository: korenetsacr.azurecr.io/paylockx-frontend
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
 
 controlcenter:
@@ -313,7 +313,7 @@ cryptohost-service:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/cryptohost-service
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   ingress:
     enabled: true
