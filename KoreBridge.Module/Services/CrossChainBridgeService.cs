@@ -623,7 +623,6 @@ namespace KoreBridge.Module.Services
             public List<string> Requirements { get; set; } = new();
             public double EstimatedTimeSeconds { get; set; }
         }
-<<<<<<< HEAD
 
         public async Task<AtomicSwapResponse> ExecuteAtomicSwapAsync(AtomicSwapRequest request)
         {
