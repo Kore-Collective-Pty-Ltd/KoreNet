@@ -1,0 +1,16 @@
+{
+  "company_name": "Kore Collective Pty Ltd",
+  "registration_number": "2020/118214/07",
+  "header_title": "KIP Transaction Report Pack",
+  "footer_text": "Standard Bank institutional format. Confidential. Digitally signed and anchored.",
+  "theme_color": "#0033A1",
+  "bank_display_name": "Standard Bank",
+  "header_bar_color": "#0033A1",
+  "accent_color": "#0033A1",
+  "font_family": "Helvetica",
+  "body_font_size": 9,
+  "heading_font_size": 14,
+  "footer_font_size": 8,
+  "slip_layout": true,
+  "header_compact": true
+}
