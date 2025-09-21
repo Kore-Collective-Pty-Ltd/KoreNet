@@ -17,6 +17,8 @@ Compliance and validators
 - SWIFT MT103 Field 70 includes KoreID (from KoreIdService)
 - Field 72 includes /ACK/REQUEST ACKNOWLEDGMENT
 - Beneficiary account must be numeric
+- Append external PDFs to the consolidated pack:
+  python -m kip_pack.cli generate --pid P4 --uetr U4 --trn T4 --amount 123 --ccy USD --sender-bic CITIUS33 --receiver-bic BUKBGB22 --ordering "Kore Treasury" --beneficiary-name "Example Ltd" --beneficiary-account 1234567890 --kore-id KORE-TXN-XXXX0000-YYYY --mode swift --beneficiary-country US --bank-style citi --layout full --append-pdf /path/to/invoice.pdf --append-pdf /path/to/receipt.pdf --out-dir kip_out_citi
 - ZA beneficiaries marked domestic; non-ZA international
 - Format continuity enforced: swift or iso end-to-end
 
