@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -688,7 +687,6 @@ namespace KoreVaultDAO.Module.Services
             var response = new AssetTokenizationResponse
             {
                 TokenizationKoreId = request.TokenizationKoreId,
-<<<<<<< HEAD
                 AssetTokenKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity),
                 TokenContractAddress = contractAddress,
                 TokensMinted = CalculateTotalSupply(request.AssetValue, request.AssetType),
@@ -2200,7 +2198,6 @@ namespace KoreVaultDAO.Module.Services
             var response = new AssetTokenizationResponse
             {
                 TokenizationKoreId = request.TokenizationKoreId,
-<<<<<<< HEAD
                 AssetTokenKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity),
                 TokenContractAddress = contractAddress,
                 TokensMinted = CalculateTotalSupply(request.AssetValue, request.AssetType),
@@ -4423,5 +4420,4 @@ namespace KoreVaultDAO.Module.Services
         CrossChainBridge
     }
 
-}
->>>>>>> 0f1d9987b39847efb63d760d523de84f57f956dd
+}
