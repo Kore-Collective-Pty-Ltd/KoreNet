@@ -130,39 +130,10 @@ message BridgeFeeResponse {
   double liquidity_fee = 4;
   double total_fee = 5;
   string fee_currency = 6;
-<<<<<<< HEAD
   string status = 7;
   string timestamp = 8;
   string transaction_hash = 9;
 }
-
-
-=======
-  string status = 3;
-  string timestamp = 4;
-  string transaction_hash = 5;
-}
-
-
-message SupportedChainsRequest {
-  string request_kore_id = 1; // Request KoreID
-  string asset_type = 2;
-}
-
-message SupportedChainsResponse {
-  string request_kore_id = 1; // Request KoreID
-  repeated ChainInfo supported_chains = 2;
-}
-
-message ChainInfo {
-  string chain_id = 1;
-  string chain_name = 2;
-  string network_type = 3; // "MAINNET", "TESTNET"
-  bool is_active = 4;
-  double bridge_fee_percentage = 5;
-  repeated string supported_assets = 6;
-}
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
 message AtomicSwapRequest {
   string swap_kore_id = 1; // Swap KoreID
