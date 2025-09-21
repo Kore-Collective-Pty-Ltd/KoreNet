@@ -1,35 +1,58 @@
-# KoreNet Enterprise Solution
+KoreNet — KIP Workflow Report Generator
 
-## Overview
-KoreNet Enterprise is a comprehensive financial vault and payment processing system implementing a 5-layer architecture with advanced security, multi-signature authentication, and PayLockX vault integration.
+[![CI](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml/badge.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml)
 
-<!-- Verification: Repository access and linting capabilities confirmed -->
-<!-- Updated: August 2025 - Verified repository access, lint functionality, and CI integration -->
-<!-- Test verification: Access confirmed, lint tools working, draft PR creation verified -->
-<!-- Dummy change for verification: Added by Devin on 2025-08-20 to test PR creation workflow -->
-<!-- Simple verification test: Repository access, lint execution, and draft PR creation confirmed -->
-<!-- Latest verification: August 30, 2025 - Repository access, .NET lint, frontend lint, and draft PR creation all verified by Devin -->
-<!-- September 2025 verification: Repository access confirmed, .NET format linting successful, Node.js lint attempted, draft PR creation verified by Devin -->
-g<!-- September 6, 2025 verification: Repository access confirmed, .NET format applied successfully (75 files), frontend lint not available, draft PR creation verified by @Bryankore -->
+Overview
+--------
+This repository contains a small Python utility to generate KIP workflow documentation reports from an in-memory JSON payload. Outputs supported: JSON, PDF, XLSX, CSV.
 
-<!-- Verification: Lint executed by Devin on 2025-08-09 UTC; dummy change for draft PR -->
-## Architecture
+Key files
+---------
+- `scripts/generate_kip_reports.py` — main script exposing both a CLI and a programmatic API `generate_reports(output_dir, formats)`.
+- `scripts/_run_test_generate.py` — helper that exercises the programmatic API and prints created file information.
+- `requirements.txt` — Python dependencies needed to run the script and tests.
+- `tests/test_generate_kip_reports.py` — pytest tests that validate outputs (JSON, PDF, XLSX, CSV).
+- `.github/workflows/ci.yml` — GitHub Actions workflow to run tests on push/PR.
 
-### 5-Layer Architecture
-1. **Clients** - Web & Mobile Clients
-2. **API Gateway** - `api.korenet.cloud` (KoreNet.API)
-3. **Core Fabric** - `core.korenet.cloud` (Business Modules)
-4. **Data Layer** - `data.fabric.korenet.cloud` (Fabric.Data)
-5. **Common Libraries** - `common.fabric.korenet.cloud` (Common.Fabric)
+CLI Usage
+---------
+Generate all formats into the default `kip_reports` directory:
 
-### Business Modules
-- **KoreID.Module** - Identity & Authentication
-- **KoreValues.Module** - Data & Logic Processing
-- **LICK.Module** - Liquidity Intelligent Contract Kernel
-- **KorePulse.Module** - Monitoring & Ingestion
-- **Stablecoin.Module** - EURC Basket Peg System
+```powershell
+python .\scripts\generate_kip_reports.py -o .\kip_reports -f pdf,xlsx,csv,json
+```
 
-## Key Features
+Options:
+- `--output-dir, -o`: Output directory for generated reports (defaults to `kip_reports` relative to repo).
+- `--formats, -f`: Comma-separated list of formats to generate. Options: `pdf`, `xlsx`, `csv`, `json`.
+
+Programmatic API
+----------------
+You can import and call the helper directly from Python:
+
+```python
+from scripts.generate_kip_reports import generate_reports
+
+paths = generate_reports('path/to/outdir', formats=('pdf','xlsx','csv','json'))
+print(paths)  # dict mapping format -> file path
+```
+
+Testing
+-------
+Install requirements and run pytest:
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
+
+The tests validate:
+- JSON file is created and contains `kip_workflow_full_integration`.
+- PDF contains the title text (extracted via `PyPDF2`).
+- XLSX and CSV contain expected table headers and matching columns.
+
+CI
 
 ### Security
 - Double-layer encryption (AES-256)
@@ -219,3 +242,16 @@ kubectl apply -f Infrastructure/k8s/
 Copyright (c) 2024 KoreNet Enterprise. All rights reserved.
 # Trigger container builds for version 2.0.5
 <!-- Force settlement implementation complete - September 10, 2025 -->
+
+## Suggestions
+
+Short, actionable recommendations to improve this project further:
+
+- **Inject PDF bookmarks**: Post-process the generated PDF with `PyPDF2` or `pikepdf` to insert outline/bookmark entries so readers can navigate sections directly.
+- **Add CI badge**: After you push the CI workflow to GitHub, add the Actions badge near the top of this README pointing to the workflow run.
+- **Package and release**: Add `setup.cfg`/`pyproject` packaging and publish a pip package or GitHub release for reproducible installs.
+- **Docker image**: Provide a small `Dockerfile` to run the generator in CI or as a reproducible container (useful for scheduled report runs).
+- **Add integration tests**: Add a smoke test that runs the generator and validates output artifacts in a container environment.
+- **Add PDF bookmarks tests**: If PDF bookmarking is added, add tests that verify outline entries exist using `PyPDF2`.
+
+If you want, I can implement any of the above: say which one and I'll add it and the necessary tests/workflow updates.
