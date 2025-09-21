@@ -46,7 +46,7 @@ INSTITUTIONAL VAULT OPERATIONS
 JOHANNESBURG ZA
 :52A:SBZAZAJJ
 :57A:ABSAZAJJ
-:59:/407390316200
+:59:/4073903162
 MARJORIE BINGHAM ATTORNEYS
 TRUST ACCOUNT-CHEQUE
 N1 CITY BRANCH
@@ -111,7 +111,7 @@ def generate_deep_ledger_trace():
             {
                 "step": 3,
                 "institution": "Absa Bank",
-                "account": "407390316200",
+                "account": "4073903162",
                 "branch": "N1 City (632005)",
                 "bic": "ABSAZAJJ",
                 "beneficiary": "MARJORIE BINGHAM ATTORNEYS",
@@ -182,7 +182,7 @@ def execute_30m_zar_trust_payment(auth_token):
     payment_payload = {
         "amount": 30000000.0,
         "currency": "ZAR",
-        "beneficiaryAccount": "407390316200",
+        "beneficiaryAccount": "4073903162",
         "beneficiaryName": "MARJORIE BINGHAM ATTORNEYS",
         "accountType": "TRUST ACCOUNT-CHEQUE",
         "paymentReference": "30M ZAR Trust Account Payment to Marjorie Bingham Attorneys",
@@ -200,7 +200,7 @@ def execute_30m_zar_trust_payment(auth_token):
         "messageId": f"ABSA-TRUST-{int(time.time())}-MARJORIE-BINGHAM",
         "amount": 30000000.0,
         "currency": "ZAR",
-        "creditorAccount": "407390316200",
+        "creditorAccount": "4073903162",
         "creditorName": "MARJORIE BINGHAM ATTORNEYS",
         "creditorBic": "ABSAZAJJ",
         "creditorBranch": "N1 City (632005)",
