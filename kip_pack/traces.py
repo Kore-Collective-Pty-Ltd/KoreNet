@@ -12,6 +12,14 @@ SENTINEL_URL = os.getenv("SENTINEL_GRPC_URL", "https://sentinel.korenet.cloud:44
 SENTINEL_BEARER = os.getenv("SENTINEL_BEARER")
 SENTINEL_MODE = os.getenv("SENTINEL_MODE", "rest")
 
+LEVEL_PRESETS = {
+    "standard": ["hummingbird:3", "sniffsniff:3", "ledger:3"],
+    "deep": ["hummingbird:4", "sniffsniff:4", "ledger:5"],
+    "downstream": ["ledger:deep", "sniffsniff:5"],
+}
+def preset_levels(name: str) -> List[str]:
+    return LEVEL_PRESETS.get(name, LEVEL_PRESETS["standard"])
+
 def _disabled_response(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any]:
     return {
         "status": "disabled",
