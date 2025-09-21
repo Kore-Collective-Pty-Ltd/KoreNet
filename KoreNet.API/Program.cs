@@ -335,6 +335,8 @@ builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.
 builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
+builder.Services.AddScoped<KoreNet.API.Services.IBitcoinValidatorService, KoreNet.API.Services.BitcoinValidatorService>();
+
 
 builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
 builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>();
