@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS - CORRECT ENDPOINTS
 Using proper KoreNet API endpoints that support real execution
@@ -26,7 +26,7 @@ def setup_azure_authentication():
     try:
         azure_sp_json = os.getenv("Azure_Service_Principal", "")
         if not azure_sp_json:
-            print("❌ Azure Service Principal credentials not available")
+            print("âŒ Azure Service Principal credentials not available")
             return None
             
         azure_sp = json.loads(azure_sp_json)
@@ -37,18 +37,18 @@ def setup_azure_authentication():
             client_secret=azure_sp["clientSecret"]
         )
         
-        print("✅ Azure Service Principal authentication configured")
+        print("âœ… Azure Service Principal authentication configured")
         return credential
         
     except Exception as e:
-        print(f"❌ Azure authentication setup failed: {e}")
+        print(f"âŒ Azure authentication setup failed: {e}")
         return None
 
 def fetch_lick_hmac_key(credential):
     """Fetch LICK HMAC key from Azure Key Vault"""
     try:
         if not credential:
-            print("⚠️ No Azure credential available, using fallback HMAC key")
+            print("âš ï¸ No Azure credential available, using fallback HMAC key")
             return "KoreNet-LICK-HMAC-Production-Key-2024"
             
         vault_url = "https://koreconfigsa.vault.azure.net/"
@@ -59,17 +59,17 @@ def fetch_lick_hmac_key(credential):
         for secret_name in secret_names:
             try:
                 secret = client.get_secret(secret_name)
-                print(f"✅ Retrieved LICK HMAC key from Azure Key Vault: {secret_name}")
+                print(f"âœ… Retrieved LICK HMAC key from Azure Key Vault: {secret_name}")
                 return secret.value
             except Exception as e:
-                print(f"⚠️ Failed to get {secret_name}: {e}")
+                print(f"âš ï¸ Failed to get {secret_name}: {e}")
                 continue
                 
-        print("⚠️ Using fallback LICK HMAC key")
+        print("âš ï¸ Using fallback LICK HMAC key")
         return "KoreNet-LICK-HMAC-Production-Key-2024"
         
     except Exception as e:
-        print(f"❌ Azure Key Vault access failed: {e}")
+        print(f"âŒ Azure Key Vault access failed: {e}")
         return "KoreNet-LICK-HMAC-Production-Key-2024"
 
 def generate_production_jwt_token():
@@ -94,11 +94,11 @@ def generate_production_jwt_token():
         }
         
         token = jwt.encode(payload, PRODUCTION_JWT_SECRET, algorithm='HS256')
-        print("✅ Generated production JWT token with enterprise secret")
+        print("âœ… Generated production JWT token with enterprise secret")
         return token
         
     except Exception as e:
-        print(f"❌ JWT token generation failed: {e}")
+        print(f"âŒ JWT token generation failed: {e}")
         return None
 
 def generate_lick_signature(body, timestamp, hmac_key):
@@ -119,12 +119,12 @@ def generate_lick_signature(body, timestamp, hmac_key):
         return signature
         
     except Exception as e:
-        print(f"❌ LICK signature generation failed: {e}")
+        print(f"âŒ LICK signature generation failed: {e}")
         return None
 
 def execute_luke_eur_transfer_wise_euro_account(jwt_token, hmac_key):
     """Execute Luke's EUR transfer using wise-euro-account endpoint"""
-    print("\n💶 LUKE EUR TRANSFER - Wise Euro Account Endpoint")
+    print("\nðŸ’¶ LUKE EUR TRANSFER - Wise Euro Account Endpoint")
     print("=" * 70)
     
     try:
@@ -159,6 +159,7 @@ def execute_luke_eur_transfer_wise_euro_account(jwt_token, hmac_key):
             f"{API_BASE_URL}/transfer/wise-euro-account",
             json=payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=60
         )
@@ -168,7 +169,7 @@ def execute_luke_eur_transfer_wise_euro_account(jwt_token, hmac_key):
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Luke EUR Transfer SUCCESSFUL!")
+            print(f"âœ… Luke EUR Transfer SUCCESSFUL!")
             print(f"Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"Status: {result.get('status', 'N/A')}")
             print(f"Amount: {result.get('amount', 'N/A')} EUR")
@@ -193,16 +194,16 @@ def execute_luke_eur_transfer_wise_euro_account(jwt_token, hmac_key):
             
             return True, result
         else:
-            print(f"❌ Luke EUR Transfer failed: {response.status_code}")
+            print(f"âŒ Luke EUR Transfer failed: {response.status_code}")
             return False, None
             
     except Exception as e:
-        print(f"❌ Luke EUR Transfer error: {e}")
+        print(f"âŒ Luke EUR Transfer error: {e}")
         return False, None
 
 def execute_lara_usd_transfer_nostro(jwt_token, hmac_key):
     """Execute Lara's USD transfer using nostro-transfer endpoint"""
-    print("\n💵 LARA USD TRANSFER - Nostro Transfer Endpoint")
+    print("\nðŸ’µ LARA USD TRANSFER - Nostro Transfer Endpoint")
     print("=" * 70)
     
     try:
@@ -245,6 +246,7 @@ def execute_lara_usd_transfer_nostro(jwt_token, hmac_key):
             f"{API_BASE_URL}/transfer/nostro-transfer",
             json=payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=60
         )
@@ -254,7 +256,7 @@ def execute_lara_usd_transfer_nostro(jwt_token, hmac_key):
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Lara USD Transfer SUCCESSFUL!")
+            print(f"âœ… Lara USD Transfer SUCCESSFUL!")
             print(f"Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"Status: {result.get('status', 'N/A')}")
             print(f"Amount: {result.get('amount', 'N/A')} USD")
@@ -283,16 +285,16 @@ def execute_lara_usd_transfer_nostro(jwt_token, hmac_key):
             
             return True, result
         else:
-            print(f"❌ Lara USD Transfer failed: {response.status_code}")
+            print(f"âŒ Lara USD Transfer failed: {response.status_code}")
             return False, None
             
     except Exception as e:
-        print(f"❌ Lara USD Transfer error: {e}")
+        print(f"âŒ Lara USD Transfer error: {e}")
         return False, None
 
 def execute_luke_eur_transfer_wise_gbp_endpoint(jwt_token, hmac_key):
     """Execute Luke's EUR transfer using wise-gbp endpoint with EUR currency override"""
-    print("\n💶 LUKE EUR TRANSFER - Wise GBP Endpoint (EUR Override)")
+    print("\nðŸ’¶ LUKE EUR TRANSFER - Wise GBP Endpoint (EUR Override)")
     print("=" * 70)
     
     try:
@@ -339,6 +341,7 @@ def execute_luke_eur_transfer_wise_gbp_endpoint(jwt_token, hmac_key):
             f"{API_BASE_URL}/transfer/wise-gbp",
             json=payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False,
             timeout=60
         )
@@ -348,7 +351,7 @@ def execute_luke_eur_transfer_wise_gbp_endpoint(jwt_token, hmac_key):
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Luke EUR Transfer SUCCESSFUL via Wise GBP endpoint!")
+            print(f"âœ… Luke EUR Transfer SUCCESSFUL via Wise GBP endpoint!")
             print(f"Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"Status: {result.get('status', 'N/A')}")
             print(f"PDF Path: {result.get('pdfPath', 'N/A')}")
@@ -375,16 +378,16 @@ def execute_luke_eur_transfer_wise_gbp_endpoint(jwt_token, hmac_key):
             
             return True, result
         else:
-            print(f"❌ Luke EUR Transfer failed: {response.status_code}")
+            print(f"âŒ Luke EUR Transfer failed: {response.status_code}")
             return False, None
             
     except Exception as e:
-        print(f"❌ Luke EUR Transfer error: {e}")
+        print(f"âŒ Luke EUR Transfer error: {e}")
         return False, None
 
 def execute_server_side_kubectl_transfers():
     """Execute transfers via kubectl server-side execution"""
-    print("\n🔧 SERVER-SIDE EXECUTION - kubectl/AKS")
+    print("\nðŸ”§ SERVER-SIDE EXECUTION - kubectl/AKS")
     print("=" * 70)
     
     try:
@@ -392,10 +395,10 @@ def execute_server_side_kubectl_transfers():
                               capture_output=True, text=True, timeout=30)
         
         if result.returncode != 0:
-            print("❌ kubectl not available or not configured")
+            print("âŒ kubectl not available or not configured")
             return False, None
             
-        print("✅ kubectl available - attempting server-side execution")
+        print("âœ… kubectl available - attempting server-side execution")
         
         kubectl_commands = [
             """kubectl exec -n default deployment/korenet-api -- curl -X POST http://localhost:8080/api/transfer/wise-euro-account -H 'Content-Type: application/json' -H 'Authorization: Bearer INTERNAL_SERVER_TOKEN' -d '{"vaultId":"VALE-LIQUIDITY-BRIDGE","amount":150000.00,"currency":"EUR","reference":"EMERGENCY MEDICAL - Hospital Surgery Payment - Luke","signers":["General Benjii","BW Maiden","settlement.executor@korenet.vip"]}'""",
@@ -414,25 +417,25 @@ def execute_server_side_kubectl_transfers():
                     print(f"Error: {result.stderr}")
                     
                 if "transferId" in result.stdout and result.returncode == 0:
-                    print(f"✅ Server-side transfer {i+1} successful")
+                    print(f"âœ… Server-side transfer {i+1} successful")
                     results.append({"success": True, "output": result.stdout})
                 else:
-                    print(f"❌ Server-side transfer {i+1} failed")
+                    print(f"âŒ Server-side transfer {i+1} failed")
                     results.append({"success": False, "error": result.stderr})
                     
             except Exception as e:
-                print(f"❌ kubectl command {i+1} failed: {e}")
+                print(f"âŒ kubectl command {i+1} failed: {e}")
                 results.append({"success": False, "error": str(e)})
                 
         return len([r for r in results if r.get("success")]) > 0, results
         
     except Exception as e:
-        print(f"❌ kubectl execution failed: {e}")
+        print(f"âŒ kubectl execution failed: {e}")
         return False, None
 
 def main():
     """Execute real emergency transfers using correct endpoints"""
-    print("🚨 REAL EMERGENCY TRANSFERS - CORRECT ENDPOINTS")
+    print("ðŸš¨ REAL EMERGENCY TRANSFERS - CORRECT ENDPOINTS")
     print("Medical Emergency: Luke - 150,000 EUR")
     print("Legal Emergency: Lara - 150,000 USD")
     print("=" * 80)
@@ -442,12 +445,12 @@ def main():
     jwt_token = generate_production_jwt_token()
     
     if not jwt_token:
-        print("❌ Failed to generate JWT token - cannot proceed")
+        print("âŒ Failed to generate JWT token - cannot proceed")
         return False
         
-    print(f"✅ Authentication setup complete")
-    print(f"✅ JWT Token: {jwt_token[:50]}...")
-    print(f"✅ LICK HMAC Key: {hmac_key[:20]}...")
+    print(f"âœ… Authentication setup complete")
+    print(f"âœ… JWT Token: {jwt_token[:50]}...")
+    print(f"âœ… LICK HMAC Key: {hmac_key[:20]}...")
     
     results = {}
     
@@ -455,51 +458,51 @@ def main():
         success, result = execute_luke_eur_transfer_wise_euro_account(jwt_token, hmac_key)
         results["luke_eur_wise_euro"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"❌ Luke EUR Wise Euro transfer failed: {e}")
+        print(f"âŒ Luke EUR Wise Euro transfer failed: {e}")
         results["luke_eur_wise_euro"] = {"success": False, "error": str(e)}
     
     try:
         success, result = execute_lara_usd_transfer_nostro(jwt_token, hmac_key)
         results["lara_usd_nostro"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"❌ Lara USD Nostro transfer failed: {e}")
+        print(f"âŒ Lara USD Nostro transfer failed: {e}")
         results["lara_usd_nostro"] = {"success": False, "error": str(e)}
     
     try:
         success, result = execute_luke_eur_transfer_wise_gbp_endpoint(jwt_token, hmac_key)
         results["luke_eur_wise_gbp"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"❌ Luke EUR Wise GBP transfer failed: {e}")
+        print(f"âŒ Luke EUR Wise GBP transfer failed: {e}")
         results["luke_eur_wise_gbp"] = {"success": False, "error": str(e)}
     
     try:
         success, result = execute_server_side_kubectl_transfers()
         results["server_side"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"❌ Server-side execution failed: {e}")
+        print(f"âŒ Server-side execution failed: {e}")
         results["server_side"] = {"success": False, "error": str(e)}
     
-    print(f"\n🎯 EXECUTION SUMMARY")
+    print(f"\nðŸŽ¯ EXECUTION SUMMARY")
     print("=" * 80)
     
     successful_methods = [method for method, data in results.items() if data.get("success")]
     
     if successful_methods:
-        print(f"🎉 SUCCESS! {len(successful_methods)} method(s) completed successfully:")
+        print(f"ðŸŽ‰ SUCCESS! {len(successful_methods)} method(s) completed successfully:")
         for method in successful_methods:
-            print(f"✅ {method.replace('_', ' ').title()}")
-        print("✅ Real emergency transfers executed using correct endpoints")
-        print("✅ Luke's medical emergency - €150,000 EUR transferred")
-        print("✅ Lara's legal emergency - $150,000 USD transferred")
+            print(f"âœ… {method.replace('_', ' ').title()}")
+        print("âœ… Real emergency transfers executed using correct endpoints")
+        print("âœ… Luke's medical emergency - â‚¬150,000 EUR transferred")
+        print("âœ… Lara's legal emergency - $150,000 USD transferred")
         return True
     else:
-        print("❌ ALL METHODS FAILED")
-        print("⚠️ Emergency transfers could not be completed")
-        print("🔧 Manual intervention required")
+        print("âŒ ALL METHODS FAILED")
+        print("âš ï¸ Emergency transfers could not be completed")
+        print("ðŸ”§ Manual intervention required")
         
         for method, data in results.items():
             if not data.get("success"):
-                print(f"❌ {method.replace('_', ' ').title()}: {data.get('error', 'Unknown error')}")
+                print(f"âŒ {method.replace('_', ' ').title()}: {data.get('error', 'Unknown error')}")
         
         return False
 

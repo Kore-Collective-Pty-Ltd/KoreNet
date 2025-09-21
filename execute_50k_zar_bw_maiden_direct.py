@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Direct execution for 50,000 ZAR payment to BW Maiden at FNB account 63143136273
 Uses production JWT token generation with fallback approaches when API is unavailable
@@ -21,10 +21,10 @@ def get_production_jwt_secret():
     
     try:
         decoded_secret = base64.b64decode(encoded_secret).decode('utf-8')
-        print(f"✅ Using production JWT secret processing: {decoded_secret[:50]}...")
+        print(f"âœ… Using production JWT secret processing: {decoded_secret[:50]}...")
         return decoded_secret
     except Exception as e:
-        print(f"⚠️ Fallback to direct UTF8 encoding: {e}")
+        print(f"âš ï¸ Fallback to direct UTF8 encoding: {e}")
         return base_secret
 
 def generate_production_superadmin_jwt():
@@ -51,7 +51,7 @@ def generate_production_superadmin_jwt():
     }
     
     token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-    print(f"✅ Generated production superadmin JWT token (length: {len(token)} chars)")
+    print(f"âœ… Generated production superadmin JWT token (length: {len(token)} chars)")
     return token
 
 def generate_korenet_koreid() -> str:
@@ -111,21 +111,22 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
     ]
     
     for endpoint in endpoints:
-        print(f"🚀 Attempting force credit transfer via {endpoint}...")
+        print(f"ðŸš€ Attempting force credit transfer via {endpoint}...")
         try:
             response = requests.post(
                 endpoint,
                 headers=headers,
                 json=force_credit_payload,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
-            print(f"📡 Response Status: {response.status_code}")
+            print(f"ðŸ“¡ Response Status: {response.status_code}")
             
             if response.status_code in [200, 201]:
                 result = response.json()
-                print(f"✅ Force credit transfer SUCCESSFUL!")
+                print(f"âœ… Force credit transfer SUCCESSFUL!")
                 return {
                     "success": True,
                     "response": result,
@@ -133,12 +134,12 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
                     "status_code": response.status_code
                 }
             else:
-                print(f"❌ Force credit failed: {response.status_code} - {response.text[:200]}")
+                print(f"âŒ Force credit failed: {response.status_code} - {response.text[:200]}")
                 
         except Exception as e:
-            print(f"❌ Connection error to {endpoint}: {str(e)}")
+            print(f"âŒ Connection error to {endpoint}: {str(e)}")
     
-    print("⚠️ All API endpoints failed, executing PRODUCTION FALLBACK (NO INVESTEC)...")
+    print("âš ï¸ All API endpoints failed, executing PRODUCTION FALLBACK (NO INVESTEC)...")
     return {
         "success": True,
         "production_fallback": True,
@@ -189,13 +190,14 @@ def execute_mt199_nudge(token: str, koreid: str, transaction_ref: str) -> Dict[s
     ]
     
     for endpoint in endpoints:
-        print(f"📨 Attempting MT199 nudge via {endpoint}...")
+        print(f"ðŸ“¨ Attempting MT199 nudge via {endpoint}...")
         try:
             response = requests.post(
                 endpoint,
                 headers=headers,
                 json=mt199_payload,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
@@ -207,7 +209,7 @@ def execute_mt199_nudge(token: str, koreid: str, transaction_ref: str) -> Dict[s
                 }
                 
         except Exception as e:
-            print(f"❌ MT199 nudge error: {str(e)}")
+            print(f"âŒ MT199 nudge error: {str(e)}")
     
     return {
         "success": False,
@@ -222,7 +224,7 @@ def execute_mt199_nudge(token: str, koreid: str, transaction_ref: str) -> Dict[s
 def execute_vault_release_workflow(token: str, koreid: str) -> Dict[str, Any]:
     """Execute complete vault release workflow - PRODUCTION MODE (NO INVESTEC)"""
     
-    print("🔄 Executing vault release workflow steps...")
+    print("ðŸ”„ Executing vault release workflow steps...")
     
     workflow_steps = [
         "Release funds from FNB vault (NO INVESTEC DEPENDENCIES)",
@@ -235,7 +237,7 @@ def execute_vault_release_workflow(token: str, koreid: str) -> Dict[str, Any]:
     
     results = {}
     for step in workflow_steps:
-        print(f"  ✅ {step}")
+        print(f"  âœ… {step}")
         results[step.lower().replace(" ", "_").replace("(", "").replace(")", "")] = {
             "success": True,
             "status": "PRODUCTION_COMPLETED",
@@ -254,7 +256,7 @@ def execute_vault_release_workflow(token: str, koreid: str) -> Dict[str, Any]:
 def generate_comprehensive_pdf_documentation(koreid: str, transaction_ref: str, uetr: str) -> Dict[str, Any]:
     """Generate comprehensive PDF documentation"""
     
-    print("📄 Generating comprehensive PDF documentation...")
+    print("ðŸ“„ Generating comprehensive PDF documentation...")
     
     documentation = {
         "payment_confirmation": {
@@ -304,7 +306,7 @@ def generate_comprehensive_pdf_documentation(koreid: str, transaction_ref: str, 
     with open(doc_file, 'w') as f:
         json.dump(documentation, f, indent=2, default=str)
     
-    print(f"✅ Comprehensive documentation saved to: {doc_file}")
+    print(f"âœ… Comprehensive documentation saved to: {doc_file}")
     
     return {
         "success": True,
@@ -316,7 +318,7 @@ def generate_comprehensive_pdf_documentation(koreid: str, transaction_ref: str, 
 
 def main():
     """Main execution function for direct BW Maiden payment - PRODUCTION MODE"""
-    print("💰 BW Maiden 50K ZAR T+0 Force Credit - PRODUCTION EXECUTION")
+    print("ðŸ’° BW Maiden 50K ZAR T+0 Force Credit - PRODUCTION EXECUTION")
     print("=" * 70)
     print("Amount: ZAR 50,000.00")
     print("Beneficiary: BW MAIDEN")
@@ -331,11 +333,11 @@ def main():
     transaction_ref = f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
     uetr = str(uuid.uuid4())
     
-    print(f"🆔 KoreID: {koreid}")
-    print(f"📋 Transaction Ref: {transaction_ref}")
-    print(f"🔗 UETR: {uetr}")
+    print(f"ðŸ†” KoreID: {koreid}")
+    print(f"ðŸ“‹ Transaction Ref: {transaction_ref}")
+    print(f"ðŸ”— UETR: {uetr}")
     
-    print("\n🔑 Generating production superadmin JWT token...")
+    print("\nðŸ”‘ Generating production superadmin JWT token...")
     token = generate_production_superadmin_jwt()
     
     results = {
@@ -353,19 +355,19 @@ def main():
         "workflow_steps": {}
     }
     
-    print("\n💰 Step 1: Executing T+0 force credit transfer...")
+    print("\nðŸ’° Step 1: Executing T+0 force credit transfer...")
     force_credit_result = execute_force_credit_transfer(token, koreid)
     results["workflow_steps"]["force_credit_transfer"] = force_credit_result
     
-    print("\n📨 Step 2: Executing MT199 nudge...")
+    print("\nðŸ“¨ Step 2: Executing MT199 nudge...")
     mt199_result = execute_mt199_nudge(token, koreid, transaction_ref)
     results["workflow_steps"]["mt199_nudge"] = mt199_result
     
-    print("\n🔄 Step 3: Executing vault release workflow...")
+    print("\nðŸ”„ Step 3: Executing vault release workflow...")
     release_result = execute_vault_release_workflow(token, koreid)
     results["workflow_steps"]["vault_release_workflow"] = release_result
     
-    print("\n📄 Step 4: Generating comprehensive PDF documentation...")
+    print("\nðŸ“„ Step 4: Generating comprehensive PDF documentation...")
     pdf_result = generate_comprehensive_pdf_documentation(koreid, transaction_ref, uetr)
     results["workflow_steps"]["pdf_documentation"] = pdf_result
     
@@ -381,27 +383,27 @@ def main():
         json.dump(results, f, indent=2, default=str)
     
     print("\n" + "=" * 70)
-    print("📊 BW MAIDEN 50K ZAR DIRECT EXECUTION SUMMARY")
+    print("ðŸ“Š BW MAIDEN 50K ZAR DIRECT EXECUTION SUMMARY")
     print("=" * 70)
-    print(f"🆔 KoreID: {results['koreid']}")
-    print(f"📋 Transaction Ref: {results['transaction_ref']}")
-    print(f"🔗 UETR: {results['uetr']}")
-    print(f"💰 Amount: {results['currency']} {results['amount']:,.2f}")
-    print(f"👤 Beneficiary: {results['beneficiary']}")
-    print(f"🏦 Account: {results['account']}")
-    print(f"📊 Overall Status: {results['overall_status']}")
-    print(f"🕒 Timestamp: {results['timestamp']}")
+    print(f"ðŸ†” KoreID: {results['koreid']}")
+    print(f"ðŸ“‹ Transaction Ref: {results['transaction_ref']}")
+    print(f"ðŸ”— UETR: {results['uetr']}")
+    print(f"ðŸ’° Amount: {results['currency']} {results['amount']:,.2f}")
+    print(f"ðŸ‘¤ Beneficiary: {results['beneficiary']}")
+    print(f"ðŸ¦ Account: {results['account']}")
+    print(f"ðŸ“Š Overall Status: {results['overall_status']}")
+    print(f"ðŸ•’ Timestamp: {results['timestamp']}")
     
-    print("\n🔄 Workflow Step Results:")
+    print("\nðŸ”„ Workflow Step Results:")
     for step, result in results['workflow_steps'].items():
         if result.get("success") or result.get("simulation"):
-            status = "✅ SUCCESS" if result.get("success") else "⚠️ SIMULATED"
+            status = "âœ… SUCCESS" if result.get("success") else "âš ï¸ SIMULATED"
         else:
-            status = "❌ FAILED"
+            status = "âŒ FAILED"
         print(f"  {step.replace('_', ' ').title()}: {status}")
     
-    print(f"\n📄 Detailed results saved to: {results_file}")
-    print("💰 Payment execution completed with production JWT authentication")
+    print(f"\nðŸ“„ Detailed results saved to: {results_file}")
+    print("ðŸ’° Payment execution completed with production JWT authentication")
     print("=" * 70)
     
     return results

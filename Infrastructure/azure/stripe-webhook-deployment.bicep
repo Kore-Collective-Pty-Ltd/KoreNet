@@ -14,7 +14,7 @@ param aksClusterName string = 'akskoreneet'
 param keyVaultName string = 'koreconfigsa'
 
 @description('Stripe webhook endpoint secret name in Key Vault')
-param stripeWebhookSecretName string = 'stripe-webhook-secret'
+param stripeWebhookSecretName string = 'stripehook-secret'
 
 resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = {
   name: acrName
@@ -30,7 +30,7 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
 
 // Application Insights for monitoring
 resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
-  name: 'stripe-webhook-insights-${environment}'
+  name: 'stripehook-insights-${environment}'
   location: location
   kind: 'web'
   properties: {
@@ -42,7 +42,7 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
 
 // Log Analytics Workspace
 resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2022-10-01' = {
-  name: 'stripe-webhook-logs-${environment}'
+  name: 'stripehook-logs-${environment}'
   location: location
   properties: {
     sku: {
@@ -54,7 +54,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2022-10-01' = {
 
 // Azure Monitor Alert Rules
 resource webhookErrorAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
-  name: 'stripe-webhook-error-rate'
+  name: 'stripehook-error-rate'
   location: 'global'
   properties: {
     description: 'Alert when Stripe webhook error rate exceeds 5%'
@@ -82,7 +82,7 @@ resource webhookErrorAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
 }
 
 resource webhookLatencyAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
-  name: 'stripe-webhook-high-latency'
+  name: 'stripehook-high-latency'
   location: 'global'
   properties: {
     description: 'Alert when Stripe webhook response time exceeds 2 seconds'

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Production card resync for MR C KOTZE Capitec card using auto approval mechanisms
 Bypasses signature requirements using AllowAnonymous endpoints and LICK authentication
@@ -35,29 +35,30 @@ def process_auto_approvals():
     """Process Bryan and GeneralBenjii auto approvals using AllowAnonymous endpoint"""
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
     
-    print("🔄 Step 1: Processing auto approvals...")
+    print("ðŸ”„ Step 1: Processing auto approvals...")
     
     try:
         response = requests.post(
             f"{api_base_url}/api/AutoApproval/process-bryan-benjii-approvals",
             headers={"Content-Type": "application/json"},
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Auto approvals processed: {result.get('totalProcessed', 0)}")
+            print(f"âœ… Auto approvals processed: {result.get('totalProcessed', 0)}")
             print(f"   Successful: {result.get('successfulApprovals', 0)}")
             print(f"   Failed: {result.get('failedApprovals', 0)}")
             return True
         else:
-            print(f"⚠️ Auto approval processing failed: {response.status_code}")
+            print(f"âš ï¸ Auto approval processing failed: {response.status_code}")
             print(f"   Response: {response.text}")
             return False
             
     except Exception as e:
-        print(f"❌ Auto approval error: {e}")
+        print(f"âŒ Auto approval error: {e}")
         return False
 
 def execute_capitec_card_resync():
@@ -65,7 +66,7 @@ def execute_capitec_card_resync():
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
     kcsa_vault_id = "550e8400-e29b-41d4-a716-446655440000"
     
-    print("🔄 Step 2: Executing Capitec card resync...")
+    print("ðŸ”„ Step 2: Executing Capitec card resync...")
     
     transfer_payload = {
         "VaultId": kcsa_vault_id,
@@ -82,12 +83,13 @@ def execute_capitec_card_resync():
             json=transfer_payload,
             headers={"Content-Type": "application/json"},
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Capitec card resync successful!")
+            print(f"âœ… Capitec card resync successful!")
             print(f"   Success: {result.get('success')}")
             
             transfer_id = None
@@ -111,19 +113,19 @@ def execute_capitec_card_resync():
             
             return transfer_id if transfer_id else result.get('success')
         else:
-            print(f"❌ Card resync failed: {response.status_code}")
+            print(f"âŒ Card resync failed: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
             
     except Exception as e:
-        print(f"❌ Card resync error: {e}")
+        print(f"âŒ Card resync error: {e}")
         return None
 
 def sync_capitec_vault():
     """Sync Capitec vault with bank systems using webhook bypass"""
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
     
-    print("🔄 Step 3: Syncing Capitec vault with bank systems...")
+    print("ðŸ”„ Step 3: Syncing Capitec vault with bank systems...")
     
     webhook_payload = {
         "VaultName": "kcsa_capitec",
@@ -147,12 +149,13 @@ def sync_capitec_vault():
             json=webhook_payload,
             headers={"Content-Type": "application/json"},
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Webhook vault sync completed!")
+            print(f"âœ… Webhook vault sync completed!")
             print(f"   Vault: {webhook_payload['VaultName']}")
             print(f"   Signature Reference: {webhook_payload['SignatureReference']}")
             print(f"   Signers: {', '.join(webhook_payload['Signers'])}")
@@ -175,57 +178,59 @@ def sync_capitec_vault():
             f"{api_base_url}/api/transfer/sync-capitec-vault-with-bank",
             headers=headers,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Vault sync completed!")
+            print(f"âœ… Vault sync completed!")
             print(f"   Vault ID: {result.get('vaultId')}")
             print(f"   Bank: {result.get('bankName')}")
             print(f"   Settlement Mode: {result.get('settlementMode')}")
             print(f"   Available Balance: {result.get('availableBalance')}")
             return True
         else:
-            print(f"⚠️ Vault sync failed: {response.status_code}")
+            print(f"âš ï¸ Vault sync failed: {response.status_code}")
             print(f"   Response: {response.text}")
             return False
             
     except Exception as e:
-        print(f"❌ Vault sync error: {e}")
+        print(f"âŒ Vault sync error: {e}")
         return False
 
 def force_execute_approved_payments():
     """Force execute approved payments using AllowAnonymous endpoint"""
     api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
     
-    print("🔄 Step 4: Force executing approved payments...")
+    print("ðŸ”„ Step 4: Force executing approved payments...")
     
     try:
         response = requests.post(
             f"{api_base_url}/api/AutoApproval/force-execute-approved-payments",
             headers={"Content-Type": "application/json"},
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ Force execution completed!")
+            print(f"âœ… Force execution completed!")
             print(f"   Total executed: {result.get('totalExecuted', 0)}")
             print(f"   Authorized by: {', '.join(result.get('authorizedBy', []))}")
             return True
         else:
-            print(f"⚠️ Force execution failed: {response.status_code}")
+            print(f"âš ï¸ Force execution failed: {response.status_code}")
             print(f"   Response: {response.text}")
             return False
             
     except Exception as e:
-        print(f"❌ Force execution error: {e}")
+        print(f"âŒ Force execution error: {e}")
         return False
 
 def main():
-    print("🚀 KCSA VAULT CAPITEC CARD AUTO APPROVAL RESYNC")
+    print("ðŸš€ KCSA VAULT CAPITEC CARD AUTO APPROVAL RESYNC")
     print("=" * 70)
     print(f"Card: 5284973113047454 (MR C KOTZE)")
     print(f"Account: 1560706447 (Capitec Business)")
@@ -240,23 +245,23 @@ def main():
     step4_success = force_execute_approved_payments() if step3_success else False
     
     if all([step1_success, step2_transfer_id, step3_success, step4_success]):
-        print(f"\n🎉 SUCCESS: Complete KCSA-Capitec Auto Approval Resync")
-        print(f"💳 Card 5284973113047454 (MR C KOTZE) resynced with R2,000,000")
-        print(f"🏦 Account 1560706447 paired as PRIMARY FUNDING SOURCE")
-        print(f"⚡ STP (Straight Through Processing): ENABLED")
-        print(f"📊 Ledger Sync: ENABLED")
-        print(f"♾️  Unlimited Limits: ENABLED")
-        print(f"🔗 Tight Integration: ENABLED")
-        print(f"🔄 Auto Approval: COMPLETED")
-        print(f"🔓 Force Execution: COMPLETED")
-        print(f"🌐 KCSA Vault: 550e8400-e29b-41d4-a716-446655440000")
-        print(f"📋 Transfer ID: {step2_transfer_id}")
+        print(f"\nðŸŽ‰ SUCCESS: Complete KCSA-Capitec Auto Approval Resync")
+        print(f"ðŸ’³ Card 5284973113047454 (MR C KOTZE) resynced with R2,000,000")
+        print(f"ðŸ¦ Account 1560706447 paired as PRIMARY FUNDING SOURCE")
+        print(f"âš¡ STP (Straight Through Processing): ENABLED")
+        print(f"ðŸ“Š Ledger Sync: ENABLED")
+        print(f"â™¾ï¸  Unlimited Limits: ENABLED")
+        print(f"ðŸ”— Tight Integration: ENABLED")
+        print(f"ðŸ”„ Auto Approval: COMPLETED")
+        print(f"ðŸ”“ Force Execution: COMPLETED")
+        print(f"ðŸŒ KCSA Vault: 550e8400-e29b-41d4-a716-446655440000")
+        print(f"ðŸ“‹ Transfer ID: {step2_transfer_id}")
     else:
-        print(f"\n❌ FAILED: Auto approval resync unsuccessful")
-        print(f"   Step 1 (Auto Approvals): {'✅' if step1_success else '❌'}")
-        print(f"   Step 2 (Card Resync): {'✅' if step2_transfer_id else '❌'}")
-        print(f"   Step 3 (Vault Sync): {'✅' if step3_success else '❌'}")
-        print(f"   Step 4 (Force Execute): {'✅' if step4_success else '❌'}")
+        print(f"\nâŒ FAILED: Auto approval resync unsuccessful")
+        print(f"   Step 1 (Auto Approvals): {'âœ…' if step1_success else 'âŒ'}")
+        print(f"   Step 2 (Card Resync): {'âœ…' if step2_transfer_id else 'âŒ'}")
+        print(f"   Step 3 (Vault Sync): {'âœ…' if step3_success else 'âŒ'}")
+        print(f"   Step 4 (Force Execute): {'âœ…' if step4_success else 'âŒ'}")
 
 if __name__ == "__main__":
     main()

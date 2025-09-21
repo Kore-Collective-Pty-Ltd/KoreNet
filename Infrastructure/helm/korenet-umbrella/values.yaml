@@ -1,12 +1,11 @@
 saharaIngress:
   enabled: true
 
-
 global:
   imageRegistry: ""
-  imagePullSecrets: []  # Removed duplicates
-  storageClass: ""  # Removed duplicates
-  ingress:  # Removed duplicates
+  imagePullSecrets: []
+  storageClass: ""
+  ingress:
     enabled: true
     annotations:
       kubernetes.io/ingress.class: "nginx"
@@ -26,151 +25,94 @@ global:
           - "*.korenet.vip"
         secretName: wildcardvipcert
 
-  
-  
   domains:
-  openbanking: "openbanking.korenet.cloud"
-  settlement: "settlement.korenet.cloud"
-  onboarding: "onboarding.korenet.cloud"
-  vip: "*.korenet.vip"
-  lick: "lick.korenet.cloud"
-  pulse: "pulse.korenet.cloud"
-  ids: "ids.korenet.cloud"
-  id: "id.korenet.cloud"
-  values: "values.korenet.cloud"
-  rrr: "rrr.korenet.cloud"
-  sahara: "sahara.korenet.cloud"
-  control: "control.korenet.cloud"
-  admin: "admin.korenet.cloud"
-  vault: "vault.korenet.cloud"
-  payments: "payments.korenet.cloud"
-  command: "command.korenet.cloud"
-  korecollective: "api.korecollective.co.za"
-  koretreasury: "koretreasury.korenet.cloud"
-  watchdog: "watchdog.korenet.cloud"
-  doctor: "doctor.korenet.cloud"
-  ledger: "ledger.korenet.cloud"
-  verify: "verify.korenet.cloud"
-  sentinel: "sentinel.korenet.cloud"
-  sentinelapi: "sentinelapi.korenet.cloud"
-  sentinelmobile: "sentinelmobile.korenet.cloud"
-  sentinelweb: "sentinelweb.korenet.cloud"
-  explorer: "explorer.korenet.cloud"
-  audit: "audit.korenet.cloud"
-  bond: "bond.korenet.cloud"
-  crypto: "crypto.korenet.cloud"
-  one: "one.korenet.cloud"
-  globalmesh: "globalmesh.korenet.cloud"
-  governance: "governance.korenet.cloud"
-  compliance: "compliance.korenet.cloud"
-  security: "security.korenet.cloud"
-  quest: "quest.korenet.cloud"
-  keymanager: "keymanager.korenet.cloud"
-  unify: "unify.korenet.cloud"
-  korehq: "korehq.korenet.cloud"
-  docs: "docs.korenet.cloud"
-  charts: "charts.korenet.cloud"
-  service: "service.korenet.cloud"
-  oracle: "oracle.korenet.cloud"
-  korenow: "korenow.korenet.cloud"
-  koredex: "koredex.korenet.cloud"
-  exchange: "exchange.korenet.cloud"
-  treasury: "treasury.korenet.cloud"
-  atomicswap: "atomicswap.korenet.cloud"
-  smartcontract: "smartcontract.korenet.cloud"
-  mesh: "mesh.korenet.cloud"
-  isdo: "isdo.korenet.cloud"
-  flashloan: "flashloan.korenet.cloud"
-  flashmint: "flashmint.korenet.cloud"
-  stripe: "stripe.korenet.cloud"
-  fabric: "fabric.korenet.cloud"
-  openbanking: "openbanking.korenet.cloud"
-  settlement: "settlement.korenet.cloud"
-  onboarding: "onboarding.korenet.cloud"
-  vip: "*.korenet.vip"
-  lick: "lick.korenet.cloud"
-  pulse: "pulse.korenet.cloud"
-  ids: "ids.korenet.cloud"
-  id: "id.korenet.cloud"
-  values: "values.korenet.cloud"
-  rrr: "rrr.korenet.cloud" 
-  sahara: "sahara.korenet.cloud"
-  control: "control.korenet.cloud"
-  admin: "admin.korenet.cloud"
-  vault: "vault.korenet.cloud"
-  payments: "payments.korenet.cloud"
-  command: "command.korenet.cloud"
-  korecollective: "api.korecollective.co.za"
-  koretreasury: "koretreasury.korenet.cloud"
-  watchdog: "watchdog.korenet.cloud"
-  doctor: "doctor.korenet.cloud"
-  ledger: "ledger.korenet.cloud"
-  verify: "verify.korenet.cloud"
-  sentinel: "sentinel.korenet.cloud"
-  sentinelapi: "sentinelapi.korenet.cloud"
-  sentinelmobile: "sentinelmobile.korenet.cloud"
-  sentinelweb: "sentinelweb.korenet.cloud"
-  explorer: "explorer.korenet.cloud"
-  audit: "audit.korenet.cloud"
-  bond: "bond.korenet.cloud"
-  crypto: "crypto.korenet.cloud"
-  one: "one.korenet.cloud"
-  globalmesh: "globalmesh.korenet.cloud"
-  governance: "governance.korenet.cloud"
-  compliance: "compliance.korenet.cloud"
-  security: "security.korenet.cloud"
-  quest: "quest.korenet.cloud"
-  keymanager: "keymanager.korenet.cloud"
-  unify: "unify.korenet.cloud"
-  korehq: "korehq.korenet.cloud"
-  docs: "docs.korenet.cloud"
-  charts: "charts.korenet.cloud"
-  service: "service.korenet.cloud"
-  oracle: "oracle.korenet.cloud"
-  korenow: "korenow.korenet.cloud"
-  koredex: "koredex.korenet.cloud"
-  exchange: "exchange.korenet.cloud"
-  treasury: "treasury.korenet.cloud"
-  atomicswap: "atomicswap.korenet.cloud"
-  smartcontract: "smartcontract.korenet.cloud"
-  mesh: "mesh.korenet.cloud"
-  isdo: "isdo.korenet.cloud"
-  flashloan: "flashloan.korenet.cloud"
-  flashmint: "flashmint.korenet.cloud"
-  stripe: "stripe.korenet.cloud"
-  fabric: "fabric.korenet.cloud"
-    
+    openbanking: "openbanking.korenet.cloud"
+    settlement: "settlement.korenet.cloud"
+    onboarding: "onboarding.korenet.cloud"
+    vip: "*.korenet.vip"
+    lick: "lick.korenet.cloud"
+    pulse: "pulse.korenet.cloud"
+    ids: "ids.korenet.cloud"
+    id: "id.korenet.cloud"
+    values: "values.korenet.cloud"
+    rrr: "rrr.korenet.cloud"
+    sahara: "sahara.korenet.cloud"
+    control: "control.korenet.cloud"
+    admin: "admin.korenet.cloud"
+    vault: "vault.korenet.cloud"
+    payments: "payments.korenet.cloud"
+    command: "command.korenet.cloud"
+    korecollective: "api.korecollective.co.za"
+    koretreasury: "koretreasury.korenet.cloud"
+    watchdog: "watchdog.korenet.cloud"
+    doctor: "doctor.korenet.cloud"
+    ledger: "ledger.korenet.cloud"
+    verify: "verify.korenet.cloud"
+    sentinel: "sentinel.korenet.cloud"
+    sentinelapi: "sentinelapi.korenet.cloud"
+    sentinelmobile: "sentinelmobile.korenet.cloud"
+    sentinelweb: "sentinelweb.korenet.cloud"
+    explorer: "explorer.korenet.cloud"
+    audit: "audit.korenet.cloud"
+    bond: "bond.korenet.cloud"
+    crypto: "crypto.korenet.cloud"
+    one: "one.korenet.cloud"
+    globalmesh: "globalmesh.korenet.cloud"
+    governance: "governance.korenet.cloud"
+    compliance: "compliance.korenet.cloud"
+    security: "security.korenet.cloud"
+    quest: "quest.korenet.cloud"
+    keymanager: "keymanager.korenet.cloud"
+    unify: "unify.korenet.cloud"
+    korehq: "korehq.korenet.cloud"
+    docs: "docs.korenet.cloud"
+    charts: "charts.korenet.cloud"
+    service: "service.korenet.cloud"
+    oracle: "oracle.korenet.cloud"
+    korenow: "korenow.korenet.cloud"
+    koredex: "koredex.korenet.cloud"
+    exchange: "exchange.korenet.cloud"
+    treasury: "treasury.korenet.cloud"
+    atomicswap: "atomicswap.korenet.cloud"
+    smartcontract: "smartcontract.korenet.cloud"
+    mesh: "mesh.korenet.cloud"
+    isdo: "isdo.korenet.cloud"
+    flashloan: "flashloan.korenet.cloud"
+    flashmint: "flashmint.korenet.cloud"
+    stripe: "stripe.korenet.cloud"
+    fabric: "fabric.korenet.cloud"
 
   database:
     host: "postgresql"
     port: 5432
     name: "korenet_fabric"
     username: "korenet"
+
   korevault:
     jwtSecret: ""
     hmacKey: ""
-    
+
   messageBus:
     host: "rabbitmq"
     port: 5672
     username: "korenet"
-    
+
   redis:
     host: "redis-master"
     port: 6379
-    
+
   security:
-    jwtSecret: ""  # Set via environment variable JWT_SECRET
-    encryptionKey: ""  # Set via environment variable ENCRYPTION_KEY
-    
+    jwtSecret: ""
+    encryptionKey: ""
+
   azure:
     vaultUri: "https://koreconfigsa.vault.azure.net"
     managedHSMUri: "https://korenet-managed-hsm.azure.net"
     managedIdentityClientId: ""
-  
+
   blockchain:
     ovexJwtToken: ""
-  
+
   paylockx:
     baseUrl: "https://app-lpbqwbwd.fly.dev"
     apiKey: ""
@@ -179,22 +121,30 @@ global:
     lickConfiguration:
       keySize: 4096
       hardwareProtected: true
-    ...existing code up to the last korenet-api: block...
-    korenet-api:
-      fipsCompliance: "140-3"
-    auditConfiguration:
-      enableBlockchainAnchoring: true
-      auditRetentionDays: 2555
-      merkleTreeDepth: 16
-      blockchainNetwork: "EthereumMainnet"
-      
+
+  korenetApi:
+    fipsCompliance: "140-3"
+
+  auditConfiguration:
+    enableBlockchainAnchoring: true
+    auditRetentionDays: 2555
+    merkleTreeDepth: 16
+    blockchainNetwork: "EthereumMainnet"
+
   controlcenter:
     authToken: ""
 
 korenet-api:
   enabled: true
-  sentinel:
-    enabled: false
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
   env:
     - name: ULL__Enabled
       value: "true"
@@ -210,8 +160,6 @@ korenet-api:
       value: "1.0"
     - name: ULL__BaselRiskWeights__RETAIL
       value: "0.75"
-    ...existing code up to the last security: block...
-    security:
     - name: ULL__DecayLambdas__OVERNIGHT
       value: "0.9"
     - name: ULL__DecayLambdas__SHORT
@@ -220,15 +168,6 @@ korenet-api:
       value: "0.4"
     - name: ULL__DecayLambdas__LONG
       value: "0.1"
-  replicaCount: 1
-  image:
-    repository: korenetsacr.azurecr.io/korenet/api
-    tag: "7.7.7"
-    pullPolicy: Always
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 8080
   sentinel:
     enabled: true
     apkPath: "/app/wwwroot/mobile"
@@ -253,65 +192,9 @@ korenet-api:
           - path: /
             pathType: Prefix
       - host: hooks.korenet.cloud
-      domains:
-        api: "api.korenet.cloud"  # Removed duplicates
-        hooks: "hooks.korenet.cloud"  # Removed duplicates
-        benjii: "benjii.korenet.cloud"  # Removed duplicates
-        openbanking: "openbanking.korenet.cloud"  # Removed duplicates
-        settlement: "settlement.korenet.cloud"  # Removed duplicates
-        onboarding: "onboarding.korenet.cloud"  # Removed duplicates
-        vip: "*.korenet.vip"  # Removed duplicates
-        lick: "lick.korenet.cloud"  # Removed duplicates
-        pulse: "pulse.korenet.cloud"  # Removed duplicates
-        ids: "ids.korenet.cloud"  # Removed duplicates
-        id: "id.korenet.cloud"  # Removed duplicates
-        values: "values.korenet.cloud"  # Removed duplicates
-        rrr: "rrr.korenet.cloud"  # Removed duplicates
-        sahara: "sahara.korenet.cloud"  # Removed duplicates
-        control: "control.korenet.cloud"  # Removed duplicates
-        admin: "admin.korenet.cloud"  # Removed duplicates
-        vault: "vault.korenet.cloud"  # Removed duplicates
-        payments: "payments.korenet.cloud"  # Removed duplicates
-        command: "command.korenet.cloud"  # Removed duplicates
-        korecollective: "api.korecollective.co.za"  # Removed duplicates
-        koretreasury: "koretreasury.korenet.cloud"  # Removed duplicates
-        watchdog: "watchdog.korenet.cloud"  # Removed duplicates
-        doctor: "doctor.korenet.cloud"  # Removed duplicates
-        ledger: "ledger.korenet.cloud"  # Removed duplicates
-        verify: "verify.korenet.cloud"  # Removed duplicates
-        sentinel: "sentinel.korenet.cloud"  # Removed duplicates
-        sentinelapi: "sentinelapi.korenet.cloud"  # Removed duplicates
-        sentinelmobile: "sentinelmobile.korenet.cloud"  # Removed duplicates
-        sentinelweb: "sentinelweb.korenet.cloud"  # Removed duplicates
-        explorer: "explorer.korenet.cloud"  # Removed duplicates
-        audit: "audit.korenet.cloud"  # Removed duplicates
-        bond: "bond.korenet.cloud"  # Removed duplicates
-        crypto: "crypto.korenet.cloud"  # Removed duplicates
-        one: "one.korenet.cloud"  # Removed duplicates
-        globalmesh: "globalmesh.korenet.cloud"  # Removed duplicates
-        governance: "governance.korenet.cloud"  # Removed duplicates
-        compliance: "compliance.korenet.cloud"  # Removed duplicates
-        security: "security.korenet.cloud"  # Removed duplicates
-        quest: "quest.korenet.cloud"  # Removed duplicates
-        keymanager: "keymanager.korenet.cloud"  # Removed duplicates
-        unify: "unify.korenet.cloud"  # Removed duplicates
-        korehq: "korehq.korenet.cloud"  # Removed duplicates
-        docs: "docs.korenet.cloud"  # Removed duplicates
-        charts: "charts.korenet.cloud"  # Removed duplicates
-        service: "service.korenet.cloud"  # Removed duplicates
-        oracle: "oracle.korenet.cloud"  # Removed duplicates
-        korenow: "korenow.korenet.cloud"  # Removed duplicates
-        koredex: "koredex.korenet.cloud"  # Removed duplicates
-        exchange: "exchange.korenet.cloud"  # Removed duplicates
-        treasury: "treasury.korenet.cloud"  # Removed duplicates
-        atomicswap: "atomicswap.korenet.cloud"  # Removed duplicates
-        smartcontract: "smartcontract.korenet.cloud"  # Removed duplicates
-        mesh: "mesh.korenet.cloud"  # Removed duplicates
-        isdo: "isdo.korenet.cloud"  # Removed duplicates
-        flashloan: "flashloan.korenet.cloud"  # Removed duplicates
-        flashmint: "flashmint.korenet.cloud"  # Removed duplicates
-        stripe: "stripe.korenet.cloud"  # Removed duplicates
-        fabric: "fabric.korenet.cloud"  # Removed duplicates
+        paths:
+          - path: /
+            pathType: Prefix
       - host: benjii.korenet.cloud
         paths:
           - path: /
@@ -444,6 +327,54 @@ korenet-api:
           - pulse.korenet.cloud
           - fabric.korenet.cloud
           - ids.korenet.cloud
+          - rrr.korenet.cloud
+          - sahara.korenet.cloud
+          - control.korenet.cloud
+          - onboarding.korenet.cloud
+          - auth.korenet.cloud
+          - chain.korenet.cloud
+          - api.korecollective.co.za
+          - watchdog.korenet.cloud
+          - doctor.korenet.cloud
+          - verify.korenet.cloud
+          - sentinel.korenet.cloud
+          - sentinelapi.korenet.cloud
+          - sentinelmobile.korenet.cloud
+          - sentinelweb.korenet.cloud
+          - explorer.korenet.cloud
+          - audit.korenet.cloud
+          - bond.korenet.cloud
+          - crypto.korenet.cloud
+          - one.korenet.cloud
+          - governance.korenet.cloud
+          - compliance.korenet.cloud
+          - security.korenet.cloud
+          - quest.korenet.cloud
+          - keymanager.korenet.cloud
+          - unify.korenet.cloud
+          - korehq.korenet.cloud
+          - docs.korenet.cloud
+          - charts.korenet.cloud
+          - service.korenet.cloud
+          - oracle.korenet.cloud
+          - koredex.korenet.cloud
+          - exchange.korenet.cloud
+          - isdo.korenet.cloud
+          - flashloan.korenet.cloud
+          - flashmint.korenet.cloud
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
+      cpu: 1000m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
 globalmeshDashboard:
   enabled: true
   image:
@@ -500,8 +431,6 @@ globalmeshDashboard:
           - koredex.korenet.cloud
           - exchange.korenet.cloud
           - treasury.korenet.cloud
-          - governance.korenet.cloud
-          - compliance.korenet.cloud
           - isdo.korenet.cloud
           - flashloan.korenet.cloud
           - flashmint.korenet.cloud
@@ -517,1385 +446,14 @@ globalmeshDashboard:
     minReplicas: 3
     maxReplicas: 10
     targetCPUUtilizationPercentage: 70
-
-korenet-api:
-  enabled: true
-  sentinel:
-    enabled: false
-  env:
-    - name: ULL__Enabled
-      value: "true"
-    - name: ULL__DefaultSigmaQce
-      value: "0.1"
-    - name: ULL__BaselRiskWeights__CASH
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__SOVEREIGN
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__BANK
-      value: "0.2"
-    - name: ULL__BaselRiskWeights__CORPORATE
-      value: "1.0"
-    - name: ULL__BaselRiskWeights__RETAIL
-      value: "0.75"
-    - name: ULL__DecayLambdas__OVERNIGHT
-      value: "0.9"
-    - name: ULL__DecayLambdas__SHORT
-      value: "0.7"
-    - name: ULL__DecayLambdas__MEDIUM
-      value: "0.4"
-    - name: ULL__DecayLambdas__LONG
-      value: "0.1"
-  replicaCount: 1
-  image:
-    repository: korenetsacr.azurecr.io/korenet/api
-    tag: "7.7.7"
-    pullPolicy: Always
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 8080
-  sentinel:
-    enabled: true
-    apkPath: "/app/wwwroot/mobile"
-    apkFiles:
-      - "SentinelMobile-Release-latest.apk"
-      - "SentinelMobile-FullBuild-latest.apk"
-      - "SentinelMobile-RestrictedBuild-latest.apk"
-      - "SentinelMobile-SuperAdmin-latest.apk"
-      - "SentinelMobileApp-20250706-191254.apk"
-      - "SentinelMobileApp-latest.apk"
-  ingress:
-    enabled: true
-    className: "nginx"
-    annotations:
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/enable-http2: "true"
-      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    hosts:
-      - host: api.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: hooks.korenet.cloud
-      domains:
-        api: "api.korenet.cloud"  # Removed duplicates
-        hooks: "hooks.korenet.cloud"  # Removed duplicates
-        benjii: "benjii.korenet.cloud"  # Removed duplicates
-        openbanking: "openbanking.korenet.cloud"  # Removed duplicates
-        settlement: "settlement.korenet.cloud"  # Removed duplicates
-        onboarding: "onboarding.korenet.cloud"  # Removed duplicates
-        vip: "*.korenet.vip"  # Removed duplicates
-        lick: "lick.korenet.cloud"  # Removed duplicates
-        pulse: "pulse.korenet.cloud"  # Removed duplicates
-        ids: "ids.korenet.cloud"  # Removed duplicates
-        id: "id.korenet.cloud"  # Removed duplicates
-        values: "values.korenet.cloud"  # Removed duplicates
-        rrr: "rrr.korenet.cloud"  # Removed duplicates
-        sahara: "sahara.korenet.cloud"  # Removed duplicates
-        control: "control.korenet.cloud"  # Removed duplicates
-        admin: "admin.korenet.cloud"  # Removed duplicates
-        vault: "vault.korenet.cloud"  # Removed duplicates
-        payments: "payments.korenet.cloud"  # Removed duplicates
-        command: "command.korenet.cloud"  # Removed duplicates
-        korecollective: "api.korecollective.co.za"  # Removed duplicates
-        koretreasury: "koretreasury.korenet.cloud"  # Removed duplicates
-        watchdog: "watchdog.korenet.cloud"  # Removed duplicates
-        doctor: "doctor.korenet.cloud"  # Removed duplicates
-        ledger: "ledger.korenet.cloud"  # Removed duplicates
-        verify: "verify.korenet.cloud"  # Removed duplicates
-        sentinel: "sentinel.korenet.cloud"  # Removed duplicates
-        sentinelapi: "sentinelapi.korenet.cloud"  # Removed duplicates
-        sentinelmobile: "sentinelmobile.korenet.cloud"  # Removed duplicates
-        sentinelweb: "sentinelweb.korenet.cloud"  # Removed duplicates
-        explorer: "explorer.korenet.cloud"  # Removed duplicates
-        audit: "audit.korenet.cloud"  # Removed duplicates
-        bond: "bond.korenet.cloud"  # Removed duplicates
-        crypto: "crypto.korenet.cloud"  # Removed duplicates
-        one: "one.korenet.cloud"  # Removed duplicates
-        globalmesh: "globalmesh.korenet.cloud"  # Removed duplicates
-        governance: "governance.korenet.cloud"  # Removed duplicates
-        compliance: "compliance.korenet.cloud"  # Removed duplicates
-        security: "security.korenet.cloud"  # Removed duplicates
-        quest: "quest.korenet.cloud"  # Removed duplicates
-        keymanager: "keymanager.korenet.cloud"  # Removed duplicates
-        unify: "unify.korenet.cloud"  # Removed duplicates
-        korehq: "korehq.korenet.cloud"  # Removed duplicates
-        docs: "docs.korenet.cloud"  # Removed duplicates
-        charts: "charts.korenet.cloud"  # Removed duplicates
-        service: "service.korenet.cloud"  # Removed duplicates
-        oracle: "oracle.korenet.cloud"  # Removed duplicates
-        korenow: "korenow.korenet.cloud"  # Removed duplicates
-        koredex: "koredex.korenet.cloud"  # Removed duplicates
-        exchange: "exchange.korenet.cloud"  # Removed duplicates
-        treasury: "treasury.korenet.cloud"  # Removed duplicates
-        atomicswap: "atomicswap.korenet.cloud"  # Removed duplicates
-        smartcontract: "smartcontract.korenet.cloud"  # Removed duplicates
-        mesh: "mesh.korenet.cloud"  # Removed duplicates
-        isdo: "isdo.korenet.cloud"  # Removed duplicates
-        flashloan: "flashloan.korenet.cloud"  # Removed duplicates
-        flashmint: "flashmint.korenet.cloud"  # Removed duplicates
-        stripe: "stripe.korenet.cloud"  # Removed duplicates
-        fabric: "fabric.korenet.cloud"  # Removed duplicates
-      - host: benjii.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: api.korecollective.co.za
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: watchdog.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: doctor.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: verify.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinel.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelapi.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelmobile.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelweb.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: explorer.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: audit.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: bond.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: crypto.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: one.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: governance.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: compliance.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: security.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: quest.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: keymanager.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: unify.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: korehq.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: docs.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: charts.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: service.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: oracle.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: koredex.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: exchange.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: isdo.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: flashloan.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: flashmint.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: policy.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: reconciliation.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: reports.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: cardzone.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: escrow.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-    tls:
-      - secretName: wildcardcloudcert
-        hosts:
-          - api.korenet.cloud
-          - hooks.korenet.cloud
-          - benjii.korenet.cloud
-          - openbanking.korenet.cloud
-          - settlement.korenet.cloud
-          - lick.korenet.cloud
-          - pulse.korenet.cloud
-          - fabric.korenet.cloud
-          - ids.korenet.cloud
-          - rrr.korenet.cloud
-          - sahara.korenet.cloud
-          - control.korenet.cloud
-          - onboarding.korenet.cloud
-          - auth.korenet.cloud
-          - chain.korenet.cloud
-          - benjii.korenet.cloud
-          - api.korecollective.co.za
-          - watchdog.korenet.cloud
-          - doctor.korenet.cloud
-          - verify.korenet.cloud
-          - sentinel.korenet.cloud
-          - sentinelapi.korenet.cloud
-          - sentinelmobile.korenet.cloud
-          - sentinelweb.korenet.cloud
-          - explorer.korenet.cloud
-          - audit.korenet.cloud
-          - bond.korenet.cloud
-          - crypto.korenet.cloud
-          - one.korenet.cloud
-          - governance.korenet.cloud
-          - compliance.korenet.cloud
-          - security.korenet.cloud
-          - quest.korenet.cloud
-          - keymanager.korenet.cloud
-          - unify.korenet.cloud
-          - korehq.korenet.cloud
-          - docs.korenet.cloud
-          - charts.korenet.cloud
-          - service.korenet.cloud
-          - oracle.korenet.cloud
-          - koredex.korenet.cloud
-          - exchange.korenet.cloud
-          - treasury.korenet.cloud
-          - governance.korenet.cloud
-          - compliance.korenet.cloud
-          - isdo.korenet.cloud
-          - flashloan.korenet.cloud
-          - flashmint.korenet.cloud
-          - policy.korenet.cloud
-          - reconciliation.korenet.cloud
-          - reports.korenet.cloud
-          - cardzone.korenet.cloud
-          - escrow.korenet.cloud
-  resources:
-    limits:
-      cpu: 2000m
-      memory: 2Gi
-    requests:
-      cpu: 1000m
-      memory: 1Gi
-  autoscaling:
-    enabled: true
-    minReplicas: 3
-    maxReplicas: 10
-    targetCPUUtilizationPercentage: 70
-
-korenet-api:
-  enabled: true
-  sentinel:
-    enabled: false
-  env:
-    - name: ULL__Enabled
-      value: "true"
-    - name: ULL__DefaultSigmaQce
-      value: "0.1"
-    - name: ULL__BaselRiskWeights__CASH
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__SOVEREIGN
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__BANK
-      value: "0.2"
-    - name: ULL__BaselRiskWeights__CORPORATE
-      value: "1.0"
-    - name: ULL__BaselRiskWeights__RETAIL
-      value: "0.75"
-    - name: ULL__DecayLambdas__OVERNIGHT
-      value: "0.9"
-    - name: ULL__DecayLambdas__SHORT
-      value: "0.7"
-    - name: ULL__DecayLambdas__MEDIUM
-      value: "0.4"
-    - name: ULL__DecayLambdas__LONG
-      value: "0.1"
-  replicaCount: 1
-  image:
-    repository: korenetsacr.azurecr.io/korenet/api
-    tag: "7.7.7"
-    pullPolicy: Always
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 8080
-  sentinel:
-    enabled: true
-    apkPath: "/app/wwwroot/mobile"
-    apkFiles:
-      - "SentinelMobile-Release-latest.apk"
-      - "SentinelMobile-FullBuild-latest.apk"
-      - "SentinelMobile-RestrictedBuild-latest.apk"
-      - "SentinelMobile-SuperAdmin-latest.apk"
-      - "SentinelMobileApp-20250706-191254.apk"
-      - "SentinelMobileApp-latest.apk"
-  ingress:
-    enabled: true
-    className: "nginx"
-    annotations:
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/enable-http2: "true"
-      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    hosts:
-      - host: api.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: hooks.korenet.cloud
-      domains:
-        api: "api.korenet.cloud"  # Removed duplicates
-        hooks: "hooks.korenet.cloud"  # Removed duplicates
-        benjii: "benjii.korenet.cloud"  # Removed duplicates
-        openbanking: "openbanking.korenet.cloud"  # Removed duplicates
-        settlement: "settlement.korenet.cloud"  # Removed duplicates
-        onboarding: "onboarding.korenet.cloud"  # Removed duplicates
-        vip: "*.korenet.vip"  # Removed duplicates
-        lick: "lick.korenet.cloud"  # Removed duplicates
-        pulse: "pulse.korenet.cloud"  # Removed duplicates
-        ids: "ids.korenet.cloud"  # Removed duplicates
-        id: "id.korenet.cloud"  # Removed duplicates
-        values: "values.korenet.cloud"  # Removed duplicates
-        rrr: "rrr.korenet.cloud"  # Removed duplicates
-        sahara: "sahara.korenet.cloud"  # Removed duplicates
-        control: "control.korenet.cloud"  # Removed duplicates
-        admin: "admin.korenet.cloud"  # Removed duplicates
-        vault: "vault.korenet.cloud"  # Removed duplicates
-        payments: "payments.korenet.cloud"  # Removed duplicates
-        command: "command.korenet.cloud"  # Removed duplicates
-        korecollective: "api.korecollective.co.za"  # Removed duplicates
-        koretreasury: "koretreasury.korenet.cloud"  # Removed duplicates
-        watchdog: "watchdog.korenet.cloud"  # Removed duplicates
-        doctor: "doctor.korenet.cloud"  # Removed duplicates
-        ledger: "ledger.korenet.cloud"  # Removed duplicates
-        verify: "verify.korenet.cloud"  # Removed duplicates
-        sentinel: "sentinel.korenet.cloud"  # Removed duplicates
-        sentinelapi: "sentinelapi.korenet.cloud"  # Removed duplicates
-        sentinelmobile: "sentinelmobile.korenet.cloud"  # Removed duplicates
-        sentinelweb: "sentinelweb.korenet.cloud"  # Removed duplicates
-        explorer: "explorer.korenet.cloud"  # Removed duplicates
-        audit: "audit.korenet.cloud"  # Removed duplicates
-        bond: "bond.korenet.cloud"  # Removed duplicates
-        crypto: "crypto.korenet.cloud"  # Removed duplicates
-        one: "one.korenet.cloud"  # Removed duplicates
-        globalmesh: "globalmesh.korenet.cloud"  # Removed duplicates
-        governance: "governance.korenet.cloud"  # Removed duplicates
-        compliance: "compliance.korenet.cloud"  # Removed duplicates
-        security: "security.korenet.cloud"  # Removed duplicates
-        quest: "quest.korenet.cloud"  # Removed duplicates
-        keymanager: "keymanager.korenet.cloud"  # Removed duplicates
-        unify: "unify.korenet.cloud"  # Removed duplicates
-        korehq: "korehq.korenet.cloud"  # Removed duplicates
-        docs: "docs.korenet.cloud"  # Removed duplicates
-        charts: "charts.korenet.cloud"  # Removed duplicates
-        service: "service.korenet.cloud"  # Removed duplicates
-        oracle: "oracle.korenet.cloud"  # Removed duplicates
-        korenow: "korenow.korenet.cloud"  # Removed duplicates
-        koredex: "koredex.korenet.cloud"  # Removed duplicates
-        exchange: "exchange.korenet.cloud"  # Removed duplicates
-        treasury: "treasury.korenet.cloud"  # Removed duplicates
-        atomicswap: "atomicswap.korenet.cloud"  # Removed duplicates
-        smartcontract: "smartcontract.korenet.cloud"  # Removed duplicates
-        mesh: "mesh.korenet.cloud"  # Removed duplicates
-        isdo: "isdo.korenet.cloud"  # Removed duplicates
-        flashloan: "flashloan.korenet.cloud"  # Removed duplicates
-        flashmint: "flashmint.korenet.cloud"  # Removed duplicates
-        stripe: "stripe.korenet.cloud"  # Removed duplicates
-        fabric: "fabric.korenet.cloud"  # Removed duplicates
-      - host: benjii.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: api.korecollective.co.za
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: watchdog.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: doctor.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: verify.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinel.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelapi.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelmobile.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelweb.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: explorer.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: audit.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: bond.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: crypto.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: one.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: governance.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: compliance.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: security.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: quest.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: keymanager.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: unify.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: korehq.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: docs.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: charts.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: service.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: oracle.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: koredex.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: exchange.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: isdo.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: flashloan.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: flashmint.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-    tls:
-      - secretName: wildcardcloudcert
-        hosts:
-          - api.korenet.cloud
-          - hooks.korenet.cloud
-          - benjii.korenet.cloud
-          - openbanking.korenet.cloud
-          - settlement.korenet.cloud
-          - lick.korenet.cloud
-          - pulse.korenet.cloud
-          - fabric.korenet.cloud
-          - ids.korenet.cloud
-          - rrr.korenet.cloud
-          - sahara.korenet.cloud
-          - control.korenet.cloud
-          - onboarding.korenet.cloud
-          - auth.korenet.cloud
-          - chain.korenet.cloud
-          - benjii.korenet.cloud
-          - api.korecollective.co.za
-          - watchdog.korenet.cloud
-          - doctor.korenet.cloud
-          - verify.korenet.cloud
-          - sentinel.korenet.cloud
-          - sentinelapi.korenet.cloud
-          - sentinelmobile.korenet.cloud
-          - sentinelweb.korenet.cloud
-          - explorer.korenet.cloud
-          - audit.korenet.cloud
-          - bond.korenet.cloud
-          - crypto.korenet.cloud
-          - one.korenet.cloud
-          - governance.korenet.cloud
-          - compliance.korenet.cloud
-          - security.korenet.cloud
-          - quest.korenet.cloud
-          - keymanager.korenet.cloud
-          - unify.korenet.cloud
-          - korehq.korenet.cloud
-          - docs.korenet.cloud
-          - charts.korenet.cloud
-          - service.korenet.cloud
-          - oracle.korenet.cloud
-          - koredex.korenet.cloud
-          - exchange.korenet.cloud
-          - treasury.korenet.cloud
-          - governance.korenet.cloud
-          - compliance.korenet.cloud
-          - isdo.korenet.cloud
-          - flashloan.korenet.cloud
-          - flashmint.korenet.cloud
-  resources:
-    limits:
-      cpu: 2000m
-      memory: 2Gi
-    requests:
-      cpu: 1000m
-      memory: 1Gi
-  autoscaling:
-    enabled: true
-    minReplicas: 3
-    maxReplicas: 10
-    targetCPUUtilizationPercentage: 70
-
-korenet-api:
-  enabled: true
-  sentinel:
-    enabled: false
-  env:
-    - name: ULL__Enabled
-      value: "true"
-    - name: ULL__DefaultSigmaQce
-      value: "0.1"
-    - name: ULL__BaselRiskWeights__CASH
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__SOVEREIGN
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__BANK
-      value: "0.2"
-    - name: ULL__BaselRiskWeights__CORPORATE
-      value: "1.0"
-    - name: ULL__BaselRiskWeights__RETAIL
-      value: "0.75"
-    - name: ULL__DecayLambdas__OVERNIGHT
-      value: "0.9"
-    - name: ULL__DecayLambdas__SHORT
-      value: "0.7"
-    - name: ULL__DecayLambdas__MEDIUM
-      value: "0.4"
-    - name: ULL__DecayLambdas__LONG
-      value: "0.1"
-  replicaCount: 1
-  image:
-    repository: korenetsacr.azurecr.io/korenet/api
-    tag: "7.7.7"
-    pullPolicy: Always
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 8080
-  sentinel:
-    enabled: true
-    apkPath: "/app/wwwroot/mobile"
-    apkFiles:
-      - "SentinelMobile-Release-latest.apk"
-      - "SentinelMobile-FullBuild-latest.apk"
-      - "SentinelMobile-RestrictedBuild-latest.apk"
-      - "SentinelMobile-SuperAdmin-latest.apk"
-      - "SentinelMobileApp-20250706-191254.apk"
-      - "SentinelMobileApp-latest.apk"
-  ingress:
-    enabled: true
-    className: "nginx"
-    annotations:
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/enable-http2: "true"
-      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    hosts:
-      - host: api.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: hooks.korenet.cloud
-      domains:
-        api: "api.korenet.cloud"  # Removed duplicates
-        hooks: "hooks.korenet.cloud"  # Removed duplicates
-        benjii: "benjii.korenet.cloud"  # Removed duplicates
-        openbanking: "openbanking.korenet.cloud"  # Removed duplicates
-        settlement: "settlement.korenet.cloud"  # Removed duplicates
-        onboarding: "onboarding.korenet.cloud"  # Removed duplicates
-        vip: "*.korenet.vip"  # Removed duplicates
-        lick: "lick.korenet.cloud"  # Removed duplicates
-        pulse: "pulse.korenet.cloud"  # Removed duplicates
-        ids: "ids.korenet.cloud"  # Removed duplicates
-        id: "id.korenet.cloud"  # Removed duplicates
-        values: "values.korenet.cloud"  # Removed duplicates
-        rrr: "rrr.korenet.cloud"  # Removed duplicates
-        sahara: "sahara.korenet.cloud"  # Removed duplicates
-        control: "control.korenet.cloud"  # Removed duplicates
-        admin: "admin.korenet.cloud"  # Removed duplicates
-        vault: "vault.korenet.cloud"  # Removed duplicates
-        payments: "payments.korenet.cloud"  # Removed duplicates
-        command: "command.korenet.cloud"  # Removed duplicates
-        korecollective: "api.korecollective.co.za"  # Removed duplicates
-        koretreasury: "koretreasury.korenet.cloud"  # Removed duplicates
-        watchdog: "watchdog.korenet.cloud"  # Removed duplicates
-        doctor: "doctor.korenet.cloud"  # Removed duplicates
-        ledger: "ledger.korenet.cloud"  # Removed duplicates
-        verify: "verify.korenet.cloud"  # Removed duplicates
-        sentinel: "sentinel.korenet.cloud"  # Removed duplicates
-        sentinelapi: "sentinelapi.korenet.cloud"  # Removed duplicates
-        sentinelmobile: "sentinelmobile.korenet.cloud"  # Removed duplicates
-        sentinelweb: "sentinelweb.korenet.cloud"  # Removed duplicates
-        explorer: "explorer.korenet.cloud"  # Removed duplicates
-        audit: "audit.korenet.cloud"  # Removed duplicates
-        bond: "bond.korenet.cloud"  # Removed duplicates
-        crypto: "crypto.korenet.cloud"  # Removed duplicates
-        one: "one.korenet.cloud"  # Removed duplicates
-        globalmesh: "globalmesh.korenet.cloud"  # Removed duplicates
-        governance: "governance.korenet.cloud"  # Removed duplicates
-        compliance: "compliance.korenet.cloud"  # Removed duplicates
-        security: "security.korenet.cloud"  # Removed duplicates
-        quest: "quest.korenet.cloud"  # Removed duplicates
-        keymanager: "keymanager.korenet.cloud"  # Removed duplicates
-        unify: "unify.korenet.cloud"  # Removed duplicates
-        korehq: "korehq.korenet.cloud"  # Removed duplicates
-        docs: "docs.korenet.cloud"  # Removed duplicates
-        charts: "charts.korenet.cloud"  # Removed duplicates
-        service: "service.korenet.cloud"  # Removed duplicates
-        oracle: "oracle.korenet.cloud"  # Removed duplicates
-        korenow: "korenow.korenet.cloud"  # Removed duplicates
-        koredex: "koredex.korenet.cloud"  # Removed duplicates
-        exchange: "exchange.korenet.cloud"  # Removed duplicates
-        treasury: "treasury.korenet.cloud"  # Removed duplicates
-        atomicswap: "atomicswap.korenet.cloud"  # Removed duplicates
-        smartcontract: "smartcontract.korenet.cloud"  # Removed duplicates
-        mesh: "mesh.korenet.cloud"  # Removed duplicates
-        isdo: "isdo.korenet.cloud"  # Removed duplicates
-        flashloan: "flashloan.korenet.cloud"  # Removed duplicates
-        flashmint: "flashmint.korenet.cloud"  # Removed duplicates
-        stripe: "stripe.korenet.cloud"  # Removed duplicates
-        fabric: "fabric.korenet.cloud"  # Removed duplicates
-      - host: benjii.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: api.korecollective.co.za
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: watchdog.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: doctor.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: verify.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinel.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelapi.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelmobile.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelweb.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: explorer.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: audit.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: bond.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: crypto.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: one.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: governance.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: compliance.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: security.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: quest.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: keymanager.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: unify.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: korehq.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: docs.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: charts.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: service.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: oracle.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: koredex.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: exchange.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: isdo.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: flashloan.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: flashmint.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-    tls:
-      - secretName: wildcardcloudcert
-        hosts:
-          - api.korenet.cloud
-          - hooks.korenet.cloud
-          - benjii.korenet.cloud
-          - openbanking.korenet.cloud
-          - settlement.korenet.cloud
-          - lick.korenet.cloud
-          - pulse.korenet.cloud
-          - fabric.korenet.cloud
-          - ids.korenet.cloud
-          - rrr.korenet.cloud
-          - sahara.korenet.cloud
-          - control.korenet.cloud
-          - onboarding.korenet.cloud
-          - auth.korenet.cloud
-          - chain.korenet.cloud
-          - benjii.korenet.cloud
-          - api.korecollective.co.za
-          - watchdog.korenet.cloud
-          - doctor.korenet.cloud
-          - verify.korenet.cloud
-          - sentinel.korenet.cloud
-          - sentinelapi.korenet.cloud
-          - sentinelmobile.korenet.cloud
-          - sentinelweb.korenet.cloud
-          - explorer.korenet.cloud
-          - audit.korenet.cloud
-          - bond.korenet.cloud
-          - crypto.korenet.cloud
-          - one.korenet.cloud
-          - governance.korenet.cloud
-          - compliance.korenet.cloud
-          - security.korenet.cloud
-          - quest.korenet.cloud
-          - keymanager.korenet.cloud
-          - unify.korenet.cloud
-          - korehq.korenet.cloud
-          - docs.korenet.cloud
-          - charts.korenet.cloud
-          - service.korenet.cloud
-          - oracle.korenet.cloud
-          - koredex.korenet.cloud
-          - exchange.korenet.cloud
-          - treasury.korenet.cloud
-          - governance.korenet.cloud
-          - compliance.korenet.cloud
-          - isdo.korenet.cloud
-          - flashloan.korenet.cloud
-          - flashmint.korenet.cloud
-  resources:
-    limits:
-      cpu: 2000m
-      memory: 2Gi
-    requests:
-      cpu: 1000m
-      memory: 1Gi
-  autoscaling:
-    enabled: true
-    minReplicas: 3
-    maxReplicas: 10
-    targetCPUUtilizationPercentage: 70
-
-korenet-api:
-  enabled: true
-  sentinel:
-    enabled: false
-  env:
-    - name: ULL__Enabled
-      value: "true"
-    - name: ULL__DefaultSigmaQce
-      value: "0.1"
-    - name: ULL__BaselRiskWeights__CASH
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__SOVEREIGN
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__BANK
-      value: "0.2"
-    - name: ULL__BaselRiskWeights__CORPORATE
-      value: "1.0"
-    - name: ULL__BaselRiskWeights__RETAIL
-      value: "0.75"
-    - name: ULL__DecayLambdas__OVERNIGHT
-      value: "0.9"
-    - name: ULL__DecayLambdas__SHORT
-      value: "0.7"
-    - name: ULL__DecayLambdas__MEDIUM
-      value: "0.4"
-    - name: ULL__DecayLambdas__LONG
-      value: "0.1"
-  replicaCount: 1
-  image:
-    repository: korenetsacr.azurecr.io/korenet/api
-    tag: "7.7.7"
-    pullPolicy: Always
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 8080
-  sentinel:
-    enabled: true
-    apkPath: "/app/wwwroot/mobile"
-    apkFiles:
-      - "SentinelMobile-Release-latest.apk"
-      - "SentinelMobile-FullBuild-latest.apk"
-      - "SentinelMobile-RestrictedBuild-latest.apk"
-      - "SentinelMobile-SuperAdmin-latest.apk"
-      - "SentinelMobileApp-20250706-191254.apk"
-      - "SentinelMobileApp-latest.apk"
-  ingress:
-    enabled: true
-    className: "nginx"
-    annotations:
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/enable-http2: "true"
-      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    hosts:
-      - host: api.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: hooks.korenet.cloud
-      domains:
-        api: "api.korenet.cloud"  # Removed duplicates
-        hooks: "hooks.korenet.cloud"  # Removed duplicates
-        benjii: "benjii.korenet.cloud"  # Removed duplicates
-        openbanking: "openbanking.korenet.cloud"  # Removed duplicates
-        settlement: "settlement.korenet.cloud"  # Removed duplicates
-        onboarding: "onboarding.korenet.cloud"  # Removed duplicates
-        vip: "*.korenet.vip"  # Removed duplicates
-        lick: "lick.korenet.cloud"  # Removed duplicates
-        pulse: "pulse.korenet.cloud"  # Removed duplicates
-        ids: "ids.korenet.cloud"  # Removed duplicates
-        id: "id.korenet.cloud"  # Removed duplicates
-        values: "values.korenet.cloud"  # Removed duplicates
-        rrr: "rrr.korenet.cloud"  # Removed duplicates
-        sahara: "sahara.korenet.cloud"  # Removed duplicates
-        control: "control.korenet.cloud"  # Removed duplicates
-        admin: "admin.korenet.cloud"  # Removed duplicates
-        vault: "vault.korenet.cloud"  # Removed duplicates
-        payments: "payments.korenet.cloud"  # Removed duplicates
-        command: "command.korenet.cloud"  # Removed duplicates
-        korecollective: "api.korecollective.co.za"  # Removed duplicates
-        koretreasury: "koretreasury.korenet.cloud"  # Removed duplicates
-        watchdog: "watchdog.korenet.cloud"  # Removed duplicates
-        doctor: "doctor.korenet.cloud"  # Removed duplicates
-        ledger: "ledger.korenet.cloud"  # Removed duplicates
-        verify: "verify.korenet.cloud"  # Removed duplicates
-        sentinel: "sentinel.korenet.cloud"  # Removed duplicates
-        sentinelapi: "sentinelapi.korenet.cloud"  # Removed duplicates
-        sentinelmobile: "sentinelmobile.korenet.cloud"  # Removed duplicates
-        sentinelweb: "sentinelweb.korenet.cloud"  # Removed duplicates
-        explorer: "explorer.korenet.cloud"  # Removed duplicates
-        audit: "audit.korenet.cloud"  # Removed duplicates
-        bond: "bond.korenet.cloud"  # Removed duplicates
-        crypto: "crypto.korenet.cloud"  # Removed duplicates
-        one: "one.korenet.cloud"  # Removed duplicates
-        globalmesh: "globalmesh.korenet.cloud"  # Removed duplicates
-        governance: "governance.korenet.cloud"  # Removed duplicates
-        compliance: "compliance.korenet.cloud"  # Removed duplicates
-        security: "security.korenet.cloud"  # Removed duplicates
-        quest: "quest.korenet.cloud"  # Removed duplicates
-        keymanager: "keymanager.korenet.cloud"  # Removed duplicates
-        unify: "unify.korenet.cloud"  # Removed duplicates
-        korehq: "korehq.korenet.cloud"  # Removed duplicates
-        docs: "docs.korenet.cloud"  # Removed duplicates
-        charts: "charts.korenet.cloud"  # Removed duplicates
-        service: "service.korenet.cloud"  # Removed duplicates
-        oracle: "oracle.korenet.cloud"  # Removed duplicates
-        korenow: "korenow.korenet.cloud"  # Removed duplicates
-        koredex: "koredex.korenet.cloud"  # Removed duplicates
-        exchange: "exchange.korenet.cloud"  # Removed duplicates
-        treasury: "treasury.korenet.cloud"  # Removed duplicates
-        atomicswap: "atomicswap.korenet.cloud"  # Removed duplicates
-        smartcontract: "smartcontract.korenet.cloud"  # Removed duplicates
-        mesh: "mesh.korenet.cloud"  # Removed duplicates
-        isdo: "isdo.korenet.cloud"  # Removed duplicates
-        flashloan: "flashloan.korenet.cloud"  # Removed duplicates
-        flashmint: "flashmint.korenet.cloud"  # Removed duplicates
-        stripe: "stripe.korenet.cloud"  # Removed duplicates
-        fabric: "fabric.korenet.cloud"  # Removed duplicates
-      - host: benjii.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: api.korecollective.co.za
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: watchdog.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: doctor.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: verify.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinel.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelapi.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelmobile.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: sentinelweb.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: explorer.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: audit.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: bond.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: crypto.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: one.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: governance.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: compliance.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: security.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: quest.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: keymanager.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: unify.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: korehq.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: docs.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: charts.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: service.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: oracle.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: koredex.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: exchange.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: isdo.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: flashloan.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: flashmint.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-    tls:
-      - secretName: wildcardcloudcert
-        hosts:
-          - api.korenet.cloud
-          - hooks.korenet.cloud
-          - benjii.korenet.cloud
-          - openbanking.korenet.cloud
-          - settlement.korenet.cloud
-          - lick.korenet.cloud
-          - pulse.korenet.cloud
-          - fabric.korenet.cloud
-          - ids.korenet.cloud
-          - rrr.korenet.cloud
-          - sahara.korenet.cloud
-          - control.korenet.cloud
-          - onboarding.korenet.cloud
-          - auth.korenet.cloud
-          - chain.korenet.cloud
-          - benjii.korenet.cloud
-          - api.korecollective.co.za
-          - watchdog.korenet.cloud
-          - doctor.korenet.cloud
-          - verify.korenet.cloud
-          - sentinel.korenet.cloud
-          - sentinelapi.korenet.cloud
-          - sentinelmobile.korenet.cloud
-          - sentinelweb.korenet.cloud
-          - explorer.korenet.cloud
-          - audit.korenet.cloud
-          - bond.korenet.cloud
-          - crypto.korenet.cloud
-          - one.korenet.cloud
-          - governance.korenet.cloud
-          - compliance.korenet.cloud
-          - security.korenet.cloud
-          - quest.korenet.cloud
-          - keymanager.korenet.cloud
-          - unify.korenet.cloud
-          - korehq.korenet.cloud
-          - docs.korenet.cloud
-          - charts.korenet.cloud
-          - service.korenet.cloud
-          - oracle.korenet.cloud
-          - koredex.korenet.cloud
-          - exchange.korenet.cloud
-          - treasury.korenet.cloud
-          - governance.korenet.cloud
-          - compliance.korenet.cloud
-          - isdo.korenet.cloud
-          - flashloan.korenet.cloud
-          - flashmint.korenet.cloud
-  resources:
-    limits:
-      cpu: 2000m
-      memory: 2Gi
-    requests:
-      cpu: 1000m
-      memory: 1Gi
-  autoscaling:
-    enabled: true
-    minReplicas: 3
-    maxReplicas: 10
-    targetCPUUtilizationPercentage: 70
-
-korenet-api:
-  enabled: true
-  sentinel:
-    enabled: false
-  env:
-    - name: ULL__Enabled
-      value: "true"
-    - name: ULL__DefaultSigmaQce
-      value: "0.1"
-    - name: ULL__BaselRiskWeights__CASH
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__SOVEREIGN
-      value: "0.0"
-    - name: ULL__BaselRiskWeights__BANK
-      value: "0.2"
-    - name: ULL__BaselRiskWeights__CORPORATE
-      value: "1.0"
-    - name: ULL__BaselRiskWeights__RETAIL
-      value: "0.75"
-    - name: ULL__DecayLambdas__OVERNIGHT
-      value: "0.9"
-    - name: ULL__DecayLambdas__SHORT
-      value: "0.7"
-    - name: ULL__DecayLambdas__MEDIUM
-      value: "0.4"
-    - name: ULL__DecayLambdas__LONG
-      value: "0.1"
-  replicaCount: 1
-  image:
-    repository: korenetsacr.azurecr.io/korenet/api
-    tag: "7.7.7"
-    pullPolicy: Always
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 8080
-  sentinel:
-    enabled: true
-    apkPath: "/app/wwwroot/mobile"
-    apkFiles:
-      - "SentinelMobile-Release-latest.apk"
-      - "SentinelMobile-FullBuild-latest.apk"
-      - "SentinelMobile-RestrictedBuild-latest.apk"
-      - "SentinelMobile-SuperAdmin-latest.apk"
-      - "SentinelMobileApp-20250706-191254.apk"
-      - "SentinelMobileApp-latest.apk"
-  ingress:
-    enabled: true
-    className: "nginx"
-    annotations:
-      nginx.ingress.kubernetes.io/ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-      nginx.ingress.kubernetes.io/enable-http2: "true"
-      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-    hosts:
-      - host: api.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-      - host: hooks.korenet.cloud
-      domains:
-        api: "api.korenet.cloud"  # Removed duplicates
-        hooks: "hooks.korenet.cloud"  # Removed duplicates
-        benjii: "benjii.korenet.cloud"  # Removed duplicates
-        openbanking: "openbanking.korenet.cloud"  # Removed duplicates
-        settlement: "settlement.korenet.cloud"  # Removed duplicates
-        onboarding: "onboarding.korenet.cloud"  # Removed duplicates
-        vip: "*.korenet.vip"  # Removed duplicates
-        lick: "lick.korenet.cloud"  # Removed duplicates
-        pulse: "pulse.korenet.cloud"  # Removed duplicates
-        ids: "ids.korenet.cloud"  # Removed duplicates
-        id: "id.korenet.cloud"  # Removed duplicates
-        values: "values.korenet.cloud"  # Removed duplicates
-        rrr: "rrr.korenet.cloud"  # Removed duplicates
-        sahara: "sahara.korenet.cloud"  # Removed duplicates
-        control: "control.korenet.cloud"  # Removed duplicates
-        admin: "admin.korenet.cloud"  # Removed duplicates
-        vault: "vault.korenet.cloud"  # Removed duplicates
-        payments: "payments.korenet.cloud"  # Removed duplicates
-        command: "command.korenet.cloud"  # Removed duplicates
-        korecollective: "api.korecollective.co.za"  # Removed duplicates
-        koretreasury: "koretreasury.korenet.cloud"  # Removed duplicates
-        watchdog: "watchdog.korenet.cloud"  # Removed duplicates
-        doctor: "doctor.korenet.cloud"  # Removed duplicates
-        ledger: "ledger.korenet.cloud"  # Removed duplicates
-        verify: "verify.korenet.cloud"  # Removed duplicates
-        sentinel: "sentinel.korenet.cloud"  # Removed duplicates
-        sentinelapi: "sentinelapi.korenet.cloud"  # Removed duplicates
-        sentinelmobile: "sentinelmobile.korenet.cloud"  # Removed duplicates
-        sentinelweb: "sentinelweb.korenet.cloud"  # Removed duplicates
-        explorer: "explorer.korenet.cloud"  # Removed duplicates
-        audit: "audit.korenet.cloud"  # Removed duplicates
-        bond: "bond.korenet.cloud"  # Removed duplicates
-        crypto: "crypto.korenet.cloud"  # Removed duplicates
-        one: "one.korenet.cloud"  # Removed duplicates
-        globalmesh: "globalmesh.korenet.cloud"  # Removed duplicates
-        governance: "governance.korenet.cloud"  # Removed duplicates
-        compliance: "compliance.korenet.cloud"  # Removed duplicates
-        security: "security.korenet.cloud"  # Removed duplicates
-        quest: "quest.korenet.cloud"  # Removed duplicates
-        keymanager: "keymanager.korenet.cloud"  # Removed duplicates
-        unify: "unify.korenet.cloud"  # Removed duplicates
-        korehq: "korehq.korenet.cloud"  # Removed duplicates
-        docs: "docs.korenet.cloud"  # Removed duplicates
-        charts: "charts.korenet.cloud"  # Removed duplicates
-        service: "service.korenet.cloud"  # Removed duplicates
-        oracle: "oracle.korenet.cloud"  # Removed duplicates
-        korenow: "korenow.korenet.cloud"  # Removed duplicates
-        koredex: "koredex.korenet.cloud"  # Removed duplicates
-        exchange: "exchange.korenet.cloud"  # Removed duplicates
-        treasury: "treasury.korenet.cloud"  # Removed duplicates
-        atomicswap: "atomicswap.korenet.cloud"  # Removed duplicates
-        smartcontract:
-    txIndex: true
-    server: true
-    dbcache: 8192
-    maxmempool: 2048
-    maxconnections: 125
-    maxuploadtarget: 0
-    prune: 0
-    assumevalid: 1
-    checkblocks: 6
-    checklevel: 3
-  resources:
-    limits:
-      cpu: 2000m
-      memory: 8Gi
-    requests:
-      cpu: 1000m
-      memory: 4Gi
 
 paylockx-monitor:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/api
-    pullPolicy: IfNotPresent
-    tag: "7.7.7"
     repository: nginx
-    pullPolicy: Always
     tag: "alpine"
+    pullPolicy: Always
   service:
     type: ClusterIP
     port: 80
@@ -1926,13 +484,9 @@ paylockx-monitor:
     limits:
       cpu: 1000m
       memory: 1Gi
-      cpu: 100m
-      memory: 256Mi
     requests:
       cpu: 500m
       memory: 512Mi
-      cpu: 10m
-      memory: 32Mi
   env:
     - name: ENVIRONMENT
       value: "production"
@@ -1942,9 +496,6 @@ paylockx-monitor:
       value: "https://api.korenet.cloud"
   livenessProbe:
     httpGet:
-      path: /health
-      port: 8080
-    initialDelaySeconds: 30
       path: /
       port: 80
     initialDelaySeconds: 10
@@ -1953,8 +504,6 @@ paylockx-monitor:
     failureThreshold: 3
   readinessProbe:
     httpGet:
-      path: /health
-      port: 8080
       path: /
       port: 80
     initialDelaySeconds: 5
@@ -2091,6 +640,7 @@ korerouter:
     requests:
       cpu: 100m
       memory: 512Mi
+
 koretunnel:
   enabled: true
   replicaCount: 2
@@ -2304,6 +854,7 @@ korevault-master:
     requests:
       cpu: 200m
       memory: 512Mi
+
 korevault:
   enabled: true
   api:
@@ -2499,21 +1050,6 @@ stripe-webhook:
     requests:
       cpu: 100m
       memory: 128Mi
-  autoscaling:
-    enabled: true
-    minReplicas: 2
-    maxReplicas: 5
-    targetCPUUtilizationPercentage: 70
-    targetMemoryUtilizationPercentage: 80
-  env:
-    - name: ASPNETCORE_ENVIRONMENT
-      value: "Production"
-    - name: ASPNETCORE_URLS
-      value: "http://0.0.0.0:8080"
-    - name: KORENET_API_URL
-      value: "https://api.korenet.cloud/api/v1"
-    - name: SETTLEMENT_RELAY_URL
-      value: "http://korenet-api:80/api/settlement/relay"
   autoscaling:
     enabled: true
     minReplicas: 2

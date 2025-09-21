@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """
 Check OKX account balance to verify available Bitcoin for internal transfer
+
+WARNING / TODO:
+- This script generates a production JWT and calls the `api.korenet.cloud` API.
+- Avoid generating real production tokens in diagnostics. Use a dev/staging token
+    or the internal gRPC Fabric test endpoints for safe checks.
 """
 
 import requests

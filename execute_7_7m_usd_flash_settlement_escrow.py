@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 7.7M USD Flash Settlement with Force Credit to Escrow Account
 Includes T+0 settlement, MT199 nudge, vault release workflow, and comprehensive documentation
@@ -73,7 +73,7 @@ def generate_transaction_reference():
 
 def execute_force_credit_7_7m_usd():
     """Execute 7.7M USD force credit to escrow account with T+0 settlement"""
-    logger.info("⚡ EXECUTING 7.7M USD FORCE CREDIT TO ESCROW ACCOUNT")
+    logger.info("âš¡ EXECUTING 7.7M USD FORCE CREDIT TO ESCROW ACCOUNT")
     
     kore_id = generate_kore_id()
     transaction_ref = generate_transaction_reference()
@@ -109,7 +109,7 @@ def execute_force_credit_7_7m_usd():
     
     headers = get_auth_headers()
     
-    logger.info(f"📋 Force Credit Details:")
+    logger.info(f"ðŸ“‹ Force Credit Details:")
     logger.info(f"   KoreID: {kore_id}")
     logger.info(f"   Amount: ${force_credit_payload['totalAmount']:,.2f} {force_credit_payload['currency']}")
     logger.info(f"   Escrow ID: {ESCROW_CONFIG['escrow_id']}")
@@ -119,11 +119,12 @@ def execute_force_credit_7_7m_usd():
     
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
     
     try:
         if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
-            logger.info("⚠️ MOCK MODE: Simulating force credit execution...")
+            logger.info("âš ï¸ MOCK MODE: Simulating force credit execution...")
             result = {
                 "success": True,
                 "executionReference": f"FC_URGENT_{datetime.now().strftime('%Y%m%d')}_{kore_id[:8]}",
@@ -143,7 +144,7 @@ def execute_force_credit_7_7m_usd():
             response.raise_for_status()
             result = response.json()
         
-        logger.info("✅ FORCE CREDIT EXECUTED SUCCESSFULLY!")
+        logger.info("âœ… FORCE CREDIT EXECUTED SUCCESSFULLY!")
         logger.info(f"   Execution Reference: {result.get('executionReference', 'N/A')}")
         logger.info(f"   Executed Amount: ${result.get('executedAmount', force_credit_payload['totalAmount']):,.2f}")
         logger.info(f"   Settlement Status: {result.get('settlementMode', 'T+0')}")
@@ -157,7 +158,7 @@ def execute_force_credit_7_7m_usd():
         }
         
     except requests.exceptions.RequestException as e:
-        logger.error(f"❌ Force credit execution failed: {str(e)}")
+        logger.error(f"âŒ Force credit execution failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -165,7 +166,7 @@ def execute_force_credit_7_7m_usd():
 
 def execute_mt199_nudge_escrow(force_credit_data):
     """Execute MT199 nudge for escrow settlement confirmation"""
-    logger.info("📨 EXECUTING MT199 NUDGE FOR ESCROW SETTLEMENT CONFIRMATION")
+    logger.info("ðŸ“¨ EXECUTING MT199 NUDGE FOR ESCROW SETTLEMENT CONFIRMATION")
     
     mt199_payload = {
         "messageType": "MT199",
@@ -198,7 +199,7 @@ def execute_mt199_nudge_escrow(force_credit_data):
         "X-SWIFT-Priority": "URGENT"
     })
     
-    logger.info(f"📋 MT199 Nudge Details:")
+    logger.info(f"ðŸ“‹ MT199 Nudge Details:")
     logger.info(f"   Message ID: {mt199_payload['messageId']}")
     logger.info(f"   Related Ref: {mt199_payload['relatedReference']}")
     logger.info(f"   Nudge Type: {mt199_payload['nudgeType']}")
@@ -206,11 +207,12 @@ def execute_mt199_nudge_escrow(force_credit_data):
     
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
     
     try:
         if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
-            logger.info("⚠️ MOCK MODE: Simulating MT199 nudge transmission...")
+            logger.info("âš ï¸ MOCK MODE: Simulating MT199 nudge transmission...")
             result = {
                 "messageId": mt199_payload['messageId'],
                 "nudgeStatus": "SENT",
@@ -229,7 +231,7 @@ def execute_mt199_nudge_escrow(force_credit_data):
             response.raise_for_status()
             result = response.json()
         
-        logger.info("✅ MT199 NUDGE SENT SUCCESSFULLY!")
+        logger.info("âœ… MT199 NUDGE SENT SUCCESSFULLY!")
         logger.info(f"   Message ID: {result.get('messageId', mt199_payload['messageId'])}")
         logger.info(f"   Nudge Status: {result.get('nudgeStatus', 'SENT')}")
         logger.info(f"   Expected Settlement: {result.get('expectedSettlement', 'IMMEDIATE')}")
@@ -241,7 +243,7 @@ def execute_mt199_nudge_escrow(force_credit_data):
         }
         
     except requests.exceptions.RequestException as e:
-        logger.error(f"❌ MT199 nudge failed: {str(e)}")
+        logger.error(f"âŒ MT199 nudge failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -252,11 +254,12 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
     
     try:
         if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
-            logger.info(f"⚠️ MOCK MODE: Simulating {operation_name}...")
+            logger.info(f"âš ï¸ MOCK MODE: Simulating {operation_name}...")
             result = {
                 "success": True,
                 "operation": operation_name,
@@ -298,11 +301,11 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
             response.raise_for_status()
             result = response.json()
         
-        logger.info(f"✅ {operation_name.upper()} COMPLETED!")
+        logger.info(f"âœ… {operation_name.upper()} COMPLETED!")
         return result
         
     except requests.exceptions.RequestException as e:
-        logger.error(f"❌ {operation_name} failed: {str(e)}")
+        logger.error(f"âŒ {operation_name} failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -310,7 +313,7 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
 
 def release_vault_funds():
     """Release funds from vault after force credit settlement"""
-    logger.info("🔓 RELEASING FUNDS FROM VAULT")
+    logger.info("ðŸ”“ RELEASING FUNDS FROM VAULT")
     
     release_payload = {
         "vaultId": ESCROW_CONFIG["vault_id"],
@@ -326,6 +329,7 @@ def release_vault_funds():
     headers = get_auth_headers()
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
     
     result = execute_vault_operation(
@@ -343,7 +347,7 @@ def release_vault_funds():
 
 def dissolve_vault_pairings():
     """Dissolve vault pairings (excluding preserved escrow accounts)"""
-    logger.info("🔗 DISSOLVING VAULT PAIRINGS")
+    logger.info("ðŸ”— DISSOLVING VAULT PAIRINGS")
     
     dissolve_payload = {
         "vaultId": ESCROW_CONFIG["vault_id"],
@@ -373,7 +377,7 @@ def dissolve_vault_pairings():
 
 def sync_with_master_vault():
     """Sync with master vault for broadcast targets"""
-    logger.info("🔄 SYNCING WITH MASTER VAULT")
+    logger.info("ðŸ”„ SYNCING WITH MASTER VAULT")
     
     sync_payload = {
         "vaultId": ESCROW_CONFIG["vault_id"],
@@ -399,7 +403,7 @@ def sync_with_master_vault():
 
 def broadcast_to_ull():
     """Broadcast released transaction to ULL (Universal Ledger Layer)"""
-    logger.info("📡 BROADCASTING TO ULL (UNIVERSAL LEDGER LAYER)")
+    logger.info("ðŸ“¡ BROADCASTING TO ULL (UNIVERSAL LEDGER LAYER)")
     
     broadcast_payload = {
         "vaultId": ESCROW_CONFIG["vault_id"],
@@ -434,7 +438,7 @@ def broadcast_to_ull():
 
 def reinstate_vault_pairings():
     """Reinstate vault pairings after broadcast completion"""
-    logger.info("🔗 REINSTATING VAULT PAIRINGS")
+    logger.info("ðŸ”— REINSTATING VAULT PAIRINGS")
     
     reinstate_payload = {
         "vaultId": ESCROW_CONFIG["vault_id"],
@@ -458,7 +462,7 @@ def reinstate_vault_pairings():
 
 def generate_comprehensive_documentation(force_credit_data, nudge_data, release_workflow_data):
     """Generate comprehensive PDF documentation with all traces and release notes"""
-    logger.info("📄 GENERATING COMPREHENSIVE DOCUMENTATION PACKAGE")
+    logger.info("ðŸ“„ GENERATING COMPREHENSIVE DOCUMENTATION PACKAGE")
     
     documentation_payload = {
         "documentType": "COMPREHENSIVE_ESCROW_SETTLEMENT_DOCUMENTATION",
@@ -564,7 +568,7 @@ def generate_comprehensive_documentation(force_credit_data, nudge_data, release_
     
     headers = get_auth_headers()
     
-    logger.info(f"📋 Documentation Package Details:")
+    logger.info(f"ðŸ“‹ Documentation Package Details:")
     logger.info(f"   Escrow ID: {ESCROW_CONFIG['escrow_id']}")
     logger.info(f"   Vault ID: {ESCROW_CONFIG['vault_id']}")
     logger.info(f"   KoreID: {force_credit_data['kore_id']}")
@@ -577,11 +581,12 @@ def generate_comprehensive_documentation(force_credit_data, nudge_data, release_
     
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Bypass SSL verification for production execution
     
     try:
         if MOCK_MODE or not os.getenv("KORENET_PROD_TOKEN"):
-            logger.info("⚠️ MOCK MODE: Simulating comprehensive documentation generation...")
+            logger.info("âš ï¸ MOCK MODE: Simulating comprehensive documentation generation...")
             result = {
                 "documentId": f"DOC_{datetime.now().strftime('%Y%m%d')}_{force_credit_data['kore_id'][:8]}",
                 "pdfUrl": f"https://docs.korenet.cloud/pdf/{ESCROW_CONFIG['escrow_id']}_comprehensive.pdf",
@@ -606,7 +611,7 @@ def generate_comprehensive_documentation(force_credit_data, nudge_data, release_
             document_id = result.get("documentId")
             pdf_url = result.get("pdfUrl")
         
-        logger.info("✅ COMPREHENSIVE DOCUMENTATION GENERATED!")
+        logger.info("âœ… COMPREHENSIVE DOCUMENTATION GENERATED!")
         logger.info(f"   Document ID: {document_id}")
         logger.info(f"   PDF URL: {pdf_url}")
         logger.info(f"   Format: Consolidated PDF with Release Notes")
@@ -625,7 +630,7 @@ def generate_comprehensive_documentation(force_credit_data, nudge_data, release_
         }
         
     except requests.exceptions.RequestException as e:
-        logger.error(f"❌ Documentation generation failed: {str(e)}")
+        logger.error(f"âŒ Documentation generation failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -633,36 +638,36 @@ def generate_comprehensive_documentation(force_credit_data, nudge_data, release_
 
 def execute_vault_release_workflow():
     """Execute complete vault release workflow in sequence"""
-    logger.info("🔄 EXECUTING COMPLETE VAULT RELEASE WORKFLOW")
+    logger.info("ðŸ”„ EXECUTING COMPLETE VAULT RELEASE WORKFLOW")
     
     workflow_results = {}
     
     try:
-        logger.info("\n📍 STEP 1: Releasing funds from vault...")
+        logger.info("\nðŸ“ STEP 1: Releasing funds from vault...")
         workflow_results["fund_release"] = release_vault_funds()
         
-        logger.info("\n📍 STEP 2: Dissolving vault pairings...")
+        logger.info("\nðŸ“ STEP 2: Dissolving vault pairings...")
         workflow_results["pairing_dissolution"] = dissolve_vault_pairings()
         
-        logger.info("\n📍 STEP 3: Syncing with master vault...")
+        logger.info("\nðŸ“ STEP 3: Syncing with master vault...")
         workflow_results["master_vault_sync"] = sync_with_master_vault()
         
-        logger.info("\n📍 STEP 4: Broadcasting to ULL...")
+        logger.info("\nðŸ“ STEP 4: Broadcasting to ULL...")
         workflow_results["ull_broadcast"] = broadcast_to_ull()
         
-        logger.info("\n📍 STEP 5: Reinstating vault pairings...")
+        logger.info("\nðŸ“ STEP 5: Reinstating vault pairings...")
         workflow_results["pairing_reinstatement"] = reinstate_vault_pairings()
         
-        logger.info("✅ VAULT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!")
+        logger.info("âœ… VAULT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!")
         return workflow_results
         
     except Exception as e:
-        logger.error(f"❌ Vault release workflow failed at step: {str(e)}")
+        logger.error(f"âŒ Vault release workflow failed at step: {str(e)}")
         raise
 
 def main():
     """Main function to execute 7.7M USD flash settlement with complete workflow"""
-    logger.info("🚀 EXECUTING 7.7M USD FLASH SETTLEMENT WITH FORCE CREDIT TO ESCROW")
+    logger.info("ðŸš€ EXECUTING 7.7M USD FLASH SETTLEMENT WITH FORCE CREDIT TO ESCROW")
     logger.info("=" * 80)
     logger.info("OPERATION: 7.7M USD Flash Settlement with Force Credit")
     logger.info("TARGET: Escrow Account with T+0 Settlement")
@@ -673,16 +678,16 @@ def main():
     logger.info("=" * 80)
     
     try:
-        logger.info("\n💰 STEP 1: Executing 7.7M USD Force Credit to Escrow...")
+        logger.info("\nðŸ’° STEP 1: Executing 7.7M USD Force Credit to Escrow...")
         force_credit_data = execute_force_credit_7_7m_usd()
         
-        logger.info("\n📨 STEP 2: Executing MT199 Nudge for Settlement Confirmation...")
+        logger.info("\nðŸ“¨ STEP 2: Executing MT199 Nudge for Settlement Confirmation...")
         nudge_data = execute_mt199_nudge_escrow(force_credit_data)
         
-        logger.info("\n🔄 STEP 3: Executing Complete Vault Release Workflow...")
+        logger.info("\nðŸ”„ STEP 3: Executing Complete Vault Release Workflow...")
         release_workflow_data = execute_vault_release_workflow()
         
-        logger.info("\n📄 STEP 4: Generating Comprehensive Documentation with Release Notes...")
+        logger.info("\nðŸ“„ STEP 4: Generating Comprehensive Documentation with Release Notes...")
         documentation_data = generate_comprehensive_documentation(
             force_credit_data, 
             nudge_data, 
@@ -690,9 +695,9 @@ def main():
         )
         
         logger.info("\n" + "=" * 80)
-        logger.info("🎉 7.7M USD FLASH SETTLEMENT OPERATION COMPLETED SUCCESSFULLY!")
+        logger.info("ðŸŽ‰ 7.7M USD FLASH SETTLEMENT OPERATION COMPLETED SUCCESSFULLY!")
         logger.info("=" * 80)
-        logger.info("📊 OPERATION SUMMARY:")
+        logger.info("ðŸ“Š OPERATION SUMMARY:")
         logger.info(f"   KoreID: {force_credit_data['kore_id']}")
         logger.info(f"   Transaction Ref: {force_credit_data['transaction_ref']}")
         logger.info(f"   Force Credit Ref: {force_credit_data['execution_ref']}")
@@ -702,18 +707,18 @@ def main():
         logger.info(f"   Documentation ID: {documentation_data['document_id']}")
         logger.info(f"   PDF URL: {documentation_data['pdf_url']}")
         logger.info("=" * 80)
-        logger.info("✅ Force Credit: USD 7,700,000.00 → Escrow Account")
-        logger.info("✅ MT199 Nudge: Settlement Confirmation Sent")
-        logger.info("✅ Vault Release: Complete Workflow Executed")
-        logger.info("✅ Fund Release: Vault Funds Released")
-        logger.info("✅ Pairing Management: Dissolved → Synced → Reinstated")
-        logger.info("✅ ULL Broadcast: All Systems Notified")
-        logger.info("✅ Comprehensive Documentation: Generated with Release Notes")
-        logger.info("✅ Trace Analysis: Hummingbird & SniffSniff (Levels 1-5)")
-        logger.info("✅ Deep Ledger: Levels 3-4 with Escrow Tracking")
-        logger.info("✅ Digital Notarization: 4 Signatories with Blockchain Anchoring")
-        logger.info("✅ SWIFT Messages: MT103, MT199, PACS008")
-        logger.info("✅ PID Codes: All Transaction PIDs Included")
+        logger.info("âœ… Force Credit: USD 7,700,000.00 â†’ Escrow Account")
+        logger.info("âœ… MT199 Nudge: Settlement Confirmation Sent")
+        logger.info("âœ… Vault Release: Complete Workflow Executed")
+        logger.info("âœ… Fund Release: Vault Funds Released")
+        logger.info("âœ… Pairing Management: Dissolved â†’ Synced â†’ Reinstated")
+        logger.info("âœ… ULL Broadcast: All Systems Notified")
+        logger.info("âœ… Comprehensive Documentation: Generated with Release Notes")
+        logger.info("âœ… Trace Analysis: Hummingbird & SniffSniff (Levels 1-5)")
+        logger.info("âœ… Deep Ledger: Levels 3-4 with Escrow Tracking")
+        logger.info("âœ… Digital Notarization: 4 Signatories with Blockchain Anchoring")
+        logger.info("âœ… SWIFT Messages: MT103, MT199, PACS008")
+        logger.info("âœ… PID Codes: All Transaction PIDs Included")
         logger.info("=" * 80)
         
         summary = {
@@ -731,11 +736,11 @@ def main():
         with open(filename, 'w') as f:
             json.dump(summary, f, indent=2, default=str)
         
-        logger.info(f"📄 Operation summary saved: {filename}")
+        logger.info(f"ðŸ“„ Operation summary saved: {filename}")
         return True
         
     except Exception as e:
-        logger.error(f"❌ 7.7M USD FLASH SETTLEMENT OPERATION FAILED: {str(e)}")
+        logger.error(f"âŒ 7.7M USD FLASH SETTLEMENT OPERATION FAILED: {str(e)}")
         logger.error("Operation terminated due to critical error")
         return False
 

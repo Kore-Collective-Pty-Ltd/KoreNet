@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Generate JWT tokens with Azure Identity integration for KoreNet API
 Based on Azure configuration format with korenet.cloud issuer and korenet.api audience
@@ -69,12 +69,12 @@ def decode_jwt_token(token: str) -> Optional[Dict[str, Any]]:
         decoded = jwt.decode(token, options={"verify_signature": False})
         return decoded
     except Exception as e:
-        print(f"❌ Error decoding token: {e}")
+        print(f"âŒ Error decoding token: {e}")
         return None
 
 def test_token_authentication(token: str, api_base_url: str = "https://api.korenet.cloud") -> bool:
     """Test the generated token against KoreNet API endpoints"""
-    print(f"\n🔐 Testing JWT token authentication against {api_base_url}...")
+    print(f"\nðŸ” Testing JWT token authentication against {api_base_url}...")
     
     headers = {
         'Authorization': f'Bearer {token}',
@@ -96,29 +96,31 @@ def test_token_authentication(token: str, api_base_url: str = "https://api.koren
             print(f"  Testing {name}: {method} {url}")
             
             if method == "GET":
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(url, headers=headers, timeout=10, verify=False)
             else:
                 payload = {"email": "bryan@korenet.cloud", "permissions": ["read", "write"]}
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(url, json=payload, headers=headers, timeout=10, verify=False)
             
             print(f"    Status: {response.status_code}")
             
             if response.status_code == 200:
-                print(f"    ✅ SUCCESS")
+                print(f"    âœ… SUCCESS")
                 success_count += 1
             elif response.status_code == 401:
-                print(f"    ❌ AUTHENTICATION FAILED")
+                print(f"    âŒ AUTHENTICATION FAILED")
                 print(f"    Response: {response.text}")
             else:
-                print(f"    ⚠️  Status {response.status_code}")
+                print(f"    âš ï¸  Status {response.status_code}")
                 
         except Exception as e:
-            print(f"    ❌ ERROR: {e}")
+            print(f"    âŒ ERROR: {e}")
     
     return success_count > 0
 
 def main():
-    print("🚀 Azure Identity JWT Token Generator for KoreNet")
+    print("ðŸš€ Azure Identity JWT Token Generator for KoreNet")
     print("=" * 60)
     print("Generating new JWT secret and superadmin bearer token")
     print("=" * 60)
@@ -133,7 +135,7 @@ def main():
             return
         elif sys.argv[1] == "--decode" and len(sys.argv) > 2:
             token = sys.argv[2]
-            print("🔍 Decoding JWT token...")
+            print("ðŸ” Decoding JWT token...")
             claims = decode_jwt_token(token)
             if claims:
                 print(json.dumps(claims, indent=2, default=str))
@@ -143,54 +145,54 @@ def main():
             test_token_authentication(token)
             return
         elif sys.argv[1] == "--config-only":
-            print("🔧 Generating Azure JWT configuration only...")
+            print("ðŸ”§ Generating Azure JWT configuration only...")
             config = get_azure_jwt_config()
             print(json.dumps(config, indent=2))
             return
     
-    print("🔧 Step 1: Generating new Azure JWT configuration...")
+    print("ðŸ”§ Step 1: Generating new Azure JWT configuration...")
     config = get_azure_jwt_config()
     secret_key = config["JWT"]["SecretKey"]
     
-    print("✅ Azure JWT Configuration:")
+    print("âœ… Azure JWT Configuration:")
     print(json.dumps(config, indent=2))
     
     expiration_hours = 24
     if len(sys.argv) > 1 and sys.argv[1].isdigit():
         expiration_hours = int(sys.argv[1])
     
-    print(f"\n🎯 Step 2: Generating superadmin token with {expiration_hours} hour expiration...")
+    print(f"\nðŸŽ¯ Step 2: Generating superadmin token with {expiration_hours} hour expiration...")
     token = generate_superadmin_token_azure(secret_key, expiration_hours)
     
-    print(f"\n🔑 Generated Azure JWT Superadmin Token:")
+    print(f"\nðŸ”‘ Generated Azure JWT Superadmin Token:")
     print(f"Token: {token}")
     
-    print(f"\n📋 Token Claims:")
+    print(f"\nðŸ“‹ Token Claims:")
     claims = decode_jwt_token(token)
     if claims:
         print(json.dumps(claims, indent=2, default=str))
     
-    print(f"\n🔧 Configuration for appsettings.json:")
+    print(f"\nðŸ”§ Configuration for appsettings.json:")
     print(json.dumps(config, indent=2))
     
-    print(f"\n🔧 Environment Variables:")
+    print(f"\nðŸ”§ Environment Variables:")
     print(f"export KORENET_PROD_TOKEN='{token}'")
     print(f"export JWT_SECRET_KEY='{secret_key}'")
     
     test_success = test_token_authentication(token)
     
-    print(f"\n🔧 Azure Key Vault Configuration:")
+    print(f"\nðŸ”§ Azure Key Vault Configuration:")
     print(f"az keyvault secret set --vault-name koreconfigsa --name jwt-secret-key --value '{secret_key}'")
     
     print(f"\n" + "=" * 60)
     if test_success:
-        print("✅ Azure Identity JWT configuration and superadmin token generated!")
-        print("✅ Token authentication tested successfully!")
-        print("✅ Ready for Azure deployment and production use")
+        print("âœ… Azure Identity JWT configuration and superadmin token generated!")
+        print("âœ… Token authentication tested successfully!")
+        print("âœ… Ready for Azure deployment and production use")
     else:
-        print("✅ Azure Identity JWT configuration and superadmin token generated!")
-        print("⚠️  Token authentication tests failed - check API connectivity")
-        print("✅ Ready for Azure deployment and production use")
+        print("âœ… Azure Identity JWT configuration and superadmin token generated!")
+        print("âš ï¸  Token authentication tests failed - check API connectivity")
+        print("âœ… Ready for Azure deployment and production use")
     print("=" * 60)
 
 if __name__ == "__main__":
