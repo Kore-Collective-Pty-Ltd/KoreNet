@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute production force credit operations using superadmin JWT + LICK authentication
 """
@@ -38,7 +38,7 @@ def get_azure_secrets():
         
         return jwt_secret, lick_key
     except Exception as e:
-        print(f"❌ Failed to retrieve Azure secrets: {e}")
+        print(f"âŒ Failed to retrieve Azure secrets: {e}")
         return None, None
 
 def generate_superadmin_jwt_token(jwt_secret):
@@ -102,37 +102,38 @@ def execute_force_credit_with_dual_auth(operation_data, jwt_token, lick_key):
     }
     
     try:
-        print(f"🚀 Executing {operation_data['reference']} with dual authentication...")
+        print(f"ðŸš€ Executing {operation_data['reference']} with dual authentication...")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         response = requests.post(endpoint, json=operation_data, headers=headers, timeout=30, verify=False)
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ SUCCESS: {operation_data['reference']}")
+            print(f"âœ… SUCCESS: {operation_data['reference']}")
             print(f"   Transaction ID: {result.get('transactionId', 'N/A')}")
             print(f"   Status: {result.get('status', 'N/A')}")
             return True, result
         else:
-            print(f"❌ FAILED: {operation_data['reference']}")
+            print(f"âŒ FAILED: {operation_data['reference']}")
             print(f"   Status Code: {response.status_code}")
             print(f"   Response: {response.text}")
             return False, response.text
             
     except Exception as e:
-        print(f"❌ ERROR: {operation_data['reference']} - {e}")
+        print(f"âŒ ERROR: {operation_data['reference']} - {e}")
         return False, str(e)
 
 def main():
     """Main execution function"""
-    print("🚀 KoreNet Production Force Credit with Superadmin JWT + LICK Authentication")
+    print("ðŸš€ KoreNet Production Force Credit with Superadmin JWT + LICK Authentication")
     print("=" * 80)
     
     jwt_secret, lick_key = get_azure_secrets()
     if not jwt_secret or not lick_key:
-        print("❌ Failed to retrieve Azure Key Vault secrets")
+        print("âŒ Failed to retrieve Azure Key Vault secrets")
         return False
     
     jwt_token = generate_superadmin_jwt_token(jwt_secret)
-    print(f"✅ Generated superadmin JWT token")
+    print(f"âœ… Generated superadmin JWT token")
     
     operations = [
         {
@@ -210,15 +211,15 @@ def main():
     successful = sum(1 for r in results if r["success"])
     total = len(results)
     
-    print(f"\n📊 EXECUTION SUMMARY")
+    print(f"\nðŸ“Š EXECUTION SUMMARY")
     print(f"   Successful: {successful}/{total}")
     print(f"   Failed: {total - successful}/{total}")
     
     if successful == total:
-        print(f"🎉 ALL PRODUCTION TRANSFERS COMPLETED SUCCESSFULLY!")
+        print(f"ðŸŽ‰ ALL PRODUCTION TRANSFERS COMPLETED SUCCESSFULLY!")
         return True
     else:
-        print(f"⚠️  Some operations failed - review logs above")
+        print(f"âš ï¸  Some operations failed - review logs above")
         return False
 
 if __name__ == "__main__":

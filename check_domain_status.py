@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 
 import requests
 import socket
@@ -30,6 +30,7 @@ def check_domain_connectivity(domain: str, use_https: bool = True) -> Dict[str, 
     url = f"{protocol}://{domain}"
     
     try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         response = requests.get(url, timeout=10, verify=False)
         return {
             "domain": domain,
@@ -50,7 +51,7 @@ def check_domain_connectivity(domain: str, use_https: bool = True) -> Dict[str, 
         }
 
 def main():
-    print("🌐 KoreNet Domain Status Checker")
+    print("ðŸŒ KoreNet Domain Status Checker")
     print("=" * 50)
     
     domains = [
@@ -104,7 +105,7 @@ def main():
     }
     
     for domain in domains:
-        print(f"\n🔍 Checking {domain}...")
+        print(f"\nðŸ” Checking {domain}...")
         
         dns_result = check_domain_resolution(domain)
         
@@ -133,8 +134,8 @@ def main():
         else:
             results["summary"]["failed"] += 1
         
-        status_icon = "✅" if dns_result["resolves"] else "❌"
-        connectivity_icon = "🟢" if https_result["accessible"] else ("🟡" if http_result and http_result["accessible"] else "🔴")
+        status_icon = "âœ…" if dns_result["resolves"] else "âŒ"
+        connectivity_icon = "ðŸŸ¢" if https_result["accessible"] else ("ðŸŸ¡" if http_result and http_result["accessible"] else "ðŸ”´")
         
         print(f"  {status_icon} DNS: {dns_result['ip_address'] if dns_result['resolves'] else 'FAILED'}")
         print(f"  {connectivity_icon} Connectivity: {https_result['status_code'] if https_result['accessible'] else 'FAILED'}")
@@ -145,13 +146,13 @@ def main():
     with open(filename, 'w') as f:
         json.dump(results, f, indent=2)
     
-    print(f"\n📊 Domain Status Summary")
+    print(f"\nðŸ“Š Domain Status Summary")
     print("=" * 30)
     print(f"Total Domains: {results['summary']['resolving']}/{results['total_domains']} resolving")
     print(f"HTTPS Accessible: {results['summary']['accessible_https']}")
     print(f"HTTP Accessible: {results['summary']['accessible_http']}")
     print(f"Failed: {results['summary']['failed']}")
-    print(f"\n📄 Full report saved to: {filename}")
+    print(f"\nðŸ“„ Full report saved to: {filename}")
     
     failed_domains = []
     for status in results["domain_status"]:
@@ -159,11 +160,11 @@ def main():
             failed_domains.append(status["domain"])
     
     if failed_domains:
-        print(f"\n🔧 Domains requiring repair ({len(failed_domains)}):")
+        print(f"\nðŸ”§ Domains requiring repair ({len(failed_domains)}):")
         for domain in failed_domains:
             print(f"  - {domain}")
     else:
-        print(f"\n🎉 All domains are operational!")
+        print(f"\nðŸŽ‰ All domains are operational!")
 
 if __name__ == "__main__":
     main()

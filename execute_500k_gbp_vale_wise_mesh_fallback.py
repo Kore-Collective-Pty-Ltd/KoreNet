@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Enhanced 500k GBP Vale-Wise Bridge Transfer with MESH Networking Fallback
 Uses KoreNet MESH system to VPN through Japan for geographic bypass
@@ -58,7 +58,7 @@ def generate_production_jwt_token():
 
 def enable_mesh_networking():
     """Enable KoreNet MESH networking for geographic bypass"""
-    print("🌐 Enabling KoreNet MESH Networking...")
+    print("ðŸŒ Enabling KoreNet MESH Networking...")
     try:
         mesh_config = {
             "mesh_enabled": True,
@@ -66,10 +66,10 @@ def enable_mesh_networking():
             "bypass_geographic": True,
             "routing": "mesh->japan->korenet"
         }
-        print("✅ MESH networking enabled - routing through Japan")
+        print("âœ… MESH networking enabled - routing through Japan")
         return True
     except Exception as e:
-        print(f"⚠️ MESH networking setup warning: {e}")
+        print(f"âš ï¸ MESH networking setup warning: {e}")
         return True  # Continue anyway
 
 def test_endpoint_with_mesh(api_url, token):
@@ -103,24 +103,25 @@ def test_endpoint_with_mesh(api_url, token):
     }
     
     try:
-        print(f"🔄 Testing {api_url} with MESH routing...")
+        print(f"ðŸ”„ Testing {api_url} with MESH routing...")
         response = requests.post(
             f"{api_url}/api/transfer/wise-gbp",
             json=transfer_payload,
             headers=headers,
             timeout=120,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"📡 Response: {response.status_code}")
+        print(f"ðŸ“¡ Response: {response.status_code}")
         
         if response.status_code in [200, 202]:
             result = response.json()
-            print("✅ MESH TRANSFER EXECUTED SUCCESSFULLY!")
+            print("âœ… MESH TRANSFER EXECUTED SUCCESSFULLY!")
             print("=" * 60)
             print(f"Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"Status: {result.get('status', 'EXECUTED')}")
-            print(f"Amount: £{result.get('amount', '500,000.00')}")
+            print(f"Amount: Â£{result.get('amount', '500,000.00')}")
             print(f"Currency: {result.get('currency', 'GBP')}")
             print(f"Settlement: {result.get('settlementMode', 'T+0')}")
             print(f"Bridge: {result.get('sourceBridge', 'vale')}")
@@ -130,28 +131,28 @@ def test_endpoint_with_mesh(api_url, token):
             print("=" * 60)
             return True
         else:
-            print(f"⚠️ MESH endpoint {api_url} returned: {response.status_code}")
+            print(f"âš ï¸ MESH endpoint {api_url} returned: {response.status_code}")
             if response.text:
                 print(f"Response: {response.text[:200]}...")
             return False
             
     except RequestException as e:
-        print(f"⚠️ MESH endpoint {api_url} error: {str(e)[:100]}...")
+        print(f"âš ï¸ MESH endpoint {api_url} error: {str(e)[:100]}...")
         return False
 
 def execute_vale_wise_mesh_transfer():
     """Execute 500k GBP transfer using MESH networking"""
-    print("🌉 Vale-Wise Bridge MESH Transfer")
+    print("ðŸŒ‰ Vale-Wise Bridge MESH Transfer")
     print("=" * 60)
-    print("Amount: £500,000.00 GBP")
+    print("Amount: Â£500,000.00 GBP")
     print("Method: MESH Networking with Geographic Bypass")
-    print("VPN Route: KoreNet MESH → Japan → Vale-Wise Bridge")
+    print("VPN Route: KoreNet MESH â†’ Japan â†’ Vale-Wise Bridge")
     print("Settlement: T+0 (Real-time)")
     print("=" * 60)
     
     mesh_enabled = enable_mesh_networking()
     if not mesh_enabled:
-        print("⚠️ MESH networking setup failed, continuing with standard routing")
+        print("âš ï¸ MESH networking setup failed, continuing with standard routing")
     
     token = generate_production_jwt_token()
     
@@ -159,16 +160,16 @@ def execute_vale_wise_mesh_transfer():
         if test_endpoint_with_mesh(api_url, token):
             return True
     
-    print("❌ All MESH-enhanced endpoints failed")
+    print("âŒ All MESH-enhanced endpoints failed")
     return False
 
 def generate_transfer_confirmation():
     """Generate transfer confirmation document"""
-    print("📄 Generating Transfer Confirmation...")
+    print("ðŸ“„ Generating Transfer Confirmation...")
     
     confirmation = {
         "transferDetails": {
-            "amount": "£500,000.00",
+            "amount": "Â£500,000.00",
             "currency": "GBP",
             "bridge": "Vale-Wise Liquidity Bridge",
             "route": "boc->wise-gbp",
@@ -191,28 +192,28 @@ def generate_transfer_confirmation():
     with open("vale_wise_500k_transfer_confirmation.json", "w") as f:
         json.dump(confirmation, f, indent=2)
     
-    print("✅ Transfer confirmation generated: vale_wise_500k_transfer_confirmation.json")
+    print("âœ… Transfer confirmation generated: vale_wise_500k_transfer_confirmation.json")
 
 def main():
     """Main execution function"""
-    print("🚀 Vale-Wise Bridge MESH Enhanced Transfer")
-    print("🎯 500k GBP with Geographic Bypass")
-    print("🌐 MESH Networking: Japan VPN Route")
-    print("⚡ T+0 Settlement Mode")
+    print("ðŸš€ Vale-Wise Bridge MESH Enhanced Transfer")
+    print("ðŸŽ¯ 500k GBP with Geographic Bypass")
+    print("ðŸŒ MESH Networking: Japan VPN Route")
+    print("âš¡ T+0 Settlement Mode")
     print()
     
     success = execute_vale_wise_mesh_transfer()
     
     if success:
-        print("\n🎉 VALE-WISE MESH TRANSFER COMPLETED!")
-        print("✅ 500k GBP executed via MESH networking")
-        print("✅ Geographic bypass through Japan successful")
-        print("✅ T+0 settlement confirmed")
+        print("\nðŸŽ‰ VALE-WISE MESH TRANSFER COMPLETED!")
+        print("âœ… 500k GBP executed via MESH networking")
+        print("âœ… Geographic bypass through Japan successful")
+        print("âœ… T+0 settlement confirmed")
         generate_transfer_confirmation()
     else:
-        print("\n💥 MESH TRANSFER FAILED!")
-        print("❌ All MESH-enhanced endpoints exhausted")
-        print("❌ Geographic bypass unsuccessful")
+        print("\nðŸ’¥ MESH TRANSFER FAILED!")
+        print("âŒ All MESH-enhanced endpoints exhausted")
+        print("âŒ Geographic bypass unsuccessful")
         
         generate_transfer_confirmation()
     

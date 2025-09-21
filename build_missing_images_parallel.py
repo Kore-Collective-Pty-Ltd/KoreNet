@@ -25,7 +25,7 @@ def build_and_push_image(module_info):
     """Build and push a single container image"""
     name = module_info['name']
     dockerfile = module_info.get('dockerfile', f'charts/{name}/Dockerfile')
-    image_name = f"korenetsacr.azurecr.io/korenet/{name}:4.5.2"
+    image_name = f"korenetsacr.azurecr.io/korenet:7.7.7/{name}:4.5.2"
     
     start_time = time.time()
     
@@ -48,9 +48,9 @@ def build_and_push_image(module_info):
                 'lick-module': 'LICK.Module/Dockerfile',
                 'morrison-module': 'Morrison.Module/Dockerfile',
                 'stablecoin-module': 'Stablecoin.Module/Dockerfile',
-                'stripe-webhook': 'KoreNet.StripeWebhook/Dockerfile',
+                'stripehook': 'KoreNet.StripeWebhook/Dockerfile',
                 'globalmesh-dashboard': 'GlobalMesh.Dashboard/Dockerfile',
-                'koresettlement-module': 'KoreSettlement.Module/Dockerfile',
+                'koresettlement': 'KoreSettlement.Module/Dockerfile',
                 'charts-module': 'KoreNet.API/Dockerfile',
                 'security-module': 'KoreNet.API/Dockerfile',
                 'compliance-module': 'KoreNet.API/Dockerfile',

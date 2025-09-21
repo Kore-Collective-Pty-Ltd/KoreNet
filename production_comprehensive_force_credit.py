@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Production Comprehensive Force Credit Operations for KoreNet
 Execute real production force credit operations for all previously simulated transfers
@@ -157,7 +157,7 @@ class ProductionComprehensiveForceCredit:
     
     def execute_production_force_credit(self, config: Dict[str, Any], reference: str, kore_id: str, uetr: str) -> Dict[str, Any]:
         """Execute production force credit operation via KoreNet API"""
-        print(f"🚀 Executing PRODUCTION force credit for {config['bank_name']}")
+        print(f"ðŸš€ Executing PRODUCTION force credit for {config['bank_name']}")
         print(f"API Endpoint: {self.api_base_url}/transfer/force-execute-approved-payments")
         print(f"Amount: {config['currency']} {config['amount']:,.2f}")
         
@@ -183,7 +183,7 @@ class ProductionComprehensiveForceCredit:
         }
         
         try:
-            print("📤 Making production API call via direct IP...")
+            print("ðŸ“¤ Making production API call via direct IP...")
             headers_with_host = self.headers.copy()
             headers_with_host["Host"] = "api.korenet.cloud"
             
@@ -192,6 +192,7 @@ class ProductionComprehensiveForceCredit:
                 json=payload,
                 headers=headers_with_host,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False  # Skip SSL verification for direct IP
             )
             
@@ -230,15 +231,16 @@ class ProductionComprehensiveForceCredit:
                 }
                 
         except requests.exceptions.SSLError as e:
-            print(f"⚠ SSL Error with direct IP: {e}")
+            print(f"âš  SSL Error with direct IP: {e}")
             try:
-                print("🔄 Retrying with domain name fallback...")
+                print("ðŸ”„ Retrying with domain name fallback...")
                 fallback_headers = self.headers.copy()
                 response = requests.post(
                     "https://api.korenet.cloud/api/v1/transfer/force-execute-approved-payments",
                     json=payload,
                     headers=fallback_headers,
                     timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                     verify=False
                 )
                 
@@ -384,7 +386,7 @@ class ProductionComprehensiveForceCredit:
     
     def execute_single_force_credit(self, config: Dict[str, Any], bank_prefix: str, operation_name: str):
         """Execute single force credit operation"""
-        print(f"🏦 {operation_name} - PRODUCTION FORCE CREDIT")
+        print(f"ðŸ¦ {operation_name} - PRODUCTION FORCE CREDIT")
         print("=" * 70)
         
         reference = self.generate_transaction_reference(bank_prefix)
@@ -417,7 +419,7 @@ class ProductionComprehensiveForceCredit:
     
     def execute_all_production_operations(self):
         """Execute all production force credit operations"""
-        print("🚀 KORENET COMPREHENSIVE PRODUCTION FORCE CREDIT OPERATIONS")
+        print("ðŸš€ KORENET COMPREHENSIVE PRODUCTION FORCE CREDIT OPERATIONS")
         print("=" * 70)
         print("Mode: PRODUCTION")
         print("API: https://api.korenet.cloud")
@@ -440,7 +442,7 @@ class ProductionComprehensiveForceCredit:
             results.append(result)
             print("\n" + "=" * 70)
         
-        print("✅ ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
+        print("âœ… ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
         print("=" * 70)
         
         success_count = 0
@@ -468,7 +470,7 @@ def main():
     results = force_credit.execute_all_production_operations()
     
     success_count = sum(1 for r in results if "SUCCESS" in r['force_result']['status'])
-    print(f"\n🎯 Production Operations Summary: {success_count}/{len(results)} successful")
+    print(f"\nðŸŽ¯ Production Operations Summary: {success_count}/{len(results)} successful")
     
     return results
 

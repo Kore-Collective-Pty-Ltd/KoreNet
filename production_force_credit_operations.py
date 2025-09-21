@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Production Force Credit Operations for KoreNet
 Execute real force credit operations for Barclays 200M USD and Bank of China 100M USD
@@ -100,7 +100,7 @@ class ProductionForceCredit:
     
     def execute_production_force_credit(self, config: Dict[str, Any], reference: str, kore_id: str, uetr: str) -> Dict[str, Any]:
         """Execute production force credit operation via KoreNet API"""
-        print(f"🚀 Executing PRODUCTION force credit for {config['bank_name']}")
+        print(f"ðŸš€ Executing PRODUCTION force credit for {config['bank_name']}")
         print(f"API Endpoint: {self.api_base_url}/transfer/force-execute-approved-payments")
         print(f"Amount: {config['currency']} {config['amount']:,.2f}")
         
@@ -125,7 +125,7 @@ class ProductionForceCredit:
         }
         
         try:
-            print("📤 Making production API call...")
+            print("ðŸ“¤ Making production API call...")
             response = requests.post(
                 f"{self.api_base_url}/transfer/force-execute-approved-payments",
                 json=payload,
@@ -169,14 +169,15 @@ class ProductionForceCredit:
                 }
                 
         except requests.exceptions.SSLError as e:
-            print(f"⚠ SSL Error: {e}")
+            print(f"âš  SSL Error: {e}")
             try:
-                print("🔄 Retrying without SSL verification...")
+                print("ðŸ”„ Retrying without SSL verification...")
                 response = requests.post(
                     f"{self.api_base_url}/transfer/force-execute-approved-payments",
                     json=payload,
                     headers=self.headers,
                     timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                     verify=False
                 )
                 
@@ -315,7 +316,7 @@ class ProductionForceCredit:
     
     def execute_barclays_production_force_credit(self):
         """Execute production force credit for Barclays 200M USD"""
-        print("🏦 BARCLAYS 200M USD - PRODUCTION FORCE CREDIT")
+        print("ðŸ¦ BARCLAYS 200M USD - PRODUCTION FORCE CREDIT")
         print("=" * 70)
         
         reference = self.generate_transaction_reference("BARC")
@@ -347,7 +348,7 @@ class ProductionForceCredit:
     
     def execute_boc_production_force_credit(self):
         """Execute production force credit for Bank of China 100M USD"""
-        print("🇨🇳 BANK OF CHINA 100M USD - PRODUCTION FORCE CREDIT")
+        print("ðŸ‡¨ðŸ‡³ BANK OF CHINA 100M USD - PRODUCTION FORCE CREDIT")
         print("=" * 70)
         
         reference = self.generate_transaction_reference("BOC")
@@ -379,7 +380,7 @@ class ProductionForceCredit:
     
     def execute_all_production_operations(self):
         """Execute all production force credit operations"""
-        print("🚀 KORENET PRODUCTION FORCE CREDIT OPERATIONS")
+        print("ðŸš€ KORENET PRODUCTION FORCE CREDIT OPERATIONS")
         print("=" * 70)
         print("Mode: PRODUCTION")
         print("API: https://api.korenet.cloud")
@@ -397,7 +398,7 @@ class ProductionForceCredit:
         results.append(boc_result)
         
         print("\n" + "=" * 70)
-        print("✅ ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
+        print("âœ… ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
         print("=" * 70)
         
         for result in results:
@@ -418,7 +419,7 @@ def main():
     results = force_credit.execute_all_production_operations()
     
     success_count = sum(1 for r in results if "SUCCESS" in r['force_result']['status'])
-    print(f"\n🎯 Production Operations Summary: {success_count}/{len(results)} successful")
+    print(f"\nðŸŽ¯ Production Operations Summary: {success_count}/{len(results)} successful")
     
     return results
 

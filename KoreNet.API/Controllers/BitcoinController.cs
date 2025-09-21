@@ -18,7 +18,7 @@ namespace KoreNet.API.Controllers
         private readonly IBitcoinValidatorService _bitcoinValidator;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
-        private readonly HttpClient _httpClient;
+    private readonly HttpClient _httpClient;
         private readonly KoreNet.API.Services.IProductionBlockchainService _blockchainService;
 
         public BitcoinController(
@@ -34,6 +34,9 @@ namespace KoreNet.API.Controllers
             _httpClient = httpClient;
             _blockchainService = blockchainService;
         }
+
+        // TODO: Consider extracting internal blockchain and fabric interactions to gRPC clients (e.g. INodeRpcClient, IFabricClient).
+        //       Keep HttpClient only for external node RPC calls where gRPC is not supported.
 
         [HttpGet("node/status")]
         [AllowAnonymous]
