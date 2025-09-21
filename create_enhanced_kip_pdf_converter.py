@@ -248,7 +248,17 @@ def create_enhanced_kip_pdf_from_json(json_file_path, output_pdf_path):
                         vault_data.append([display_key, str(sub_value)])
                 elif isinstance(value, list):
                     display_key = key.replace('_', ' ').title()
-                    vault_data.append([display_key, ', '.join(value)])
+                    if value and isinstance(value[0], dict):
+                        list_items = []
+                        for item in value:
+                            if isinstance(item, dict):
+                                item_str = ', '.join([f"{k}: {v}" for k, v in item.items()])
+                                list_items.append(item_str)
+                            else:
+                                list_items.append(str(item))
+                        vault_data.append([display_key, '; '.join(list_items)])
+                    else:
+                        vault_data.append([display_key, ', '.join(str(item) for item in value)])
                 else:
                     display_key = key.replace('_', ' ').title()
                     vault_data.append([display_key, str(value)])
