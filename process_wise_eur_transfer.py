@@ -215,11 +215,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-Process €7.777M EUR transfer to Luke Ly in Brussels via TRWIBEB1XXX
-"""
-
-import json
-import requests
 import datetime
 import os
 from typing import Dict, Any
