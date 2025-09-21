@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 """
 Test Bitcoin transfer with corrected payload format based on validation errors
