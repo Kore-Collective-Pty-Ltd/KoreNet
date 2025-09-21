@@ -15,14 +15,14 @@ namespace KoreNet.API.Controllers
     [Route("btc")]
     public class BitcoinController : ControllerBase
     {
-        private readonly IBitcoinValidatorService _bitcoinValidator;
+        private readonly KoreNet.API.Services.IBitcoinValidatorService _bitcoinValidator;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
     private readonly HttpClient _httpClient;
         private readonly KoreNet.API.Services.IProductionBlockchainService _blockchainService;
 
         public BitcoinController(
-            IBitcoinValidatorService bitcoinValidator,
+            KoreNet.API.Services.IBitcoinValidatorService bitcoinValidator,
             IAuditTrail auditTrail,
             IConfiguration configuration,
             HttpClient httpClient,
