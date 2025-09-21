@@ -359,38 +359,24 @@ namespace KoreVaultDAO.Module.Services
                 assetKoreId = request.AssetKoreId,
                 tokenizationKoreId = tokenizationKoreId,
                 assetTokenKoreId = assetTokenKoreId,
-<<<<<<< HEAD
                 assetType = request.AssetType,
-                assetClass = request.AssetClass,
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 assetValue = request.AssetValue,
                 tokenizationStandard = request.TokenizationStandard
             });
 
-<<<<<<< HEAD
             _logger.LogInformation("Tokenizing asset {AssetKoreId} of type {AssetType} with value {AssetValue} {Currency}",
                 request.AssetKoreId, request.AssetType, request.AssetValue, request.AssetCurrency);
 
             var tokenContractAddress = await DeployAssetTokenContractAsync(request, assetTokenKoreId);
             var tokensMinted = CalculateAssetTokens(request.AssetValue, request.AssetType);
             var tokenSymbol = GenerateAssetTokenSymbol(request.AssetType, request.AssetCurrency);
-            _logger.LogInformation("Tokenizing asset {AssetKoreId} of class {AssetClass} with value {AssetValue} {Currency}", 
-                request.AssetKoreId, request.AssetClass, request.AssetValue, request.Currency);
-
-            var tokenContractAddress = await DeployAssetTokenContractAsync(request, assetTokenKoreId);
-            var tokensMinted = CalculateAssetTokens(request.AssetValue, request.AssetClass);
-            var tokenSymbol = GenerateAssetTokenSymbol(request.AssetClass, request.Currency);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var blockchainNetwork = DetermineBlockchainNetwork(request.TokenizationStandard);
 
             var tokenizedAsset = new TokenizedAsset
             {
                 AssetKoreId = request.AssetKoreId,
                 TokenKoreId = assetTokenKoreId,
-<<<<<<< HEAD
                 AssetType = request.AssetType,
-                AssetType = request.AssetClass,
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 TokenContractAddress = tokenContractAddress,
                 BlockchainNetwork = blockchainNetwork,
                 TotalTokens = tokensMinted,
@@ -416,14 +402,8 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<DigitalGoldResponse> ManageDigitalGoldAsync(DigitalGoldRequest request)
         {
-<<<<<<< HEAD
             var operationKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Transaction);
             var goldTokenKoreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Entity);
-
-            var operationKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            var goldTokenKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("DigitalGoldOperation", new
             {
                 requestKoreId = request.RequestKoreId,
