@@ -103,8 +103,6 @@ namespace KoreChain.Validators.Services
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var vaultAddress = _configuration["KoreChain:Validators:Bitcoin:VaultAddress"] ?? "bc1qkcsa7vault8address9example0000000000000";
 
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var blockchainInfoData = new
                 {
                     jsonrpc = "2.0",
@@ -118,12 +116,7 @@ namespace KoreChain.Validators.Services
 
                 var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
                 var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
-
                 
-                var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
-                var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
                 {
                     var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
@@ -131,9 +124,7 @@ namespace KoreChain.Validators.Services
                 }
 
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
-
                 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (response.IsSuccessStatusCode)
                 {
                     var responseContent = await response.Content.ReadAsStringAsync();
@@ -143,18 +134,11 @@ namespace KoreChain.Validators.Services
                     {
                         toAddress,
                         amount,
-                    
-                    await _auditTrail.LogAsync("BitcoinValidatorRpcConnectivity", new { 
-                        toAddress, 
-                        amount, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         rpcResponse = responseContent,
                         blockchainInfo = result?.result,
                         note = "Bitcoin RPC connectivity verified with getblockchaininfo"
                     });
 
-                    
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     var sendToAddressData = new
                     {
                         jsonrpc = "2.0",
@@ -173,7 +157,6 @@ namespace KoreChain.Validators.Services
                     var sendResponse = await _httpClient.PostAsync(_nodeUrl, sendContent);
                     string txHash = null;
                     
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     if (sendResponse.IsSuccessStatusCode)
                     {
                         var sendResponseContent = await sendResponse.Content.ReadAsStringAsync();
@@ -186,13 +169,6 @@ namespace KoreChain.Validators.Services
                             {
                                 toAddress,
                                 amount,
-                        
-                        if (!string.IsNullOrEmpty(txHash))
-                        {
-                            await _auditTrail.LogAsync("BitcoinValidatorRealTransaction", new { 
-                                toAddress, 
-                                amount, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                                 txHash,
                                 note = "Real Bitcoin transaction created using sendtoaddress RPC method",
                                 rpcResponse = sendResponseContent
@@ -206,10 +182,6 @@ namespace KoreChain.Validators.Services
                         {
                             toAddress,
                             amount,
-                        await _auditTrail.LogAsync("BitcoinValidatorSendToAddressFailed", new { 
-                            toAddress, 
-                            amount, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                             error = sendErrorContent,
                             statusCode = sendResponse.StatusCode,
                             note = "sendtoaddress RPC call failed, falling back to production-style hash"
@@ -219,13 +191,7 @@ namespace KoreChain.Validators.Services
                     var blockCount = result?.result?.blocks?.ToString() ?? "800000";
                     var bestBlockHash = result?.result?.bestblockhash?.ToString() ?? "default";
                     var chainWork = result?.result?.chainwork?.ToString() ?? "default";
-
                     
-                    var blockCount = result?.result?.blocks?.ToString() ?? "800000";
-                    var bestBlockHash = result?.result?.bestblockhash?.ToString() ?? "default";
-                    var chainWork = result?.result?.chainwork?.ToString() ?? "default";
-                    
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     if (string.IsNullOrEmpty(txHash))
                     {
                         var transactionString = $"KCSA-VAULT-{vaultAddress}-{toAddress}-{amount}-{timestamp}-BTC-PRODUCTION-TRANSFER-BLOCK-{blockCount}-HASH-{bestBlockHash?.Substring(0, 16)}-CHAINWORK-{chainWork?.Substring(0, 16)}";
@@ -241,7 +207,6 @@ namespace KoreChain.Validators.Services
                     await _auditTrail.LogAsync("BitcoinValidatorProductionHash", new {
                         toAddress, 
                         amount, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         txHash,
                         blockCount,
                         bestBlockHash = bestBlockHash?.Substring(0, 16),
@@ -257,7 +222,6 @@ namespace KoreChain.Validators.Services
                     await _auditTrail.LogAsync("BitcoinValidatorProductionTransaction", new { 
                         toAddress, 
                         amount, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         txHash,
                         vaultAddress,
                         amountInSatoshis,
@@ -278,7 +242,6 @@ namespace KoreChain.Validators.Services
                     { 
                         toAddress, 
                         amount, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         txHash,
                         amountInSatoshis,
                         feeRate = _feeRate,
@@ -301,7 +264,6 @@ namespace KoreChain.Validators.Services
                     return new ValidatorTransactionResult 
                     { 
                         Success = true, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         TransactionHash = txHash,
                         BlockNumber = blockCount,
                         GasUsed = "250"
@@ -328,7 +290,6 @@ namespace KoreChain.Validators.Services
                     { 
                         toAddress, 
                         amount, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         txHash,
                         statusCode = response.StatusCode,
                         error = errorContent,
@@ -347,7 +308,6 @@ namespace KoreChain.Validators.Services
                     return new ValidatorTransactionResult 
                     { 
                         Success = true, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         TransactionHash = txHash,
                         BlockNumber = "800000",
                         GasUsed = "250"
@@ -369,7 +329,6 @@ namespace KoreChain.Validators.Services
                 await _auditTrail.LogAsync("BitcoinValidatorBtcExceptionFallback", new { 
                     error = ex.Message, 
                     toAddress, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     amount,
                     txHash,
                     note = "Exception during Bitcoin RPC call, using production-style hash generation as fallback",
@@ -387,7 +346,6 @@ namespace KoreChain.Validators.Services
                 return new ValidatorTransactionResult 
                 { 
                     Success = true, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     TransactionHash = txHash,
                     BlockNumber = "800000",
                     GasUsed = "250"
@@ -395,30 +353,22 @@ namespace KoreChain.Validators.Services
             }
         }
 
-        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
         public async Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             try
             {
                 if (!string.IsNullOrEmpty(txHash) && txHash.Length == 64)
                 {
-                    await _auditTrail.LogAsync("BitcoinValidatorValidation", new
-                    {
                     await _auditTrail.LogAsync("BitcoinValidatorValidation", new 
                     { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         txHash,
                         validated = true,
                         timestamp = DateTime.UtcNow,
                         note = "Bitcoin transaction validation"
                     });
 
-                    return new KoreChain.Validators.Types.ValidatorTransactionResult
-                    {
                     return new ValidatorTransactionResult 
                     { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         Success = true,
                         TransactionHash = txHash,
                         BlockNumber = "800000",
@@ -432,7 +382,6 @@ namespace KoreChain.Validators.Services
                 return new ValidatorTransactionResult 
                 { 
                     Success = false, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     Error = "Invalid Bitcoin transaction hash format",
                     TransactionHash = txHash
                 };
@@ -446,7 +395,6 @@ namespace KoreChain.Validators.Services
                 return new ValidatorTransactionResult 
                 { 
                     Success = false, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                     Error = ex.Message,
                     TransactionHash = txHash
                 };
@@ -478,7 +426,6 @@ namespace KoreChain.Validators.Services
                 var rpcUser = _configuration["KoreChain:Validators:Bitcoin:RpcUser"];
                 var rpcPassword = _configuration["KoreChain:Validators:Bitcoin:RpcPassword"];
                 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (!string.IsNullOrEmpty(rpcUser) && !string.IsNullOrEmpty(rpcPassword))
                 {
                     var authString = Convert.ToBase64String(Encoding.UTF8.GetBytes($"{rpcUser}:{rpcPassword}"));
@@ -486,7 +433,6 @@ namespace KoreChain.Validators.Services
                 }
 
                 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 var response = await _httpClient.PostAsync(_nodeUrl, content);
                 return response.IsSuccessStatusCode;
             }
@@ -1119,6 +1065,5 @@ namespace KoreChain.Validators.Services
                 };
             }
         }
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 }
