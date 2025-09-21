@@ -2,10 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
-<<<<<<< HEAD
 using Common.Fabric.Services;
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 using Fabric.Data.Data.Models;
 using Fabric.Data.Repositories;
 
@@ -17,30 +14,20 @@ namespace KoreNet.API.Handlers
         private readonly IBankAccountPairingRepository _bankAccountRepository;
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly IAuditTrail _auditTrail;
-<<<<<<< HEAD
         private readonly IKoreIdService _koreIdService;
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
         public BankRegistrationHandler(
             Fabric.Data.Protos.FabricData.FabricDataClient client,
             IBankAccountPairingRepository bankAccountRepository,
             IRegulatoryComplianceService complianceService,
-<<<<<<< HEAD
             IAuditTrail auditTrail,
             IKoreIdService koreIdService)
-=======
-            IAuditTrail auditTrail)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             _client = client;
             _bankAccountRepository = bankAccountRepository;
             _complianceService = complianceService;
             _auditTrail = auditTrail;
-<<<<<<< HEAD
             _koreIdService = koreIdService;
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         public async Task<string> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, string regulatoryComplianceLevel)
@@ -93,11 +80,7 @@ namespace KoreNet.API.Handlers
             };
         }
 
-<<<<<<< HEAD
         public async Task<string> RegisterBankAccountAsync(string vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
-=======
-        public async Task<string> RegisterBankAccountAsync(Guid vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             await _auditTrail.LogAsync("RegisterBankAccount", new { vaultId, bankName, swiftCode, jurisdiction });
 
@@ -111,11 +94,7 @@ namespace KoreNet.API.Handlers
 
             var pairing = new BankAccountPairing
             {
-<<<<<<< HEAD
                 Id = _koreIdService.GenerateEntityKoreId(),
-=======
-                Id = Guid.NewGuid(),
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 VaultId = vaultId,
                 BankName = bankName,
                 SwiftCode = swiftCode,
@@ -130,17 +109,10 @@ namespace KoreNet.API.Handlers
             };
 
             var createdPairing = await _bankAccountRepository.CreateAsync(pairing);
-<<<<<<< HEAD
             return createdPairing.Id;
         }
 
         public async Task<object> ValidateJurisdictionComplianceAsync(string vaultId, string jurisdiction, string operationType, double amount)
-=======
-            return createdPairing.Id.ToString();
-        }
-
-        public async Task<object> ValidateJurisdictionComplianceAsync(Guid vaultId, string jurisdiction, string operationType, double amount)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             await _auditTrail.LogAsync("ValidateJurisdictionCompliance", new { vaultId, jurisdiction, operationType, amount });
 
@@ -156,19 +128,11 @@ namespace KoreNet.API.Handlers
             };
         }
 
-<<<<<<< HEAD
         public async Task<object> GenerateCallableInsuranceBondAsync(string vaultId, string jurisdiction, double vaultBalance)
         {
             await _auditTrail.LogAsync("GenerateCallableInsuranceBond", new { vaultId, jurisdiction, vaultBalance });
 
             var bondId = $"CIB-{vaultId}-{DateTime.UtcNow:yyyyMMdd}";
-=======
-        public async Task<object> GenerateCallableInsuranceBondAsync(Guid vaultId, string jurisdiction, double vaultBalance)
-        {
-            await _auditTrail.LogAsync("GenerateCallableInsuranceBond", new { vaultId, jurisdiction, vaultBalance });
-
-            var bondId = $"CIB-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var bondCertificate = $"CALLABLE_INSURANCE_BOND_{bondId}_JURISDICTION_{jurisdiction}_AMOUNT_{vaultBalance:F4}_ISSUED_{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}";
 
             await _auditTrail.LogComplianceEventAsync($"{jurisdiction}_CALLABLE_BOND", new
@@ -299,7 +263,5 @@ namespace KoreNet.API.Handlers
                 throw;
             }
         }
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 }
