@@ -169,7 +169,7 @@ namespace KoreNet.API.Controllers
                     koreNationGovernance = "OPERATIONAL"
                 },
                 systemStatus = "FULLY_OPERATIONAL",
-                version = "4.5.2",
+                version = "7.7.7",
                 lastHealthCheck = DateTime.UtcNow
             });
         }
