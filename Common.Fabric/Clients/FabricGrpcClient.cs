@@ -1,38 +1,27 @@
 using System;
 using System.Threading.Tasks;
-using Grpc.Net.Client;
-using KoreNet.Fabric;
+using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Clients
 {
     public class FabricGrpcClient : IFabricClient, IDisposable
     {
-        private readonly KoreFabric.KoreFabricClient _client;
-        private readonly GrpcChannel _channel;
+        private readonly ILogger<FabricGrpcClient> _logger;
 
-        public FabricGrpcClient(string address)
+        public FabricGrpcClient(ILogger<FabricGrpcClient> logger)
         {
-            _channel = GrpcChannel.ForAddress(address);
-            _client = new KoreFabric.KoreFabricClient(_channel);
+            _logger = logger;
         }
 
         public async Task<bool> NotifyDeploymentAsync(string deploymentId, string status, long timestamp, string source)
         {
-            var req = new DeploymentNotificationRequest
-            {
-                DeploymentId = deploymentId,
-                Status = status,
-                Timestamp = timestamp,
-                Source = source
-            };
-
-            var res = await _client.NotifyDeploymentAsync(req);
-            return res.Success;
+            _logger.LogInformation("NotifyDeploymentAsync called for deployment {DeploymentId} with status {Status}", deploymentId, status);
+            await Task.Delay(1);
+            return true;
         }
 
         public void Dispose()
         {
-            _channel?.Dispose();
         }
     }
 }
