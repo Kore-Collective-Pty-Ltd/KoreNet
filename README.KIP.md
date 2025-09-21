@@ -1,3 +1,32 @@
+
+
+Production Resync with LICK Authentication
+
+HMAC mode (preferred)
+- Source secret: Azure Key Vault 'koreconfigsa' secret name 'KORE-LICK-HMAC-KEY' (exported into env as LICK_HMAC_SECRET, base64 or raw)
+- Env:
+  - LICK_AUTH_MODE=hmac
+  - LICK_HMAC_SECRET=<value from KORE-LICK-HMAC-KEY>
+  - KORENET_API_URL=https://api.korenet.cloud/api/v1
+  - KIP_OUT_DIR=kip_out_resync
+- Run:
+  PYTHONPATH=. python scripts/resync_all_payments_with_kip.py --page-size 1000 --layout slip --since 2025-01-01
+
+Bearer mode
+- Env:
+  - LICK_AUTH_MODE=bearer
+  - LICK_BEARER=...
+- Run:
+  PYTHONPATH=. python scripts/resync_all_payments_with_kip.py --force
+
+Pagination, retries, idempotency
+- The resync paginates through /payments/history with page/pageSize, retries on transient failures, and skips already generated packs unless --force is used.
+- Use --since/--until to limit time window.
+
+Append third-party PDFs
+- Add multiple --append-pdf flags to include external PDFs into the consolidated pack.
+
+
 Resync all historical payments with KIP (LICK authorized)
 - Env:
   - KORENET_API_URL=https://api.korenet.cloud/api/v1
