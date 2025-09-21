@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet Stanbic Uganda USD Payment Processing Script
-Process $255M USD payment to Alpha Refinery Limited at Stanbic Bank Uganda
+Process $255M USD payment to Real Sunnex Limited at Stanbic Bank Uganda
 """
 
 import requests
@@ -22,14 +22,14 @@ class StanbicUganda255MProcessor:
         }
     
     def process_payment(self) -> Dict[str, Any]:
-        """Process $255M USD payment to Alpha Refinery Limited"""
+        """Process $255M USD payment to Real Sunnex Limited"""
         
         payment_request = {
             "vaultId": "550e8400-e29b-41d4-a716-446655440000",
             "amount": 255000000.00,
             "currency": "USD",
-            "beneficiaryName": "Alpha Refinery Limited",
-            "accountNumber": "9030025516612",
+            "beneficiaryName": "Real Sunnex Limited",
+            "accountNumber": "9030018774606",
             "bankName": "Stanbic Bank Uganda Limited",
             "swiftCode": "SBICUGKX",
             "branchCode": "FOREST MALL BRANCH",
@@ -160,7 +160,7 @@ JOHANNESBURG, SOUTH AFRICA
 :70:ULTRA HIGH VALUE INTERNATIONAL USD TRANSFER
 KOREID: {kore_id}
 PURPOSE CODE: {request['purposeCode']}
-REFINERY OPERATIONS - ALPHA REFINERY LIMITED
+REFINERY OPERATIONS - REAL SUNNEX LIMITED
 AUTHORIZATION: BOARD APPROVED - MULTI-SIGNATURE
 :71A:OUR
 
@@ -238,11 +238,11 @@ def main():
     print("KORENET STANBIC BANK UGANDA $255M USD PAYMENT PROCESSOR")
     print("=" * 80)
     print()
-    print("Processing $255M USD transfer to Alpha Refinery Limited...")
+    print("Processing $255M USD transfer to Real Sunnex Limited...")
     print("Bank: Stanbic Bank Uganda Limited")
     print("SWIFT: SBICUGKX")
     print("Correspondent: Citibank New York (CITIUS33)")
-    print("Account: 9030025516612")
+    print("Account: 9030018774606")
     print("Address: Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda")
     print()
     
@@ -257,7 +257,7 @@ if __name__ == "__main__":
 #!/usr/bin/env python3
 """
 KoreNet Stanbic Uganda USD Payment Processing Script
-Process $255M USD payment to Alpha Refinery Limited at Stanbic Bank Uganda
+Process $255M USD payment to Real Sunnex Limited at Stanbic Bank Uganda
 """
 
 import requests
@@ -278,14 +278,14 @@ class StanbicUganda255MProcessor:
         }
     
     def process_payment(self) -> Dict[str, Any]:
-        """Process $255M USD payment to Alpha Refinery Limited"""
+        """Process $255M USD payment to Real Sunnex Limited"""
         
         payment_request = {
             "vaultId": "550e8400-e29b-41d4-a716-446655440000",
             "amount": 255000000.00,
             "currency": "USD",
-            "beneficiaryName": "Alpha Refinery Limited",
-            "accountNumber": "9030025516612",
+            "beneficiaryName": "Real Sunnex Limited",
+            "accountNumber": "9030018774606",
             "bankName": "Stanbic Bank Uganda Limited",
             "swiftCode": "SBICUGKX",
             "branchCode": "FOREST MALL BRANCH",
@@ -416,7 +416,7 @@ JOHANNESBURG, SOUTH AFRICA
 :70:ULTRA HIGH VALUE INTERNATIONAL USD TRANSFER
 KOREID: {kore_id}
 PURPOSE CODE: {request['purposeCode']}
-REFINERY OPERATIONS - ALPHA REFINERY LIMITED
+REFINERY OPERATIONS - REAL SUNNEX LIMITED
 AUTHORIZATION: BOARD APPROVED - MULTI-SIGNATURE
 :71A:OUR
 
@@ -494,11 +494,11 @@ def main():
     print("KORENET STANBIC BANK UGANDA $255M USD PAYMENT PROCESSOR")
     print("=" * 80)
     print()
-    print("Processing $255M USD transfer to Alpha Refinery Limited...")
+    print("Processing $255M USD transfer to Real Sunnex Limited...")
     print("Bank: Stanbic Bank Uganda Limited")
     print("SWIFT: SBICUGKX")
     print("Correspondent: Citibank New York (CITIUS33)")
-    print("Account: 9030025516612")
+    print("Account: 9030018774606")
     print("Address: Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda")
     print()
     

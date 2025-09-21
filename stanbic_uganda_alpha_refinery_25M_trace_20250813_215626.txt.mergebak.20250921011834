@@ -1,5 +1,5 @@
 
-STANBIC UGANDA → ALPHA REFINERY LIMITED DEEP TRACE ANALYSIS
+STANBIC UGANDA → REAL SUNNEX LIMITED DEEP TRACE ANALYSIS
 ==========================================================
 
 TRACE IDENTIFICATION:
@@ -14,8 +14,8 @@ TRANSFER OVERVIEW:
 Amount: USD 25,000,000.00
 Message Type: MT103 (Customer Transfer)
 Ordering Customer: STANBIC UGANDA INSTITUTIONAL VAULT
-Beneficiary: Alpha Refinery Limited
-Account Number: 9030025516612
+Beneficiary: Real Sunnex Limited
+Account Number: 9030018774606
 Operation: T+0 IMMEDIATE DRAWDOWN
 Authorization: LICK-APPROVED
 
@@ -28,8 +28,8 @@ MT103 SWIFT MESSAGE:
 KAMPALA, UGANDA
 :52A:SBICUGKX
 :53B:CITIUS33XXX
-:59:/9030025516612
-Alpha Refinery Limited
+:59:/9030018774606
+Real Sunnex Limited
 Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda
 :70:T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION
 OPERATION ID: STANBIC-UGANDA-25M-002
@@ -56,7 +56,7 @@ ROUTING TRACE ANALYSIS:
    - Timestamp: 22:01:56
    - Action: Intermediary bank processing and USD settlement preparation
    - Status: INTERMEDIARY_PROCESSED ✓
-5. ALPHA REFINERY LIMITED (BENEFICIARY) (BENEFICIARY)
+5. REAL SUNNEX LIMITED (BENEFICIARY) (BENEFICIARY)
    - Timestamp: 22:05:56
    - Action: Final beneficiary account credit via Stanbic Uganda
    - Status: CREDITED ✓
@@ -86,7 +86,7 @@ Vault Operation: INSTITUTIONAL_DRAWDOWN
 CORRESPONDENT BANKING CHAIN:
 ---------------------------
 KoreNet Vault → FirstRand (FIRNZAJJ) → Stanbic Uganda (SBICUGKX) → 
-Citibank Intermediary (CITIUS33XXX) → Alpha Refinery Limited (9030025516612)
+Citibank Intermediary (CITIUS33XXX) → Real Sunnex Limited (9030018774606)
 
 FEES AND CHARGES:
 ----------------
