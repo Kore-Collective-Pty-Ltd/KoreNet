@@ -15,20 +15,10 @@ namespace KoreBridge.Module.Services
     {
         Task<CrossChainTransferResponse> InitiateCrossChainTransferAsync(CrossChainTransferRequest request);
         Task<BridgeStatusResponse> GetBridgeStatusAsync(BridgeStatusRequest request);
-<<<<<<< HEAD
         Task<BridgeValidationResponse> ValidateBridgePathAsync(BridgeValidationRequest request);
         Task<SupportedChainsResponse> GetSupportedChainsAsync(SupportedChainsRequest request);
         Task<BridgeFeeResponse> EstimateBridgeFeesAsync(BridgeFeeRequest request);
         Task<BridgeValidationResponse> ValidateBridgeTransactionAsync(BridgeValidationRequest request);
-=======
-
-        Task<BridgeValidationResponse> ValidateBridgePathAsync(BridgeValidationRequest request);
-        Task<SupportedChainsResponse> GetSupportedChainsAsync(SupportedChainsRequest request);
-        Task<BridgeFeeResponse> EstimateBridgeFeesAsync(BridgeFeeRequest request);
-
-        Task<BridgeValidationResponse> ValidateBridgeTransactionAsync(BridgeValidationRequest request);
-        Task<SupportedChainsResponse> GetSupportedChainsAsync(SupportedChainsRequest request);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         Task<AtomicSwapResponse> ExecuteAtomicSwapAsync(AtomicSwapRequest request);
     }
 
@@ -51,22 +41,11 @@ namespace KoreBridge.Module.Services
             _auditTrail = auditTrail;
             _encryption = encryption;
             _transferStatuses = new Dictionary<string, BridgeTransferStatus>();
-<<<<<<< HEAD
         }
-=======
-            _encryptionService = encryptionService;
-            _bridgeStatuses = new Dictionary<string, BridgeStatusResponse>();
-}
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
         public async Task<CrossChainTransferResponse> InitiateCrossChainTransferAsync(CrossChainTransferRequest request)
         {
             var bridgeKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             await _auditTrail.LogAsync("CrossChainTransferInitiated", new
             {
                 transferKoreId = request.TransferKoreId,
@@ -77,11 +56,7 @@ namespace KoreBridge.Module.Services
                 userKoreId = request.UserKoreId
             });
 
-<<<<<<< HEAD
             _logger.LogInformation("Initiating cross-chain transfer {TransferKoreId} from {SourceChain} to {TargetChain}",
-=======
-            _logger.LogInformation("Initiating cross-chain transfer {TransferKoreId} from {SourceChain} to {TargetChain}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 request.TransferKoreId, request.SourceChain, request.TargetChain);
 
             var validation = await ValidateBridgePathInternalAsync(request.SourceChain, request.TargetChain, request.AssetKoreId, request.Amount);
@@ -120,19 +95,11 @@ namespace KoreBridge.Module.Services
                 ActualFee = bridgeResult.ActualFee,
                 BridgeContractAddress = bridgeResult.BridgeContractAddress
             };
-<<<<<<< HEAD
             _logger.LogInformation("Initiating cross-chain transfer from {SourceChain} to {TargetChain} for amount {Amount}",
                 request.SourceChain, request.TargetChain, request.Amount);
 
             await _auditTrail.LogAsync("CrossChainTransferInitiated", new
             {
-=======
-            _logger.LogInformation("Initiating cross-chain transfer from {SourceChain} to {TargetChain} for amount {Amount}", 
-                request.SourceChain, request.TargetChain, request.Amount);
-
-            await _auditTrail.LogAsync("CrossChainTransferInitiated", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 TransferKoreId = request.TransferKoreId,
                 SourceChain = request.SourceChain,
                 TargetChain = request.TargetChain,
@@ -141,22 +108,14 @@ namespace KoreBridge.Module.Services
                 Priority = request.Priority
             });
 
-<<<<<<< HEAD
             var bridgeTxHash = Guid.NewGuid().ToString();
             var sourceTxHash = Guid.NewGuid().ToString();
             var estimatedTime = 300.0; // 5 minutes
             var bridgeFee = CalculateBridgeFee(request.SourceChain, request.TargetChain, request.Amount, request.Priority);
-=======
-            var bridgeTxHash = await GenerateBridgeTransactionHash(request);
-            var sourceTxHash = await InitiateSourceChainTransaction(request);
-            var estimatedTime = CalculateEstimatedCompletionTime(request.SourceChain, request.TargetChain, request.Priority);
-            var bridgeFee = CalculateBridgeFee(request.Amount, request.SourceChain, request.TargetChain);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
             var response = new CrossChainTransferResponse
             {
                 TransferKoreId = request.TransferKoreId,
-<<<<<<< HEAD
                 BridgeKoreId = bridgeKoreId,
                 SourceTxHash = sourceTxHash,
                 TargetTxHash = "", // Will be populated when target chain transaction is confirmed
@@ -201,7 +160,6 @@ namespace KoreBridge.Module.Services
             };
 
             await _auditTrail.LogAsync("CROSS_CHAIN_TRANSFER_INITIATED", response.TransferKoreId);
-=======
                 BridgeTransactionHash = bridgeTxHash,
                 SourceTxHash = sourceTxHash,
                 TargetTxHash = "", // Will be populated when target chain transaction is confirmed
@@ -255,22 +213,13 @@ namespace KoreBridge.Module.Services
                 Status = response.Status,
                 EstimatedCompletionTime = response.EstimatedCompletionTime
             });
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
             return response;
         }
 
         public async Task<BridgeStatusResponse> GetBridgeStatusAsync(BridgeStatusRequest request)
         {
-<<<<<<< HEAD
             await _auditTrail.LogAsync("BRIDGE_STATUS_QUERY", request.BridgeKoreId);
-=======
-            await _auditTrail.LogAsync("BridgeStatusQuery", new
-            {
-                bridgeKoreId = request.BridgeKoreId,
-                transferKoreId = request.TransferKoreId
-            });
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
             if (_transferStatuses.TryGetValue(request.TransferKoreId, out var status))
             {
@@ -282,14 +231,12 @@ namespace KoreBridge.Module.Services
                     ProgressPercentage = status.ProgressPercentage,
                     CurrentStep = status.CurrentStep,
                     EstimatedCompletion = status.EstimatedCompletion
-=======
                     BridgeKoreId = status.BridgeKoreId,
                     Status = status.Status,
                     ProgressPercentage = status.ProgressPercentage,
                     CurrentStep = status.CurrentStep,
                     EstimatedCompletion = status.EstimatedCompletion,
                     Steps = { status.Steps }
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 };
             }
 
@@ -306,7 +253,6 @@ namespace KoreBridge.Module.Services
         {
 <<<<<<< HEAD
             await _auditTrail.LogAsync("BRIDGE_PATH_VALIDATION", request.AssetKoreId);
-=======
             await _auditTrail.LogAsync("BridgePathValidation", new
             {
                 sourceChain = request.SourceChain,
@@ -314,7 +260,6 @@ namespace KoreBridge.Module.Services
                 assetKoreId = request.AssetKoreId,
                 amount = request.Amount
             });
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
             var validation = await ValidateBridgePathInternalAsync(request.SourceChain, request.TargetChain, request.AssetKoreId, request.Amount);
 
@@ -326,8 +271,6 @@ namespace KoreBridge.Module.Services
                 MaximumAmount = validation.MaximumAmount,
                 Requirements = { validation.Requirements },
                 EstimatedTimeSeconds = validation.EstimatedTimeSeconds
-<<<<<<< HEAD
-=======
 
                 TransferKoreId = request.TransferKoreId,
                 Status = "NOT_FOUND",
@@ -335,7 +278,6 @@ namespace KoreBridge.Module.Services
                 EstimatedCompletion = "",
                 ConfirmationsRequired = 0,
                 ConfirmationsReceived = 0
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             };
         }
 
@@ -354,7 +296,6 @@ namespace KoreBridge.Module.Services
 
             return new BridgeValidationResponse
             {
-=======
             _logger.LogInformation("Validating bridge transaction from {SourceChain} to {TargetChain}", 
                 request.SourceChain, request.TargetChain);
 
@@ -381,8 +322,6 @@ namespace KoreBridge.Module.Services
                 MinimumAmount = minAmount,
                 MaximumAmount = maxAmount,
                 EstimatedFee = estimatedFee
-<<<<<<< HEAD
-=======
 
 >>>>>>> origin/devin/1751987623-production-blockchain-transfers
             };
@@ -493,9 +432,6 @@ namespace KoreBridge.Module.Services
         private async Task<CrossChainTransferResult> ExecuteCrossChainTransferAsync(CrossChainTransferRequest request, string bridgeKoreId)
         {
             var steps = new List<BridgeStep>();
-<<<<<<< HEAD
-
-=======
             
 >>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var step1 = new BridgeStep

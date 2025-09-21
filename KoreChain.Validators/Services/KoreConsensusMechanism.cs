@@ -21,13 +21,8 @@ namespace KoreChain.Validators.Services
         {
             _logger.LogInformation("Checking consensus for block {BlockHash}", block.BlockHash);
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("ConsensusCheckStarted", new
             {
-=======
-            await _auditTrail.LogAsync("ConsensusCheckStarted", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 BlockHash = block.BlockHash,
                 ValidatorKoreId = block.Header.ValidatorKoreId,
                 TransactionCount = block.Transactions.Count
@@ -35,13 +30,8 @@ namespace KoreChain.Validators.Services
 
             var consensusResult = await ValidateHybridConsensus(block);
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("ConsensusCheckCompleted", new
             {
-=======
-            await _auditTrail.LogAsync("ConsensusCheckCompleted", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 BlockHash = block.BlockHash,
                 ConsensusResult = consensusResult
             });
@@ -52,19 +42,10 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateConsensusAsync(Block block)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
 
             try
             {
                 var consensusValid = await CheckConsensusAsync(block);
-
-=======
-            
-            try
-            {
-                var consensusValid = await CheckConsensusAsync(block);
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 if (!consensusValid)
                 {
                     result.Errors.Add("Block failed consensus validation");
@@ -101,11 +82,6 @@ namespace KoreChain.Validators.Services
         private async Task<bool> ValidateProofOfStake(Block block)
         {
             await Task.Delay(50);
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (string.IsNullOrWhiteSpace(block.Header.ValidatorKoreId))
                 return false;
 
@@ -118,11 +94,6 @@ namespace KoreChain.Validators.Services
         private async Task<bool> ValidateProofOfAuthority(Block block)
         {
             await Task.Delay(30);
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var authorizedValidators = await GetAuthorizedValidators();
             return authorizedValidators.Contains(block.Header.ValidatorKoreId);
         }
@@ -130,11 +101,6 @@ namespace KoreChain.Validators.Services
         private async Task<bool> ValidateQuantumProof(Block block)
         {
             await Task.Delay(75);
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (string.IsNullOrWhiteSpace(block.ValidatorSignature))
                 return false;
 
@@ -144,11 +110,6 @@ namespace KoreChain.Validators.Services
         private async Task<double> CalculateConsensusConfidence(Block block)
         {
             await Task.Delay(25);
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var baseConfidence = 0.85;
             var stakeWeight = await GetValidatorStakeWeight(block.Header.ValidatorKoreId);
             var authorityWeight = await GetValidatorAuthorityWeight(block.Header.ValidatorKoreId);
@@ -166,11 +127,7 @@ namespace KoreChain.Validators.Services
         private async Task<string[]> GetAuthorizedValidators()
         {
             await Task.Delay(15);
-<<<<<<< HEAD
             return new[] { "150125a1/b231f4e5-3487-0a1b-03e8-001540009001", "150125a1/b231f4e5-3487-0a1b-03e8-001540009002", "150125a1/b231f4e5-3487-0a1b-03e8-001540009003" };
-=======
-            return new[] { "KORE-VAL-001", "KORE-VAL-002", "KORE-VAL-003" };
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         private async Task<bool> VerifyQuantumSignature(string signature, string blockHash)
