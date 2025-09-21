@@ -112,7 +112,16 @@ namespace KoreGuard.Module.Services
                 Recommendation = recommendation
             };
 
-            response.Anomalies.AddRange(anomalies);
+            foreach (var anomaly in anomalies)
+            {
+                response.Anomalies.Add(new KoreGuard.Module.Protos.AnomalyAlert
+                {
+                    TransactionKoreId = anomaly.TransactionKoreId,
+                    AnomalyType = anomaly.AnomalyType,
+                    Severity = anomaly.Severity,
+                    Description = anomaly.Description
+                });
+            }
 
             await _auditTrail.LogAsync("AnomalyDetectionCompleted", new
             {
@@ -191,7 +200,15 @@ namespace KoreGuard.Module.Services
                 Recommendation = recommendation
             };
 
-            response.Threats.AddRange(threats);
+            foreach (var threat in threats)
+            {
+                response.Threats.Add(new KoreGuard.Module.Protos.ThreatIndicator
+                {
+                    Type = threat.Type,
+                    Severity = threat.Severity,
+                    Description = threat.Description
+                });
+            }
 
             return response;
         }
@@ -203,10 +220,10 @@ namespace KoreGuard.Module.Services
                 Amount = (float)request.Amount,
                 HourOfDay = DateTime.UtcNow.Hour,
                 IsWeekend = DateTime.UtcNow.DayOfWeek == DayOfWeek.Saturday || DateTime.UtcNow.DayOfWeek == DayOfWeek.Sunday,
-                CountryRiskScore = await GetCountryRiskScore(request.CountryCode),
-                AccountAgeScore = await GetAccountAgeScore(request.UserKoreId),
-                TransactionVelocity = await GetTransactionVelocity(request.UserKoreId),
-                AmountDeviationScore = await GetAmountDeviationScore(request.UserKoreId, request.Amount)
+                CountryRiskScore = (float)await GetCountryRiskScore(request.CountryCode),
+                AccountAgeScore = (float)await GetAccountAgeScore(request.UserKoreId),
+                TransactionVelocity = (float)await GetTransactionVelocity(request.UserKoreId),
+                AmountDeviationScore = (float)await GetAmountDeviationScore(request.UserKoreId, request.Amount)
             };
 
             if (_fraudModel != null)
@@ -335,7 +352,7 @@ namespace KoreGuard.Module.Services
                     });
                 }
 
-                if (IsUnusualTime(transaction.Timestamp))
+                if (IsUnusualTime(DateTime.Parse(transaction.Timestamp)))
                 {
                     anomalies.Add(new AnomalyDetectionResult
                     {
@@ -534,5 +551,20 @@ namespace KoreGuard.Module.Services
     {
         [ColumnName("Score")]
         public float Score { get; set; }
+    }
+
+    public class AnomalyDetectionResult
+    {
+        public string TransactionKoreId { get; set; } = string.Empty;
+        public string AnomalyType { get; set; } = string.Empty;
+        public string Severity { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+    }
+
+    public class ThreatIndicator
+    {
+        public string Type { get; set; } = string.Empty;
+        public string Severity { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
     }
 }
