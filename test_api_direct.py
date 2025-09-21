@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 
 import requests
 import os
@@ -10,11 +10,12 @@ def test_api_direct():
     print("Testing API via direct IP to bypass DNS propagation issues...")
     
     session = requests.Session()
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
     
     token = os.getenv("JWT_BEARER")
     if not token:
-        print("❌ JWT_BEARER environment variable not set")
+        print("âŒ JWT_BEARER environment variable not set")
         return False
     
     headers = {

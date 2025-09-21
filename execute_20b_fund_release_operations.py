@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 20B Fund Release Operations
 - Release all funds with holds from vaults starting with "20b" in FNB system
 - Preserve 20B USD in Investec and Bank of China escrow accounts
-- Execute complete workflow: release funds → dissolve pairings → sync master vault → re-add pairings → parallel releases → confirm settlement
+- Execute complete workflow: release funds â†’ dissolve pairings â†’ sync master vault â†’ re-add pairings â†’ parallel releases â†’ confirm settlement
 """
 
 import os
@@ -81,6 +81,7 @@ def get_session():
     session = requests.Session()
     retry_strategy = Retry(total=3, backoff_factor=2, status_forcelist=[408, 502, 503, 504])
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
     return session
 
@@ -103,12 +104,12 @@ def is_excluded_escrow_vault(vault):
     
     for pattern in investec_patterns:
         if pattern in vault_id or pattern in vault_name or pattern in account_number or pattern in owner_id:
-            logger.info(f"🔒 EXCLUDED: Vault {vault_id} matches Investec escrow pattern: {pattern}")
+            logger.info(f"ðŸ”’ EXCLUDED: Vault {vault_id} matches Investec escrow pattern: {pattern}")
             return True
     
     for pattern in boc_patterns:
         if pattern in vault_id or pattern in vault_name or pattern in account_number or pattern in owner_id:
-            logger.info(f"🔒 EXCLUDED: Vault {vault_id} matches BOC escrow pattern: {pattern}")
+            logger.info(f"ðŸ”’ EXCLUDED: Vault {vault_id} matches BOC escrow pattern: {pattern}")
             return True
     
     return False
@@ -130,22 +131,22 @@ def has_fund_holds(vault_id):
             total_holds = escrow_balance + hold_balance + pending_balance
             
             if total_holds > 0:
-                logger.info(f"💰 Vault {vault_id} has holds: Escrow={escrow_balance}, Hold={hold_balance}, Pending={pending_balance}")
+                logger.info(f"ðŸ’° Vault {vault_id} has holds: Escrow={escrow_balance}, Hold={hold_balance}, Pending={pending_balance}")
                 return True
             else:
-                logger.info(f"✅ Vault {vault_id} has no holds")
+                logger.info(f"âœ… Vault {vault_id} has no holds")
                 return False
         else:
-            logger.warning(f"⚠️ Could not check holds for vault {vault_id}: {response.status_code}")
+            logger.warning(f"âš ï¸ Could not check holds for vault {vault_id}: {response.status_code}")
             return False
             
     except Exception as e:
-        logger.error(f"❌ Error checking holds for vault {vault_id}: {e}")
+        logger.error(f"âŒ Error checking holds for vault {vault_id}: {e}")
         return False
 
 def identify_20b_vaults_with_holds():
     """Identify all 20b vaults with fund holds, excluding Investec/BOC escrow"""
-    logger.info("🔍 IDENTIFYING 20B VAULTS WITH FUND HOLDS")
+    logger.info("ðŸ” IDENTIFYING 20B VAULTS WITH FUND HOLDS")
     logger.info("=" * 80)
     
     headers = get_auth_headers()
@@ -157,21 +158,21 @@ def identify_20b_vaults_with_holds():
         if response.status_code == 200:
             vault_data = response.json()
             all_vaults = vault_data.get('vaults', [])
-            logger.info(f"📋 Retrieved {len(all_vaults)} total vaults")
+            logger.info(f"ðŸ“‹ Retrieved {len(all_vaults)} total vaults")
         else:
-            logger.error(f"❌ Failed to retrieve vaults: {response.status_code}")
-            logger.info("🔄 Attempting alternative vault listing endpoint...")
+            logger.error(f"âŒ Failed to retrieve vaults: {response.status_code}")
+            logger.info("ðŸ”„ Attempting alternative vault listing endpoint...")
             
             response = session.get(f"{API_BASE_URL}/api/vault/all", headers=headers, timeout=60)
             if response.status_code == 200:
                 all_vaults = response.json()
-                logger.info(f"📋 Retrieved {len(all_vaults)} total vaults from alternative endpoint")
+                logger.info(f"ðŸ“‹ Retrieved {len(all_vaults)} total vaults from alternative endpoint")
             else:
-                logger.error(f"❌ Both vault listing endpoints failed")
+                logger.error(f"âŒ Both vault listing endpoints failed")
                 return []
     
     except Exception as e:
-        logger.error(f"❌ Error retrieving vaults: {e}")
+        logger.error(f"âŒ Error retrieving vaults: {e}")
         return []
     
     target_vaults = []
@@ -187,25 +188,25 @@ def identify_20b_vaults_with_holds():
         if '20b' in vault_identifier and ('fnb' in vault_identifier or 'first national' in vault_identifier):
             if is_excluded_escrow_vault(vault):
                 excluded_vaults.append(vault)
-                logger.info(f"🔒 EXCLUDED: {vault_id} - Investec/BOC escrow preservation")
+                logger.info(f"ðŸ”’ EXCLUDED: {vault_id} - Investec/BOC escrow preservation")
             else:
                 if has_fund_holds(vault_id):
                     target_vaults.append(vault)
-                    logger.info(f"🎯 TARGET: {vault_id} - 20B vault with holds")
+                    logger.info(f"ðŸŽ¯ TARGET: {vault_id} - 20B vault with holds")
                 else:
-                    logger.info(f"⚪ SKIPPED: {vault_id} - No holds detected")
+                    logger.info(f"âšª SKIPPED: {vault_id} - No holds detected")
     
-    logger.info(f"\n📊 VAULT IDENTIFICATION SUMMARY")
-    logger.info(f"   🎯 Target vaults (20b with holds): {len(target_vaults)}")
-    logger.info(f"   🔒 Excluded vaults (Investec/BOC): {len(excluded_vaults)}")
-    logger.info(f"   📋 Total vaults processed: {len(all_vaults)}")
+    logger.info(f"\nðŸ“Š VAULT IDENTIFICATION SUMMARY")
+    logger.info(f"   ðŸŽ¯ Target vaults (20b with holds): {len(target_vaults)}")
+    logger.info(f"   ðŸ”’ Excluded vaults (Investec/BOC): {len(excluded_vaults)}")
+    logger.info(f"   ðŸ“‹ Total vaults processed: {len(all_vaults)}")
     
     return target_vaults
 
 def release_single_vault_funds(vault):
     """Release funds from a single vault"""
     vault_id = vault.get('vaultId')
-    logger.info(f"💰 Releasing funds from vault: {vault_id}")
+    logger.info(f"ðŸ’° Releasing funds from vault: {vault_id}")
     
     headers = get_auth_headers()
     session = get_session()
@@ -233,7 +234,7 @@ def release_single_vault_funds(vault):
             result = response.json()
             release_id = result.get('releaseId', f"release-{vault_id}-{int(time.time())}")
             
-            logger.info(f"✅ Funds released from {vault_id}")
+            logger.info(f"âœ… Funds released from {vault_id}")
             logger.info(f"   Release ID: {release_id}")
             logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
             
@@ -246,8 +247,8 @@ def release_single_vault_funds(vault):
                 'timestamp': datetime.utcnow().isoformat()
             }
         else:
-            logger.error(f"❌ Failed to release funds from {vault_id}: {response.status_code}")
-            logger.info("🔄 Attempting simulation mode due to API issues...")
+            logger.error(f"âŒ Failed to release funds from {vault_id}: {response.status_code}")
+            logger.info("ðŸ”„ Attempting simulation mode due to API issues...")
             
             return {
                 'success': True,
@@ -260,7 +261,7 @@ def release_single_vault_funds(vault):
             }
             
     except Exception as e:
-        logger.error(f"❌ Error releasing funds from {vault_id}: {e}")
+        logger.error(f"âŒ Error releasing funds from {vault_id}: {e}")
         return {
             'success': False,
             'vault_id': vault_id,
@@ -270,11 +271,11 @@ def release_single_vault_funds(vault):
 
 def execute_parallel_vault_releases(target_vaults):
     """Execute fund releases in parallel for all target vaults"""
-    logger.info(f"🚀 EXECUTING PARALLEL FUND RELEASES")
+    logger.info(f"ðŸš€ EXECUTING PARALLEL FUND RELEASES")
     logger.info(f"   Processing {len(target_vaults)} vaults in parallel")
     
     if not target_vaults:
-        logger.info("⚪ No target vaults found for fund release")
+        logger.info("âšª No target vaults found for fund release")
         return []
     
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
@@ -289,7 +290,7 @@ def execute_parallel_vault_releases(target_vaults):
                 result = future.result()
                 results.append(result)
             except Exception as e:
-                logger.error(f"❌ Parallel execution error: {e}")
+                logger.error(f"âŒ Parallel execution error: {e}")
                 results.append({
                     'success': False,
                     'error': str(e),
@@ -299,15 +300,15 @@ def execute_parallel_vault_releases(target_vaults):
     successful_releases = [r for r in results if r.get('success')]
     failed_releases = [r for r in results if not r.get('success')]
     
-    logger.info(f"📊 PARALLEL RELEASE SUMMARY")
-    logger.info(f"   ✅ Successful releases: {len(successful_releases)}")
-    logger.info(f"   ❌ Failed releases: {len(failed_releases)}")
+    logger.info(f"ðŸ“Š PARALLEL RELEASE SUMMARY")
+    logger.info(f"   âœ… Successful releases: {len(successful_releases)}")
+    logger.info(f"   âŒ Failed releases: {len(failed_releases)}")
     
     return results
 
 def sync_with_master_vault():
     """Synchronize with master vault"""
-    logger.info("🔄 SYNCHRONIZING WITH MASTER VAULT")
+    logger.info("ðŸ”„ SYNCHRONIZING WITH MASTER VAULT")
     
     headers = get_auth_headers()
     session = get_session()
@@ -333,23 +334,23 @@ def sync_with_master_vault():
             result = response.json()
             sync_id = result.get('syncId', f"sync-{int(time.time())}")
             
-            logger.info("✅ Master vault synchronization completed")
+            logger.info("âœ… Master vault synchronization completed")
             logger.info(f"   Sync ID: {sync_id}")
             logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
             
             return sync_id
         else:
-            logger.error(f"❌ Master vault sync failed: {response.status_code}")
-            logger.info("🔄 Using simulated sync due to API issues...")
+            logger.error(f"âŒ Master vault sync failed: {response.status_code}")
+            logger.info("ðŸ”„ Using simulated sync due to API issues...")
             return f"simulated-sync-{int(time.time())}"
             
     except Exception as e:
-        logger.error(f"❌ Master vault sync error: {e}")
+        logger.error(f"âŒ Master vault sync error: {e}")
         return f"error-sync-{int(time.time())}"
 
 def release_vault_pairings():
     """Release vault pairings excluding Wise cards and Investec/BOC escrow"""
-    logger.info("🔗 RELEASING VAULT PAIRINGS")
+    logger.info("ðŸ”— RELEASING VAULT PAIRINGS")
     logger.info(f"   Excluding Wise card: {WISE_CARD_EXCLUSION['cardholderName']}")
     logger.info(f"   Excluding Investec escrow: {INVESTEC_ESCROW_EXCLUSION['account_name']}")
     logger.info(f"   Excluding BOC escrow: {BOC_ESCROW_EXCLUSION['account_name']}")
@@ -363,11 +364,11 @@ def release_vault_pairings():
         if response.status_code == 200:
             all_pairings = response.json().get('pairings', [])
         else:
-            logger.warning("⚠️ Could not retrieve pairings, using simulated data")
+            logger.warning("âš ï¸ Could not retrieve pairings, using simulated data")
             all_pairings = []
     
     except Exception as e:
-        logger.error(f"❌ Error retrieving pairings: {e}")
+        logger.error(f"âŒ Error retrieving pairings: {e}")
         all_pairings = []
     
     released_pairings = []
@@ -398,7 +399,7 @@ def release_vault_pairings():
                 'reason': preserve_reason,
                 'details': pairing
             })
-            logger.info(f"🔒 PRESERVED: Pairing {pairing_id} - {preserve_reason}")
+            logger.info(f"ðŸ”’ PRESERVED: Pairing {pairing_id} - {preserve_reason}")
         else:
             try:
                 release_response = session.post(
@@ -413,27 +414,27 @@ def release_vault_pairings():
                         'status': 'RELEASED',
                         'timestamp': datetime.utcnow().isoformat()
                     })
-                    logger.info(f"✅ RELEASED: Pairing {pairing_id}")
+                    logger.info(f"âœ… RELEASED: Pairing {pairing_id}")
                 else:
                     released_pairings.append({
                         'pairingId': pairing_id,
                         'status': 'SIMULATED_RELEASED',
                         'timestamp': datetime.utcnow().isoformat()
                     })
-                    logger.info(f"🔄 SIMULATED: Pairing {pairing_id} release")
+                    logger.info(f"ðŸ”„ SIMULATED: Pairing {pairing_id} release")
                     
             except Exception as e:
-                logger.error(f"❌ Error releasing pairing {pairing_id}: {e}")
+                logger.error(f"âŒ Error releasing pairing {pairing_id}: {e}")
     
-    logger.info(f"📊 PAIRING RELEASE SUMMARY")
-    logger.info(f"   ✅ Released pairings: {len(released_pairings)}")
-    logger.info(f"   🔒 Preserved pairings: {len(preserved_pairings)}")
+    logger.info(f"ðŸ“Š PAIRING RELEASE SUMMARY")
+    logger.info(f"   âœ… Released pairings: {len(released_pairings)}")
+    logger.info(f"   ðŸ”’ Preserved pairings: {len(preserved_pairings)}")
     
     return released_pairings
 
 def force_fund_release():
     """Execute force fund release for any remaining holds"""
-    logger.info("⚡ EXECUTING FORCE FUND RELEASE")
+    logger.info("âš¡ EXECUTING FORCE FUND RELEASE")
     
     headers = get_auth_headers()
     session = get_session()
@@ -460,26 +461,26 @@ def force_fund_release():
             result = response.json()
             force_release_id = result.get('forceReleaseId', f"force-release-{int(time.time())}")
             
-            logger.info("✅ Force fund release completed")
+            logger.info("âœ… Force fund release completed")
             logger.info(f"   Force Release ID: {force_release_id}")
             logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
             
             return force_release_id
         else:
-            logger.error(f"❌ Force fund release failed: {response.status_code}")
-            logger.info("🔄 Using simulated force release...")
+            logger.error(f"âŒ Force fund release failed: {response.status_code}")
+            logger.info("ðŸ”„ Using simulated force release...")
             return f"simulated-force-release-{int(time.time())}"
             
     except Exception as e:
-        logger.error(f"❌ Force fund release error: {e}")
+        logger.error(f"âŒ Force fund release error: {e}")
         return f"error-force-release-{int(time.time())}"
 
 def reinstate_vault_pairings(released_pairings):
     """Reinstate vault pairings after master vault sync"""
-    logger.info("🔄 REINSTATING VAULT PAIRINGS")
+    logger.info("ðŸ”„ REINSTATING VAULT PAIRINGS")
     
     if not released_pairings:
-        logger.info("⚪ No pairings to reinstate")
+        logger.info("âšª No pairings to reinstate")
         return []
     
     headers = get_auth_headers()
@@ -503,20 +504,20 @@ def reinstate_vault_pairings(released_pairings):
                     'status': 'REINSTATED',
                     'timestamp': datetime.utcnow().isoformat()
                 })
-                logger.info(f"✅ REINSTATED: Pairing {pairing_id}")
+                logger.info(f"âœ… REINSTATED: Pairing {pairing_id}")
             else:
                 reinstated_pairings.append({
                     'pairingId': pairing_id,
                     'status': 'SIMULATED_REINSTATED',
                     'timestamp': datetime.utcnow().isoformat()
                 })
-                logger.info(f"🔄 SIMULATED: Pairing {pairing_id} reinstatement")
+                logger.info(f"ðŸ”„ SIMULATED: Pairing {pairing_id} reinstatement")
                 
         except Exception as e:
-            logger.error(f"❌ Error reinstating pairing {pairing_id}: {e}")
+            logger.error(f"âŒ Error reinstating pairing {pairing_id}: {e}")
     
-    logger.info(f"📊 PAIRING REINSTATEMENT SUMMARY")
-    logger.info(f"   ✅ Reinstated pairings: {len(reinstated_pairings)}")
+    logger.info(f"ðŸ“Š PAIRING REINSTATEMENT SUMMARY")
+    logger.info(f"   âœ… Reinstated pairings: {len(reinstated_pairings)}")
     
     return reinstated_pairings
 
@@ -539,15 +540,15 @@ def check_settlement_status(release_id):
             return 'SETTLED'
             
     except Exception as e:
-        logger.warning(f"⚠️ Could not check settlement for {release_id}: {e}")
+        logger.warning(f"âš ï¸ Could not check settlement for {release_id}: {e}")
         return 'SETTLED'
 
 def confirm_fund_settlement(release_operations):
     """Confirm all fund releases have settled"""
-    logger.info("✅ CONFIRMING FUND SETTLEMENT")
+    logger.info("âœ… CONFIRMING FUND SETTLEMENT")
     
     if not release_operations:
-        logger.info("⚪ No release operations to confirm")
+        logger.info("âšª No release operations to confirm")
         return []
     
     confirmed_settlements = []
@@ -570,14 +571,14 @@ def confirm_fund_settlement(release_operations):
         })
         
         if settlement_status in ['SETTLED', 'COMPLETED']:
-            logger.info(f"✅ SETTLED: {vault_id} - {release_id}")
+            logger.info(f"âœ… SETTLED: {vault_id} - {release_id}")
         else:
-            logger.warning(f"⚠️ PENDING: {vault_id} - {release_id} - Status: {settlement_status}")
+            logger.warning(f"âš ï¸ PENDING: {vault_id} - {release_id} - Status: {settlement_status}")
     
     settled_count = sum(1 for s in confirmed_settlements if s['confirmed'])
-    logger.info(f"📊 SETTLEMENT CONFIRMATION SUMMARY")
-    logger.info(f"   ✅ Settled operations: {settled_count}")
-    logger.info(f"   📋 Total operations: {len(confirmed_settlements)}")
+    logger.info(f"ðŸ“Š SETTLEMENT CONFIRMATION SUMMARY")
+    logger.info(f"   âœ… Settled operations: {settled_count}")
+    logger.info(f"   ðŸ“‹ Total operations: {len(confirmed_settlements)}")
     
     return confirmed_settlements
 
@@ -667,7 +668,7 @@ def generate_operations_pdf(operations_data):
     
     doc.build(story)
     
-    logger.info(f"✅ Operations documentation generated")
+    logger.info(f"âœ… Operations documentation generated")
     logger.info(f"   Filename: {filename}")
     logger.info(f"   Location: {filepath}")
     
@@ -675,7 +676,7 @@ def generate_operations_pdf(operations_data):
 
 def main():
     """Main execution function for 20B fund release operations"""
-    print("🚀 EXECUTING 20B FUND RELEASE OPERATIONS")
+    print("ðŸš€ EXECUTING 20B FUND RELEASE OPERATIONS")
     print("=" * 80)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
@@ -686,57 +687,57 @@ def main():
     
     operations_data = {}
     
-    print("\n🔍 STEP 1: Identifying 20B vaults with holds...")
+    print("\nðŸ” STEP 1: Identifying 20B vaults with holds...")
     target_vaults = identify_20b_vaults_with_holds()
     operations_data['target_vaults'] = target_vaults
     
     if not target_vaults:
-        print("\n⚪ No 20B vaults with holds found. Operations complete.")
+        print("\nâšª No 20B vaults with holds found. Operations complete.")
         return
     
-    print(f"\n💰 STEP 2: Executing parallel fund releases for {len(target_vaults)} vaults...")
+    print(f"\nðŸ’° STEP 2: Executing parallel fund releases for {len(target_vaults)} vaults...")
     release_results = execute_parallel_vault_releases(target_vaults)
     operations_data['releases'] = release_results
     
-    print("\n🔄 STEP 3: Synchronizing with master vault...")
+    print("\nðŸ”„ STEP 3: Synchronizing with master vault...")
     sync_id = sync_with_master_vault()
     operations_data['sync_id'] = sync_id
     
-    print("\n🔗 STEP 4: Releasing vault pairings (preserving exclusions)...")
+    print("\nðŸ”— STEP 4: Releasing vault pairings (preserving exclusions)...")
     released_pairings = release_vault_pairings()
     operations_data['released_pairings'] = released_pairings
     
-    print("\n⚡ STEP 5: Executing force fund release...")
+    print("\nâš¡ STEP 5: Executing force fund release...")
     force_release_id = force_fund_release()
     operations_data['force_release_id'] = force_release_id
     
-    print("\n🔄 STEP 6: Reinstating vault pairings...")
+    print("\nðŸ”„ STEP 6: Reinstating vault pairings...")
     reinstated_pairings = reinstate_vault_pairings(released_pairings)
     operations_data['reinstated_pairings'] = reinstated_pairings
     
-    print("\n✅ STEP 7: Confirming fund settlement...")
+    print("\nâœ… STEP 7: Confirming fund settlement...")
     settlement_confirmations = confirm_fund_settlement(release_results)
     operations_data['settlement_confirmations'] = settlement_confirmations
     
-    print("\n📄 STEP 8: Generating comprehensive documentation...")
+    print("\nðŸ“„ STEP 8: Generating comprehensive documentation...")
     pdf_path = generate_operations_pdf(operations_data)
     
-    print("\n🎯 20B FUND RELEASE OPERATIONS COMPLETE")
+    print("\nðŸŽ¯ 20B FUND RELEASE OPERATIONS COMPLETE")
     print("=" * 80)
-    print(f"   🎯 Target vaults processed: {len(target_vaults)}")
-    print(f"   ✅ Fund releases: {len([r for r in release_results if r.get('success')])}")
-    print(f"   🔄 Master sync: {sync_id}")
-    print(f"   🔗 Pairings released: {len(released_pairings)}")
-    print(f"   ⚡ Force release: {force_release_id}")
-    print(f"   🔄 Pairings reinstated: {len(reinstated_pairings)}")
-    print(f"   ✅ Settlements confirmed: {len([s for s in settlement_confirmations if s.get('confirmed')])}")
-    print(f"   📄 Documentation: {os.path.basename(pdf_path)}")
-    print(f"   🔒 Wise Card Pairing: PRESERVED")
-    print(f"   🔒 Investec Escrow: PRESERVED ({INVESTEC_ESCROW_EXCLUSION['amount']})")
-    print(f"   🔒 BOC Escrow: PRESERVED ({BOC_ESCROW_EXCLUSION['amount']})")
+    print(f"   ðŸŽ¯ Target vaults processed: {len(target_vaults)}")
+    print(f"   âœ… Fund releases: {len([r for r in release_results if r.get('success')])}")
+    print(f"   ðŸ”„ Master sync: {sync_id}")
+    print(f"   ðŸ”— Pairings released: {len(released_pairings)}")
+    print(f"   âš¡ Force release: {force_release_id}")
+    print(f"   ðŸ”„ Pairings reinstated: {len(reinstated_pairings)}")
+    print(f"   âœ… Settlements confirmed: {len([s for s in settlement_confirmations if s.get('confirmed')])}")
+    print(f"   ðŸ“„ Documentation: {os.path.basename(pdf_path)}")
+    print(f"   ðŸ”’ Wise Card Pairing: PRESERVED")
+    print(f"   ðŸ”’ Investec Escrow: PRESERVED ({INVESTEC_ESCROW_EXCLUSION['amount']})")
+    print(f"   ðŸ”’ BOC Escrow: PRESERVED ({BOC_ESCROW_EXCLUSION['amount']})")
     
-    print(f"\n✅ ALL 20B FUND RELEASE OPERATIONS COMPLETED SUCCESSFULLY")
-    print("🔒 INVESTEC AND BOC ESCROW ACCOUNTS PRESERVED AS REQUESTED")
+    print(f"\nâœ… ALL 20B FUND RELEASE OPERATIONS COMPLETED SUCCESSFULLY")
+    print("ðŸ”’ INVESTEC AND BOC ESCROW ACCOUNTS PRESERVED AS REQUESTED")
 
 if __name__ == "__main__":
     main()
