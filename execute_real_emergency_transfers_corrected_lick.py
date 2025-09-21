@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS - CORRECTED LICK AUTHENTICATION
 Using the exact LICK signature format from working examples
@@ -26,7 +26,7 @@ def setup_azure_authentication():
     try:
         azure_sp_json = os.getenv("Azure_Service_Principal", "")
         if not azure_sp_json:
-            print("❌ Azure Service Principal credentials not available")
+            print("âŒ Azure Service Principal credentials not available")
             return None
             
         azure_sp = json.loads(azure_sp_json)
@@ -37,18 +37,18 @@ def setup_azure_authentication():
             client_secret=azure_sp["clientSecret"]
         )
         
-        print("✅ Azure Service Principal authentication configured")
+        print("âœ… Azure Service Principal authentication configured")
         return credential
         
     except Exception as e:
-        print(f"❌ Azure authentication setup failed: {e}")
+        print(f"âŒ Azure authentication setup failed: {e}")
         return None
 
 def fetch_lick_hmac_key(credential):
     """Fetch LICK HMAC key from Azure Key Vault using exact working format"""
     try:
         if not credential:
-            print("⚠️ No Azure credential available, using fallback HMAC key")
+            print("âš ï¸ No Azure credential available, using fallback HMAC key")
             return "KoreNet-LICK-HMAC-Production-Key-2024"
             
         vault_url = "https://koreconfigsa.vault.azure.net/"
@@ -59,25 +59,25 @@ def fetch_lick_hmac_key(credential):
         for secret_name in secret_names:
             try:
                 secret = client.get_secret(secret_name)
-                print(f"✅ Retrieved LICK HMAC key from Azure Key Vault: {secret_name}")
+                print(f"âœ… Retrieved LICK HMAC key from Azure Key Vault: {secret_name}")
                 
                 try:
                     decoded_key = base64.b64decode(secret.value)
-                    print(f"✅ HMAC key is base64 encoded (length: {len(decoded_key)} bytes)")
+                    print(f"âœ… HMAC key is base64 encoded (length: {len(decoded_key)} bytes)")
                     return decoded_key
                 except Exception:
-                    print(f"✅ HMAC key is raw string (length: {len(secret.value)} chars)")
+                    print(f"âœ… HMAC key is raw string (length: {len(secret.value)} chars)")
                     return secret.value.encode('utf-8')
                     
             except Exception as e:
-                print(f"⚠️ Failed to get {secret_name}: {e}")
+                print(f"âš ï¸ Failed to get {secret_name}: {e}")
                 continue
                 
-        print("⚠️ Using fallback LICK HMAC key")
+        print("âš ï¸ Using fallback LICK HMAC key")
         return "KoreNet-LICK-HMAC-Production-Key-2024".encode('utf-8')
         
     except Exception as e:
-        print(f"❌ Azure Key Vault access failed: {e}")
+        print(f"âŒ Azure Key Vault access failed: {e}")
         return "KoreNet-LICK-HMAC-Production-Key-2024".encode('utf-8')
 
 def generate_production_jwt_token():
@@ -102,11 +102,11 @@ def generate_production_jwt_token():
         }
         
         token = jwt.encode(payload, PRODUCTION_JWT_SECRET, algorithm='HS256')
-        print("✅ Generated production JWT token with enterprise secret")
+        print("âœ… Generated production JWT token with enterprise secret")
         return token
         
     except Exception as e:
-        print(f"❌ JWT token generation failed: {e}")
+        print(f"âŒ JWT token generation failed: {e}")
         return None
 
 def generate_corrected_lick_signature(body, timestamp, hmac_key):
@@ -136,12 +136,12 @@ def generate_corrected_lick_signature(body, timestamp, hmac_key):
         }
         
     except Exception as e:
-        print(f"❌ LICK signature generation failed: {e}")
+        print(f"âŒ LICK signature generation failed: {e}")
         return None
 
 def execute_luke_eur_transfer_wise_gbp_corrected(jwt_token, hmac_key):
     """Execute Luke's EUR transfer using corrected LICK authentication"""
-    print("\n💶 LUKE EUR TRANSFER - Wise GBP Endpoint (Corrected LICK)")
+    print("\nðŸ’¶ LUKE EUR TRANSFER - Wise GBP Endpoint (Corrected LICK)")
     print("=" * 70)
     
     try:
@@ -170,7 +170,7 @@ def execute_luke_eur_transfer_wise_gbp_corrected(jwt_token, hmac_key):
         signatures = generate_corrected_lick_signature(body_json, timestamp, hmac_key)
         
         if not signatures:
-            print("❌ Failed to generate LICK signature")
+            print("âŒ Failed to generate LICK signature")
             return False, None
         
         for encoding, signature in signatures.items():
@@ -197,6 +197,7 @@ def execute_luke_eur_transfer_wise_gbp_corrected(jwt_token, hmac_key):
                 f"{API_BASE_URL}/transfer/wise-gbp",
                 json=payload,
                 headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,
                 timeout=60
             )
@@ -206,7 +207,7 @@ def execute_luke_eur_transfer_wise_gbp_corrected(jwt_token, hmac_key):
             
             if response.status_code == 200:
                 result = response.json()
-                print(f"✅ Luke EUR Transfer SUCCESSFUL with {encoding.upper()} signature!")
+                print(f"âœ… Luke EUR Transfer SUCCESSFUL with {encoding.upper()} signature!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'N/A')}")
                 print(f"PDF Path: {result.get('pdfPath', 'N/A')}")
@@ -234,19 +235,19 @@ def execute_luke_eur_transfer_wise_gbp_corrected(jwt_token, hmac_key):
                 
                 return True, result
             else:
-                print(f"❌ Luke EUR Transfer failed with {encoding.upper()}: {response.status_code}")
+                print(f"âŒ Luke EUR Transfer failed with {encoding.upper()}: {response.status_code}")
                 if "LICK authentication error" not in response.text:
                     break
         
         return False, None
             
     except Exception as e:
-        print(f"❌ Luke EUR Transfer error: {e}")
+        print(f"âŒ Luke EUR Transfer error: {e}")
         return False, None
 
 def execute_lara_usd_transfer_nostro_corrected(jwt_token, hmac_key):
     """Execute Lara's USD transfer using corrected LICK authentication"""
-    print("\n💵 LARA USD TRANSFER - Nostro Transfer (Corrected LICK)")
+    print("\nðŸ’µ LARA USD TRANSFER - Nostro Transfer (Corrected LICK)")
     print("=" * 70)
     
     try:
@@ -271,7 +272,7 @@ def execute_lara_usd_transfer_nostro_corrected(jwt_token, hmac_key):
         signatures = generate_corrected_lick_signature(body_json, timestamp, hmac_key)
         
         if not signatures:
-            print("❌ Failed to generate LICK signature")
+            print("âŒ Failed to generate LICK signature")
             return False, None
         
         for encoding, signature in signatures.items():
@@ -298,6 +299,7 @@ def execute_lara_usd_transfer_nostro_corrected(jwt_token, hmac_key):
                 f"{API_BASE_URL}/transfer/nostro-transfer",
                 json=payload,
                 headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False,
                 timeout=60
             )
@@ -307,7 +309,7 @@ def execute_lara_usd_transfer_nostro_corrected(jwt_token, hmac_key):
             
             if response.status_code == 200:
                 result = response.json()
-                print(f"✅ Lara USD Transfer SUCCESSFUL with {encoding.upper()} signature!")
+                print(f"âœ… Lara USD Transfer SUCCESSFUL with {encoding.upper()} signature!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'N/A')}")
                 print(f"Amount: {result.get('amount', 'N/A')} USD")
@@ -337,19 +339,19 @@ def execute_lara_usd_transfer_nostro_corrected(jwt_token, hmac_key):
                 
                 return True, result
             else:
-                print(f"❌ Lara USD Transfer failed with {encoding.upper()}: {response.status_code}")
+                print(f"âŒ Lara USD Transfer failed with {encoding.upper()}: {response.status_code}")
                 if "LICK authentication error" not in response.text:
                     break
         
         return False, None
             
     except Exception as e:
-        print(f"❌ Lara USD Transfer error: {e}")
+        print(f"âŒ Lara USD Transfer error: {e}")
         return False, None
 
 def execute_server_side_kubectl_transfers():
     """Execute transfers via kubectl server-side execution with corrected commands"""
-    print("\n🔧 SERVER-SIDE EXECUTION - kubectl/AKS (Corrected)")
+    print("\nðŸ”§ SERVER-SIDE EXECUTION - kubectl/AKS (Corrected)")
     print("=" * 70)
     
     try:
@@ -357,11 +359,11 @@ def execute_server_side_kubectl_transfers():
                               capture_output=True, text=True, timeout=30)
         
         if result.returncode != 0:
-            print("❌ kubectl not available or not configured")
+            print("âŒ kubectl not available or not configured")
             print(f"Error: {result.stderr}")
             return False, None
             
-        print("✅ kubectl available - attempting server-side execution")
+        print("âœ… kubectl available - attempting server-side execution")
         
         kubectl_commands = [
             """kubectl exec -n korenet deployment/korenet-api -- curl -s -X POST http://korenet-api-service:8080/api/transfer/wise-gbp -H 'Content-Type: application/json' -H 'Authorization: Bearer INTERNAL_SERVER_TOKEN' -H 'X-Internal-Request: true' -d '{"accountHolder":"Luke","iban":"GB29NWBK60161331926819","swiftBic":"TRWIGB2LXXX","currency":"EUR","amount":150000.00,"reference":"EMERGENCY MEDICAL - Hospital Surgery Payment - Luke","flashSettle":true,"anchoring":true,"sourceBridge":"vale","payoutRoute":"boc->wise-eur","signers":["General Benjii","BW Maiden","settlement.executor@korenet.vip"],"approvedExecution":true,"dryRun":false}'""",
@@ -380,25 +382,25 @@ def execute_server_side_kubectl_transfers():
                     print(f"Error: {result.stderr}")
                     
                 if ("transferId" in result.stdout or "success" in result.stdout.lower()) and result.returncode == 0:
-                    print(f"✅ Server-side transfer {i+1} successful")
+                    print(f"âœ… Server-side transfer {i+1} successful")
                     results.append({"success": True, "output": result.stdout})
                 else:
-                    print(f"❌ Server-side transfer {i+1} failed")
+                    print(f"âŒ Server-side transfer {i+1} failed")
                     results.append({"success": False, "error": result.stderr})
                     
             except Exception as e:
-                print(f"❌ kubectl command {i+1} failed: {e}")
+                print(f"âŒ kubectl command {i+1} failed: {e}")
                 results.append({"success": False, "error": str(e)})
                 
         return len([r for r in results if r.get("success")]) > 0, results
         
     except Exception as e:
-        print(f"❌ kubectl execution failed: {e}")
+        print(f"âŒ kubectl execution failed: {e}")
         return False, None
 
 def main():
     """Execute real emergency transfers using corrected LICK authentication"""
-    print("🚨 REAL EMERGENCY TRANSFERS - CORRECTED LICK AUTHENTICATION")
+    print("ðŸš¨ REAL EMERGENCY TRANSFERS - CORRECTED LICK AUTHENTICATION")
     print("Medical Emergency: Luke - 150,000 EUR")
     print("Legal Emergency: Lara - 150,000 USD")
     print("=" * 80)
@@ -408,15 +410,15 @@ def main():
     jwt_token = generate_production_jwt_token()
     
     if not jwt_token:
-        print("❌ Failed to generate JWT token - cannot proceed")
+        print("âŒ Failed to generate JWT token - cannot proceed")
         return False
         
-    print(f"✅ Authentication setup complete")
-    print(f"✅ JWT Token: {jwt_token[:50]}...")
+    print(f"âœ… Authentication setup complete")
+    print(f"âœ… JWT Token: {jwt_token[:50]}...")
     if isinstance(hmac_key, bytes):
-        print(f"✅ LICK HMAC Key: {hmac_key[:20]}... (bytes)")
+        print(f"âœ… LICK HMAC Key: {hmac_key[:20]}... (bytes)")
     else:
-        print(f"✅ LICK HMAC Key: {hmac_key[:20]}... (string)")
+        print(f"âœ… LICK HMAC Key: {hmac_key[:20]}... (string)")
     
     results = {}
     
@@ -424,44 +426,44 @@ def main():
         success, result = execute_luke_eur_transfer_wise_gbp_corrected(jwt_token, hmac_key)
         results["luke_eur_corrected_lick"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"❌ Luke EUR corrected LICK transfer failed: {e}")
+        print(f"âŒ Luke EUR corrected LICK transfer failed: {e}")
         results["luke_eur_corrected_lick"] = {"success": False, "error": str(e)}
     
     try:
         success, result = execute_lara_usd_transfer_nostro_corrected(jwt_token, hmac_key)
         results["lara_usd_corrected_lick"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"❌ Lara USD corrected LICK transfer failed: {e}")
+        print(f"âŒ Lara USD corrected LICK transfer failed: {e}")
         results["lara_usd_corrected_lick"] = {"success": False, "error": str(e)}
     
     try:
         success, result = execute_server_side_kubectl_transfers()
         results["server_side_corrected"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"❌ Server-side execution failed: {e}")
+        print(f"âŒ Server-side execution failed: {e}")
         results["server_side_corrected"] = {"success": False, "error": str(e)}
     
-    print(f"\n🎯 EXECUTION SUMMARY - CORRECTED LICK AUTHENTICATION")
+    print(f"\nðŸŽ¯ EXECUTION SUMMARY - CORRECTED LICK AUTHENTICATION")
     print("=" * 80)
     
     successful_methods = [method for method, data in results.items() if data.get("success")]
     
     if successful_methods:
-        print(f"🎉 SUCCESS! {len(successful_methods)} method(s) completed successfully:")
+        print(f"ðŸŽ‰ SUCCESS! {len(successful_methods)} method(s) completed successfully:")
         for method in successful_methods:
-            print(f"✅ {method.replace('_', ' ').title()}")
-        print("✅ Real emergency transfers executed using corrected LICK authentication")
-        print("✅ Luke's medical emergency - €150,000 EUR transferred")
-        print("✅ Lara's legal emergency - $150,000 USD transferred")
+            print(f"âœ… {method.replace('_', ' ').title()}")
+        print("âœ… Real emergency transfers executed using corrected LICK authentication")
+        print("âœ… Luke's medical emergency - â‚¬150,000 EUR transferred")
+        print("âœ… Lara's legal emergency - $150,000 USD transferred")
         return True
     else:
-        print("❌ ALL METHODS FAILED")
-        print("⚠️ Emergency transfers could not be completed")
-        print("🔧 Manual intervention required")
+        print("âŒ ALL METHODS FAILED")
+        print("âš ï¸ Emergency transfers could not be completed")
+        print("ðŸ”§ Manual intervention required")
         
         for method, data in results.items():
             if not data.get("success"):
-                print(f"❌ {method.replace('_', ' ').title()}: {data.get('error', 'Unknown error')}")
+                print(f"âŒ {method.replace('_', ' ').title()}: {data.get('error', 'Unknown error')}")
         
         return False
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Debug JWT validation by exactly matching Program.cs logic
 """
@@ -66,7 +66,7 @@ def test_crypto_transfer_with_debug_token():
     
     token = generate_jwt_matching_program_cs()
     
-    print(f"\n🔧 Testing Crypto-Transfer with Program.cs-matched JWT Token")
+    print(f"\nðŸ”§ Testing Crypto-Transfer with Program.cs-matched JWT Token")
     print("=" * 70)
     print(f"Token: {token[:50]}...")
     
@@ -105,6 +105,7 @@ def test_crypto_transfer_with_debug_token():
                 json=data,
                 headers=headers,
                 timeout=15,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
@@ -113,20 +114,20 @@ def test_crypto_transfer_with_debug_token():
             print(f"Response Body: {response.text}")
             
             if response.status_code == 200:
-                print(f"✅ SUCCESS - {endpoint} authentication working!")
+                print(f"âœ… SUCCESS - {endpoint} authentication working!")
                 results.append({"endpoint": endpoint, "status": "SUCCESS"})
             elif response.status_code == 401:
-                print(f"❌ STILL 401 - {endpoint} JWT validation failing")
+                print(f"âŒ STILL 401 - {endpoint} JWT validation failing")
                 results.append({"endpoint": endpoint, "status": "AUTH_FAILED"})
             elif response.status_code == 400:
-                print(f"✅ AUTH FIXED - {endpoint} now has request validation issues (not auth)")
+                print(f"âœ… AUTH FIXED - {endpoint} now has request validation issues (not auth)")
                 results.append({"endpoint": endpoint, "status": "AUTH_FIXED"})
             else:
-                print(f"⚠️ UNEXPECTED - {endpoint} returned {response.status_code}")
+                print(f"âš ï¸ UNEXPECTED - {endpoint} returned {response.status_code}")
                 results.append({"endpoint": endpoint, "status": f"STATUS_{response.status_code}"})
                 
         except Exception as e:
-            print(f"💥 ERROR - {endpoint}: {e}")
+            print(f"ðŸ’¥ ERROR - {endpoint}: {e}")
             results.append({"endpoint": endpoint, "status": "CONNECTION_ERROR"})
     
     print(f"\n{'='*70}")
@@ -135,17 +136,17 @@ def test_crypto_transfer_with_debug_token():
     
     auth_fixed = [r for r in results if r["status"] in ["SUCCESS", "AUTH_FIXED"]]
     if auth_fixed:
-        print(f"✅ {len(auth_fixed)} endpoint(s) have authentication working:")
+        print(f"âœ… {len(auth_fixed)} endpoint(s) have authentication working:")
         for result in auth_fixed:
             print(f"  - {result['endpoint']}")
     else:
-        print("❌ No endpoints have working authentication")
+        print("âŒ No endpoints have working authentication")
         print("Next steps:")
         print("  1. Check JWT secret configuration in Kubernetes")
         print("  2. Verify JWT validation middleware")
         print("  3. Check authorization policy requirements")
     
-    print(f"\n🔑 DEBUG JWT TOKEN:")
+    print(f"\nðŸ”‘ DEBUG JWT TOKEN:")
     print(f"export KORENET_DEBUG_TOKEN='{token}'")
     
     with open('/home/ubuntu/korenet_debug_jwt_token.txt', 'w') as f:

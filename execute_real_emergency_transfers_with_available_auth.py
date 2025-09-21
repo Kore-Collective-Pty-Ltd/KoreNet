@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS: 150,000 EUR to Luke + 150,000 USD to Lara
 Using Available Authentication: JWT_BEARER + Azure Service Principal
@@ -17,7 +17,7 @@ AZURE_SP = os.getenv("Azure_Service_Principal", "")
 
 def execute_luke_eur_transfer():
     """Execute REAL 150,000 EUR transfer to Luke's Wise account"""
-    print("🚨 EXECUTING REAL LUKE EUR TRANSFER")
+    print("ðŸš¨ EXECUTING REAL LUKE EUR TRANSFER")
     print("=" * 60)
     
     luke_payload = {
@@ -57,7 +57,8 @@ def execute_luke_eur_transfer():
     
     for endpoint in endpoints:
         try:
-            print(f"\n🔄 Trying endpoint: {endpoint}")
+            print(f"\nðŸ”„ Trying endpoint: {endpoint}")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(endpoint, json=luke_payload, headers=headers, verify=False, timeout=60)
             
             print(f"Status Code: {response.status_code}")
@@ -65,10 +66,10 @@ def execute_luke_eur_transfer():
             
             if response.status_code == 200:
                 result = response.json()
-                print("✅ LUKE EUR TRANSFER SUCCESSFUL!")
+                print("âœ… LUKE EUR TRANSFER SUCCESSFUL!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'N/A')}")
-                print(f"Amount: €{result.get('amount', 'N/A')} EUR")
+                print(f"Amount: â‚¬{result.get('amount', 'N/A')} EUR")
                 print(f"Message: {result.get('message', 'N/A')}")
                 print(f"PDF Path: {result.get('pdfPath', 'N/A')}")
                 print(f"MT103 Reference: {result.get('swiftMT103Reference', 'N/A')}")
@@ -99,26 +100,26 @@ def execute_luke_eur_transfer():
                 
             elif response.status_code == 400:
                 error_response = response.json() if response.content else {}
-                print(f"❌ TRANSFER FAILED - Bad Request")
+                print(f"âŒ TRANSFER FAILED - Bad Request")
                 print(f"Error: {error_response.get('error', 'Unknown error')}")
             elif response.status_code == 401:
-                print(f"❌ AUTHENTICATION FAILED - Unauthorized")
+                print(f"âŒ AUTHENTICATION FAILED - Unauthorized")
                 print(f"Response: {response.text[:500] if response.content else 'No response body'}")
             elif response.status_code == 404:
-                print(f"❌ ENDPOINT NOT FOUND")
+                print(f"âŒ ENDPOINT NOT FOUND")
             else:
-                print(f"❌ UNEXPECTED STATUS: {response.status_code}")
+                print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
                 if response.content:
                     print(f"Response: {response.text[:500]}")
                     
         except requests.exceptions.RequestException as e:
-            print(f"❌ REQUEST ERROR: {str(e)}")
+            print(f"âŒ REQUEST ERROR: {str(e)}")
     
     return False, None
 
 def execute_lara_usd_transfer():
     """Execute REAL 150,000 USD transfer to Lara's Bank of America IOLTA"""
-    print("\n🚨 EXECUTING REAL LARA USD TRANSFER")
+    print("\nðŸš¨ EXECUTING REAL LARA USD TRANSFER")
     print("=" * 60)
     
     lara_payload = {
@@ -157,7 +158,8 @@ def execute_lara_usd_transfer():
     
     for endpoint in endpoints:
         try:
-            print(f"\n🔄 Trying endpoint: {endpoint}")
+            print(f"\nðŸ”„ Trying endpoint: {endpoint}")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(endpoint, json=lara_payload, headers=headers, verify=False, timeout=60)
             
             print(f"Status Code: {response.status_code}")
@@ -165,7 +167,7 @@ def execute_lara_usd_transfer():
             
             if response.status_code == 200:
                 result = response.json()
-                print("✅ LARA USD TRANSFER SUCCESSFUL!")
+                print("âœ… LARA USD TRANSFER SUCCESSFUL!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'N/A')}")
                 print(f"Amount: ${result.get('amount', 'N/A')} USD")
@@ -199,26 +201,26 @@ def execute_lara_usd_transfer():
                 
             elif response.status_code == 400:
                 error_response = response.json() if response.content else {}
-                print(f"❌ TRANSFER FAILED - Bad Request")
+                print(f"âŒ TRANSFER FAILED - Bad Request")
                 print(f"Error: {error_response.get('error', 'Unknown error')}")
             elif response.status_code == 401:
-                print(f"❌ AUTHENTICATION FAILED - Unauthorized")
+                print(f"âŒ AUTHENTICATION FAILED - Unauthorized")
                 print(f"Response: {response.text[:500] if response.content else 'No response body'}")
             elif response.status_code == 404:
-                print(f"❌ ENDPOINT NOT FOUND")
+                print(f"âŒ ENDPOINT NOT FOUND")
             else:
-                print(f"❌ UNEXPECTED STATUS: {response.status_code}")
+                print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
                 if response.content:
                     print(f"Response: {response.text[:500]}")
                     
         except requests.exceptions.RequestException as e:
-            print(f"❌ REQUEST ERROR: {str(e)}")
+            print(f"âŒ REQUEST ERROR: {str(e)}")
     
     return False, None
 
 def test_api_connectivity():
     """Test basic API connectivity and authentication"""
-    print("🔍 TESTING API CONNECTIVITY AND AUTHENTICATION")
+    print("ðŸ” TESTING API CONNECTIVITY AND AUTHENTICATION")
     print("=" * 60)
     
     headers = {
@@ -235,60 +237,61 @@ def test_api_connectivity():
     
     for endpoint in test_endpoints:
         try:
-            print(f"\n🔄 Testing: {endpoint}")
+            print(f"\nðŸ”„ Testing: {endpoint}")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             response = requests.get(endpoint, headers=headers, verify=False, timeout=30)
             print(f"Status Code: {response.status_code}")
             
             if response.status_code == 200:
-                print("✅ Endpoint accessible")
+                print("âœ… Endpoint accessible")
             elif response.status_code == 401:
-                print("❌ Authentication failed")
+                print("âŒ Authentication failed")
             elif response.status_code == 404:
-                print("⚠️ Endpoint not found")
+                print("âš ï¸ Endpoint not found")
             else:
-                print(f"⚠️ Unexpected status: {response.status_code}")
+                print(f"âš ï¸ Unexpected status: {response.status_code}")
                 
         except requests.exceptions.RequestException as e:
-            print(f"❌ Connection error: {str(e)}")
+            print(f"âŒ Connection error: {str(e)}")
 
 def main():
     """Execute real emergency transfers"""
-    print("🚨 REAL EMERGENCY TRANSFERS - PRODUCTION EXECUTION")
+    print("ðŸš¨ REAL EMERGENCY TRANSFERS - PRODUCTION EXECUTION")
     print("Medical Emergency: Luke - 150,000 EUR")
     print("Legal Emergency: Lara - 150,000 USD")
     print("=" * 80)
     
     if not JWT_BEARER_TOKEN:
-        print("❌ JWT_BEARER token not available")
+        print("âŒ JWT_BEARER token not available")
         return False
     
-    print(f"✅ Using JWT Bearer Token: {JWT_BEARER_TOKEN[:50]}...")
+    print(f"âœ… Using JWT Bearer Token: {JWT_BEARER_TOKEN[:50]}...")
     
     test_api_connectivity()
     
     luke_success, luke_result = execute_luke_eur_transfer()
     lara_success, lara_result = execute_lara_usd_transfer()
     
-    print(f"\n🎯 EXECUTION SUMMARY")
+    print(f"\nðŸŽ¯ EXECUTION SUMMARY")
     print("=" * 80)
     
     if luke_success and lara_success:
-        print("🎉 BOTH EMERGENCY TRANSFERS COMPLETED SUCCESSFULLY!")
-        print("✅ Luke's medical emergency - €150,000 EUR transferred")
-        print("✅ Lara's legal emergency - $150,000 USD transferred")
-        print("✅ Real production transfers executed (not mock/test)")
+        print("ðŸŽ‰ BOTH EMERGENCY TRANSFERS COMPLETED SUCCESSFULLY!")
+        print("âœ… Luke's medical emergency - â‚¬150,000 EUR transferred")
+        print("âœ… Lara's legal emergency - $150,000 USD transferred")
+        print("âœ… Real production transfers executed (not mock/test)")
         return True
     elif luke_success or lara_success:
-        print("⚠️ PARTIAL SUCCESS - One transfer completed")
+        print("âš ï¸ PARTIAL SUCCESS - One transfer completed")
         if luke_success:
-            print("✅ Luke EUR transfer successful")
+            print("âœ… Luke EUR transfer successful")
         if lara_success:
-            print("✅ Lara USD transfer successful")
+            print("âœ… Lara USD transfer successful")
         return True
     else:
-        print("❌ ALL TRANSFERS FAILED")
-        print("⚠️ Emergency transfers could not be completed")
-        print("🔧 Manual intervention required")
+        print("âŒ ALL TRANSFERS FAILED")
+        print("âš ï¸ Emergency transfers could not be completed")
+        print("ðŸ”§ Manual intervention required")
         return False
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 param(
     [string]$PythonExe = "C:\\Users\\bryan\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
 )
@@ -37,3 +38,13 @@ Write-Host "If you want full discovery, run from repo root: `python -m pytest -q
 Write-Host "Running tests with $PythonExe against tests"
 & $PythonExe -m pip install -r ..\requirements.txt; if ($LASTEXITCODE -ne 0) { Write-Error "Failed to install requirements"; exit 1 }
 & $PythonExe -m pytest tests -q
+=======
+Param(
+    [string]$Python = "python",
+    [string]$TestPath = "tests"
+)
+
+Write-Host "Running tests with $Python against $TestPath"
+& $Python -m pip install -r ..\requirements.txt; if ($LASTEXITCODE -ne 0) { Write-Error "Failed to install requirements"; exit 1 }
+& $Python -m pytest $TestPath -q
+>>>>>>> 4984e1371b8b0adf83eea6d337f1914fe885cfe8

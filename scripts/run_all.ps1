@@ -26,7 +26,11 @@ $genExit = $LASTEXITCODE
 Write-Host "generate_kip_reports exit code: $genExit"
 
 if (Test-Path $OutputDir) {
+<<<<<<< HEAD
     Write-Host "Listing files in ${OutputDir}:"
+=======
+    Write-Host "Listing files in $OutputDir:"
+>>>>>>> 4984e1371b8b0adf83eea6d337f1914fe885cfe8
     Get-ChildItem -LiteralPath $OutputDir -Recurse | Select-Object FullName, Length | Format-Table -AutoSize
 } else {
     Write-Host "No $OutputDir directory found."
