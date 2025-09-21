@@ -171,9 +171,9 @@ def main():
             "amount": 100000000.00,
             "currency": "USD",
             "beneficiaryBank": "Stanbic Bank Uganda",
-            "beneficiaryAccount": "ALPHA-REFINERY-004",
+            "beneficiaryAccount": "REAL-SUNNEX-004",
             "orderingBank": "KoreNet Alpha Vault",
-            "purpose": "Alpha Refinery Settlement",
+            "purpose": "Real Sunnex Settlement",
             "priority": "HIGH"
         },
         {

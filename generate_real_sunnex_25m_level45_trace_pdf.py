@@ -31,7 +31,7 @@ class RealSunnex25MLevel45TraceGenerator:
     def load_trace_data(self) -> dict:
         """Load existing trace data and adapt for 25M force credit"""
         try:
-            with open("real_sunnex_alpha_refinery_level34_traces_report_20250910_071407.json", 'r') as f:
+            with open("real_sunnex_real_sunnex_level34_traces_report_20250910_071407.json", 'r') as f:
                 report_data = json.load(f)
                 real_sunnex_data = report_data["level34_traces_report"]["operations_summary"]["real_sunnex_operations"]
                 

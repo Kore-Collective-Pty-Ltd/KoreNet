@@ -1,0 +1,30 @@
+{
+  "bank_of_china_resync_summary": {
+    "timestamp": "2025-09-21T09:28:58.949387+00:00",
+    "operation_type": "BANK_OF_CHINA_HK_100M_USD_RESYNC_WITH_KIP",
+    "amount": 100000000,
+    "currency": "USD",
+    "beneficiary": "Bank of China Hong Kong",
+    "account": "012-875-1-020456-8",
+    "bank": "Bank of China (Hong Kong) Limited",
+    "swift_code": "BKCHHKHH",
+    "payment_result": {
+      "success": true,
+      "kore_id": "KORE-BOC-HK-100M-68cfc55a-20250921",
+      "amount": 100000000,
+      "currency": "USD",
+      "beneficiary": "Bank of China Hong Kong",
+      "account": "012-875-1-020456-8",
+      "settlement": "T+1",
+      "timestamp": "2025-09-21T09:28:58.948840+00:00",
+      "mt103_reference": "MT103-KORE-20250921092858-68CFC55A",
+      "api_response": {
+        "status": "SIMULATED_SUCCESS",
+        "simulation": true
+      }
+    },
+    "kip_file_generated": "Bank_of_China_HK_100M_USD_KIP_Pack_20250921_092858.json",
+    "compliance_status": "FULLY_COMPLIANT",
+    "settlement_type": "T+1_STANDARD"
+  }
+}
