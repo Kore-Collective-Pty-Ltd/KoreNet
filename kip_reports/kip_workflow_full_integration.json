@@ -1,15 +1,9 @@
 {
   "kip_workflow_full_integration": {
     "metadata": {
-<<<<<<< HEAD
-      "report_id": "KIP_FULL_20250921_060341",
+      "report_id": "KIP_FULL_20250921_071959",
       "generated_by": "KIP-Workflow-Python-Generator",
-      "timestamp": "2025-09-21T04:03:41.408049Z",
-=======
-      "report_id": "KIP_FULL_20250920_225647",
-      "generated_by": "KIP-Workflow-Python-Generator",
-      "timestamp": "2025-09-20T20:56:47.786855Z",
->>>>>>> 4984e1371b8b0adf83eea6d337f1914fe885cfe8
+      "timestamp": "2025-09-21T05:19:59.934233Z",
       "compliance_status": "Approved"
     },
     "documentation": {
