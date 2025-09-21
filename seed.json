@@ -1,11 +1,1 @@
-[
-  "atomicswap","bitcoin-node","bitcoin-service","charts","common-fabric","compliance",
-  "controlcenter","cryptohost-service","docs","fabric-data","flashloan","flashmint",
-  "governance","isdo","keymanager","korebridge","koredoctor","korehq","koreid","koreledger",
-  "korenet-api","korenow","koreoracle","korepulse","korerouter","koretunnel","korevalues",
-  "korevault-master","korevault","lick","mesh","paylockx-monitor","quest","security",
-  "smartcontract","stablecoin","stripehook","treasury","unify","korevault-services",
-  "koreconx","korenetwork","Korebank","korepayx","korepay","korechainexplorer","verify",
-  "auth","saharasands","one","paylockx","backend","paylockx-frontend","payblockx-backend","payblockx-frontend",
-  "kip","kip-workflow","kip-sync","sync","sync-workflow","wise","vale"
-]
+[             "atomicswap","bitcoin-node","bitcoin-service","charts","common-fabric","compliance",             "controlcenter","cryptohost-service","docs","fabric-data","flashloan","flashmint",             "governance","isdo","keymanager","korebridge","koredoctor","korehq","koreid","koreledger",             "korenet-api","korenow","koreoracle","korepulse","korerouter","koretunnel","korevalues",             "korevault-master","korevault","lick","mesh","paylockx-monitor","quest","security",             "smartcontract","stablecoin","stripehook","treasury","unify","korevault-services",             "koreconx","korenetwork","Korebank","korepayx","korepay","korechainexplorer","verify",             "auth","saharasands","one","paylockx","backend","paylockx-frontend","payblockx-backend","payblockx-frontend",             "kip","workflow-engine","kip-workflow","kip-sync","sync","sync-workflow","wise","vale"           ]
