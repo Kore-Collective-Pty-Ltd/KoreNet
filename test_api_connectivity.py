@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Test KoreNet API connectivity with LICK authentication"""
 
 import requests
@@ -21,7 +21,7 @@ def fetch_lick_hmac_key():
         secret_value = client.get_secret(secret_name).value
         return base64.b64decode(secret_value)
     except Exception as e:
-        print(f"❌ Failed to fetch LICK HMAC key: {e}")
+        print(f"âŒ Failed to fetch LICK HMAC key: {e}")
         return None
 
 def generate_lick_headers(payload_dict):
@@ -51,12 +51,12 @@ def generate_lick_headers(payload_dict):
 
 def test_api_endpoint(endpoint, payload):
     """Test specific API endpoint with LICK authentication"""
-    print(f"\n🔗 Testing endpoint: {endpoint}")
-    print(f"📦 Payload: {json.dumps(payload, indent=2)}")
+    print(f"\nðŸ”— Testing endpoint: {endpoint}")
+    print(f"ðŸ“¦ Payload: {json.dumps(payload, indent=2)}")
     
     headers, body = generate_lick_headers(payload)
     if not headers:
-        print("❌ Failed to generate LICK headers")
+        print("âŒ Failed to generate LICK headers")
         return False
         
     try:
@@ -65,38 +65,39 @@ def test_api_endpoint(endpoint, payload):
             headers=headers,
             data=body,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"📊 Status Code: {response.status_code}")
-        print(f"📋 Response Headers: {dict(response.headers)}")
+        print(f"ðŸ“Š Status Code: {response.status_code}")
+        print(f"ðŸ“‹ Response Headers: {dict(response.headers)}")
         
         if response.text:
             try:
                 response_json = response.json()
-                print(f"📄 Response Body: {json.dumps(response_json, indent=2)}")
+                print(f"ðŸ“„ Response Body: {json.dumps(response_json, indent=2)}")
             except:
-                print(f"📄 Response Body (text): {response.text[:500]}...")
+                print(f"ðŸ“„ Response Body (text): {response.text[:500]}...")
         
         if response.status_code == 200:
-            print("✅ API call successful")
+            print("âœ… API call successful")
             return True
         elif response.status_code == 401:
-            print("❌ Authentication failed (401)")
+            print("âŒ Authentication failed (401)")
             return False
         elif response.status_code == 404:
-            print("⚠️ Endpoint not found (404)")
+            print("âš ï¸ Endpoint not found (404)")
             return False
         else:
-            print(f"⚠️ Unexpected status code: {response.status_code}")
+            print(f"âš ï¸ Unexpected status code: {response.status_code}")
             return False
             
     except requests.exceptions.RequestException as e:
-        print(f"❌ Request failed: {e}")
+        print(f"âŒ Request failed: {e}")
         return False
 
 if __name__ == "__main__":
-    print("🌐 Testing KoreNet API Connectivity with LICK Authentication")
+    print("ðŸŒ Testing KoreNet API Connectivity with LICK Authentication")
     print("=" * 70)
     
     test_cases = [
@@ -138,19 +139,19 @@ if __name__ == "__main__":
         })
     
     print("\n" + "=" * 70)
-    print("📊 API CONNECTIVITY TEST RESULTS")
+    print("ðŸ“Š API CONNECTIVITY TEST RESULTS")
     print("=" * 70)
     
     for result in results:
-        status = "✅ SUCCESS" if result["success"] else "❌ FAILED"
+        status = "âœ… SUCCESS" if result["success"] else "âŒ FAILED"
         print(f"{result['endpoint']}: {status}")
     
     successful_tests = sum(1 for r in results if r["success"])
     total_tests = len(results)
     
-    print(f"\n🎯 Overall Result: {successful_tests}/{total_tests} endpoints accessible")
+    print(f"\nðŸŽ¯ Overall Result: {successful_tests}/{total_tests} endpoints accessible")
     
     if successful_tests > 0:
-        print("✅ LICK authentication is working for some endpoints")
+        print("âœ… LICK authentication is working for some endpoints")
     else:
-        print("❌ LICK authentication failed for all endpoints")
+        print("âŒ LICK authentication failed for all endpoints")

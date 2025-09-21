@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 import requests
 import json
 import time
@@ -16,13 +16,14 @@ def get_auth_token():
         "password": "B0zzwell"
     }
     
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ Authentication successful")
+        print(f"âœ… Authentication successful")
         return result.get('token')
     else:
-        print(f"❌ Authentication failed: {response.status_code}")
+        print(f"âŒ Authentication failed: {response.status_code}")
         return None
 
 def generate_bper_mt103_message():
@@ -72,7 +73,7 @@ def execute_25k_eur_bper_payment(auth_token):
         "description": "25K EUR payment from Barclays to Stefano Ravera BPER account"
     }
     
-    print("🏦 Using PACS.008.001.08 endpoint for 25K EUR SEPA transfer to BPER Bank Italy...")
+    print("ðŸ¦ Using PACS.008.001.08 endpoint for 25K EUR SEPA transfer to BPER Bank Italy...")
     pacs_payload = {
         "messageId": f"BPER-{int(time.time())}-STEFANO-RAVERA",
         "amount": 25000.0,
@@ -87,9 +88,9 @@ def execute_25k_eur_bper_payment(auth_token):
     }
     
     if MOCK_MODE:
-        print("🧪 MOCK MODE: Simulating SEPA payment execution...")
+        print("ðŸ§ª MOCK MODE: Simulating SEPA payment execution...")
         mock_transaction_id = f"BPER-MOCK-{int(time.time())}-STEFANO"
-        print(f"✅ 25K EUR SEPA payment executed via PACS.008.001.08 (MOCK):")
+        print(f"âœ… 25K EUR SEPA payment executed via PACS.008.001.08 (MOCK):")
         print(f"   Message ID: {pacs_payload['messageId']}")
         print(f"   Transaction ID: {mock_transaction_id}")
         print(f"   Approval ID: MOCK-APPROVAL-{int(time.time())}")
@@ -105,12 +106,13 @@ def execute_25k_eur_bper_payment(auth_token):
         f"{LOCAL_URL}/api/pacs/008.001.08",
         json=pacs_payload,
         headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
     if response.status_code == 200:
         result = response.json()
-        print(f"✅ 25K EUR SEPA payment executed via PACS.008.001.08:")
+        print(f"âœ… 25K EUR SEPA payment executed via PACS.008.001.08:")
         print(f"   Message ID: {result.get('messageId')}")
         print(f"   Transaction ID: {result.get('transactionId')}")
         print(f"   Approval ID: {result.get('approvalId')}")
@@ -122,20 +124,21 @@ def execute_25k_eur_bper_payment(auth_token):
         print(f"   Status: {result.get('status', 'pending_approval')}")
         return result.get('transactionId')
     else:
-        print(f"❌ PACS payment failed: {response.status_code}")
+        print(f"âŒ PACS payment failed: {response.status_code}")
         print(f"   Error: {response.text}")
         
-        print("🔄 Trying institutional vault endpoint as fallback...")
+        print("ðŸ”„ Trying institutional vault endpoint as fallback...")
         response = requests.post(
             f"{BASE_URL}/api/institutionalvault/dubai/payment",
             json=payment_payload,
             headers=headers,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✅ 25K EUR SEPA payment executed via institutional vault:")
+            print(f"âœ… 25K EUR SEPA payment executed via institutional vault:")
             print(f"   Payment ID: {result.get('paymentId')}")
             print(f"   Transaction Hash: {result.get('transactionHash')}")
             print(f"   Amount: {result.get('amount')} {result.get('currency')}")
@@ -146,12 +149,12 @@ def execute_25k_eur_bper_payment(auth_token):
             print(f"   Status: Executed from Barclays Reserve Vault")
             return result.get('paymentId')
         else:
-            print(f"❌ SEPA payment failed on both endpoints: {response.status_code}")
+            print(f"âŒ SEPA payment failed on both endpoints: {response.status_code}")
             print(f"   Error: {response.text}")
             return None
 
 def main():
-    print("🇮🇹 Executing 25K EUR SEPA Payment to BPER Bank Italy")
+    print("ðŸ‡®ðŸ‡¹ Executing 25K EUR SEPA Payment to BPER Bank Italy")
     print("=" * 70)
     print("Beneficiary: RAVERA STEFANO")
     print("IBAN: IT17K0538710703000047263666")
@@ -159,14 +162,14 @@ def main():
     print("Source: Barclays PLC Reserve Vault (BARCGB22)")
     print("Amount: 25,000 EUR")
     if MOCK_MODE:
-        print("🧪 MODE: MOCK (Simulation)")
+        print("ðŸ§ª MODE: MOCK (Simulation)")
     print("=" * 70)
     
     print("1. Getting authentication token...")
     auth_token = get_auth_token()
     
     if not auth_token:
-        print("❌ Cannot proceed without authentication")
+        print("âŒ Cannot proceed without authentication")
         return
     
     print("\n2. Generating MT103 SWIFT message...")
@@ -176,7 +179,7 @@ def main():
     print("\n3. Executing 25K EUR SEPA payment to BPER Bank Italy...")
     payment_id = execute_25k_eur_bper_payment(auth_token)
     
-    print("\n📊 SEPA Payment Summary:")
+    print("\nðŸ“Š SEPA Payment Summary:")
     print(f"   Payment ID: {payment_id or 'FAILED'}")
     print(f"   Amount: 25,000 EUR")
     print(f"   Beneficiary: RAVERA STEFANO")
@@ -185,12 +188,12 @@ def main():
     print(f"   Source: Barclays PLC Reserve Vault")
     
     if payment_id:
-        print("\n🎉 SEPA payment executed successfully!")
-        print("   ✅ 25K EUR transferred from Barclays to Stefano Ravera BPER account")
-        print("   ✅ Payment processed via SEPA Credit Transfer")
-        print("   ✅ T+0 settlement with proper MT103 SWIFT message")
+        print("\nðŸŽ‰ SEPA payment executed successfully!")
+        print("   âœ… 25K EUR transferred from Barclays to Stefano Ravera BPER account")
+        print("   âœ… Payment processed via SEPA Credit Transfer")
+        print("   âœ… T+0 settlement with proper MT103 SWIFT message")
     else:
-        print("\n⚠️  SEPA payment failed - escalation required")
+        print("\nâš ï¸  SEPA payment failed - escalation required")
 
 if __name__ == "__main__":
     main()

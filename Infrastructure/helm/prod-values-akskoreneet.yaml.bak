@@ -1,0 +1,386 @@
+global:
+  env: "Production"
+  blockchainMode: "PRODUCTION"
+  certificates:
+    issuerRef: akv-issuer
+
+korenet-api:
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - api.korenet.cloud
+          - hooks.korenet.cloud
+          - openbanking.korenet.cloud
+          - settlement.korenet.cloud
+          - lick.korenet.cloud
+          - pulse.korenet.cloud
+          - ids.korenet.cloud
+          - id.korenet.cloud
+          - values.korenet.cloud
+          - rrr.korenet.cloud
+          - sahara.korenet.cloud
+          - control.korenet.cloud
+          - onboarding.korenet.cloud
+          - auth.korenet.cloud
+          - chain.korenet.cloud
+          - benjii.korenet.cloud
+          - api.korecollective.co.za
+          - watchdog.korenet.cloud
+          - doctor.korenet.cloud
+          - ledger.korenet.cloud
+          - verify.korenet.cloud
+          - sentinel.korenet.cloud
+          - sentinelapi.korenet.cloud
+          - sentinelmobile.korenet.cloud
+          - explorer.korenet.cloud
+          - audit.korenet.cloud
+          - bond.korenet.cloud
+          - cryptohost.korenet.cloud
+          - one.korenet.cloud
+          - globalmesh.korenet.cloud
+          - governance.korenet.cloud
+          - compliance.korenet.cloud
+          - security.korenet.cloud
+          - quest.korenet.cloud
+          - keymanager.korenet.cloud
+          - unify.korenet.cloud
+          - korehq.korenet.cloud
+          - docs.korenet.cloud
+          - charts.korenet.cloud
+          - isdo.korenet.cloud
+          - flashloan.korenet.cloud
+          - flashmint.korenet.cloud
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+    - name: JWT__Issuer
+      value: korenet.cloud
+    - name: JWT__Audience
+      value: api.korenet.cloud
+    - name: OVEX_JWT_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: OVEX_JWT_TOKEN
+
+fabric-data:
+  enabled: true
+
+treasury:
+  enabled: true
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 50
+    targetCPUUtilizationPercentage: 60
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+    hosts:
+      - host: koretreasury.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: treasury-tls
+        hosts:
+          - koretreasury.korenet.cloud
+  ingress:
+    enabled: true
+    className: "nginx"
+    hosts:
+      - host: koretreasury.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - koretreasury.korenet.cloud
+
+koreid:
+  enabled: true
+
+korevalues:
+  enabled: true
+
+lick:
+  enabled: true
+
+korepulse:
+  enabled: true
+
+stablecoin:
+  enabled: true
+
+koredoctor:
+  enabled: true
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+
+paylockx-monitor:
+  enabled: true
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations: {}
+    hosts:
+      - host: monitor.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: paylockx-monitor-tls
+        hosts:
+          - monitor.korenet.cloud
+  image:
+    repository: korenetsacr.azurecr.io/paylockx-frontend
+    tag: "7.7.7"
+    pullPolicy: Always
+
+controlcenter:
+  enabled: true
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations: {}
+
+bitcoin-node:
+  enabled: true
+  persistence:
+    enabled: true
+    storageClass: managed-csi-premium
+    size: 16384Gi
+
+watchdog:
+  enabled: true
+
+doctor:
+  enabled: true
+
+explorer:
+  enabled: true
+
+korebridge:
+  enabled: true
+
+korerouter:
+  enabled: true
+
+koreoracle:
+  enabled: true
+
+governance:
+  enabled: true
+  image:
+    pullPolicy: IfNotPresent
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+  config:
+    KillSwitchEnabled: "true"
+    QuarantineEnabled: "true"
+    AIRiskGates: "true"
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+    hosts: 
+      - host: governance.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: governance-tls
+        hosts: 
+          - governance.korenet.cloud
+  resources:
+    requests: 
+      cpu: "200m"
+      memory: "256Mi"
+    limits:   
+      cpu: "1"
+      memory: "1Gi"
+
+compliance:
+  enabled: true
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: Production
+    - name: BLOCKCHAIN_MODE
+      value: PRODUCTION
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+    hosts:
+      - host: compliance.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: compliance-tls
+        hosts:
+          - compliance.korenet.cloud
+
+security:
+  enabled: true
+
+quest:
+  enabled: true
+
+keymanager:
+  enabled: true
+
+unify:
+  enabled: true
+
+korehq:
+  enabled: true
+
+docs:
+  enabled: true
+
+charts:
+  enabled: true
+
+:
+  enabled: true
+
+smartcontract:
+  enabled: true
+
+mesh:
+  enabled: true
+
+globalmeshDashboard:
+  enabled: true
+
+monitoring:
+  enabled: true
+
+isdo:
+  enabled: true
+
+flashloan:
+  enabled: true
+
+flashmint:
+  enabled: true
+
+bitcoin-service:
+  enabled: true
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+    hosts:
+      - host: bitcoin.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - bitcoin.korenet.cloud
+
+cryptohost-service:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/cryptohost-service
+    tag: "7.7.7"
+    pullPolicy: Always
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "akv-issuer"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/rate-limit: "1000"
+      nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+      nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    hosts:
+      - host: btc.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - btc.korenet.cloud
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+redis:
+  enabled: true
+  architecture: replication
+  auth:
+    enabled: true
+    existingSecret: redis-auth
+    existingSecretPasswordKey: redis-password
+  tls:
+    enabled: true
+    autoGenerated: true
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+rabbitmq:
+  enabled: true
+  auth:
+    username: korenet
+    password: korenet-prod-rabbitmq
+    erlangCookie: KoreNetProdRabbitMQErlangCookie2024SecureProduction
+
+cert-manager:
+  enabled: true
+
+global:
+  env: "Production"
+  blockchainMode: "PRODUCTION"
+  certificates:
+    issuerRef: akv-issuer
+  security:
+    jwtSecret: "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
+  imagePullSecrets:
+    - name: korenetsacr-secret
