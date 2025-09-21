@@ -422,10 +422,7 @@ namespace KoreMesh.Module.Services
         {
             await Task.Delay(5);
             var links = new List<QuantumLink>();
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             foreach (var entanglement in _quantumEntanglements.Values)
             {
                 if (activeNodes.Any(n => n.NodeKoreId == entanglement.InitiatorKoreId) &&
@@ -436,60 +433,38 @@ namespace KoreMesh.Module.Services
                         LinkKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
                         SourceNodeKoreId = entanglement.InitiatorKoreId,
                         TargetNodeKoreId = entanglement.TargetKoreId,
-<<<<<<< HEAD
                         EntanglementStrength = entanglement.Fidelity > 0.9 ? "STRONG" :
-                        EntanglementStrength = entanglement.Fidelity > 0.9 ? "STRONG" : 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                                              entanglement.Fidelity > 0.7 ? "MODERATE" : "WEAK",
                         FidelityPercentage = entanglement.Fidelity * 100,
                         EstablishedTimestamp = entanglement.EstablishedTimestamp.ToString("yyyy-MM-ddTHH:mm:ssZ")
                     });
                 }
             }
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return links;
         }
 
         private double CalculateNetworkCoverage(List<SatelliteNode> activeNodes)
         {
             if (activeNodes.Count == 0) return 0;
-<<<<<<< HEAD
 
             var totalUptime = activeNodes.Sum(n => n.UptimePercentage);
             var averageUptime = totalUptime / activeNodes.Count;
             var coverageBonus = Math.Min(activeNodes.Count * 5, 50);
-
             
-            var totalUptime = activeNodes.Sum(n => n.UptimePercentage);
-            var averageUptime = totalUptime / activeNodes.Count;
-            var coverageBonus = Math.Min(activeNodes.Count * 5, 50);
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return Math.Min(100, averageUptime + coverageBonus);
         }
 
         private string DetermineNetworkHealth(List<SatelliteNode> activeNodes, List<QuantumLink> quantumLinks)
         {
             if (activeNodes.Count == 0) return "CRITICAL";
-<<<<<<< HEAD
 
             var averageUptime = activeNodes.Average(n => n.UptimePercentage);
             var averageCoherence = activeNodes.Average(n => n.QuantumCoherence);
             var linkDensity = quantumLinks.Count / (double)Math.Max(1, activeNodes.Count);
 
             var healthScore = (averageUptime + averageCoherence * 100 + linkDensity * 20) / 3;
-
             
-            var averageUptime = activeNodes.Average(n => n.UptimePercentage);
-            var averageCoherence = activeNodes.Average(n => n.QuantumCoherence);
-            var linkDensity = quantumLinks.Count / (double)Math.Max(1, activeNodes.Count);
-            
-            var healthScore = (averageUptime + averageCoherence * 100 + linkDensity * 20) / 3;
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return healthScore switch
             {
                 >= 85 => "OPTIMAL",
@@ -532,28 +507,18 @@ namespace KoreMesh.Module.Services
                 "CLUSTER_STATE" => 7200,
                 _ => 1200
             };
-<<<<<<< HEAD
-
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return (int)(baseLifetime * fidelity);
         }
 
         private async Task<ValidatorResult> ValidateSignatureAsync(string signature, string transactionData)
         {
             await Task.Delay(Random.Shared.Next(10, 50));
-<<<<<<< HEAD
 
             var validatorKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
             var isValid = Random.Shared.NextDouble() > 0.05;
             var stakeWeight = Random.Shared.NextDouble() * 100;
-
             
-            var validatorKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-            var isValid = Random.Shared.NextDouble() > 0.05;
-            var stakeWeight = Random.Shared.NextDouble() * 100;
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new ValidatorResult
             {
                 ValidatorKoreId = validatorKoreId,
@@ -573,16 +538,10 @@ namespace KoreMesh.Module.Services
         private async Task<OfflineService> GetOfflineServiceCapabilityAsync(string serviceName, string region)
         {
             await Task.Delay(5);
-<<<<<<< HEAD
 
             var availability = Random.Shared.NextDouble() > 0.2 ? "AVAILABLE" : "LIMITED";
             var capacity = Random.Shared.NextDouble() * 100;
-
             
-            var availability = Random.Shared.NextDouble() > 0.2 ? "AVAILABLE" : "LIMITED";
-            var capacity = Random.Shared.NextDouble() * 100;
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return new OfflineService
             {
                 ServiceKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
@@ -597,10 +556,7 @@ namespace KoreMesh.Module.Services
         {
             await Task.Delay(5);
             var backupNodes = new List<string>();
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             foreach (var node in _registeredNodes.Values)
             {
                 if (node.Location.Contains(region) && node.Status == "ACTIVE")
@@ -609,10 +565,7 @@ namespace KoreMesh.Module.Services
                     if (backupNodes.Count >= 3) break;
                 }
             }
-<<<<<<< HEAD
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return backupNodes;
         }
 
@@ -620,14 +573,9 @@ namespace KoreMesh.Module.Services
         {
             var availableCount = availableServices.Count(s => s.Availability == "AVAILABLE");
             var totalCount = availableServices.Count;
-<<<<<<< HEAD
 
             if (totalCount == 0) return "EMERGENCY";
-
             
-            if (totalCount == 0) return "EMERGENCY";
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var availabilityRatio = (double)availableCount / totalCount;
             return availabilityRatio switch
             {
@@ -646,10 +594,7 @@ namespace KoreMesh.Module.Services
                 "EMERGENCY" => 8,
                 _ => 4
             };
-<<<<<<< HEAD
-
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var regionMultiplier = region switch
             {
                 "NORTH_AMERICA" => 1.2,
@@ -659,10 +604,7 @@ namespace KoreMesh.Module.Services
                 "SOUTH_AMERICA" => 0.9,
                 _ => 1.0
             };
-<<<<<<< HEAD
-
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return baseUptime * regionMultiplier;
         }
 
@@ -690,7 +632,6 @@ namespace KoreMesh.Module.Services
             public DateTime? LastSyncTimestamp { get; set; }
         }
 
-<<<<<<< HEAD
         public async Task<SatelliteNodeResponse> RegisterSatelliteNodeAsync(SatelliteNodeRequest request)
         {
             var nodeKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
@@ -751,7 +692,6 @@ namespace KoreMesh.Module.Services
             };
         }
 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         private class QuantumEntanglementInfo
         {
             public string EntanglementKoreId { get; set; } = string.Empty;
