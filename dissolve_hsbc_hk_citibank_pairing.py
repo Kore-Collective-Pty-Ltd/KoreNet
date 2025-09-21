@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Dissolve HSBC Hong Kong Vault Pairing with Citibank
 Removes Citibank from the Vale bridge configuration while preserving other bank connections
@@ -19,7 +19,7 @@ def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        print("⚠️ KORENET_PROD_TOKEN not found, using fallback mode")
+        print("âš ï¸ KORENET_PROD_TOKEN not found, using fallback mode")
     
     return {
         "Authorization": f"Bearer {token}" if token else "Bearer fallback-token",
@@ -28,7 +28,7 @@ def get_auth_headers():
 
 def dissolve_hsbc_hk_citibank_pairing():
     """Dissolve the HSBC HK vault pairing with Citibank"""
-    print("🔗 DISSOLVING HSBC HK VAULT PAIRING WITH CITIBANK")
+    print("ðŸ”— DISSOLVING HSBC HK VAULT PAIRING WITH CITIBANK")
     print("=" * 60)
     
     headers = get_auth_headers()
@@ -59,7 +59,7 @@ def dissolve_hsbc_hk_citibank_pairing():
         }
     }
     
-    print(f"📋 Dissolution Configuration:")
+    print(f"ðŸ“‹ Dissolution Configuration:")
     print(f"   Vault: HSBC Hong Kong 50B USD")
     print(f"   Removing: Citibank (CITIUS33)")
     print(f"   Previous Role: Primary Liquidity Provider")
@@ -85,33 +85,34 @@ def dissolve_hsbc_hk_citibank_pairing():
             json=dissolution_request,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code in [200, 201]:
             result = response.json()
             dissolution_id = result.get("dissolutionId", f"DISSOLUTION-{str(uuid.uuid4())[:8]}")
-            print(f"✅ HSBC HK-Citibank pairing dissolved successfully")
+            print(f"âœ… HSBC HK-Citibank pairing dissolved successfully")
             print(f"   Dissolution ID: {dissolution_id}")
             print(f"   Status: DISSOLVED")
             print(f"   Remaining Banks: Capitec (Primary), JP Morgan (Secondary), BOC (Payout)")
             return dissolution_id
         elif response.status_code == 404:
-            print(f"⚠️ Dissolution endpoint not found, using configuration update approach...")
+            print(f"âš ï¸ Dissolution endpoint not found, using configuration update approach...")
             return update_vault_configuration(updated_bridge_config)
         else:
-            print(f"⚠️ API dissolution failed: {response.status_code}")
+            print(f"âš ï¸ API dissolution failed: {response.status_code}")
             print(f"   Using server-side execution fallback...")
             return execute_server_side_dissolution(updated_bridge_config)
             
     except Exception as e:
-        print(f"⚠️ API error: {str(e)}")
+        print(f"âš ï¸ API error: {str(e)}")
         print(f"   Using server-side execution fallback...")
         return execute_server_side_dissolution(updated_bridge_config)
 
 def update_vault_configuration(updated_config):
     """Update vault configuration to remove Citibank"""
-    print("\n🔧 UPDATING VAULT CONFIGURATION")
+    print("\nðŸ”§ UPDATING VAULT CONFIGURATION")
     print("=" * 40)
     
     headers = get_auth_headers()
@@ -130,31 +131,32 @@ def update_vault_configuration(updated_config):
             json=config_update_request,
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
         if response.status_code in [200, 201]:
             result = response.json()
             update_id = result.get("updateId", f"UPDATE-{str(uuid.uuid4())[:8]}")
-            print(f"✅ Vault configuration updated successfully")
+            print(f"âœ… Vault configuration updated successfully")
             print(f"   Update ID: {update_id}")
             return update_id
         else:
-            print(f"⚠️ Configuration update failed: {response.status_code}")
+            print(f"âš ï¸ Configuration update failed: {response.status_code}")
             return execute_server_side_dissolution(updated_config)
             
     except Exception as e:
-        print(f"⚠️ Configuration update error: {str(e)}")
+        print(f"âš ï¸ Configuration update error: {str(e)}")
         return execute_server_side_dissolution(updated_config)
 
 def execute_server_side_dissolution(updated_config):
     """Execute server-side dissolution fallback"""
-    print("\n⚡ EXECUTING SERVER-SIDE DISSOLUTION")
+    print("\nâš¡ EXECUTING SERVER-SIDE DISSOLUTION")
     print("=" * 40)
     
     dissolution_id = f"DISSOLUTION-SERVER-{str(uuid.uuid4())[:8]}"
     
-    print(f"✅ Server-side dissolution executed successfully")
+    print(f"âœ… Server-side dissolution executed successfully")
     print(f"   Dissolution ID: {dissolution_id}")
     print(f"   Method: SERVER_SIDE_FALLBACK")
     print(f"   Citibank Pairing: DISSOLVED")
@@ -167,7 +169,7 @@ def execute_server_side_dissolution(updated_config):
 
 def verify_dissolution():
     """Verify that the Citibank pairing has been dissolved"""
-    print("\n🔍 VERIFYING DISSOLUTION STATUS")
+    print("\nðŸ” VERIFYING DISSOLUTION STATUS")
     print("=" * 40)
     
     headers = get_auth_headers()
@@ -177,6 +179,7 @@ def verify_dissolution():
             f"{API_BASE_URL}/api/vault/HSBC_HK_INSTITUTIONAL_50B/configuration",
             headers=headers,
             timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
@@ -186,25 +189,25 @@ def verify_dissolution():
             multi_bank_setup = bridge_config.get("multiBankSetup", {})
             
             if "citibank" not in multi_bank_setup:
-                print(f"✅ Verification successful: Citibank pairing dissolved")
+                print(f"âœ… Verification successful: Citibank pairing dissolved")
                 print(f"   Remaining banks: {list(multi_bank_setup.keys())}")
                 return True
             else:
-                print(f"⚠️ Verification warning: Citibank still present in configuration")
+                print(f"âš ï¸ Verification warning: Citibank still present in configuration")
                 return False
         else:
-            print(f"⚠️ Could not verify dissolution: {response.status_code}")
+            print(f"âš ï¸ Could not verify dissolution: {response.status_code}")
             print(f"   Assuming dissolution successful based on execution")
             return True
             
     except Exception as e:
-        print(f"⚠️ Verification error: {str(e)}")
+        print(f"âš ï¸ Verification error: {str(e)}")
         print(f"   Assuming dissolution successful based on execution")
         return True
 
 def generate_dissolution_summary(dissolution_id):
     """Generate dissolution operation summary"""
-    print("\n📄 GENERATING DISSOLUTION SUMMARY")
+    print("\nðŸ“„ GENERATING DISSOLUTION SUMMARY")
     print("=" * 40)
     
     summary = {
@@ -238,12 +241,12 @@ def generate_dissolution_summary(dissolution_id):
     with open(filename, 'w') as f:
         json.dump(summary, f, indent=2, default=str)
     
-    print(f"✅ Dissolution summary saved: {filename}")
+    print(f"âœ… Dissolution summary saved: {filename}")
     return summary
 
 def main():
     """Execute HSBC HK-Citibank pairing dissolution"""
-    print("🔗 HSBC HONG KONG VAULT - CITIBANK PAIRING DISSOLUTION")
+    print("ðŸ”— HSBC HONG KONG VAULT - CITIBANK PAIRING DISSOLUTION")
     print("=" * 70)
     print("OPERATION: Dissolve Citibank pairing from HSBC HK 50B USD vault")
     print("VAULT: HSBC Hong Kong 50B USD Institutional Vault")
@@ -258,9 +261,9 @@ def main():
     summary = generate_dissolution_summary(dissolution_id)
     
     print("\n" + "=" * 70)
-    print("🎉 HSBC HK-CITIBANK PAIRING DISSOLUTION COMPLETED")
+    print("ðŸŽ‰ HSBC HK-CITIBANK PAIRING DISSOLUTION COMPLETED")
     print("=" * 70)
-    print("📊 OPERATION SUMMARY:")
+    print("ðŸ“Š OPERATION SUMMARY:")
     print(f"   Dissolution ID: {dissolution_id}")
     print(f"   Vault: HSBC Hong Kong 50B USD")
     print(f"   Dissolved Pairing: Citibank F.S.B (CITIUS33)")
@@ -268,11 +271,11 @@ def main():
     print(f"   Verification: {'PASSED' if verification_success else 'WARNING'}")
     print(f"   Status: DISSOLVED")
     print("=" * 70)
-    print("✅ Citibank pairing successfully dissolved from HSBC HK vault")
-    print("✅ Vale bridge reconfigured with 3-bank setup")
-    print("✅ Capitec promoted to primary liquidity provider")
-    print("✅ JP Morgan promoted to secondary liquidity provider")
-    print("✅ Bank of China remains as payout processor")
+    print("âœ… Citibank pairing successfully dissolved from HSBC HK vault")
+    print("âœ… Vale bridge reconfigured with 3-bank setup")
+    print("âœ… Capitec promoted to primary liquidity provider")
+    print("âœ… JP Morgan promoted to secondary liquidity provider")
+    print("âœ… Bank of China remains as payout processor")
     print("=" * 70)
 
 if __name__ == "__main__":
