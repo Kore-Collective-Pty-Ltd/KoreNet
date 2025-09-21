@@ -1,0 +1,49 @@
+using KoreNet.API.Models;
+
+namespace KoreNet.API.Services
+{
+    public interface IRealTimeSettlementService
+    {
+        Task<SettlementResult> ProcessRealTimeSettlementAsync(SettlementRequest request);
+        Task<bool> ValidateSettlementEligibilityAsync(string transactionId);
+        Task<SettlementStatus> GetSettlementStatusAsync(string settlementId);
+    }
+
+    public class RealTimeSettlementService : IRealTimeSettlementService
+    {
+        public async Task<SettlementResult> ProcessRealTimeSettlementAsync(SettlementRequest request)
+        {
+            return await Task.FromResult(new SettlementResult { Success = true, SettlementId = Guid.NewGuid().ToString() });
+        }
+
+        public async Task<bool> ValidateSettlementEligibilityAsync(string transactionId)
+        {
+            return await Task.FromResult(true);
+        }
+
+        public async Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
+        {
+            return await Task.FromResult(new SettlementStatus { Status = "COMPLETED" });
+        }
+    }
+
+    public class SettlementRequest
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+    }
+
+    public class SettlementResult
+    {
+        public bool Success { get; set; }
+        public string SettlementId { get; set; } = string.Empty;
+        public string Error { get; set; } = string.Empty;
+    }
+
+    public class SettlementStatus
+    {
+        public string Status { get; set; } = string.Empty;
+        public DateTime ProcessedAt { get; set; }
+    }
+}
