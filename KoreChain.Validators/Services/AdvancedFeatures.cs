@@ -23,19 +23,10 @@ namespace KoreChain.Validators.Services
 
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Starting parallel validation for block {BlockHash} with {TransactionCount} transactions",
                 block.BlockHash, block.Transactions?.Count ?? 0);
 
             var results = new ConcurrentBag<ValidationResult>();
-
-=======
-            _logger.LogInformation("Starting parallel validation for block {BlockHash} with {TransactionCount} transactions", 
-                block.BlockHash, block.Transactions?.Count ?? 0);
-
-            var results = new ConcurrentBag<ValidationResult>();
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (block.Transactions?.Any() == true)
             {
                 await Parallel.ForEachAsync(
@@ -81,11 +72,7 @@ namespace KoreChain.Validators.Services
             combinedResult.Warnings.AddRange(blockValidation.Warnings);
             combinedResult.ConfidenceScore = Math.Min(combinedResult.ConfidenceScore, blockValidation.ConfidenceScore);
 
-<<<<<<< HEAD
             _logger.LogInformation("Parallel validation completed for block {BlockHash}. Valid: {IsValid}, Confidence: {ConfidenceScore}",
-=======
-            _logger.LogInformation("Parallel validation completed for block {BlockHash}. Valid: {IsValid}, Confidence: {ConfidenceScore}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 block.BlockHash, combinedResult.IsValid, combinedResult.ConfidenceScore);
 
             return combinedResult;
@@ -105,11 +92,7 @@ namespace KoreChain.Validators.Services
 
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Starting composite validation for block {BlockHash} using {ValidatorCount} validators",
-=======
-            _logger.LogInformation("Starting composite validation for block {BlockHash} using {ValidatorCount} validators", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 block.BlockHash, _validators.Count);
 
             var tasks = _validators.Select(v => v.ValidateBlockAsync(block));
@@ -139,11 +122,7 @@ namespace KoreChain.Validators.Services
                 combinedResult.Warnings.Add(warning);
             }
 
-<<<<<<< HEAD
             _logger.LogInformation("Composite validation completed for block {BlockHash}. Valid: {IsValid}, Confidence: {ConfidenceScore}",
-=======
-            _logger.LogInformation("Composite validation completed for block {BlockHash}. Valid: {IsValid}, Confidence: {ConfidenceScore}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 block.BlockHash, combinedResult.IsValid, combinedResult.ConfidenceScore);
 
             return combinedResult;
