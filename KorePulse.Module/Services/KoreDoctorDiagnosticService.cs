@@ -148,7 +148,6 @@ namespace KorePulse.Module.Services
                     ValidatorIssues = unhealthyValidators,
                     RecommendedTreatments = GenerateValidatorTreatments(unhealthyValidators),
                     DiagnosisTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
-<<<<<<< HEAD
                     Severity = unhealthyValidators.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" :
                               unhealthyValidators.Any(v => v.Severity == "HIGH") ? "HIGH" : "LOW"
                 };
@@ -300,8 +299,6 @@ namespace KorePulse.Module.Services
 
         private async Task LogDiagnosisAsync(DiagnosisResult diagnosis)
         {
-<<<<<<< HEAD
-
             _logger.LogInformation("KoreDoctorDiagnosis: {DiagnosisId} {DiagnosisType} Score:{OverallHealthScore} Severity:{Severity} Time:{DiagnosisTimeMs}ms Anomalies:{AnomalyCount} Compliance:{ComplianceIssueCount} Treatments:{TreatmentCount}",
             diagnosis.DiagnosisId,
             diagnosis.DiagnosisType,
@@ -316,7 +313,6 @@ namespace KorePulse.Module.Services
 
         private async Task LogAnomalyAsync(SystemAnomaly anomaly)
         {
-<<<<<<< HEAD
             _logger.LogWarning("SystemAnomaly: {AnomalyId} {Type} {Description} {Severity}",
                 anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
             await Task.CompletedTask;

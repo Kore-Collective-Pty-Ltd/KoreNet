@@ -231,7 +231,6 @@ namespace KoreChain.Validators.Types
         public string? NetworkName { get; set; }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     }
-<<<<<<< HEAD
 
     public class FeeEstimationResult
     {
