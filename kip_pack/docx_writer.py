@@ -1,40 +1,66 @@
 from typing import Dict, Any
 from docx import Document
-from docx.shared import Pt
+from docx.shared import Pt, Inches
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from .letterhead import LetterheadConfig
 
-def write_docx(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any]) -> None:
+def write_docx(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any], slip: bool = False) -> None:
     d = Document()
-    d.add_heading(letterhead.company_name, 0)
-    d.add_paragraph(f"Registration No: {letterhead.registration_number}")
+    title = d.add_heading(letterhead.company_name, 0)
+    if title.runs:
+        title.runs[0].font.size = Pt(letterhead.heading_font_size or 14)
+        if letterhead.font_family:
+            title.runs[0].font.name = letterhead.font_family
+    p = d.add_paragraph(f"Registration No: {letterhead.registration_number}")
+    if p.runs and letterhead.font_family:
+        p.runs[0].font.name = letterhead.font_family
+        p.runs[0].font.size = Pt(letterhead.body_font_size or 9)
     d.add_heading(letterhead.header_title, 1)
-    d.add_paragraph(f"Report ID: {manifest['metadata']['report_id']}")
-    d.add_paragraph(f"Timestamp: {manifest['metadata']['timestamp']}")
-    d.add_paragraph(f"Compliance: {manifest['metadata']['compliance_status']}")
-    d.add_heading("Transaction Core", 2)
-    for k, v in manifest["transaction_core"].items():
-        d.add_paragraph(f"{k}: {v}")
-    d.add_heading("Messaging Evidence", 2)
-    d.add_paragraph("MT103:")
-    d.add_paragraph(manifest["messaging"]["mt103"])
-    d.add_paragraph("PACS.008:")
-    d.add_paragraph(manifest["messaging"]["pacs008"])
-    d.add_heading("Vault Evidence", 2)
-    for k, v in manifest["vault_evidence"].items():
-        d.add_paragraph(f"{k}: {v}")
-    d.add_heading("Compliance & Approvals", 2)
-    for k, v in manifest["compliance"].items():
-        d.add_paragraph(f"{k}: {v}")
-    d.add_heading("Ledger & Notifications", 2)
-    for k, v in manifest["ledgers"].items():
-        d.add_paragraph(f"{k}: {v}")
-    d.add_heading("Traces", 2)
-    d.add_paragraph(str(manifest["traces"]))
-    d.add_heading("Confirmations", 2)
-    for k, v in manifest["confirmations"].items():
-        d.add_paragraph(f"{k}: {v}")
-    d.add_heading("Assurance & Anchors", 2)
-    for k, v in manifest["assurance"].items():
-        d.add_paragraph(f"{k}: {v}")
+
+    def add_kv(title_text: str, data: Dict[str, Any]):
+        d.add_heading(title_text, 2)
+        for k, v in data.items():
+            par = d.add_paragraph(f"{k}: {v}")
+            if par.runs and letterhead.font_family:
+                par.runs[0].font.name = letterhead.font_family
+                par.runs[0].font.size = Pt(letterhead.body_font_size or 9)
+
+    meta = manifest["metadata"]
+    d.add_paragraph(f"Report ID: {meta['report_id']}")
+    d.add_paragraph(f"Timestamp: {meta['timestamp']}")
+    d.add_paragraph(f"Compliance: {meta['compliance_status']}")
+
+    if slip:
+        d.add_heading("Payment Slip", 1)
+        core = manifest["transaction_core"]
+        slip_block = {
+            "PID": core.get("pid", ""),
+            "UETR": core.get("uetr", "") or manifest["transaction_core"].get("uetr", ""),
+            "TRN": manifest["transaction_core"].get("trn", ""),
+            "Amount": core.get("amount", ""),
+            "Beneficiary": core.get("beneficiary", ""),
+            "Beneficiary Account": core.get("beneficiary_account", ""),
+            "Risk Classification": core.get("risk_classification", ""),
+            "Value Date": meta["timestamp"][:10],
+        }
+        add_kv("Slip Summary", slip_block)
+        add_kv("Messaging Evidence (Summary)", {
+            "MT103": (manifest["messaging"].get("mt103") or "")[:300],
+            "PACS.008": (manifest["messaging"].get("pacs008") or "")[:300],
+        })
+        add_kv("Signatories", {"Signers": ", ".join(manifest.get("signatures", []))})
+        d.add_page_break()
+
+    add_kv("Transaction Core", manifest["transaction_core"])
+    add_kv("Messaging Evidence", {
+        "MT103": manifest["messaging"]["mt103"],
+        "PACS.008": manifest["messaging"]["pacs008"],
+    })
+    add_kv("Vault Evidence", manifest["vault_evidence"])
+    add_kv("Compliance & Approvals", manifest["compliance"])
+    add_kv("Ledger & Notifications", manifest["ledgers"])
+    add_kv("Traces", {"Summary": str(manifest["traces"].get("sections", []))})
+    add_kv("Confirmations", manifest["confirmations"])
+    add_kv("Assurance & Anchors", manifest["assurance"])
     d.add_paragraph(letterhead.footer_text)
     d.save(path)
