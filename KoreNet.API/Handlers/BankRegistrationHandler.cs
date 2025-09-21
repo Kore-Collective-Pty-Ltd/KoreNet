@@ -208,6 +208,24 @@ namespace KoreNet.API.Handlers
             }
         }
 
+        public async Task<string> RegisterBankAccountAsync(string vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
+        {
+            var parsedVaultId = Guid.TryParse(vaultId, out var guid) ? guid : Guid.NewGuid();
+            return await RegisterBankAccountAsync(parsedVaultId, bankName, swiftCode, routingNumber, iban, accountNumber, authorizedSigners, jurisdiction);
+        }
+
+        public async Task<object> ValidateJurisdictionComplianceAsync(string vaultId, string jurisdiction, string operationType, double amount)
+        {
+            var parsedVaultId = Guid.TryParse(vaultId, out var guid) ? guid : Guid.NewGuid();
+            return await ValidateJurisdictionComplianceAsync(parsedVaultId, jurisdiction, operationType, amount);
+        }
+
+        public async Task<object> GenerateCallableInsuranceBondAsync(string vaultId, string jurisdiction, double vaultBalance)
+        {
+            var parsedVaultId = Guid.TryParse(vaultId, out var guid) ? guid : Guid.NewGuid();
+            return await GenerateCallableInsuranceBondAsync(parsedVaultId, jurisdiction, vaultBalance);
+        }
+
         public async Task<string> RegisterNostroAccountAsync(string vaultId, string bankName, string nostroAccountNumber, string swiftCode, string correspondentBank, bool enableSTP, bool enableLedgerSync)
         {
             try
