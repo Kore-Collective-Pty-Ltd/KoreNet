@@ -1,49 +1,125 @@
 import os
 import json
 import time
+import uuid
+import hmac
+import base64
+import hashlib
+import argparse
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from requests import Session
 from requests.exceptions import RequestException
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_BEARER = os.getenv("LICK_BEARER") or os.getenv("LICK_TOKEN")
 OUT_DIR = os.getenv("KIP_OUT_DIR", "kip_out_resync")
 DEFAULT_BANK_STYLE = os.getenv("KIP_BANK_STYLE", "hsbc_hk")
 DEFAULT_LAYOUT = os.getenv("KIP_LAYOUT", "full")
 
-def _fetch_all_payments(session: Session) -> List[Dict[str, Any]]:
+_LAST_PAYMENTS: List[Dict[str, Any]] = []
+
+def _hmac_secret_bytes() -> Optional[bytes]:
+    lick_secret = os.getenv("LICK_SECRET")
+    lick_hmac_secret_env = os.getenv("LICK_HMAC_SECRET")
+    secret = ((lick_secret or lick_hmac_secret_env) or "").strip()
+    if not secret:
+        return None
+    try:
+        return base64.b64decode(secret)
+    except Exception:
+        return secret.encode("utf-8")
+
+def _lick_hmac_headers(body_json: str) -> Dict[str, str]:
+    secret = _hmac_secret_bytes()
+    if not secret:
+        return {}
+    ts = str(int(time.time()))
+    msg = (body_json or "") + ts
+    sig = hmac.new(secret, msg.encode("utf-8"), hashlib.sha256).hexdigest()
+    return {
+        "x-lick-ts": ts,
+        "x-lick-sig": sig,
+        "content-type": "application/json",
+        "x-sentinel-trace": str(uuid.uuid4()),
+        "idempotency_key": str(uuid.uuid4()),
+    }
+
+def _auth_headers(method: str, url: str, body_dict: Optional[Dict[str, Any]]) -> Dict[str, str]:
+    auth_mode = os.getenv("LICK_AUTH_MODE", "auto")
+    lick_bearer = os.getenv("LICK_BEARER") or os.getenv("LICK_TOKEN")
+    if auth_mode in ("hmac", "auto") and _hmac_secret_bytes():
+        body_json = json.dumps(body_dict or {}, separators=(",", ":"))
+        return _lick_hmac_headers(body_json)
+    if auth_mode in ("bearer", "auto") and lick_bearer:
+        return {"Authorization": f"Bearer {lick_bearer}"}
+    return {}
+
+def _fetch_all_payments(session: Session, page_size: int = 1000, since: Optional[str] = None, until: Optional[str] = None) -> List[Dict[str, Any]]:
+    global _LAST_PAYMENTS
     offline = os.getenv("KIP_OFFLINE_PAYMENTS_JSON")
     force_offline = os.getenv("KIP_FORCE_OFFLINE", "0") == "1"
     if force_offline and offline and os.path.exists(offline):
         try:
             with open(offline, "r") as f:
-                return json.load(f)
+                data = json.load(f)
+                _LAST_PAYMENTS = data or _LAST_PAYMENTS
+                return data
         except Exception:
-            return []
-    try:
-        url = f"{API_BASE_URL}/payments/history"
-        headers = {}
-        if LICK_BEARER:
-            headers["Authorization"] = f"Bearer {LICK_BEARER}"
-        resp = session.get(url, headers=headers, timeout=30)
-        resp.raise_for_status()
-        data = resp.json()
-        if isinstance(data, dict) and "items" in data:
-            return data["items"]
+            return _LAST_PAYMENTS or []
+    url_base = f"{API_BASE_URL}/payments/history"
+    page = 1
+    items: List[Dict[str, Any]] = []
+    backoff = 1.0
+    while True:
+        params: Dict[str, Any] = {"page": page, "pageSize": page_size}
+        if since:
+            params["since"] = since
+        if until:
+            params["until"] = until
+        headers = _auth_headers("GET", url_base, None)
+        try:
+            resp = session.get(url_base, headers=headers, params=params, timeout=30)
+            resp.raise_for_status()
+            data = resp.json()
+        except RequestException as e:
+            print(f"⚠ Failed to fetch page {page} from KoreNet API: {e}")
+            if offline and os.path.exists(offline):
+                try:
+                    with open(offline, "r") as f:
+                        data = json.load(f)
+                        _LAST_PAYMENTS = data or _LAST_PAYMENTS
+                        return data
+                except Exception:
+                    return _LAST_PAYMENTS or items
+            if backoff > 16:
+                return _LAST_PAYMENTS or items
+            time.sleep(backoff)
+            backoff *= 2
+            continue
         if isinstance(data, list):
-            return data
-        return []
-    except RequestException as e:
-        print(f"⚠ Failed to fetch payments from KoreNet API: {e}")
-        if offline and os.path.exists(offline):
-            try:
-                with open(offline, "r") as f:
-                    return json.load(f)
-            except Exception:
-                return []
-        return []
+            items.extend(data)
+            if len(data) < page_size:
+                break
+            page += 1
+        elif isinstance(data, dict):
+            page_items = data.get("items") or []
+            items.extend(page_items)
+            next_page = data.get("nextPage")
+            if next_page:
+                try:
+                    page = int(next_page)
+                except Exception:
+                    page += 1
+            else:
+                if len(page_items) < page_size:
+                    break
+                page += 1
+        else:
+            break
+    if items:
+        _LAST_PAYMENTS = items
+    return items or _LAST_PAYMENTS
 
 def _coerce_str(v: Any, default: str = "") -> str:
     return str(v) if v is not None else default
@@ -102,19 +178,36 @@ def _payment_to_ctx(p: Dict[str, Any]) -> PaymentContext:
         bank_style=os.getenv("KIP_BANK_STYLE", DEFAULT_BANK_STYLE),
     )
 
-def resync_all(out_dir: str = OUT_DIR, layout: str = DEFAULT_LAYOUT) -> Dict[str, Any]:
+def _pack_exists(out_dir: str, ctx: PaymentContext) -> bool:
+    try:
+        for name in os.listdir(out_dir):
+            if ctx.pid and ctx.pid in name:
+                if name.endswith(".pdf") or name.endswith(".docx") or name.endswith(".json"):
+                    return True
+            if ctx.uetr and ctx.uetr in name:
+                if name.endswith(".pdf") or name.endswith(".docx") or name.endswith(".json"):
+                    return True
+    except FileNotFoundError:
+        return False
+    return False
+
+def resync_all(out_dir: str = OUT_DIR, layout: str = DEFAULT_LAYOUT, page_size: int = 1000, since: Optional[str] = None, until: Optional[str] = None, force: bool = False, append_pdfs: Optional[List[str]] = None) -> Dict[str, Any]:
     os.makedirs(out_dir, exist_ok=True)
     session = Session()
-    payments = _fetch_all_payments(session)
-    results = {"count": 0, "packs": []}
+    payments = _fetch_all_payments(session, page_size=page_size, since=since, until=until)
+    results: Dict[str, Any] = {"count": 0, "skipped": 0, "packs": []}
     for p in payments:
         try:
             ctx = _payment_to_ctx(p)
-            pack = build_kip_pack(ctx, out_dir, layout=layout, append_pdfs=[])
+            if not force and _pack_exists(out_dir, ctx):
+                results["skipped"] += 1
+                results["packs"].append({"pid": ctx.pid, "uetr": ctx.uetr, "skipped": True})
+                continue
+            pack = build_kip_pack(ctx, out_dir, layout=layout, append_pdfs=append_pdfs or [])
             results["packs"].append({"pid": ctx.pid, "uetr": ctx.uetr, "paths": pack})
             results["count"] += 1
         except Exception as e:
-            results["packs"].append({"pid": p.get("pid"), "error": str(e)})
+            results["packs"].append({"pid": p.get("pid") or p.get("id"), "error": str(e)})
             continue
     index_path = os.path.join(out_dir, f"resync_index_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json")
     try:
@@ -124,7 +217,18 @@ def resync_all(out_dir: str = OUT_DIR, layout: str = DEFAULT_LAYOUT) -> Dict[str
         pass
     return results
 
+def _parse_cli_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Resync all historical payments and generate KIP packs")
+    parser.add_argument("--out-dir", default=OUT_DIR)
+    parser.add_argument("--layout", default=DEFAULT_LAYOUT, choices=["full", "slip"])
+    parser.add_argument("--page-size", type=int, default=1000)
+    parser.add_argument("--since", default=None, help="ISO date e.g. 2025-01-01")
+    parser.add_argument("--until", default=None, help="ISO date e.g. 2025-12-31")
+    parser.add_argument("--force", action="store_true", help="Regenerate even if outputs exist")
+    parser.add_argument("--append-pdf", action="append", default=[], help="Path to additional PDF(s) to append")
+    return parser.parse_args()
+
 if __name__ == "__main__":
-    layout = os.getenv("KIP_LAYOUT", DEFAULT_LAYOUT)
-    res = resync_all(OUT_DIR, layout)
+    args = _parse_cli_args()
+    res = resync_all(out_dir=args.out_dir, layout=args.layout, page_size=args.page_size, since=args.since, until=args.until, force=args.force, append_pdfs=args.append_pdf)
     print(json.dumps(res, indent=2))
