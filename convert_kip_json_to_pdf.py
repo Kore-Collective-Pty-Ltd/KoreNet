@@ -263,12 +263,66 @@ def create_kip_pdf_from_json(json_file_path, output_pdf_path):
     doc.build(story)
     print(f"✅ PDF generated: {output_pdf_path}")
 
+def create_text_kip_pdf(text_file_path, output_pdf_path):
+    """Convert text KIP file to PDF format"""
+    
+    with open(text_file_path, 'r') as f:
+        content = f.read()
+    
+    doc = SimpleDocTemplate(output_pdf_path, pagesize=A4)
+    styles = getSampleStyleSheet()
+    story = []
+    
+    title_style = ParagraphStyle(
+        'CustomTitle',
+        parent=styles['Heading1'],
+        fontSize=16,
+        spaceAfter=20,
+        alignment=TA_CENTER,
+        textColor=colors.darkblue
+    )
+    
+    normal_style = ParagraphStyle(
+        'CustomNormal',
+        parent=styles['Normal'],
+        fontSize=9,
+        spaceAfter=4,
+        fontName='Courier'
+    )
+    
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
+    story.append(Paragraph("KIP Transaction Report Pack", styles['Heading2']))
+    story.append(Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
+    story.append(Spacer(1, 20))
+    
+    lines = content.split('\n')
+    
+    for line in lines:
+        if line.strip():
+            if '═══' in line or '===' in line or line.startswith('KIP'):
+                story.append(Paragraph(line, styles['Heading3']))
+            else:
+                story.append(Paragraph(line, normal_style))
+        else:
+            story.append(Spacer(1, 6))
+    
+    doc.build(story)
+    print(f"✅ Text KIP PDF generated: {output_pdf_path}")
+
 def main():
     """Convert all KIP JSON files to PDF"""
     
     json_files = [
         "JP_Morgan_Fidelity_5M_USD_Flash_Settlement_KIP_Package_20250921_063050.json",
-        "KIP_TRANSACTION_REPORT_PACK_20250921_063104.json"
+        "KIP_TRANSACTION_REPORT_PACK_20250921_063104.json",
+        "Emirates_10M_USD_KIP_Comprehensive_Pack_20250921_073831.json",
+        "Capitec_50K_ZAR_J_VAN_DER_BYL_KIP_Pack_20250921_073839.json",
+        "FNB_100K_ZAR_NOMBULELO_KIP_Pack_20250921_073938.json"
+    ]
+    
+    text_kip_files = [
+        "emirates_5m_usd_kip_report_pack_1758440304.txt",
+        "emirates_9b_zar_usd_kip_report_pack_1758440304.txt"
     ]
     
     for json_file in json_files:
@@ -280,7 +334,15 @@ def main():
         else:
             print(f"❌ File not found: {json_file}")
     
-    print("\n✅ KIP JSON to PDF conversion completed!")
+    for text_file in text_kip_files:
+        if os.path.exists(text_file):
+            pdf_file = text_file.replace('.txt', '.pdf')
+            print(f"Converting {text_file} to {pdf_file}...")
+            create_text_kip_pdf(text_file, pdf_file)
+        else:
+            print(f"❌ File not found: {text_file}")
+    
+    print("\n✅ KIP JSON and text to PDF conversion completed!")
 
 if __name__ == "__main__":
     main()
