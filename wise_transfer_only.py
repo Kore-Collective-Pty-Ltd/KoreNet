@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 import requests
 import json
@@ -120,11 +119,6 @@ if __name__ == "__main__":
         print("The $50 USD has been transferred to infiinnitepowersystemsllc via Wise Business API")
     else:
         print("\n⚠️ WISE TRANSFER FAILED - All payload structures rejected by API")
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-import requests
-import json
 import jwt
 import datetime
 import uuid
@@ -248,7 +242,3 @@ if __name__ == "__main__":
     
     if success:
         print("\n🎉 WISE TRANSFER COMPLETED SUCCESSFULLY!")
-        print("The $50 USD has been transferred to infiinnitepowersystemsllc via Wise Business API")
-    else:
-        print("\n⚠️ WISE TRANSFER FAILED - All payload structures rejected by API")
->>>>>>> origin/main
