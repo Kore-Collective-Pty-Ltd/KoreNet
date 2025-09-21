@@ -15,27 +15,16 @@ info:
     - Complete audit trail with transaction tracking
     - Integration with Wise through Barclays Quantum API
     - Real-time status updates and routing confirmation
-<<<<<<< HEAD
   version: 2.0.0
-=======
-  version: 1.0.0
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
   contact:
     name: KoreNet API Support
     email: bmaiden@gdcbs.org
 
 servers:
-<<<<<<< HEAD
   - url: https://api.korenet.cloud/api
     description: Production server
   - url: https://api.korenet.cloud/api/dev
     description: Development server
-=======
-  - url: http://localhost:8081/api
-    description: Local development server
-  - url: https://api.korenet.cloud/api
-    description: Production server
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
 paths:
   /pacs/008.001.08:
