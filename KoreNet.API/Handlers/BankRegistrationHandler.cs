@@ -152,7 +152,6 @@ namespace KoreNet.API.Handlers
                 bondCertificate
             };
         }
-<<<<<<< HEAD
 
         public async Task<string> RegisterGlobalCollateralAccountAsync(string vaultId, string accountHolderName, string accountNumber, string collateralType, bool enableInfinityFeatures, bool enableMoneyCreation, bool enableGoldCertificates)
         {

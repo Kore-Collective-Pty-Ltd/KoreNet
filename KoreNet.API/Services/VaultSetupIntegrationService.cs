@@ -232,7 +232,6 @@ namespace KoreNet.API.Services
                 Status = "GENERATED"
             };
         }
-<<<<<<< HEAD
 
         public async Task<bool> ConfigureNostroLedgerSyncAsync(string vaultId, bool enableRealTimeSync)
         {

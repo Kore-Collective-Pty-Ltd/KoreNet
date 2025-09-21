@@ -225,18 +225,11 @@ namespace KoreBridge.Module.Services
             {
                 return new BridgeStatusResponse
                 {
-<<<<<<< HEAD
                     BridgeKoreId = request.BridgeKoreId,
                     Status = status.Status,
                     ProgressPercentage = status.ProgressPercentage,
                     CurrentStep = status.CurrentStep,
                     EstimatedCompletion = status.EstimatedCompletion
-                    BridgeKoreId = status.BridgeKoreId,
-                    Status = status.Status,
-                    ProgressPercentage = status.ProgressPercentage,
-                    CurrentStep = status.CurrentStep,
-                    EstimatedCompletion = status.EstimatedCompletion,
-                    Steps = { status.Steps }
                 };
             }
 
@@ -251,7 +244,6 @@ namespace KoreBridge.Module.Services
 
         public async Task<BridgeValidationResponse> ValidateBridgePathAsync(BridgeValidationRequest request)
         {
-<<<<<<< HEAD
             await _auditTrail.LogAsync("BRIDGE_PATH_VALIDATION", request.AssetKoreId);
             await _auditTrail.LogAsync("BridgePathValidation", new
             {
@@ -271,13 +263,6 @@ namespace KoreBridge.Module.Services
                 MaximumAmount = validation.MaximumAmount,
                 Requirements = { validation.Requirements },
                 EstimatedTimeSeconds = validation.EstimatedTimeSeconds
-
-                TransferKoreId = request.TransferKoreId,
-                Status = "NOT_FOUND",
-                ProgressPercentage = 0,
-                EstimatedCompletion = "",
-                ConfirmationsRequired = 0,
-                ConfirmationsReceived = 0
             };
         }
 
