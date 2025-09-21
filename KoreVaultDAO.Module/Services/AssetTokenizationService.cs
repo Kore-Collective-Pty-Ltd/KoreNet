@@ -814,13 +814,8 @@ namespace KoreVaultDAO.Module.Services
 
             await CreateProvenanceRecord(request.AssetKoreId, "CUSTODY_CHANGE", "", request.CustodyKoreId, custodyLocation);
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("AssetCustodyCompleted", new
             {
-=======
-            await _auditTrail.LogAsync("AssetCustodyCompleted", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 CustodyKoreId = response.CustodyKoreId,
                 CustodyStatus = response.CustodyStatus,
                 CustodyLocation = response.CustodyLocation,
@@ -832,19 +827,11 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<LiquidityFusionResponse> ExecuteLiquidityFusionAsync(LiquidityFusionRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Executing liquidity fusion from {SourceAssetKoreId} to {TargetAssetKoreId} for amount {Amount}",
                 request.SourceAssetKoreId, request.TargetAssetKoreId, request.Amount);
 
             await _auditTrail.LogAsync("LiquidityFusionRequest", new
             {
-=======
-            _logger.LogInformation("Executing liquidity fusion from {SourceAssetKoreId} to {TargetAssetKoreId} for amount {Amount}", 
-                request.SourceAssetKoreId, request.TargetAssetKoreId, request.Amount);
-
-            await _auditTrail.LogAsync("LiquidityFusionRequest", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 FusionKoreId = request.FusionKoreId,
                 SourceAssetKoreId = request.SourceAssetKoreId,
                 TargetAssetKoreId = request.TargetAssetKoreId,
@@ -873,13 +860,8 @@ namespace KoreVaultDAO.Module.Services
 
             await CreateProvenanceRecord(request.SourceAssetKoreId, "TRANSFER", request.SourceAssetKoreId, request.TargetAssetKoreId, "");
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("LiquidityFusionCompleted", new
             {
-=======
-            await _auditTrail.LogAsync("LiquidityFusionCompleted", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 FusionKoreId = response.FusionKoreId,
                 ExecutionStatus = response.ExecutionStatus,
                 ExecutedAmount = response.ExecutedAmount,
@@ -2344,13 +2326,8 @@ namespace KoreVaultDAO.Module.Services
 
             await CreateProvenanceRecord(request.AssetKoreId, "CUSTODY_CHANGE", "", request.CustodyKoreId, custodyLocation);
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("AssetCustodyCompleted", new
             {
-=======
-            await _auditTrail.LogAsync("AssetCustodyCompleted", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 CustodyKoreId = response.CustodyKoreId,
                 CustodyStatus = response.CustodyStatus,
                 CustodyLocation = response.CustodyLocation,
@@ -2362,19 +2339,11 @@ namespace KoreVaultDAO.Module.Services
 
         public async Task<LiquidityFusionResponse> ExecuteLiquidityFusionAsync(LiquidityFusionRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Executing liquidity fusion from {SourceAssetKoreId} to {TargetAssetKoreId} for amount {Amount}",
                 request.SourceAssetKoreId, request.TargetAssetKoreId, request.Amount);
 
             await _auditTrail.LogAsync("LiquidityFusionRequest", new
             {
-=======
-            _logger.LogInformation("Executing liquidity fusion from {SourceAssetKoreId} to {TargetAssetKoreId} for amount {Amount}", 
-                request.SourceAssetKoreId, request.TargetAssetKoreId, request.Amount);
-
-            await _auditTrail.LogAsync("LiquidityFusionRequest", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 FusionKoreId = request.FusionKoreId,
                 SourceAssetKoreId = request.SourceAssetKoreId,
                 TargetAssetKoreId = request.TargetAssetKoreId,
@@ -2403,13 +2372,8 @@ namespace KoreVaultDAO.Module.Services
 
             await CreateProvenanceRecord(request.SourceAssetKoreId, "TRANSFER", request.SourceAssetKoreId, request.TargetAssetKoreId, "");
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("LiquidityFusionCompleted", new
             {
-=======
-            await _auditTrail.LogAsync("LiquidityFusionCompleted", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 FusionKoreId = response.FusionKoreId,
                 ExecutionStatus = response.ExecutionStatus,
                 ExecutedAmount = response.ExecutedAmount,
