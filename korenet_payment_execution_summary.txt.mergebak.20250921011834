@@ -64,9 +64,9 @@ SUCCESSFUL PAYMENTS:
    Script: process_stanbic_uganda_55m_usd.py
    Completed: 2025-08-15T08:35:24.306018+00:00Z
 
-✅ Stanbic Uganda $255M USD Payment to Alpha Refinery Limited
+✅ Stanbic Uganda $255M USD Payment to Real Sunnex Limited
    Amount: $255,000,000 USD
-   Beneficiary: Alpha Refinery Limited (Account: 9030025516612)
+   Beneficiary: Real Sunnex Limited (Account: 9030018774606)
    Script: process_stanbic_uganda_255m_usd.py
    Completed: 2025-08-15T08:35:24.468679+00:00Z
 

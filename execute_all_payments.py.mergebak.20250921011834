@@ -70,9 +70,9 @@ class MasterPaymentExecutor:
             },
             {
                 "script": "process_stanbic_uganda_255m_usd.py",
-                "description": "Stanbic Uganda $255M USD Payment to Alpha Refinery Limited",
+                "description": "Stanbic Uganda $255M USD Payment to Real Sunnex Limited",
                 "amount": "$255,000,000 USD",
-                "beneficiary": "Alpha Refinery Limited (Account: 9030025516612)"
+                "beneficiary": "Real Sunnex Limited (Account: 9030018774606)"
             },
             {
                 "script": "process_usdt_trc20_10m.py",
@@ -345,9 +345,9 @@ class MasterPaymentExecutor:
             },
             {
                 "script": "process_stanbic_uganda_255m_usd.py",
-                "description": "Stanbic Uganda $255M USD Payment to Alpha Refinery Limited",
+                "description": "Stanbic Uganda $255M USD Payment to Real Sunnex Limited",
                 "amount": "$255,000,000 USD",
-                "beneficiary": "Alpha Refinery Limited (Account: 9030025516612)"
+                "beneficiary": "Real Sunnex Limited (Account: 9030018774606)"
             },
             {
                 "script": "process_usdt_trc20_10m.py",
