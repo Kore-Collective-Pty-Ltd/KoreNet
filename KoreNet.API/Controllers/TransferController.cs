@@ -676,8 +676,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"star-fresh-exports-lloyds-callable-bond-certificate-{bondId[..8]}.md";
                 var nonLloydsCertificateFileName = $"star-fresh-exports-callable-bond-certificate-{bondId[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -2370,8 +2370,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"infinite-power-solutions-lloyds-callable-bond-certificate-{bondId[..8]}.md";
                 var nonLloydsCertificateFileName = $"infinite-power-solutions-callable-bond-certificate-{bondId[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -2663,8 +2663,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"bet-el-billionaires-lloyds-callable-bond-certificate-{bondId[..8]}.md";
                 var nonLloydsCertificateFileName = $"bet-el-billionaires-callable-bond-certificate-{bondId[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -2781,8 +2781,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"advocate-basson-lloyds-callable-bond-certificate-{bondId[..8]}.md";
                 var nonLloydsCertificateFileName = $"advocate-basson-callable-bond-certificate-{bondId[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -2899,8 +2899,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"b-riley-lloyds-callable-bond-certificate-{bondId[..8]}.md";
                 var nonLloydsCertificateFileName = $"b-riley-callable-bond-certificate-{bondId[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -3017,8 +3017,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"b-maiden-lloyds-callable-bond-certificate-{bondId[..8]}.md";
                 var nonLloydsCertificateFileName = $"b-maiden-callable-bond-certificate-{bondId[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -3135,8 +3135,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"luke-lee-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"luke-lee-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -3253,8 +3253,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"general-benjii-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"general-benjii-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -3372,8 +3372,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"denzil-thomas-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"denzil-thomas-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -3490,8 +3490,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"latham-dixon-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"latham-dixon-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -3610,8 +3610,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"brian-esposito-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"brian-esposito-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -3847,8 +3847,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"jesse-brookes-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"jesse-brookes-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_jesse_brookes_completed", new
                 {
@@ -3976,8 +3976,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"manny-potes-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"manny-potes-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_manny_potes_completed", new
                 {
@@ -4222,8 +4222,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"media-law-group-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"media-law-group-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_media_law_group_completed", new
                 {
@@ -4461,8 +4461,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"callable-bond-certificate-10m-lloyds-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"callable-bond-certificate-10m-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 await _auditTrail.LogAsync("10m_callable_bond_created", new
                 {
@@ -4593,8 +4593,8 @@ namespace KoreNet.API.Controllers
                 var lloydsCertificateFileName = $"mfundo-nela-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
                 var nonLloydsCertificateFileName = $"mfundo-nela-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_mfundo_nela_completed", new
                 {
