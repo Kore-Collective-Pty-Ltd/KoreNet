@@ -317,7 +317,9 @@ def main():
         "KIP_TRANSACTION_REPORT_PACK_20250921_063104.json",
         "Emirates_10M_USD_KIP_Comprehensive_Pack_20250921_073831.json",
         "Capitec_50K_ZAR_J_VAN_DER_BYL_KIP_Pack_20250921_073839.json",
-        "FNB_100K_ZAR_NOMBULELO_KIP_Pack_20250921_073938.json"
+        "FNB_100K_ZAR_NOMBULELO_KIP_Pack_20250921_073938.json",
+        "SASFI_20K_USD_Exim_Bank_Evidence_Pack_20250921_073846.json",
+        "bw_maiden_50k_comprehensive_documentation_20250912_185730.json"
     ]
     
     text_kip_files = [
