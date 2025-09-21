@@ -300,7 +300,7 @@ class BOCForceSettlementExecutor:
             "generation_metadata": {
                 "generated_by": "KoreNet BOC Force Settlement System",
                 "generation_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                "system_version": "4.5.2",
+                "system_version": "7.7.7",
                 "trace_levels": ["Level 3", "Level 4"],
                 "emergency_protocols": True
             }
