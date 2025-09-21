@@ -1,248 +1,1067 @@
-name: KoreNet Bump to 7.7.7 (PR)
+saharaIngress:
+  enabled: true
 
-on:
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag to set in charts/values"
-        required: true
-        default: "7.7.7"
-      tlsSecret:
-        description: "Ingress TLS secret name"
-        required: true
-        default: "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
-      mtlsCaSecret:
-        description: "mTLS CA secret (namespace/name)"
-        required: true
-        default: "korenet/korenet-mtls-ca"
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  storageClass: ""
+  ingress:
+    enabled: true
+    annotations:
+      kubernetes.io/ingress.class: "nginx"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    tls:
+      korenetCloud:
+        enabled: true
+        hosts:
+          - "*.korenet.cloud"
+        secretName: wildcardcloudcert
+      korenetVip:
+        enabled: true
+        hosts:
+          - "*.korenet.vip"
+        secretName: wildcardvipcert
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
+  domains:
+    openbanking: "openbanking.korenet.cloud"
+    settlement: "settlement.korenet.cloud"
+    onboarding: "onboarding.korenet.cloud"
+    vip: "*.korenet.vip"
+    lick: "lick.korenet.cloud"
+    pulse: "pulse.korenet.cloud"
+    ids: "ids.korenet.cloud"
+    id: "id.korenet.cloud"
+    values: "values.korenet.cloud"
+    rrr: "rrr.korenet.cloud"
+    sahara: "sahara.korenet.cloud"
+    control: "control.korenet.cloud"
+    admin: "admin.korenet.cloud"
+    vault: "vault.korenet.cloud"
+    payments: "payments.korenet.cloud"
+    command: "command.korenet.cloud"
+    korecollective: "api.korecollective.co.za"
+    koretreasury: "koretreasury.korenet.cloud"
+    watchdog: "watchdog.korenet.cloud"
+    doctor: "doctor.korenet.cloud"
+    ledger: "ledger.korenet.cloud"
+    verify: "verify.korenet.cloud"
+    sentinel: "sentinel.korenet.cloud"
+    sentinelapi: "sentinelapi.korenet.cloud"
+    sentinelmobile: "sentinelmobile.korenet.cloud"
+    sentinelweb: "sentinelweb.korenet.cloud"
+    explorer: "explorer.korenet.cloud"
+    audit: "audit.korenet.cloud"
+    bond: "bond.korenet.cloud"
+    crypto: "crypto.korenet.cloud"
+    one: "one.korenet.cloud"
+    globalmesh: "globalmesh.korenet.cloud"
+    governance: "governance.korenet.cloud"
+    compliance: "compliance.korenet.cloud"
+    security: "security.korenet.cloud"
+    quest: "quest.korenet.cloud"
+    keymanager: "keymanager.korenet.cloud"
+    unify: "unify.korenet.cloud"
+    korehq: "korehq.korenet.cloud"
+    docs: "docs.korenet.cloud"
+    charts: "charts.korenet.cloud"
+    service: "service.korenet.cloud"
+    oracle: "oracle.korenet.cloud"
+    korenow: "korenow.korenet.cloud"
+    koredex: "koredex.korenet.cloud"
+    exchange: "exchange.korenet.cloud"
+    treasury: "treasury.korenet.cloud"
+    atomicswap: "atomicswap.korenet.cloud"
+    smartcontract: "smartcontract.korenet.cloud"
+    mesh: "mesh.korenet.cloud"
+    isdo: "isdo.korenet.cloud"
+    flashloan: "flashloan.korenet.cloud"
+    flashmint: "flashmint.korenet.cloud"
+    stripe: "stripe.korenet.cloud"
+    fabric: "fabric.korenet.cloud"
 
-env:
-  RG:  korenetprod
-  AKS: akskoreneet
-  NS:  korenet
-  ACR_NAME:  korenetsacr
-  ACR_LOGIN: korenetsacr.azurecr.io
+  database:
+    host: "postgresql"
+    port: 5432
+    name: "korenet_fabric"
+    username: "korenet"
 
-  UMBRELLA_DIR: infrastructure/helm/KoreNet-umbrella
-  MODULES_CHARTS_DIR: infrastructure/helm/KoreNet-umbrella/charts
+  korevault:
+    jwtSecret: ""
+    hmacKey: ""
 
-  # Uses AZURE_* secrets
-  AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-  AZ_TENANT_ID:       ${{ secrets.AZURE_TENANT_ID }}
-  AZ_CLIENT_ID:       ${{ secrets.AZURE_CLIENT_ID }}
+  messageBus:
+    host: "rabbitmq"
+    port: 5672
+    username: "korenet"
 
-jobs:
-  bump-and-verify-pr:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+  redis:
+    host: "redis-master"
+    port: 6379
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+  security:
+    jwtSecret: ""
+    encryptionKey: ""
 
-      - name: Azure login (OIDC)
-        uses: azure/login@v2
-        with:
-          client-id: ${{ env.AZ_CLIENT_ID }}
-          tenant-id: ${{ env.AZ_TENANT_ID }}
-          subscription-id: ${{ env.AZ_SUBSCRIPTION_ID }}
+  azure:
+    vaultUri: "https://koreconfigsa.vault.azure.net"
+    managedHSMUri: "https://korenet-managed-hsm.azure.net"
+    managedIdentityClientId: ""
 
-      - name: Set AKS context
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: ${{ env.RG }}
-          cluster-name: ${{ env.AKS }}
+  blockchain:
+    ovexJwtToken: ""
 
-      - name: Install tooling
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y jq curl
-          VERSION=v4.44.3
-          BINARY=yq_linux_amd64
-          wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/download/${VERSION}/${BINARY}
-          chmod +x /usr/local/bin/yq
-          curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-          KCV=v0.6.4
-          curl -L -o kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/${KCV}/kubeconform-linux-amd64.tar.gz
-          tar -xzf kubeconform.tar.gz kubeconform && sudo mv kubeconform /usr/local/bin/
+  paylockx:
+    baseUrl: "https://app-lpbqwbwd.fly.dev"
+    apiKey: ""
+    threadingEnabled: true
+    maxConcurrentThreads: 20
+    lickConfiguration:
+      keySize: 4096
+      hardwareProtected: true
 
-      - name: ACR login
-        run: az acr login --name "${{ env.ACR_NAME }}"
+  korenetApi:
+    fipsCompliance: "140-3"
 
-      - name: Inventory ACR repos
-        run: az acr repository list -n "${{ env.ACR_NAME }}" -o tsv > acr_repos.txt || true
+  auditConfiguration:
+    enableBlockchainAnchoring: true
+    auditRetentionDays: 2555
+    merkleTreeDepth: 16
+    blockchainNetwork: "EthereumMainnet"
 
-      - name: Inventory AKS running images
-        run: |
-          kubectl get pods -n "${{ env.NS }}" -o jsonpath='{..image}' 2>/dev/null \
-            | tr -s '[:space:]' '\n' | sort -u > aks_images.txt || true
+  controlcenter:
+    authToken: ""
 
-      - name: Seed list from spec (incl. KIP/sync/Wise/Vale)
-        run: |
-          cat > seed.json <<'JSON'
-          ${{ secrets.Base_Modules }}
-          JSON
+korenet-api:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  env:
+    - name: ULL__Enabled
+      value: "true"
+    - name: ULL__DefaultSigmaQce
+      value: "0.1"
+    - name: ULL__BaselRiskWeights__CASH
+      value: "0.0"
+    - name: ULL__BaselRiskWeights__SOVEREIGN
+      value: "0.0"
+    - name: ULL__BaselRiskWeights__BANK
+      value: "0.2"
+    - name: ULL__BaselRiskWeights__CORPORATE
+      value: "1.0"
+    - name: ULL__BaselRiskWeights__RETAIL
+      value: "0.75"
+    - name: ULL__DecayLambdas__OVERNIGHT
+      value: "0.9"
+    - name: ULL__DecayLambdas__SHORT
+      value: "0.7"
+    - name: ULL__DecayLambdas__MEDIUM
+      value: "0.4"
+    - name: ULL__DecayLambdas__LONG
+      value: "0.1"
+  sentinel:
+    enabled: true
+    apkPath: "/app/wwwroot/mobile"
+    apkFiles:
+      - "SentinelMobile-Release-latest.apk"
+      - "SentinelMobile-FullBuild-latest.apk"
+      - "SentinelMobile-RestrictedBuild-latest.apk"
+      - "SentinelMobile-SuperAdmin-latest.apk"
+      - "SentinelMobileApp-20250706-191254.apk"
+      - "SentinelMobileApp-latest.apk"
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    hosts:
+      - host: api.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: hooks.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: benjii.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: api.korecollective.co.za
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: watchdog.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: doctor.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: verify.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: sentinel.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: sentinelapi.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: sentinelmobile.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: sentinelweb.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: explorer.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: audit.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: bond.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: crypto.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: one.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: governance.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: compliance.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: security.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: quest.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: keymanager.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: unify.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: korehq.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: docs.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: charts.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: service.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: oracle.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: koredex.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: exchange.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: isdo.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: flashloan.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: flashmint.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - api.korenet.cloud
+          - hooks.korenet.cloud
+          - benjii.korenet.cloud
+          - openbanking.korenet.cloud
+          - settlement.korenet.cloud
+          - lick.korenet.cloud
+          - pulse.korenet.cloud
+          - fabric.korenet.cloud
+          - ids.korenet.cloud
+          - rrr.korenet.cloud
+          - sahara.korenet.cloud
+          - control.korenet.cloud
+          - onboarding.korenet.cloud
+          - auth.korenet.cloud
+          - chain.korenet.cloud
+          - api.korecollective.co.za
+          - watchdog.korenet.cloud
+          - doctor.korenet.cloud
+          - verify.korenet.cloud
+          - sentinel.korenet.cloud
+          - sentinelapi.korenet.cloud
+          - sentinelmobile.korenet.cloud
+          - sentinelweb.korenet.cloud
+          - explorer.korenet.cloud
+          - audit.korenet.cloud
+          - bond.korenet.cloud
+          - crypto.korenet.cloud
+          - one.korenet.cloud
+          - governance.korenet.cloud
+          - compliance.korenet.cloud
+          - security.korenet.cloud
+          - quest.korenet.cloud
+          - keymanager.korenet.cloud
+          - unify.korenet.cloud
+          - korehq.korenet.cloud
+          - docs.korenet.cloud
+          - charts.korenet.cloud
+          - service.korenet.cloud
+          - oracle.korenet.cloud
+          - koredex.korenet.cloud
+          - exchange.korenet.cloud
+          - isdo.korenet.cloud
+          - flashloan.korenet.cloud
+          - flashmint.korenet.cloud
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
+      cpu: 1000m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
 
-      - name: Build base list (normalized)
-        id: base
-        env:
-          TAG: ${{ github.event.inputs.tag }}
-        run: |
-          set -euo pipefail
-          normalize() {
-            local s="$1"
-            s="${s##*/}"; s="${s%%@*}"; s="${s%%:*}"
-            s="${s,,}"; s="${s// /}"; s="${s//-module/}"
-            echo "$s"
-          }
-          declare -A NAMES=()
+globalmeshDashboard:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations: {}
+    hosts:
+      - host: "globalmesh.korenet.cloud"
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - "globalmesh.korenet.cloud"
+          - sahara.korenet.cloud
+          - control.korenet.cloud
+          - onboarding.korenet.cloud
+          - auth.korenet.cloud
+          - chain.korenet.cloud
+          - benjii.korenet.cloud
+          - api.korecollective.co.za
+          - watchdog.korenet.cloud
+          - doctor.korenet.cloud
+          - verify.korenet.cloud
+          - sentinel.korenet.cloud
+          - sentinelapi.korenet.cloud
+          - sentinelmobile.korenet.cloud
+          - sentinelweb.korenet.cloud
+          - explorer.korenet.cloud
+          - audit.korenet.cloud
+          - bond.korenet.cloud
+          - crypto.korenet.cloud
+          - one.korenet.cloud
+          - governance.korenet.cloud
+          - compliance.korenet.cloud
+          - security.korenet.cloud
+          - quest.korenet.cloud
+          - keymanager.korenet.cloud
+          - unify.korenet.cloud
+          - korehq.korenet.cloud
+          - docs.korenet.cloud
+          - charts.korenet.cloud
+          - service.korenet.cloud
+          - oracle.korenet.cloud
+          - koredex.korenet.cloud
+          - exchange.korenet.cloud
+          - treasury.korenet.cloud
+          - isdo.korenet.cloud
+          - flashloan.korenet.cloud
+          - flashmint.korenet.cloud
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
+      cpu: 1000m
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
 
-          # seed
-          jq -r '.[]' seed.json | while read -r n; do [[ -n "$n" ]] && NAMES["$(normalize "$n")"]=1; done
-          # ACR repos
-          while read -r r; do [[ -n "$r" ]] && NAMES["$(normalize "$r")"]=1; done < acr_repos.txt
-          # AKS images
-          while read -r i; do [[ -n "$i" ]] && NAMES["$(normalize "$i")"]=1; done < aks_images.txt
-          # Module chart folders under umbrella
-          if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
-            find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d -printf '%f\n' \
-              | while read -r c; do [[ -n "$c" ]] && NAMES["$(normalize "$c")"]=1; done
-          fi
+paylockx-monitor:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: nginx
+    tag: "alpine"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/rate-limit: "1000"
+      nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+      nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    hosts:
+      - host: monitor.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: paylockx-monitor-tls
+        hosts:
+          - monitor.korenet.cloud
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    - name: ENVIRONMENT
+      value: "production"
+    - name: PORT
+      value: "8080"
+    - name: KORENET_BASE_URL
+      value: "https://api.korenet.cloud"
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
 
-          printf "%s\n" "${!NAMES[@]}" | sort -u > base_images_names.txt
-          jq -R . < base_images_names.txt | jq -s . > base_images.json
-          jq -r '.[]' base_images.json | awk -v tag="${TAG}" '{print "korenetsacr.azurecr.io/korenet:7.7.7"$1":"tag}' \
-            | jq -R . | jq -s . > base_images_qualified.json
+security:
+  networkPolicies:
+    enabled: true
+  podSecurityPolicies:
+    enabled: true
+  rbac:
+    enabled: true
 
-          echo "names=$(cat base_images.json | jq -c .)" >> "$GITHUB_OUTPUT"
+koredoctor:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5008
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:80"
 
-      - name: Patch MODULE chart values.yaml (under umbrella)
-        env:
-          TAG: ${{ github.event.inputs.tag }}
-          TLS_SECRET: ${{ github.event.inputs.tlsSecret }}
-          MTLS_SECRET_NS: ${{ github.event.inputs.mtlsCaSecret }}
-        run: |
-          set -euo pipefail
-          if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
-            find "${MODULES_CHARTS_DIR}" -maxdepth 2 -type f -name 'values.yaml' | while read -r f; do
-              mod="$(basename "$(dirname "$f")")"      # chart dir name
-              name="${mod,,}"; name="${name//-module/}"
-              repo="${{ env.ACR_LOGIN }}/korenet${name}"
-              echo "Patching $f  -> repo=$repo tag=${TAG}"
-              yq -i '
-                .image.repository = "'"${repo}"'" |
-                .image.tag = env(TAG) |
-                .global.mode = "production" |
-                .global.simulate = false |
-                .simulate = false |
-                .env = "production" |
-                .ingress.enabled = true |
-                .ingress.className = (.ingress.className // "nginx") |
-                .ingress.tls = [{"secretName": env(TLS_SECRET)}] |
-                .ingress.annotations."nginx.ingress.kubernetes.io/ssl-redirect" = "true" |
-                .ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" = "HTTPS" |
-                .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-secret" = env(MTLS_SECRET_NS) |
-                .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-client" = "on" |
-                .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-depth" = "1"
-              ' "$f" || true
-            done
-          fi
+koreoracle:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5009
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5009"
+    - name: ORACLE_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 512Mi
 
-      - name: Patch UMBRELLA values.yaml
-        env:
-          TAG: ${{ github.event.inputs.tag }}
-          TLS_SECRET: ${{ github.event.inputs.tlsSecret }}
-          MTLS_SECRET_NS: ${{ github.event.inputs.mtlsCaSecret }}
-        run: |
-          set -euo pipefail
-          if [[ -f "${UMBRELLA_DIR}/values.yaml" ]]; then
-            yq -i '
-              .global.mode = "production" |
-              .global.simulate = false |
-              .simulate = false |
-              .env = "production" |
-              .ingress.enabled = true |
-              .ingress.className = (.ingress.className // "nginx") |
-              .ingress.tls = [{"secretName": env(TLS_SECRET)}] |
-              .ingress.annotations."nginx.ingress.kubernetes.io/ssl-redirect" = "true" |
-              .ingress.annotations."nginx.ingress.kubernetes.io/backend-protocol" = "HTTPS" |
-              .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-secret" = env(MTLS_SECRET_NS) |
-              .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-client" = "on" |
-              .ingress.annotations."nginx.ingress.kubernetes.io/auth-tls-verify-depth" = "1"
-            ' "${UMBRELLA_DIR}/values.yaml" || true
-          fi
+korebridge:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5010
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5010"
+    - name: CROSSCHAIN_ENABLED
+      value: "true"
+    - name: BRIDGE_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 512Mi
 
-      # ---------- GATED VERIFICATION ----------
-      - name: Helm lint (umbrella + module charts)
-        run: |
-          set -euo pipefail
-          if [[ -d "${UMBRELLA_DIR}" ]]; then
-            echo "helm lint umbrella"
-            helm lint "${UMBRELLA_DIR}"
-          fi
-          if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
-            find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d | while read -r c; do
-              echo "helm lint $c"
-              helm lint "$c"
-            done
-          fi
+korerouter:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5011
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5011"
+    - name: ROUTER_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 512Mi
 
-      - name: Helm template + kubeconform validation (umbrella)
-        run: |
-          set -euo pipefail
-          if [[ -d "${UMBRELLA_DIR}" ]]; then
-            mkdir -p _manifests
-            out="_manifests/umbrella.yaml"
-            helm template korenet-umbrella "${UMBRELLA_DIR}" > "$out"
-            kubeconform -strict -ignore-missing-schemas -kubernetes-version 1.29 -summary "$out"
-          fi
-      # ---------------------------------------
+koretunnel:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8081
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:8081"
+    - name: KORETUNNEL_MODE
+      value: "production"
+    - name: ZK_PROOF_ENABLED
+      value: "true"
+    - name: PERPETUAL_SETTLEMENT_CONTRACT
+      value: "0xKT01...PerpetualV2"
+    - name: QUANTUM_ATOMIC_PROOF_CASCADE
+      value: "enabled"
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
 
-      - name: Prepare release branch
-        id: prepbranch
-        run: |
-          TS=$(date +'%Y%m%d%H%M%S')
-          echo "branch=release/${{ github.event.inputs.tag }}-${TS}" >> "$GITHUB_OUTPUT"
+web3-vault:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8081
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:8081"
+    - name: TWO_PHASE_COMMIT_ENABLED
+      value: "true"
+    - name: DISTRIBUTED_LEDGER_SYNC
+      value: "enabled"
+    - name: CONFLICT_RESOLUTION_ENGINE
+      value: "quantum"
+    - name: WEB3_VAULT_SPECIFICATION
+      value: "RFC-8888"
+    - name: WEB3_VAULT_VERSION
+      value: "3.0.0-web3"
+  resources:
+    limits:
+      cpu: 400m
+      memory: 512Mi
+    requests:
+      cpu: 150m
+      memory: 256Mi
 
-      - name: Create branch, commit, push
-        env:
-          BRANCH: ${{ steps.prepbranch.outputs.branch }}
-          TAG:    ${{ github.event.inputs.tag }}
-        run: |
-          set -euo pipefail
-          git config user.name  "korenet-release-bot"
-          git config user.email "release-bot@users.noreply.github.com"
-          git checkout -b "$BRANCH"
-          git add -A
-          git commit -m "KoreNet: bump to ${TAG} (prod flags + TLS/mTLS); add base_images.json"
-          git push --set-upstream origin "$BRANCH"
+enhanced-compliance:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8081
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:8081"
+    - name: FATF_X_ENABLED
+      value: "true"
+    - name: BASEL_IV_ENABLED
+      value: "true"
+    - name: MULTI_JURISDICTIONAL_MODE
+      value: "production"
+    - name: CBDC_BRIDGE_COMPLIANCE
+      value: "enabled"
+    - name: QUANTUM_COMPLIANCE
+      value: "active"
+  resources:
+    limits:
+      cpu: 250m
+      memory: 384Mi
+    requests:
+      cpu: 100m
+      memory: 192Mi
 
-      - name: Open PR
-        id: create_pr
-        uses: peter-evans/create-pull-request@v6
-        with:
-          commit-message: "KoreNet: bump to ${{ github.event.inputs.tag }}"
-          branch: ${{ steps.prepbranch.outputs.branch }}
-          title: "KoreNet: bump to ${{ github.event.inputs.tag }} (prod flags + TLS/mTLS)"
-          body: |
-            This PR:
-            - Inventories live images (seed + ACR + AKS) → base_images.json
-            - Patches module charts at **${{ env.MODULES_CHARTS_DIR }}/*/values.yaml**
-            - Patches umbrella at **${{ env.UMBRELLA_DIR }}/values.yaml**
-            - Enforces production flags + TLS/mTLS
-            - Passes helm lint + kubeconform (umbrella)
-          labels: release, helm, production
-          draft: false
+payment-channel:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5015
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5015"
+    - name: ERC7689_ENABLED
+      value: "true"
+    - name: FEDNOW_ENABLED
+      value: "true"
+    - name: QUANTUM_ATOMIC_SWAP
+      value: "enabled"
+    - name: FINALITY_TIME_TARGET
+      value: "0.2"
+    - name: SWIFT_TO_ERC7689_SETTLEMENT
+      value: "0.4s"
+    - name: USDC_TO_FEDNOW_SETTLEMENT
+      value: "0.4s"
+    - name: VISA_TO_SKRX_SETTLEMENT
+      value: "0.3s"
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
 
-      - name: Enable PR auto-merge (squash) on green
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          PR_NUMBER="${{ steps.create_pr.outputs.pull-request-number }}"
-          gh pr merge "${PR_NUMBER}" --auto --squash
+dynamic-liquidity:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5016
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5016"
+    - name: DYNAMIC_POOL_FORMULA
+      value: "(TotalDebits/1.02) + StressBuffer + VaultCoverage + NetworkFactor"
+    - name: REBALANCING_CONTRACT
+      value: "0xRB02...AutoRebalanceV2"
+    - name: STRESS_BUFFER_PERCENTAGE
+      value: "0.02"
+    - name: QUANTUM_LIQUIDITY_ENGINE
+      value: "enabled"
+  resources:
+    limits:
+      cpu: 350m
+      memory: 512Mi
+    requests:
+      cpu: 125m
+      memory: 256Mi
+
+korevault-master:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5017
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5017"
+    - name: MASTER_VAULT_ID
+      value: "KV-MASTER-EUR-500B"
+    - name: MASTER_VAULT_BALANCE
+      value: "500000000000.00"
+    - name: QUANTUM_KEY_ROTATION_ENABLED
+      value: "true"
+    - name: SWIFT_PROCESSING_ENABLED
+      value: "true"
+    - name: ARBITRAGE_ENGINE_ENABLED
+      value: "true"
+    - name: COMPLIANCE_MONITORING_ENABLED
+      value: "true"
+    - name: SETTLEMENT_FINALITY_FIAT
+      value: "T+0"
+    - name: SETTLEMENT_FINALITY_CRYPTO
+      value: "6_CONFIRMATIONS"
+    - name: DISASTER_RECOVERY_RTO
+      value: "15_MINUTES"
+    - name: DISASTER_RECOVERY_RPO
+      value: "0_DATA_LOSS"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 512Mi
+
+korevault:
+  enabled: true
+  api:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenetsacr.azurecr.io/korevault-services
+      tag: "7.7.7"
+      pullPolicy: Always
+    service:
+      type: ClusterIP
+      port: 80
+      targetPort: 8081
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 250m
+        memory: 256Mi
+  worker:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenetsacr.azurecr.io/korevault-services
+      tag: "7.7.7"
+      pullPolicy: Always
+    service:
+      type: ClusterIP
+      port: 80
+      targetPort: 8081
+    resources:
+      limits:
+        cpu: 300m
+        memory: 384Mi
+      requests:
+        cpu: 150m
+        memory: 192Mi
+  migration:
+    enabled: false
+    image:
+      repository: korenetsacr.azurecr.io/korevault-services
+      tag: "7.7.7"
+      pullPolicy: Always
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    hosts:
+      - host: vault.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - vault.korenet.cloud
+
+korehq:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5018
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5018"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+koreledger:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5019
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:5019"
+    - name: LEDGER_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: DISTRIBUTED_LEDGER_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+korenow:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/api
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8081
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://+:8081"
+    - name: KORENOW_MODE
+      value: "production"
+    - name: BLOCKCHAIN_MODE
+      value: "PRODUCTION"
+    - name: REAL_TIME_PROCESSING
+      value: "true"
+    - name: CACHE_SIZE_MB
+      value: "2048"
+    - name: MEMORY_CACHE_ENABLED
+      value: "true"
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+
+stripe-webhook:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet/stripe-webhook
+    tag: "7.7.7"
+    pullPolicy: Always
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+      nginx.ingress.kubernetes.io/rate-limit: "100"
+      nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    hosts:
+      - host: stripe.korenet.cloud
+        paths:
+          - path: /api/v1/webhooks/stripe-payment-webhook
+            pathType: Prefix
+      - host: hooks.korenet.cloud
+        paths:
+          - path: /api/v1/webhooks/stripe-payment-webhook
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - stripe.korenet.cloud
+          - hooks.korenet.cloud
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:8080"
+    - name: KORENET_API_URL
+      value: "https://api.korenet.cloud/api/v1"
+    - name: SETTLEMENT_RELAY_URL
+      value: "http://korenet-api:80/api/settlement/relay"
