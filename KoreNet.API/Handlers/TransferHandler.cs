@@ -401,6 +401,114 @@ namespace KoreNet.API.Handlers
             };
         }
 
+        public async Task<TransferResult> ProcessSpectroCoinLiquidityBridgeTransferAsync(TransferRequest request)
+        {
+            var transferId = _koreIdService.GenerateTransactionKoreId();
+
+            try
+            {
+                if (!request.ExecutionApproved || !request.RequiredSigners.Contains("bryan-maiden") || !request.RequiredSigners.Contains("general-benjii"))
+                {
+                    await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferRejected", new
+                    {
+                        transferId,
+                        request.Currency,
+                        request.Amount,
+                        request.DestinationAddress,
+                        request.Network,
+                        reason = "Approved execution and required signers not satisfied",
+                        signers = request.RequiredSigners,
+                        timestamp = DateTime.UtcNow
+                    });
+                    return new TransferResult { Success = false, Error = "Approved execution with required signers is mandatory", TransferId = transferId };
+                }
+
+                if (!IsValidCryptoAddress(request.DestinationAddress, request.Currency))
+                {
+                    await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferInvalidAddress", new
+                    {
+                        transferId,
+                        request.Currency,
+                        request.Amount,
+                        request.DestinationAddress,
+                        request.Network,
+                        signers = request.RequiredSigners,
+                        timestamp = DateTime.UtcNow
+                    });
+                    return new TransferResult { Success = false, Error = "Invalid destination address", TransferId = transferId };
+                }
+
+                _transferStatuses[transferId] = new TransferStatus
+                {
+                    TransferId = transferId,
+                    Status = "Processing",
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferInitiated", new
+                {
+                    transferId,
+                    request.Currency,
+                    request.Amount,
+                    request.DestinationAddress,
+                    request.Network,
+                    approvedExecution = true,
+                    signers = request.RequiredSigners,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var result = await _blockchainService.CreateSpectrocoinErc20TransferAsync(request.Currency, request.Amount, request.DestinationAddress);
+
+                if (!result.Success)
+                {
+                    _transferStatuses[transferId].Status = "Failed";
+                    _transferStatuses[transferId].Error = result.Error;
+                    await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferFailed", new
+                    {
+                        transferId,
+                        request.Currency,
+                        request.Amount,
+                        request.DestinationAddress,
+                        request.Network,
+                        error = result.Error,
+                        timestamp = DateTime.UtcNow
+                    });
+                    return new TransferResult { Success = false, Error = result.Error, TransferId = transferId };
+                }
+
+                _transferStatuses[transferId].Status = "Completed";
+                _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
+
+                await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferCompleted", new
+                {
+                    transferId,
+                    request.Currency,
+                    request.Amount,
+                    request.DestinationAddress,
+                    network = request.Network,
+                    txId = result.TransactionId,
+                    withdrawalId = result.WithdrawalId,
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new TransferResult
+                {
+                    Success = true,
+                    TransferId = transferId,
+                    BlockchainTxId = result.TransactionId,
+                    ExternalAddress = request.DestinationAddress,
+                    Message = $"{request.Currency} sent via SpectroCoin liquidity bridge"
+                };
+            }
+            catch (Exception ex)
+            {
+                _transferStatuses[transferId].Status = "Failed";
+                _transferStatuses[transferId].Error = ex.Message;
+                await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferError", new { transferId, error = ex.Message });
+                return new TransferResult { Success = false, Error = ex.Message, TransferId = transferId };
+            }
+        }
+
         public async Task<TransferResult> ProcessFiatConversionAsync(string vaultId, double amount, string fromCurrency, string toCurrency, string[] signers)
         {
             var transferId = _koreIdService.GenerateTransactionKoreId();
