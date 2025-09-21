@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Test crypto-transfer endpoints with actual Kubernetes JWT secret
 """
@@ -45,7 +45,7 @@ def test_crypto_transfer_with_k8s_jwt():
     
     token = generate_jwt_with_k8s_secret()
     
-    print(f"\n🔧 Testing Crypto-Transfer with Kubernetes JWT Secret")
+    print(f"\nðŸ”§ Testing Crypto-Transfer with Kubernetes JWT Secret")
     print("=" * 70)
     print(f"Token: {token[:50]}...")
     
@@ -87,6 +87,7 @@ def test_crypto_transfer_with_k8s_jwt():
                 json=data,
                 headers=request_headers,
                 timeout=15,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
@@ -94,20 +95,20 @@ def test_crypto_transfer_with_k8s_jwt():
             print(f"Response: {response.text[:200]}...")
             
             if response.status_code == 200:
-                print(f"✅ SUCCESS - {endpoint} working!")
+                print(f"âœ… SUCCESS - {endpoint} working!")
                 results.append({"endpoint": endpoint, "status": "SUCCESS"})
             elif response.status_code == 401:
-                print(f"❌ STILL 401 - {endpoint} JWT validation failing")
+                print(f"âŒ STILL 401 - {endpoint} JWT validation failing")
                 results.append({"endpoint": endpoint, "status": "AUTH_FAILED"})
             elif response.status_code == 400:
-                print(f"✅ AUTH FIXED - {endpoint} now has request validation issues (not auth)")
+                print(f"âœ… AUTH FIXED - {endpoint} now has request validation issues (not auth)")
                 results.append({"endpoint": endpoint, "status": "AUTH_FIXED"})
             else:
-                print(f"⚠️ UNEXPECTED - {endpoint} returned {response.status_code}")
+                print(f"âš ï¸ UNEXPECTED - {endpoint} returned {response.status_code}")
                 results.append({"endpoint": endpoint, "status": f"STATUS_{response.status_code}"})
                 
         except Exception as e:
-            print(f"💥 ERROR - {endpoint}: {e}")
+            print(f"ðŸ’¥ ERROR - {endpoint}: {e}")
             results.append({"endpoint": endpoint, "status": "CONNECTION_ERROR"})
     
     print(f"\n{'='*70}")
@@ -116,25 +117,25 @@ def test_crypto_transfer_with_k8s_jwt():
     
     working_endpoints = [r for r in results if r["status"] in ["SUCCESS", "AUTH_FIXED"]]
     if working_endpoints:
-        print(f"✅ {len(working_endpoints)} endpoint(s) have authentication working:")
+        print(f"âœ… {len(working_endpoints)} endpoint(s) have authentication working:")
         for result in working_endpoints:
             print(f"  - {result['endpoint']}")
     else:
-        print("❌ No endpoints have working authentication")
+        print("âŒ No endpoints have working authentication")
     
     auth_failed = [r for r in results if r["status"] == "AUTH_FAILED"]
     if auth_failed:
-        print(f"❌ {len(auth_failed)} endpoint(s) still have authentication issues:")
+        print(f"âŒ {len(auth_failed)} endpoint(s) still have authentication issues:")
         for result in auth_failed:
             print(f"  - {result['endpoint']}")
     
-    print(f"\n🔑 WORKING JWT TOKEN FOR SPECTROCOIN TRANSFERS:")
+    print(f"\nðŸ”‘ WORKING JWT TOKEN FOR SPECTROCOIN TRANSFERS:")
     print(f"export KORENET_K8S_TOKEN='{token}'")
     
     with open('/home/ubuntu/korenet_k8s_jwt_token.txt', 'w') as f:
         f.write(token)
     
-    print(f"\n💾 Kubernetes JWT token saved to: /home/ubuntu/korenet_k8s_jwt_token.txt")
+    print(f"\nðŸ’¾ Kubernetes JWT token saved to: /home/ubuntu/korenet_k8s_jwt_token.txt")
     
     return results, token
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Test crypto-transfer endpoints with actual production vault IDs from codebase
 """
@@ -24,10 +24,10 @@ def test_crypto_transfer_with_production_vault_ids():
             jwt_token = f.read().strip()
     
     if not jwt_token:
-        print("❌ No JWT token found")
+        print("âŒ No JWT token found")
         return
     
-    print("🔧 Testing Crypto-Transfer Endpoints with Production Vault IDs")
+    print("ðŸ”§ Testing Crypto-Transfer Endpoints with Production Vault IDs")
     print("=" * 70)
     
     results = []
@@ -52,24 +52,25 @@ def test_crypto_transfer_with_production_vault_ids():
                 json=test_data,
                 headers={"Content-Type": "application/json"},
                 timeout=15,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             print(f"    Status: {response.status_code}")
             print(f"    Response: {response.text[:200]}...")
             
             if response.status_code == 200:
-                print(f"    ✅ SUCCESS with vault ID: {vault_id}")
+                print(f"    âœ… SUCCESS with vault ID: {vault_id}")
                 results.append({"vault_id": vault_id, "endpoint": "crypto-transfer-legacy", "status": "SUCCESS"})
                 break  # Found working vault ID
             elif response.status_code != 400:
-                print(f"    ⚠️ Unexpected status: {response.status_code}")
+                print(f"    âš ï¸ Unexpected status: {response.status_code}")
                 results.append({"vault_id": vault_id, "endpoint": "crypto-transfer-legacy", "status": f"STATUS_{response.status_code}"})
             else:
-                print(f"    ❌ Vault lookup failed")
+                print(f"    âŒ Vault lookup failed")
                 results.append({"vault_id": vault_id, "endpoint": "crypto-transfer-legacy", "status": "VAULT_ERROR"})
                 
         except Exception as e:
-            print(f"    💥 Error: {e}")
+            print(f"    ðŸ’¥ Error: {e}")
             results.append({"vault_id": vault_id, "endpoint": "crypto-transfer-legacy", "status": "CONNECTION_ERROR"})
     
     working_vault_id = None
@@ -106,23 +107,24 @@ def test_crypto_transfer_with_production_vault_ids():
                     json=auth_test_data,
                     headers=auth_headers,
                     timeout=15,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                     verify=False
                 )
                 print(f"    Status: {response.status_code}")
                 print(f"    Response: {response.text[:200]}...")
                 
                 if response.status_code == 200:
-                    print(f"    ✅ SUCCESS")
+                    print(f"    âœ… SUCCESS")
                     results.append({"vault_id": working_vault_id, "endpoint": endpoint, "status": "SUCCESS"})
                 elif response.status_code == 401:
-                    print(f"    ❌ JWT Authentication failed")
+                    print(f"    âŒ JWT Authentication failed")
                     results.append({"vault_id": working_vault_id, "endpoint": endpoint, "status": "AUTH_ERROR"})
                 else:
-                    print(f"    ⚠️ Status: {response.status_code}")
+                    print(f"    âš ï¸ Status: {response.status_code}")
                     results.append({"vault_id": working_vault_id, "endpoint": endpoint, "status": f"STATUS_{response.status_code}"})
                     
             except Exception as e:
-                print(f"    💥 Error: {e}")
+                print(f"    ðŸ’¥ Error: {e}")
                 results.append({"vault_id": working_vault_id, "endpoint": endpoint, "status": "CONNECTION_ERROR"})
     
     print(f"\n{'='*70}")
@@ -131,12 +133,12 @@ def test_crypto_transfer_with_production_vault_ids():
     
     success_count = len([r for r in results if r["status"] == "SUCCESS"])
     if success_count > 0:
-        print(f"✅ Found {success_count} working endpoint(s)")
+        print(f"âœ… Found {success_count} working endpoint(s)")
         for result in results:
             if result["status"] == "SUCCESS":
                 print(f"  - {result['endpoint']} with vault ID: {result['vault_id']}")
     else:
-        print("❌ No working endpoints found")
+        print("âŒ No working endpoints found")
         print("Issues identified:")
         vault_errors = len([r for r in results if r["status"] == "VAULT_ERROR"])
         auth_errors = len([r for r in results if r["status"] == "AUTH_ERROR"])

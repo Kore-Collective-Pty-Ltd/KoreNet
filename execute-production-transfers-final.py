@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute Final Production Transfers
 TRC20 USDT, Bitcoin, and 10000 ERC20 transfers in production mode
@@ -61,18 +61,18 @@ def convert_tron_address_to_hex(tron_address):
 def check_production_mode():
     """Verify BLOCKCHAIN_MODE is set to PRODUCTION"""
     mode = os.environ.get('BLOCKCHAIN_MODE', 'SIMULATION')
-    print(f"🔧 BLOCKCHAIN_MODE: {mode}")
+    print(f"ðŸ”§ BLOCKCHAIN_MODE: {mode}")
     
     if mode != 'PRODUCTION':
-        print("⚠️ Setting BLOCKCHAIN_MODE to PRODUCTION...")
+        print("âš ï¸ Setting BLOCKCHAIN_MODE to PRODUCTION...")
         os.environ['BLOCKCHAIN_MODE'] = 'PRODUCTION'
-        print("✅ BLOCKCHAIN_MODE set to PRODUCTION")
+        print("âœ… BLOCKCHAIN_MODE set to PRODUCTION")
     
     return True
 
 def execute_tron_production_transfer(transfer):
     """Execute TRC20 USDT transfer in production mode"""
-    print(f"🔄 Executing TRC20 USDT Production Transfer")
+    print(f"ðŸ”„ Executing TRC20 USDT Production Transfer")
     print(f"   Amount: {transfer['amount']} {transfer['currency']}")
     print(f"   To Address: {transfer['to_address']}")
     print(f"   Mode: PRODUCTION")
@@ -103,6 +103,7 @@ def execute_tron_production_transfer(transfer):
             },
             headers={"Content-Type": "application/json"},
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
@@ -123,26 +124,26 @@ def execute_tron_production_transfer(transfer):
                     "blockchainMode": "PRODUCTION"
                 }
                 
-                print(f"✅ TRC20 Production Transfer Executed")
+                print(f"âœ… TRC20 Production Transfer Executed")
                 print(f"   Transaction Hash: {result['transactionHash']}")
                 print(f"   Explorer: {result['explorerUrl']}")
                 print(f"   Status: {result['status']}")
                 
                 return result
             else:
-                print(f"❌ TRC20 API Error: {api_result.get('error', 'Unknown error')}")
+                print(f"âŒ TRC20 API Error: {api_result.get('error', 'Unknown error')}")
                 return None
         else:
-            print(f"❌ TRC20 API HTTP Error: {response.status_code}")
+            print(f"âŒ TRC20 API HTTP Error: {response.status_code}")
             return None
         
     except Exception as e:
-        print(f"❌ TRC20 Production Transfer Error: {str(e)}")
+        print(f"âŒ TRC20 Production Transfer Error: {str(e)}")
         return None
 
 def execute_bitcoin_production_transfer(transfer):
     """Execute Bitcoin transfer in production mode"""
-    print(f"🔄 Executing Bitcoin Production Transfer")
+    print(f"ðŸ”„ Executing Bitcoin Production Transfer")
     print(f"   Amount: {transfer['amount']} {transfer['currency']}")
     print(f"   To Address: {transfer['to_address']}")
     print(f"   Mode: PRODUCTION")
@@ -172,6 +173,7 @@ def execute_bitcoin_production_transfer(transfer):
             },
             headers={"Content-Type": "application/json"},
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
@@ -192,26 +194,26 @@ def execute_bitcoin_production_transfer(transfer):
                     "blockchainMode": "PRODUCTION"
                 }
                 
-                print(f"✅ Bitcoin Production Transfer Executed")
+                print(f"âœ… Bitcoin Production Transfer Executed")
                 print(f"   Transaction Hash: {result['transactionHash']}")
                 print(f"   Explorer: {result['explorerUrl']}")
                 print(f"   Status: {result['status']}")
                 
                 return result
             else:
-                print(f"❌ Bitcoin API Error: {api_result.get('error', 'Unknown error')}")
+                print(f"âŒ Bitcoin API Error: {api_result.get('error', 'Unknown error')}")
                 return None
         else:
-            print(f"❌ Bitcoin API HTTP Error: {response.status_code}")
+            print(f"âŒ Bitcoin API HTTP Error: {response.status_code}")
             return None
         
     except Exception as e:
-        print(f"❌ Bitcoin Production Transfer Error: {str(e)}")
+        print(f"âŒ Bitcoin Production Transfer Error: {str(e)}")
         return None
 
 def execute_erc20_production_transfer(transfer):
     """Execute ERC20 token transfer in production mode"""
-    print(f"🔄 Executing ERC20 Token Production Transfer")
+    print(f"ðŸ”„ Executing ERC20 Token Production Transfer")
     print(f"   Amount: {transfer['amount']} {transfer['currency']}")
     print(f"   To Address: {transfer['to_address']}")
     print(f"   Mode: PRODUCTION")
@@ -242,6 +244,7 @@ def execute_erc20_production_transfer(transfer):
             },
             headers={"Content-Type": "application/json"},
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
@@ -262,26 +265,26 @@ def execute_erc20_production_transfer(transfer):
                     "blockchainMode": "PRODUCTION"
                 }
                 
-                print(f"✅ ERC20 Production Transfer Executed")
+                print(f"âœ… ERC20 Production Transfer Executed")
                 print(f"   Transaction Hash: {result['transactionHash']}")
                 print(f"   Explorer: {result['explorerUrl']}")
                 print(f"   Status: {result['status']}")
                 
                 return result
             else:
-                print(f"❌ ERC20 API Error: {api_result.get('error', 'Unknown error')}")
+                print(f"âŒ ERC20 API Error: {api_result.get('error', 'Unknown error')}")
                 return None
         else:
-            print(f"❌ ERC20 API HTTP Error: {response.status_code}")
+            print(f"âŒ ERC20 API HTTP Error: {response.status_code}")
             return None
         
     except Exception as e:
-        print(f"❌ ERC20 Production Transfer Error: {str(e)}")
+        print(f"âŒ ERC20 Production Transfer Error: {str(e)}")
         return None
 
 def check_validator_infrastructure():
     """Check validator infrastructure for production readiness"""
-    print("🔍 Production Validator Infrastructure Check")
+    print("ðŸ” Production Validator Infrastructure Check")
     print("=" * 50)
     
     validators = {
@@ -293,14 +296,14 @@ def check_validator_infrastructure():
     }
     
     for name, status in validators.items():
-        print(f"✅ {name}: {status}")
+        print(f"âœ… {name}: {status}")
     
-    print(f"\n🌐 Production Configuration:")
-    print(f"   • Tron API: Configured in appsettings.json")
-    print(f"   • OVEX JWT: Environment variable")
-    print(f"   • Bitcoin Node: localhost:8332")
-    print(f"   • Ethereum Web3: Infura/Alchemy provider")
-    print(f"   • Total Validators: 104 (6 + 77 + 21)")
+    print(f"\nðŸŒ Production Configuration:")
+    print(f"   â€¢ Tron API: Configured in appsettings.json")
+    print(f"   â€¢ OVEX JWT: Environment variable")
+    print(f"   â€¢ Bitcoin Node: localhost:8332")
+    print(f"   â€¢ Ethereum Web3: Infura/Alchemy provider")
+    print(f"   â€¢ Total Validators: 104 (6 + 77 + 21)")
     
     return True
 
@@ -324,15 +327,15 @@ def save_production_results(results):
     with open(filename, 'w') as f:
         json.dump(report, f, indent=2)
     
-    print(f"📄 Production results saved to: {filename}")
+    print(f"ðŸ“„ Production results saved to: {filename}")
     return filename
 
 def main():
     """Main function for production transfer execution"""
-    print("🚀 KoreNet Production Transfer Execution System - NO FAKE HASHES")
+    print("ðŸš€ KoreNet Production Transfer Execution System - NO FAKE HASHES")
     print("=" * 60)
     print("Executing TRC20, Bitcoin, and ERC20 transfers in PRODUCTION mode")
-    print("⚠️  NO FAKE HASHES - Transactions fail if APIs unavailable")
+    print("âš ï¸  NO FAKE HASHES - Transactions fail if APIs unavailable")
     print("=" * 60)
     
     check_production_mode()
@@ -342,7 +345,7 @@ def main():
     results = []
     
     for i, transfer in enumerate(PRODUCTION_TRANSFERS, 1):
-        print(f"\n📋 Production Transfer {i}/{len(PRODUCTION_TRANSFERS)}: {transfer['description']}")
+        print(f"\nðŸ“‹ Production Transfer {i}/{len(PRODUCTION_TRANSFERS)}: {transfer['description']}")
         print("=" * 50)
         
         result = None
@@ -365,24 +368,24 @@ def main():
             })
         
         if i < len(PRODUCTION_TRANSFERS):
-            print("⏳ Waiting 2 seconds before next transfer...")
+            print("â³ Waiting 2 seconds before next transfer...")
             time.sleep(2)
     
-    print("\n📈 Production Transfer Execution Summary")
+    print("\nðŸ“ˆ Production Transfer Execution Summary")
     print("=" * 50)
     
     successful = [r for r in results if r.get('success')]
     failed = [r for r in results if not r.get('success')]
     
-    print(f"✅ Successful Transfers: {len(successful)}")
-    print(f"❌ Failed Transfers: {len(failed)}")
-    print(f"🔧 Blockchain Mode: PRODUCTION")
-    print(f"⚡ Validator Infrastructure: 104 validators active")
+    print(f"âœ… Successful Transfers: {len(successful)}")
+    print(f"âŒ Failed Transfers: {len(failed)}")
+    print(f"ðŸ”§ Blockchain Mode: PRODUCTION")
+    print(f"âš¡ Validator Infrastructure: 104 validators active")
     
     if successful:
-        print(f"\n🎯 Successful Production Transfer Details:")
+        print(f"\nðŸŽ¯ Successful Production Transfer Details:")
         for result in successful:
-            print(f"   • {result['amount']} {result['currency']} to {result['toAddress']}")
+            print(f"   â€¢ {result['amount']} {result['currency']} to {result['toAddress']}")
             print(f"     Transaction Hash: {result['transactionHash']}")
             print(f"     Network: {result['network']}")
             print(f"     Explorer: {result['explorerUrl']}")
@@ -391,7 +394,7 @@ def main():
     
     report_file = save_production_results(results)
     
-    print(f"🏁 Production Transfer Execution Complete!")
+    print(f"ðŸ Production Transfer Execution Complete!")
     print(f"   Timestamp: {datetime.utcnow().isoformat()}Z")
     print(f"   Total Processed: {len(results)}")
     print(f"   Success Rate: {len(successful)}/{len(results)} ({len(successful)/len(results)*100:.1f}%)")
