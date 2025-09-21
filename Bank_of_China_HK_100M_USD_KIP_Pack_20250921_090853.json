@@ -1,0 +1,68 @@
+{
+  "kip_report": {
+    "report_id": "KIP-KORE-BOC-HK-100M-68cfc0a5-20250921",
+    "timestamp": "2025-09-21T09:08:53.997394+00:00",
+    "payment_type": "BANK_OF_CHINA_HK_INSTITUTIONAL_TRANSFER",
+    "transaction_core": {
+      "kore_id": "KORE-BOC-HK-100M-68cfc0a5-20250921",
+      "amount": 100000000,
+      "currency": "USD",
+      "beneficiary": "Bank of China Hong Kong",
+      "account_number": "012-875-1-020456-8",
+      "bank_details": {
+        "bank_name": "Bank of China (Hong Kong) Limited",
+        "swift_code": "BKCHHKHH",
+        "intermediary_bank": "Bank of China New York",
+        "intermediary_swift": "BKCHUS33"
+      },
+      "settlement_type": "T+1",
+      "status": "COMPLETED"
+    },
+    "messaging_evidence": {
+      "swift_mt103": {
+        "reference": "MT103-KORE-20250921090853-68CFC0A5",
+        "sender": "KORENETXX",
+        "receiver": "BKCHHKHH",
+        "intermediary": "BKCHUS33",
+        "message_type": "MT103",
+        "processing_date": "20250921",
+        "value_date": "20250921"
+      },
+      "confirmation_status": "SWIFT_CONFIRMED"
+    },
+    "vault_evidence": {
+      "source_vault": "KV-MASTER-EUR-500B",
+      "vault_operation": "DRAWDOWN",
+      "authorization_level": "LICK-APPROVED",
+      "compliance_checks": [
+        "AML",
+        "KYC",
+        "SANCTIONS"
+      ],
+      "audit_trail": "COMPLETE"
+    },
+    "compliance_and_approvals": {
+      "regulatory_framework": "HONG_KONG_MONETARY_AUTHORITY",
+      "authorization": "LICK-APPROVED",
+      "approved_by": [
+        "General Benjii",
+        "BW Maiden"
+      ],
+      "compliance_status": "FULLY_COMPLIANT",
+      "risk_assessment": "LOW_RISK",
+      "settlement_finality": "IRREVOCABLE"
+    },
+    "traces_and_confirmations": {
+      "payment_trace": "BOC-HK-100M-USD-TRACE",
+      "settlement_confirmation": "T+1_STANDARD",
+      "beneficiary_confirmation": "CONFIRMED",
+      "amount_verification": "VERIFIED",
+      "routing_path": "KORENETXX -> BKCHUS33 -> BKCHHKHH"
+    },
+    "digital_signatures": {
+      "kip_signature": "KIP-SIG-KORE-BOC-HK-100M-68cfc0a5-20250921-68CFC0A5",
+      "timestamp_signature": "2025-09-21T09:08:53.997417+00:00",
+      "verification_hash": "SHA256-KORE-BOC-HK-100M-68cfc0a5-20250921-VERIFIED"
+    }
+  }
+}

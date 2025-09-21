@@ -104,7 +104,7 @@
     "settlement_currency": "USD",
     "settlement_time": "Same Day Value",
     "total_processing_time": "9.5 minutes",
-    "network_path": "KoreNet \u2192 SWIFT \u2192 Stanbic Bank Uganda Limited \u2192 Real Sunnex Limited",
+    "network_path": "KoreNet → SWIFT → Stanbic Bank Uganda Limited → Real Sunnex Limited",
     "settlement_finality": "IRREVOCABLE",
     "vault_operation": "INSTITUTIONAL_DRAWDOWN"
   },
