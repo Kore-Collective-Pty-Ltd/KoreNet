@@ -388,7 +388,7 @@ namespace KoreOracle.Module.Services
             {
                 AssetKoreId = request.AssetKoreId,
                 AssetType = request.AssetType,
-                PricingModel = request.PricingModel
+                PricingSource = request.PricingSource
             });
 
             var pricing = await CalculateAssetPricing(request);
@@ -414,8 +414,7 @@ namespace KoreOracle.Module.Services
             await _auditTrail.LogAsync("OracleBondMaturityRequest", new
             {
                 BondKoreId = request.BondKoreId,
-                Issuer = request.Issuer,
-                MaturityDate = request.MaturityDate
+                IssuerKoreId = request.IssuerKoreId,
             });
 
             var bondAnalysis = await AnalyzeBondMaturity(request);
