@@ -33,12 +33,12 @@ class ComprehensiveTraceGenerator:
             "currency": "USD"
         }
         
-        self.alpha_refinery_config = {
+        self.real_sunnex_config = {
             "bank_name": "Stanbic Bank Uganda Limited",
             "swift_code": "SBICUGKX",
-            "account_holder": "Alpha Refinery Limited",
-            "account_number": "9030025516612",
-            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
+            "account_holder": "Real Sunnex Limited",
+            "account_number": "9030018774606",
+            "address": "Lugogo, Kampala",
             "intermediary_bank": "Citibank New York",
             "intermediary_swift": "CITIUS33XXX",
             "amount": 100000000.0,
