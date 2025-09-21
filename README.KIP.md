@@ -1,3 +1,37 @@
+KIP Packs
+
+Usage
+- Generate full pack:
+  python -m kip_pack.cli generate --pid P1 --uetr U1 --trn T1 --amount 100000 --ccy USD --sender-bic ABCDUS33 --receiver-bic CITIUS33 --ordering "Kore Treasury" --beneficiary-name "Acme Corp" --beneficiary-account 1234567890 --kore-id KORE-TXN-AAAA1111-BBBB --mode swift --beneficiary-country ZA --bank-style hsbc_hk --out-dir kip_out_hsbc
+- Generate slip layout:
+  python -m kip_pack.cli generate --pid P2 --uetr U2 --trn T2 --amount 50000 --ccy ZAR --sender-bic SBZAZAJJ --receiver-bic FIRNZAJJ --ordering "Kore Treasury" --beneficiary-name "Acme SA" --beneficiary-account 9876543210 --kore-id KORE-TXN-CCCC2222-DDDD --mode swift --beneficiary-country ZA --bank-style barclays --layout slip --out-dir kip_out_barclays
+- Post-payment report:
+  python -m kip_pack.cli postpaymentreport --pid P3 --uetr U3 --trn T3 --amount 2500 --ccy EUR --sender-bic DEUTDEFF --receiver-bic BUKBGB22 --ordering "Kore Treasury EU" --beneficiary-name "Acme EU" --beneficiary-account 1122334455 --kore-id KORE-TXN-EEEE3333-FFFF --mode iso --beneficiary-country DE --bank-style standard_bank --layout slip --out-dir kip_out_standard_bank
+
+Bank styles
+- Available: hsbc_hk, absa, citi, bper, barclays, standard_bank, nedbank, capitec, fnb
+- Templates live in kip_pack/templates/*.json and support:
+  company_name, registration_number, header_title, footer_text, theme_color, bank_display_name, logo_path, header_bar_color, accent_color, font_family, body_font_size, heading_font_size, footer_font_size, slip_layout, header_compact
+
+Compliance and validators
+- SWIFT MT103 Field 70 includes KoreID (from KoreIdService)
+- Field 72 includes /ACK/REQUEST ACKNOWLEDGMENT
+- Beneficiary account must be numeric
+- ZA beneficiaries marked domestic; non-ZA international
+- Format continuity enforced: swift or iso end-to-end
+
+Tracer configuration
+- Env vars at runtime:
+  SENTINEL_BEARER, SENTINEL_GRPC_URL (default https://sentinel.korenet.cloud:443), SENTINEL_MODE (rest|grpc|mock; default rest)
+- Tests default to mock mode; production set rest or grpc
+
+Outputs
+- Each run produces: PDF, DOCX, JSON, CSV under --out-dir
+- Slip layout renders a concise slip cover then a full pack
+
+Branding
+- Kore Collective registration number 2020/118214/07 is included in templates
+- Optional logo_path supported; do not commit proprietary assets
 KIP Pack – Generation, Tracing, and Post-Payment Reports
 
 Environment variables:
