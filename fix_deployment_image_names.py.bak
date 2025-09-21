@@ -47,12 +47,12 @@ if __name__ == "__main__":
         'flashmint-module': 'korenetsacr.azurecr.io/flashmint:7.7.7',
         'isdo-module': 'korenetsacr.azurecr.io/isdo:7.7.7',
         'keymanager-module': 'korenetsacr.azurecr.io/keymanager:7.7.7',
-        'compliance-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:4.5.2',
-        'governance-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:4.5.2',
-        'koretunnel-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:4.5.2',
-        'security-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:4.5.2',
-        'smartcontract-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:4.5.2',
-        'unify-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:4.5.2'
+        'compliance-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:7.7.7',
+        'governance-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:7.7.7',
+        'koretunnel-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:7.7.7',
+        'security-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:7.7.7',
+        'smartcontract-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:7.7.7',
+        'unify-module': 'korenetsacr.azurecr.io/korenet:7.7.7/api:7.7.7'
     }
     
     results = []
