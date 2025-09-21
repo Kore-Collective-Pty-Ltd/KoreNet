@@ -169,7 +169,7 @@ def deploy_korenet_api_if_needed():
         --env="ASPNETCORE_ENVIRONMENT=Production" \\
         --env="ASPNETCORE_URLS=http://+:8080" \\
         --port=8080 \\
-        --labels="app=korenet-api,version=4.5.2" \\
+        --labels="app=korenet-api,version=7.7.7" \\
         --command -- dotnet KoreNet.API.dll'''
     
     stdout, stderr, code = run_kubectl_command(deploy_cmd)

@@ -227,7 +227,7 @@
   "generation_metadata": {
     "generated_by": "KoreNet BOC Force Settlement System",
     "generation_timestamp": "2025-09-10T07:31:55.787706+00:00",
-    "system_version": "4.5.2",
+    "system_version": "7.7.7",
     "trace_levels": [
       "Level 3",
       "Level 4"
