@@ -268,7 +268,6 @@ namespace KoreBridge.Module.Services
 
         public async Task<BridgeValidationResponse> ValidateBridgeTransactionAsync(BridgeValidationRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Validating bridge transaction from {SourceChain} to {TargetChain}",
                 request.SourceChain, request.TargetChain);
 
@@ -301,14 +300,11 @@ namespace KoreBridge.Module.Services
             return new BridgeValidationResponse
             {
                 ValidationKoreId = request.ValidationKoreId,
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 IsValid = isValid,
                 ValidationMessage = isValid ? "Bridge transaction is valid" : "Bridge transaction validation failed",
                 MinimumAmount = minAmount,
                 MaximumAmount = maxAmount,
                 EstimatedFee = estimatedFee
-
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             };
         }
 
@@ -418,7 +414,6 @@ namespace KoreBridge.Module.Services
         {
             var steps = new List<BridgeStep>();
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var step1 = new BridgeStep
             {
                 StepKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction),
@@ -471,10 +466,6 @@ namespace KoreBridge.Module.Services
         {
             await Task.Delay(100);
             var txHash = $"0x{Guid.NewGuid():N}";
-<<<<<<< HEAD
-
-            await _auditTrail.LogAsync("SOURCE_CHAIN_LOCK", request.TransferKoreId);
-=======
             
             await _auditTrail.LogAsync("SourceChainLock", new
             {
@@ -483,7 +474,6 @@ namespace KoreBridge.Module.Services
                 txHash = txHash,
                 amount = request.Amount
             });
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
             return txHash;
         }
@@ -492,10 +482,6 @@ namespace KoreBridge.Module.Services
         {
             await Task.Delay(150);
             var txHash = $"0x{Guid.NewGuid():N}";
-<<<<<<< HEAD
-
-            await _auditTrail.LogAsync("TARGET_CHAIN_MINT", request.TransferKoreId);
-=======
             
             await _auditTrail.LogAsync("TargetChainMint", new
             {
@@ -504,7 +490,6 @@ namespace KoreBridge.Module.Services
                 txHash = txHash,
                 amount = request.Amount
             });
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
             return txHash;
         }
@@ -514,11 +499,7 @@ namespace KoreBridge.Module.Services
             await Task.Delay(10);
 
             var supportedChains = new[] { "ETHEREUM", "SOLANA", "ALGORAND", "KORECHAIN" };
-<<<<<<< HEAD
-            var isSupported = Array.Exists(supportedChains, c => c == sourceChain) &&
-=======
             var isSupported = Array.Exists(supportedChains, c => c == sourceChain) && 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                              Array.Exists(supportedChains, c => c == targetChain) &&
                              sourceChain != targetChain;
 
@@ -625,10 +606,6 @@ namespace KoreBridge.Module.Services
 
         private class BridgeTransferStatus
         {
-<<<<<<< HEAD
-            public string TransferKoreId { get; set; } = string.Empty;
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             public string BridgeKoreId { get; set; } = string.Empty;
             public string Status { get; set; } = string.Empty;
             public double ProgressPercentage { get; set; }
