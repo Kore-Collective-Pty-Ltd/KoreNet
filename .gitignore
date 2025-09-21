@@ -1,3 +1,6 @@
+kip_out/
+kip_out_*/
+
 *.tgz
 
 .env
