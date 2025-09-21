@@ -62,7 +62,7 @@ TLS/HTTP2/gRPC hardening (GitOps)
   - ingress.annotations: {}
 - Global Mesh Dashboard:
   - enabled: true
-  - image: korenetsacr.azurecr.io/korenet:7.7.7/globalmesh-dashboard:4.5.2
+  - image: korenetsacr.azurecr.io/korenet:7.7.7/globalmesh-dashboard:7.7.7
 - CI validation: non-blocking helm lint + kubeconform render of umbrella and subcharts
 - Verification:
   - kubectl get ingress -A -o yaml | grep -n 'secretName: wildcardcloudcert'
