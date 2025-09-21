@@ -11,8 +11,8 @@ using Common.Fabric.Services;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreNet.API.Controllers;
-using LICK.Module.Services;
-using Stablecoin.Module.Services;
+// using LICK.Module.Services;
+// using Stablecoin.Module.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -22,8 +22,8 @@ namespace KoreNet.API.Handlers
     public class TransferHandler : ITransferHandler
     {
         private readonly IVaultHandler _vaultHandler;
-        private readonly LICK.Module.Services.LiquidityService _liquidityService;
-        private readonly Stablecoin.Module.Services.StablecoinService _stablecoinService;
+        // private readonly LICK.Module.Services.LiquidityService _liquidityService;
+        // private readonly Stablecoin.Module.Services.StablecoinService _stablecoinService;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly ISettlementRelayService _settlementRelay;
@@ -39,8 +39,8 @@ namespace KoreNet.API.Handlers
 
         public TransferHandler(
             IVaultHandler vaultHandler,
-            LICK.Module.Services.LiquidityService liquidityService,
-            Stablecoin.Module.Services.StablecoinService stablecoinService,
+            // LICK.Module.Services.LiquidityService liquidityService,
+            // Stablecoin.Module.Services.StablecoinService stablecoinService,
             IEncryptionService encryption,
             IAuditTrail auditTrail,
             ISettlementRelayService settlementRelay,
@@ -54,8 +54,8 @@ namespace KoreNet.API.Handlers
             IPdfConfirmationService pdfService)
         {
             _vaultHandler = vaultHandler;
-            _liquidityService = liquidityService;
-            _stablecoinService = stablecoinService;
+            // _liquidityService = liquidityService;
+            // _stablecoinService = stablecoinService;
             _encryption = encryption;
             _auditTrail = auditTrail;
             _settlementRelay = settlementRelay;
