@@ -1,7 +1,4 @@
-<<<<<<< HEAD
 using System.Text;
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 using KoreNet.API.Models;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
@@ -12,30 +9,16 @@ namespace KoreNet.API.Services
     {
         Task<string> GenerateLWDixonFormatCertificateAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName, string bankName, string accountNumber, string branchCode, string swiftCode = "");
         Task<string> GenerateNonLloydsFormatCertificateAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName, string bankName, string accountNumber, string branchCode, string swiftCode = "");
-<<<<<<< HEAD
         Task<string> GenerateGoldCertificateAsync(string certificateId, decimal goldAmount, string goldUnit, string beneficiaryName, string vaultId, string certificateType = "sovereign_gold");
         Task<string> GenerateInfinityAccountCertificateAsync(string vaultId, string accountHolderName, string[] globalCollateralAccounts, bool enableMoneyCreation, bool enableGoldCertificates);
         Task<string> GenerateSukukCertificateAsync(string sukukId, decimal sukukAmount, string currency, string beneficiaryName, string bankName, string accountNumber, string branchCode, string sukukType = "MURABAHA", string swiftCode = "");
         Task<string> GenerateInsuranceCertificateAsync(string bondId, string insurancePolicyId, DateTime issueDate, string beneficiaryName, decimal amount, string currency);
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 
     public class CallableBondCertificateService : ICallableBondCertificateService
     {
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
-<<<<<<< HEAD
-        public Task<string> GenerateInsuranceCertificateAsync(string bondId, string insurancePolicyId, DateTime issueDate, string beneficiaryName, decimal amount, string currency)
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("This certificate is a verification-format page for documentation and validation.");
-            sb.AppendLine($"Reference: LLOYD-KORE-VERIF-{issueDate:yyyyMMdd}-{insurancePolicyId[..8].ToUpper()}");
-            sb.AppendLine($"Insured: {beneficiaryName}");
-            sb.AppendLine($"Sum Insured: {amount:N0} {currency}");
-            sb.AppendLine("To verify, use the verification link and secure code on the main certificate.");
-            return Task.FromResult(sb.ToString());
-        }
         private readonly IVerificationCacheService _verificationCache;
 
         public CallableBondCertificateService(IKoreIdService koreIdService, IAuditTrail auditTrail, IVerificationCacheService verificationCache)
@@ -43,13 +26,6 @@ namespace KoreNet.API.Services
             _koreIdService = koreIdService;
             _auditTrail = auditTrail;
             _verificationCache = verificationCache;
-=======
-
-        public CallableBondCertificateService(IKoreIdService koreIdService, IAuditTrail auditTrail)
-        {
-            _koreIdService = koreIdService;
-            _auditTrail = auditTrail;
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         }
 
         public async Task<string> GenerateLWDixonFormatCertificateAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName, string bankName, string accountNumber, string branchCode, string swiftCode = "")
@@ -57,21 +33,13 @@ namespace KoreNet.API.Services
             var certificateNumber = $"CSB-{beneficiaryName.Replace(" ", "_").ToUpper()}-{bondId}";
             var issueDate = DateTime.UtcNow;
             var maturityDate = issueDate.AddYears(10);
-<<<<<<< HEAD
             var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
-=======
-            var insurancePolicyId = Guid.NewGuid().ToString();
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var transferId = $"ABSA-{issueDate:yyyyMMdd}-{bondId[..8].ToUpper()}";
             var certificateHash = bondId.Replace("-", "")[..32];
             var absaVaultId = "12345678-1234-5678-9abc-123456789012";
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("lw_dixon_format_certificate_generated", new
             {
-=======
-            await _auditTrail.LogAsync("lw_dixon_format_certificate_generated", new { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 certificateNumber,
                 bondId,
                 beneficiaryName,
@@ -194,10 +162,7 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
 **EXECUTION CONFIRMATION:** ✅ BOND ISSUED AND FUNDS TRANSFERRED
 **STATUS:** ACTIVE AND FULLY EXECUTED";
 
-<<<<<<< HEAD
-            string koreId;
-
-            koreId = _koreIdService.GenerateEntityKoreId();
+            var koreId = _koreIdService.GenerateEntityKoreId();
             var secureCode = certificateHash[..8].ToUpper();
             var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{bondAmount}|{currency}|{accountNumber}|{branchCode}|{swiftCode}|{insurancePolicyId}|{certificateHash}")));
@@ -226,8 +191,6 @@ Status: Registration Reference Requested
 Lookup: https://www.binance.com/
 
 ";
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return certificate;
         }
 
@@ -236,11 +199,7 @@ Lookup: https://www.binance.com/
             var certificateNumber = $"CSB-{beneficiaryName.Replace(" ", "_").ToUpper()}-{bondId}";
             var issueDate = DateTime.UtcNow;
             var maturityDate = issueDate.AddYears(10);
-<<<<<<< HEAD
             var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
-=======
-            var insurancePolicyId = Guid.NewGuid().ToString();
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var transferId = $"ABSA-{issueDate:yyyyMMdd}-{bondId[..8].ToUpper()}";
             var certificateHash = bondId.Replace("-", "")[..32];
             var absaVaultId = "12345678-1234-5678-9abc-123456789012";
@@ -249,12 +208,8 @@ Lookup: https://www.binance.com/
             var walletAddress = $"0x{bondId.Replace("-", "")[8..48]}";
             var koreId = $"KID-{beneficiaryName.Replace(" ", "").ToUpper()}-{issueDate:yyyyMMdd}";
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("non_lloyds_format_certificate_generated", new
             {
-=======
-            await _auditTrail.LogAsync("non_lloyds_format_certificate_generated", new { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 certificateNumber,
                 bondId,
                 beneficiaryName,
@@ -366,8 +321,7 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
 **EXECUTION CONFIRMATION:** ✅ BOND ISSUED AND FUNDS TRANSFERRED
 **STATUS:** ACTIVE AND FULLY EXECUTED";
 
-<<<<<<< HEAD
-            koreId = _koreIdService.GenerateEntityKoreId();
+            var entityKoreId = _koreIdService.GenerateEntityKoreId();
             var secureCode = certificateHash[..8].ToUpper();
             var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{bondAmount}|{currency}|{accountNumber}|{branchCode}|{swiftCode}|{insurancePolicyId}|{certificateHash}")));
@@ -735,8 +689,50 @@ This certificate establishes {accountHolderName} as the holder of a Sovereign Gl
 
 **ACCOUNT STATUS:** ✅ ACTIVE AND UNLIMITED";
 
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+            return certificate;
+        }
+
+        public async Task<string> GenerateInsuranceCertificateAsync(string bondId, string insurancePolicyId, DateTime issueDate, string beneficiaryName, decimal amount, string currency)
+        {
+            var certificateNumber = $"INS-{beneficiaryName.Replace(" ", "_").ToUpper()}-{bondId}";
+            var maturityDate = issueDate.AddYears(5);
+            var certificateHash = bondId.Replace("-", "")[..32];
+
+            await _auditTrail.LogAsync("insurance_certificate_generated", new
+            {
+                certificateNumber,
+                bondId,
+                insurancePolicyId,
+                beneficiaryName,
+                amount,
+                currency,
+                issueDate
+            });
+
+            var certificate = $@"# INSURANCE CERTIFICATE
+
+**Certificate Number:** {certificateNumber}
+**Insurance Policy ID:** {insurancePolicyId}
+**Bond ID:** {bondId}
+**Issue Date:** {issueDate:yyyy-MM-dd}
+**Maturity Date:** {maturityDate:yyyy-MM-dd}
+
+## BENEFICIARY INFORMATION
+**Name:** {beneficiaryName}
+**Insured Amount:** {amount:N2} {currency}
+
+## COVERAGE DETAILS
+This certificate provides insurance coverage for the callable bond identified above.
+The insurance policy guarantees payment of the insured amount in case of default
+or other covered events as specified in the policy terms.
+
+**Certificate Hash:** {certificateHash}
+**Generated:** {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
+
+---
+*This is a digitally generated insurance certificate for KoreNet callable bonds.*
+";
+
             return certificate;
         }
     }
