@@ -1,3 +1,25 @@
+KIP Pack – Generation, Tracing, and Post-Payment Reports
+
+Environment variables:
+- KORENET_API_URL (default: https://api.korenet.cloud/api/v1)
+- SENTINEL_GRPC_URL (default: https://sentinel.korenet.cloud:443)
+- SENTINEL_BEARER
+- SENTINEL_MODE: rest|grpc|mock (default rest)
+
+Tracer level presets:
+- standard: hummingbird:3, sniffsniff:3, ledger:3
+- deep: hummingbird:4, sniffsniff:4, ledger:5
+- downstream: ledger:deep, sniffsniff:5
+
+CLI examples:
+- python -m kip_pack.cli generate --bank-template hsbc_hk --mode swift --ccy USD --beneficiary-country HK --uetr 111... --pid PID123 --out kip_out_hsbc
+- python -m kip_pack.cli postpaymentreport --uetr 111... --pid PID123 --levels deep --bank-template citi
+
+Notes:
+- Letterhead includes Kore Collective registration number 2020/118214/07.
+- MT103 Field 70 must include KoreID; Field 72 must include /ACK/REQUEST ACKNOWLEDGMENT.
+- Beneficiary account numbers must be numeric; ZA=domestic, others=international classification.
+
 # KIP Pack
 
 Consolidated transaction documentation packs (PDF/DOCX/JSON/CSV) including SWIFT MT103 or ISO 20022 PACS.008, validators, traces, and bank-styled letterheads.
@@ -21,7 +43,7 @@ Examples:
 - python -m kip_pack.cli generate --pid TEST-001 --uetr 11111111-1111-1111-1111-111111111111 --trn TRN001 --amount 50000 --ccy ZAR --sender-bic KORENETVXXX --receiver-bic ABSAZAJJXXX --ordering "Kore Treasury" --beneficiary-name "ACME ZA" --beneficiary-account 1234567890 --kore-id KORE-TXN-ABCDEFGH-ABCD --mode swift --beneficiary-country ZA --bank-style absa --out-dir kip_out
 - python -m kip_pack.cli postpaymentreport --pid TEST-002 --uetr 22222222-2222-2222-2222-222222222222 --amount 1000000 --ccy USD --sender-bic KORENETVXXX --receiver-bic CITIUS33XXX --ordering "Kore Treasury" --beneficiary-name "ACME US" --beneficiary-account 9876543210 --kore-id KORE-TXN-HGFEDCBA-DCBA --mode swift --beneficiary-country US --bank-style citi --out-dir kip_out
 
-Bank styles available: hsbc_hk, absa, citi
+Bank styles available: hsbc_hk, absa, citi, bper
 
 Notes:
 - Field 70 includes KoreID; Field 72 includes /ACK/REQUEST ACKNOWLEDGMENT.
