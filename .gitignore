@@ -1,3 +1,6 @@
+kip_out/
+kip_out_*/
+
 *.tgz
 
 .env
@@ -68,6 +71,8 @@ cli-exports/
 # CLI tools and exports
 SentinelCLI/bin/
 SentinelCLI/obj/
+# Exclude tgz files from all PRs
+*.tgz
 
 # Exclude Helm Chart.lock files - these are build artifacts
 Chart.lock
