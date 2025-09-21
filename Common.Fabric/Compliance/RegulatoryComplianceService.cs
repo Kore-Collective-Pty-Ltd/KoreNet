@@ -67,16 +67,19 @@ namespace Common.Fabric.Compliance
 
         public async Task<bool> ValidateSARBComplianceAsync(double amount, double weeklyLimit)
         {
+            await Task.CompletedTask;
             return amount <= weeklyLimit;
         }
 
         public async Task<bool> ValidateIthalaBankComplianceAsync(double amount, double weeklyLimit)
         {
+            await Task.CompletedTask;
             return amount <= weeklyLimit;
         }
 
         public async Task<bool> ValidateBarclaysComplianceAsync(string operationType, double amount)
         {
+            await Task.CompletedTask;
             if (operationType == "transfer" && amount > 150000000)
                 return false;
             return true;
@@ -84,6 +87,7 @@ namespace Common.Fabric.Compliance
 
         public async Task<bool> ValidateInternationalComplianceAsync(JurisdictionType jurisdiction, double amount)
         {
+            await Task.CompletedTask;
             return amount <= 1000000000;
         }
 

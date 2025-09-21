@@ -20,6 +20,8 @@ namespace Common.Fabric.Services
         string ExtractTimestampFromKoreId(string koreId);
         string GenerateKoreIdWithCustomPrefix(string prefix);
         bool IsKoreIdExpired(string koreId, TimeSpan maxAge);
+        string GenerateSpecialKoreId(string specialType, string typeCode);
+        string GenerateCertificateKoreId();
     }
 
     public class KoreIdService : IKoreIdService
@@ -141,7 +143,7 @@ namespace Common.Fabric.Services
             return KoreIdType.Unknown;
         }
 
-        private string GenerateKoreIdDisplay(string currentIdType, string parentKoreId = null, string currency = "USD")
+        private string GenerateKoreIdDisplay(string currentIdType, string? parentKoreId = null, string currency = "USD")
         {
             var utcNow = DateTime.UtcNow;
             var datePrefix = utcNow.ToString("ddMMyy");
@@ -232,6 +234,18 @@ namespace Common.Fabric.Services
                 return true;
 
             return DateTime.UtcNow - timestamp > maxAge;
+        }
+
+        public string GenerateSpecialKoreId(string specialType, string typeCode)
+        {
+            var timestamp = DateTime.UtcNow;
+            var randomPart = GenerateRandomAlphanumeric(6);
+            return $"KORE-{specialType}-{typeCode}-{timestamp:yyyyMMdd}-{randomPart}";
+        }
+
+        public string GenerateCertificateKoreId()
+        {
+            return GenerateSpecialKoreId("CERT", "01");
         }
 
         private string GenerateRandomAlphanumeric(int length)
