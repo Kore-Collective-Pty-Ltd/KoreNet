@@ -226,7 +226,7 @@ korenet-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -451,7 +451,7 @@ globalmeshDashboard:
   enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/globalmesh-dashboard
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -551,7 +551,7 @@ korenet-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -879,7 +879,7 @@ korenet-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1182,7 +1182,7 @@ korenet-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1485,7 +1485,7 @@ korenet-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1788,7 +1788,7 @@ korenet-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -1895,7 +1895,7 @@ paylockx-monitor:
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
     pullPolicy: IfNotPresent
-    tag: "7.7.7"
+    tag: "4.5.2"
     repository: nginx
     pullPolicy: Always
     tag: "alpine"
@@ -1978,7 +1978,7 @@ koredoctor:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2002,7 +2002,7 @@ koreoracle:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2034,7 +2034,7 @@ korebridge:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2068,7 +2068,7 @@ korerouter:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2099,7 +2099,7 @@ koretunnel:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2131,7 +2131,7 @@ web3-vault:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2165,7 +2165,7 @@ enhanced-compliance:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2199,7 +2199,7 @@ payment-channel:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2237,7 +2237,7 @@ dynamic-liquidity:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2269,7 +2269,7 @@ korevault-master:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2314,7 +2314,7 @@ korevault:
     replicaCount: 2
     image:
       repository: korenetsacr.azurecr.io/korevault:7.7.7-services
-      tag: "7.7.7"
+      tag: "4.5.2"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -2332,7 +2332,7 @@ korevault:
     replicaCount: 1
     image:
       repository: korenetsacr.azurecr.io/korevault:7.7.7-services
-      tag: "7.7.7"
+      tag: "4.5.2"
       pullPolicy: Always
     service:
       type: ClusterIP
@@ -2349,7 +2349,7 @@ korevault:
     enabled: false
     image:
       repository: korenetsacr.azurecr.io/korevault:7.7.7-services
-      tag: "7.7.7"
+      tag: "4.5.2"
       pullPolicy: Always
   ingress:
     enabled: true
@@ -2371,7 +2371,7 @@ korehq:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2401,7 +2401,7 @@ koreledger:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2431,7 +2431,7 @@ korenow:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/korenet-api
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
@@ -2465,7 +2465,7 @@ stripehook:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet:7.7.7/stripehook
-    tag: "7.7.7"
+    tag: "4.5.2"
     pullPolicy: Always
   service:
     type: ClusterIP
