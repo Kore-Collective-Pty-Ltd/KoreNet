@@ -319,7 +319,8 @@ def main():
         "Capitec_50K_ZAR_J_VAN_DER_BYL_KIP_Pack_20250921_073839.json",
         "FNB_100K_ZAR_NOMBULELO_KIP_Pack_20250921_073938.json",
         "SASFI_20K_USD_Exim_Bank_Evidence_Pack_20250921_073846.json",
-        "bw_maiden_50k_comprehensive_documentation_20250912_185730.json"
+        "bw_maiden_50k_comprehensive_documentation_20250912_185730.json",
+        "Wells_Fargo_80M_Iron_Horse_LKIP_KIP_Pack_20250921_081805.json"
     ]
     
     text_kip_files = [
