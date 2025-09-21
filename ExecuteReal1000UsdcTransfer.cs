@@ -40,11 +40,7 @@ namespace KoreNet.RealTransfer
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
                 Console.WriteLine("Executing transfer through KoreNet API...");
-<<<<<<< HEAD
                 var response = await httpClient.PostAsync("https://api.korenet.cloud/api/transfer/execute", content);
-=======
-                var response = await httpClient.PostAsync("http://localhost:8081/api/transfer/execute", content);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -110,11 +106,7 @@ namespace KoreNet.RealTransfer
                 
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-<<<<<<< HEAD
                 var response = await httpClient.PostAsync("https://api.korenet.cloud/api/validator/ethereum/transfer", content);
-=======
-                var response = await httpClient.PostAsync("http://localhost:8081/api/validator/ethereum/transfer", content);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -153,11 +145,7 @@ namespace KoreNet.RealTransfer
                 var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
                 Console.WriteLine("Attempting bunker vault withdrawal...");
-<<<<<<< HEAD
                 var response = await httpClient.PostAsync("https://api.korenet.cloud/api/bunkervault/command", content);
-=======
-                var response = await httpClient.PostAsync("http://localhost:8081/api/bunkervault/command", content);
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 
                 if (response.IsSuccessStatusCode)
                 {

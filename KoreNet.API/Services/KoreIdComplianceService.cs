@@ -44,11 +44,7 @@ namespace KoreNet.API.Services
                     integration = new[]
                     {
                         "Global AML/KYC APIs",
-<<<<<<< HEAD
                         "Biometric Verification",
-=======
-                        "Biometric Verification", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         "Central Bank ID Systems"
                     },
                     globalStandards = new[] { "FATF", "Basel III", "GDPR", "CCPA" },
@@ -137,11 +133,7 @@ namespace KoreNet.API.Services
                     bankingSystems = new[]
                     {
                         "Federal Reserve (North America)",
-<<<<<<< HEAD
                         "European Central Bank (Europe)",
-=======
-                        "European Central Bank (Europe)", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         "Bank of England (Europe)",
                         "Reserve Bank of Australia (Australia)",
                         "Central Bank of Nigeria (Africa)",

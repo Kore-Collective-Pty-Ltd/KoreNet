@@ -12,25 +12,14 @@ namespace KoreNet.API.Controllers
         public IActionResult GetLatestApk()
         {
             var apkPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "mobile", "SentinelMobileApp-latest.apk");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (!System.IO.File.Exists(apkPath))
             {
                 return NotFound("APK file not found");
             }
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var fileBytes = System.IO.File.ReadAllBytes(apkPath);
             return File(fileBytes, "application/vnd.android.package-archive", "SentinelMobileApp-latest.apk");
         }
 
-<<<<<<< HEAD
         [HttpGet("apk/{configuration}")]
         [AllowAnonymous]
         public IActionResult GetApk(string configuration)
@@ -80,19 +69,11 @@ namespace KoreNet.API.Controllers
 
             return Ok(new { AvailableVersions = apkFiles, TotalCount = apkFiles.Count });
         }
-
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         [HttpGet("apk-info")]
         [AllowAnonymous]
         public IActionResult GetApkInfo()
         {
             var apkPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "mobile", "SentinelMobileApp-latest.apk");
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (!System.IO.File.Exists(apkPath))
             {
                 return NotFound("APK file not found");
@@ -107,7 +88,6 @@ namespace KoreNet.API.Controllers
                 DownloadUrl = "/api/mobileapp/latest-apk"
             });
         }
-<<<<<<< HEAD
 
         private string ExtractConfiguration(string fileName)
         {
@@ -117,7 +97,5 @@ namespace KoreNet.API.Controllers
             if (fileName.Contains("SuperAdmin")) return "superadmin";
             return "latest";
         }
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 }

@@ -140,21 +140,12 @@ namespace KoreOracle.Module.Services
         public async Task<FXRateResult> GetFXRates(FXRateRequest request)
         {
             var rateKoreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-<<<<<<< HEAD
 
             _logger.LogInformation("Fetching FX rates for {BaseCurrency}/{TargetCurrency} from {DataSource}",
                 request.BaseCurrency, request.TargetCurrency, request.DataSource);
 
             var mockRate = GenerateMockFXRate(request.BaseCurrency, request.TargetCurrency);
 
-=======
-            
-            _logger.LogInformation("Fetching FX rates for {BaseCurrency}/{TargetCurrency} from {DataSource}", 
-                request.BaseCurrency, request.TargetCurrency, request.DataSource);
-
-            var mockRate = GenerateMockFXRate(request.BaseCurrency, request.TargetCurrency);
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var result = new FXRateResult
             {
                 RateKoreId = rateKoreId,
@@ -174,21 +165,12 @@ namespace KoreOracle.Module.Services
         public async Task<AssetPricingResult> GetAssetPricing(AssetPricingRequest request)
         {
             var pricingKoreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-<<<<<<< HEAD
 
             _logger.LogInformation("Fetching asset pricing for {AssetKoreId} of type {AssetType}",
                 request.AssetKoreId, request.AssetType);
 
             var mockPrice = GenerateMockAssetPrice(request.AssetType);
 
-=======
-            
-            _logger.LogInformation("Fetching asset pricing for {AssetKoreId} of type {AssetType}", 
-                request.AssetKoreId, request.AssetType);
-
-            var mockPrice = GenerateMockAssetPrice(request.AssetType);
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var result = new AssetPricingResult
             {
                 AssetKoreId = request.AssetKoreId,
@@ -209,11 +191,7 @@ namespace KoreOracle.Module.Services
         public async Task<BondMaturityResult> GetBondMaturity(BondMaturityRequest request)
         {
             var maturityKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-<<<<<<< HEAD
-
-=======
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             _logger.LogInformation("Fetching bond maturity data for {BondKoreId}", request.BondKoreId);
 
             var result = new BondMaturityResult
@@ -236,13 +214,8 @@ namespace KoreOracle.Module.Services
         public async Task<RealWorldDataResult> GetRealWorldData(RealWorldDataRequest request)
         {
             var dataKoreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
-<<<<<<< HEAD
 
             _logger.LogInformation("Fetching real-world data: {DataType} for {Location}",
-=======
-            
-            _logger.LogInformation("Fetching real-world data: {DataType} for {Location}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 request.DataType, request.Location);
 
             var result = new RealWorldDataResult
@@ -257,22 +230,14 @@ namespace KoreOracle.Module.Services
             };
 
             await Task.Delay(60);
-<<<<<<< HEAD
             _logger.LogInformation("Real-world data retrieved: {DataKoreId} = {Value} {Unit}",
-=======
-            _logger.LogInformation("Real-world data retrieved: {DataKoreId} = {Value} {Unit}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 dataKoreId, result.Value, result.Unit);
             return result;
         }
 
         public async Task<UpdateDataFeedResult> UpdateDataFeed(UpdateDataFeedRequest request)
         {
-<<<<<<< HEAD
             _logger.LogInformation("Updating data feed: {FeedKoreId} with frequency {UpdateFrequency}",
-=======
-            _logger.LogInformation("Updating data feed: {FeedKoreId} with frequency {UpdateFrequency}", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 request.FeedKoreId, request.UpdateFrequency);
 
             var result = new UpdateDataFeedResult
@@ -285,11 +250,7 @@ namespace KoreOracle.Module.Services
             };
 
             await Task.Delay(25);
-<<<<<<< HEAD
             _logger.LogInformation("Data feed updated: {FeedKoreId} with {ActiveSubscriptions} subscriptions",
-=======
-            _logger.LogInformation("Data feed updated: {FeedKoreId} with {ActiveSubscriptions} subscriptions", 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 request.FeedKoreId, result.ActiveSubscriptions);
             return result;
         }
@@ -325,11 +286,6 @@ namespace KoreOracle.Module.Services
         {
             var history = new List<PriceHistoryItem>();
             var basePrice = currentPrice;
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             for (int i = 24; i >= 0; i--)
             {
                 var variance = (Random.Shared.NextDouble() - 0.5) * 0.05;
@@ -340,11 +296,6 @@ namespace KoreOracle.Module.Services
                     Volume = Random.Shared.NextDouble() * 10000
                 });
             }
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return history;
         }
 
@@ -379,11 +330,7 @@ namespace KoreOracle.Module.Services
                 "DAILY" => 1440,
                 _ => 60
             };
-<<<<<<< HEAD
         }
-
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         public OracleDataService(
             ILogger<OracleDataService> logger,
             IAuditTrail auditTrail,
@@ -403,13 +350,6 @@ namespace KoreOracle.Module.Services
 
             await _auditTrail.LogAsync("OracleFxRatesRequest", new
             {
-=======
-            _logger.LogInformation("Processing FX rates request for {BaseCurrency}/{TargetCurrency}", 
-                request.BaseCurrency, request.TargetCurrency);
-
-            await _auditTrail.LogAsync("OracleFxRatesRequest", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 OracleKoreId = request.OracleKoreId,
                 BaseCurrency = request.BaseCurrency,
                 TargetCurrency = request.TargetCurrency,
@@ -433,10 +373,6 @@ namespace KoreOracle.Module.Services
 <<<<<<< HEAD
             await _auditTrail.LogAsync("OracleFxRatesResponse", new
             {
-=======
-            await _auditTrail.LogAsync("OracleFxRatesResponse", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 OracleKoreId = response.OracleKoreId,
                 ExchangeRate = response.ExchangeRate,
                 ConfidenceScore = response.ConfidenceScore
@@ -445,23 +381,13 @@ namespace KoreOracle.Module.Services
             return response;
         }
 
-<<<<<<< HEAD
-        public async Task<AssetPricingResponse> GetAssetPricingAsync(KoreOracle.Module.Protos.AssetPricingRequest request)
+        public async Task<AssetPricingResponse> GetAssetPricingAsync(AssetPricingRequest request)
         {
             _logger.LogInformation("Processing asset pricing request for {AssetKoreId} of type {AssetType}",
                 request.AssetKoreId, request.AssetType);
 
             await _auditTrail.LogAsync("OracleAssetPricingRequest", new
             {
-=======
-        public async Task<AssetPricingResponse> GetAssetPricingAsync(AssetPricingRequest request)
-        {
-            _logger.LogInformation("Processing asset pricing request for {AssetKoreId} of type {AssetType}", 
-                request.AssetKoreId, request.AssetType);
-
-            await _auditTrail.LogAsync("OracleAssetPricingRequest", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 AssetKoreId = request.AssetKoreId,
                 AssetType = request.AssetType,
                 PricingModel = request.PricingModel
@@ -483,21 +409,12 @@ namespace KoreOracle.Module.Services
             return response;
         }
 
-<<<<<<< HEAD
-        public async Task<BondMaturityResponse> GetBondMaturityAsync(KoreOracle.Module.Protos.BondMaturityRequest request)
+        public async Task<BondMaturityResponse> GetBondMaturityAsync(BondMaturityRequest request)
         {
             _logger.LogInformation("Processing bond maturity analysis for {BondKoreId}", request.BondKoreId);
 
             await _auditTrail.LogAsync("OracleBondMaturityRequest", new
             {
-=======
-        public async Task<BondMaturityResponse> GetBondMaturityAsync(BondMaturityRequest request)
-        {
-            _logger.LogInformation("Processing bond maturity analysis for {BondKoreId}", request.BondKoreId);
-
-            await _auditTrail.LogAsync("OracleBondMaturityRequest", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 BondKoreId = request.BondKoreId,
                 Issuer = request.Issuer,
                 MaturityDate = request.MaturityDate
@@ -524,13 +441,6 @@ namespace KoreOracle.Module.Services
 
             await _auditTrail.LogAsync("OraclePredictiveAnalysisRequest", new
             {
-=======
-            _logger.LogInformation("Processing predictive analysis for {AnalysisKoreId} of type {PredictionType}", 
-                request.AnalysisKoreId, request.PredictionType);
-
-            await _auditTrail.LogAsync("OraclePredictiveAnalysisRequest", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 AnalysisKoreId = request.AnalysisKoreId,
                 PredictionType = request.PredictionType,
                 TimeHorizon = request.TimeHorizon
@@ -558,15 +468,6 @@ namespace KoreOracle.Module.Services
 
             await _auditTrail.LogAsync("OracleRealWorldDataRequest", new
             {
-=======
-        public async Task<RealWorldDataResponse> GetRealWorldDataAsync(RealWorldDataRequest request)
-        {
-            _logger.LogInformation("Processing real-world data request for {DataKoreId} of type {DataType}", 
-                request.DataKoreId, request.DataType);
-
-            await _auditTrail.LogAsync("OracleRealWorldDataRequest", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 DataKoreId = request.DataKoreId,
                 DataType = request.DataType,
                 Location = request.Location
@@ -589,11 +490,6 @@ namespace KoreOracle.Module.Services
         private async Task<double> CalculateFxRate(string baseCurrency, string targetCurrency)
         {
             await Task.Delay(50);
-<<<<<<< HEAD
-
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var rates = new Dictionary<string, double>
             {
                 ["USD"] = 1.0,
@@ -612,10 +508,7 @@ namespace KoreOracle.Module.Services
         }
 
 <<<<<<< HEAD
-        private async Task<(double CurrentPrice, double FairValue, double Volatility, List<PriceComponent> Components)> CalculateAssetPricing(KoreOracle.Module.Protos.AssetPricingRequest request)
-=======
         private async Task<(double CurrentPrice, double FairValue, double Volatility, List<PriceComponent> Components)> CalculateAssetPricing(AssetPricingRequest request)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             await Task.Delay(100);
 
@@ -643,10 +536,7 @@ namespace KoreOracle.Module.Services
         }
 
 <<<<<<< HEAD
-        private async Task<(double YieldToMaturity, double Duration, double Convexity, string CreditRating, double DefaultProbability)> AnalyzeBondMaturity(KoreOracle.Module.Protos.BondMaturityRequest request)
-=======
         private async Task<(double YieldToMaturity, double Duration, double Convexity, string CreditRating, double DefaultProbability)> AnalyzeBondMaturity(BondMaturityRequest request)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             await Task.Delay(75);
 
@@ -686,10 +576,7 @@ namespace KoreOracle.Module.Services
         }
 
 <<<<<<< HEAD
-        private async Task<List<DataPoint>> FetchRealWorldData(KoreOracle.Module.Protos.RealWorldDataRequest request)
-=======
         private async Task<List<DataPoint>> FetchRealWorldData(RealWorldDataRequest request)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             await Task.Delay(150);
 

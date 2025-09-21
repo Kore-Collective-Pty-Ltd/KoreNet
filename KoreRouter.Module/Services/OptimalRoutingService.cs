@@ -39,13 +39,8 @@ namespace KoreRouter.Module.Services
 
         public async Task<RouteResponse> FindOptimalRouteAsync(RouteRequest request)
         {
-<<<<<<< HEAD
             await _auditTrail.LogAsync("RouteOptimization", new
             {
-=======
-            await _auditTrail.LogAsync("RouteOptimization", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 transactionKoreId = request.KoreId,
                 amount = request.Amount,
                 priority = request.Priority
@@ -65,13 +60,8 @@ namespace KoreRouter.Module.Services
 
             response.Steps.AddRange(optimalRoute.Steps);
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("RouteSelected", new
             {
-=======
-            await _auditTrail.LogAsync("RouteSelected", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 routeKoreId = response.KoreId,
                 selectedRail = response.SelectedRail,
                 totalCost = response.TotalCost,
@@ -135,13 +125,8 @@ namespace KoreRouter.Module.Services
                 complianceChecks.Add("REGULATORY_APPROVAL_REQUIRED");
             }
 
-<<<<<<< HEAD
             await _auditTrail.LogAsync("RouteValidation", new
             {
-=======
-            await _auditTrail.LogAsync("RouteValidation", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 routeKoreId = request.KoreId,
                 amount = request.Amount,
                 isValid,
@@ -195,17 +180,9 @@ namespace KoreRouter.Module.Services
             {
                 case "INSTANT":
                     return routes.OrderBy(r => r.EstimatedTimeSeconds).First();
-<<<<<<< HEAD
 
                 case "ECONOMY":
                     return routes.OrderBy(r => r.TotalCost).First();
-
-=======
-                
-                case "ECONOMY":
-                    return routes.OrderBy(r => r.TotalCost).First();
-                
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 case "FAST":
                 case "STANDARD":
                 default:
@@ -215,26 +192,15 @@ namespace KoreRouter.Module.Services
 
         private async Task<OptimalRouteCandidate> ApplyCostOptimizationFormulaAsync(List<OptimalRouteCandidate> routes)
         {
-<<<<<<< HEAD
             var optimalRoute = routes.OrderBy(route =>
                 route.FixedFee + route.LiquidityCost + route.RegulatoryCost +
-=======
-            var optimalRoute = routes.OrderBy(route => 
-                route.FixedFee + route.LiquidityCost + route.RegulatoryCost + 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 (route.EstimatedTimeSeconds / 3600.0) * 10.0
             ).First();
 
             optimalRoute.OptimizationReason = "Cost optimization formula: min(Σ(F_i + L_i + R_i))";
-<<<<<<< HEAD
 
             await _auditTrail.LogAsync("CostOptimizationApplied", new
             {
-=======
-            
-            await _auditTrail.LogAsync("CostOptimizationApplied", new 
-            { 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                 selectedRoute = optimalRoute.RailType,
                 totalCost = optimalRoute.TotalCost,
                 optimizationFormula = optimalRoute.OptimizationReason
@@ -370,11 +336,7 @@ namespace KoreRouter.Module.Services
         private async Task<double> CalculateFixedFeeAsync(double amount, string railType, string provider)
         {
             await Task.Delay(1);
-<<<<<<< HEAD
 
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             return railType switch
             {
                 "FEDWIRE" => Math.Max(25.0, amount * 0.001),
@@ -388,11 +350,7 @@ namespace KoreRouter.Module.Services
         private async Task<double> CalculateLiquidityCostAsync(double amount, string currency)
         {
             await Task.Delay(1);
-<<<<<<< HEAD
 
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             var liquidityMultiplier = currency switch
             {
                 "USD" => 0.0001,
@@ -407,11 +365,7 @@ namespace KoreRouter.Module.Services
         private async Task<double> CalculateRegulatoryCostAsync(double amount, string currency)
         {
             await Task.Delay(1);
-<<<<<<< HEAD
 
-=======
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (amount > 10000)
             {
                 return amount * 0.0001;
