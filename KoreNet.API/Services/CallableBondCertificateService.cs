@@ -146,7 +146,7 @@ namespace KoreNet.API.Services
                     request.BeneficiaryName, request.BondAmount, request.Currency);
 
                 var bondId = _koreIdService.GenerateTransactionKoreId();
-                var certificateDocument = await GenerateNonLloydsFormatBondDocumentAsync(bondId, request.BondAmount, request.Currency, request.BeneficiaryName);
+                var certificateDocument = await GenerateNonLloydsFormatBondDocumentAsync(bondId, request.BondAmount, request.Currency, request.BeneficiaryName, "", "", "", "");
 
                 return new CallableBondResult
                 {
