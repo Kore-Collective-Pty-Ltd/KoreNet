@@ -8,6 +8,7 @@ namespace KoreNet.API.Services
         Task<SettlementResult> ProcessSettlementAsync(SettlementRequest request);
         Task<bool> ValidateSettlementEligibilityAsync(string transactionId);
         Task<SettlementStatus> GetSettlementStatusAsync(string settlementId);
+        Task<decimal> CalculateFinalityAsync(string transactionId);
     }
 
     public class RealTimeSettlementService : IRealTimeSettlementService
@@ -30,6 +31,11 @@ namespace KoreNet.API.Services
         public async Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
         {
             return await Task.FromResult(new SettlementStatus { Status = "COMPLETED" });
+        }
+
+        public async Task<decimal> CalculateFinalityAsync(string transactionId)
+        {
+            return await Task.FromResult(1.0m);
         }
     }
 
