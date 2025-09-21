@@ -181,8 +181,8 @@ class ComprehensiveFinancialOperations:
         
         escrow_data = {
             "vault_id": vault_id,
-            "beneficiary": "Alpha Refinery Limited",
-            "account": "9030025516612",
+            "beneficiary": "Real Sunnex Limited",
+            "account": "9030018774606",
             "bank_swift": "SBICUGKX",
             "intermediary_bank": "CITIUS33XXX",
             "amount": 100000000,
@@ -203,8 +203,8 @@ class ComprehensiveFinancialOperations:
                 "kore_id": kore_id,
                 "amount": 100000000,
                 "currency": "USD",
-                "beneficiary": "Alpha Refinery Limited",
-                "account": "9030025516612",
+                "beneficiary": "Real Sunnex Limited",
+                "account": "9030018774606",
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "mt103_reference": escrow_data["reference"]

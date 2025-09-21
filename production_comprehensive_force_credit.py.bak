@@ -81,8 +81,8 @@ class ProductionComprehensiveForceCredit:
         self.alpha_refinery_config = {
             "bank_name": "Stanbic Bank Uganda Limited",
             "swift_code": "SBICUGKX",
-            "account_holder": "Alpha Refinery Limited",
-            "account_number": "9030025516612",
+            "account_holder": "Real Sunnex Limited",
+            "account_number": "9030018774606",
             "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
             "intermediary_bank": "Citibank New York",
             "intermediary_swift": "CITIUS33XXX",
