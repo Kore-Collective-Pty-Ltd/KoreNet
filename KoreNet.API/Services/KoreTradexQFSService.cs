@@ -239,11 +239,11 @@ namespace KoreNet.API.Services
             {
                 SukukKoreId = sukukId,
                 Status = "ISSUED",
-                CertificateHash = await GenerateCertificateHashAsync(certificate),
+                CertificateHash = await GenerateCertificateHashAsync(certificate.CertificateDocument),
                 IslamicComplianceScore = islamicCompliance.ComplianceScore,
                 AssetBackingVerification = "VERIFIED",
                 ShariaApproval = "APPROVED",
-                Certificate = certificate,
+                Certificate = certificate.CertificateDocument,
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
