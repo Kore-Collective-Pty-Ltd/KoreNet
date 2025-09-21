@@ -21,11 +21,7 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
-
-=======
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (block == null)
             {
                 result.Errors.Add("Block cannot be null");
@@ -34,17 +30,10 @@ namespace KoreChain.Validators.Services
 
             if (block.Header == null)
                 result.Errors.Add("Block header is missing");
-<<<<<<< HEAD
-
-            if (block.Transactions == null)
-                result.Errors.Add("Transactions collection is null");
-
-=======
                 
             if (block.Transactions == null)
                 result.Errors.Add("Transactions collection is null");
                 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (block.Transactions?.Count == 0 && !block.IsGenesisBlock())
                 result.Errors.Add("Block must contain at least one transaction");
 
@@ -54,12 +43,10 @@ namespace KoreChain.Validators.Services
             if (string.IsNullOrWhiteSpace(block.Header?.ValidatorKoreId))
                 result.Errors.Add("Validator KoreID is required");
 
-<<<<<<< HEAD
             if (!IsValidPdfKoreIdFormat(block.Header?.ValidatorKoreId))
                 result.Errors.Add("Validator KoreID must follow PDF specification format");
 
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+
             result.IsValid = result.Errors.Count == 0;
             return await Task.FromResult(result);
         }
@@ -67,11 +54,7 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateTransactionAsync(Transaction transaction)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
-
-=======
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (transaction == null)
             {
                 result.Errors.Add("Transaction cannot be null");
@@ -83,15 +66,6 @@ namespace KoreChain.Validators.Services
 
             if (string.IsNullOrWhiteSpace(transaction.Sender))
                 result.Errors.Add("Sender address is required");
-<<<<<<< HEAD
-
-            if (string.IsNullOrWhiteSpace(transaction.Receiver))
-                result.Errors.Add("Receiver address is required");
-
-            if (transaction.Amount <= 0)
-                result.Errors.Add("Transaction amount must be positive");
-
-=======
                 
             if (string.IsNullOrWhiteSpace(transaction.Receiver))
                 result.Errors.Add("Receiver address is required");
@@ -99,7 +73,6 @@ namespace KoreChain.Validators.Services
             if (transaction.Amount <= 0)
                 result.Errors.Add("Transaction amount must be positive");
                 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (transaction.Fee < 0)
                 result.Errors.Add("Transaction fee cannot be negative");
 
@@ -109,7 +82,6 @@ namespace KoreChain.Validators.Services
             result.IsValid = result.Errors.Count == 0;
             return await Task.FromResult(result);
         }
-<<<<<<< HEAD
 
         private bool IsValidPdfKoreIdFormat(string koreId)
         {
@@ -119,8 +91,6 @@ namespace KoreChain.Validators.Services
             var pdfPattern = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
             return System.Text.RegularExpressions.Regex.IsMatch(koreId, pdfPattern);
         }
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 
     public class SemanticValidationLayer : IValidationLayer
@@ -137,11 +107,7 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
-
-=======
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (block.Transactions?.Any() == true)
             {
                 var duplicateHashes = block.Transactions
@@ -173,11 +139,7 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateTransactionAsync(Transaction transaction)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
-
-=======
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (transaction.Sender == transaction.Receiver)
             {
                 result.Warnings.Add("Self-transaction detected");
@@ -212,17 +174,10 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
-
-            if (!await VerifyBlockHash(block))
-                result.Errors.Add("Block hash verification failed");
-
-=======
             
             if (!await VerifyBlockHash(block))
                 result.Errors.Add("Block hash verification failed");
                 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (!await VerifyMerkleRoot(block))
                 result.Errors.Add("Merkle root verification failed");
 
@@ -236,11 +191,7 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateTransactionAsync(Transaction transaction)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
-
-=======
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (!await VerifyTransactionSignature(transaction))
                 result.Errors.Add("Transaction signature verification failed");
 
@@ -296,11 +247,7 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
-
-=======
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (block.Transactions?.Any() == true)
             {
                 var totalValue = block.Transactions.Sum(t => t.Amount);
@@ -324,11 +271,7 @@ namespace KoreChain.Validators.Services
         public async Task<ValidationResult> ValidateTransactionAsync(Transaction transaction)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
-
-=======
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (transaction.Amount > 100000000) // 100M limit
             {
                 result.Warnings.Add("High value transaction detected");
