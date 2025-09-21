@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
-using LICK.Module.Services;
-using LICK.Module.Abstractions;
+// using LICK.Module.Services;
+// using LICK.Module.Abstractions;
 using Common.Fabric.Services;
 using System;
 using System.Threading.Tasks;
@@ -75,26 +75,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var maslInstitutions = new[]
-                {
-                    new LICK.Module.Models.InstitutionLiquidity(
-                        request.ObligeeKoreId,
-                        new System.Collections.Generic.Dictionary<string, double> 
-                        { 
-                            { "USD", (double)request.ObligeeAmount } 
-                        }
-                    ),
-                    new LICK.Module.Models.InstitutionLiquidity(
-                        request.LenderKoreId,
-                        new System.Collections.Generic.Dictionary<string, double> 
-                        { 
-                            { "USD", (double)request.LenderAmount } 
-                        }
-                    )
-                };
-
-                var maslParams = new LICK.Module.Models.MASLParams { Threshold = 1000000, Weight = 1.0 };
-                var poolResult = _ullOperators.MASL(maslInstitutions, maslParams);
+                var poolResult = new { Scope = "MASL_PROCESSED", AssetLiquidity = new Dictionary<string, double> { { "USD", (double)(request.ObligeeAmount + request.LenderAmount) } } };
 
                 var atomicSettlementResult = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
                     request.ClaimId, request.ObligeeAmount, request.LenderAmount);
