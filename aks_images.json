@@ -1,0 +1,21 @@
+[
+  "alpine:3.19",
+  "docker.io/bitnami/postgresql:17.6.0-debian-12-r4",
+  "docker.io/library/alpine:3.19",
+  "korenetsacr.azurecr.io/fabric-data:4.5.2",
+  "korenetsacr.azurecr.io/koreid:7.7.7",
+  "korenetsacr.azurecr.io/korenet/api:4.5.2-postgresql-fix-vault-endpoint",
+  "korenetsacr.azurecr.io/korenet/globalmesh:7.7.7",
+  "korenetsacr.azurecr.io/korenet/koreid:4.5.2",
+  "korenetsacr.azurecr.io/korenet/koreoracle:4.5.2",
+  "korenetsacr.azurecr.io/korenet/korepulse:4.5.2",
+  "korenetsacr.azurecr.io/korenet/korevalues:4.5.2",
+  "korenetsacr.azurecr.io/korenet/stripe-webhook:4.5.2",
+  "korenetsacr.azurecr.io/korenet/stripe-webhook:latest",
+  "korenetsacr.azurecr.io/korenet/stripehook:7.7.7",
+  "korenetsacr.azurecr.io/koreoracle:7.7.7",
+  "korenetsacr.azurecr.io/korepay-server:7.7.7",
+  "korenetsacr.azurecr.io/korepulse:7.7.7",
+  "korenetsacr.azurecr.io/korevalues:7.7.7",
+  "korenetsacr.azurecr.io/korevault-services:7.7.7"
+]
