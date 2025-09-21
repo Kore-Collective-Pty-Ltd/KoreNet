@@ -76,7 +76,6 @@ namespace KoreChain.Validators.Services
             result.IsValid = result.Errors.Count == 0;
             return await Task.FromResult(result);
         }
-<<<<<<< HEAD
 
         private bool IsValidPdfKoreIdFormat(string koreId)
         {
