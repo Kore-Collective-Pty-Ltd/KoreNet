@@ -17,10 +17,19 @@ Bearer mode
   - LICK_AUTH_MODE=bearer
   - LICK_BEARER=...
 - Run:
+gRPC transport (default)
+- Env:
+  - RESYNC_TRANSPORT=grpc|rest|auto (default grpc)
+  - FABRIC_GRPC_URL=fabric.korenet.cloud:443 (fallback to SENTINEL_GRPC_URL)
+  - LICK_AUTH_MODE=hmac
+  - LICK_HMAC_SECRET=<from Key Vault KORE-LICK-HMAC-KEY>
+- Run:
+  PYTHONPATH=. RESYNC_TRANSPORT=grpc FABRIC_GRPC_URL=fabric.korenet.cloud:443 python scripts/resync_all_payments_with_kip.py --page-size 1000 --layout slip --since 2025-01-01
+
   PYTHONPATH=. python scripts/resync_all_payments_with_kip.py --force
 
 Pagination, retries, idempotency
-- The resync paginates through /payments/history with page/pageSize, retries on transient failures, and skips already generated packs unless --force is used.
+- The resync uses gRPC Fabric by default for history with pagination, and can fall back to REST in auto mode. It retries on transient failures, and skips already generated packs unless --force is used.
 - Use --since/--until to limit time window.
 
 Append third-party PDFs
