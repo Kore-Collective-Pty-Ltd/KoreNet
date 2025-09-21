@@ -26,7 +26,7 @@ def _disabled_response(uetr: str, levels: List[str], tags: List[str]) -> Dict[st
         "generated_at": datetime.utcnow().isoformat() + "Z",
     }
 
-def _env() -> Dict[str, str]:
+def _env() -> Dict[str, Optional[str]]:
     return {
         "url": os.getenv("SENTINEL_GRPC_URL", "https://sentinel.korenet.cloud:443"),
         "bearer": os.getenv("SENTINEL_BEARER"),
