@@ -14,7 +14,7 @@ Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .Enrich.FromLogContext()
     .WriteTo.Console()
-    .WriteTo.File("logs/stripe-webhook-.txt", rollingInterval: RollingInterval.Day)
+    .WriteTo.File("logs/stripehook-.txt", rollingInterval: RollingInterval.Day)
     .CreateLogger();
 
 builder.Host.UseSerilog();
@@ -42,6 +42,12 @@ builder.Services.AddScoped<ISettlementRelayService, SettlementRelayService>();
 
 builder.Services.AddHttpClient();
 builder.Services.AddSingleton<LickSigner>();
+
+// TODO: This service currently registers `HttpClient` for outgoing HTTP calls.
+// - Ensure `HttpClient` is used only for external integrations (Stripe, bank APIs).
+// - For internal notifications or inter-service communication, inject a gRPC-based
+//   `IFabricClient` (FabricGrpcClient) instead and call the Fabric `NotifyDeployment`
+//   or equivalent RPCs so traffic remains internal and authenticated via JWKS/mTLS.
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

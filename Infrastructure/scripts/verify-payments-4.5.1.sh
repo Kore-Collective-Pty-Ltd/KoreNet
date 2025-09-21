@@ -23,7 +23,7 @@ az acr login --name "$ACR_NAME" >/dev/null
 for repo in \
   korenet/api \
   korenet/korebridge-module \
-  korenet/stripe-webhook \
+  korenet/stripehook \
   korenet/paystack \
   korenet/vale \
   korenet/coinbase \

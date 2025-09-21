@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """
 Check all available Key Vaults and secret names for JWT authentication
+
+WARNING / TODO:
+- This tool attempts authentication against the production API `api.korenet.cloud`.
+- Avoid performing automated authentication tests or crypto-transfer calls directly
+    against production endpoints from diagnostics scripts. Prefer dev/staging endpoints
+    or use the internal gRPC Fabric test harness. Do not leak secrets in logs.
 """
 
 import os
@@ -137,6 +143,8 @@ def test_jwt_candidates(jwt_candidates):
         }
         
         try:
+            # WARNING: calling production API for auth testing. Prefer dev/staging or
+            # internal gRPC test endpoints. Do not run in production with real secrets.
             response = requests.get('https://api.korenet.cloud/api/Transfer/test-auth', 
                                   headers=headers, timeout=10)
             print(f"  Bearer token test: {response.status_code}")
@@ -172,6 +180,7 @@ if __name__ == "__main__":
             }
             
             try:
+                # WARNING: this will attempt a production crypto transfer. Use caution.
                 response = requests.post('https://api.korenet.cloud/api/Transfer/crypto-transfer', 
                                        json=btc_payload, headers=working_headers, timeout=120)
                 print(f"BTC Transfer: {response.status_code}")

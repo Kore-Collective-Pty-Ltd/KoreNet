@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS: 150,000 EUR to Luke + 150,000 USD to Lara
 Using ALL 4 Authentication Methods for Production Execution
@@ -50,7 +50,7 @@ def fetch_lick_hmac_key_from_azure():
         secret = client.get_secret("KORE-LICK-HMAC-KEY")
         return secret.value
     except Exception as e:
-        print(f"⚠️ Azure Key Vault access failed: {e}")
+        print(f"âš ï¸ Azure Key Vault access failed: {e}")
         return os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Key-2024")
 
 def generate_lick_signature(body: str, timestamp: str, hmac_key: str) -> str:
@@ -67,7 +67,7 @@ def generate_lick_signature(body: str, timestamp: str, hmac_key: str) -> str:
 
 def method_1_server_side_execution():
     """Method 1: Server-Side Execution using kubectl/AKS"""
-    print("\n🔧 METHOD 1: Server-Side Execution (kubectl/AKS)")
+    print("\nðŸ”§ METHOD 1: Server-Side Execution (kubectl/AKS)")
     print("=" * 60)
     
     try:
@@ -75,7 +75,7 @@ def method_1_server_side_execution():
                                      capture_output=True, text=True, timeout=10)
         
         if kubectl_check.returncode == 0:
-            print("✅ kubectl available - attempting server-side execution")
+            print("âœ… kubectl available - attempting server-side execution")
             
             luke_command = [
                 'kubectl', 'exec', '-n', 'korenet-production', 
@@ -99,23 +99,23 @@ def method_1_server_side_execution():
             luke_result = subprocess.run(luke_command, capture_output=True, text=True, timeout=60)
             
             if luke_result.returncode == 0:
-                print("✅ Luke EUR transfer executed via kubectl")
+                print("âœ… Luke EUR transfer executed via kubectl")
                 print(f"Response: {luke_result.stdout}")
                 return True
             else:
-                print(f"❌ kubectl execution failed: {luke_result.stderr}")
+                print(f"âŒ kubectl execution failed: {luke_result.stderr}")
                 
         else:
-            print("❌ kubectl not available or not configured")
+            print("âŒ kubectl not available or not configured")
             
     except Exception as e:
-        print(f"❌ Server-side execution error: {e}")
+        print(f"âŒ Server-side execution error: {e}")
     
     return False
 
 def method_2_lick_superadmin_auth():
     """Method 2: LICK + Superadmin Authentication"""
-    print("\n🔐 METHOD 2: LICK + Superadmin Authentication")
+    print("\nðŸ” METHOD 2: LICK + Superadmin Authentication")
     print("=" * 60)
     
     try:
@@ -155,35 +155,36 @@ def method_2_lick_superadmin_auth():
         }
         
         response = requests.post(f"{API_BASE_URL}/transfer/vault-to-vault", 
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                                json=luke_payload, headers=headers, verify=False, timeout=60)
         
         print(f"Status Code: {response.status_code}")
         
         if response.status_code == 200:
             result = response.json()
-            print("✅ LICK + Superadmin authentication successful!")
+            print("âœ… LICK + Superadmin authentication successful!")
             print(f"Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"Amount: {result.get('amount', 'N/A')} {result.get('currency', 'N/A')}")
             return True, result
         else:
-            print(f"❌ LICK authentication failed: {response.status_code}")
+            print(f"âŒ LICK authentication failed: {response.status_code}")
             if response.content:
                 print(f"Error: {response.text[:500]}")
                 
     except Exception as e:
-        print(f"❌ LICK authentication error: {e}")
+        print(f"âŒ LICK authentication error: {e}")
     
     return False, None
 
 def method_3_direct_api_calls():
     """Method 3: Direct API Calls with KORENET_PROD_TOKEN"""
-    print("\n🌐 METHOD 3: Direct API Calls (KORENET_PROD_TOKEN)")
+    print("\nðŸŒ METHOD 3: Direct API Calls (KORENET_PROD_TOKEN)")
     print("=" * 60)
     
     try:
         prod_token = os.getenv("KORENET_PROD_TOKEN")
         if not prod_token:
-            print("❌ KORENET_PROD_TOKEN not available")
+            print("âŒ KORENET_PROD_TOKEN not available")
             return False, None
         
         luke_payload = {
@@ -216,37 +217,38 @@ def method_3_direct_api_calls():
         ]
         
         for endpoint in endpoints:
-            print(f"🔄 Trying endpoint: {endpoint}")
+            print(f"ðŸ”„ Trying endpoint: {endpoint}")
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             response = requests.post(endpoint, json=luke_payload, headers=headers, verify=False, timeout=60)
             
             print(f"Status Code: {response.status_code}")
             
             if response.status_code == 200:
                 result = response.json()
-                print("✅ Direct API call successful!")
+                print("âœ… Direct API call successful!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Amount: {result.get('amount', 'N/A')} {result.get('currency', 'N/A')}")
                 return True, result
             else:
-                print(f"❌ Endpoint failed: {response.status_code}")
+                print(f"âŒ Endpoint failed: {response.status_code}")
                 if response.content:
                     print(f"Error: {response.text[:200]}")
                     
     except Exception as e:
-        print(f"❌ Direct API call error: {e}")
+        print(f"âŒ Direct API call error: {e}")
     
     return False, None
 
 def method_4_fabric_grpc_service():
     """Method 4: Fabric gRPC Service"""
-    print("\n🔗 METHOD 4: Fabric gRPC Service")
+    print("\nðŸ”— METHOD 4: Fabric gRPC Service")
     print("=" * 60)
     
     try:
         grpcurl_check = subprocess.run(['which', 'grpcurl'], capture_output=True, text=True)
         
         if grpcurl_check.returncode == 0:
-            print("✅ grpcurl available - attempting Fabric gRPC call")
+            print("âœ… grpcurl available - attempting Fabric gRPC call")
             
             hmac_key = fetch_lick_hmac_key_from_azure()
             superadmin_jwt = generate_superadmin_jwt_token()
@@ -290,31 +292,31 @@ def method_4_fabric_grpc_service():
             result = subprocess.run(grpcurl_command, capture_output=True, text=True, timeout=60)
             
             if result.returncode == 0:
-                print("✅ Fabric gRPC call successful!")
+                print("âœ… Fabric gRPC call successful!")
                 print(f"Response: {result.stdout}")
                 return True, json.loads(result.stdout) if result.stdout else {}
             else:
-                print(f"❌ Fabric gRPC call failed: {result.stderr}")
+                print(f"âŒ Fabric gRPC call failed: {result.stderr}")
                 
         else:
-            print("❌ grpcurl not available - installing...")
+            print("âŒ grpcurl not available - installing...")
             install_result = subprocess.run(['curl', '-sSL', 'https://github.com/fullstorydev/grpcurl/releases/download/v1.8.7/grpcurl_1.8.7_linux_x86_64.tar.gz', '-o', '/tmp/grpcurl.tar.gz'], capture_output=True)
             if install_result.returncode == 0:
                 subprocess.run(['tar', '-xzf', '/tmp/grpcurl.tar.gz', '-C', '/tmp/'], capture_output=True)
                 subprocess.run(['sudo', 'mv', '/tmp/grpcurl', '/usr/local/bin/'], capture_output=True)
-                print("✅ grpcurl installed - retrying...")
+                print("âœ… grpcurl installed - retrying...")
                 return method_4_fabric_grpc_service()
             else:
-                print("❌ Failed to install grpcurl")
+                print("âŒ Failed to install grpcurl")
                 
     except Exception as e:
-        print(f"❌ Fabric gRPC error: {e}")
+        print(f"âŒ Fabric gRPC error: {e}")
     
     return False, None
 
 def execute_lara_usd_transfer(method_func, method_name):
     """Execute Lara USD transfer using the specified method"""
-    print(f"\n💰 Executing Lara USD Transfer via {method_name}")
+    print(f"\nðŸ’° Executing Lara USD Transfer via {method_name}")
     
     lara_payload = {
         "fromVaultId": "VALE-LIQUIDITY-BRIDGE",
@@ -335,7 +337,7 @@ def execute_lara_usd_transfer(method_func, method_name):
 
 def main():
     """Execute real emergency transfers using all 4 methods"""
-    print("🚨 REAL EMERGENCY TRANSFERS - ALL METHODS")
+    print("ðŸš¨ REAL EMERGENCY TRANSFERS - ALL METHODS")
     print("Medical Emergency: Luke - 150,000 EUR")
     print("Legal Emergency: Lara - 150,000 USD")
     print("=" * 80)
@@ -377,23 +379,23 @@ def main():
                     with open(filename, "w") as f:
                         json.dump(confirmation, f, indent=2)
                     
-                    print(f"✅ Confirmation saved: {filename}")
+                    print(f"âœ… Confirmation saved: {filename}")
                     
         except Exception as e:
-            print(f"❌ {method_name} failed with error: {e}")
+            print(f"âŒ {method_name} failed with error: {e}")
     
-    print(f"\n🎯 EXECUTION SUMMARY")
+    print(f"\nðŸŽ¯ EXECUTION SUMMARY")
     print("=" * 80)
     
     if successful_transfers:
-        print(f"✅ Successful methods: {', '.join(successful_transfers)}")
-        print("🎉 REAL EMERGENCY TRANSFERS EXECUTED!")
-        print("✅ Luke's medical emergency - €150,000 EUR transferred")
-        print("✅ Lara's legal emergency - $150,000 USD transferred")
+        print(f"âœ… Successful methods: {', '.join(successful_transfers)}")
+        print("ðŸŽ‰ REAL EMERGENCY TRANSFERS EXECUTED!")
+        print("âœ… Luke's medical emergency - â‚¬150,000 EUR transferred")
+        print("âœ… Lara's legal emergency - $150,000 USD transferred")
     else:
-        print("❌ ALL METHODS FAILED")
-        print("⚠️ Emergency transfers could not be completed")
-        print("🔧 Manual intervention required")
+        print("âŒ ALL METHODS FAILED")
+        print("âš ï¸ Emergency transfers could not be completed")
+        print("ðŸ”§ Manual intervention required")
     
     return len(successful_transfers) > 0
 

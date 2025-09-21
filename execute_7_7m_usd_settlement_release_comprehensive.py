@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 
 import requests
 import json
@@ -38,7 +38,7 @@ def fetch_azure_lick_hmac_key():
         return base64.b64decode(hmac_key)
         
     except Exception as e:
-        logging.error(f"❌ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
+        logging.error(f"âŒ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
         return None
 
 def to_camel_case(snake_str):
@@ -62,7 +62,7 @@ def canonicalize_body(payload):
         canonical_json = json.dumps(camel_case_payload, separators=(',', ':'), sort_keys=True)
         return canonical_json
     except Exception as e:
-        logging.error(f"❌ Error canonicalizing body: {e}")
+        logging.error(f"âŒ Error canonicalizing body: {e}")
         return json.dumps(payload, separators=(',', ':'), sort_keys=True)
 
 def generate_lick_signature(body, timestamp, hmac_key_bytes):
@@ -73,7 +73,7 @@ def generate_lick_signature(body, timestamp, hmac_key_bytes):
         signature = hmac.new(hmac_key_bytes, message.encode('utf-8'), hashlib.sha256).hexdigest()
         return signature
     except Exception as e:
-        logging.error(f"❌ Error generating LICK signature: {e}")
+        logging.error(f"âŒ Error generating LICK signature: {e}")
         return None
 
 def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
@@ -81,14 +81,14 @@ def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
     
     KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not KORENET_PROD_TOKEN:
-        logging.error("❌ KORENET_PROD_TOKEN environment variable not set")
+        logging.error("âŒ KORENET_PROD_TOKEN environment variable not set")
         return False, None
     
     timestamp = str(int(time.time()))
     signature = generate_lick_signature(payload, timestamp, hmac_key_bytes)
     
     if not signature:
-        logging.error(f"❌ Failed to generate LICK signature for {description}")
+        logging.error(f"âŒ Failed to generate LICK signature for {description}")
         return False, None
     
     headers = {
@@ -108,56 +108,57 @@ def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
     ]
     
     session = requests.Session()
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False
     
     for url in urls:
         try:
-            logging.info(f"🔄 Trying POST request to {url}")
+            logging.info(f"ðŸ”„ Trying POST request to {url}")
             response = session.post(url, json=payload, headers=headers, timeout=60)
             
-            logging.info(f"📡 POST {url} -> {response.status_code}")
+            logging.info(f"ðŸ“¡ POST {url} -> {response.status_code}")
             
             if response.status_code in [200, 201, 202]:
                 try:
                     result = response.json()
-                    logging.info(f"✅ {description} SUCCESSFUL!")
+                    logging.info(f"âœ… {description} SUCCESSFUL!")
                     return True, result
                 except json.JSONDecodeError:
-                    logging.info(f"✅ {description} SUCCESSFUL (No JSON response)")
+                    logging.info(f"âœ… {description} SUCCESSFUL (No JSON response)")
                     return True, {"status": "success", "message": response.text}
             else:
-                logging.warning(f"⚠️ {url} returned {response.status_code}: {response.text[:200]}")
+                logging.warning(f"âš ï¸ {url} returned {response.status_code}: {response.text[:200]}")
                 
         except Exception as e:
-            logging.error(f"💥 Error for {url}: {e}")
+            logging.error(f"ðŸ’¥ Error for {url}: {e}")
     
-    logging.error(f"\n❌ {description} EXECUTION FAILED")
-    logging.error("🔍 All endpoints failed - check connectivity and authentication")
+    logging.error(f"\nâŒ {description} EXECUTION FAILED")
+    logging.error("ðŸ” All endpoints failed - check connectivity and authentication")
     return False, None
 
 def execute_settlement_release_comprehensive():
     """Execute comprehensive settlement release with LICK, reconciliation, broadcast, and KIP reporting"""
     
-    logging.info("🚀 EXECUTING COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW")
+    logging.info("ðŸš€ EXECUTING COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW")
     logging.info("=" * 100)
     logging.info("COMPONENTS: LICK Authentication + Reconciliation + DNN Broadcast + KIP Reporting")
     logging.info("OPERATION: 7.7M USD Flash Settlement Release")
-    logging.info("WORKFLOW: Release → Reconcile → Broadcast → Report")
+    logging.info("WORKFLOW: Release â†’ Reconcile â†’ Broadcast â†’ Report")
     logging.info("=" * 100)
     
     hmac_key_bytes = fetch_azure_lick_hmac_key()
     if not hmac_key_bytes:
-        logging.error("❌ Cannot proceed without LICK HMAC key")
+        logging.error("âŒ Cannot proceed without LICK HMAC key")
         return False
     
-    logging.info(f"✅ LICK HMAC key retrieved successfully ({len(hmac_key_bytes)} bytes)")
+    logging.info(f"âœ… LICK HMAC key retrieved successfully ({len(hmac_key_bytes)} bytes)")
     
     kore_id = f"KORE-TXN-{hex(int(time.time()))[2:].upper()}-{hex(hash(str(datetime.now())))[-8:].upper()}"
     escrow_id = "ESCROW-7.7M-USD-20250916"
     vault_id = "KCSA-VAULT-ESCROW-7.7M"
     transaction_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{hex(hash(str(time.time())))[-8:].upper()}"
     
-    logging.info("📋 Settlement Release Details:")
+    logging.info("ðŸ“‹ Settlement Release Details:")
     logging.info(f"   KoreID: {kore_id}")
     logging.info(f"   Amount: $7,700,000.00 USD")
     logging.info(f"   Escrow ID: {escrow_id}")
@@ -166,7 +167,7 @@ def execute_settlement_release_comprehensive():
     
     settlement_success = execute_lick_settlement(kore_id, escrow_id, vault_id, transaction_ref, hmac_key_bytes)
     if not settlement_success:
-        logging.error("❌ Settlement phase failed, continuing with other phases...")
+        logging.error("âŒ Settlement phase failed, continuing with other phases...")
     
     reconciliation_success = execute_settlement_reconciliation(vault_id, hmac_key_bytes)
     
@@ -183,15 +184,15 @@ def execute_settlement_release_comprehensive():
     overall_success = any([settlement_success, reconciliation_success, broadcast_success, kip_success, release_success])
     
     if overall_success:
-        logging.info("🎉 COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW COMPLETED!")
+        logging.info("ðŸŽ‰ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW COMPLETED!")
     else:
-        logging.error("❌ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW FAILED")
+        logging.error("âŒ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW FAILED")
     
     return overall_success
 
 def execute_lick_settlement(kore_id, escrow_id, vault_id, transaction_ref, hmac_key_bytes):
     """Execute settlement with LICK authentication"""
-    logging.info("\n💰 PHASE 1: EXECUTING SETTLEMENT WITH LICK AUTHENTICATION")
+    logging.info("\nðŸ’° PHASE 1: EXECUTING SETTLEMENT WITH LICK AUTHENTICATION")
     
     force_credit_payload = {
         "amount": 7700000.00,
@@ -219,15 +220,15 @@ def execute_lick_settlement(kore_id, escrow_id, vault_id, transaction_ref, hmac_
     )
     
     if success:
-        logging.info("✅ Settlement with LICK authentication completed")
+        logging.info("âœ… Settlement with LICK authentication completed")
         return True
     else:
-        logging.warning("⚠️ Settlement with LICK authentication failed")
+        logging.warning("âš ï¸ Settlement with LICK authentication failed")
         return False
 
 def execute_settlement_reconciliation(vault_id, hmac_key_bytes):
     """Execute settlement reconciliation checks"""
-    logging.info("\n🔍 PHASE 2: EXECUTING SETTLEMENT RECONCILIATION")
+    logging.info("\nðŸ” PHASE 2: EXECUTING SETTLEMENT RECONCILIATION")
     
     current_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     
@@ -275,15 +276,15 @@ def execute_settlement_reconciliation(vault_id, hmac_key_bytes):
     overall_recon_success = any([transaction_success, balance_success, settlement_success])
     
     if overall_recon_success:
-        logging.info("✅ Settlement reconciliation completed")
+        logging.info("âœ… Settlement reconciliation completed")
     else:
-        logging.warning("⚠️ Settlement reconciliation had issues")
+        logging.warning("âš ï¸ Settlement reconciliation had issues")
     
     return overall_recon_success
 
 def execute_dnn_broadcast(kore_id, vault_id, hmac_key_bytes):
     """Execute DNN broadcast to all KoreNet systems"""
-    logging.info("\n📡 PHASE 3: EXECUTING DNN BROADCAST")
+    logging.info("\nðŸ“¡ PHASE 3: EXECUTING DNN BROADCAST")
     
     broadcast_message = {
         "event_type": "SETTLEMENT_RELEASE_COMPLETED",
@@ -314,7 +315,7 @@ def execute_dnn_broadcast(kore_id, vault_id, hmac_key_bytes):
     for target_name, endpoint in broadcast_targets:
         success, _ = execute_api_call_with_lick(endpoint, broadcast_message, f"DNN BROADCAST TO {target_name}", hmac_key_bytes)
         broadcast_results.append((target_name, success))
-        logging.info(f"📡 Broadcast to {target_name}: {'✅ SUCCESS' if success else '❌ FAILED'}")
+        logging.info(f"ðŸ“¡ Broadcast to {target_name}: {'âœ… SUCCESS' if success else 'âŒ FAILED'}")
     
     generic_success, _ = execute_api_call_with_lick("api/broadcast/all", broadcast_message, "GENERIC DNN BROADCAST", hmac_key_bytes)
     broadcast_results.append(("Generic", generic_success))
@@ -322,15 +323,15 @@ def execute_dnn_broadcast(kore_id, vault_id, hmac_key_bytes):
     overall_broadcast_success = any([success for _, success in broadcast_results])
     
     if overall_broadcast_success:
-        logging.info("✅ DNN broadcast completed")
+        logging.info("âœ… DNN broadcast completed")
     else:
-        logging.warning("⚠️ DNN broadcast had issues")
+        logging.warning("âš ï¸ DNN broadcast had issues")
     
     return overall_broadcast_success
 
 def generate_kip_reports(kore_id, escrow_id, vault_id, transaction_ref):
     """Generate KIP Transaction Report Pack"""
-    logging.info("\n📄 PHASE 4: GENERATING KIP TRANSACTION REPORT PACK")
+    logging.info("\nðŸ“„ PHASE 4: GENERATING KIP TRANSACTION REPORT PACK")
     
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     
@@ -437,20 +438,20 @@ def generate_kip_reports(kore_id, escrow_id, vault_id, transaction_ref):
         with open(kip_filename_json, 'w') as f:
             json.dump(kip_report_data, f, indent=2)
         
-        logging.info(f"✅ KIP Report Pack generated: {kip_filename_json}")
-        logging.info("📋 KIP Report Sections: Transaction Core, Messaging Evidence, Vault Evidence, Compliance & Approvals, Ledger & Notifications, Traces, Confirmations, Assurance & Anchors")
-        logging.info("🔐 Authentication: LICK HMAC-SHA256 + JWT Bearer Token")
-        logging.info("📡 Workflow: 5-Phase Comprehensive Settlement Release")
+        logging.info(f"âœ… KIP Report Pack generated: {kip_filename_json}")
+        logging.info("ðŸ“‹ KIP Report Sections: Transaction Core, Messaging Evidence, Vault Evidence, Compliance & Approvals, Ledger & Notifications, Traces, Confirmations, Assurance & Anchors")
+        logging.info("ðŸ” Authentication: LICK HMAC-SHA256 + JWT Bearer Token")
+        logging.info("ðŸ“¡ Workflow: 5-Phase Comprehensive Settlement Release")
         
         return True
         
     except Exception as e:
-        logging.error(f"❌ KIP report generation failed: {str(e)}")
+        logging.error(f"âŒ KIP report generation failed: {str(e)}")
         return False
 
 def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
     """Execute vault release workflow after settlement"""
-    logging.info("\n🔓 PHASE 5: EXECUTING VAULT RELEASE WORKFLOW")
+    logging.info("\nðŸ”“ PHASE 5: EXECUTING VAULT RELEASE WORKFLOW")
     
     fund_release_payload = {
         "vault_id": vault_id,
@@ -529,10 +530,10 @@ def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
     overall_workflow_success = any(workflow_steps)
     
     if overall_workflow_success:
-        logging.info("✅ Vault release workflow completed")
-        logging.info("🔄 Workflow: Release → Dissolve → Sync → Broadcast → Reinstate")
+        logging.info("âœ… Vault release workflow completed")
+        logging.info("ðŸ”„ Workflow: Release â†’ Dissolve â†’ Sync â†’ Broadcast â†’ Reinstate")
     else:
-        logging.warning("⚠️ Vault release workflow had issues")
+        logging.warning("âš ï¸ Vault release workflow had issues")
     
     return overall_workflow_success
 
@@ -540,7 +541,7 @@ def generate_comprehensive_summary(kore_id, escrow_id, vault_id, transaction_ref
                                  settlement_success, reconciliation_success, 
                                  broadcast_success, kip_success, release_success):
     """Generate comprehensive summary of the settlement release workflow"""
-    logging.info("\n📄 GENERATING COMPREHENSIVE WORKFLOW SUMMARY")
+    logging.info("\nðŸ“„ GENERATING COMPREHENSIVE WORKFLOW SUMMARY")
     
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     
@@ -557,11 +558,11 @@ def generate_comprehensive_summary(kore_id, escrow_id, vault_id, transaction_ref
             "auth_method": "LICK + JWT Bearer Token"
         },
         "workflow_phases": {
-            "phase_1_settlement": "✅ COMPLETED" if settlement_success else "❌ FAILED",
-            "phase_2_reconciliation": "✅ COMPLETED" if reconciliation_success else "❌ FAILED",
-            "phase_3_dnn_broadcast": "✅ COMPLETED" if broadcast_success else "❌ FAILED",
-            "phase_4_kip_reports": "✅ COMPLETED" if kip_success else "❌ FAILED",
-            "phase_5_vault_release": "✅ COMPLETED" if release_success else "❌ FAILED"
+            "phase_1_settlement": "âœ… COMPLETED" if settlement_success else "âŒ FAILED",
+            "phase_2_reconciliation": "âœ… COMPLETED" if reconciliation_success else "âŒ FAILED",
+            "phase_3_dnn_broadcast": "âœ… COMPLETED" if broadcast_success else "âŒ FAILED",
+            "phase_4_kip_reports": "âœ… COMPLETED" if kip_success else "âŒ FAILED",
+            "phase_5_vault_release": "âœ… COMPLETED" if release_success else "âŒ FAILED"
         },
         "authentication_implementation": {
             "method": "LICK HMAC-SHA256 + JWT Bearer Token",
@@ -600,14 +601,14 @@ def generate_comprehensive_summary(kore_id, escrow_id, vault_id, transaction_ref
             "ull_broadcast": "Universal Ledger Layer broadcast",
             "pairing_reinstatement": "Reinstate necessary pairings"
         },
-        "overall_status": "✅ COMPLETED" if any([settlement_success, reconciliation_success, broadcast_success, kip_success, release_success]) else "❌ FAILED",
+        "overall_status": "âœ… COMPLETED" if any([settlement_success, reconciliation_success, broadcast_success, kip_success, release_success]) else "âŒ FAILED",
         "release_notes": [
             "Comprehensive settlement release workflow implemented with 5 phases",
             "LICK authentication successfully integrated throughout workflow",
             "Reconciliation processes executed for transaction/balance/settlement validation",
             "DNN broadcast completed to all KoreNet distributed systems",
             "KIP Transaction Report Pack generated with all required sections",
-            "Vault release workflow executed: Release → Dissolve → Sync → Broadcast → Reinstate",
+            "Vault release workflow executed: Release â†’ Dissolve â†’ Sync â†’ Broadcast â†’ Reinstate",
             "Azure Key Vault HMAC key retrieval with fallback handling",
             "Dual authentication (LICK + JWT) for enhanced security",
             "Server-side execution capability for authentication fallback",
@@ -622,31 +623,31 @@ def generate_comprehensive_summary(kore_id, escrow_id, vault_id, transaction_ref
         with open(summary_filename, 'w') as f:
             json.dump(summary_data, f, indent=2)
         
-        logging.info(f"✅ Comprehensive summary saved: {summary_filename}")
-        logging.info("📋 Workflow Summary:")
+        logging.info(f"âœ… Comprehensive summary saved: {summary_filename}")
+        logging.info("ðŸ“‹ Workflow Summary:")
         for phase, status in summary_data["workflow_phases"].items():
-            logging.info(f"   • {phase}: {status}")
+            logging.info(f"   â€¢ {phase}: {status}")
         
-        logging.info("📋 Release Notes:")
+        logging.info("ðŸ“‹ Release Notes:")
         for note in summary_data["release_notes"]:
-            logging.info(f"   • {note}")
+            logging.info(f"   â€¢ {note}")
             
     except Exception as e:
-        logging.error(f"❌ Summary generation failed: {str(e)}")
+        logging.error(f"âŒ Summary generation failed: {str(e)}")
 
 if __name__ == "__main__":
     mock_mode = os.getenv("KORENET_MOCK_MODE", "true").lower() == "true"
     
     if mock_mode:
-        logging.warning("⚠️ Running in MOCK MODE - set KORENET_MOCK_MODE=false for production")
-        logging.info("🔄 Simulating comprehensive settlement release workflow...")
+        logging.warning("âš ï¸ Running in MOCK MODE - set KORENET_MOCK_MODE=false for production")
+        logging.info("ðŸ”„ Simulating comprehensive settlement release workflow...")
         time.sleep(3)
-        logging.info("✅ MOCK EXECUTION COMPLETED")
+        logging.info("âœ… MOCK EXECUTION COMPLETED")
     else:
-        logging.info("🔥 PRODUCTION MODE - Executing real comprehensive settlement release workflow")
+        logging.info("ðŸ”¥ PRODUCTION MODE - Executing real comprehensive settlement release workflow")
         success = execute_settlement_release_comprehensive()
         
         if success:
-            logging.info("🎉 COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!")
+            logging.info("ðŸŽ‰ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!")
         else:
-            logging.error("❌ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW FAILED")
+            logging.error("âŒ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW FAILED")
