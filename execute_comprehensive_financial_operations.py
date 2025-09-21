@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute comprehensive financial operations within KoreNet system:
 - Cancel Real Sunnex payments
