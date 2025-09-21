@@ -4,7 +4,7 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
-using KoreGuard.Module.Protos;
+// using KoreGuard.Module.Protos;
 
 namespace KoreNet.API.Controllers
 {

@@ -5,8 +5,8 @@ using KoreNet.API.Models;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
-using KoreSettlement.Module.Services;
-using KoreGuard.Module.Services;
+// using KoreSettlement.Module.Services;
+// using KoreGuard.Module.Services;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
