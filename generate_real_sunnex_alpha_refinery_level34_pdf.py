@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate comprehensive PDF documentation for Real Sunnex & Alpha Refinery Level 3/4 Deep Ledger Traces
+Generate comprehensive PDF documentation for Real Sunnex & Real Sunnex Level 3/4 Deep Ledger Traces
 Includes BOC routing, force settlement, and MT199 nudge documentation
 """
 
@@ -88,7 +88,7 @@ class RealSunnexAlphaRefineryLevel34PDFGenerator:
         summary_data = [
             ["Operation Type", "Level 3/4 Deep Ledger Traces with Force Settlement"],
             ["Total Amount", "USD 110,000,000.00"],
-            ["Beneficiaries", "Real Sunnex Limited (USD 10M) + Alpha Refinery Limited (USD 100M)"],
+            ["Beneficiaries", "Real Sunnex Limited (USD 10M) + Real Sunnex Limited (USD 100M)"],
             ["Settlement Type", "T+0 Force Settlement with MT199 Nudge"],
             ["Routing", "KoreNet → FirstRand → Citibank → BOC → Stanbic Uganda"],
             ["Authorization", "Emergency Override with LICK Approval"],
@@ -418,7 +418,7 @@ class RealSunnexAlphaRefineryLevel34PDFGenerator:
             return None
         
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        pdf_filename = f"REAL_SUNNEX_ALPHA_REFINERY_LEVEL34_TRACES_BOC_ROUTING_{timestamp}.pdf"
+        pdf_filename = f"REAL_SUNNEX_REAL_SUNNEX_LEVEL34_TRACES_BOC_ROUTING_{timestamp}.pdf"
         
         doc = SimpleDocTemplate(pdf_filename, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
         story = []
@@ -427,7 +427,7 @@ class RealSunnexAlphaRefineryLevel34PDFGenerator:
         
         title = Paragraph("LEVEL 3/4 DEEP LEDGER TRACES WITH BOC ROUTING", self.styles['BankLetterhead'])
         story.append(title)
-        story.append(Paragraph("Real Sunnex Limited & Alpha Refinery Limited", self.styles['Normal']))
+        story.append(Paragraph("Real Sunnex Limited & Real Sunnex Limited", self.styles['Normal']))
         story.append(Paragraph(f"Force Settlement Documentation - {datetime.datetime.now().strftime('%B %d, %Y')}", self.styles['Normal']))
         story.append(Spacer(1, 0.3*inch))
         
@@ -448,13 +448,13 @@ class RealSunnexAlphaRefineryLevel34PDFGenerator:
         
         story.append(PageBreak())
         
-        alpha_refinery_ops = operations['alpha_refinery_operations']
+        real_sunnex_ops = operations['real_sunnex_operations']
         
-        self.create_beneficiary_section(story, "Alpha Refinery Limited", alpha_refinery_ops)
-        self.create_level3_trace_section(story, alpha_refinery_ops['level3_trace'])
-        self.create_level4_trace_section(story, alpha_refinery_ops['level4_trace'])
-        self.create_mt199_nudge_section(story, alpha_refinery_ops['mt199_nudge'])
-        self.create_force_settlement_section(story, alpha_refinery_ops['force_settlement'])
+        self.create_beneficiary_section(story, "Real Sunnex Limited", real_sunnex_ops)
+        self.create_level3_trace_section(story, real_sunnex_ops['level3_trace'])
+        self.create_level4_trace_section(story, real_sunnex_ops['level4_trace'])
+        self.create_mt199_nudge_section(story, real_sunnex_ops['mt199_nudge'])
+        self.create_force_settlement_section(story, real_sunnex_ops['force_settlement'])
         
         story.append(PageBreak())
         
@@ -470,11 +470,11 @@ class RealSunnexAlphaRefineryLevel34PDFGenerator:
 
 def main():
     """Main execution function"""
-    print("🚀 Generating Real Sunnex & Alpha Refinery Level 3/4 Traces PDF with BOC Routing")
+    print("🚀 Generating Real Sunnex & Real Sunnex Level 3/4 Traces PDF with BOC Routing")
     
     generator = RealSunnexAlphaRefineryLevel34PDFGenerator()
     
-    json_filename = "real_sunnex_alpha_refinery_level34_traces_report_20250910_071407.json"
+    json_filename = "real_sunnex_real_sunnex_level34_traces_report_20250910_071407.json"
     
     if not os.path.exists(json_filename):
         print(f"❌ JSON report not found: {json_filename}")

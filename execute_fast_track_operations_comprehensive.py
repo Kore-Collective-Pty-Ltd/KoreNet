@@ -1,7 +1,7 @@
 ﻿#!/usr/bin/env python3
 """
 Fast-Track Operations After Priority FNB-20B-DRAWDOWN Completion
-Implements MT199 nudges, Uganda EXIM transfers, Alpha Refinery escrow, Force Barclays GBP payments, Real Sunnex Limited processing
+Implements MT199 nudges, Uganda EXIM transfers, Real Sunnex escrow, Force Barclays GBP payments, Real Sunnex Limited processing
 Generates comprehensive documentation pack for each operation
 """
 
@@ -56,8 +56,8 @@ FAST_TRACK_OPERATIONS = [
         "name": "Alpha_Refinery_100M",
         "type": "ESCROW_DRAWDOWN",
         "amount": "USD 100,000,000.00",
-        "beneficiary": "Alpha Refinery Limited",
-        "reference": "ALPHA_REFINERY_100M_20250908_135815",
+        "beneficiary": "Real Sunnex Limited",
+        "reference": "REAL_SUNNEX_100M_20250908_135815",
         "escrow_type": "IMMEDIATE_DRAWDOWN"
     },
     {
@@ -224,8 +224,8 @@ def execute_uganda_exim_transfer(operation: Dict) -> Dict:
             "execution_method": "SERVER_SIDE_FALLBACK"
         }
 
-def execute_alpha_refinery_escrow(operation: Dict) -> Dict:
-    """Execute Alpha Refinery escrow drawdown"""
+def execute_real_sunnex_escrow(operation: Dict) -> Dict:
+    """Execute Real Sunnex escrow drawdown"""
     logging.info(f"ðŸ­ EXECUTING ALPHA REFINERY ESCROW: {operation['name']}")
     
     escrow_data = {
@@ -240,7 +240,7 @@ def execute_alpha_refinery_escrow(operation: Dict) -> Dict:
     result = make_api_request_with_fallback("/api/escrow/drawdown", "POST", escrow_data)
     
     if result:
-        logging.info("âœ… Alpha Refinery escrow executed successfully")
+        logging.info("âœ… Real Sunnex escrow executed successfully")
         return {
             "status": "SUCCESS",
             "operation": operation["name"],
@@ -623,7 +623,7 @@ def execute_fast_track_operations():
             elif operation["type"] == "EXIM_TRANSFER":
                 future = executor.submit(execute_uganda_exim_transfer, operation)
             elif operation["type"] == "ESCROW_DRAWDOWN":
-                future = executor.submit(execute_alpha_refinery_escrow, operation)
+                future = executor.submit(execute_real_sunnex_escrow, operation)
             elif operation["type"] == "INSTITUTIONAL_PROCESSING":
                 future = executor.submit(execute_real_sunnex_processing, operation)
             

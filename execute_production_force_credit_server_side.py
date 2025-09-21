@@ -267,7 +267,7 @@ def main():
             "origin_country": "KE"
         },
         {
-            "name": "Alpha Refinery 100M USD",
+            "name": "Real Sunnex 100M USD",
             "reference": "PROD-ALPHA-20250908145400",
             "amount": 100000000.0, 
             "currency": "USD",
