@@ -200,12 +200,12 @@ namespace KoreNet.API.Services
         private async Task<string> GenerateVaultKoreIdAsync(string vaultName)
         {
             var currency = GetVaultCurrency(vaultName);
-            var koreId = await _koreIdService.GenerateKoreIdDisplayAsync("01", null, currency);
+            var koreId = _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Vault);
 
             if (!_koreIdService.ValidateKoreId(koreId))
             {
                 _logger.LogWarning($"Generated invalid KoreId for vault {vaultName}: {koreId}");
-                return await _koreIdService.GenerateKoreIdDisplayAsync("01", null, "USD");
+                return _koreIdService.GenerateKoreId(Common.Fabric.Services.KoreIdType.Vault);
             }
 
             return koreId;
