@@ -5,13 +5,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Grpc.AspNetCore" Version="2.*" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.*" />
-    <PackageReference Include="Serilog.Extensions.Hosting" Version="7.*" />
-    <PackageReference Include="Nethereum.Web3" Version="4.29.0" />
-    <PackageReference Include="Nethereum.Contracts" Version="4.29.0" />
-    <PackageReference Include="Nethereum.RPC" Version="4.29.0" />
-    <PackageReference Include="Nethereum.Util" Version="4.29.0" />
+    <PackageReference Include="Grpc.AspNetCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Nethereum.Web3" />
+    <PackageReference Include="Nethereum.Contracts" />
+    <PackageReference Include="Nethereum.RPC" />
+    <PackageReference Include="Nethereum.Util" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
