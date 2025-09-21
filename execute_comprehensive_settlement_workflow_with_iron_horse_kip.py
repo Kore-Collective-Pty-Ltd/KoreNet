@@ -229,7 +229,7 @@ class ComprehensiveSettlementWorkflow:
         """Generate LICK HMAC signature for authentication"""
         key = self.fetch_lick_hmac_key()
         if not key:
-            return None
+            return ""
             
         signing_string = data + timestamp
         sig_bytes = hmac.new(key, signing_string.encode(), hashlib.sha256).digest()
@@ -299,7 +299,7 @@ class ComprehensiveSettlementWorkflow:
                     "notarization_hash": hashlib.sha256(f"{self.workflow_id}{timestamp}".encode()).hexdigest()[:16].upper(),
                     "digital_seal_code": f"DSC-{uuid.uuid4().hex[:8].upper()}",
                     "notary_certificate_number": f"NCN-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-                    "blockchain_transaction_hash": f"0x{hashlib.sha256(f"{self.workflow_id}{signature}".encode()).hexdigest()[:32]}"
+                    "blockchain_transaction_hash": f"0x{hashlib.sha256((self.workflow_id + signature).encode()).hexdigest()[:32]}"
                 }
             }
             
