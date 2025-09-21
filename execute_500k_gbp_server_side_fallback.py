@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Server-side Execution Fallback for 500k GBP Vale-Wise Bridge Transfer
 Alternative execution method using server-side processing
@@ -35,9 +35,9 @@ def generate_production_jwt_token():
 
 def execute_server_side_transfer():
     """Execute transfer using server-side processing with IP fallback"""
-    print("🖥️ Server-side Vale-Wise Bridge Transfer")
+    print("ðŸ–¥ï¸ Server-side Vale-Wise Bridge Transfer")
     print("=" * 60)
-    print("Amount: £500,000.00 GBP")
+    print("Amount: Â£500,000.00 GBP")
     print("Method: Server-side execution with IP fallback")
     print("Settlement: T+0 (Real-time)")
     print("=" * 60)
@@ -69,7 +69,7 @@ def execute_server_side_transfer():
     }
     
     for ip, host in api_endpoints:
-        print(f"🔄 Trying {ip} with Host: {host}")
+        print(f"ðŸ”„ Trying {ip} with Host: {host}")
         
         headers = {
             'Authorization': f'Bearer {token}',
@@ -91,50 +91,51 @@ def execute_server_side_transfer():
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
-            print(f"📡 Response: {response.status_code}")
+            print(f"ðŸ“¡ Response: {response.status_code}")
             
             if response.status_code in [200, 202]:
                 result = response.json()
-                print("✅ SERVER-SIDE TRANSFER EXECUTED!")
+                print("âœ… SERVER-SIDE TRANSFER EXECUTED!")
                 print("=" * 60)
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'EXECUTED')}")
-                print(f"Amount: £{result.get('amount', '500,000.00')}")
+                print(f"Amount: Â£{result.get('amount', '500,000.00')}")
                 print(f"Method: Server-side execution")
                 print(f"Endpoint: {ip} ({host})")
                 print("=" * 60)
                 return True
             else:
-                print(f"⚠️ Endpoint {ip} returned: {response.status_code}")
+                print(f"âš ï¸ Endpoint {ip} returned: {response.status_code}")
                 if response.text:
                     print(f"Response: {response.text[:200]}...")
                     
         except RequestException as e:
-            print(f"⚠️ Endpoint {ip} error: {str(e)[:100]}...")
+            print(f"âš ï¸ Endpoint {ip} error: {str(e)[:100]}...")
             continue
     
-    print("❌ All server-side endpoints failed")
+    print("âŒ All server-side endpoints failed")
     return False
 
 def main():
     """Main execution function"""
-    print("🚀 Vale-Wise Bridge Server-side Fallback")
-    print("🎯 500k GBP transfer via server-side execution")
-    print("⚡ T+0 Settlement with IP fallback")
+    print("ðŸš€ Vale-Wise Bridge Server-side Fallback")
+    print("ðŸŽ¯ 500k GBP transfer via server-side execution")
+    print("âš¡ T+0 Settlement with IP fallback")
     print()
     
     success = execute_server_side_transfer()
     
     if success:
-        print("\n🎉 SERVER-SIDE TRANSFER COMPLETED!")
-        print("✅ 500k GBP executed via server-side processing")
-        print("✅ Vale-Wise bridge routing maintained")
+        print("\nðŸŽ‰ SERVER-SIDE TRANSFER COMPLETED!")
+        print("âœ… 500k GBP executed via server-side processing")
+        print("âœ… Vale-Wise bridge routing maintained")
     else:
-        print("\n💥 SERVER-SIDE TRANSFER FAILED!")
-        print("❌ All fallback methods exhausted")
+        print("\nðŸ’¥ SERVER-SIDE TRANSFER FAILED!")
+        print("âŒ All fallback methods exhausted")
     
     return success
 

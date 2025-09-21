@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: stripe-webhook
+  name: stripehook
   namespace: default
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -26,7 +26,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: stripe-webhook
+                name: stripehook
                 port:
                   number: 8080
     - host: hooks.korenet.cloud
@@ -36,6 +36,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: stripe-webhook
+                name: stripehook
                 port:
                   number: 8080

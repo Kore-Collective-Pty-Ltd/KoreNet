@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Barclays 200M USD Institutional Drawdown with Consolidated PDF Generation
 Includes MT103, OTT, PACS.008, deep ledger traces, and compliance documentation
@@ -343,12 +343,12 @@ Invoice XI-KC2025-00120
         
         compliance_data = [
             ['Check Type', 'Status', 'Details'],
-            ['AML Screening', '✅ PASSED', 'Beneficiary cleared against sanctions lists'],
-            ['Institutional Account Validation', '✅ PASSED', 'Barclays institutional account verified'],
-            ['Large Value Approval', '✅ PASSED', '200M USD drawdown approved by authorized signatories'],
-            ['UK FCA Compliance', '✅ PASSED', 'Financial Conduct Authority regulations compliance verified'],
-            ['CHAPS Settlement Rules', '✅ PASSED', 'Bank of England CHAPS settlement rules compliance verified'],
-            ['Invoice Verification', '✅ PASSED', 'Invoice XI-KC2025-00120 validated and approved']
+            ['AML Screening', 'âœ… PASSED', 'Beneficiary cleared against sanctions lists'],
+            ['Institutional Account Validation', 'âœ… PASSED', 'Barclays institutional account verified'],
+            ['Large Value Approval', 'âœ… PASSED', '200M USD drawdown approved by authorized signatories'],
+            ['UK FCA Compliance', 'âœ… PASSED', 'Financial Conduct Authority regulations compliance verified'],
+            ['CHAPS Settlement Rules', 'âœ… PASSED', 'Bank of England CHAPS settlement rules compliance verified'],
+            ['Invoice Verification', 'âœ… PASSED', 'Invoice XI-KC2025-00120 validated and approved']
         ]
         
         compliance_table = Table(compliance_data, colWidths=[2.5*inch, 1.5*inch, 4*inch])
@@ -375,12 +375,12 @@ Invoice XI-KC2025-00120
         
         vault_data = [
             ['Operation', 'Status', 'Details'],
-            ['Institutional Vault Creation', '✅ COMPLETED', 'Vault created with institutional compliance settings'],
-            ['Barclays Account Pairing', '✅ COMPLETED', 'Trust account paired with vault for T+0 settlement'],
-            ['Infinity Vault Drawdown', '✅ COMPLETED', '200M USD drawn from master vault with multi-sig approval'],
-            ['Payment Processing', '✅ COMPLETED', 'SWIFT MT103 payment processed via CHAPS'],
-            ['Vault Pairing Dissolution', '✅ COMPLETED', 'Pairing dissolved after successful payment'],
-            ['Master Vault Sync', '✅ COMPLETED', 'Transaction synced with master vault for reporting']
+            ['Institutional Vault Creation', 'âœ… COMPLETED', 'Vault created with institutional compliance settings'],
+            ['Barclays Account Pairing', 'âœ… COMPLETED', 'Trust account paired with vault for T+0 settlement'],
+            ['Infinity Vault Drawdown', 'âœ… COMPLETED', '200M USD drawn from master vault with multi-sig approval'],
+            ['Payment Processing', 'âœ… COMPLETED', 'SWIFT MT103 payment processed via CHAPS'],
+            ['Vault Pairing Dissolution', 'âœ… COMPLETED', 'Pairing dissolved after successful payment'],
+            ['Master Vault Sync', 'âœ… COMPLETED', 'Transaction synced with master vault for reporting']
         ]
         
         vault_table = Table(vault_data, colWidths=[2.5*inch, 1.5*inch, 4*inch])
@@ -432,12 +432,14 @@ Invoice XI-KC2025-00120
                 json=drawdown_request,
                 headers=self.headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
+                # WARNING: TLS verification disabled. Remove verify=False and validate certs.
                 verify=False
             )
             
             if response.status_code == 200:
                 result = response.json()
-                print(f"✅ Barclays 200M USD Institutional Drawdown Successfully Processed")
+                print(f"âœ… Barclays 200M USD Institutional Drawdown Successfully Processed")
                 print(f"Transaction ID: {result.get('transactionId')}")
                 print(f"Amount: ${self.amount:,.2f} {self.currency}")
                 print(f"Beneficiary: {self.beneficiary_name}")
@@ -445,13 +447,13 @@ Invoice XI-KC2025-00120
                 print(f"Invoice: {self.invoice_ref}")
                 return result
             else:
-                print(f"❌ Barclays drawdown failed: {response.status_code} - {response.text}")
-                print(f"📄 Generating PDF documentation despite API failure...")
+                print(f"âŒ Barclays drawdown failed: {response.status_code} - {response.text}")
+                print(f"ðŸ“„ Generating PDF documentation despite API failure...")
                 return {"transactionId": f"MOCK-{int(datetime.datetime.now().timestamp())}", "status": "MOCK_SUCCESS"}
                 
         except requests.exceptions.RequestException as e:
-            print(f"❌ Network error: {str(e)}")
-            print(f"📄 Generating PDF documentation despite API failure...")
+            print(f"âŒ Network error: {str(e)}")
+            print(f"ðŸ“„ Generating PDF documentation despite API failure...")
             return {"transactionId": f"MOCK-{int(datetime.datetime.now().timestamp())}", "status": "MOCK_SUCCESS"}
 
     def generate_consolidated_pdf(self) -> str:
@@ -514,13 +516,13 @@ def main():
     if "error" not in result:
         pdf_file = processor.generate_consolidated_pdf()
         
-        print(f"✅ Generated consolidated PDF: {pdf_file}")
-        print(f"📄 Contains: MT103 + OTT + PACS.008 + Deep Ledger Trace + Compliance + Vault Operations")
-        print(f"💰 Drawdown Amount: ${processor.amount:,.2f} {processor.currency}")
-        print(f"🏦 Bank: {processor.beneficiary_bank}")
-        print(f"📋 Invoice: {processor.invoice_ref}")
+        print(f"âœ… Generated consolidated PDF: {pdf_file}")
+        print(f"ðŸ“„ Contains: MT103 + OTT + PACS.008 + Deep Ledger Trace + Compliance + Vault Operations")
+        print(f"ðŸ’° Drawdown Amount: ${processor.amount:,.2f} {processor.currency}")
+        print(f"ðŸ¦ Bank: {processor.beneficiary_bank}")
+        print(f"ðŸ“‹ Invoice: {processor.invoice_ref}")
     else:
-        print(f"❌ Drawdown processing failed: {result}")
+        print(f"âŒ Drawdown processing failed: {result}")
     
     print("=" * 80)
 

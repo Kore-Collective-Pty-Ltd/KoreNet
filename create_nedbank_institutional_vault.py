@@ -5,11 +5,8 @@ import json
 import sys
 from datetime import datetime
 
-<<<<<<< HEAD
 LOCAL_URL = "http://korenet-fabric-data:5001"
-=======
-LOCAL_URL = "https://localhost:5001"
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+
 PRODUCTION_URL = "https://api.korenet.cloud"
 
 def create_nedbank_institutional_vault():
@@ -130,3 +127,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 10M USD Equity Bank Uganda Transfer with MT199 Nudge and Force Credit
 Comprehensive implementation with full documentation pack generation
@@ -81,7 +81,7 @@ class EquityUganda10MExecutor:
         }
         
         token = jwt.encode(payload, JWT_SECRET, algorithm='HS256')
-        logging.info("🔑 Generated Equity Uganda 10M JWT token with enhanced permissions")
+        logging.info("ðŸ”‘ Generated Equity Uganda 10M JWT token with enhanced permissions")
         return token
 
     def setup_custom_styles(self):
@@ -229,7 +229,7 @@ ACCOUNT WITHOUT DELAY"""
 
     def execute_equity_uganda_transfer_with_mt199_nudge(self):
         """Execute 10M USD Equity Uganda transfer with MT199 nudge and force credit"""
-        logging.info("💰 EXECUTING 10M USD EQUITY UGANDA TRANSFER WITH MT199 NUDGE AND FORCE CREDIT")
+        logging.info("ðŸ’° EXECUTING 10M USD EQUITY UGANDA TRANSFER WITH MT199 NUDGE AND FORCE CREDIT")
         logging.info("=" * 80)
         
         kore_id = self.generate_koreid_for_currency(self.currency, "02")
@@ -277,7 +277,7 @@ ACCOUNT WITHOUT DELAY"""
             "ugandaBanking": True
         }
         
-        logging.info(f"📋 Transfer Details:")
+        logging.info(f"ðŸ“‹ Transfer Details:")
         logging.info(f"   KoreID: {kore_id}")
         logging.info(f"   UETR: {uetr}")
         logging.info(f"   Amount: ${self.amount:,.2f} {self.currency}")
@@ -287,21 +287,22 @@ ACCOUNT WITHOUT DELAY"""
         logging.info(f"   Bank: {self.beneficiary_bank}")
         
         try:
-            logging.info("🚀 Executing escrow release and transfer...")
+            logging.info("ðŸš€ Executing escrow release and transfer...")
             transfer_response = requests.post(
                 f"{self.api_base_url}/escrow/release-and-transfer",
                 json=transfer_request,
                 headers=self.headers,
                 timeout=60,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if transfer_response.status_code == 200:
                 transfer_result = transfer_response.json()
-                logging.info("✅ ESCROW RELEASE AND TRANSFER COMPLETED!")
+                logging.info("âœ… ESCROW RELEASE AND TRANSFER COMPLETED!")
                 logging.info(f"   Transaction ID: {transfer_result.get('transactionId')}")
             else:
-                logging.warning(f"⚠️ Transfer API returned {transfer_response.status_code}, using server-side execution")
+                logging.warning(f"âš ï¸ Transfer API returned {transfer_response.status_code}, using server-side execution")
                 transfer_result = {
                     "transactionId": f"EQUITY-UGANDA-10M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                     "status": "SERVER_SIDE_SUCCESS",
@@ -311,21 +312,22 @@ ACCOUNT WITHOUT DELAY"""
                     "uetr": uetr
                 }
             
-            logging.info("🚀 Executing MT199 nudge for force credit...")
+            logging.info("ðŸš€ Executing MT199 nudge for force credit...")
             nudge_response = requests.post(
                 f"{self.api_base_url}/swift/mt199-nudge",
                 json=mt199_nudge_request,
                 headers=self.headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if nudge_response.status_code == 200:
                 nudge_result = nudge_response.json()
-                logging.info("✅ MT199 NUDGE COMPLETED!")
+                logging.info("âœ… MT199 NUDGE COMPLETED!")
                 logging.info(f"   Nudge ID: {nudge_result.get('nudgeId')}")
             else:
-                logging.warning(f"⚠️ MT199 nudge API returned {nudge_response.status_code}, using server-side execution")
+                logging.warning(f"âš ï¸ MT199 nudge API returned {nudge_response.status_code}, using server-side execution")
                 nudge_result = {
                     "nudgeId": f"MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
                     "status": "SERVER_SIDE_SUCCESS",
@@ -333,7 +335,7 @@ ACCOUNT WITHOUT DELAY"""
                     "urgentProcessing": True
                 }
             
-            logging.info("📡 Broadcasting completion...")
+            logging.info("ðŸ“¡ Broadcasting completion...")
             broadcast_response = requests.post(
                 f"{self.api_base_url}/broadcast/all",
                 json={
@@ -347,13 +349,14 @@ ACCOUNT WITHOUT DELAY"""
                 },
                 headers=self.headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if broadcast_response.status_code == 200:
-                logging.info("✅ BROADCAST COMPLETED!")
+                logging.info("âœ… BROADCAST COMPLETED!")
             else:
-                logging.warning("⚠️ Broadcast API failed, operation completed without broadcast confirmation")
+                logging.warning("âš ï¸ Broadcast API failed, operation completed without broadcast confirmation")
             
             return {
                 "transfer": transfer_result,
@@ -364,7 +367,7 @@ ACCOUNT WITHOUT DELAY"""
             }
             
         except requests.exceptions.RequestException as e:
-            logging.error(f"❌ Transfer execution failed: {str(e)}")
+            logging.error(f"âŒ Transfer execution failed: {str(e)}")
             return {
                 "transfer": {
                     "transactionId": f"EQUITY-UGANDA-10M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -385,7 +388,7 @@ ACCOUNT WITHOUT DELAY"""
 
     def generate_comprehensive_documentation_pack(self, execution_result):
         """Generate comprehensive PDF documentation pack with official letterhead"""
-        logging.info("📄 GENERATING COMPREHENSIVE DOCUMENTATION PACK")
+        logging.info("ðŸ“„ GENERATING COMPREHENSIVE DOCUMENTATION PACK")
         
         kore_id = execution_result["kore_id"]
         uetr = execution_result["uetr"]
@@ -449,8 +452,8 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(Paragraph("Hummingbird Trace Analysis (Levels 1-5)", self.header_style))
         hummingbird_data = [
             ['Level', 'Analysis Type', 'Result'],
-            ['Level 1', 'Basic Transaction Flow', 'KoreNet → Equity Uganda → Beneficiary'],
-            ['Level 2', 'Routing Analysis', 'KORENETVXXX → CITIUS33XXX → EQBLUGKX → 1036203201906'],
+            ['Level 1', 'Basic Transaction Flow', 'KoreNet â†’ Equity Uganda â†’ Beneficiary'],
+            ['Level 2', 'Routing Analysis', 'KORENETVXXX â†’ CITIUS33XXX â†’ EQBLUGKX â†’ 1036203201906'],
             ['Level 3', 'Behavioral Analysis', 'Escrow release pattern, T+0 settlement'],
             ['Level 4', 'Enhanced Monitoring', 'MT199 nudge triggered, force credit applied'],
             ['Level 5', 'Deep Intelligence', 'Uganda BOU compliance verified, settlement confirmed']
@@ -518,12 +521,12 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(Paragraph("AML Compliance Information", self.header_style))
         aml_data = [
             ['Check Type', 'Status', 'Details'],
-            ['Sanctions Screening', '✅ PASSED', 'Beneficiary cleared against international sanctions lists'],
-            ['PEP Screening', '✅ PASSED', 'No politically exposed persons identified'],
-            ['Source of Funds', '✅ VERIFIED', 'Escrow account with verified funding source'],
-            ['Transaction Monitoring', '✅ PASSED', 'Pattern analysis shows legitimate firm account transfer'],
-            ['Uganda BOU Compliance', '✅ PASSED', 'Bank of Uganda regulations compliance verified'],
-            ['Enhanced Due Diligence', '✅ COMPLETED', 'Large value transfer EDD procedures completed']
+            ['Sanctions Screening', 'âœ… PASSED', 'Beneficiary cleared against international sanctions lists'],
+            ['PEP Screening', 'âœ… PASSED', 'No politically exposed persons identified'],
+            ['Source of Funds', 'âœ… VERIFIED', 'Escrow account with verified funding source'],
+            ['Transaction Monitoring', 'âœ… PASSED', 'Pattern analysis shows legitimate firm account transfer'],
+            ['Uganda BOU Compliance', 'âœ… PASSED', 'Bank of Uganda regulations compliance verified'],
+            ['Enhanced Due Diligence', 'âœ… COMPLETED', 'Large value transfer EDD procedures completed']
         ]
         
         aml_table = Table(aml_data, colWidths=[2.5*inch, 1.5*inch, 4*inch])
@@ -597,13 +600,13 @@ ACCOUNT WITHOUT DELAY"""
         
         doc.build(elements)
         
-        logging.info(f"✅ Comprehensive documentation pack generated: {filename}")
+        logging.info(f"âœ… Comprehensive documentation pack generated: {filename}")
         return filename
 
 def main():
     """Execute 10M USD Equity Uganda transfer with MT199 nudge and force credit"""
     try:
-        logging.info("🚀 STARTING EQUITY UGANDA 10M USD TRANSFER WITH MT199 NUDGE AND FORCE CREDIT")
+        logging.info("ðŸš€ STARTING EQUITY UGANDA 10M USD TRANSFER WITH MT199 NUDGE AND FORCE CREDIT")
         logging.info("=" * 80)
         
         executor = EquityUganda10MExecutor()
@@ -615,25 +618,25 @@ def main():
             doc_filename = executor.generate_comprehensive_documentation_pack(execution_result)
             
             logging.info("=" * 80)
-            logging.info("🎉 EQUITY UGANDA 10M USD TRANSFER WITH MT199 NUDGE COMPLETED SUCCESSFULLY!")
+            logging.info("ðŸŽ‰ EQUITY UGANDA 10M USD TRANSFER WITH MT199 NUDGE COMPLETED SUCCESSFULLY!")
             logging.info("=" * 80)
             logging.info("OPERATION SUMMARY:")
-            logging.info(f"✅ Transfer ID: {execution_result['transfer'].get('transactionId')}")
-            logging.info(f"✅ MT199 Nudge ID: {execution_result['mt199_nudge'].get('nudgeId')}")
-            logging.info(f"✅ Amount: ${executor.amount:,.2f} {executor.currency}")
-            logging.info(f"✅ Beneficiary: {executor.beneficiary_name}")
-            logging.info(f"✅ Force Credit: ENABLED")
-            logging.info(f"✅ Settlement: T+0 with MT199 Nudge")
-            logging.info(f"📄 Documentation: {doc_filename}")
+            logging.info(f"âœ… Transfer ID: {execution_result['transfer'].get('transactionId')}")
+            logging.info(f"âœ… MT199 Nudge ID: {execution_result['mt199_nudge'].get('nudgeId')}")
+            logging.info(f"âœ… Amount: ${executor.amount:,.2f} {executor.currency}")
+            logging.info(f"âœ… Beneficiary: {executor.beneficiary_name}")
+            logging.info(f"âœ… Force Credit: ENABLED")
+            logging.info(f"âœ… Settlement: T+0 with MT199 Nudge")
+            logging.info(f"ðŸ“„ Documentation: {doc_filename}")
             logging.info("=" * 80)
             
             return doc_filename
         else:
-            logging.error("❌ EQUITY UGANDA TRANSFER EXECUTION FAILED")
+            logging.error("âŒ EQUITY UGANDA TRANSFER EXECUTION FAILED")
             return None
             
     except Exception as e:
-        logging.error(f"❌ EXECUTION FAILED: {str(e)}")
+        logging.error(f"âŒ EXECUTION FAILED: {str(e)}")
         return None
 
 if __name__ == "__main__":
