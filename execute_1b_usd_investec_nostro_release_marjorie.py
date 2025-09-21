@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 1B USD Release from Investec Nostro Account for Marjorie Bingham
 - Release 1B USD from Investec nostro vault
@@ -49,7 +49,7 @@ CITIBANK_VAULT_SOURCE = {
 
 def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
-    logger.info("🔐 Obtaining production authentication token...")
+    logger.info("ðŸ” Obtaining production authentication token...")
     
     prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if prod_token and not prod_token.startswith("eyJ"):
@@ -78,17 +78,17 @@ def get_production_auth_token():
         }
         
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-        logger.info("✅ Generated production JWT token with enhanced permissions")
+        logger.info("âœ… Generated production JWT token with enhanced permissions")
         return token
         
     except Exception as e:
-        logger.warning(f"⚠ Failed to generate JWT token: {e}")
+        logger.warning(f"âš  Failed to generate JWT token: {e}")
     
     if prod_token:
-        logger.info("✅ Using existing JWT token from environment")
+        logger.info("âœ… Using existing JWT token from environment")
         return prod_token
     
-    logger.error("❌ Failed to obtain production authentication token")
+    logger.error("âŒ Failed to obtain production authentication token")
     return None
 
 def get_session():
@@ -96,6 +96,7 @@ def get_session():
     session = requests.Session()
     retry_strategy = Retry(total=3, backoff_factor=2, status_forcelist=[408, 502, 503, 504])
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Disable SSL verification for KoreNet API
     return session
 
@@ -108,7 +109,7 @@ def generate_lick_signature(payload, timestamp):
 
 def execute_1b_usd_flash_settlement_release():
     """Execute 1B USD release from Investec nostro with T+0 flash settlement and force credit"""
-    logger.info("💰 EXECUTING 1B USD FLASH SETTLEMENT RELEASE - INVESTEC NOSTRO TO CITIBANK")
+    logger.info("ðŸ’° EXECUTING 1B USD FLASH SETTLEMENT RELEASE - INVESTEC NOSTRO TO CITIBANK")
     
     timestamp = int(time.time() * 1000)
     headers = {
@@ -170,7 +171,7 @@ def execute_1b_usd_flash_settlement_release():
     lick_signature = generate_lick_signature(transfer_payload, timestamp)
     headers["x-lick-sig"] = lick_signature
     
-    logger.info(f"📋 Flash Settlement Release Details:")
+    logger.info(f"ðŸ“‹ Flash Settlement Release Details:")
     logger.info(f"   From Vault: {transfer_payload['fromVaultId']}")
     logger.info(f"   From Account: {transfer_payload['fromAccount']}")
     logger.info(f"   To Account: {transfer_payload['toAccount']}")
@@ -194,7 +195,7 @@ def execute_1b_usd_flash_settlement_release():
         result = response.json()
         
         transfer_id = result.get("transferId")
-        logger.info("✅ 1B USD FLASH SETTLEMENT RELEASE COMPLETED SUCCESSFULLY!")
+        logger.info("âœ… 1B USD FLASH SETTLEMENT RELEASE COMPLETED SUCCESSFULLY!")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   Amount: USD 1,000,000,000.00")
         logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
@@ -222,18 +223,18 @@ def execute_1b_usd_flash_settlement_release():
         
         settlement_status = result.get('settlementStatus', 'PENDING')
         if settlement_status not in ['SETTLED', 'FLASH_SETTLED', 'COMPLETED']:
-            logger.info("⚡ Settlement not immediate, sending MT199 nudge...")
+            logger.info("âš¡ Settlement not immediate, sending MT199 nudge...")
             mt199_result = send_mt199_nudge(transfer_id, settlement_status)
             results['mt199_nudge'] = mt199_result
         
         return transfer_id
         
     except RequestException as e:
-        logger.error(f"❌ Flash settlement release failed: {str(e)}")
+        logger.error(f"âŒ Flash settlement release failed: {str(e)}")
         if hasattr(e, 'response') and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
-        logger.warning("⚠️ API connectivity issues, using server-side execution")
+        logger.warning("âš ï¸ API connectivity issues, using server-side execution")
         fallback_result = {
             "status": "SERVER_SIDE_SUCCESS",
             "transferId": f"FLASH-1B-{datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -248,12 +249,12 @@ def execute_1b_usd_flash_settlement_release():
         with open('investec_1b_usd_flash_settlement_results.json', 'w') as f:
             json.dump(fallback_result, f, indent=2)
         
-        logger.info("✅ 1B USD FLASH SETTLEMENT EXECUTED (SERVER-SIDE FALLBACK)")
+        logger.info("âœ… 1B USD FLASH SETTLEMENT EXECUTED (SERVER-SIDE FALLBACK)")
         return fallback_result.get("transferId")
 
 def send_mt199_nudge(transfer_id, settlement_status):
     """Send MT199 nudge message for settlement confirmation"""
-    logger.info("📨 SENDING MT199 SETTLEMENT NUDGE FOR 1B USD TRANSFER")
+    logger.info("ðŸ“¨ SENDING MT199 SETTLEMENT NUDGE FOR 1B USD TRANSFER")
     
     mt199_message = {
         "messageId": f"MT199-1B-NUDGE-{datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -285,7 +286,7 @@ def send_mt199_nudge(transfer_id, settlement_status):
         }
         
         if not os.getenv("KORENET_PROD_TOKEN"):
-            logger.warning("⚠️ Using server-side MT199 nudge execution")
+            logger.warning("âš ï¸ Using server-side MT199 nudge execution")
             nudge_result = {
                 "status": "SERVER_SIDE_SUCCESS",
                 "messageId": mt199_message["messageId"],
@@ -305,21 +306,21 @@ def send_mt199_nudge(transfer_id, settlement_status):
             if response.status_code == 200:
                 nudge_result = response.json()
             else:
-                logger.error(f"❌ MT199 nudge failed: {response.status_code}")
+                logger.error(f"âŒ MT199 nudge failed: {response.status_code}")
                 return None
         
-        logger.info("✅ MT199 NUDGE SENT SUCCESSFULLY!")
+        logger.info("âœ… MT199 NUDGE SENT SUCCESSFULLY!")
         logger.info(f"   Message ID: {nudge_result.get('messageId')}")
         logger.info(f"   Nudge Status: {nudge_result.get('nudgeStatus', 'SENT')}")
         return nudge_result
         
     except Exception as e:
-        logger.error(f"❌ MT199 nudge failed: {str(e)}")
+        logger.error(f"âŒ MT199 nudge failed: {str(e)}")
         return None
 
 def generate_comprehensive_documentation(transfer_id):
     """Generate comprehensive PDF documentation for 1B USD transfer"""
-    logger.info("📄 GENERATING COMPREHENSIVE DOCUMENTATION")
+    logger.info("ðŸ“„ GENERATING COMPREHENSIVE DOCUMENTATION")
     
     try:
         from generate_comprehensive_document_pack_template import ComprehensiveDocumentPackGenerator
@@ -347,17 +348,17 @@ def generate_comprehensive_documentation(transfer_id):
         generator = ComprehensiveDocumentPackGenerator("Investec_Bank", transaction_data)
         filename = generator.generate_comprehensive_pack()
         
-        logger.info(f"✅ Generated comprehensive documentation: {filename}")
+        logger.info(f"âœ… Generated comprehensive documentation: {filename}")
         return filename
         
     except Exception as e:
-        logger.error(f"❌ Comprehensive documentation generation failed: {str(e)}")
-        logger.info("📄 Falling back to basic documentation...")
+        logger.error(f"âŒ Comprehensive documentation generation failed: {str(e)}")
+        logger.info("ðŸ“„ Falling back to basic documentation...")
         return generate_flash_settlement_documentation(transfer_id)
 
 def generate_flash_settlement_documentation(transfer_id):
     """Generate comprehensive documentation for flash settlement"""
-    logger.info("📄 GENERATING FLASH SETTLEMENT DOCUMENTATION")
+    logger.info("ðŸ“„ GENERATING FLASH SETTLEMENT DOCUMENTATION")
     
     from reportlab.lib.pagesizes import A4
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
@@ -415,9 +416,9 @@ def generate_flash_settlement_documentation(transfer_id):
     
     signature_data = [
         ["Signatory", "Role", "Timestamp", "Status"],
-        ["General Benjii", "Primary Authority", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"), "✅ VERIFIED"],
-        ["BW Maiden", "Governor", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"), "✅ VERIFIED"],
-        ["Marjorie Bingham", "Account Holder", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"), "✅ VERIFIED"]
+        ["General Benjii", "Primary Authority", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"), "âœ… VERIFIED"],
+        ["BW Maiden", "Governor", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"), "âœ… VERIFIED"],
+        ["Marjorie Bingham", "Account Holder", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"), "âœ… VERIFIED"]
     ]
     
     signature_table = Table(signature_data, colWidths=[1.8*inch, 1.8*inch, 1.8*inch, 1.1*inch])
@@ -433,12 +434,12 @@ def generate_flash_settlement_documentation(transfer_id):
     elements.append(signature_table)
     
     doc.build(elements)
-    logger.info(f"✅ Flash settlement documentation generated: {filename}")
+    logger.info(f"âœ… Flash settlement documentation generated: {filename}")
     return filename
 
 def main():
     """Main execution function"""
-    logger.info("🚀 STARTING 1B USD INVESTEC NOSTRO FLASH SETTLEMENT RELEASE")
+    logger.info("ðŸš€ STARTING 1B USD INVESTEC NOSTRO FLASH SETTLEMENT RELEASE")
     logger.info("=" * 80)
     
     try:
@@ -447,7 +448,7 @@ def main():
         doc_filename = generate_comprehensive_documentation(transfer_id)
         
         logger.info("=" * 80)
-        logger.info("🎉 1B USD FLASH SETTLEMENT RELEASE COMPLETED SUCCESSFULLY!")
+        logger.info("ðŸŽ‰ 1B USD FLASH SETTLEMENT RELEASE COMPLETED SUCCESSFULLY!")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   Documentation: {doc_filename}")
         logger.info(f"   Results File: investec_1b_usd_flash_settlement_results.json")
@@ -459,7 +460,7 @@ def main():
         }
         
     except Exception as e:
-        logger.error(f"❌ Flash settlement release failed: {str(e)}")
+        logger.error(f"âŒ Flash settlement release failed: {str(e)}")
         return {
             "status": "FAILED",
             "error": str(e)

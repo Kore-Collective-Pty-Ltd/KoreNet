@@ -22,7 +22,7 @@ param aksClusterName string = 'akskoreneet'
 param keyVaultName string = 'koreconfigsa'
 
 // Variables
-var stripeWebhookAppName = 'stripe-webhook-${environment}'
+var stripeWebhookAppName = 'stripehook-${environment}'
 var tags = {
   Environment: environment
   Application: 'KoreNet'
@@ -76,7 +76,7 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2022-10-01' = {
 // Key Vault secrets for Stripe configuration
 resource stripeWebhookSecretKv 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
   parent: keyVault
-  name: 'stripe-webhook-secret'
+  name: 'stripehook-secret'
   properties: {
     value: stripeWebhookSecret
     attributes: {

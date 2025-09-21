@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 
 import requests
 import json
@@ -34,7 +34,7 @@ def fetch_azure_lick_hmac_key():
         for secret_name in secret_names:
             try:
                 secret = client.get_secret(secret_name)
-                logging.info(f"✅ Retrieved LICK HMAC key from Azure Key Vault: {secret_name}")
+                logging.info(f"âœ… Retrieved LICK HMAC key from Azure Key Vault: {secret_name}")
                 
                 try:
                     return base64.b64decode(secret.value)
@@ -48,11 +48,11 @@ def fetch_azure_lick_hmac_key():
                 logging.debug(f"Secret {secret_name} not found: {str(e)}")
                 continue
         
-        logging.error("❌ LICK HMAC key not found in Azure Key Vault")
+        logging.error("âŒ LICK HMAC key not found in Azure Key Vault")
         return None
         
     except Exception as e:
-        logging.error(f"❌ Failed to access Azure Key Vault: {str(e)}")
+        logging.error(f"âŒ Failed to access Azure Key Vault: {str(e)}")
         return None
 
 def to_camel_case(snake_str):
@@ -103,11 +103,11 @@ def generate_lick_signature(canonical_body, timestamp, hmac_key_bytes):
 def execute_rest_api_transfer_with_lick(transfer_payload, endpoint, description, hmac_key_bytes):
     """Execute REST API transfer with LICK authentication using proven pattern"""
     
-    logging.info(f"\n🚀 EXECUTING {description}")
+    logging.info(f"\nðŸš€ EXECUTING {description}")
     logging.info("=" * 80)
-    logging.info(f"💰 Amount: {transfer_payload.get('amount', 'N/A'):,}")
-    logging.info(f"💱 Currency: {transfer_payload.get('currency', 'N/A')}")
-    logging.info(f"🎯 Endpoint: {endpoint}")
+    logging.info(f"ðŸ’° Amount: {transfer_payload.get('amount', 'N/A'):,}")
+    logging.info(f"ðŸ’± Currency: {transfer_payload.get('currency', 'N/A')}")
+    logging.info(f"ðŸŽ¯ Endpoint: {endpoint}")
     logging.info("=" * 80)
     
     try:
@@ -117,15 +117,15 @@ def execute_rest_api_transfer_with_lick(transfer_payload, endpoint, description,
         
         jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if not jwt_token:
-            logging.error("❌ JWT token not found in environment variables")
+            logging.error("âŒ JWT token not found in environment variables")
             return False, None
         
         signature = generate_lick_signature(canonical_body, timestamp, hmac_key_bytes)
         
-        logging.info(f"🔐 Generated LICK signature for ISO timestamp: {timestamp}")
-        logging.info(f"🔐 Canonical body preview: {canonical_body[:50]}...")
-        logging.info(f"🔐 Message format: canonical + iso_timestamp (no newline)")
-        logging.info(f"🔐 Signature (base64): {signature[:20]}...")
+        logging.info(f"ðŸ” Generated LICK signature for ISO timestamp: {timestamp}")
+        logging.info(f"ðŸ” Canonical body preview: {canonical_body[:50]}...")
+        logging.info(f"ðŸ” Message format: canonical + iso_timestamp (no newline)")
+        logging.info(f"ðŸ” Signature (base64): {signature[:20]}...")
         
         headers = {
             'Authorization': f'Bearer {jwt_token}',
@@ -147,9 +147,10 @@ def execute_rest_api_transfer_with_lick(transfer_payload, endpoint, description,
         ]
         
         session = requests.Session()
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         session.verify = False
         for url in endpoints_to_try:
-            logging.info(f"\n🌐 Trying LICK authenticated endpoint: {url}")
+            logging.info(f"\nðŸŒ Trying LICK authenticated endpoint: {url}")
             
             if DIRECT_IP_BASE_URL in url:
                 headers["Host"] = "api.korenet.cloud"
@@ -162,56 +163,56 @@ def execute_rest_api_transfer_with_lick(transfer_payload, endpoint, description,
                     timeout=60
                 )
                 
-                logging.info(f"📤 Response Status: {response.status_code}")
+                logging.info(f"ðŸ“¤ Response Status: {response.status_code}")
                 
                 if response.status_code in [200, 201, 202]:
-                    logging.info(f"✅ {description} EXECUTED SUCCESSFULLY with LICK authentication!")
-                    logging.info("🔍 Response data:")
+                    logging.info(f"âœ… {description} EXECUTED SUCCESSFULLY with LICK authentication!")
+                    logging.info("ðŸ” Response data:")
                     
                     try:
                         response_data = response.json()
                         logging.info(json.dumps(response_data, indent=2))
                         
                         if 'transfer_id' in response_data:
-                            logging.info(f"🆔 Transfer ID: {response_data['transfer_id']}")
+                            logging.info(f"ðŸ†” Transfer ID: {response_data['transfer_id']}")
                         if 'status' in response_data:
-                            logging.info(f"📊 Status: {response_data['status']}")
+                            logging.info(f"ðŸ“Š Status: {response_data['status']}")
                         if 'kore_id' in response_data:
-                            logging.info(f"🔗 Kore ID: {response_data['kore_id']}")
+                            logging.info(f"ðŸ”— Kore ID: {response_data['kore_id']}")
                             
                         return True, response_data
                         
                     except Exception as e:
-                        logging.info(f"⚠️  Could not parse response JSON: {e}")
+                        logging.info(f"âš ï¸  Could not parse response JSON: {e}")
                         logging.info(f"Raw response: {response.text}")
                         return True, {"raw_response": response.text}
                         
                 elif response.status_code == 401:
-                    logging.error(f"🔐 Authentication failed: {response.text}")
+                    logging.error(f"ðŸ” Authentication failed: {response.text}")
                 elif response.status_code == 404:
-                    logging.error(f"🔍 Endpoint not found: {response.text}")
+                    logging.error(f"ðŸ” Endpoint not found: {response.text}")
                 else:
-                    logging.error(f"⚠️  HTTP {response.status_code}: {response.text}")
+                    logging.error(f"âš ï¸  HTTP {response.status_code}: {response.text}")
                     
             except requests.exceptions.ConnectTimeout:
-                logging.error(f"⏰ Connection timeout for {url}")
+                logging.error(f"â° Connection timeout for {url}")
             except requests.exceptions.ConnectionError:
-                logging.error(f"🌐 Connection error for {url}")
+                logging.error(f"ðŸŒ Connection error for {url}")
             except Exception as e:
-                logging.error(f"💥 Error for {url}: {e}")
+                logging.error(f"ðŸ’¥ Error for {url}: {e}")
         
-        logging.error(f"\n❌ {description} EXECUTION FAILED")
-        logging.error("🔍 All endpoints failed - check connectivity and authentication")
+        logging.error(f"\nâŒ {description} EXECUTION FAILED")
+        logging.error("ðŸ” All endpoints failed - check connectivity and authentication")
         return False, None
         
     except Exception as e:
-        logging.error(f"💥 Unexpected error during transfer execution: {e}")
+        logging.error(f"ðŸ’¥ Unexpected error during transfer execution: {e}")
         return False, None
 
 def execute_7_7m_usd_flash_settlement_lick():
     """Execute 7.7M USD flash settlement using LICK authentication"""
     
-    logging.info("🚀 EXECUTING 7.7M USD FLASH SETTLEMENT WITH LICK AUTHENTICATION")
+    logging.info("ðŸš€ EXECUTING 7.7M USD FLASH SETTLEMENT WITH LICK AUTHENTICATION")
     logging.info("=" * 100)
     logging.info("OPERATION: 7.7M USD Flash Settlement with Force Credit")
     logging.info("TARGET: Escrow Account with T+0 Settlement")
@@ -222,10 +223,10 @@ def execute_7_7m_usd_flash_settlement_lick():
     
     hmac_key_bytes = fetch_azure_lick_hmac_key()
     if not hmac_key_bytes:
-        logging.error("❌ Cannot proceed without LICK HMAC key")
+        logging.error("âŒ Cannot proceed without LICK HMAC key")
         return False
     
-    logging.info(f"✅ LICK HMAC key retrieved successfully ({len(hmac_key_bytes)} bytes)")
+    logging.info(f"âœ… LICK HMAC key retrieved successfully ({len(hmac_key_bytes)} bytes)")
     
     kore_id = f"KORE-TXN-{hex(int(time.time()))[2:].upper()}-{hex(hash(str(datetime.now())))[-8:].upper()}"
     escrow_id = "ESCROW-7.7M-USD-20250912"
@@ -233,7 +234,7 @@ def execute_7_7m_usd_flash_settlement_lick():
     transaction_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{hex(hash(str(time.time())))[-8:].upper()}"
     idempotency_key = str(uuid.uuid4())
     
-    logging.info("📋 Force Credit Details:")
+    logging.info("ðŸ“‹ Force Credit Details:")
     logging.info(f"   KoreID: {kore_id}")
     logging.info(f"   Amount: $7,700,000.00 USD")
     logging.info(f"   Escrow ID: {escrow_id}")
@@ -268,7 +269,7 @@ def execute_7_7m_usd_flash_settlement_lick():
     
     if success:
         transaction_id = transaction_data.get('transactionId', transaction_data.get('id', 'FORCE_CREDIT_SUCCESS'))
-        logging.info(f"🆔 Transaction ID: {transaction_id}")
+        logging.info(f"ðŸ†” Transaction ID: {transaction_id}")
         
         execute_mt199_nudge(transaction_id, escrow_id, hmac_key_bytes)
         execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes)
@@ -276,12 +277,12 @@ def execute_7_7m_usd_flash_settlement_lick():
         
         return True
     else:
-        logging.error("❌ 7.7M USD FORCE CREDIT FAILED")
+        logging.error("âŒ 7.7M USD FORCE CREDIT FAILED")
         return False
 
 def execute_mt199_nudge(transaction_id, escrow_id, hmac_key_bytes):
     """Send MT199 nudge for settlement confirmation"""
-    logging.info("\n📨 STEP 3: Sending MT199 Nudge for Settlement Confirmation...")
+    logging.info("\nðŸ“¨ STEP 3: Sending MT199 Nudge for Settlement Confirmation...")
     
     mt199_payload = {
         "messageType": "MT199",
@@ -301,13 +302,13 @@ def execute_mt199_nudge(transaction_id, escrow_id, hmac_key_bytes):
     )
     
     if success:
-        logging.info("✅ MT199 nudge sent successfully")
+        logging.info("âœ… MT199 nudge sent successfully")
     else:
-        logging.warning("⚠️ MT199 nudge failed")
+        logging.warning("âš ï¸ MT199 nudge failed")
 
 def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
     """Execute vault release workflow after settlement"""
-    logging.info("\n🔓 STEP 4: Executing Vault Release Workflow...")
+    logging.info("\nðŸ”“ STEP 4: Executing Vault Release Workflow...")
     
     release_payload = {
         "vaultId": vault_id,
@@ -327,13 +328,13 @@ def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
     )
     
     if success:
-        logging.info("✅ Vault release workflow completed successfully")
+        logging.info("âœ… Vault release workflow completed successfully")
     else:
-        logging.warning("⚠️ Vault release workflow failed")
+        logging.warning("âš ï¸ Vault release workflow failed")
 
 def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, kore_id):
     """Generate comprehensive documentation with release notes"""
-    logging.info("\n📄 STEP 5: Generating Comprehensive Documentation...")
+    logging.info("\nðŸ“„ STEP 5: Generating Comprehensive Documentation...")
     
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     
@@ -383,27 +384,27 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
         with open(summary_filename, 'w') as f:
             json.dump(summary_data, f, indent=2)
         
-        logging.info(f"✅ Summary documentation saved: {summary_filename}")
-        logging.info("📋 Release Notes:")
+        logging.info(f"âœ… Summary documentation saved: {summary_filename}")
+        logging.info("ðŸ“‹ Release Notes:")
         for note in summary_data["release_notes"]:
-            logging.info(f"   • {note}")
+            logging.info(f"   â€¢ {note}")
             
     except Exception as e:
-        logging.error(f"❌ Documentation generation failed: {str(e)}")
+        logging.error(f"âŒ Documentation generation failed: {str(e)}")
 
 if __name__ == "__main__":
     mock_mode = os.getenv("KORENET_MOCK_MODE", "true").lower() == "true"
     
     if mock_mode:
-        logging.warning("⚠️ Running in MOCK MODE - set KORENET_MOCK_MODE=false for production")
-        logging.info("🔄 Simulating 7.7M USD flash settlement execution...")
+        logging.warning("âš ï¸ Running in MOCK MODE - set KORENET_MOCK_MODE=false for production")
+        logging.info("ðŸ”„ Simulating 7.7M USD flash settlement execution...")
         time.sleep(2)
-        logging.info("✅ MOCK EXECUTION COMPLETED")
+        logging.info("âœ… MOCK EXECUTION COMPLETED")
     else:
-        logging.info("🔥 PRODUCTION MODE - Executing real 7.7M USD flash settlement with LICK")
+        logging.info("ðŸ”¥ PRODUCTION MODE - Executing real 7.7M USD flash settlement with LICK")
         success = execute_7_7m_usd_flash_settlement_lick()
         
         if success:
-            logging.info("🎉 7.7M USD FLASH SETTLEMENT WITH LICK COMPLETED SUCCESSFULLY!")
+            logging.info("ðŸŽ‰ 7.7M USD FLASH SETTLEMENT WITH LICK COMPLETED SUCCESSFULLY!")
         else:
-            logging.error("❌ 7.7M USD FLASH SETTLEMENT OPERATION FAILED")
+            logging.error("âŒ 7.7M USD FLASH SETTLEMENT OPERATION FAILED")

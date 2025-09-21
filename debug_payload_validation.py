@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Debug payload validation issues with KoreNet API"""
 
 import requests
@@ -23,7 +23,7 @@ def fetch_jwt_token_from_azure():
 
 def test_minimal_payload():
     """Test with minimal required payload"""
-    print("🧪 Testing minimal payload validation")
+    print("ðŸ§ª Testing minimal payload validation")
     
     token = fetch_jwt_token_from_azure()
     if not token:
@@ -41,7 +41,7 @@ def test_minimal_payload():
         "targetAccount": "1053597150"
     }
     
-    print(f"📦 Minimal payload: {json.dumps(payload, indent=2)}")
+    print(f"ðŸ“¦ Minimal payload: {json.dumps(payload, indent=2)}")
     
     try:
         response = requests.post(
@@ -49,22 +49,23 @@ def test_minimal_payload():
             headers=headers,
             json=payload,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"📊 Status: {response.status_code}")
+        print(f"ðŸ“Š Status: {response.status_code}")
         if response.text:
-            print(f"📄 Response: {response.text}")
+            print(f"ðŸ“„ Response: {response.text}")
         
         return response.status_code == 200
         
     except Exception as e:
-        print(f"❌ Request failed: {e}")
+        print(f"âŒ Request failed: {e}")
         return False
 
 def test_extended_payload():
     """Test with extended payload including optional fields"""
-    print("\n🧪 Testing extended payload validation")
+    print("\nðŸ§ª Testing extended payload validation")
     
     token = fetch_jwt_token_from_azure()
     if not token:
@@ -94,7 +95,7 @@ def test_extended_payload():
         "disableSimulation": True
     }
     
-    print(f"📦 Extended payload: {json.dumps(payload, indent=2)}")
+    print(f"ðŸ“¦ Extended payload: {json.dumps(payload, indent=2)}")
     
     try:
         response = requests.post(
@@ -102,22 +103,23 @@ def test_extended_payload():
             headers=headers,
             json=payload,
             timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"📊 Status: {response.status_code}")
+        print(f"ðŸ“Š Status: {response.status_code}")
         if response.text:
-            print(f"📄 Response: {response.text}")
+            print(f"ðŸ“„ Response: {response.text}")
         
         return response.status_code == 200
         
     except Exception as e:
-        print(f"❌ Request failed: {e}")
+        print(f"âŒ Request failed: {e}")
         return False
 
 def test_different_endpoints():
     """Test different API endpoints for comparison"""
-    print("\n🧪 Testing different endpoints")
+    print("\nðŸ§ª Testing different endpoints")
     
     token = fetch_jwt_token_from_azure()
     if not token:
@@ -163,24 +165,26 @@ def test_different_endpoints():
     for endpoint in endpoints:
         try:
             if endpoint["method"] == "GET":
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(endpoint["url"], headers=headers, timeout=10, verify=False)
             else:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.post(endpoint["url"], headers=headers, json=endpoint["payload"], timeout=30, verify=False)
             
-            print(f"🔗 {endpoint['url']}: {response.status_code}")
+            print(f"ðŸ”— {endpoint['url']}: {response.status_code}")
             if response.text and len(response.text) < 200:
                 print(f"   Response: {response.text}")
             
             results.append((endpoint["url"], response.status_code))
             
         except Exception as e:
-            print(f"❌ {endpoint['url']}: {e}")
+            print(f"âŒ {endpoint['url']}: {e}")
             results.append((endpoint["url"], "ERROR"))
     
     return results
 
 if __name__ == "__main__":
-    print("🔍 KoreNet Payload Validation Debugging")
+    print("ðŸ” KoreNet Payload Validation Debugging")
     print("=" * 60)
     
     success1 = test_minimal_payload()
@@ -190,18 +194,18 @@ if __name__ == "__main__":
     endpoint_results = test_different_endpoints()
     
     print("\n" + "=" * 60)
-    print("📊 PAYLOAD VALIDATION DEBUG RESULTS")
+    print("ðŸ“Š PAYLOAD VALIDATION DEBUG RESULTS")
     print("=" * 60)
     
-    print(f"Minimal payload: {'✅ SUCCESS' if success1 else '❌ FAILED'}")
-    print(f"Extended payload: {'✅ SUCCESS' if success2 else '❌ FAILED'}")
+    print(f"Minimal payload: {'âœ… SUCCESS' if success1 else 'âŒ FAILED'}")
+    print(f"Extended payload: {'âœ… SUCCESS' if success2 else 'âŒ FAILED'}")
     
     print("\nEndpoint accessibility:")
     for url, status in endpoint_results:
-        status_str = f"✅ {status}" if str(status).startswith('2') else f"❌ {status}"
+        status_str = f"âœ… {status}" if str(status).startswith('2') else f"âŒ {status}"
         print(f"  {url.split('/')[-1]}: {status_str}")
     
     if success1 or success2:
-        print("\n✅ Found working payload format - validation issue resolved")
+        print("\nâœ… Found working payload format - validation issue resolved")
     else:
-        print("\n❌ All payload formats failed - may need server-side execution")
+        print("\nâŒ All payload formats failed - may need server-side execution")
