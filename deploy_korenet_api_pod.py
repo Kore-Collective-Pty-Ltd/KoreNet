@@ -38,7 +38,7 @@ metadata:
   namespace: default
   labels:
     app: korenet-api
-    version: "4.5.2"
+    version: "7.7.7"
 spec:
   replicas: 1
   selector:
@@ -48,7 +48,7 @@ spec:
     metadata:
       labels:
         app: korenet-api
-        version: "4.5.2"
+        version: "7.7.7"
     spec:
       containers:
       - name: korenet-api
