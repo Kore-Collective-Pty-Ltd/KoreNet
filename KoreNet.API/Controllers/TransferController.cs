@@ -3717,7 +3717,7 @@ namespace KoreNet.API.Controllers
 
                 var nonLloydsCertificateFileName = $"s-moyo-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -4094,7 +4094,7 @@ namespace KoreNet.API.Controllers
 
                 var nonLloydsCertificateFileName = $"mensah-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(nonLloydsCertificateFileName, nonLloydsCertificateMarkdown.CertificateDocument);
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_mensah_completed", new
                 {
