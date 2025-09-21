@@ -457,8 +457,7 @@ namespace KoreOracle.Module.Services
             return response;
         }
 
-<<<<<<< HEAD
-        public async Task<RealWorldDataResponse> GetRealWorldDataAsync(KoreOracle.Module.Protos.RealWorldDataRequest request)
+        public async Task<RealWorldDataResponse> GetRealWorldDataAsync(RealWorldDataRequest request)
         {
             _logger.LogInformation("Processing real-world data request for {DataKoreId} of type {DataType}",
                 request.DataKoreId, request.DataType);
@@ -504,7 +503,6 @@ namespace KoreOracle.Module.Services
             return targetRate / baseRate;
         }
 
-<<<<<<< HEAD
         private async Task<(double CurrentPrice, double FairValue, double Volatility, List<PriceComponent> Components)> CalculateAssetPricing(AssetPricingRequest request)
         {
             await Task.Delay(100);
@@ -532,7 +530,6 @@ namespace KoreOracle.Module.Services
             return (currentPrice, fairValue, volatility, components);
         }
 
-<<<<<<< HEAD
         private async Task<(double YieldToMaturity, double Duration, double Convexity, string CreditRating, double DefaultProbability)> AnalyzeBondMaturity(BondMaturityRequest request)
         {
             await Task.Delay(75);
@@ -572,7 +569,6 @@ namespace KoreOracle.Module.Services
             return predictions;
         }
 
-<<<<<<< HEAD
         private async Task<List<DataPoint>> FetchRealWorldData(RealWorldDataRequest request)
         {
             await Task.Delay(150);
