@@ -1,0 +1,166 @@
+{
+  "kip_metadata": {
+    "report_type": "CATEGORY_COMPREHENSIVE_KIP_PACK",
+    "category": "Equity_Uganda",
+    "total_payments": 1,
+    "generated_at": "2025-09-21T12:24:44.301752",
+    "report_id": "EQUITY_UGANDA-KIP-PACK-20250921_122444",
+    "compliance_level": "COMPREHENSIVE_9_SECTION_CATEGORY",
+    "resync_id": "EQUITY_UGANDA-RESYNC-20250921122444"
+  },
+  "section_1_transaction_core": {
+    "category_summary": {
+      "category_name": "Equity_Uganda",
+      "total_payments": 1,
+      "total_value": {
+        "total_usd": "10,000,000 USD",
+        "total_zar": null,
+        "total_eur": null
+      },
+      "primary_swift": "EQBLUGKA",
+      "payment_types": [
+        "STANDARD_TRANSFER"
+      ]
+    },
+    "payments_detail": [
+      {
+        "name": "Equity Bank Uganda 10M USD with LICK",
+        "amount": "10,000,000 USD",
+        "account": "1560706447",
+        "swift": "EQBLUGKA",
+        "beneficiary": "Equity Bank Uganda",
+        "transaction_id": "Equity_Uganda-20250921122444-a514d195",
+        "status": "RESYNCED",
+        "kip_processed": true,
+        "executed_at": "2025-09-21T12:24:44.301677"
+      }
+    ],
+    "category_status": "FULLY_RESYNCED",
+    "resync_timestamp": "2025-09-21T12:24:44.301641"
+  },
+  "section_2_messaging_evidence": {
+    "category_resync_reference": "EQUITY_UGANDA-RESYNC-20250921122444",
+    "category_mt103_batch": "MT103-EQUITY_UGANDA-20250921_122444",
+    "category_pacs008_batch": "PACS008-EQUITY_UGANDA-20250921_122444",
+    "category_confirmation_batch": "CONF-EQUITY_UGANDA-20250921_122444",
+    "swift_network_reference": "SWIFT-EQUITY_UGANDA-20250921_122444"
+  },
+  "section_3_vault_evidence": {
+    "category_vault_sync": {
+      "sync_timestamp": "2025-09-21T12:24:44.301641",
+      "vault_category": "Equity_Uganda_INSTITUTIONAL_VAULT",
+      "sync_status": "COMPLETE"
+    },
+    "category_vault_certificates": [
+      "Equity_Uganda Institutional Vault Certificate",
+      "Equity_Uganda KIP Processing Certificate"
+    ],
+    "vault_pairing_evidence": {
+      "primary_vault": "Equity_Uganda Primary Vault",
+      "secondary_vault": "KoreNet Master Vault",
+      "pairing_timestamp": "2025-09-21T12:24:44.301641",
+      "pairing_status": "ACTIVE"
+    }
+  },
+  "section_4_compliance_approvals": {
+    "category_aml_screening": {
+      "status": "CLEARED",
+      "screening_id": "AML-EQUITY_UGANDA-20250921_122444",
+      "risk_score": "LOW_TO_MEDIUM",
+      "sanctions_check": "PASSED"
+    },
+    "regulatory_approvals": [
+      {
+        "authority": "Bank of Uganda",
+        "approval_reference": "BOU-EQUITY_UGANDA-20250921_122444",
+        "status": "APPROVED"
+      }
+    ],
+    "authorized_signatories": [
+      "General Benjii",
+      "BW Maiden",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ]
+  },
+  "section_5_ledger_notifications": {
+    "category_ledger_sync": {
+      "category_gl_sync": "COMPLETE",
+      "category_notification_sync": "COMPLETE",
+      "timestamp": "2025-09-21T12:24:44.301641"
+    },
+    "system_notifications": [
+      {
+        "type": "CATEGORY_RESYNC_COMPLETE",
+        "recipient": "treasury@korenet.vip",
+        "timestamp": "2025-09-21T12:24:44.301641",
+        "message": "Equity_Uganda category with 1 payments resynced"
+      }
+    ]
+  },
+  "section_6_traces": {
+    "category_l3_trace": {
+      "trace_id": "L3-EQUITY_UGANDA-20250921_122444",
+      "trace_coverage": "ALL_CATEGORY_PAYMENTS",
+      "trace_status": "COMPLETE"
+    },
+    "category_hummingbird_traces": {
+      "l1_hummingbird": "HB-L1-EQUITY_UGANDA-20250921_122444",
+      "l2_hummingbird": "HB-L2-EQUITY_UGANDA-20250921_122444",
+      "l3_hummingbird": "HB-L3-EQUITY_UGANDA-20250921_122444"
+    },
+    "category_sniffsniff_traces": {
+      "l1_sniffsniff": "SS-L1-EQUITY_UGANDA-20250921_122444",
+      "l2_sniffsniff": "SS-L2-EQUITY_UGANDA-20250921_122444",
+      "l3_sniffsniff": "SS-L3-EQUITY_UGANDA-20250921_122444"
+    }
+  },
+  "section_7_confirmations": {
+    "category_confirmation": {
+      "confirmation_id": "EQUITY_UGANDA-CONF-20250921_122444",
+      "payments_confirmed": 1,
+      "confirmation_status": "COMPLETE"
+    }
+  },
+  "section_8_assurance_anchors": {
+    "lick_notarization": {
+      "notary_id": "LICK-NOT-EQUITY_UGANDA-20250921_122444",
+      "notary_timestamp": "2025-09-21T12:24:44.301641",
+      "notarization_status": "COMPLETE"
+    },
+    "blockchain_anchor": {
+      "blockchain": "KoreChain",
+      "block_hash": "0xa4882d1923404c43a39aab11ebd72c86",
+      "anchor_timestamp": "2025-09-21T12:24:44.301641"
+    }
+  },
+  "section_9_protection_features": {
+    "anti_tampering": {
+      "hash_algorithm": "SHA-256",
+      "document_hash": "sha256:ea3979357ca041d3a9a10a8a5b3809d9",
+      "integrity_status": "PROTECTED"
+    },
+    "digital_signatures": [
+      {
+        "signatory": "General Benjii",
+        "signature": "RSA-SIG-GB-EQUITY_UGANDA-20250921_122444",
+        "timestamp": "2025-09-21T12:24:44.301641"
+      },
+      {
+        "signatory": "BW Maiden",
+        "signature": "RSA-SIG-BM-EQUITY_UGANDA-20250921_122444",
+        "timestamp": "2025-09-21T12:24:44.301641"
+      },
+      {
+        "signatory": "Kore Society Sovereign DAO Cooperative",
+        "signature": "RSA-SIG-KSDC-EQUITY_UGANDA-20250921_122444",
+        "timestamp": "2025-09-21T12:24:44.301641"
+      },
+      {
+        "signatory": "Notary Public",
+        "signature": "RSA-SIG-NP-EQUITY_UGANDA-20250921_122444",
+        "timestamp": "2025-09-21T12:24:44.301641"
+      }
+    ]
+  }
+}
