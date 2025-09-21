@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 import requests
 import json
 import sys
@@ -165,12 +161,6 @@ if __name__ == "__main__":
     else:
         print(f"\n❌ Vault creation failed")
         sys.exit(1)
-<<<<<<< HEAD
-||||||| merged common ancestors
-=======
-import requests
-import json
-import sys
 from datetime import datetime
 import urllib3
 
@@ -332,9 +322,3 @@ if __name__ == "__main__":
         else:
             print(f"\n❌ Transfer execution failed - no transaction hash")
             sys.exit(1)
-    else:
-        print(f"\n❌ Vault creation failed")
-        sys.exit(1)
->>>>>>> origin/main
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers

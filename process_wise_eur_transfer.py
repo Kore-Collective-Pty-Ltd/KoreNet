@@ -215,11 +215,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-||||||| merged common ancestors
-=======
-#!/usr/bin/env python3
-"""
-KoreNet Wise EUR Transfer Processing
 Process €7.777M EUR transfer to Luke Ly in Brussels via TRWIBEB1XXX
 """
 
@@ -431,7 +426,3 @@ def main():
     
     print()
     print("=" * 70)
-
-if __name__ == "__main__":
-    main()
->>>>>>> origin/main

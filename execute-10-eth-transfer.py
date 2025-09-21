@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 #!/usr/bin/env python3
 
 import requests
@@ -271,4 +270,3 @@ def main():
 
 if __name__ == "__main__":
     main()
->>>>>>> origin/main
