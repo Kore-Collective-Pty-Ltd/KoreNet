@@ -646,7 +646,6 @@ namespace KoreVaultDAO.Module.Services
         private readonly MLContext _mlContext;
         private readonly Dictionary<string, List<ProvenanceRecord>> _assetProvenance;
         private readonly Dictionary<string, BondToken> _bondTokens;
-    }
 
         public AssetTokenizationService(
             ILogger<AssetTokenizationService> logger,
@@ -665,10 +664,6 @@ namespace KoreVaultDAO.Module.Services
             _bondTokens = new Dictionary<string, BondToken>();
             _vouchers = new Dictionary<string, VoucherInfo>();
             _proposals = new Dictionary<string, GovernanceProposalInfo>();
-            _encryptionService = encryptionService;
-            _mlContext = new MLContext(seed: 0);
-            _tokenizedAssets = new Dictionary<string, AssetTokenizationResponse>();
-            _assetProvenance = new Dictionary<string, List<ProvenanceRecord>>();
         }
 
         public async Task<AssetTokenizationResponse> TokenizeAssetAsync(AssetTokenizationRequest request)
@@ -678,11 +673,6 @@ namespace KoreVaultDAO.Module.Services
 
             await _auditTrail.LogAsync("AssetTokenizationInitiated", new
             {
-            _logger.LogInformation("Tokenizing asset {AssetKoreId} of type {AssetType} with value {AssetValue} {AssetCurrency}", 
-                request.AssetKoreId, request.AssetType, request.AssetValue, request.AssetCurrency);
-
-            await _auditTrail.LogAsync("AssetTokenizationInitiated", new 
-            { 
                 TokenizationKoreId = request.TokenizationKoreId,
                 AssetKoreId = request.AssetKoreId,
                 AssetType = request.AssetType,
@@ -728,13 +718,11 @@ namespace KoreVaultDAO.Module.Services
             await _auditTrail.LogAsync("AssetTokenizationCompleted", new
             {
                 TokenizationKoreId = response.TokenizationKoreId,
-                TokenContractAddress = response.TokenContractAddress,
-                TotalTokens = response.TokensMinted,
-                TotalSupply = response.TokensMinted,
                 TokenContractAddress = contractAddress,
+                TotalTokens = response.TokensMinted,
+                TotalSupply = CalculateTotalSupply(request.AssetValue, request.AssetType),
                 TokenId = tokenId,
                 TokenizationStatus = "TOKENIZED",
-                TotalSupply = CalculateTotalSupply(request.AssetValue, request.AssetType),
                 BlockchainNetwork = blockchainNetwork,
                 CustodyProof = custodyProof,
                 TokenizationTimestamp = DateTime.UtcNow.ToString("O")
@@ -797,11 +785,6 @@ namespace KoreVaultDAO.Module.Services
 
             await _auditTrail.LogAsync("AssetCustodyRequest", new
             {
-            _logger.LogInformation("Managing asset custody for {AssetKoreId} with action {CustodyAction}", 
-                request.AssetKoreId, request.CustodyAction);
-
-            await _auditTrail.LogAsync("AssetCustodyRequest", new 
-            { 
                 CustodyKoreId = request.CustodyKoreId,
                 AssetKoreId = request.AssetKoreId,
                 CustodyAction = request.CustodyAction,
@@ -846,11 +829,6 @@ namespace KoreVaultDAO.Module.Services
 
             await _auditTrail.LogAsync("LiquidityFusionRequest", new
             {
-            _logger.LogInformation("Executing liquidity fusion from {SourceAssetKoreId} to {TargetAssetKoreId} for amount {Amount}", 
-                request.SourceAssetKoreId, request.TargetAssetKoreId, request.Amount);
-
-            await _auditTrail.LogAsync("LiquidityFusionRequest", new 
-            { 
                 FusionKoreId = request.FusionKoreId,
                 SourceAssetKoreId = request.SourceAssetKoreId,
                 TargetAssetKoreId = request.TargetAssetKoreId,
@@ -898,11 +876,6 @@ namespace KoreVaultDAO.Module.Services
 
             await _auditTrail.LogAsync("AssetProvenanceRequest", new
             {
-            _logger.LogInformation("Getting asset provenance for {AssetKoreId} with trace depth {TraceDepth}", 
-                request.AssetKoreId, request.TraceDepth);
-
-            await _auditTrail.LogAsync("AssetProvenanceRequest", new 
-            { 
                 ProvenanceKoreId = request.ProvenanceKoreId,
                 AssetKoreId = request.AssetKoreId,
                 TraceDepth = request.TraceDepth
@@ -1192,9 +1165,6 @@ namespace KoreVaultDAO.Module.Services
                     LiquidityPoolId = await CreateLiquidityPoolAsync(request)
                 };
 
-                await _auditTrail.LogAsync("AssetTokenization", new
-                {
-                    koreId,
                 await _auditTrail.LogAsync("AssetTokenization", new 
                 { 
                     koreId, 
