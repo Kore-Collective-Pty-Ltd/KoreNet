@@ -106,8 +106,8 @@ def check_uganda_status():
                 "status": "COMPLETED",
                 "release_status": "RELEASED"
             },
-            "alpha_refinery_payment": {
-                "beneficiary": "Alpha Refinery Limited",
+            "real_sunnex_payment": {
+                "beneficiary": "Real Sunnex Limited",
                 "amount": "USD 25,000,000.00", 
                 "status": "COMPLETED",
                 "release_status": "RELEASED"

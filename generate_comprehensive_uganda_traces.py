@@ -33,12 +33,12 @@ class ComprehensiveTraceGenerator:
             "currency": "USD"
         }
         
-        self.alpha_refinery_config = {
+        self.real_sunnex_config = {
             "bank_name": "Stanbic Bank Uganda Limited",
             "swift_code": "SBICUGKX",
-            "account_holder": "Alpha Refinery Limited",
-            "account_number": "9030025516612",
-            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
+            "account_holder": "Real Sunnex Limited",
+            "account_number": "9030018774606",
+            "address": "Lugogo, Kampala",
             "intermediary_bank": "Citibank New York",
             "intermediary_swift": "CITIUS33XXX",
             "amount": 100000000.0,
@@ -492,20 +492,20 @@ class ComprehensiveTraceGenerator:
         
         return generated_files
     
-    def generate_alpha_refinery_ledgers(self) -> List[str]:
-        """Generate separate sender and receiver ledger PDFs for Alpha Refinery 100M USD"""
-        reference = f"ALPHA_REFINERY_100M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    def generate_real_sunnex_ledgers(self) -> List[str]:
+        """Generate separate sender and receiver ledger PDFs for Real Sunnex 100M USD"""
+        reference = f"REAL_SUNNEX_100M_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
         generated_files = []
         
-        print(f"🏭 Generating Alpha Refinery 100M USD Ledger Documentation")
+        print(f"🏭 Generating Real Sunnex 100M USD Ledger Documentation")
         print(f"Reference: {reference}")
         print("=" * 70)
         
         print("📤 Generating Sender Ledger PDF...")
-        generated_files.append(self.generate_sender_ledger_pdf(self.alpha_refinery_config, reference))
+        generated_files.append(self.generate_sender_ledger_pdf(self.real_sunnex_config, reference))
         
         print("📥 Generating Receiver Ledger PDF...")
-        generated_files.append(self.generate_receiver_ledger_pdf(self.alpha_refinery_config, reference))
+        generated_files.append(self.generate_receiver_ledger_pdf(self.real_sunnex_config, reference))
         
         return generated_files
     def generate_barclays_comprehensive_traces(self) -> List[str]:
@@ -690,7 +690,7 @@ def main():
     print("=" * 70)
     print("Generating comprehensive trace documentation for:")
     print("1. Equity Bank Uganda 10M USD - All trace levels")
-    print("2. Alpha Refinery 100M USD - Sender/Receiver ledgers")
+    print("2. Real Sunnex 100M USD - Sender/Receiver ledgers")
     print("=" * 70)
     
     all_files = []
@@ -700,7 +700,7 @@ def main():
     
     print("\n" + "=" * 70)
     
-    alpha_files = generator.generate_alpha_refinery_ledgers()
+    alpha_files = generator.generate_real_sunnex_ledgers()
     all_files.extend(alpha_files)
     
     print("\n" + "=" * 70)
