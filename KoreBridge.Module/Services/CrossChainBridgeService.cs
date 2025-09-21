@@ -669,7 +669,5 @@ namespace KoreBridge.Module.Services
         {
             return (10.0, 1000000.0);
         }
-=======
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 }
