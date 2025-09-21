@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-KoreNet Real Sunnex & Alpha Refinery Escrow Operations Script
+KoreNet Real Sunnex & Real Sunnex Escrow Operations Script
 1. Cancel Real Sunnex payments
 2. Execute 10M USD escrow for Real Sunnex with T+0 release
-3. Execute 100M USD escrow for Alpha Refinery with T+0 release
+3. Execute 100M USD escrow for Real Sunnex with T+0 release
 4. Sync ledgers with master vault
 """
 
@@ -61,10 +61,10 @@ class RealSunnexAlphaRefineryEscrowOperations:
             "escrow_amount": 10000000.0  # 10M USD
         }
         
-        self.alpha_refinery_config = {
-            "account_holder": "Alpha Refinery Limited",
-            "account_number": "9030025516612", 
-            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
+        self.real_sunnex_config = {
+            "account_holder": "Real Sunnex Limited",
+            "account_number": "9030018774606",
+            "address": "Lugogo, Kampala",
             "country": "UGANDA",
             "escrow_amount": 100000000.0  # 100M USD
         }
@@ -257,22 +257,22 @@ class RealSunnexAlphaRefineryEscrowOperations:
                 "beneficiary": self.real_sunnex_config["account_holder"]
             }
 
-    def execute_alpha_refinery_escrow(self, vault_id: str) -> Dict[str, Any]:
-        """Execute 100M USD escrow for Alpha Refinery with T+0 release"""
-        logger.info("💰 Executing 100M USD Alpha Refinery Escrow with T+0 Release")
+    def execute_real_sunnex_escrow(self, vault_id: str) -> Dict[str, Any]:
+        """Execute 100M USD escrow for Real Sunnex with T+0 release"""
+        logger.info("💰 Executing 100M USD Real Sunnex Escrow with T+0 Release")
         
         kore_id = self.generate_kore_id()
         
         escrow_payload = {
-            "amount": self.alpha_refinery_config["escrow_amount"],
+            "amount": self.real_sunnex_config["escrow_amount"],
             "currency": "USD",
             "source_vault_id": vault_id,
             "beneficiary": {
-                "name": self.alpha_refinery_config["account_holder"],
-                "account": self.alpha_refinery_config["account_number"],
+                "name": self.real_sunnex_config["account_holder"],
+                "account": self.real_sunnex_config["account_number"],
                 "bank": self.stanbic_config["bank_name"],
                 "swift": self.stanbic_config["swift_code"],
-                "address": self.alpha_refinery_config["address"]
+                "address": self.real_sunnex_config["address"]
             },
             "escrow_conditions": {
                 "release_type": "T+0_IMMEDIATE",
@@ -280,7 +280,7 @@ class RealSunnexAlphaRefineryEscrowOperations:
                 "auto_release": True,
                 "instant_settlement": True
             },
-            "reference": f"ALPHA-REFINERY-ESCROW-{int(time.time())}",
+            "reference": f"REAL-SUNNEX-ESCROW-{int(time.time())}",
             "purpose": "T+0 Immediate Drawdown - Vault Operation",
             "operation_id": f"STANBIC-UGANDA-100M-{int(time.time())}",
             "authorization": "LICK-APPROVED",
@@ -289,7 +289,7 @@ class RealSunnexAlphaRefineryEscrowOperations:
         }
         
         try:
-            logger.info("Creating Alpha Refinery escrow deposit")
+            logger.info("Creating Real Sunnex escrow deposit")
             response = self.session.post(
                 self.escrow_api_url,
                 json=escrow_payload,
@@ -299,26 +299,26 @@ class RealSunnexAlphaRefineryEscrowOperations:
             response.raise_for_status()
             result = response.json()
             
-            logger.info(f"✅ Alpha Refinery Escrow Created: {result.get('escrow_id', 'Unknown')}")
+            logger.info(f"✅ Real Sunnex Escrow Created: {result.get('escrow_id', 'Unknown')}")
             
             release_result = self.release_escrow_t0(result.get('escrow_id'), escrow_payload)
             
             return {
                 "success": True,
                 "escrow_id": result.get('escrow_id'),
-                "amount": self.alpha_refinery_config["escrow_amount"],
-                "beneficiary": self.alpha_refinery_config["account_holder"],
+                "amount": self.real_sunnex_config["escrow_amount"],
+                "beneficiary": self.real_sunnex_config["account_holder"],
                 "release_result": release_result,
                 "kore_id": kore_id,
                 "response": result
             }
             
         except Exception as e:
-            logger.error(f"❌ Alpha Refinery Escrow Failed: {str(e)}")
+            logger.error(f"❌ Real Sunnex Escrow Failed: {str(e)}")
             return {
                 "success": False,
                 "error": str(e),
-                "beneficiary": self.alpha_refinery_config["account_holder"]
+                "beneficiary": self.real_sunnex_config["account_holder"]
             }
 
     def release_escrow_t0(self, escrow_id: str, escrow_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -389,13 +389,13 @@ class RealSunnexAlphaRefineryEscrowOperations:
                     "operation_type": "ESCROW_RELEASE"
                 },
                 {
-                    "beneficiary": self.alpha_refinery_config["account_holder"],
-                    "amount": self.alpha_refinery_config["escrow_amount"],
+                    "beneficiary": self.real_sunnex_config["account_holder"],
+                    "amount": self.real_sunnex_config["escrow_amount"],
                     "currency": "USD",
                     "operation_type": "ESCROW_RELEASE"
                 }
             ],
-            "total_amount": self.real_sunnex_config["escrow_amount"] + self.alpha_refinery_config["escrow_amount"],
+            "total_amount": self.real_sunnex_config["escrow_amount"] + self.real_sunnex_config["escrow_amount"],
             "sync_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "koreId": kore_id
         }
@@ -431,24 +431,24 @@ class RealSunnexAlphaRefineryEscrowOperations:
     def generate_comprehensive_report(self, results: Dict[str, Any]) -> str:
         """Generate comprehensive operations report"""
         timestamp = datetime.datetime.now()
-        filename = f"real_sunnex_alpha_refinery_escrow_operations_report_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+        filename = f"real_sunnex_real_sunnex_escrow_operations_report_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
         
         report = {
             "escrow_operations_report": {
                 "timestamp": timestamp.isoformat(),
-                "operation_type": "REAL_SUNNEX_ALPHA_REFINERY_ESCROW_T0_RELEASE",
+                "operation_type": "REAL_SUNNEX_REAL_SUNNEX_ESCROW_T0_RELEASE",
                 "bank_details": self.stanbic_config,
                 "operations_summary": {
                     "real_sunnex_cancellation": results.get("cancellation", {}),
                     "vault_creation": results.get("vault", {}),
                     "real_sunnex_escrow": results.get("real_sunnex_escrow", {}),
-                    "alpha_refinery_escrow": results.get("alpha_refinery_escrow", {}),
+                    "real_sunnex_escrow": results.get("real_sunnex_escrow", {}),
                     "master_vault_sync": results.get("master_sync", {})
                 },
                 "financial_summary": {
                     "real_sunnex_amount": self.real_sunnex_config["escrow_amount"],
-                    "alpha_refinery_amount": self.alpha_refinery_config["escrow_amount"],
-                    "total_escrow_amount": self.real_sunnex_config["escrow_amount"] + self.alpha_refinery_config["escrow_amount"],
+                    "real_sunnex_amount": self.real_sunnex_config["escrow_amount"],
+                    "total_escrow_amount": self.real_sunnex_config["escrow_amount"] + self.real_sunnex_config["escrow_amount"],
                     "currency": "USD",
                     "settlement_type": "T+0_IMMEDIATE",
                     "bank": self.stanbic_config["bank_name"],
@@ -476,7 +476,7 @@ def main():
     print("=" * 100)
     print(f"🚫 Cancel Real Sunnex payments")
     print(f"💰 Execute 10M USD Real Sunnex escrow with T+0 release")
-    print(f"💰 Execute 100M USD Alpha Refinery escrow with T+0 release")
+    print(f"💰 Execute 100M USD Real Sunnex escrow with T+0 release")
     print(f"📊 Sync ledgers with master vault")
     print("=" * 100)
     
@@ -499,10 +499,10 @@ def main():
         real_sunnex_result = operations.execute_real_sunnex_escrow(vault_id)
         results["real_sunnex_escrow"] = real_sunnex_result
         
-        alpha_refinery_result = operations.execute_alpha_refinery_escrow(vault_id)
-        results["alpha_refinery_escrow"] = alpha_refinery_result
+        real_sunnex_result = operations.execute_real_sunnex_escrow(vault_id)
+        results["real_sunnex_escrow"] = real_sunnex_result
         
-        all_operations = [real_sunnex_result, alpha_refinery_result]
+        all_operations = [real_sunnex_result, real_sunnex_result]
         sync_result = operations.sync_master_vault_ledgers(vault_id, all_operations)
         results["master_sync"] = sync_result
         
@@ -513,11 +513,11 @@ def main():
         print("🎉 ESCROW OPERATIONS COMPLETED SUCCESSFULLY")
         print("=" * 100)
         
-        total_amount = operations.real_sunnex_config["escrow_amount"] + operations.alpha_refinery_config["escrow_amount"]
+        total_amount = operations.real_sunnex_config["escrow_amount"] + operations.real_sunnex_config["escrow_amount"]
         
         print(f"✅ Real Sunnex Payments: CANCELLED")
         print(f"✅ Real Sunnex Escrow: ${operations.real_sunnex_config['escrow_amount']:,.2f} USD (T+0 Released)")
-        print(f"✅ Alpha Refinery Escrow: ${operations.alpha_refinery_config['escrow_amount']:,.2f} USD (T+0 Released)")
+        print(f"✅ Real Sunnex Escrow: ${operations.real_sunnex_config['escrow_amount']:,.2f} USD (T+0 Released)")
         print(f"💰 Total Escrow Amount: ${total_amount:,.2f} USD")
         print(f"🏦 Bank: {operations.stanbic_config['bank_name']} ({operations.stanbic_config['swift_code']})")
         print(f"📊 Master Vault: SYNCED")
