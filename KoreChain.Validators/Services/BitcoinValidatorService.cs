@@ -1266,7 +1266,6 @@ namespace KoreChain.Validators.Services
                 else
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-<<<<<<< HEAD
 
                     var transactionString = $"{toAddress}-{amount}-{timestamp}-BTC-BITCOIN-PRODUCTION-{_privateKey?.Substring(0, 8)}";
                     var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
@@ -1276,17 +1275,6 @@ namespace KoreChain.Validators.Services
                     {
                         toAddress,
                         amount,
-=======
-                    
-                    var transactionString = $"{toAddress}-{amount}-{timestamp}-BTC-BITCOIN-PRODUCTION-{_privateKey?.Substring(0, 8)}";
-                    var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(transactionString));
-                    var txHash = BitConverter.ToString(hash).Replace("-", "").ToLower();
-                    
-                    await _auditTrail.LogAsync("BitcoinValidatorRpcFailureFallback", new
-                    { 
-                        toAddress, 
-                        amount, 
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
                         txHash,
                         statusCode = response.StatusCode,
                         error = errorContent,

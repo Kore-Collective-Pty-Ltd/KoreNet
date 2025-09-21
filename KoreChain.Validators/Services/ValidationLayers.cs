@@ -318,35 +318,11 @@ namespace KoreChain.Validators.Services
         }
     }
 }
-||||||| 4d74ae1c
-using System;
-using System.Threading.Tasks;
-using System.Linq;
-using KoreChain.Validators.Types;
-using Microsoft.Extensions.Logging;
-using Common.Fabric.Security;
-
-namespace KoreChain.Validators.Services
-{
-    public class SyntaxValidationLayer : IValidationLayer
-    {
-        private readonly ILogger _logger;
-        public string LayerName => "Syntax Validation";
-        public int Priority => 1;
-
-        public SyntaxValidationLayer(ILogger logger)
-        {
-            _logger = logger;
-        }
 
         public async Task<ValidationResult> ValidateBlockAsync(Block block)
         {
             var result = new ValidationResult();
-<<<<<<< HEAD
-
-=======
             
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             if (block == null)
             {
                 result.Errors.Add("Block cannot be null");

@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Grpc.Net.Client;
+using Common.Fabric.Clients;
 using KoreNet.Fabric;
 
 namespace Common.Fabric.Clients
