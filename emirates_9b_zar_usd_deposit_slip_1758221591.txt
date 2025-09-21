@@ -13,7 +13,7 @@ Reference: EMIRATES-9B-ZAR-USD-T0
 ACCOUNT DETAILS
 ===============
 Account Holder: KHADIJA ISLAM PERFUME TRADING L.L.C
-Account Number: 370850151710**2
+Account Number: 3708501517102
 IBAN: AE100340003708501517102
 Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
 SWIFT Code: MEBLAEADXXX
@@ -44,7 +44,7 @@ VERIFICATION
 ✓ Source Amount Verified: ZAR 9,000,000,000.00
 ✓ Conversion Rate Applied: 18.5
 ✓ Converted Amount: USD 486,486,486.49
-✓ Account Verified: 370850151710**2
+✓ Account Verified: 3708501517102
 ✓ Settlement Confirmed: T+0
 ✓ Deposit Completed: IMMEDIATE
 
