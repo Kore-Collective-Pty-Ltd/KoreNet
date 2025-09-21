@@ -24,7 +24,7 @@ Transaction Status:
 
 SSI (Standing Settlement Instructions):
 - Beneficiary: KHADIJA ISLAM PERFUME TRADING L.L.C
-- Account: 370850151710**2
+- Account: 3708501517102
 - IBAN: AE100340003708501517102
 - Bank: EMIRATES ISLAMIC BANK (P.J.S.C)
 - SWIFT: MEBLAEADXXX
@@ -84,7 +84,7 @@ Local IDs:
 Vault Pairings:
 - Source Vault: FNB-ZAR-Vault
 - Destination Vault: Emirates-USD-Vault
-- Paired Accounts: Company Account (370850151710**2)
+- Paired Accounts: Company Account (3708501517102)
 - Escrow Accounts: PRESERVED
 
 SECTION 4: COMPLIANCE & APPROVALS
@@ -125,7 +125,7 @@ Source General Ledger:
 - Status: RECONCILED
 
 Destination General Ledger:
-- Account: 370850151710**2
+- Account: 3708501517102
 - Credit: USD 486,486,486.49
 - Balance: UPDATED
 - Status: RECONCILED
