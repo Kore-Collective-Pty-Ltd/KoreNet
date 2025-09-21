@@ -25,7 +25,6 @@ namespace KoreChain.Validators.Services
         Task<ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency);
         Task<ValidatorTransactionResult> ValidateTransactionAsync(string txHash);
         Task<bool> IsValidatorRunningAsync();
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
     }
 
     public class BitcoinValidatorService : IBitcoinValidatorService
@@ -39,7 +38,6 @@ namespace KoreChain.Validators.Services
         private readonly string _network;
         private readonly int _feeRate;
         private readonly string _mempoolApiUrl;
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 
         public BitcoinValidatorService(IAuditTrail auditTrail, IConfiguration configuration, IEncryptionService encryption)
         {
@@ -48,8 +46,6 @@ namespace KoreChain.Validators.Services
             _encryption = encryption;
             _httpClient = new HttpClient();
 
-            
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
             _nodeUrl = _configuration["KoreChain:Validators:Bitcoin:NodeUrl"] ?? "https://bitcoin-mainnet.public.blastapi.io";
             _privateKey = _configuration["KoreChain:Validators:Bitcoin:PrivateKey"];
             _network = _configuration["KoreChain:Validators:Bitcoin:Network"] ?? "mainnet";
@@ -57,11 +53,7 @@ namespace KoreChain.Validators.Services
             _mempoolApiUrl = _configuration["KoreChain:Validators:Bitcoin:MempoolApiUrl"] ?? "https://mempool.space/api";
         }
 
-        public async Task<KoreChain.Validators.Types.ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency)
-        }
-
         public async Task<ValidatorTransactionResult> CreateBitcoinTransactionAsync(string toAddress, double amount, string currency)
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
         {
             try
             {
