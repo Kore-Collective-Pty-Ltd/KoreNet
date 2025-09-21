@@ -289,11 +289,11 @@
       "current_version": "7.7.7"
     },
     {
-      "name": "stripe-webhook",
-      "container_name": "stripe-webhook-service",
+      "name": "stripehook",
+      "container_name": "stripehook-service",
       "kubernetes_namespace": "korenet",
-      "ingress": "stripe-webhook.korenet.cloud",
-      "dockerfile": "charts/stripe-webhook/Dockerfile",
+      "ingress": "stripehook.korenet.cloud",
+      "dockerfile": "charts/stripehook/Dockerfile",
       "current_version": "7.7.7"
     },
     {

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Generate consolidated PDFs for ABSA payments with MT103, OTT, and PACS.008
 Handles both 30M and 133M ZAR transfers to Marjorie Bingham Attorneys
@@ -333,11 +333,11 @@ ABSA BANK TRUST FACILITIES
         
         compliance_data = [
             ['Check Type', 'Status', 'Details'],
-            ['AML Screening', '✅ PASSED', 'Beneficiary cleared against sanctions lists'],
-            ['Trust Account Validation', '✅ PASSED', 'Trust account verified for attorney firm operations'],
-            ['Large Value Approval', '✅ PASSED', f'{amount/1000000:.0f}M ZAR settlement approved by authorized signatories'],
-            ['SARB Compliance', '✅ PASSED', 'South African Reserve Bank regulations compliance verified'],
-            ['Attorney Trust Rules', '✅ PASSED', 'Legal profession trust account rules compliance verified']
+            ['AML Screening', 'âœ… PASSED', 'Beneficiary cleared against sanctions lists'],
+            ['Trust Account Validation', 'âœ… PASSED', 'Trust account verified for attorney firm operations'],
+            ['Large Value Approval', 'âœ… PASSED', f'{amount/1000000:.0f}M ZAR settlement approved by authorized signatories'],
+            ['SARB Compliance', 'âœ… PASSED', 'South African Reserve Bank regulations compliance verified'],
+            ['Attorney Trust Rules', 'âœ… PASSED', 'Legal profession trust account rules compliance verified']
         ]
         
         compliance_table = Table(compliance_data, colWidths=[2.5*inch, 1.5*inch, 4*inch])
@@ -384,25 +384,26 @@ ABSA BANK TRUST FACILITIES
                 json=transfer_request,
                 headers=self.headers,
                 timeout=30,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 verify=False
             )
             
             if response.status_code == 200:
                 result = response.json()
-                print(f"✅ ABSA {amount/1000000:.0f}M ZAR Trust Transfer Successfully Processed")
+                print(f"âœ… ABSA {amount/1000000:.0f}M ZAR Trust Transfer Successfully Processed")
                 print(f"Transfer ID: {result.get('transactionId')}")
                 print(f"Amount: ZAR {amount:,.2f}")
                 print(f"Beneficiary: {beneficiary_name}")
                 print(f"Account: {account_number}")
                 return result
             else:
-                print(f"❌ ABSA transfer failed: {response.status_code} - {response.text}")
-                print(f"📄 Generating PDF documentation despite API failure...")
+                print(f"âŒ ABSA transfer failed: {response.status_code} - {response.text}")
+                print(f"ðŸ“„ Generating PDF documentation despite API failure...")
                 return {"transactionId": f"MOCK-{int(datetime.datetime.now().timestamp())}", "status": "MOCK_SUCCESS"}
                 
         except requests.exceptions.RequestException as e:
-            print(f"❌ Network error: {str(e)}")
-            print(f"📄 Generating PDF documentation despite API failure...")
+            print(f"âŒ Network error: {str(e)}")
+            print(f"ðŸ“„ Generating PDF documentation despite API failure...")
             return {"transactionId": f"MOCK-{int(datetime.datetime.now().timestamp())}", "status": "MOCK_SUCCESS"}
 
     def generate_consolidated_pdf(self, amount, beneficiary_name, account_number) -> str:
@@ -483,10 +484,10 @@ def main():
                 transfer['account']
             )
             
-            print(f"✅ Generated consolidated PDF: {pdf_file}")
-            print(f"📄 Contains: MT103 + OTT + PACS.008 + Deep Ledger Trace + Compliance")
+            print(f"âœ… Generated consolidated PDF: {pdf_file}")
+            print(f"ðŸ“„ Contains: MT103 + OTT + PACS.008 + Deep Ledger Trace + Compliance")
         else:
-            print(f"❌ Payment processing failed: {result}")
+            print(f"âŒ Payment processing failed: {result}")
         
         print("-" * 80)
         print()

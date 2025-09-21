@@ -3,27 +3,19 @@ import requests
 import json
 import jwt
 import datetime
-<<<<<<< HEAD
 import os
 from typing import Dict, Any
 
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing")
-=======
-from typing import Dict, Any
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
 
-<<<<<<< HEAD
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
     API_BASE_URL = "http://localhost:8081/api"
-=======
-API_BASE_URL = "https://api.korenet.cloud/api/transfer"
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+
 
 def generate_jwt_token() -> str:
     """Generate a JWT token for authentication"""
@@ -62,11 +54,8 @@ def make_transfer_request(endpoint: str, payload: Dict[str, Any]) -> Dict[str, A
         }
     ]
     
-<<<<<<< HEAD
     url = f"{API_BASE_URL}/transfer/{endpoint}"
-=======
-    url = f"{API_BASE_URL}/{endpoint}"
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+
     
     for approach in approaches:
         try:
@@ -95,21 +84,13 @@ def make_transfer_request(endpoint: str, payload: Dict[str, Any]) -> Dict[str, A
 def test_api_connectivity():
     """Test basic API connectivity"""
     try:
-<<<<<<< HEAD
         health_response = requests.get(API_BASE_URL.replace("/api", "") + "/health", timeout=10)
         print(f"Health check: {health_response.status_code}")
         
         test_urls = [
             f"{API_BASE_URL}/transfer/nedbank-from-vault",
             f"{API_BASE_URL}/transfer/capitec-from-vault"
-=======
-        health_response = requests.get("https://api.korenet.cloud/health", timeout=10)
-        print(f"Health check: {health_response.status_code}")
-        
-        test_urls = [
-            "https://api.korenet.cloud/api/transfer/nedbank-from-vault",
-            "https://api.korenet.cloud/api/transfer/capitec-from-vault"
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+
         ]
         
         for url in test_urls:
@@ -196,7 +177,6 @@ def main():
     }
     
     wise_payload = {
-<<<<<<< HEAD
         "VaultId": "02072501-0011-2345-wise-000f10fa0001",
         "BankAccountId": "458148146692943",
         "Amount": 50.00,
@@ -205,15 +185,7 @@ def main():
         "SwiftCode": "TRWIBEB1XXX",
         "BeneficiaryName": "infiinnitepowersystemsllc",
         "WiseApiToken": os.getenv("WiseBusiness__ApiToken") or os.getenv("WISE_BUSINESS_API_TOKEN") or ""
-=======
-        "vaultId": "",
-        "bankAccountId": "BE14 9670 5665 0083",
-        "amount": 7777777.77,
-        "currency": "EUR",
-        "signers": ["Bryan Maiden"],
-        "swiftCode": "TRWIBEB1XXX",
-        "beneficiaryName": "LUKE LY"
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+
     }
     
     results = []
@@ -271,15 +243,10 @@ def main():
         print(f"❌ FAILED: Status {result['status_code']}, Error: {result['error']}")
     
     print("\n💸 Executing Wise Transfer...")
-<<<<<<< HEAD
     print(f"\nWise Transfer: Account {wise_payload['BankAccountId']}")
     result = make_transfer_request("straight-bank-transfer", wise_payload)
     results.append(('Wise', 1, wise_payload['BankAccountId'], result))
-=======
-    print(f"\nWise Transfer: Account {wise_payload['bankAccountId']}")
-    result = make_transfer_request("straight-bank-transfer", wise_payload)
-    results.append(('Wise', 1, wise_payload['bankAccountId'], result))
->>>>>>> origin/devin/1751987623-production-blockchain-transfers
+
     
     if result['success']:
         print(f"✅ SUCCESS: {result['response']}")
@@ -315,3 +282,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

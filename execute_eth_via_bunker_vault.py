@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute 10 ETH transfer using KoreNet BunkerVaultController
 Real blockchain operations via Ethereum Reserve Vault
@@ -69,16 +69,17 @@ def get_auth_headers():
 def check_bunker_vault_status():
     """Check BunkerVault status and ETH availability"""
     try:
-        print("🏦 Checking BunkerVault status...")
+        print("ðŸ¦ Checking BunkerVault status...")
         
         endpoint = f"{API_BASE_URL}/api/bunkervault/status"
         headers = get_auth_headers()
         
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         response = requests.get(endpoint, headers=headers, timeout=30, verify=False)
         
         if response.status_code == 200:
             status_data = response.json()
-            print("✅ BunkerVault Status Check Passed")
+            print("âœ… BunkerVault Status Check Passed")
             
             bunkers = status_data.get('bunkers', [])
             eth_bunker = next((b for b in bunkers if b.get('asset') == 'ETH'), None)
@@ -90,41 +91,41 @@ def check_bunker_vault_status():
                 print(f"   Status: {eth_bunker.get('status')}")
                 
                 if eth_bunker.get('quantity', 0) >= AMOUNT:
-                    print(f"✅ Sufficient ETH available for {AMOUNT} ETH transfer")
+                    print(f"âœ… Sufficient ETH available for {AMOUNT} ETH transfer")
                     return True
                 else:
-                    print(f"❌ Insufficient ETH: {eth_bunker.get('quantity')} < {AMOUNT}")
+                    print(f"âŒ Insufficient ETH: {eth_bunker.get('quantity')} < {AMOUNT}")
                     return False
             else:
-                print("❌ No ETH bunker found")
+                print("âŒ No ETH bunker found")
                 return False
         else:
-            print(f"❌ Status check failed with status: {response.status_code}")
+            print(f"âŒ Status check failed with status: {response.status_code}")
             return False
             
     except RequestException as e:
-        print(f"❌ Failed to check BunkerVault status: {e}")
+        print(f"âŒ Failed to check BunkerVault status: {e}")
         return False
 
 def execute_eth_transfer_via_bunker():
     """Execute 10 ETH transfer using BunkerVaultController"""
     
     print("=" * 80)
-    print("🏦 KoreNet BunkerVaultController ETH Transfer")
+    print("ðŸ¦ KoreNet BunkerVaultController ETH Transfer")
     print("=" * 80)
     print()
     
     if not check_bunker_vault_status():
-        print("❌ BunkerVault status check failed. Cannot proceed with transfer.")
+        print("âŒ BunkerVault status check failed. Cannot proceed with transfer.")
         return False, None
     
     print()
-    print("🚀 Executing 10 ETH transfer via BunkerVaultController...")
-    print(f"⏰ Timestamp: {datetime.utcnow().isoformat()}Z")
-    print(f"🎯 Target Address: {TARGET_ADDRESS}")
-    print(f"💰 Amount: {AMOUNT} {CURRENCY}")
-    print(f"🏦 Source: Ethereum Reserve Vault")
-    print(f"🌐 Network: Ethereum Mainnet")
+    print("ðŸš€ Executing 10 ETH transfer via BunkerVaultController...")
+    print(f"â° Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
+    print(f"ðŸ’° Amount: {AMOUNT} {CURRENCY}")
+    print(f"ðŸ¦ Source: Ethereum Reserve Vault")
+    print(f"ðŸŒ Network: Ethereum Mainnet")
     print()
     
     endpoint = f"{API_BASE_URL}/api/bunkervault/command"
@@ -139,24 +140,25 @@ def execute_eth_transfer_via_bunker():
     headers = get_auth_headers()
     
     try:
-        print(f"🔗 Sending request to: {endpoint}")
-        print(f"📦 Payload: {json.dumps(bunker_payload, indent=2)}")
+        print(f"ðŸ”— Sending request to: {endpoint}")
+        print(f"ðŸ“¦ Payload: {json.dumps(bunker_payload, indent=2)}")
         
         response = requests.post(
             endpoint,
             json=bunker_payload,
             headers=headers,
             timeout=120,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
-        print(f"📡 Response Status: {response.status_code}")
-        print(f"📋 Response Headers: {dict(response.headers)}")
+        print(f"ðŸ“¡ Response Status: {response.status_code}")
+        print(f"ðŸ“‹ Response Headers: {dict(response.headers)}")
         
         if response.status_code == 200:
             result = response.json()
-            print("✅ ETH Transfer via BunkerVaultController Successful!")
-            print("📋 Transaction Details:")
+            print("âœ… ETH Transfer via BunkerVaultController Successful!")
+            print("ðŸ“‹ Transaction Details:")
             print(f"   Full Response: {json.dumps(result, indent=2)}")
             
             success = result.get('Success') or result.get('success', True)
@@ -175,27 +177,27 @@ def execute_eth_transfer_via_bunker():
             
             if success and tx_hash:
                 print()
-                print(f"🔍 Transaction Hash: {tx_hash}")
-                print(f"🔗 Etherscan: https://etherscan.io/tx/{tx_hash}")
-                print(f"🌐 KoreNet Explorer: https://explorer.korenet.cloud/tx/{tx_hash}")
+                print(f"ðŸ” Transaction Hash: {tx_hash}")
+                print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
+                print(f"ðŸŒ KoreNet Explorer: https://explorer.korenet.cloud/tx/{tx_hash}")
                 
                 print()
                 print("=" * 80)
-                print("🎉 ETH TRANSFER VIA BUNKERVAULTCONTROLLER COMPLETED!")
-                print(f"📝 Transaction Hash: {tx_hash}")
-                print(f"🏭 Production Mode: True")
-                print(f"🌐 Ethereum Mainnet: True")
-                print(f"⚙️ Service: BunkerVaultController.ExecuteBunkerCommand")
-                print(f"🏦 Source Vault: Ethereum Reserve Vault")
+                print("ðŸŽ‰ ETH TRANSFER VIA BUNKERVAULTCONTROLLER COMPLETED!")
+                print(f"ðŸ“ Transaction Hash: {tx_hash}")
+                print(f"ðŸ­ Production Mode: True")
+                print(f"ðŸŒ Ethereum Mainnet: True")
+                print(f"âš™ï¸ Service: BunkerVaultController.ExecuteBunkerCommand")
+                print(f"ðŸ¦ Source Vault: Ethereum Reserve Vault")
                 print("=" * 80)
                 
                 return True, result
             else:
-                print(f"❌ Transfer failed: {error}")
+                print(f"âŒ Transfer failed: {error}")
                 return False, result
                 
         elif response.status_code == 401:
-            print("❌ Authentication failed - JWT token invalid or expired")
+            print("âŒ Authentication failed - JWT token invalid or expired")
             try:
                 error_data = response.json()
                 print(f"Auth error details: {json.dumps(error_data, indent=2)}")
@@ -204,7 +206,7 @@ def execute_eth_transfer_via_bunker():
             return False, None
             
         else:
-            print(f"❌ Transfer failed with status {response.status_code}")
+            print(f"âŒ Transfer failed with status {response.status_code}")
             try:
                 error_data = response.json()
                 print(f"Error details: {json.dumps(error_data, indent=2)}")
@@ -213,7 +215,7 @@ def execute_eth_transfer_via_bunker():
             return False, None
                 
     except RequestException as e:
-        print(f"❌ Failed to connect to {endpoint}: {e}")
+        print(f"âŒ Failed to connect to {endpoint}: {e}")
         return False, None
 
 def verify_transaction_on_blockchain(tx_hash):
@@ -222,7 +224,7 @@ def verify_transaction_on_blockchain(tx_hash):
         return False
     
     try:
-        print(f"\n🔍 Verifying transaction {tx_hash} on Ethereum blockchain...")
+        print(f"\nðŸ” Verifying transaction {tx_hash} on Ethereum blockchain...")
         
         verify_endpoints = [
             f"{API_BASE_URL}/api/blockchain/verify/{tx_hash}",
@@ -234,11 +236,12 @@ def verify_transaction_on_blockchain(tx_hash):
         
         for endpoint in verify_endpoints:
             try:
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
                 response = requests.get(endpoint, headers=headers, timeout=30, verify=False)
                 
                 if response.status_code == 200:
                     verification = response.json()
-                    print("✅ Transaction verified via KoreNet")
+                    print("âœ… Transaction verified via KoreNet")
                     print(f"   Status: {verification.get('status', 'Unknown')}")
                     print(f"   Confirmations: {verification.get('confirmations', 'Unknown')}")
                     print(f"   Block Number: {verification.get('blockNumber', 'Unknown')}")
@@ -246,20 +249,20 @@ def verify_transaction_on_blockchain(tx_hash):
             except:
                 continue
         
-        print("⏳ Transaction submitted to blockchain - verification pending")
-        print("🔗 Check status at: https://etherscan.io/tx/" + tx_hash)
+        print("â³ Transaction submitted to blockchain - verification pending")
+        print("ðŸ”— Check status at: https://etherscan.io/tx/" + tx_hash)
         return True
         
     except Exception as e:
-        print(f"⚠️ Verification check failed: {e}")
-        print("🔗 Manual verification: https://etherscan.io/tx/" + tx_hash)
+        print(f"âš ï¸ Verification check failed: {e}")
+        print("ðŸ”— Manual verification: https://etherscan.io/tx/" + tx_hash)
         return True
 
 def main():
     """Main execution function"""
     
-    print("🚀 Starting KoreNet BunkerVaultController ETH Transfer")
-    print(f"📅 Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print("ðŸš€ Starting KoreNet BunkerVaultController ETH Transfer")
+    print(f"ðŸ“… Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
     
     success, result = execute_eth_transfer_via_bunker()
@@ -287,26 +290,26 @@ def main():
         with open(filename, 'w') as f:
             json.dump(transaction_record, f, indent=2)
         
-        print(f"\n💾 Transaction record saved: {filename}")
+        print(f"\nðŸ’¾ Transaction record saved: {filename}")
         
         print("\n" + "=" * 80)
-        print("🎯 TRANSACTION SUMMARY")
+        print("ðŸŽ¯ TRANSACTION SUMMARY")
         print("=" * 80)
-        print(f"✅ Status: SUCCESS")
-        print(f"💰 Amount: {AMOUNT} ETH")
-        print(f"🎯 Recipient: {TARGET_ADDRESS}")
-        print(f"📝 Transaction Hash: {tx_hash}")
-        print(f"🏦 Source: Ethereum Reserve Vault")
-        print(f"⚙️ Service: BunkerVaultController")
-        print(f"🌐 Network: Ethereum Mainnet")
-        print(f"🔗 Etherscan: https://etherscan.io/tx/{tx_hash}")
+        print(f"âœ… Status: SUCCESS")
+        print(f"ðŸ’° Amount: {AMOUNT} ETH")
+        print(f"ðŸŽ¯ Recipient: {TARGET_ADDRESS}")
+        print(f"ðŸ“ Transaction Hash: {tx_hash}")
+        print(f"ðŸ¦ Source: Ethereum Reserve Vault")
+        print(f"âš™ï¸ Service: BunkerVaultController")
+        print(f"ðŸŒ Network: Ethereum Mainnet")
+        print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
         print("=" * 80)
         
         return True
     else:
-        print("\n💥 ETH TRANSFER VIA BUNKERVAULTCONTROLLER FAILED!")
-        print("🔧 Check the error details above")
-        print("🔍 Possible issues:")
+        print("\nðŸ’¥ ETH TRANSFER VIA BUNKERVAULTCONTROLLER FAILED!")
+        print("ðŸ”§ Check the error details above")
+        print("ðŸ” Possible issues:")
         print("   - JWT authentication failed")
         print("   - Insufficient ETH in Ethereum Reserve Vault")
         print("   - ProductionBlockchainService NotImplementedException")

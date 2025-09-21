@@ -1,0 +1,39 @@
+{
+  "name": "korenet-blockchain",
+  "version": "7.7.7",
+  "description": "KoreNet Blockchain Treasury Management System",
+  "main": "scripts/deploy.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy:testnet": "hardhat run --network polygon-mumbai scripts/deploy.js",
+    "deploy:mainnet": "hardhat run --network polygon scripts/deploy.js",
+    "deploy:ethereum": "hardhat run --network ethereum scripts/deploy.js",
+    "deploy:bsc": "hardhat run --network bsc scripts/deploy.js",
+    "transfer-ownership": "hardhat run scripts/setOwner.js",
+    "deploy-split": "hardhat run scripts/deploy-split.js",
+    "test": "hardhat test",
+    "verify": "hardhat verify",
+    "node": "hardhat node",
+    "clean": "hardhat clean"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git"
+  },
+  "author": "Kore Collective",
+  "license": "MIT",
+  "devDependencies": {
+    "hardhat": "^2.19.0",
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "@nomicfoundation/hardhat-ethers": "^3.0.0",
+    "ethers": "^6.8.0",
+    "@openzeppelin/contracts": "^5.0.0",
+    "@openzeppelin/hardhat-upgrades": "^3.0.0",
+    "dotenv": "^16.3.1",
+    "chai": "^4.3.0",
+    "mocha": "^10.2.0"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts-upgradeable": "^5.0.0"
+  }
+}

@@ -8,7 +8,7 @@ korenet-api:
   enabled: true
   replicaCount: 1
 
-treasury-module:
+treasury:
   enabled: true
   replicaCount: 1
 
@@ -27,23 +27,23 @@ fabric-data:
   enabled: false
 controlcenter:
   enabled: false
-koreid-module:
+koreid:
   enabled: false
-korepulse-module:
+korepulse:
   enabled: false
-korevalues-module:
+korevalues:
   enabled: false
-lick-module:
+lick:
   enabled: false
-stablecoin-module:
+stablecoin:
   enabled: false
-koredoctor-module:
+koredoctor:
   enabled: false
-koreoracle-module:
+koreoracle:
   enabled: false
-korebridge-module:
+korebridge:
   enabled: false
-korerouter-module:
+korerouter:
   enabled: false
 paylockx-monitor:
   enabled: false

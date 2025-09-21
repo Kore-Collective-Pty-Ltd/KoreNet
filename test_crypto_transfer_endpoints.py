@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Test crypto-transfer endpoints to investigate 401 authorization errors
 """
@@ -44,6 +44,7 @@ def test_crypto_transfer_endpoint(endpoint_path, use_auth=False):
             json=test_data,
             headers=headers,
             timeout=15,
+# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
             verify=False
         )
         
@@ -90,13 +91,13 @@ def main():
         auth_status = "WITH AUTH" if result["needs_auth"] else "NO AUTH"
         
         if status == 200:
-            print(f"✅ {endpoint} ({auth_status}): SUCCESS")
+            print(f"âœ… {endpoint} ({auth_status}): SUCCESS")
         elif status == 401:
-            print(f"❌ {endpoint} ({auth_status}): 401 UNAUTHORIZED")
+            print(f"âŒ {endpoint} ({auth_status}): 401 UNAUTHORIZED")
         elif status is None:
-            print(f"💥 {endpoint} ({auth_status}): CONNECTION ERROR")
+            print(f"ðŸ’¥ {endpoint} ({auth_status}): CONNECTION ERROR")
         else:
-            print(f"⚠️ {endpoint} ({auth_status}): {status}")
+            print(f"âš ï¸ {endpoint} ({auth_status}): {status}")
     
     print(f"\n{'='*60}")
     print("ALTERNATIVE ENDPOINT SUGGESTIONS")
@@ -104,11 +105,11 @@ def main():
     
     working_endpoints = [r for r in results if r["status_code"] == 200]
     if working_endpoints:
-        print("✅ Working endpoints found:")
+        print("âœ… Working endpoints found:")
         for endpoint in working_endpoints:
             print(f"  - {endpoint['endpoint']}")
     else:
-        print("❌ No working endpoints found")
+        print("âŒ No working endpoints found")
         print("Suggestions:")
         print("  1. Check JWT token validity")
         print("  2. Verify authorization policies")
