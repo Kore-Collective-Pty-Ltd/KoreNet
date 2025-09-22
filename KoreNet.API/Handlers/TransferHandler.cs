@@ -609,7 +609,7 @@ namespace KoreNet.API.Handlers
                 _transferStatuses[transferId].Status = "Completed";
                 _transferStatuses[transferId].CompletedAt = DateTime.UtcNow;
 
-                return new TransferResult { Success = true, TransferId = transferId, ExtractionResult = extractionResult };
+                return new TransferResult { Success = true, TransferId = transferId, ExtractionResult = extractionResult.ToString() };
             }
             catch (Exception ex)
             {
@@ -2511,7 +2511,13 @@ namespace KoreNet.API.Handlers
                 Amount = request.Amount,
                 Currency = request.Currency
             };
-            var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(wiseServiceRequest, CancellationToken.None);
+            var wiseBeneficiaryReq = new Services.WiseBeneficiaryRequest
+            {
+                Amount = wiseServiceRequest.Amount,
+                Currency = wiseServiceRequest.Currency,
+                Reference = wiseServiceRequest.Reference
+            };
+            var exec = await _wiseBusinessService.TransferToBeneficiaryAsync(wiseBeneficiaryReq, CancellationToken.None);
             if (!exec.Success)
             {
                 await _auditTrail.LogAsync("WiseGbpExecutionFailed", new { koreId, error = exec.Error });
