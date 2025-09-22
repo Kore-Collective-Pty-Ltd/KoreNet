@@ -1763,7 +1763,7 @@ namespace KoreNet.API.Controllers
             {
                 var pairingId = await _transferHandler.PairBankAccountAsync(
                     request.VaultId ?? Guid.Empty,
-                    request.BankAccountId ?? request.AccountNumber ?? Guid.Empty.ToString(),
+                    request.BankAccountId ?? request.AccountNumber ?? "",
                     request.BankName,
                     request.SwiftCode);
 
@@ -2427,7 +2427,7 @@ namespace KoreNet.API.Controllers
 
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
                 var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
-                    bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName, "SBZAZAJJ", "Standard Bank", "331436965", "051001");
+                    bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName);
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var mt103Ref = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
                 var callGuide = guides.BuildCallGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", mt103Ref);
@@ -2520,7 +2520,7 @@ namespace KoreNet.API.Controllers
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
                 var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
-                    bondId, certificateId, DateTime.UtcNow, beneficiaryName, "SBZAZAJJ", "Standard Bank", "331436965", "051001");
+                    bondId, certificateId, DateTime.UtcNow, beneficiaryName);
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var callGuide = guides.BuildCallGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", null);
                 var verifyGuide = guides.BuildVerifyGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", meta?.LickHash ?? "", null);
@@ -5037,7 +5037,7 @@ namespace KoreNet.API.Controllers
                     Reference = $"Bryan Maiden FNB Drawdown {transferId} - T+0 Immediate Settlement - Bond Invoice Payment Approved"
                 };
 
-                var transferResult = await _transferHandler.ProcessFNBFromVaultTransferAsync(fnbTransferRequest);
+                var transferResult = await _transferHandler.ProcessFNBFromVaultTransferAsync((KoreNet.API.Controllers.FNBFromVaultTransferRequest)fnbTransferRequest);
 
                 if (!transferResult.Success)
                 {

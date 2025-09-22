@@ -31,7 +31,7 @@ namespace KoreNet.API.Services.Payments
                     Reference = request.Description ?? "Wise GBP transfer"
                 };
 
-                var res = await _wiseBusinessService.TransferToBeneficiaryAsync(wiseReq, ct);
+                var res = await _wiseBusinessService.TransferToBeneficiaryAsync((WiseBeneficiaryRequest)wiseReq, ct);
                 if (res.Success)
                 {
                     return new PaymentResult(true, res.TransferId ?? string.Empty, "Wise GBP transfer initiated", "Wise", res.TransferId);
