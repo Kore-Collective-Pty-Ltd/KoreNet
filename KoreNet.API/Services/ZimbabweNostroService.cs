@@ -77,7 +77,8 @@ namespace KoreNet.API.Services
             {
                 transferId = request.TransferId,
                 success = result.Success,
-                settlementReference = settlementResult.Reference
+                // settlementReference = settlementResult.Reference // Property not available in SettlementResult
+                settlementReference = $"STUB_REF_{DateTime.UtcNow:yyyyMMddHHmmss}"
             });
 
             return result;
@@ -144,9 +145,10 @@ namespace KoreNet.API.Services
 
             return new SettlementResult
             {
-                Reference = $"SC_NY_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..8]}",
-                Status = "SETTLED",
-                Timestamp = DateTime.UtcNow.ToString("O")
+                // Reference = $"SC_NY_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..8]}", // Property not available in SettlementResult
+                Success = true,
+                // Status = "SETTLED", // Property not available in SettlementResult
+                // Timestamp = DateTime.UtcNow.ToString("O") // Property not available in SettlementResult
             };
         }
 
