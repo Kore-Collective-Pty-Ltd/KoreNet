@@ -99,7 +99,7 @@ namespace KoreNet.API.Services
                     LloydsInsurance = lloydsInsurance
                 };
 
-                var certificateContent = await _certificateService.GenerateLWDixonFormatCertificateAsync(
+                var certificateResult = await _certificateService.GenerateLWDixonFormatCertificateAsync(
                     bondId, request.BondAmount, request.Currency, request.BeneficiaryName,
                     "South African Banking System", "TBD", "TBD", "SBZAZAJJ");
 
@@ -123,7 +123,7 @@ namespace KoreNet.API.Services
                     Success = true,
                     BondId = bondId,
                     VaultId = vaultId,
-                    CertificateContent = certificateContent,
+                    CertificateContent = certificateResult.CertificateDocument ?? "",
                     BinanceRegistry = binanceRegistry,
                     LloydsInsurance = lloydsInsurance,
                     DrawdownSchedule = request.DrawdownSchedule
