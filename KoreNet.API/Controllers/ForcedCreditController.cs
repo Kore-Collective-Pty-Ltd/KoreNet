@@ -77,12 +77,12 @@ namespace KoreNet.API.Controllers
 
             var sniffSniffAnalysis = await _sniffSniffService.AnalyzeTransactionAsync(analysisRequest);
 
-            if (sniffSniffAnalysis.RequiresManualReview)
+            if (!sniffSniffAnalysis.IsValid || sniffSniffAnalysis.RiskScore > 0.7m)
             {
                 await _auditTrail.LogAsync("ForcedCreditFlagged", new
                 {
                     requestId = request.RequestId,
-                    fraudScore = sniffSniffAnalysis.FraudScore,
+                    fraudScore = sniffSniffAnalysis.RiskScore,
                     riskLevel = sniffSniffAnalysis.RiskLevel,
                     detectedPatterns = sniffSniffAnalysis.DetectedPatterns
                 });
@@ -102,7 +102,7 @@ namespace KoreNet.API.Controllers
                 requestId = request.RequestId,
                 success = result.Success,
                 executedAmount = result.ExecutedAmount,
-                sniffSniffScore = sniffSniffAnalysis.FraudScore
+                sniffSniffScore = sniffSniffAnalysis.RiskScore
             });
 
             return Ok(result);
