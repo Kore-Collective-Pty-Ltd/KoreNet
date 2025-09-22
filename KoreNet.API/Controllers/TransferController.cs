@@ -2426,7 +2426,7 @@ namespace KoreNet.API.Controllers
 
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
                 var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
-                    bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName, 2000000000m, "USD");
+                    bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName);
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var mt103Ref = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
                 var callGuide = guides.BuildCallGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", mt103Ref);
@@ -2519,7 +2519,7 @@ namespace KoreNet.API.Controllers
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
                 var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
-                    bondId, certificateId, DateTime.UtcNow, beneficiaryName, 1000000000m, "USD");
+                    bondId, certificateId, DateTime.UtcNow, beneficiaryName);
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var callGuide = guides.BuildCallGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", null);
                 var verifyGuide = guides.BuildVerifyGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", meta?.LickHash ?? "", null);
