@@ -64,11 +64,10 @@ namespace KoreNet.API.Controllers
 
             var analysisRequest = new TransactionAnalysisRequest
             {
-                TransactionKoreId = request.RequestId,
-                Amount = (double)request.TotalAmount,
+                TransactionId = request.RequestId,
+                Amount = request.TotalAmount,
                 Currency = request.Currency,
-                UserKoreId = request.InitiatorKoreId,
-                CountryCode = request.OriginCountry,
+                AccountId = request.InitiatorKoreId,
                 TransactionDate = DateTime.UtcNow
             };
 
