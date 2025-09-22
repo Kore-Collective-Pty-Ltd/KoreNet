@@ -2346,7 +2346,7 @@ namespace KoreNet.API.Handlers
                 if (request.GenerateSwiftMT103)
                 {
                     var isDomestic = string.Equals(request.BeneficiaryCountry?.Trim(), "SOUTH AFRICA", StringComparison.OrdinalIgnoreCase);
-                    var complianceService = serviceProvider.GetRequiredService<IRegulatoryComplianceService>();
+                    var complianceService = _serviceProvider.GetRequiredService<Common.Fabric.Compliance.IRegulatoryComplianceService>();
                     var mtService = new KoreNet.API.Services.SwiftMt103Service(complianceService);
                     var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
                         request.Currency,
@@ -2461,7 +2461,7 @@ namespace KoreNet.API.Handlers
             if (request.DryRun)
             {
                 var utcNow = DateTime.UtcNow;
-                var complianceService = serviceProvider.GetRequiredService<IRegulatoryComplianceService>();
+                var complianceService = _serviceProvider.GetRequiredService<Common.Fabric.Compliance.IRegulatoryComplianceService>();
                 var mt103 = new SwiftMt103Service(complianceService).GenerateMt103WithDoc(
                     currency: "GBP",
                     amount: request.Amount,
