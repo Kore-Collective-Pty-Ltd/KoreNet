@@ -47,7 +47,7 @@ namespace KoreNet.API.Services
                 Status = result.Success ? "SUCCESS" : "FAILED",
                 KoreId = "",
                 Mt103PdfPath = "", // PdfPath property not available on TransferResult
-                Mt103Base64 = result.Mt103Base64 ?? ""
+                Mt103Base64 = "" ?? ""
             };
         }
     }
