@@ -18,5 +18,6 @@ namespace KoreNet.API.Services
         public string ReferenceText { get; init; } = "Nostro Transfer";
         public string KoreId { get; init; } = string.Empty;
         public bool IsDomestic { get; init; }
+        public string RegulatoryComplianceCertificates { get; init; } = string.Empty;
     }
 }

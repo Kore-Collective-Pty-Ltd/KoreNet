@@ -6,6 +6,7 @@ using RabbitMQ.Client.Events;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Compliance;
 
 namespace Common.Fabric.Messaging
 {
@@ -15,11 +16,13 @@ namespace Common.Fabric.Messaging
         private readonly IModel _channel;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
+        private readonly IRegulatoryComplianceService _complianceService;
 
-        public MessageBus(IConfiguration config, IEncryptionService encryption, IAuditTrail auditTrail)
+        public MessageBus(IConfiguration config, IEncryptionService encryption, IAuditTrail auditTrail, IRegulatoryComplianceService complianceService)
         {
             _encryption = encryption;
             _auditTrail = auditTrail;
+            _complianceService = complianceService;
 
             try
             {
@@ -93,12 +96,14 @@ namespace Common.Fabric.Messaging
 
         public async Task PublishVaultOperationAsync(string vaultId, string operation, object data)
         {
+            var certificates = _complianceService?.GetRegulatoryComplianceCertificates();
             var vaultMessage = new
             {
                 VaultId = vaultId,
                 Operation = operation,
                 Data = data,
-                Timestamp = DateTime.UtcNow
+                Timestamp = DateTime.UtcNow,
+                RegulatoryComplianceCertificates = certificates
             };
 
             await PublishAsync("vault.operations", vaultMessage);
@@ -106,12 +111,14 @@ namespace Common.Fabric.Messaging
 
         public async Task PublishSecurityEventAsync(string eventType, object data)
         {
+            var certificates = _complianceService?.GetRegulatoryComplianceCertificates();
             var securityMessage = new
             {
                 EventType = eventType,
                 Data = data,
                 Timestamp = DateTime.UtcNow,
-                Severity = "HIGH"
+                Severity = "HIGH",
+                RegulatoryComplianceCertificates = certificates
             };
 
             await PublishAsync("security.events", securityMessage);
