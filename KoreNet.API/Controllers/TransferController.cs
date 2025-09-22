@@ -1797,7 +1797,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Invalid HSBC account information" });
                 }
 
-                var liquidityService = HttpContext.RequestServices.GetRequiredService<LICK.Module.Services.LiquidityService>();
+                // var liquidityService = HttpContext.RequestServices.GetRequiredService<LICK.Module.Services.LiquidityService>();
                 var newVaultId = await liquidityService.DissolveVaultAsync(
                     request.SourceVaultId,
                     request.Amount,
@@ -1838,7 +1838,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Sasfin treasury dissolution compliance validation failed" });
                 }
 
-                var liquidityService = HttpContext.RequestServices.GetRequiredService<LICK.Module.Services.LiquidityService>();
+                // var liquidityService = HttpContext.RequestServices.GetRequiredService<LICK.Module.Services.LiquidityService>();
                 var newVaultId = await liquidityService.DissolveVaultAsync(
                     request.SourceVaultId,
                     request.Amount,
@@ -2227,7 +2227,7 @@ namespace KoreNet.API.Controllers
                     var settlementRequest = new SettlementRequest
                     {
                         TransactionKoreId = transferId,
-                        Amount = (double)request.Amount,
+                        Amount = request.Amount,
                         SettlementRail = "SWIFT",
                         Priority = "HIGH"
                     };
@@ -3939,7 +3939,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 5000000000.0,
+                    Amount = 5000000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4185,7 +4185,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 100000000.0,
+                    Amount = 100000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4315,7 +4315,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 50000000000.0,
+                    Amount = 50000000000.0M,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
