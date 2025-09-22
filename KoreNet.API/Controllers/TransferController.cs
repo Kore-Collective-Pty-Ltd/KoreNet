@@ -1762,7 +1762,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var pairingId = await _transferHandler.PairBankAccountAsync(
-                    request.VaultId ?? Guid.Empty,
+                    request.VaultId?.ToString() ?? Guid.Empty.ToString(),
                     request.BankAccountId ?? request.AccountNumber ?? "",
                     request.BankName,
                     request.SwiftCode);
@@ -2426,14 +2426,14 @@ namespace KoreNet.API.Controllers
                 var qr = meta?.QrDataUri;
 
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
-                var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
-                    bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName);
+                var insuranceMd = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId, 2000000000m, "USD", beneficiaryName, "South African Banking System", "TBD", "TBD", "SBZAZAJJ");
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var mt103Ref = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
                 var callGuide = guides.BuildCallGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", mt103Ref);
                 var verifyGuide = guides.BuildVerifyGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", meta?.LickHash ?? "", null);
 
-                var renderResult = await renderer.RenderCompositeAsync(koreId, "CIS_Surety_Bond_2B_USD", lloydsMd, insuranceMd, callGuide, verifyGuide, qr, HttpContext.RequestAborted);
+                var renderResult = await renderer.RenderCompositeAsync(koreId, "CIS_Surety_Bond_2B_USD", lloydsMd.CertificateDocument ?? "", insuranceMd.CertificateDocument ?? "", callGuide, verifyGuide, qr, HttpContext.RequestAborted);
                 var pdfPath = renderResult.pathOrUrl;
                 var sha = renderResult.sha256Hex;
 
@@ -2519,13 +2519,13 @@ namespace KoreNet.API.Controllers
 
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
-                var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
-                    bondId, certificateId, DateTime.UtcNow, beneficiaryName);
+                var insuranceMd = await certificateService.GenerateLWDixonFormatCertificateAsync(
+                    bondId, 1000000000m, "USD", beneficiaryName, "South African Banking System", "TBD", "TBD", "SBZAZAJJ");
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var callGuide = guides.BuildCallGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", null);
                 var verifyGuide = guides.BuildVerifyGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", meta?.LickHash ?? "", null);
 
-                var renderResult2 = await renderer.RenderCompositeAsync(koreId, "CIS_Promissory_Bond_1B_USD", md, insuranceMd, callGuide, verifyGuide, qr, HttpContext.RequestAborted);
+                var renderResult2 = await renderer.RenderCompositeAsync(koreId, "CIS_Promissory_Bond_1B_USD", md, insuranceMd.CertificateDocument, callGuide, verifyGuide, qr, HttpContext.RequestAborted);
                 var pdfPath = renderResult2.pathOrUrl;
                 var sha = renderResult2.sha256Hex;
 
@@ -5037,7 +5037,14 @@ namespace KoreNet.API.Controllers
                     Reference = $"Bryan Maiden FNB Drawdown {transferId} - T+0 Immediate Settlement - Bond Invoice Payment Approved"
                 };
 
-                var transferResult = await _transferHandler.ProcessFNBFromVaultTransferAsync((KoreNet.API.Controllers.FNBFromVaultTransferRequest)fnbTransferRequest);
+                var controllerRequest = new Controllers.FNBFromVaultTransferRequest
+                {
+                    VaultId = fnbTransferRequest.VaultId,
+                    Amount = fnbTransferRequest.Amount,
+                    Currency = fnbTransferRequest.Currency,
+                    Reference = fnbTransferRequest.Reference
+                };
+                var transferResult = await _transferHandler.ProcessFNBFromVaultTransferAsync(controllerRequest);
 
                 if (!transferResult.Success)
                 {
