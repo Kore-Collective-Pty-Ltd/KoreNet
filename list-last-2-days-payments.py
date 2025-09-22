@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 List Last 2 Days Payments (July 7-8, 2025)
 Sets BLOCKCHAIN_MODE=PRODUCTION and retrieves comprehensive payment history
