@@ -1763,7 +1763,7 @@ namespace KoreNet.API.Controllers
             {
                 var pairingId = await _transferHandler.PairBankAccountAsync(
                     request.VaultId ?? Guid.Empty,
-                    request.BankAccountId ?? request.AccountNumber ?? "",
+                    request.BankAccountId ?? request.AccountNumber ?? Guid.Empty.ToString(),
                     request.BankName,
                     request.SwiftCode);
 
