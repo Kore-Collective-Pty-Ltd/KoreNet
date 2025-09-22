@@ -101,7 +101,7 @@ namespace KoreNet.API.Services
 
                 var certificateContent = await _certificateService.GenerateLWDixonFormatCertificateAsync(
                     bondId, request.BondAmount, request.Currency, request.BeneficiaryName,
-                    "South African Banking System", "TBD", "TBD");
+                    "South African Banking System", "TBD", "TBD", "SBZAZAJJ");
 
                 await _auditTrail.LogAsync("callable_surety_bond_created", new
                 {
