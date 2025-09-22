@@ -51,13 +51,6 @@ namespace KoreNet.API.Controllers
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
-            if (request.TransactionPatterns != null)
-            {
-                foreach (var pattern in request.TransactionPatterns)
-                {
-                    analysisRequest.TransactionPatterns.Add(pattern);
-                }
-            }
 
             var sniffSniffAnalysis = await _sniffSniffService.AnalyzeTransactionAsync(analysisRequest);
 
@@ -68,7 +61,7 @@ namespace KoreNet.API.Controllers
                     transferId = request.TransferId,
                     reason = "SniffSniff AI flagged for manual review",
                     riskScore = sniffSniffAnalysis.RiskScore,
-                    riskLevel = sniffSniffAnalysis.RiskLevel
+                    analysis = sniffSniffAnalysis.Analysis
                 });
 
                 return BadRequest(new
@@ -76,7 +69,7 @@ namespace KoreNet.API.Controllers
                     success = false,
                     error = "Transaction blocked by SniffSniff AI - manual review required",
                     riskScore = sniffSniffAnalysis.RiskScore,
-                    riskLevel = sniffSniffAnalysis.RiskLevel
+                    analysis = sniffSniffAnalysis.Analysis
                 });
             }
 
@@ -113,8 +106,6 @@ namespace KoreNet.API.Controllers
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
-            analysisRequest.TransactionPatterns.Add("NOSTRO_OPERATION");
-            analysisRequest.TransactionPatterns.Add(request.OperationType);
 
             var sniffSniffAnalysis = await _sniffSniffService.AnalyzeTransactionAsync(analysisRequest);
 

@@ -72,8 +72,6 @@ namespace KoreNet.API.Controllers
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
-            analysisRequest.TransactionPatterns.Add("FORCED_CREDIT");
-            analysisRequest.TransactionPatterns.Add(request.Priority);
 
             var sniffSniffAnalysis = await _sniffSniffService.AnalyzeTransactionAsync(analysisRequest);
 
@@ -83,8 +81,8 @@ namespace KoreNet.API.Controllers
                 {
                     requestId = request.RequestId,
                     fraudScore = sniffSniffAnalysis.RiskScore,
-                    riskLevel = sniffSniffAnalysis.RiskLevel,
-                    detectedPatterns = sniffSniffAnalysis.DetectedPatterns
+                    analysis = sniffSniffAnalysis.Analysis,
+                    detectedPatterns = sniffSniffAnalysis.Flags
                 });
 
                 return BadRequest(new
