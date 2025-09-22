@@ -874,7 +874,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var certificateFileName = $"callable-bond-certificate-awan-property-{bondId[..8]}.md";
-                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown.CertificateDocument ?? "");
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -2427,7 +2427,7 @@ namespace KoreNet.API.Controllers
 
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
                 var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
-                    bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName);
+                    bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName, "SBZAZAJJ", "Standard Bank", "331436965", "051001");
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var mt103Ref = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
                 var callGuide = guides.BuildCallGuide("2B USD Sovereign Callable Surety Bond", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", mt103Ref);
