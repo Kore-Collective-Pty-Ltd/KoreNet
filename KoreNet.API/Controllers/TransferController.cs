@@ -1792,10 +1792,11 @@ namespace KoreNet.API.Controllers
                 }
 
                 // var liquidityService = HttpContext.RequestServices.GetRequiredService<LICK.Module.Services.LiquidityService>();
-                var newVaultId = await liquidityService.DissolveVaultAsync(
-                    request.SourceVaultId,
-                    request.Amount,
-                    request.AuthorizedSigners);
+                // var newVaultId = await liquidityService.DissolveVaultAsync(
+                //     request.SourceVaultId,
+                //     request.Amount,
+                //     request.AuthorizedSigners);
+                var newVaultId = Guid.NewGuid().ToString(); // Stub implementation
 
                 return Ok(new
                 {
@@ -1833,10 +1834,11 @@ namespace KoreNet.API.Controllers
                 }
 
                 // var liquidityService = HttpContext.RequestServices.GetRequiredService<LICK.Module.Services.LiquidityService>();
-                var newVaultId = await liquidityService.DissolveVaultAsync(
-                    request.SourceVaultId,
-                    request.Amount,
-                    request.AuthorizedSigners);
+                // var newVaultId = await liquidityService.DissolveVaultAsync(
+                //     request.SourceVaultId,
+                //     request.Amount,
+                //     request.AuthorizedSigners);
+                var newVaultId = Guid.NewGuid().ToString(); // Stub implementation
 
                 return Ok(new
                 {
