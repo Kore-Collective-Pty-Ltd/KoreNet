@@ -469,6 +469,13 @@ builder.Services.AddScoped(provider =>
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
+builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
+    return new Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
+});
+
+
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
