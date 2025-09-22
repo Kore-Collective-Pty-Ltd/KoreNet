@@ -1498,7 +1498,7 @@ namespace KoreNet.API.Handlers
         {
 
             var koreIdService = new Common.Fabric.Services.KoreIdService();
-            var koreId = koreIdService.GenerateKoreId();
+            var koreId = koreIdService.GenerateKoreId(KoreIdType.Transaction);
 
             var mt103 = new StringBuilder();
             mt103.AppendLine("{1:F01KORENETZA0XXX0000000000}");
@@ -2500,7 +2500,7 @@ namespace KoreNet.API.Handlers
                     PdfPath = pdfPath
                 };
             }
-            var wiseServiceRequest = new KoreNet.API.Services.WiseBeneficiaryRequest
+            var wiseServiceRequest = new Models.WiseBeneficiaryRequest
             {
                 AccountHolder = request.AccountHolder,
                 Iban = request.Iban,
