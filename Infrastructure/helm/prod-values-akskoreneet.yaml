@@ -267,9 +267,6 @@ docs:
 charts:
   enabled: true
 
-:
-  enabled: true
-
 smartcontract:
   enabled: true
 
