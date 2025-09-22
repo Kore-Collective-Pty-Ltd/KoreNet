@@ -61,13 +61,13 @@ namespace KoreNet.API.Controllers
 
             var sniffSniffAnalysis = await _sniffSniffService.AnalyzeTransactionAsync(analysisRequest);
 
-            if (sniffSniffAnalysis.RequiresManualReview)
+            if (!sniffSniffAnalysis.IsValid || sniffSniffAnalysis.RiskScore > 0.7m)
             {
                 await _auditTrail.LogAsync("ZimbabweTransferBlocked", new
                 {
                     transferId = request.TransferId,
                     reason = "SniffSniff AI flagged for manual review",
-                    fraudScore = sniffSniffAnalysis.FraudScore,
+                    riskScore = sniffSniffAnalysis.RiskScore,
                     riskLevel = sniffSniffAnalysis.RiskLevel
                 });
 
@@ -75,7 +75,7 @@ namespace KoreNet.API.Controllers
                 {
                     success = false,
                     error = "Transaction blocked by SniffSniff AI - manual review required",
-                    fraudScore = sniffSniffAnalysis.FraudScore,
+                    riskScore = sniffSniffAnalysis.RiskScore,
                     riskLevel = sniffSniffAnalysis.RiskLevel
                 });
             }
@@ -86,7 +86,7 @@ namespace KoreNet.API.Controllers
             {
                 transferId = request.TransferId,
                 result = result.Success,
-                sniffSniffScore = sniffSniffAnalysis.FraudScore
+                sniffSniffScore = sniffSniffAnalysis.RiskScore
             });
 
             return Ok(result);
@@ -118,13 +118,13 @@ namespace KoreNet.API.Controllers
 
             var sniffSniffAnalysis = await _sniffSniffService.AnalyzeTransactionAsync(analysisRequest);
 
-            if (sniffSniffAnalysis.FraudScore > 0.6)
+            if (sniffSniffAnalysis.RiskScore > 0.6m)
             {
                 return BadRequest(new
                 {
                     success = false,
                     error = "Nostro operation blocked by SniffSniff AI",
-                    fraudScore = sniffSniffAnalysis.FraudScore
+                    riskScore = sniffSniffAnalysis.RiskScore
                 });
             }
 
