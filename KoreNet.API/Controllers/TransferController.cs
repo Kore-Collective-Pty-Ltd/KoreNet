@@ -2425,7 +2425,7 @@ namespace KoreNet.API.Controllers
                 var qr = meta?.QrDataUri;
 
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
-                var insuranceMd = await certificateService.GenerateInsuranceCertificateAsync(
+                var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
                     bondId, insurancePolicyId, DateTime.UtcNow, beneficiaryName, 2000000000m, "USD");
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var mt103Ref = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{bondId[..8].ToUpper()}";
@@ -2518,7 +2518,7 @@ namespace KoreNet.API.Controllers
 
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
-                var insuranceMd = await certificateService.GenerateInsuranceCertificateAsync(
+                var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
                     bondId, certificateId, DateTime.UtcNow, beneficiaryName, 1000000000m, "USD");
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var callGuide = guides.BuildCallGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", null);
