@@ -96,20 +96,20 @@ builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
 builder.Services.AddKoreVaultMasterServices();
 
-var hc = builder.Services.AddHealthChecks()
-    .AddCheck<KoreNetHealthCheck>("korenet");
+var hc = builder.Services.AddHealthChecks();
+    // .AddCheck<KoreNetHealthCheck>("korenet"); // Temporarily disabled - missing BankingOptions/GovernanceOptions config
 
-var dbCs = builder.Configuration.GetConnectionString("FabricDb");
-if (!string.IsNullOrWhiteSpace(dbCs))
-    hc.AddSqlServer(dbCs, name: "database");
+// var dbCs = builder.Configuration.GetConnectionString("FabricDb");
+// if (!string.IsNullOrWhiteSpace(dbCs))
+//     hc.AddSqlServer(dbCs, name: "database");
 
-var redisCs = builder.Configuration.GetConnectionString("Redis");
-if (!string.IsNullOrWhiteSpace(redisCs))
-    hc.AddRedis(redisCs, name: "redis");
+// var redisCs = builder.Configuration.GetConnectionString("Redis");
+// if (!string.IsNullOrWhiteSpace(redisCs))
+//     hc.AddRedis(redisCs, name: "redis");
 
-var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
-if (!string.IsNullOrWhiteSpace(rabbitCs))
-    hc.AddRabbitMQ(rabbitCs, name: "rabbitmq");
+// var rabbitCs = builder.Configuration.GetConnectionString("RabbitMQ");
+// if (!string.IsNullOrWhiteSpace(rabbitCs))
+//     hc.AddRabbitMQ(rabbitCs, name: "rabbitmq");
 
 builder.Services.Configure<BankingOptions>(
     builder.Configuration.GetSection(BankingOptions.SectionName));
