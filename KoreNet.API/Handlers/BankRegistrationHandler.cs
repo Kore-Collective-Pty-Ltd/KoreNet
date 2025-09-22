@@ -94,8 +94,8 @@ namespace KoreNet.API.Handlers
 
             var pairing = new BankAccountPairing
             {
-                Id = Guid.NewGuid(),
-                VaultId = vaultId,
+                Id = Guid.NewGuid().ToString(),
+                VaultId = vaultId.ToString(),
                 BankName = bankName,
                 SwiftCode = swiftCode,
                 RoutingNumber = routingNumber,
@@ -168,8 +168,8 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new BankAccountPairing
                 {
-                    Id = Guid.NewGuid(),
-                    VaultId = Guid.TryParse(vaultId, out var parsedVaultId) ? parsedVaultId : Guid.NewGuid(),
+                    Id = Guid.NewGuid().ToString(),
+                    VaultId = Guid.TryParse(vaultId, out var parsedVaultId) ? parsedVaultId.ToString() : Guid.NewGuid().ToString(),
                     BankName = "Global Collateral Bank",
                     AccountNumber = accountNumber,
                     SwiftCode = "GLBLZAJJ",
@@ -242,8 +242,8 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new BankAccountPairing
                 {
-                    Id = Guid.NewGuid(),
-                    VaultId = Guid.TryParse(vaultId, out var parsedVaultId) ? parsedVaultId : Guid.NewGuid(),
+                    Id = Guid.NewGuid().ToString(),
+                    VaultId = Guid.TryParse(vaultId, out var parsedVaultId) ? parsedVaultId.ToString() : Guid.NewGuid().ToString(),
                     BankName = bankName,
                     AccountNumber = nostroAccountNumber,
                     SwiftCode = swiftCode,
