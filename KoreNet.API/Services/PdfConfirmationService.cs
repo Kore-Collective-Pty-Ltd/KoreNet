@@ -8,18 +8,21 @@ using System.Linq;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using Common.Fabric.Compliance;
 
 namespace KoreNet.API.Services
 {
     public sealed class PdfConfirmationService : IPdfConfirmationService
     {
         private readonly IBlobStorageService _blob;
+        private readonly IRegulatoryComplianceService _complianceService;
         private readonly ConcurrentDictionary<string, string> _paths = new ConcurrentDictionary<string, string>();
         private readonly ConcurrentDictionary<string, byte> _inProgress = new ConcurrentDictionary<string, byte>();
 
-        public PdfConfirmationService(IBlobStorageService blob)
+        public PdfConfirmationService(IBlobStorageService blob, IRegulatoryComplianceService complianceService)
         {
             _blob = blob;
+            _complianceService = complianceService;
         }
         public async Task<string> GenerateMt103PdfAsync(Mt103Document doc, string refId, DateTime utcNow)
         {
@@ -31,6 +34,7 @@ namespace KoreNet.API.Services
 
             var amountStr = doc.Amount.ToString("N2", CultureInfo.InvariantCulture);
             var classification = doc.IsDomestic ? "DOMESTIC" : "INTERNATIONAL";
+            var certificates = _complianceService.GetRegulatoryComplianceCertificates();
 
             var document = Document.Create(container =>
             {
@@ -51,6 +55,29 @@ namespace KoreNet.API.Services
                         col.Item().Text($"KoreID: {doc.KoreId}");
                         col.Item().Text($"Classification: {classification}");
                         col.Item().Text("71A: OUR");
+                        col.Item().Text($"77B: {doc.RegulatoryComplianceCertificates}");
+                        
+                        col.Item().PaddingTop(20).Text("REGULATORY COMPLIANCE CERTIFICATES").SemiBold().FontSize(14).FontColor(Colors.Red.Medium);
+                        col.Item().Text($"SARB Approval: {certificates.SarbApproval}");
+                        col.Item().Text($"FIC Compliance: {certificates.FicCompliance}");
+                        col.Item().Text($"Cross Border Auth: {certificates.CrossBorderAuth}");
+                        col.Item().Text($"Large Value Approval: {certificates.LargeValueApproval}");
+                        col.Item().Text($"Regulatory Reference: {certificates.RegulatoryReference}");
+                        col.Item().Text($"Approval Authority: {certificates.ApprovalAuthority}");
+                        col.Item().Text($"Approval Officer: {certificates.ApprovalOfficer}");
+                        col.Item().Text($"Approval Timestamp: {certificates.ApprovalTimestamp:yyyy-MM-dd HH:mm:ss UTC}");
+                        col.Item().Text($"Validity Period: {certificates.ValidityDays} days from approval");
+                        
+                        col.Item().PaddingTop(10).Text("ADDITIONAL CERTIFICATIONS").SemiBold().FontSize(12).FontColor(Colors.Red.Medium);
+                        col.Item().Text($"SARB LVP Certification: {certificates.SarbLvpCertification}");
+                        col.Item().Text($"FIC Compliance Certification: {certificates.FicCompCertification}");
+                        col.Item().Text($"Cross-Border Payment Authorization: {certificates.CbpAuthCertification}");
+                        col.Item().Text($"Issued Date: {certificates.IssuedDate}");
+                        col.Item().Text($"Expiry Date: {certificates.ExpiryDate}");
+                        col.Item().Text($"FIC Officer: {certificates.FicOfficer}");
+                        col.Item().Text($"Treasury Officer: {certificates.TreasuryOfficer}");
+                        col.Item().Text($"Status: {certificates.Status}");
+                        
                         col.Item().PaddingTop(10).Text($"Generated at (UTC): {utcNow:O}");
                     });
                     page.Footer().AlignRight().Text("KoreNet • Automated PDF");
@@ -122,6 +149,7 @@ namespace KoreNet.API.Services
             try
             {
                 var now = DateTime.UtcNow;
+                var certificateSection = _complianceService.GetMt103CertificateSection();
                 var doc = new Mt103Document
                 {
                     Reference20 = transferId,
@@ -137,7 +165,8 @@ namespace KoreNet.API.Services
                     BeneficiaryName = "UNKNOWN",
                     ReferenceText = transferId,
                     KoreId = transferId,
-                    IsDomestic = false
+                    IsDomestic = false,
+                    RegulatoryComplianceCertificates = certificateSection
                 };
                 var path = await GenerateMt103PdfAsync(doc, transferId, now);
                 RegisterGenerated(transferId, path);
