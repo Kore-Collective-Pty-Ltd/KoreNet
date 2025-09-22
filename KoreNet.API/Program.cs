@@ -268,7 +268,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IProductionBlockchainService, Ko
 builder.Services.AddHttpClient<KoreNet.API.Services.IProductionBlockchainService, KoreNet.API.Services.ProductionBlockchainService>();
 builder.Services.AddScoped<KoreNet.API.Controllers.AutoApprovalController>();
 // builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
-builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
+// builder.Services.AddScoped<Stablecoin.Module.Services.StablecoinService>();
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>();
@@ -291,7 +291,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
-builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdService>();
+// builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdService>(); // Interface mismatch - KoreIdService does not implement IKoreIdDisplayService
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
