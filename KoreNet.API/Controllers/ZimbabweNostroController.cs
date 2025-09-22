@@ -43,12 +43,11 @@ namespace KoreNet.API.Controllers
 
             var analysisRequest = new TransactionAnalysisRequest
             {
-                TransactionKoreId = request.TransferId,
-                Amount = (double)request.Amount,
+                TransactionId = request.TransferId,
+                Amount = request.Amount,
                 Currency = request.Currency,
-                UserKoreId = request.InitiatorKoreId,
-                CountryCode = "ZW",
-                Timestamp = DateTime.UtcNow.ToString("O")
+                AccountId = request.InitiatorKoreId,
+                TransactionDate = DateTime.UtcNow
             };
 
 
@@ -98,12 +97,11 @@ namespace KoreNet.API.Controllers
 
             var analysisRequest = new TransactionAnalysisRequest
             {
-                TransactionKoreId = request.OperationId,
-                Amount = (double)request.Amount,
+                TransactionId = request.OperationId,
+                Amount = request.Amount,
                 Currency = request.Currency,
-                UserKoreId = request.InitiatorKoreId,
-                CountryCode = "ZW",
-                Timestamp = DateTime.UtcNow.ToString("O")
+                AccountId = request.InitiatorKoreId,
+                TransactionDate = DateTime.UtcNow
             };
 
 
