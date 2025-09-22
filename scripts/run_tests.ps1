@@ -35,5 +35,5 @@ Write-Host "Running pytest (unit tests under 'tests/' only)"
 Write-Host "If you want full discovery, run from repo root: `python -m pytest -q | Tee-Object -FilePath .\pytest_log.txt`"
 
 Write-Host "Running tests with $PythonExe against tests"
-& $PythonExe -m pip install -r ..\requirements.txt; if ($LASTEXITCODE -ne 0) { Write-Error "Failed to install requirements"; exit 1 }
+& $PythonExe -m pip install -r "..\requirements.txt"; if ($LASTEXITCODE -ne 0) { Write-Error "Failed to install requirements"; exit 1 }
 & $PythonExe -m pytest tests -q
