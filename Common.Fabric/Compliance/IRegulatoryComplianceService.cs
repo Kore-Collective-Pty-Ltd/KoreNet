@@ -16,5 +16,8 @@ namespace Common.Fabric.Compliance
         Task<bool> ValidateTreasuryPidCodeAsync(string pidCode, string operation, double amount, string currency);
         Task<bool> ValidateSasfinTreasuryDissolutionAsync(double amount, string currency, string[] pidCodes);
         Task LogComplianceEventAsync(JurisdictionType jurisdiction, string operationType, object details);
+        RegulatoryComplianceCertificates GetRegulatoryComplianceCertificates();
+        string GetCertificateSection();
+        string GetMt103CertificateSection();
     }
 }
