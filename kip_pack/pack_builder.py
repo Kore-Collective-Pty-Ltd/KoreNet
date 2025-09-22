@@ -68,7 +68,7 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full", appe
     }
     meta = {
         "metadata": {
-            "report_id": f"KIP_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}",
+            "report_id": f"KIP_{ctx.pid}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}",
             "timestamp": datetime.utcnow().isoformat() + "Z",
             "compliance_status": "Approved",
         },
