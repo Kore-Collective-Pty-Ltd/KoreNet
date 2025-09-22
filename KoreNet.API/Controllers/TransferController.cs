@@ -616,7 +616,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 60000000.0,
+                    Amount = 60000000.0m,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
