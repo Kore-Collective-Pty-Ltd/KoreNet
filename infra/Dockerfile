@@ -2,17 +2,16 @@ FROM node:18-alpine
 
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
+# Copy package files from symbolic-login directory
+COPY symbolic-login/package*.json ./
 
 # Install dependencies
 RUN npm ci --only=production
 
-# Copy application source
-COPY src/ ./src/
-COPY db/ ./db/
-COPY scripts/ ./scripts/
-COPY docs/ ./docs/
+# Copy application source from symbolic-login directory
+COPY symbolic-login/server.js ./
+COPY symbolic-login/database/ ./database/
+COPY symbolic-login/.env ./
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
@@ -22,12 +21,12 @@ RUN addgroup -g 1001 -S nodejs && \
 RUN chown -R nodejs:nodejs /app
 USER nodejs
 
-# Expose port for metrics server
-EXPOSE 9464
+# Expose port for authentication service
+EXPOSE 3001
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "const http = require('http'); const req = http.request({hostname: 'localhost', port: 9464, path: '/health', method: 'GET'}, (res) => { process.exit(res.statusCode === 200 ? 0 : 1); }); req.on('error', () => process.exit(1)); req.end();"
+  CMD node -e "const http = require('http'); const req = http.request({hostname: 'localhost', port: 3001, path: '/health', method: 'GET'}, (res) => { process.exit(res.statusCode === 200 ? 0 : 1); }); req.on('error', () => process.exit(1)); req.end();"
 
-# Default command runs the metrics server
-CMD ["node", "src/metrics_server.js"]
+# Default command runs the authentication server
+CMD ["node", "server.js"]
