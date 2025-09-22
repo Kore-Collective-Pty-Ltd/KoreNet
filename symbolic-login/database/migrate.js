@@ -126,8 +126,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Create extension for UUID generation if not exists
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+-- Note: uuid-ossp extension not used to maintain Azure PostgreSQL compatibility
+-- UUIDs can be generated at application level if needed
 `;
 
 async function runMigrations() {
