@@ -69,7 +69,7 @@ namespace KoreNet.API.Controllers
                 Currency = request.Currency,
                 UserKoreId = request.InitiatorKoreId,
                 CountryCode = request.OriginCountry,
-                Timestamp = DateTime.UtcNow.ToString("O")
+                TransactionDate = DateTime.UtcNow
             };
 
 
