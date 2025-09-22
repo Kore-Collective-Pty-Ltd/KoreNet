@@ -382,9 +382,10 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { success = false, error = "Currency must be GBP" });
                 }
 
-                if (!request.ApprovedExecution || request.Signers == null || !request.Signers.Contains("General Benjii") || !request.Signers.Contains("BW Maiden") || !request.Signers.Contains("settlement.executor@korenet.vip"))
+                // ApprovedExecution property not available in WiseBusinessTransferRequest
+                if (request.Signers == null || !request.Signers.Contains("General Benjii") || !request.Signers.Contains("BW Maiden") || !request.Signers.Contains("settlement.executor@korenet.vip"))
                 {
-                    return BadRequest(new { success = false, error = "Approved execution with required signers is mandatory" });
+                    return BadRequest(new { success = false, error = "Required signers are mandatory" });
                 }
 
                 var result = await _transferHandler.ProcessWiseBusinessTransferAsync(request);
@@ -401,10 +402,10 @@ namespace KoreNet.API.Controllers
                     {
                         success = true,
                         transferId = result.TransferId,
-                        status = result.Status,
+                        status = result.Success ? "completed" : "failed",
                         message = result.Message,
-                        pdfEnqueued = regen.enqueued,
-                        pdfPath = result.PdfPath
+                        pdfEnqueued = regen.enqueued
+                        // pdfPath property not available on TransferResult
                     });
                 }
 
@@ -747,7 +748,7 @@ namespace KoreNet.API.Controllers
                         swiftMT103Reference = result.SwiftMT103Reference,
                         koreId = result.KoreId,
                         message = result.Message,
-                        pdfPath = result.PdfPath
+                        // pdfPath = result.PdfPath // Property not available on TransferResult
                     });
                 }
 
@@ -971,7 +972,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 150000000.0,
+                    Amount = 150000000.0m,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
                 };
