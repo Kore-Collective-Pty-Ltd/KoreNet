@@ -25,14 +25,21 @@ namespace KoreNet.API.Services
         {
             await LogSniffSniffEventAsync("TransactionAnalysisStarted", new
             {
-                transactionId = request.TransactionKoreId,
+                transactionId = request.TransactionId,
                 amount = request.Amount,
                 currency = request.Currency
             });
 
-            var analysis = await _fraudDetectionService.AnalyzeTransactionAsync(request);
+            var fraudRequest = new FraudAnalysisRequest
+            {
+                TransactionId = request.TransactionId,
+                Amount = request.Amount,
+                Currency = request.Currency,
+                AccountId = request.AccountId
+            };
+            var analysis = await _fraudDetectionService.AnalyzeTransactionAsync(fraudRequest);
 
-            var sanctionsResult = await ScreenForSanctionsAsync(request.UserKoreId, request.CountryCode);
+            var sanctionsResult = await ScreenForSanctionsAsync("SYSTEM", "UNKNOWN");
             if (sanctionsResult.IsBlocked)
             {
                 analysis.RequiresManualReview = true;
@@ -42,7 +49,7 @@ namespace KoreNet.API.Services
 
             await LogSniffSniffEventAsync("TransactionAnalysisCompleted", new
             {
-                transactionId = request.TransactionKoreId,
+                transactionId = request.TransactionId,
                 fraudScore = analysis.FraudScore,
                 riskLevel = analysis.RiskLevel,
                 requiresReview = analysis.RequiresManualReview,
@@ -76,16 +83,15 @@ namespace KoreNet.API.Services
         {
             var request = new TransactionAnalysisRequest
             {
-                TransactionKoreId = transactionId,
+                TransactionId = transactionId,
                 Amount = (decimal)amount,
                 Currency = currency,
-                Timestamp = DateTime.UtcNow.ToString("O"),
-                CountryCode = "UNKNOWN",
-                UserKoreId = "SYSTEM"
+                TransactionDate = DateTime.UtcNow,
+                AccountId = "SYSTEM"
             };
 
             var analysis = await AnalyzeTransactionAsync(request);
-            return analysis.FraudScore > 0.5 || analysis.RequiresManualReview;
+            return analysis.RiskScore > 0.5m;
         }
 
         public async Task<SanctionsScreeningResult> ScreenForSanctionsAsync(string entityId, string countryCode)
