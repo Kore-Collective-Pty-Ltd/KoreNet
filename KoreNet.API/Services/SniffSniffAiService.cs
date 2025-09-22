@@ -77,7 +77,7 @@ namespace KoreNet.API.Services
             var request = new TransactionAnalysisRequest
             {
                 TransactionKoreId = transactionId,
-                Amount = amount,
+                Amount = (decimal)amount,
                 Currency = currency,
                 Timestamp = DateTime.UtcNow.ToString("O"),
                 CountryCode = "UNKNOWN",
