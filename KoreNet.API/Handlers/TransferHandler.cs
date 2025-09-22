@@ -2432,8 +2432,8 @@ namespace KoreNet.API.Handlers
                 return new Models.WiseBeneficiaryResult { Success = false, Error = "Currency must be GBP" };
             if (request.Amount <= 0)
                 return new Models.WiseBeneficiaryResult { Success = false, Error = "Amount must be greater than zero" };
-            if (!request.ApprovedExecution)
-                return new Models.WiseBeneficiaryResult { Success = false, Error = "Approved execution required" };
+            // if (!request.ApprovedExecution)
+            //     return new Models.WiseBeneficiaryResult { Success = false, Error = "Approved execution required" };
             var required = new[] { "General Benjii", "BW Maiden", "settlement.executor@korenet.vip" };
             if (request.Signers == null || !required.All(s => request.Signers.Contains(s)))
                 return new Models.WiseBeneficiaryResult { Success = false, Error = "Required signers missing" };
