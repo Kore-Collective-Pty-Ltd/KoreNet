@@ -3791,7 +3791,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0m,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4069,7 +4069,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0m,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4340,7 +4340,7 @@ namespace KoreNet.API.Controllers
 
                 var lloydsCertificateFileName = $"ambient-morrison-connect-lloyds-callable-bond-certificate-{bondId.ToString()[..8]}.md";
 
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
 
                 await _auditTrail.LogAsync("sovereign_surety_bond_ambient_morrison_connect_completed", new
                 {
@@ -4556,7 +4556,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 1000000000.0,
+                    Amount = 1000000000.0m,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4705,7 +4705,7 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = (double)request.CallAmount,
+                    Amount = (decimal)request.CallAmount,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH"
                 };
@@ -4979,7 +4979,7 @@ namespace KoreNet.API.Controllers
                 var binanceRegistrationResult = await RegisterBondOnBinance(bondId, 100000000m, "USD", "Infinite Power Systems");
 
                 var lloydsCertificateFileName = $"infinite-power-systems-100m-usd-lloyds-callable-bond-certificate-{bondId[..8]}.md";
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -5171,7 +5171,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var lloydsCertificateFileName = $"media-law-group-100m-usd-lloyds-callable-bond-certificate-{bondId[..8]}.md";
-                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsCertificateFileName, lloydsCertificateMarkdown.CertificateDocument);
 
                 return Ok(new SovereignSuretyBondResult
                 {
