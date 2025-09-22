@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
                 SourceBridge = req.SourceBridge,
                 PayoutRoute = req.PayoutRoute,
                 Signers = req.Signers?.ToArray() ?? System.Array.Empty<string>(),
-                ApprovedExecution = req.ApprovedExecution,
+                // ApprovedExecution = req.ApprovedExecution, // Property not available in WiseBusinessTransferRequest
                 DryRun = req.DryRun
             };
 
@@ -44,9 +44,9 @@ namespace KoreNet.API.Services
             return new WiseTransferResult
             {
                 TransferId = result.TransferId,
-                Status = result.Status,
+                Status = result.Success ? "SUCCESS" : "FAILED",
                 KoreId = "",
-                Mt103PdfPath = result.PdfPath ?? "",
+                Mt103PdfPath = "", // PdfPath property not available on TransferResult
                 Mt103Base64 = result.Mt103Base64 ?? ""
             };
         }

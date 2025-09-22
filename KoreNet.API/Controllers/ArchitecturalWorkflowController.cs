@@ -107,7 +107,7 @@ namespace KoreNet.API.Controllers
                         status = atomicSettlementResult.Status
                     },
                     insuranceWrap = new {
-                        status = insuranceWrapResult.Status,
+                        status = insuranceWrapResult.Success ? "SUCCESS" : "FAILED",
                         success = insuranceWrapResult.Success
                     },
                     governance = new {
