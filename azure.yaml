@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: kip-cbs-visibility-sync
+metadata:
+  template: kip-cbs-visibility-sync@0.0.1-beta
+
+services:
+  kip-cbs-sync:
+    project: .
+    language: js
+    host: containerapp
+    docker:
+      path: ./infra/Dockerfile
+      context: .
+
+hooks:
+  postprovision:
+    shell: pwsh
+    run: |
+      Write-Host "Applying database migrations..."
+      $env:DATABASE_URL = $(azd env get-values --output json | ConvertFrom-Json).DATABASE_URL
+      if ($env:DATABASE_URL) {
+        node scripts/apply-migrations.js
+        Write-Host "Database migrations completed"
+      } else {
+        Write-Host "DATABASE_URL not found, skipping migrations"
+      }
+      
+  predeploy:
+    shell: pwsh
+    run: |
+      Write-Host "Pre-deployment health check..."
+      npm run check:integration
+      Write-Host "Health check completed"
