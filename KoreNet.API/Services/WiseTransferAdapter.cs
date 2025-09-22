@@ -40,14 +40,23 @@ namespace KoreNet.API.Services
                 DryRun = req.DryRun
             };
 
-            var result = await _handler.ProcessWiseBusinessTransferAsync(request);
+            var businessRequest = new KoreNet.API.Models.WiseBusinessTransferRequest
+            {
+                VaultId = "", // Default empty vault ID
+                Amount = request.Amount,
+                Currency = request.Currency,
+                Reference = request.Reference,
+                Signers = request.Signers
+            };
+
+            var result = await _handler.ProcessWiseBusinessTransferAsync(businessRequest);
             return new WiseTransferResult
             {
                 TransferId = result.TransferId,
                 Status = result.Success ? "SUCCESS" : "FAILED",
                 KoreId = "",
-                Mt103PdfPath = "", // PdfPath property not available on TransferResult
-                Mt103Base64 = "" ?? ""
+                Mt103PdfPath = "",
+                Mt103Base64 = ""
             };
         }
     }
