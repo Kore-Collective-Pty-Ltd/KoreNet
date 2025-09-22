@@ -1322,7 +1322,7 @@ namespace KoreNet.API.Controllers
                 var lloydsFileName = $"callable-bond-certificate-dixon-bloemendal-lloyds-{bondId[..8]}.md";
                 var certificateFileName = $"callable-bond-certificate-dixon-bloemendal-{bondId[..8]}.md";
                 
-                await System.IO.File.WriteAllTextAsync(lloydsFileName, lloydsMarkdown);
+                await System.IO.File.WriteAllTextAsync(lloydsFileName, lloydsMarkdown.CertificateDocument ?? "");
                 await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown.CertificateDocument ?? "");
 
                 return Ok(new SovereignSuretyBondResult
@@ -1763,7 +1763,7 @@ namespace KoreNet.API.Controllers
             {
                 var pairingId = await _transferHandler.PairBankAccountAsync(
                     request.VaultId ?? Guid.Empty,
-                    request.BankAccountId ?? request.AccountNumber,
+                    request.BankAccountId ?? request.AccountNumber ?? "",
                     request.BankName,
                     request.SwiftCode);
 
