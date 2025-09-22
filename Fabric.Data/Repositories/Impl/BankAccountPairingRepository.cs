@@ -39,19 +39,6 @@ namespace Fabric.Data.Repositories.Impl
                 .FirstOrDefaultAsync(b => b.VaultId == vaultKoreId);
         }
 
-        public async Task<BankAccountPairing> GetByIdAsync(Guid id)
-        {
-            return await _context.BankAccountPairings
-                .Include(b => b.Vault)
-                .FirstOrDefaultAsync(b => b.Id == id.ToString());
-        }
-
-        public async Task<BankAccountPairing> GetByVaultIdAsync(Guid vaultId)
-        {
-            return await _context.BankAccountPairings
-                .Include(b => b.Vault)
-                .FirstOrDefaultAsync(b => b.VaultId == vaultId.ToString());
-        }
 
         public async Task<List<BankAccountPairing>> GetByJurisdictionAsync(JurisdictionType jurisdiction)
         {
@@ -79,15 +66,6 @@ namespace Fabric.Data.Repositories.Impl
             return true;
         }
 
-        public async Task<bool> DeleteAsync(Guid id)
-        {
-            var pairing = await GetByIdAsync(id.ToString());
-            if (pairing == null) return false;
-
-            _context.BankAccountPairings.Remove(pairing);
-            await _context.SaveChangesAsync();
-            return true;
-        }
 
         public async Task<bool> ValidateSwiftCodeAsync(string swiftCode)
         {
