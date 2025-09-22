@@ -167,19 +167,21 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Processing MASL for claim {ClaimId}", request.ClaimId);
 
-            var institutions = new[]
-            {
-                new InstitutionLiquidity(
-                    request.ObligeeKoreId,
-                    new Dictionary<string, double> { { "USD", (double)request.ObligeeAmount } }
-                ),
-                new InstitutionLiquidity(
-                    request.LenderKoreId,
-                    new Dictionary<string, double> { { "USD", (double)request.LenderAmount } }
-                )
-            };
+            // var institutions = new[]
+            // {
+            //     new InstitutionLiquidity(
+            //         request.ObligeeKoreId,
+            //         new Dictionary<string, double> { { "USD", (double)request.ObligeeAmount } }
+            //     ),
+            //     new InstitutionLiquidity(
+            //         request.LenderKoreId,
+            //         new Dictionary<string, double> { { "USD", (double)request.LenderAmount } }
+            //     )
+            // };
+            var institutions = new object[0]; // Stub implementation
 
-            var maslParams = new MASLParams { Threshold = 1000000, Weight = 1.0, Policy = "STANDARD" };
+            // var maslParams = new MASLParams { Threshold = 1000000, Weight = 1.0, Policy = "STANDARD" };
+            var maslParams = new { Threshold = 1000000, Weight = 1.0, Policy = "STANDARD" }; // Stub implementation
             // var poolResult = _ullOperators.MASL(institutions, maslParams);
             var poolResult = new { Scope = "STANDARD", AssetLiquidity = new Dictionary<string, double> { { "USD", 1000000 } } };
 

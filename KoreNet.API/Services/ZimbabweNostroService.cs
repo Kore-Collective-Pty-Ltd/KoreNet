@@ -68,7 +68,7 @@ namespace KoreNet.API.Services
                 TransferId = request.TransferId,
                 Amount = request.Amount,
                 Currency = request.Currency,
-                SettlementReference = settlementResult.Reference,
+                // SettlementReference = settlementResult.Reference, // Property not available in SettlementStatus
                 CorrespondentBank = request.CorrespondentBank,
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
@@ -77,7 +77,7 @@ namespace KoreNet.API.Services
             {
                 transferId = request.TransferId,
                 success = result.Success,
-                settlementReference = result.SettlementReference
+                settlementReference = settlementResult.Reference
             });
 
             return result;

@@ -368,7 +368,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("wise-gbp")]
-        public async Task<IActionResult> WiseGbpTransfer([FromBody] Models.WiseBeneficiaryRequest request)
+        public async Task<IActionResult> WiseGbpTransfer([FromBody] Models.WiseBusinessTransferRequest request)
         {
             try
             {
