@@ -1,8 +1,16 @@
-{{- define "charts.name" -}}
+{{/*
+Expand the name of the chart.
+*/}}
+{{- define "lick.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "charts.fullname" -}}
+{{/*
+Create a default fully qualified app name.
+We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
+If release name contains chart name it will be used as a full name.
+*/}}
+{{- define "lick.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +23,39 @@
 {{- end }}
 {{- end }}
 
-{{- define "charts.chart" -}}
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
+{{- define "lick.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "charts.labels" -}}
-helm.sh/chart: {{ include "charts.chart" . }}
-{{ include "charts.selectorLabels" . }}
+{{/*
+Common labels
+*/}}
+{{- define "lick.labels" -}}
+helm.sh/chart: {{ include "lick.chart" . }}
+{{ include "lick.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "charts.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "charts.name" . }}
+{{/*
+Selector labels
+*/}}
+{{- define "lick.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "lick.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "charts.serviceAccountName" -}}
+{{/*
+Create the name of the service account to use
+*/}}
+{{- define "lick.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "charts.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "lick.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
