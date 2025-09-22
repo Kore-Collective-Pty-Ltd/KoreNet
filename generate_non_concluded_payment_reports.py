@@ -15,6 +15,7 @@ sys.path.insert(0, '/home/ubuntu/repos/KoreNet')
 try:
     from kip_pack.pack_builder import PaymentContext, build_kip_pack
     from identify_non_concluded_payments import get_non_concluded_payments
+    import asyncio
 except ImportError as e:
     print(f"❌ Import error: {e}")
     sys.exit(1)
@@ -134,14 +135,14 @@ def generate_kip_reports(payments: List[Dict[str, Any]], output_dir: str = "kip_
     
     return results
 
-def main():
+async def main():
     """Main function to generate KIP reports for non-concluded payments"""
     print("🎯 COMPREHENSIVE KIP REPORT GENERATION")
     print("=" * 50)
     print("Generating individual PDF reports for payments not on beneficiary available balance")
     print()
     
-    non_concluded_payments = get_non_concluded_payments()
+    non_concluded_payments = await get_non_concluded_payments()
     
     if not non_concluded_payments:
         print("✅ No non-concluded payments found - all payments are on beneficiary available balance")
@@ -168,4 +169,4 @@ def main():
     return results
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
