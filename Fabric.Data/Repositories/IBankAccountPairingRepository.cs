@@ -13,9 +13,6 @@ namespace Fabric.Data.Repositories
         Task<List<BankAccountPairing>> GetByJurisdictionAsync(JurisdictionType jurisdiction);
         Task<BankAccountPairing> UpdateAsync(BankAccountPairing pairing);
         Task<bool> DeleteAsync(string koreId);
-        Task<BankAccountPairing> GetByIdAsync(Guid id);
-        Task<BankAccountPairing> GetByVaultIdAsync(Guid vaultId);
-        Task<bool> DeleteAsync(Guid id);
         Task<bool> ValidateSwiftCodeAsync(string swiftCode);
         Task<bool> ValidateRoutingNumberAsync(string routingNumber);
     }
