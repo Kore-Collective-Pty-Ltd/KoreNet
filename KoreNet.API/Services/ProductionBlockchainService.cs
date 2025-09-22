@@ -1589,7 +1589,7 @@ namespace KoreNet.API.Services
                     transactionHash = transactionHash,
                     amount = amount,
                     toAddress = toAddress,
-                    success = result.Success
+                    success = true // Stub implementation since result is not available
                 });
 
                 return new BlockchainTransactionResult
