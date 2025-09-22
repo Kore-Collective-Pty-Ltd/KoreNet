@@ -56,6 +56,9 @@ process.on('unhandledRejection', (reason, promise) => {
   logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
 });
 
+// Trust proxy for Container Apps environment
+app.set('trust proxy', true);
+
 // Security Middleware
 app.use(helmet({
   contentSecurityPolicy: {
