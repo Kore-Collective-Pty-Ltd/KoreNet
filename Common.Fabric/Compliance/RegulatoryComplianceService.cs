@@ -10,10 +10,12 @@ namespace Common.Fabric.Compliance
     public class RegulatoryComplianceService : IRegulatoryComplianceService
     {
         private readonly IAuditTrail _auditTrail;
+        private readonly RegulatoryComplianceCertificates _certificates;
 
         public RegulatoryComplianceService(IAuditTrail auditTrail)
         {
             _auditTrail = auditTrail;
+            _certificates = new RegulatoryComplianceCertificates();
         }
 
         public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
@@ -153,6 +155,51 @@ namespace Common.Fabric.Compliance
         public async Task LogComplianceEventAsync(JurisdictionType jurisdiction, string operationType, object details)
         {
             await _auditTrail.LogComplianceEventAsync($"{jurisdiction}_COMPLIANCE", details);
+        }
+
+        public RegulatoryComplianceCertificates GetRegulatoryComplianceCertificates()
+        {
+            return _certificates;
+        }
+
+        public string GetCertificateSection()
+        {
+            return $"SARB APPROVAL: {_certificates.SarbApproval}\n" +
+                   $"FIC COMPLIANCE: {_certificates.FicCompliance}\n" +
+                   $"CROSS BORDER AUTH: {_certificates.CrossBorderAuth}\n" +
+                   $"LARGE VALUE APPROVAL: {_certificates.LargeValueApproval}\n" +
+                   $"REGULATORY REF: {_certificates.RegulatoryReference}\n" +
+                   $"APPROVAL AUTHORITY: {_certificates.ApprovalAuthority}\n" +
+                   $"APPROVAL OFFICER: {_certificates.ApprovalOfficer}\n" +
+                   $"APPROVAL TIMESTAMP: {_certificates.ApprovalTimestamp:yyyy-MM-ddTHH:mm:ssZ}\n" +
+                   $"VALIDITY PERIOD: {_certificates.ValidityDays} days from approval\n" +
+                   $"SARB LVP CERT: {_certificates.SarbLvpCertification}\n" +
+                   $"FIC COMP CERT: {_certificates.FicCompCertification}\n" +
+                   $"CBP AUTH CERT: {_certificates.CbpAuthCertification}\n" +
+                   $"ISSUED DATE: {_certificates.IssuedDate}\n" +
+                   $"EXPIRY DATE: {_certificates.ExpiryDate}\n" +
+                   $"FIC OFFICER: {_certificates.FicOfficer}\n" +
+                   $"TREASURY OFFICER: {_certificates.TreasuryOfficer}\n" +
+                   $"STATUS: {_certificates.Status}";
+        }
+
+        public string GetMt103CertificateSection()
+        {
+            return $"/ORDERRES/ZA/SARB COMPLIANCE\n" +
+                   $"/BENEFRES/ZA/FIC VERIFICATION\n" +
+                   $"/SARB/{_certificates.SarbApproval}\n" +
+                   $"/FIC/{_certificates.FicCompliance}\n" +
+                   $"/CBR/{_certificates.CrossBorderAuth}\n" +
+                   $"/LVP/{_certificates.LargeValueApproval}\n" +
+                   $"/REF/{_certificates.RegulatoryReference}\n" +
+                   $"/AUTH/{_certificates.ApprovalAuthority}\n" +
+                   $"/OFFICER/{_certificates.ApprovalOfficer}\n" +
+                   $"/TIMESTAMP/{_certificates.ApprovalTimestamp:yyyyMMddHHmmss}\n" +
+                   $"/VALIDITY/{_certificates.ValidityDays}DAYS\n" +
+                   $"/SARBCERT/{_certificates.SarbLvpCertification}\n" +
+                   $"/FICCERT/{_certificates.FicCompCertification}\n" +
+                   $"/CBPCERT/{_certificates.CbpAuthCertification}\n" +
+                   $"/STATUS/{_certificates.Status}";
         }
     }
 }
