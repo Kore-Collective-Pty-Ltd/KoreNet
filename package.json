@@ -1,0 +1,22 @@
+{
+  "name": "korenet-visibility",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "resync": "node src/resync_visibility.js",
+    "metrics": "node src/metrics_server.js",
+    "check:integration": "node scripts/integration-check.js",
+    "migrate": "node scripts/apply-migrations.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "ioredis": "^5.7.0",
+    "minimist": "^1.2.8",
+    "node-fetch": "^3.3.2",
+    "pg-promise": "^11.9.0",
+    "prom-client": "^15.1.3"
+  }
+}
