@@ -1,10 +1,17 @@
 using System;
 using System.Globalization;
+using Common.Fabric.Compliance;
 
 namespace KoreNet.API.Services
 {
     internal sealed class SwiftMt103Service
     {
+        private readonly IRegulatoryComplianceService _complianceService;
+
+        public SwiftMt103Service(IRegulatoryComplianceService complianceService)
+        {
+            _complianceService = complianceService;
+        }
         public (string Reference, string Message) GenerateMt103(
             string currency,
             decimal amount,
@@ -38,6 +45,7 @@ namespace KoreNet.API.Services
             var acct = string.IsNullOrWhiteSpace(beneficiaryAccount) ? "BENEFICIARY-ACCOUNT" : beneficiaryAccount;
             var name = string.IsNullOrWhiteSpace(beneficiaryName) ? "BENEFICIARY" : beneficiaryName;
             var refLine = string.IsNullOrWhiteSpace(referenceText) ? "Nostro Transfer" : referenceText;
+            var certificateSection = _complianceService.GetMt103CertificateSection();
 
             var doc = new Mt103Document
             {
@@ -54,7 +62,8 @@ namespace KoreNet.API.Services
                 BeneficiaryName = name,
                 ReferenceText = refLine,
                 KoreId = koreId,
-                IsDomestic = isDomestic
+                IsDomestic = isDomestic,
+                RegulatoryComplianceCertificates = certificateSection
             };
 
             var field20 = $":20:{doc.Reference20}";
@@ -68,6 +77,7 @@ namespace KoreNet.API.Services
             var field70 = $":70:{doc.ReferenceText}\nKoreID: {doc.KoreId}\n{classification}";
             var field71A = ":71A:OUR";
             var field72 = ":72:/ACK/REQUEST ACKNOWLEDGMENT";
+            var field77B = $":77B:{doc.RegulatoryComplianceCertificates}";
 
             var message = string.Join("\n",
                 field20,
@@ -79,7 +89,8 @@ namespace KoreNet.API.Services
                 field59,
                 field70,
                 field71A,
-                field72
+                field72,
+                field77B
             );
 
             return (refId, message, doc);
