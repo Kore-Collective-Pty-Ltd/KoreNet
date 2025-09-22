@@ -123,7 +123,7 @@ namespace KoreNet.API.Services
                     Success = true,
                     BondId = bondId,
                     VaultId = vaultId,
-                    CertificateContent = certificateContent,
+                    CertificateContent = certificateContent.CertificateDocument ?? "",
                     BinanceRegistry = binanceRegistry,
                     LloydsInsurance = lloydsInsurance,
                     DrawdownSchedule = request.DrawdownSchedule
@@ -222,7 +222,7 @@ namespace KoreNet.API.Services
                     Success = true,
                     BondId = bondId,
                     VaultId = vaultId,
-                    CertificateContent = certificateContent,
+                    CertificateContent = certificateContent.CertificateDocument ?? "",
                     BinanceRegistry = binanceRegistry,
                     LloydsInsurance = lloydsInsurance,
                     DrawdownSchedule = request.DrawdownSchedule
