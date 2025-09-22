@@ -83,3 +83,4 @@ PRODUCTION_MT199_*.pdf
 
 # Backup files created by automated merge-marker removal
 *.mergebak
+*.tgz
