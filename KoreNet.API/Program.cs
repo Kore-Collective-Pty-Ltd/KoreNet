@@ -474,8 +474,8 @@ builder.Services.AddScoped(provider =>
 });
 builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
-    return new Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
+    var logger = provider.GetRequiredService<ILogger<Common.Fabric.Clients.FabricGrpcClient>>();
+    return new Common.Fabric.Clients.FabricGrpcClient(logger);
 });
 
 
