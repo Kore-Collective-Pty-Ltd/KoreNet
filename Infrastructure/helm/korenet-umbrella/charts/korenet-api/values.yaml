@@ -1,11 +1,12 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+  repository: korenetsacr.azurecr.io/korenet/korenet-api
   pullPolicy: Always
   tag: "7.7.7"
 
-imagePullSecrets: []
+imagePullSecrets: 
+  - name: acr-secret
 nameOverride: ""
 fullnameOverride: ""
 
@@ -33,7 +34,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 8081
+  targetPort: 8080
 
 ingress:
   enabled: true
@@ -44,7 +45,7 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit: "1000"
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
     nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
   hosts:
     - host: api.korenet.cloud
       paths:
@@ -110,7 +111,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://0.0.0.0:8081"
+    value: "http://0.0.0.0:8080"
   - name: JWT__Issuer
     value: "korenet.cloud"
   - name: JWT__Audience
@@ -150,7 +151,7 @@ secretRefs:
 livenessProbe:
   httpGet:
     path: /health/live
-    port: 8081
+    port: 8080
   initialDelaySeconds: 15
   periodSeconds: 10
   timeoutSeconds: 5
@@ -159,7 +160,7 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /health/ready
-    port: 8081
+    port: 8080
   initialDelaySeconds: 3
   periodSeconds: 5
   timeoutSeconds: 3
@@ -183,7 +184,7 @@ networkPolicy:
               name: ingress-nginx
       ports:
         - protocol: TCP
-          port: 8081
+          port: 8080
   egress:
     - to:
         - namespaceSelector:
