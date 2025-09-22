@@ -74,9 +74,8 @@ def approve_payments_directly():
         
         result = subprocess.run([
             'kubectl', 'exec', '-n', 'korenet', postgres_pod, '--',
-            'psql', '-U', creds['username'], '-d', creds['database'],
-            '-c', approval_sql
-        ], capture_output=True, text=True, env={**os.environ, 'PGPASSWORD': creds['password']})
+            'bash', '-c', f'PGPASSWORD="{creds["password"]}" psql -U {creds["username"]} -d {creds["database"]} -c "{approval_sql}"'
+        ], capture_output=True, text=True)
         
         if result.returncode == 0:
             print("✅ Payment approvals executed successfully!")
@@ -113,9 +112,8 @@ def verify_approvals():
         
         result = subprocess.run([
             'kubectl', 'exec', '-n', 'korenet', postgres_pod, '--',
-            'psql', '-U', creds['username'], '-d', creds['database'],
-            '-c', verify_sql
-        ], capture_output=True, text=True, env={**os.environ, 'PGPASSWORD': creds['password']})
+            'bash', '-c', f'PGPASSWORD="{creds["password"]}" psql -U {creds["username"]} -d {creds["database"]} -c "{verify_sql}"'
+        ], capture_output=True, text=True)
         
         if result.returncode == 0:
             print("✅ Payment status verification:")
