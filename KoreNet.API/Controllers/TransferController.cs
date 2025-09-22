@@ -1018,7 +1018,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var certificateFileName = $"callable-bond-certificate-muzisat-{bondId[..8]}.md";
-                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown.CertificateDocument ?? "");
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -1160,7 +1160,7 @@ namespace KoreNet.API.Controllers
                 );
 
                 var certificateFileName = $"callable-bond-certificate-lance-brogden-{bondId[..8]}.md";
-                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown.CertificateDocument ?? "");
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -1323,7 +1323,7 @@ namespace KoreNet.API.Controllers
                 var certificateFileName = $"callable-bond-certificate-dixon-bloemendal-{bondId[..8]}.md";
                 
                 await System.IO.File.WriteAllTextAsync(lloydsFileName, lloydsMarkdown);
-                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
+                await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown.CertificateDocument ?? "");
 
                 return Ok(new SovereignSuretyBondResult
                 {
@@ -2520,7 +2520,7 @@ namespace KoreNet.API.Controllers
                 var renderer = HttpContext.RequestServices.GetRequiredService<IBondPdfRenderer>();
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
                 var insuranceMd = await certificateService.GenerateCallableBondCertificateAsync(
-                    bondId, certificateId, DateTime.UtcNow, beneficiaryName);
+                    bondId, certificateId, DateTime.UtcNow, beneficiaryName, "SBZAZAJJ", "Standard Bank", "331436965", "051001");
                 var guides = HttpContext.RequestServices.GetRequiredService<ICertificateGuidesBuilder>();
                 var callGuide = guides.BuildCallGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", null);
                 var verifyGuide = guides.BuildVerifyGuide("1B USD Promissory Note", koreId, meta?.VerificationUrl ?? "", meta?.SecureCode ?? "", meta?.LickHash ?? "", null);
