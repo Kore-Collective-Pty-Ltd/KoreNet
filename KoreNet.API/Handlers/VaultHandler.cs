@@ -56,8 +56,9 @@ namespace KoreNet.API.Handlers
         private readonly IKoreIdService _koreIdService;
         private readonly IServiceProvider _serviceProvider;
         private readonly IPdfConfirmationService _pdf;
+        private readonly Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
 
-        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf)
+        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, Common.Fabric.Compliance.IRegulatoryComplianceService complianceService)
         {
             _client = client;
             _encryption = encryption;
@@ -65,6 +66,7 @@ namespace KoreNet.API.Handlers
             _koreIdService = koreIdService;
             _serviceProvider = serviceProvider;
             _pdf = pdf;
+            _complianceService = complianceService;
         }
 
         public async Task<List<VaultSummary>> GetAllVaultsAsync()
