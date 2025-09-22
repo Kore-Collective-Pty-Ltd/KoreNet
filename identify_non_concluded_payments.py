@@ -42,32 +42,21 @@ def check_payment_balance_availability(payment: Dict[str, Any]) -> bool:
     
     return True
 
-def get_non_concluded_payments() -> List[Dict[str, Any]]:
+async def get_non_concluded_payments() -> List[Dict[str, Any]]:
     """Get all payments that are not on beneficiary available balance"""
     
     non_concluded = []
     
     try:
-        from get_payments_list import get_payment_monitoring_status
+        from get_payments_list import get_comprehensive_payments_list
         
         print("🔍 Checking payment monitoring system...")
-        status = get_payment_monitoring_status()
+        status = await get_comprehensive_payments_list()
         
-        if 'active_payments' in status:
-            for payment in status['active_payments']:
-                if not check_payment_balance_availability(payment):
-                    non_concluded.append({
-                        'payment_id': payment.get('id', payment.get('transaction_id', 'unknown')),
-                        'amount': payment.get('amount', 0),
-                        'currency': payment.get('currency', 'USD'),
-                        'status': payment.get('status', 'unknown'),
-                        'provider': payment.get('provider', 'unknown'),
-                        'reason': 'Not on beneficiary available balance',
-                        'balance_available': check_payment_balance_availability(payment)
-                    })
+        payment_status = status.get('payment_status', {})
         
-        if 'recent_transactions' in status:
-            for tx in status['recent_transactions']:
+        if 'recentTransactions' in payment_status:
+            for tx in payment_status['recentTransactions']:
                 if not check_payment_balance_availability(tx):
                     non_concluded.append({
                         'payment_id': tx.get('id', tx.get('transaction_id', 'unknown')),
@@ -110,14 +99,14 @@ def get_non_concluded_payments() -> List[Dict[str, Any]]:
     
     return list(unique_payments.values())
 
-def main():
+async def main():
     """Main function to identify non-concluded payments"""
     print("🎯 IDENTIFYING NON-CONCLUDED PAYMENTS")
     print("=" * 50)
     print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
     print()
     
-    non_concluded = get_non_concluded_payments()
+    non_concluded = await get_non_concluded_payments()
     
     if non_concluded:
         print(f"📋 Found {len(non_concluded)} payments not on beneficiary available balance:")
@@ -163,4 +152,5 @@ def main():
     return non_concluded
 
 if __name__ == "__main__":
-    main()
+    import asyncio
+    asyncio.run(main())
