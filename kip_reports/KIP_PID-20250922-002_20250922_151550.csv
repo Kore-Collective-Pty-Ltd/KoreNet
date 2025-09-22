@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,PID-20250922-002
+transaction_core,uetr,87654321-4321-4321-4321-210987654321
+transaction_core,trn,TRN20250922151300002
+transaction_core,amount,"EUR 500,000.00"
+transaction_core,beneficiary,ABN AMRO Bank N.V.
+transaction_core,beneficiary_account,9876543210
+transaction_core,risk_classification,international
+vault_evidence,certificate_hash,CC-20250922-D747B8
+vault_evidence,settlement_tx_id,KESF-20250922-22D1510B
+compliance,certificate,CC-20250922-D747B8
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-TXN-CCCC2222-DDDD
+assurance,release_id,REL-20250922151550
+assurance,verification_hash,26797a65589b07ce427cdb2b894ea02774c3c92a88adf1b750d88a2e66a5b0f1
