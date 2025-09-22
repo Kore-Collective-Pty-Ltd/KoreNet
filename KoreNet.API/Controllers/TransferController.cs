@@ -618,9 +618,7 @@ namespace KoreNet.API.Controllers
                     TransactionKoreId = transferResult.TransferId,
                     Amount = 60000000.0,
                     SettlementRail = "SWIFT",
-                    Priority = "HIGH",
-
-                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
+                    Priority = "HIGH"
                 };
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
@@ -831,11 +829,9 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 60000000.0,
+                    Amount = 60000000.0m,
                     SettlementRail = "SWIFT",
-                    Priority = "HIGH",
-                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
-
+                    Priority = "HIGH"
                 };
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
@@ -1119,10 +1115,9 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 60000000.0,
+                    Amount = 60000000.0m,
                     SettlementRail = "SWIFT",
-                    Priority = "HIGH",
-                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
+                    Priority = "HIGH"
                 };
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
@@ -1262,10 +1257,9 @@ namespace KoreNet.API.Controllers
                 var settlementRequest = new SettlementRequest
                 {
                     TransactionKoreId = transferResult.TransferId,
-                    Amount = 450000000.0,
+                    Amount = 450000000.0m,
                     SettlementRail = "SWIFT",
-                    Priority = "HIGH",
-                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
+                    Priority = "HIGH"
                 };
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
@@ -2178,7 +2172,6 @@ namespace KoreNet.API.Controllers
                     MT103Reference = $"MT103-WH-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Status = "Completed",
                     ProcessedAt = DateTime.UtcNow,
-                    ComplianceChecks = new List<string> { "AML", "KYC", "SANCTIONS" },
                     Signatures = new List<string> { "General Benjii", "BW Maiden" }
                 };
 

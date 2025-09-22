@@ -157,13 +157,13 @@ namespace KoreNet.API.Services
             var quantumSecurityValidation = await ValidateQuantumSecurityAsync(request);
             var crossBorderCompliance = await ValidateCrossBorderComplianceAsync(request);
 
-            var settlementRequest = new KoreSettlement.Module.Protos.SettlementRequest
+            var settlementRequest = new SettlementRequest
             {
                 TransactionKoreId = bridgeId,
-                Amount = request.Amount,
+                Amount = (decimal)request.Amount,
+                Currency = request.SourceCurrency,
                 SettlementRail = "BLOCKCHAIN",
-                Priority = "HIGH",
-                ComplianceChecks = { "CBDC_BRIDGE", "QUANTUM_SECURITY", "CROSS_BORDER" }
+                Priority = "HIGH"
             };
 
             var settlementResult = await _settlementService.ProcessSettlementAsync(settlementRequest);
