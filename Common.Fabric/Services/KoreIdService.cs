@@ -14,6 +14,8 @@ namespace Common.Fabric.Services
         string GenerateTransactionKoreId();
         string GenerateEntityKoreId();
         string GenerateVaultKoreId();
+        string GenerateSpecialKoreId(string specialType, string suffix);
+        string GenerateCertificateKoreId();
         string GenerateDisplayId(string koreId);
         string FormatKoreIdForDisplay(string koreId);
         bool IsValidKoreIdFormat(string koreId);
@@ -87,6 +89,19 @@ namespace Common.Fabric.Services
         public string GenerateVaultKoreId()
         {
             return GenerateKoreId(KoreIdType.Vault);
+        }
+
+        public string GenerateSpecialKoreId(string specialType, string suffix)
+        {
+            var random = new Random();
+            var part1 = random.Next(10000000, 99999999).ToString("X8");
+            var part2 = suffix.PadLeft(4, '0');
+            return $"KORE-{specialType}-{part1}-{part2}";
+        }
+
+        public string GenerateCertificateKoreId()
+        {
+            return GenerateKoreId(KoreIdType.AssetRegistry);
         }
 
         public string GenerateDisplayId(string koreId)
