@@ -1,0 +1,82 @@
+{
+  "generation_timestamp": "2025-09-24T15:23:25.235549",
+  "operation_type": "Sample KIP PDF Report Generation",
+  "total_reports_generated": 5,
+  "output_directory": "sample_kip_pdf_reports",
+  "comprehensive_features": {
+    "granular_metadata": true,
+    "swift_mt103_messages": true,
+    "compliance_certificates": true,
+    "blockchain_anchoring": true,
+    "multi_level_traces": true,
+    "digital_signatures": true,
+    "vault_evidence": true,
+    "ledger_confirmations": true
+  },
+  "generated_reports": [
+    {
+      "bank": "EMIRATES ISLAMIC BANK",
+      "amount": "EUR 1,000,000.00",
+      "pdf_file": "sample_kip_pdf_reports/KIP_PID-20250924-001_20250924_152324.pdf",
+      "json_file": "sample_kip_pdf_reports/KIP_PID-20250924-001_20250924_152324.json",
+      "csv_file": "sample_kip_pdf_reports/KIP_PID-20250924-001_20250924_152324.csv",
+      "docx_file": "sample_kip_pdf_reports/KIP_PID-20250924-001_20250924_152324.docx",
+      "pid": "PID-20250924-001",
+      "uetr": "UETR-20250924152324-001",
+      "kore_id": "KORE-20250924-001",
+      "funding_source": "Dubai Islamic Bank P.J.S.C."
+    },
+    {
+      "bank": "BANK OF CHINA",
+      "amount": "EUR 6,000,000,000.00",
+      "pdf_file": "sample_kip_pdf_reports/KIP_PID-20250924-002_20250924_152325.pdf",
+      "json_file": "sample_kip_pdf_reports/KIP_PID-20250924-002_20250924_152325.json",
+      "csv_file": "sample_kip_pdf_reports/KIP_PID-20250924-002_20250924_152325.csv",
+      "docx_file": "sample_kip_pdf_reports/KIP_PID-20250924-002_20250924_152325.docx",
+      "pid": "PID-20250924-002",
+      "uetr": "UETR-20250924152325-002",
+      "kore_id": "KORE-20250924-002",
+      "funding_source": "Investec Marjorie's Nostro Account"
+    },
+    {
+      "bank": "ABSA BANK",
+      "amount": "EUR 500,000.00",
+      "pdf_file": "sample_kip_pdf_reports/KIP_PID-20250924-003_20250924_152325.pdf",
+      "json_file": "sample_kip_pdf_reports/KIP_PID-20250924-003_20250924_152325.json",
+      "csv_file": "sample_kip_pdf_reports/KIP_PID-20250924-003_20250924_152325.csv",
+      "docx_file": "sample_kip_pdf_reports/KIP_PID-20250924-003_20250924_152325.docx",
+      "pid": "PID-20250924-003",
+      "uetr": "UETR-20250924152325-003",
+      "kore_id": "KORE-20250924-003",
+      "funding_source": "Investec Marjorie's Nostro Account"
+    },
+    {
+      "bank": "CAPITEC BANK",
+      "amount": "EUR 250,000.00",
+      "pdf_file": "sample_kip_pdf_reports/KIP_PID-20250924-004_20250924_152325.pdf",
+      "json_file": "sample_kip_pdf_reports/KIP_PID-20250924-004_20250924_152325.json",
+      "csv_file": "sample_kip_pdf_reports/KIP_PID-20250924-004_20250924_152325.csv",
+      "docx_file": "sample_kip_pdf_reports/KIP_PID-20250924-004_20250924_152325.docx",
+      "pid": "PID-20250924-004",
+      "uetr": "UETR-20250924152325-004",
+      "kore_id": "KORE-20250924-004",
+      "funding_source": "Investec Marjorie's Nostro Account"
+    },
+    {
+      "bank": "STANDARD BANK",
+      "amount": "EUR 750,000.00",
+      "pdf_file": "sample_kip_pdf_reports/KIP_PID-20250924-005_20250924_152325.pdf",
+      "json_file": "sample_kip_pdf_reports/KIP_PID-20250924-005_20250924_152325.json",
+      "csv_file": "sample_kip_pdf_reports/KIP_PID-20250924-005_20250924_152325.csv",
+      "docx_file": "sample_kip_pdf_reports/KIP_PID-20250924-005_20250924_152325.docx",
+      "pid": "PID-20250924-005",
+      "uetr": "UETR-20250924152325-005",
+      "kore_id": "KORE-20250924-005",
+      "funding_source": "Investec Marjorie's Nostro Account"
+    }
+  ],
+  "funding_sources": {
+    "emirates_payments": "Dubai Islamic Bank P.J.S.C.",
+    "other_payments": "Investec Marjorie's Nostro Account (INVESTEC-NOSTRO-MARJORIE-20B)"
+  }
+}
