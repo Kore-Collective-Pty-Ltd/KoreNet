@@ -91,7 +91,7 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full", appe
         "traces": traces,
         "confirmations": {"wire_confirmation": "generated", "remittance_id": ctx.kore_id},
         "assurance": {"release_id": ids["release_id"], "verification_hash": ""},
-        "signatures": ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"],
+        "signatures": ["BW Maiden Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii", "Notary Public"],
     }
     payload = json.dumps(meta, indent=2).encode()
     meta["assurance"]["verification_hash"] = verification_hash(payload)
