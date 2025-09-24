@@ -255,9 +255,9 @@ def _payment_to_ctx(p: Dict[str, Any]) -> PaymentContext:
     except Exception:
         amount = 0.0
     ccy = _coerce_str(p.get("currency") or p.get("ccy") or "USD")
-    sender_bic = _coerce_str(p.get("senderBic") or p.get("sender_bic") or p.get("debtor_bic") or "KORENETVXXX")
+    sender_bic = _coerce_str(p.get("senderBic") or p.get("sender_bic") or p.get("debtor_bic") or "INVEZAJJ")
     receiver_bic = _coerce_str(p.get("receiverBic") or p.get("receiver_bic") or p.get("creditor_bic") or "KORENETVXXX")
-    ordering = _coerce_str(p.get("orderingCustomer") or p.get("debtor_name") or p.get("fromName") or "Kore Treasury")
+    ordering = _coerce_str(p.get("orderingCustomer") or p.get("debtor_name") or p.get("fromName") or "MARJORIE BINGHAM - INVESTEC NOSTRO")
     beneficiary_name = _coerce_str(p.get("beneficiaryName") or p.get("creditor_name") or p.get("toName") or "Unknown Beneficiary")
     beneficiary_account = _coerce_str(p.get("beneficiaryAccount") or p.get("creditor_account") or p.get("toAccount") or "0000000000")
     kore_id = _coerce_str(p.get("koreId") or p.get("kore_id") or os.getenv("DEFAULT_KORE_ID", "KORE-TXN-AAAA1111-BBBB"))
