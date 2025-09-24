@@ -18,12 +18,12 @@ global:
         enabled: true
         hosts:
           - "*.korenet.cloud"
-        secretName: wildcardcloudcert
+        secretName: korenet-api-tls
       korenetVip:
         enabled: true
         hosts:
           - "*.korenet.vip"
-        secretName: wildcardvipcert
+        secretName: paylockx-monitor-tls
 
   domains:
     openbanking: "openbanking.korenet.cloud"
@@ -316,7 +316,7 @@ korenet-api:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: korenet-api-tls
         hosts:
           - api.korenet.cloud
           - hooks.korenet.cloud
@@ -395,7 +395,7 @@ globalmeshDashboard:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: korenet-api-tls
         hosts:
           - "globalmesh.korenet.cloud"
           - sahara.korenet.cloud
@@ -910,7 +910,7 @@ korevault:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: korenet-api-tls
         hosts:
           - vault.korenet.cloud
 
@@ -1039,7 +1039,7 @@ stripe-webhook:
           - path: /api/v1/webhooks/stripe-payment-webhook
             pathType: Prefix
     tls:
-      - secretName: wildcardcloudcert
+      - secretName: korenet-api-tls
         hosts:
           - stripe.korenet.cloud
           - hooks.korenet.cloud
