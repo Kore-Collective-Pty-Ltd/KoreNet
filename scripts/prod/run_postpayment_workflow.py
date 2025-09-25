@@ -23,13 +23,20 @@ def write_json(p: Path, obj):
 
 def main():
     if len(sys.argv) < 3:
-        print("usage: run_postpayment_workflow.py <UETR> <KORE_ID> [--skip-release] [--skip-fabric]", file=sys.stderr)
+        print("usage: run_postpayment_workflow.py <UETR> <KORE_ID> [--skip-release] [--skip-fabric] [--vault-id <VAULT_ID>]", file=sys.stderr)
         sys.exit(2)
 
     uetr = sys.argv[1]
     kore_id = sys.argv[2]
     skip_release = "--skip-release" in sys.argv
     skip_fabric = "--skip-fabric" in sys.argv
+    forced_vault_id = ""
+    if "--vault-id" in sys.argv:
+        try:
+            forced_vault_id = sys.argv[sys.argv.index("--vault-id") + 1]
+        except Exception:
+            forced_vault_id = ""
+
 
     token = getenv("KORENET_PROD_TOKEN") or getenv("JWT_BEARER")
     if not token:
@@ -41,7 +48,7 @@ def main():
     ensure_dir(out_root)
 
     pid = ""
-    vault_id = ""
+    vault_id = forced_vault_id or ""
 
     rc, out, err = run([sys.executable, str(repo_root / "tools" / "resolve_transfer_and_vault.py"), "--uetr", uetr])
     resolver_result = {"rc": rc}
@@ -62,7 +69,7 @@ def main():
                     pid = str(transfer[k])
                     break
         vid_val = j.get("vaultId")
-        if vid_val:
+        if not vault_id and vid_val:
             vault_id = str(vid_val)
     else:
         resolver_result["stderr"] = err
