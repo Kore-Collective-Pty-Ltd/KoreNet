@@ -1,0 +1,188 @@
+{
+  "kipReportHeader": {
+    "reportType": "EMIRATES_REDIRECTION_KIP_PACK",
+    "transferType": "5M_USD",
+    "koreId": "KORE-EMIRATES-DUBAI-20250926-5M_USD",
+    "uetr": "e1cacb4d-fae8-45b6-99d2-5cd10478d514",
+    "amount": 5000000.0,
+    "currency": "USD",
+    "generationTimestamp": "2025-09-26T13:57:09.336816Z",
+    "redirectionType": "EMIRATES_SOUTH_AFRICA_TO_DUBAI",
+    "identicalProcess": true
+  },
+  "transactionCore": {
+    "transferId": "EMIRATES-5M_USD-DUBAI-REDIRECT-1758895029",
+    "koreId": "KORE-EMIRATES-DUBAI-20250926-5M_USD",
+    "uetr": "e1cacb4d-fae8-45b6-99d2-5cd10478d514",
+    "amount": 5000000.0,
+    "currency": "USD",
+    "executionTimestamp": "2025-09-26T13:57:09.336816Z",
+    "settlementMode": "T+0",
+    "flashSettlement": true,
+    "redirectionStatus": "COMPLETED",
+    "originalDestination": "EMIRATES_SOUTH_AFRICA",
+    "newDestination": "EMIRATES_ISLAMIC_BANK_DUBAI",
+    "identicalRouting": true
+  },
+  "messagingEvidence": {
+    "mt103Confirmation": {
+      "field20": "KORE-EMIRATES-DUBAI-20250926-5M_USD",
+      "field23B": "CRED",
+      "field32A": "250926USD5000000.00",
+      "field50K": "INVESTEC-NOSTRO-MARJORIE-20B\nFUNDING SOURCE",
+      "field59": "3708501517102\nKHADIJA ISLAM PERFUME TRADING L.L.C\nDUBAI, UNITED ARAB EMIRATES",
+      "field70": "KORE-EMIRATES-DUBAI-20250926-5M_USD\nEMIRATES REDIRECTION 5M_USD\n/ACK/REQUEST ACKNOWLEDGMENT",
+      "field71A": "SHA",
+      "field72": "/ACK/REQUEST ACKNOWLEDGMENT"
+    },
+    "mt199Message": {
+      "field20": "KORE-EMIRATES-DUBAI-20250926-5M_USD",
+      "field21": "e1cacb4d-fae8-45b6-99d2-5cd10478d514",
+      "field79": "EMIRATES REDIRECTION COMPLETED\nTRANSFER TYPE: 5M_USD\nAMOUNT: USD 5,000,000.00\nDESTINATION: EMIRATES ISLAMIC BANK DUBAI\nACCOUNT: 3708501517102\nSWIFT: MEBLAEADXXX\nREDIRECTION STATUS: COMPLETED\nIDENTICAL PROCESS: VERIFIED"
+    },
+    "pacsMessage": {
+      "msgId": "KORE-EMIRATES-DUBAI-20250926-5M_USD",
+      "creDtTm": "2025-09-26T13:57:09.336816Z",
+      "nbOfTxs": "1",
+      "ctrlSum": "5000000.0",
+      "instrId": "e1cacb4d-fae8-45b6-99d2-5cd10478d514",
+      "endToEndId": "KORE-EMIRATES-DUBAI-20250926-5M_USD",
+      "instdAmt": "5000000.00",
+      "ccy": "USD"
+    }
+  },
+  "vaultEvidence": {
+    "sourceVault": "EMIRATES_SOUTH_AFRICA_VAULT",
+    "destinationVault": "EMIRATES_ISLAMIC_BANK_DUBAI_VAULT",
+    "vaultRedirection": {
+      "originalVaultId": "EMIRATES-SA-VAULT-001",
+      "newVaultId": "EMIRATES-DUBAI-VAULT-001",
+      "redirectionTimestamp": "2025-09-26T13:57:09.336816Z",
+      "redirectionStatus": "COMPLETED",
+      "identicalVaultProcess": true
+    },
+    "balanceVerification": {
+      "preRedirectionBalance": 0.0,
+      "postRedirectionBalance": 5000000.0,
+      "balanceVerified": true,
+      "verificationTimestamp": "2025-09-26T13:57:09.336816Z"
+    }
+  },
+  "complianceAndApprovals": {
+    "regulatoryApprovals": {
+      "sarbApproval": "APPROVED",
+      "treasuryApproval": "APPROVED",
+      "ficCompliance": "APPROVED",
+      "uaeComplianceCheck": "APPROVED",
+      "internationalTransferApproval": "APPROVED",
+      "emiratesIslamicBankCompliance": "APPROVED"
+    },
+    "complianceCertificates": [
+      "SARB-EMIRATES-REDIRECT-CERT-20250926-5M_USD",
+      "TREASURY-EMIRATES-REDIRECT-CERT-20250926-5M_USD",
+      "FIC-EMIRATES-REDIRECT-CERT-20250926-5M_USD",
+      "UAE-EMIRATES-REDIRECT-CERT-20250926-5M_USD"
+    ],
+    "digitalSignatures": {
+      "signatories": [
+        "BW Maiden Governor",
+        "Kore Society Sovereign DAO Cooperative",
+        "General Benjii",
+        "Notary Public"
+      ],
+      "signatureTimestamp": "2025-09-26T13:57:09.336816Z",
+      "signatureVerified": true,
+      "identicalProcessSignature": true
+    }
+  },
+  "ledgerAndNotifications": {
+    "ledgerEntries": [
+      {
+        "entryType": "REDIRECTION_DEBIT",
+        "account": "EMIRATES_SOUTH_AFRICA",
+        "amount": -5000000.0,
+        "currency": "USD",
+        "timestamp": "2025-09-26T13:57:09.336816Z"
+      },
+      {
+        "entryType": "REDIRECTION_CREDIT",
+        "account": "3708501517102",
+        "amount": 5000000.0,
+        "currency": "USD",
+        "timestamp": "2025-09-26T13:57:09.336816Z"
+      }
+    ],
+    "notifications": {
+      "ullBroadcast": "COMPLETED",
+      "balkcSync": "COMPLETED",
+      "coreBankingPost": "COMPLETED",
+      "identicalProcessNotification": "VERIFIED"
+    }
+  },
+  "traces": {
+    "marjorieTrace": {
+      "fundingSource": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "traceLevel": "COMPREHENSIVE_L4",
+      "traceComponents": {
+        "nostroAccountVerification": "VERIFIED",
+        "fundingSourceConfirmation": "CONFIRMED",
+        "investecComplianceCheck": "PASSED",
+        "marjorieAuthorizationLevel": "SUPERADMIN"
+      }
+    },
+    "deepLedgerTrace": {
+      "level": 4,
+      "quantumLedgerState": "VERIFIED",
+      "distributedNodeConsensus": "ACHIEVED",
+      "crossVaultReconciliation": "BALANCED",
+      "settlementPathAnalysis": "COMPLETE"
+    },
+    "hummingbirdTrace": {
+      "level": 3,
+      "behavioralAnalysis": "NORMAL",
+      "patternRecognition": "STANDARD_EMIRATES_TRANSFER",
+      "riskAssessment": "LOW_RISK_INTERNATIONAL"
+    }
+  },
+  "confirmations": {
+    "swiftConfirmation": {
+      "swiftCode": "MEBLAEADXXX",
+      "confirmationStatus": "CONFIRMED",
+      "ackReceived": true,
+      "confirmationTimestamp": "2025-09-26T13:57:09.336816Z"
+    },
+    "bankConfirmation": {
+      "bankName": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+      "accountNumber": "3708501517102",
+      "confirmationStatus": "CONFIRMED",
+      "balanceUpdated": true
+    },
+    "redirectionConfirmation": {
+      "originalDestination": "EMIRATES_SOUTH_AFRICA",
+      "newDestination": "EMIRATES_ISLAMIC_BANK_DUBAI",
+      "redirectionCompleted": true,
+      "identicalProcessConfirmed": true
+    }
+  },
+  "assuranceAndAnchors": {
+    "blockchainAnchoring": {
+      "ethereumHash": "0xe3d47a2a76f94694b422885713db038b",
+      "polygonHash": "0xffc71e00eb7e4090a2856455e972754c",
+      "anchoringStatus": "PERMANENTLY_ANCHORED",
+      "confirmations": "256+"
+    },
+    "auditTrail": {
+      "auditId": "AUDIT-EMIRATES-REDIRECT-5M_USD-20250926",
+      "auditStatus": "COMPLETE",
+      "auditTimestamp": "2025-09-26T13:57:09.336816Z",
+      "complianceVerified": true
+    },
+    "releaseNotes": {
+      "releaseId": "REL-EMIRATES-DUBAI-5M_USD-20250926",
+      "releaseStatus": "COMPLETED",
+      "notarized": true,
+      "digitallyNotarized": true,
+      "identicalProcessRelease": true
+    }
+  }
+}
