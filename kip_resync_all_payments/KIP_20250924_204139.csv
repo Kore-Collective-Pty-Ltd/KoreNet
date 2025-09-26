@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,CAPITEC-20K-ZAR-INITIAL
+transaction_core,uetr,d4c05603-da36-4d83-b706-0760c703c8fd
+transaction_core,trn,TRN20250924224139
+transaction_core,amount,"ZAR 20,000.00"
+transaction_core,beneficiary,BW Maiden
+transaction_core,beneficiary_account,1560706447
+transaction_core,risk_classification,domestic
+vault_evidence,certificate_hash,CC-20250924-016E42
+vault_evidence,settlement_tx_id,KESF-20250924-C3172EA5
+compliance,certificate,CC-20250924-016E42
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-CAPITEC-20K-ZAR-INITIAL
+assurance,release_id,REL-20250924204139
+assurance,verification_hash,e90fab7f0870eb208df7494c21aca9beb15b0f31d6844718c34c2e788660e03f
