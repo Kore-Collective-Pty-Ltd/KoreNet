@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Comprehensive Card Pairing Resync Production Script
 Resync all card pairings, load 1M ZAR, transfer 1M ZAR to accounts with T+0 settlement,
