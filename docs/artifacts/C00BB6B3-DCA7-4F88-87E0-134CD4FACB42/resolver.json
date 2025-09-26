@@ -1,4 +1,10 @@
 {
-  "rc": 1,
-  "stderr": "Traceback (most recent call last):\n  File \"/home/ubuntu/repos/KoreNet/tools/resolve_transfer_and_vault.py\", line 9, in <module>\n    import requests\nModuleNotFoundError: No module named 'requests'\n"
+  "source": "resolver",
+  "transfer": null,
+  "transferId": null,
+  "vaultId": null,
+  "lookups": {
+    "byUetr": false,
+    "localTmp": false
+  }
 }
