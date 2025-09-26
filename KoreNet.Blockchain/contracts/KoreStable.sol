@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.19;
+pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "@openzeppelin/contracts/security/Pausable.sol";
-import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/Pausable.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /**
  * @title KoreStable - Production-ready stablecoin for KoreNet ecosystem
@@ -53,7 +53,7 @@ contract KoreStable is ERC20, Ownable, Pausable, ReentrancyGuard {
         uint8 decimals_,
         uint256 initialSupply_,
         uint256 maxTotalSupply_
-    ) ERC20(name_, symbol_) {
+    ) ERC20(name_, symbol_) Ownable(msg.sender) {
         _decimals = decimals_;
         maxTotalSupply = maxTotalSupply_;
         
@@ -211,9 +211,9 @@ contract KoreStable is ERC20, Ownable, Pausable, ReentrancyGuard {
     }
 
     /**
-     * @dev Override transfer functions to include compliance checks
+     * @dev Override update function to include compliance checks (replaces _beforeTokenTransfer in v5)
      */
-    function _beforeTokenTransfer(
+    function _update(
         address from,
         address to,
         uint256 amount
@@ -223,7 +223,7 @@ contract KoreStable is ERC20, Ownable, Pausable, ReentrancyGuard {
         notBlacklisted(to) 
         transfersAllowed
     {
-        super._beforeTokenTransfer(from, to, amount);
+        super._update(from, to, amount);
         
         if (from != address(0) && to != address(0)) {
             emit ComplianceTransfer(from, to, amount);
