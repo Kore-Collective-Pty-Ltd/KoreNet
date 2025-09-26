@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Pair Capitec Business card and account with KoreNet Master Vault
 """
@@ -125,7 +125,7 @@ def pair_capitec_with_master_vault():
         pairing_response = requests.post(
             f"{api_base_url}/api/transfer/pair-bank-account",
             json={
-                "vaultId": vault_guid,
+                "vaultId": master_vault_id,
                 "bankAccountId": capitec_account_details["accountNumber"],
                 **capitec_account_details
             },
