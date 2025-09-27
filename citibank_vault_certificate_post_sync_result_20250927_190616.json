@@ -1,0 +1,55 @@
+{
+  "citibank_vault_certificate_post_sync": {
+    "certificate_id": "VAULT-CERT-20250927190616-DB93E115",
+    "kore_id": "KORE-VAULT-20250927190616-ED8A9A88",
+    "timestamp": "2025-09-27T19:06:16.598519+00:00",
+    "vault_type": "Correspondent Banking Vault",
+    "primary_bank": "Citibank N.A.",
+    "swift_code": "CITIUS33XXX",
+    "certificate_filename": "CITIBANK_VAULT_CERTIFICATE_POST_SYNC_1B_USD_20250927_190616.pdf",
+    "vault_status": "ACTIVE - PRODUCTION - SYNCED",
+    "authorization_level": "ENHANCED",
+    "master_vault_sync": {
+      "sync_status": "COMPLETED",
+      "sync_id": "SYNC-20250927190616-618ADCBF",
+      "master_vault_id": "KV-MASTER-EUR-500B",
+      "synchronized_vaults": [
+        "INVESTEC-NOSTRO-MARJORIE-20B",
+        "CITIBANK-CORRESPONDENT-VAULT"
+      ],
+      "broadcast_systems": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "UniversalLedgerLayer",
+        "KoreChain"
+      ],
+      "sync_timestamp": "2025-09-27T19:06:16.598519+00:00"
+    },
+    "recent_transaction": {
+      "transaction_id": "KORE-KIP-20250927184210-3A280DB5",
+      "amount": "1,000,000,000.00 USD",
+      "beneficiary": "Pappas",
+      "status": "COMPLETED - FULLY VISIBLE - SYNCED"
+    },
+    "vault_relationships": {
+      "paired_accounts": [
+        "Investec Nostro Account 1100603830181"
+      ],
+      "escrow_accounts": "None - Direct Settlement",
+      "associated_wallets": [
+        "KoreNet Production Wallet"
+      ],
+      "vault_dependencies": "Master Vault Sync COMPLETED",
+      "ull_integration": "Universal Ledger Layer SYNCHRONIZED",
+      "master_vault_status": "KV-MASTER-EUR-500B SYNCHRONIZED"
+    },
+    "digital_signatures": {
+      "primary_authority": "General Benjii",
+      "secondary_authority": "BW Maiden",
+      "system_authority": "settlement.executor@korenet.vip",
+      "kore_society_authority": "Kore Society Sovereign DAO Cooperative"
+    },
+    "status": "CERTIFICATE_GENERATED_POST_SYNC"
+  }
+}
