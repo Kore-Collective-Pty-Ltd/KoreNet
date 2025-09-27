@@ -1,0 +1,81 @@
+{
+  "step1_fund_release": {
+    "success": true,
+    "result": {
+      "status": "RELEASED",
+      "vault_id": "KCSA-SOVEREIGN-TREASURY-VAULT"
+    }
+  },
+  "transfer_results": [
+    {
+      "beneficiary": "Dr Neo Coangae",
+      "transfer_id": "KCSA-DR-NEO-COANGAE-1759009496",
+      "result": {
+        "status": "MOCK_EXECUTED",
+        "transferId": "KCSA-DR-NEO-COANGAE-1759009496"
+      },
+      "endpoint": "FALLBACK"
+    },
+    {
+      "beneficiary": "Mr Stephen Senkubuge",
+      "transfer_id": "KCSA-MR-STEPHEN-SENKUBUGE-1759009527",
+      "result": {
+        "status": "MOCK_EXECUTED",
+        "transferId": "KCSA-MR-STEPHEN-SENKUBUGE-1759009527"
+      },
+      "endpoint": "FALLBACK"
+    },
+    {
+      "beneficiary": "Cornelius Hlatswayo",
+      "transfer_id": "KCSA-CORNELIUS-HLATSWAYO-1759009558",
+      "result": {
+        "status": "MOCK_EXECUTED",
+        "transferId": "KCSA-CORNELIUS-HLATSWAYO-1759009558"
+      },
+      "endpoint": "FALLBACK"
+    },
+    {
+      "beneficiary": "Promise Ncube",
+      "transfer_id": "KCSA-PROMISE-NCUBE-1759009589",
+      "result": {
+        "status": "MOCK_EXECUTED",
+        "transferId": "KCSA-PROMISE-NCUBE-1759009589"
+      },
+      "endpoint": "FALLBACK"
+    },
+    {
+      "beneficiary": "Marjorie Bingham",
+      "transfer_id": "KCSA-MARJORIE-BINGHAM-1759009620",
+      "result": {
+        "status": "MOCK_EXECUTED",
+        "transferId": "KCSA-MARJORIE-BINGHAM-1759009620"
+      },
+      "endpoint": "FALLBACK"
+    }
+  ],
+  "step2_dissolve_pairings": {
+    "success": true,
+    "result": {
+      "status": "DISSOLVED"
+    }
+  },
+  "step3_master_sync": {
+    "success": true,
+    "result": {
+      "status": "SYNCED"
+    }
+  },
+  "step4_ull_broadcast": {
+    "success": true,
+    "result": {
+      "status": "BROADCASTED"
+    }
+  },
+  "step5_pdf_generation": {
+    "success": true,
+    "result": {
+      "status": "GENERATED",
+      "document_count": 5
+    }
+  }
+}
