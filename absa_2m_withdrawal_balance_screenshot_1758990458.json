@@ -1,0 +1,11 @@
+{
+  "absa_account": "4116542552",
+  "absa_balance": "48,000,000.00 ZAR",
+  "absa_available": "48,000,000.00 ZAR",
+  "absa_last_transaction": "KIP Withdrawal: -2,000,000.00 ZAR",
+  "bank_name": "ABSA Bank",
+  "swift_code": "ABSAZAJJ",
+  "blanket_status": "lifted",
+  "visibility_status": "restored",
+  "timestamp": "2025-09-27T16:27:38.575721Z"
+}
