@@ -1,0 +1,33 @@
+{
+  "transfer_id": "KCSA-VAULT-1759008816",
+  "vault_id": "KCSA-SOVEREIGN-TREASURY-VAULT",
+  "start_time": "2025-09-27T21:33:36.611710+00:00",
+  "steps": {
+    "fund_release": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/KCSA-SOVEREIGN-TREASURY-VAULT/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd975978590>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+    },
+    "dissolve_pairings": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/KCSA-SOVEREIGN-TREASURY-VAULT/dissolve-pairings (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd975975a90>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+    },
+    "master_vault_sync": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/KCSA-SOVEREIGN-TREASURY-VAULT/sync-master-vault (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd975976490>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+    },
+    "ull_broadcast": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast-completion (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd975976710>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+    },
+    "reinstate_pairings": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/KCSA-SOVEREIGN-TREASURY-VAULT/reinstate-pairings (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd975976ad0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+    },
+    "generate_pdf": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/documents/generate-comprehensive-release-pdf (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd975b479d0>, 'Connection to api.korenet.cloud timed out. (connect timeout=120)'))"
+    }
+  },
+  "end_time": "2025-09-27T21:40:37.865704+00:00",
+  "status": "COMPLETED"
+}
