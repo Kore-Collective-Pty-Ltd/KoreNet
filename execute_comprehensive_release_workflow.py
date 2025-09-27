@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute Comprehensive Release Workflow for All Transfers
 Follows sequence: release â†’ dissolve â†’ sync â†’ broadcast â†’ reinstate â†’ document
