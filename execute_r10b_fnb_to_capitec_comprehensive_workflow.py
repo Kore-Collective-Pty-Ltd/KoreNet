@@ -24,8 +24,8 @@ class R10BFNBToCapitecWorkflow:
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.grpc_endpoint = os.getenv("GRPC_ENDPOINT", "4.236.240.87:80")
         self.user_email = "bryan@korechain.cloud"
-        self.source_account = "63172234460"
-        self.source_vault_id = "FNB-ZAR-Vault-63172234460"
+        self.source_account = "63065703960"
+        self.source_vault_id = "FNB-ZAR-Vault-63065703960"
         self.destination_account = "1051447178"
         self.reactivation_account = "1560706447"
         self.transfer_amount = 10000000000.00
