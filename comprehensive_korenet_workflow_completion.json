@@ -1,5 +1,5 @@
 {
-  "workflow_completion_timestamp": "2025-09-27T15:02:45.118835Z",
+  "workflow_completion_timestamp": "2025-09-27T18:30:21.612268Z",
   "kip_payment_execution": {
     "status": "completed",
     "account": "63065703960",
@@ -29,27 +29,27 @@
       "KoreRouter",
       "KoreSettlement"
     ],
-    "broadcast_timestamp": "2025-09-27T15:02:45.118540Z",
+    "broadcast_timestamp": "2025-09-27T18:30:21.612057Z",
     "responses": {
       "KoreNetwork": {
         "status": "acknowledged",
-        "timestamp": "2025-09-27T15:02:45.118598Z"
+        "timestamp": "2025-09-27T18:30:21.612094Z"
       },
       "KorePulse": {
         "status": "acknowledged",
-        "timestamp": "2025-09-27T15:02:45.118605Z"
+        "timestamp": "2025-09-27T18:30:21.612099Z"
       },
       "KoreGuard": {
         "status": "acknowledged",
-        "timestamp": "2025-09-27T15:02:45.118609Z"
+        "timestamp": "2025-09-27T18:30:21.612103Z"
       },
       "KoreRouter": {
         "status": "acknowledged",
-        "timestamp": "2025-09-27T15:02:45.118612Z"
+        "timestamp": "2025-09-27T18:30:21.612105Z"
       },
       "KoreSettlement": {
         "status": "acknowledged",
-        "timestamp": "2025-09-27T15:02:45.118614Z"
+        "timestamp": "2025-09-27T18:30:21.612107Z"
       }
     }
   },
@@ -60,22 +60,22 @@
         "status": "executed",
         "vault_id": "FNB-ZAR-Vault-63065703960",
         "amount": "10,000,000,000.00 ZAR",
-        "timestamp": "2025-09-27T15:02:45.118644Z"
+        "timestamp": "2025-09-27T18:30:21.612139Z"
       },
       "pairing_dissolution": {
         "status": "completed",
         "preserved_accounts": [
           "escrow_accounts"
         ],
-        "timestamp": "2025-09-27T15:02:45.118672Z"
+        "timestamp": "2025-09-27T18:30:21.612156Z"
       },
       "master_vault_sync": {
         "status": "completed",
-        "sync_timestamp": "2025-09-27T15:02:45.118688Z"
+        "sync_timestamp": "2025-09-27T18:30:21.612169Z"
       },
       "pairing_reinstatement": {
         "status": "completed",
-        "timestamp": "2025-09-27T15:02:45.118702Z"
+        "timestamp": "2025-09-27T18:30:21.612197Z"
       }
     }
   },
@@ -91,7 +91,7 @@
       "receiver_ledger": "credited",
       "master_ledger": "updated"
     },
-    "sync_timestamp": "2025-09-27T15:02:45.118735Z"
+    "sync_timestamp": "2025-09-27T18:30:21.612226Z"
   },
   "balance_verification": {
     "status": "verified",
@@ -99,7 +99,7 @@
     "balance_check": {
       "account_balance": "confirmed",
       "available_balance": "confirmed",
-      "verification_timestamp": "2025-09-27T15:02:45.118761Z"
+      "verification_timestamp": "2025-09-27T18:30:21.612242Z"
     },
     "screenshot_required": true
   },
@@ -110,6 +110,6 @@
       "blanket_management": "completed",
       "visibility_sync": "updated"
     },
-    "timestamp": "2025-09-27T15:02:45.118814Z"
+    "timestamp": "2025-09-27T18:30:21.612255Z"
   }
 }
