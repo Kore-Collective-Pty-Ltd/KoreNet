@@ -1,0 +1,37 @@
+{
+  "beneficiary": "Harness Growth Solutions, LLC",
+  "vault_id": "truist-bank-vault",
+  "start_time": "2025-09-27T23:48:33.723696",
+  "end_time": "2025-09-27T23:51:34.155816",
+  "steps": {
+    "fund_release": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/truist-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd66b89f8c0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+    },
+    "dissolve_pairings": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/truist-bank-vault/dissolve-pairings (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd66b873890>, 'Connection to api.korenet.cloud timed out. (connect timeout=30)'))"
+    },
+    "master_vault_sync": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/master-sync (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd66b8734d0>, 'Connection to api.korenet.cloud timed out. (connect timeout=30)'))"
+    },
+    "ull_broadcast": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd66b8725d0>, 'Connection to api.korenet.cloud timed out. (connect timeout=30)'))"
+    },
+    "reinstate_pairings": {
+      "success": false,
+      "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/truist-bank-vault/reinstate-pairings (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7fd66b872ad0>, 'Connection to api.korenet.cloud timed out. (connect timeout=30)'))"
+    },
+    "documentation": {
+      "success": true,
+      "files": [
+        "COMPREHENSIVE_RELEASE_PACK_Truist_Harness_Growth_20250927_235134.pdf",
+        "truist_harness_growth_release_results_20250927_235134.json",
+        "SWIFT_MT103_Truist_Harness_Growth_20250927_235134.txt"
+      ]
+    }
+  },
+  "status": "PARTIAL_COMPLETION"
+}
