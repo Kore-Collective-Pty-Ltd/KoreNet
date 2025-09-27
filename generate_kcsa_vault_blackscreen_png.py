@@ -19,9 +19,10 @@ def get_kcsa_vault_data() -> Dict[str, Any]:
     return {
         "vault_id": vault_id,
         "operation_id": f"KCSA-{str(uuid.uuid4())[:8].upper()}",
-        "vault_capacity": 500000000000.00,  # 500B EUR
-        "current_balance": 500000000000.00,
-        "currency": "EUR",
+        "vault_capacity": "Multi-currency vault",
+        "current_balance_eur": 530000000000.00,  # 530B EUR
+        "current_balance_usd": 7700000000000.00,  # 7.7T USD
+        "currencies": ["EUR", "USD"],
         "vault_type": "SOVEREIGN_TREASURY_VAULT",
         "timestamp": timestamp.strftime("%Y-%m-%d %H:%M:%S UTC"),
         "status": "OPERATIONAL",
@@ -59,9 +60,10 @@ def create_kcsa_terminal_content(vault_data: Dict[str, Any]) -> str:
     timestamp = vault_data['timestamp']
     status = vault_data['status']
     security = vault_data['security_level']
-    currency = vault_data['currency']
-    capacity = f"EUR {vault_data['vault_capacity']:,.2f}"
-    balance = f"EUR {vault_data['current_balance']:,.2f}"
+    currencies = ', '.join(vault_data['currencies'])
+    capacity = vault_data['vault_capacity']
+    balance_eur = f"EUR {vault_data['current_balance_eur']:,.2f}"
+    balance_usd = f"USD {vault_data['current_balance_usd']:,.2f}"
     vault_name = vault_data['vault_info']['name']
     entity = vault_data['vault_info']['entity']
     backing = vault_data['vault_info']['backing_percentage']
@@ -103,8 +105,9 @@ def create_kcsa_terminal_content(vault_data: Dict[str, Any]) -> str:
 ┌─ FINANCIAL DETAILS ───────────────────────────────────────────────────────────────────┐
 │                                                                                      │
 │  VAULT CAPACITY:   {capacity + ' ' * (84 - len(capacity) - 19)} │
-│  CURRENT BALANCE:  {balance + ' ' * (84 - len(balance) - 19)} │
-│  CURRENCY:         {currency + ' ' * (84 - len(currency) - 19)} │
+│  EUR BALANCE:      {balance_eur + ' ' * (84 - len(balance_eur) - 19)} │
+│  USD BALANCE:      {balance_usd + ' ' * (84 - len(balance_usd) - 19)} │
+│  CURRENCIES:       {currencies + ' ' * (84 - len(currencies) - 19)} │
 │  BACKING:          {backing + ' ' * (84 - len(backing) - 19)} │
 │                                                                                      │
 │  UTILIZATION:      100.0% (FULLY DEPLOYED)                                          │
@@ -158,7 +161,7 @@ def create_kcsa_terminal_content(vault_data: Dict[str, Any]) -> str:
 └──────────────────────────────────────────────────────────────────────────────────────┘
 
 ╔══════════════════════════════════════════════════════════════════════════════════════╗
-║  KCSA SOVEREIGN TREASURY VAULT - 500B EUR CAPACITY - FULLY OPERATIONAL              ║
+║  KCSA SOVEREIGN TREASURY VAULT - 530B EUR + 7.7T USD - FULLY OPERATIONAL           ║
 ║  Generated: {timestamp + ' ' * (84 - len(timestamp) - 14)} ║
 ║  KoreNet Enterprise System v4.5.2 - Kore Collective (Pty) Ltd                      ║
 ╚══════════════════════════════════════════════════════════════════════════════════════╝
@@ -210,7 +213,8 @@ def generate_kcsa_blackscreen_png(output_path: str = "kcsa_vault_blackscreen.png
     image.save(output_path)
     print(f"✅ KCSA vault blackscreen PNG generated: {output_path}")
     print(f"🏛️  Vault: KCSA Sovereign Treasury Vault")
-    print(f"💰 Capacity: EUR 500,000,000,000.00 (500B EUR)")
+    print(f"💰 EUR Balance: EUR 530,000,000,000.00 (530B EUR)")
+    print(f"💰 USD Balance: USD 7,700,000,000,000.00 (7.7T USD)")
     print(f"🔒 Security: ULTRA_CRITICAL")
     print(f"👑 Authority: KCSA Sovereign Authority")
     print(f"🛡️  Insurance: Lloyd's of London")
