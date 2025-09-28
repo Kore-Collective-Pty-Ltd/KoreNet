@@ -39,10 +39,6 @@ namespace KorePulse.Module.Services
             IAuditTrail auditTrail,
             IValidatorCoordinatorService validatorCoordinator,
             ILogger<KoreDoctorDiagnosticService> logger)
-            IEncryptionService encryption, 
-            IAuditTrail auditTrail,
-            IValidatorCoordinatorService validatorCoordinator,
-            ILogger<KoreDoctorDiagnosticService> logger) 
             : base(encryption, auditTrail)
         {
             _validatorCoordinator = validatorCoordinator;
@@ -331,17 +327,6 @@ namespace KorePulse.Module.Services
             diagnosis.ComplianceIssues?.Count ?? 0,
             diagnosis.RecommendedTreatments?.Count ?? 0);
             await Task.CompletedTask;
-            await LogAsync("KoreDoctorDiagnosis", new
-            {
-                diagnosis.DiagnosisId,
-                diagnosis.DiagnosisType,
-                diagnosis.OverallHealthScore,
-                diagnosis.Severity,
-                diagnosis.DiagnosisTimeMs,
-                AnomalyCount = diagnosis.DetectedAnomalies?.Count ?? 0,
-                ComplianceIssueCount = diagnosis.ComplianceIssues?.Count ?? 0,
-                TreatmentCount = diagnosis.RecommendedTreatments?.Count ?? 0
-            });
         }
 
         private async Task LogAnomalyAsync(SystemAnomaly anomaly)
@@ -349,7 +334,6 @@ namespace KorePulse.Module.Services
             _logger.LogWarning("SystemAnomaly: {AnomalyId} {Type} {Description} {Severity}",
                 anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
             await Task.CompletedTask;
-            await LogAsync("SystemAnomaly", anomaly);
         }
 
         private async Task<object> AssessComplianceStatusAsync()
