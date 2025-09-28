@@ -104,7 +104,10 @@ def write_pdf(path: str, letterhead: LetterheadConfig, manifest: Dict[str, Any],
         }, font_size=letterhead.body_font_size or 9))
         el.append(Spacer(1, 8))
         el.append(Paragraph("Signatories", h3))
-        el.append(_kv_table({"Signers": ", ".join(manifest.get("signatures", []))}, font_size=letterhead.body_font_size or 9))
+        _sign_data = {"Signers": ", ".join(manifest.get("signatures", []))}
+        if manifest.get("signature_override_applied"):
+            _sign_data["Override"] = "Internal Operation – Signature override applied"
+        el.append(_kv_table(_sign_data, font_size=letterhead.body_font_size or 9))
         el.append(PageBreak())
 
     el.append(Paragraph("Transaction Core", h3))
