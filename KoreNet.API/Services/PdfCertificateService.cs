@@ -1,6 +1,10 @@
+using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
+using Microsoft.Extensions.Configuration;
 using QuestPDF.Fluent;
+using System;
 using QuestPDF.Helpers;
+using System.Threading.Tasks;
 using QuestPDF.Infrastructure;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
@@ -23,18 +27,22 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<PdfCertificateService> _logger;
 
+        private readonly ISignaturePolicy _signaturePolicy;
+
         public PdfCertificateService(
             IBondManagementService bondManagementService,
             ILloydsInsuranceService lloydsInsuranceService,
             IBinanceRegistryService binanceRegistryService,
             IAuditTrail auditTrail,
-            ILogger<PdfCertificateService> logger)
+            ILogger<PdfCertificateService> logger,
+            ISignaturePolicy signaturePolicy)
         {
             _bondManagementService = bondManagementService;
             _lloydsInsuranceService = lloydsInsuranceService;
             _binanceRegistryService = binanceRegistryService;
             _auditTrail = auditTrail;
             _logger = logger;
+            _signaturePolicy = signaturePolicy;
         }
 
         public async Task<byte[]> GenerateBondCertificatePdfAsync(string bondId, string bondType)
@@ -298,6 +306,12 @@ namespace KoreNet.API.Services
                                 {
                                     leftCol.Item().Text("AUTHORIZED SIGNATURES").FontSize(14).Bold().FontColor(Colors.Blue.Darken2);
                                     leftCol.Item().PaddingTop(15).LineHorizontal(1).LineColor(Colors.Grey.Medium);
+                                    {
+                                        var signers = _signaturePolicy.GetSigners(out var overrideApplied);
+                                        leftCol.Item().PaddingTop(6).Text(string.Join(", ", signers)).FontSize(10);
+                                        if (overrideApplied)
+                                            leftCol.Item().Text("Internal Operation – Signature override applied").Italic().FontSize(9).FontColor(Colors.Grey.Darken1);
+                                    }
                                     leftCol.Item().PaddingTop(5).Text("Kore Collective Authority").FontSize(10);
                                     leftCol.Item().Text("Chief Executive Officer").FontSize(9).FontColor(Colors.Grey.Darken1);
                                     
