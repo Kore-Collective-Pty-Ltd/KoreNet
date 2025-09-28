@@ -117,6 +117,90 @@ components:
         updatedAt:
           type: string
           format: date-time
+  /api/v1/workflows/release:
+    post:
+      summary: Trigger a guarded single release via gRPC fabric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                targetId: { type: string }
+                type: { type: string, enum: [nostro, bridge, vault, escrow] }
+                currency: { type: string }
+                amount: { type: number, format: decimal }
+                uetr: { type: string }
+                pid: { type: string }
+                idempotencyKey: { type: string }
+                superadminOverride: { type: boolean }
+                currentBalance: { type: number, format: decimal }
+              required: [targetId, type, currency, amount]
+      responses:
+        '202':
+          description: Queued
+        '409':
+          description: Preservation violation
+        '400':
+          description: Validation error
+  /api/v1/workflows/global-release:
+    post:
+      summary: Trigger a guarded batch release via gRPC fabric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                releaseBatchId: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      targetId: { type: string }
+                      type: { type: string }
+                      currency: { type: string }
+                      amount: { type: number, format: decimal }
+                      currentBalance: { type: number, format: decimal }
+                    required: [targetId, type, currency, amount]
+                idempotencyKey: { type: string }
+                policyFlags:
+                  type: object
+                  additionalProperties: { type: string }
+                superadminOverride: { type: boolean }
+              required: [releaseBatchId, items]
+      responses:
+        '202':
+          description: Queued
+        '409':
+          description: Preservation violation
+        '400':
+          description: Validation error
+  /api/v1/workflows/kip-resync:
+    post:
+      summary: Trigger KIP payment resync via gRPC fabric
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mode: { type: string, enum: [swift, iso] }
+                bankStyle: { type: string }
+                fromDate: { type: string, format: date-time }
+                toDate: { type: string, format: date-time }
+                idempotencyKey: { type: string }
+              required: [mode]
+      responses:
+        '202':
+          description: Queued
+        '400':
+          description: Validation error
+
         kyc:
           $ref: '#/components/schemas/KYCRecord'
 
