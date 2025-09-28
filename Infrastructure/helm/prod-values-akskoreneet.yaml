@@ -7,6 +7,33 @@ global:
     jwtSecret: "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
   imagePullSecrets:
     - name: korenetsacr-secret
+  database:
+    host: "korenet-postgresql"
+    port: "5432"
+    name: "korenet"
+  messageBus:
+    host: "korenet-rabbitmq"
+    port: "5672"
+  redis:
+    host: "korenet-redis-master"
+    port: "6379"
+  domains:
+    api: "api.korenet.cloud"
+    hooks: "hooks.korenet.cloud"
+  azure:
+    vaultUri: "https://koreconfigsa.vault.azure.net"
+  paylockx:
+    baseUrl: "https://api.korenet.cloud"
+    threadingEnabled: true
+    maxConcurrentThreads: 10
+    lickConfiguration:
+      keySize: 4096
+      hardwareProtected: true
+      fipsCompliance: "140-3"
+    auditConfiguration:
+      enableBlockchainAnchoring: true
+      auditRetentionDays: 2555
+      blockchainNetwork: "EthereumMainnet"
 
 korenet-api:
   ingress:
