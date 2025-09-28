@@ -1,14 +1,14 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "unify-module.fullname" . }}
+  name: {{ include "unify.fullname" . }}
   labels:
-    {{- include "unify-module.labels" . | nindent 4 }}
+    {{- include "unify.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "unify-module.selectorLabels" . | nindent 6 }}
+      {{- include "unify.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -16,13 +16,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "unify-module.selectorLabels" . | nindent 8 }}
+        {{- include "unify.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "unify-module.serviceAccountName" . }}
+      serviceAccountName: {{ include "unify.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
