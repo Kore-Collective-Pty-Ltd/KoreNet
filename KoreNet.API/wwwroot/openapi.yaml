@@ -127,8 +127,14 @@ components:
             schema:
               type: object
               properties:
-                targetId: { type: string }
-                type: { type: string, enum: [nostro, bridge, vault, escrow] }
+                targetId:
+                  type: string
+                  description: Identifier of the release target; may be an accountNumber, vaultId, bridgeId, escrow id, alias, or SWIFT code.
+                  example: BOC-ESCROW-MARJORIE-20B-USD
+                type:
+                  type: string
+                  enum: [nostro, bridge, vault, escrow]
+                  description: Target type classification.
                 currency: { type: string }
                 amount: { type: number, format: decimal }
                 uetr: { type: string }
@@ -142,6 +148,29 @@ components:
           description: Queued
         '409':
           description: Preservation violation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: PreservationViolation
+                  message:
+                    type: string
+                  targetId:
+                    type: string
+                  currency:
+                    type: string
+                  threshold:
+                    type: number
+                    format: decimal
+                  postBalance:
+                    type: number
+                    format: decimal
+                    nullable: true
+                  capacity:
+                    type: boolean
         '400':
           description: Validation error
   /api/v1/workflows/global-release:
@@ -177,6 +206,29 @@ components:
           description: Queued
         '409':
           description: Preservation violation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: PreservationViolation
+                  message:
+                    type: string
+                  targetId:
+                    type: string
+                  currency:
+                    type: string
+                  threshold:
+                    type: number
+                    format: decimal
+                  postBalance:
+                    type: number
+                    format: decimal
+                    nullable: true
+                  capacity:
+                    type: boolean
         '400':
           description: Validation error
   /api/v1/workflows/kip-resync:
