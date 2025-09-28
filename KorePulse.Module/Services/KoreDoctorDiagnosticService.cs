@@ -78,12 +78,7 @@ namespace KorePulse.Module.Services
                 };
 
                 await LogDiagnosisAsync(diagnosis);
-
                 _logger.LogInformation($"System health diagnosis completed in {diagnosis.DiagnosisTimeMs}ms with score {diagnosis.OverallHealthScore}");
-
-                
-                _logger.LogInformation($"System health diagnosis completed in {diagnosis.DiagnosisTimeMs}ms with score {diagnosis.OverallHealthScore}");
-                
                 return diagnosis;
             }
             catch (Exception ex)
@@ -124,7 +119,6 @@ namespace KorePulse.Module.Services
                     RecommendedTreatments = GenerateFATFTreatments(complianceViolations),
                     DiagnosisTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
                     Severity = complianceViolations.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" :
-                    Severity = complianceViolations.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" : 
                               complianceViolations.Any(v => v.Severity == "HIGH") ? "HIGH" : "LOW"
                 };
 
@@ -169,7 +163,6 @@ namespace KorePulse.Module.Services
                     RecommendedTreatments = GenerateValidatorTreatments(unhealthyValidators),
                     DiagnosisTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
                     Severity = unhealthyValidators.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" :
-                    Severity = unhealthyValidators.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" : 
                               unhealthyValidators.Any(v => v.Severity == "HIGH") ? "HIGH" : "LOW"
                 };
 
@@ -255,11 +248,6 @@ namespace KorePulse.Module.Services
             return true;
         }
 
-        private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents,
-            List<SystemAnomaly> anomalies, object complianceStatus)
-        {
-            var baseScore = 100.0;
-
         private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents, 
             List<SystemAnomaly> anomalies, object complianceStatus)
         {
@@ -280,7 +268,6 @@ namespace KorePulse.Module.Services
             return new List<ComplianceIssue>();
         }
 
-        private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth,
         private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth, 
             List<SystemAnomaly> anomalies, object complianceStatus)
         {
