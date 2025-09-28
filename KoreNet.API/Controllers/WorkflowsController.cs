@@ -1,11 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Net.Http;
 using System.Net.Mime;
+using System.Threading;
 using System.Threading.Tasks;
+using Grpc.Net.Client;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Fabric.Data.Protos;
 
 namespace KoreNet.API.Controllers
 {
@@ -51,11 +55,29 @@ namespace KoreNet.API.Controllers
             public string? IdempotencyKey { get; set; }
         }
 
+        private static GrpcChannel CreateFabricChannel()
+        {
+            var endpoint = Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT");
+            if (string.IsNullOrWhiteSpace(endpoint))
+                endpoint = "https://fabric.korenet.cloud";
+
+            var httpHandler = new HttpClientHandler
+            {
+                ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+            };
+
+            return GrpcChannel.ForAddress(endpoint, new GrpcChannelOptions
+            {
+                HttpHandler = httpHandler,
+                HttpVersion = System.Net.HttpVersion.Version20
+            });
+        }
+
         [HttpPost("release")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [Authorize(Policy = "TransfersWrite")]
-        public ActionResult<object> Release([FromBody] ReleaseRequest req)
+        public async Task<ActionResult<object>> Release([FromBody] ReleaseRequest req, CancellationToken ct)
         {
             try
             {
@@ -66,7 +88,19 @@ namespace KoreNet.API.Controllers
                 return Conflict(new { error = "PreservationViolation", message = ex.Message, targetId = ex.TargetId, currency = ex.Currency, threshold = ex.Threshold, postBalance = ex.PostBalance, capacity = ex.CapacityBreach });
             }
 
-            var opId = $"REL-{Guid.NewGuid():N}";
+            string opId;
+            try
+            {
+                using var channel = CreateFabricChannel();
+                var client = new FabricData.FabricDataClient(channel);
+                var seq = await client.NextSeqAsync(new NextSeqRequest { SequenceName = "release_ops" }, cancellationToken: ct);
+                opId = $"REL-{seq.NextValue}";
+            }
+            catch
+            {
+                opId = $"REL-{Guid.NewGuid():N}";
+            }
+
             return Accepted(new { operationId = opId, status = "QUEUED" });
         }
 
@@ -74,7 +108,7 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [Authorize(Policy = "TransfersWrite")]
-        public ActionResult<object> GlobalRelease([FromBody] BatchReleaseRequest req)
+        public async Task<ActionResult<object>> GlobalRelease([FromBody] BatchReleaseRequest req, CancellationToken ct)
         {
             try
             {
@@ -88,7 +122,19 @@ namespace KoreNet.API.Controllers
                 return Conflict(new { error = "PreservationViolation", message = ex.Message, targetId = ex.TargetId, currency = ex.Currency, threshold = ex.Threshold, postBalance = ex.PostBalance, capacity = ex.CapacityBreach });
             }
 
-            var opId = $"GREL-{Guid.NewGuid():N}";
+            string opId;
+            try
+            {
+                using var channel = CreateFabricChannel();
+                var client = new FabricData.FabricDataClient(channel);
+                var seq = await client.NextSeqAsync(new NextSeqRequest { SequenceName = "global_release_ops" }, cancellationToken: ct);
+                opId = $"GREL-{seq.NextValue}";
+            }
+            catch
+            {
+                opId = $"GREL-{Guid.NewGuid():N}";
+            }
+
             return Accepted(new { operationId = opId, status = "QUEUED" });
         }
 
@@ -96,13 +142,25 @@ namespace KoreNet.API.Controllers
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
         [Authorize(Policy = "TransfersWrite")]
-        public ActionResult<object> KipResync([FromBody] KipResyncRequest req)
+        public async Task<ActionResult<object>> KipResync([FromBody] KipResyncRequest req, CancellationToken ct)
         {
             var mode = req.Mode?.ToLowerInvariant();
             if (mode != "swift" && mode != "iso")
                 return BadRequest(new { error = "ValidationError", message = "mode must be 'swift' or 'iso'" });
 
-            var opId = $"KIPR-{Guid.NewGuid():N}";
+            string opId;
+            try
+            {
+                using var channel = CreateFabricChannel();
+                var client = new FabricData.FabricDataClient(channel);
+                var seq = await client.NextSeqAsync(new NextSeqRequest { SequenceName = "kip_resync_ops" }, cancellationToken: ct);
+                opId = $"KIPR-{seq.NextValue}";
+            }
+            catch
+            {
+                opId = $"KIPR-{Guid.NewGuid():N}";
+            }
+
             return Accepted(new { operationId = opId, status = "QUEUED" });
         }
     }
