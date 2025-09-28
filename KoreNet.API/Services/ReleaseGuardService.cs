@@ -113,7 +113,31 @@ namespace KoreNet.API.Services
                     Bank = "Investec",
                     AccountNumber = "50023258486",
                     Swift = new []{ "IVESZAJJXXX", "INVEZAJJ" },
-                    Currencies = new Dictionary<string, decimal> { { "ZAR", decimal.MaxValue } } // block any reduction without balance context
+                    Currencies = new Dictionary<string, decimal> { { "ZAR", decimal.MaxValue } }
+                },
+                new PreservationConfig
+                {
+                    Type = "nostro",
+                    Bank = "Investec",
+                    AccountNumber = "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
+                    Swift = new []{ "IVESZAJJ", "IVESZAJJXXX", "INVEZAJJ" },
+                    Currencies = new Dictionary<string, decimal> { { "USD", 20_000_000_000 } }
+                },
+                new PreservationConfig
+                {
+                    Type = "nostro",
+                    Bank = "Investec",
+                    AccountNumber = "INVESTEC-NOSTRO-MARJORIE-20B",
+                    Swift = new []{ "IVESZAJJ", "IVESZAJJXXX", "INVEZAJJ" },
+                    Currencies = new Dictionary<string, decimal> { { "USD", 20_000_000_000 } }
+                },
+                new PreservationConfig
+                {
+                    Type = "escrow",
+                    Id = "INVESTEC-20B-USD",
+                    Bank = "Investec",
+                    Swift = new []{ "IVESZAJJ", "IVESZAJJXXX", "INVEZAJJ" },
+                    Currencies = new Dictionary<string, decimal> { { "USD", 20_000_000_000 } }
                 },
                 new PreservationConfig
                 {
@@ -144,6 +168,24 @@ namespace KoreNet.API.Services
                 {
                     Type = "escrow",
                     Id = "BOC-ESCROW-20B-USD",
+                    Bank = "Bank of China",
+                    Swift = new []{ "BKCHCNBJ" },
+                    Currencies = new Dictionary<string, decimal> { { "USD", 20_000_000_000 } }
+                },
+                new PreservationConfig
+                {
+                    Type = "escrow",
+                    Id = "BOC-ESCROW-MARJORIE-20B-USD",
+                    Bank = "Bank of China",
+                    Swift = new []{ "BKCHCNBJ" },
+                    Currencies = new Dictionary<string, decimal> { { "USD", 20_000_000_000 } }
+                },
+                new PreservationConfig
+                {
+                    Type = "escrow",
+                    Id = "BOC-20B-USD",
+                    Bank = "Bank of China",
+                    Swift = new []{ "BKCHCNBJ" },
                     Currencies = new Dictionary<string, decimal> { { "USD", 20_000_000_000 } }
                 }
             };
