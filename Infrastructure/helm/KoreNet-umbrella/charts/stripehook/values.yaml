@@ -6,7 +6,7 @@ stripehook
 
 image:
 
-  repository: korenetsacr.azurecr.io/korenet/stripe-webhook:7.7.7
+  repository: korenetsacr.azurecr.io/stripehook:7.7.7
 
   pullPolicy: Always
 
@@ -200,7 +200,7 @@ secretRefs:
 
   - korenet-secrets
 
-  - stripe-webhook-secrets
+  - stripehook-secrets
 
 
 
@@ -342,7 +342,7 @@ secret:
 
   create: false
 
-  name: stripe-webhook-secret
+  name: stripehook-secret
 
   key: webhook-secret
 
@@ -354,7 +354,7 @@ env:
 
   - name: STRIPE_WEBHOOK_SECRET
 
-    secretName: stripe-webhook-secret
+    secretName: stripehook-secret
 
     secretKey: webhook-secret
 
