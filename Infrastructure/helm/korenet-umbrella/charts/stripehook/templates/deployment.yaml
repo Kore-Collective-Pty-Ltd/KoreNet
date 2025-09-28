@@ -21,7 +21,7 @@ spec:
         {{- if .Values.metrics.enabled }}
         prometheus.io/scrape: "true"
         prometheus.io/port: "{{ .Values.metrics.port }}"
-        prometheus.io/path: "{{ .Values.metrics.path }}"
+        prometheus.io/path: {{ .Values.metrics.path | quote }}
         {{- end }}
       {{- end }}
       labels:

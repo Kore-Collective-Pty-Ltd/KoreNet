@@ -327,7 +327,7 @@ metrics:
 
   enabled: true
 
-  path: /metrics
+  path: "/metrics"
 
   port: 3000
 
