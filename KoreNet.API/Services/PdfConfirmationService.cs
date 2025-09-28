@@ -16,13 +16,15 @@ namespace KoreNet.API.Services
     {
         private readonly IBlobStorageService _blob;
         private readonly IRegulatoryComplianceService _complianceService;
+        private readonly ISignaturePolicy _signaturePolicy;
         private readonly ConcurrentDictionary<string, string> _paths = new ConcurrentDictionary<string, string>();
         private readonly ConcurrentDictionary<string, byte> _inProgress = new ConcurrentDictionary<string, byte>();
 
-        public PdfConfirmationService(IBlobStorageService blob, IRegulatoryComplianceService complianceService)
+        public PdfConfirmationService(IBlobStorageService blob, IRegulatoryComplianceService complianceService, ISignaturePolicy signaturePolicy)
         {
             _blob = blob;
             _complianceService = complianceService;
+            _signaturePolicy = signaturePolicy;
         }
         public async Task<string> GenerateMt103PdfAsync(Mt103Document doc, string refId, DateTime utcNow)
         {
@@ -77,6 +79,12 @@ namespace KoreNet.API.Services
                         col.Item().Text($"FIC Officer: {certificates.FicOfficer}");
                         col.Item().Text($"Treasury Officer: {certificates.TreasuryOfficer}");
                         col.Item().Text($"Status: {certificates.Status}");
+
+                        var signers = _signaturePolicy.GetSigners(out var overrideApplied);
+                        col.Item().PaddingTop(12).Text("SIGNATORIES").SemiBold().FontSize(12).FontColor(Colors.Blue.Medium);
+                        col.Item().Text(string.Join(", ", signers));
+                        if (overrideApplied)
+                            col.Item().Text("Internal Operation – Signature override applied").Italic();
                         
                         col.Item().PaddingTop(10).Text($"Generated at (UTC): {utcNow:O}");
                     });

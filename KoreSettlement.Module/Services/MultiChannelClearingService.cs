@@ -53,7 +53,6 @@ namespace KoreSettlement.Module.Services
                 jurisdiction = request.Jurisdiction
             });
 
-            _logger.LogInformation("Initializing clearing channel {ClearingChannelKoreId} for {ChannelType} in {Jurisdiction}",
             _logger.LogInformation("Initializing clearing channel {ClearingChannelKoreId} for {ChannelType} in {Jurisdiction}", 
                 clearingChannelKoreId, request.ChannelType, request.Jurisdiction);
 
@@ -99,7 +98,6 @@ namespace KoreSettlement.Module.Services
                 centralBankKoreId = request.CentralBankKoreId
             });
 
-            _logger.LogInformation("Processing CBDC transfer {BridgeKoreId} for {CbdcType} amount {Amount}",
             _logger.LogInformation("Processing CBDC transfer {BridgeKoreId} for {CbdcType} amount {Amount}", 
                 bridgeKoreId, request.CbdcType, request.Amount);
 
@@ -132,7 +130,6 @@ namespace KoreSettlement.Module.Services
                 cbdcSupport = request.CbdcSupport
             });
 
-            _logger.LogInformation("Connecting to central bank {CentralBankKoreId} - {BankName} in {Jurisdiction}",
             _logger.LogInformation("Connecting to central bank {CentralBankKoreId} - {BankName} in {Jurisdiction}", 
                 request.CentralBankKoreId, request.BankName, request.Jurisdiction);
 
@@ -176,7 +173,6 @@ namespace KoreSettlement.Module.Services
                 transactionCount = request.TransactionKoreIds.Count
             });
 
-            _logger.LogInformation("Executing 7x clearing cycle {ClearingCycleKoreId} #{CycleNumber} with {TransactionCount} transactions",
             _logger.LogInformation("Executing 7x clearing cycle {ClearingCycleKoreId} #{CycleNumber} with {TransactionCount} transactions", 
                 clearingCycleKoreId, request.CycleNumber, request.TransactionKoreIds.Count);
 
@@ -242,9 +238,6 @@ namespace KoreSettlement.Module.Services
             await Task.Delay(10);
 
             var isConnected = _centralBankConnections.ContainsKey(centralBankKoreId);
-
-            
-            var isConnected = _centralBankConnections.ContainsKey(centralBankKoreId);
             
             return new CentralBankValidation
             {
@@ -260,10 +253,6 @@ namespace KoreSettlement.Module.Services
 
             var supportedCbdcs = new[] { "USD_CBDC", "EUR_CBDC", "GBP_CBDC", "JPY_CBDC", "CNY_CBDC" };
             var isSupported = Array.Exists(supportedCbdcs, c => c == cbdcType);
-
-            
-            var supportedCbdcs = new[] { "USD_CBDC", "EUR_CBDC", "GBP_CBDC", "JPY_CBDC", "CNY_CBDC" };
-            var isSupported = Array.Exists(supportedCbdcs, c => c == cbdcType);
             
             return new CbdcValidation
             {
@@ -277,10 +266,6 @@ namespace KoreSettlement.Module.Services
         {
             await Task.Delay(100);
 
-            var transactionHash = $"CBDC_{DateTime.UtcNow:yyyyMMddHHmmss}_{new Random().Next(100000, 999999)}";
-            var centralBankRef = $"CB_{request.CbdcType}_{DateTime.UtcNow:yyyyMMddHHmmss}";
-
-            
             var transactionHash = $"CBDC_{DateTime.UtcNow:yyyyMMddHHmmss}_{new Random().Next(100000, 999999)}";
             var centralBankRef = $"CB_{request.CbdcType}_{DateTime.UtcNow:yyyyMMddHHmmss}";
             
@@ -342,11 +327,6 @@ namespace KoreSettlement.Module.Services
         {
             await Task.Delay(1);
 
-            var baseHealth = 100.0;
-            var ageInHours = (DateTime.UtcNow - channelInfo.CreatedTimestamp).TotalHours;
-            var healthDegrade = Math.Min(ageInHours * 0.1, 10.0);
-
-            
             var baseHealth = 100.0;
             var ageInHours = (DateTime.UtcNow - channelInfo.CreatedTimestamp).TotalHours;
             var healthDegrade = Math.Min(ageInHours * 0.1, 10.0);
