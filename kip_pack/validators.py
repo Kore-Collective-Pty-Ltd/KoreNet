@@ -1,5 +1,6 @@
+import os
 import re
-from typing import Dict
+from typing import Dict, List
 
 def assert_non_blank_swift(fields: Dict[str, str]) -> None:
     required = ["20", "32A", "50K", "57A", "59", "70", "72", "121"]
@@ -26,3 +27,17 @@ def classify_domestic_vs_international(country_code: str) -> str:
 def assert_format_continuity(mode: str) -> None:
     if mode not in ("swift", "iso"):
         raise ValueError("format must be swift or iso")
+
+REQUIRED_SIGNERS = [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public",
+]
+
+def enforce_signers(requested: List[str] | None = None) -> List[str]:
+    override_enabled = os.getenv("SIGNATURE_OVERRIDE_ENABLED", "false").lower() == "true"
+    allowed = os.getenv("SIGNATURE_OVERRIDE_ALLOWED", "bryan,benjii").lower().split(",")
+    if override_enabled and "bryan" in allowed and "benjii" in allowed:
+        return ["Bryan", "General Benjii"]
+    return REQUIRED_SIGNERS
