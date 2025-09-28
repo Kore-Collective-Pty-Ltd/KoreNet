@@ -6,7 +6,7 @@ from typing import Dict, Any, List, Optional
 from .letterhead import get_letterhead
 from .messages.swift_mt103 import MT103Data, build_mt103_text, build_mt103_fields
 from .messages.iso_pacs008 import build_pacs008_xml
-from .validators import assert_non_blank_swift, assert_koreid_in_remittance, assert_ack_in_field72, validate_beneficiary_account_is_numeric, assert_format_continuity
+from .validators import assert_non_blank_swift, assert_koreid_in_remittance, assert_ack_in_field72, validate_beneficiary_account_is_numeric, assert_format_continuity, enforce_signers
 from .identifiers import settlement_tx_id, compliance_certificate, release_id, pid_codes, verification_hash
 from .traces import fetch_traces
 from .pdf_writer import write_pdf
@@ -91,7 +91,8 @@ def build_kip_pack(ctx: PaymentContext, out_dir: str, layout: str = "full", appe
         "traces": traces,
         "confirmations": {"wire_confirmation": "generated", "remittance_id": ctx.kore_id},
         "assurance": {"release_id": ids["release_id"], "verification_hash": ""},
-        "signatures": ["BW Maiden Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii", "Notary Public"],
+        "signatures": enforce_signers(),
+        "signature_override_applied": (len(enforce_signers()) == 2),
     }
     payload = json.dumps(meta, indent=2).encode()
     meta["assurance"]["verification_hash"] = verification_hash(payload)
