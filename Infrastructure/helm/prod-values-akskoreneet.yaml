@@ -3,6 +3,10 @@ global:
   blockchainMode: "PRODUCTION"
   certificates:
     issuerRef: akv-issuer
+  security:
+    jwtSecret: "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
+  imagePullSecrets:
+    - name: korenetsacr-secret
 
 korenet-api:
   ingress:
@@ -85,18 +89,6 @@ treasury:
     className: nginx
     annotations:
       cert-manager.io/cluster-issuer: "akv-issuer"
-    hosts:
-      - host: koretreasury.korenet.cloud
-        paths:
-          - path: /
-            pathType: Prefix
-    tls:
-      - secretName: treasury-tls
-        hosts:
-          - koretreasury.korenet.cloud
-  ingress:
-    enabled: true
-    className: "nginx"
     hosts:
       - host: koretreasury.korenet.cloud
         paths:
@@ -267,9 +259,6 @@ docs:
 charts:
   enabled: true
 
-:
-  enabled: true
-
 smartcontract:
   enabled: true
 
@@ -374,13 +363,3 @@ rabbitmq:
 
 cert-manager:
   enabled: true
-
-global:
-  env: "Production"
-  blockchainMode: "PRODUCTION"
-  certificates:
-    issuerRef: akv-issuer
-  security:
-    jwtSecret: "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
-  imagePullSecrets:
-    - name: korenetsacr-secret
