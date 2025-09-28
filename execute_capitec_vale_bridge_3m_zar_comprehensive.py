@@ -181,8 +181,10 @@ class CapitecValeBridgeComprehensive:
                 
         except Exception as e:
             print(f"❌ Vale bridge configuration error: {str(e)}")
-            self.log_operation("VALE_BRIDGE_CONFIG", "ERROR", {"error": str(e)})
-            return {"success": False, "error": str(e)}
+            print(f"🚫 PRODUCTION MODE: No simulation fallback available")
+            print(f"💥 CRITICAL: KoreNet API must be accessible for production operations")
+            self.log_operation("VALE_BRIDGE_CONFIG", "FAILED", {"error": str(e), "mode": "production_only"})
+            raise Exception(f"Production API failure: {str(e)}")
 
     def pair_capitec_card(self):
         """Pair Capitec business card with vault as primary funding source"""
@@ -292,8 +294,10 @@ class CapitecValeBridgeComprehensive:
                 
         except Exception as e:
             print(f"❌ Card pairing error: {str(e)}")
-            self.log_operation("CAPITEC_CARD_PAIRING", "ERROR", {"error": str(e)})
-            return {"success": False, "error": str(e)}
+            print(f"🚫 PRODUCTION MODE: No simulation fallback available")
+            print(f"💥 CRITICAL: KoreNet API must be accessible for live card pairing")
+            self.log_operation("CAPITEC_CARD_PAIRING", "FAILED", {"error": str(e), "mode": "production_only"})
+            raise Exception(f"Production API failure: {str(e)}")
 
     def load_3m_zar_on_card(self, card_info):
         """Load 3M ZAR onto Capitec card"""
@@ -358,7 +362,10 @@ class CapitecValeBridgeComprehensive:
                 
         except Exception as e:
             print(f"❌ Card loading error: {str(e)}")
-            self.log_operation("CARD_LOAD_3M_ZAR", "ERROR", {"error": str(e)})
+            print(f"🚫 PRODUCTION MODE: No simulation fallback available")
+            print(f"💥 CRITICAL: KoreNet API must be accessible for live 3M ZAR transfer")
+            self.log_operation("CARD_LOAD_3M_ZAR", "FAILED", {"error": str(e), "mode": "production_only"})
+            raise Exception(f"Production API failure: {str(e)}")
 
     def authorize_pan_tokenization_with_lick(self, card_info):
         """Authorize PAN tokenization and funding source change using LICK authentication"""
