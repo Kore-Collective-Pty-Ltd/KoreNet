@@ -2,8 +2,6 @@
 
 replicaCount: 2
 
-stripehook
-
 image:
 
   repository: korenetsacr.azurecr.io/stripehook:7.7.7
@@ -99,7 +97,6 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit: "100"
 
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-stripehook
     nginx.ingress.kubernetes.io/proxy-read-timeout: "5"
 
   hosts:
@@ -170,13 +167,13 @@ tolerations: []
 
 
 
-affinitystripehook
+affinity: {}
 
 
 
 env:
 
-  - name: ASPNETstripehookNT
+  - name: ASPNETCORE_ENVIRONMENT
 
     value: "Production"
 
@@ -350,7 +347,7 @@ secret:
 
 
 
-env:
+envFromSecret:
 
   - name: STRIPE_WEBHOOK_SECRET
 
