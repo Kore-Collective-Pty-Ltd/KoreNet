@@ -1,8 +1,8 @@
-{{- define "smartcontract-module.name" -}}
+{{- define "smartcontract.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "smartcontract-module.fullname" -}}
+{{- define "smartcontract.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -15,27 +15,27 @@
 {{- end }}
 {{- end }}
 
-{{- define "smartcontract-module.chart" -}}
+{{- define "smartcontract.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
-{{- define "smartcontract-module.labels" -}}
-helm.sh/chart: {{ include "smartcontract-module.chart" . }}
-{{ include "smartcontract-module.selectorLabels" . }}
+{{- define "smartcontract.labels" -}}
+helm.sh/chart: {{ include "smartcontract.chart" . }}
+{{ include "smartcontract.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
 
-{{- define "smartcontract-module.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "smartcontract-module.name" . }}
+{{- define "smartcontract.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "smartcontract.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
-{{- define "smartcontract-module.serviceAccountName" -}}
+{{- define "smartcontract.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "smartcontract-module.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "smartcontract.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
