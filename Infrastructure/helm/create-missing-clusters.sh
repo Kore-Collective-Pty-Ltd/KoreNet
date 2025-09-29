@@ -155,7 +155,7 @@ deploy_umbrella() {
         --set bitcoin-node.persistence.storageClass="managed-premium" \
         --set monitoring.enabled=true \
         --set globalmeshDashboard.enabled=true \
-        --set mesh-module.enabled=true \
+        --set mesh.enabled=true \
         --wait \
         --timeout 20m
     

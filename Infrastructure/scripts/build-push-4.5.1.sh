@@ -31,7 +31,7 @@ docker build -t "${ACR_LOGIN_SERVER}/korenet/api:${VERSION}" -f "$API_DOCKERFILE
 echo "Pushing ${ACR_LOGIN_SERVER}/korene-api:${VERSION}"
 docker push "${ACR_LOGIN_SERVER}/korenet-api:${VERSION}"
 
-echo "Tagging korebridge-module image from korenet-api:${VERSION}"
+echo "Tagging korebridge image from korenet-api:${VERSION}"
 docker tag "${ACR_LOGIN_SERVER}/korene-api:${VERSION}" "${ACR_LOGIN_SERVER}/korebridge:${VERSION}"
 docker push "${ACR_LOGIN_SERVER}/korebridge:${VERSION}"
 
