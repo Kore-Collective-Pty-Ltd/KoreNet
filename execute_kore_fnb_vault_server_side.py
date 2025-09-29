@@ -29,8 +29,8 @@ def get_jwt_secret_from_pod(pod_name):
     return None
 
 def get_korenet_api_pod():
-    """Get the name of a running korenet-api or korevault-module-api pod"""
-    cmd = "kubectl get pods -n default | grep korevault-module-api | grep Running | head -1 | awk '{print $1}'"
+    """Get the name of a running korenet-api or korevault-api pod"""
+    cmd = "kubectl get pods -n default | grep korevault-api | grep Running | head -1 | awk '{print $1}'"
     stdout, stderr, code = run_kubectl_command(cmd)
     if code == 0 and stdout.strip():
         return stdout.strip()

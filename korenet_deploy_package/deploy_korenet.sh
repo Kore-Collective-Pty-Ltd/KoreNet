@@ -84,9 +84,9 @@ deploy_with_retry() {
             --values config/korevault-values.yaml \
             --set global.environment=production \
             --set global.domain=api.korenet.cloud \
-            --set korevault-module.enabled=true \
-            --set korevault-module.configMap.enabled=true \
-            --set korevault-module.api.image.tag=latest \
+            --set korevault.enabled=true \
+            --set korevault.configMap.enabled=true \
+            --set korevault.api.image.tag=latest \
             --wait --timeout="$TIMEOUT"; then
             
             log "Deployment successful on attempt $attempt ✅"
@@ -123,17 +123,17 @@ verify_deployment() {
     fi
     
     log "Checking KoreVault pod status..."
-    if kubectl get pods -n "$NAMESPACE" -l app.kubernetes.io/name=korevault-module --no-headers | grep -q Running; then
+    if kubectl get pods -n "$NAMESPACE" -l app.kubernetes.io/name=korevault --no-headers | grep -q Running; then
         log "KoreVault pods are running ✅"
-        kubectl get pods -n "$NAMESPACE" -l app.kubernetes.io/name=korevault-module
+        kubectl get pods -n "$NAMESPACE" -l app.kubernetes.io/name=korevault
     else
         error "KoreVault pods are not running ❌"
-        kubectl get pods -n "$NAMESPACE" -l app.kubernetes.io/name=korevault-module
+        kubectl get pods -n "$NAMESPACE" -l app.kubernetes.io/name=korevault
         return 1
     fi
     
     log "Checking services..."
-    kubectl get services -n "$NAMESPACE" -l app.kubernetes.io/name=korevault-module
+    kubectl get services -n "$NAMESPACE" -l app.kubernetes.io/name=korevault
     
     log "Deployment verification completed ✅"
 }

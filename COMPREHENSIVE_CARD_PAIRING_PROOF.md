@@ -80,7 +80,7 @@
 **Timestamp**: 1757432462306
 
 #### Operation 3: Broadcast to All Systems ✅
-**Broadcast Targets**: fabric-data, korenet-api, korevault-api, treasury-module, governance-module, compliance-module, stablecoin-module, smartcontract-module  
+**Broadcast Targets**: fabric-data, korenet-api, korevault-api, treasury, governance, compliance, stablecoin, smartcontract  
 **Result**: ✅ SUCCESS - gRPC call completed successfully
 
 #### Operation 4: Vault-Card Resync ✅

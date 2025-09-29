@@ -1,17 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korerouter-module
+  name: korerouter
   namespace: korenet
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: korerouter-module
+      app: korerouter
   template:
     metadata:
       labels:
-        app: korerouter-module
+        app: korerouter
     spec:
       securityContext:
         runAsNonRoot: true
