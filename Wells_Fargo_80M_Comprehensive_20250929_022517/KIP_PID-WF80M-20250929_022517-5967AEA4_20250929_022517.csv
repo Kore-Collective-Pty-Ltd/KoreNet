@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,PID-WF80M-20250929_022517-5967AEA4
+transaction_core,uetr,cc378ad4-bf8a-473d-a1f7-99ec94d63390
+transaction_core,trn,WF-80M-20250929_022517
+transaction_core,amount,"USD 80,000,000.00"
+transaction_core,beneficiary,IRON HORSE INTL
+transaction_core,beneficiary_account,1560706448
+transaction_core,risk_classification,international
+vault_evidence,certificate_hash,CC-20250929-612719
+vault_evidence,settlement_tx_id,KESF-20250929-11F60012
+compliance,certificate,CC-20250929-612719
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-TXN-WF80M-B28AE905
+assurance,release_id,REL-20250929022517
+assurance,verification_hash,288b67f43a93bf168906c48d11d76b7764089fa5581d4f1d150902d79d3929d0
