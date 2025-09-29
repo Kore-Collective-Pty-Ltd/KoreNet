@@ -48,12 +48,12 @@ helm upgrade --install sahara-sands . \
     --set global.environment=production \
     --set korenet-api.enabled=true \
     --set fabric-data.enabled=true \
-    --set treasury-module.enabled=true \
-    --set koreid-module.enabled=true \
-    --set korevalues-module.enabled=true \
-    --set lick-module.enabled=true \
-    --set stablecoin-module.enabled=true \
-    --set koredoctor-module.enabled=true \
+    --set treasury.enabled=true \
+    --set koreid.enabled=true \
+    --set korevalues.enabled=true \
+    --set lick.enabled=true \
+    --set stablecoin.enabled=true \
+    --set koredoctor.enabled=true \
     --timeout=600s \
     --wait
 
