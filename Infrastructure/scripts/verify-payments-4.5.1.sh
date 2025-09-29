@@ -22,7 +22,7 @@ echo "Checking ACR tags for ${VERSION}"
 az acr login --name "$ACR_NAME" >/dev/null
 for repo in \
   korenet/api \
-  korenet/korebridge-module \
+  korenet/korebridge \
   korenet/stripehook \
   korenet/paystack \
   korenet/vale \
