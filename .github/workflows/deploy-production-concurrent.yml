@@ -30,11 +30,12 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Extract modules from modules.json
+      - name: Extract modules from Base_Modules secret
         id: set-matrix
         run: |
-          # Extract module names from modules.json, using clean names
-          MODULES=$(jq -r '.korenet_modules[].name' modules.json | grep -v '^$' | sort | uniq | jq -R . | jq -s .)
+          # Use Base_Modules secret for module discovery
+          echo '${{ secrets.Base_Modules }}' > seed.json
+          MODULES=$(jq -r '.[]' seed.json | grep -v '^$' | sort | uniq | jq -R . | jq -s .)
           echo "matrix_json=$MODULES" >> $GITHUB_OUTPUT
           echo "Found modules: $MODULES"
 
@@ -140,7 +141,7 @@ jobs:
           MODULE=${{ matrix.module }}
           CHART_DIR="Infrastructure/helm/korenet-umbrella/charts/$MODULE"
           
-          # Use clean image name format: korenetsacr.azurecr.io/[module]:7.7.7
+          # Use clean image name format: korenetsacr.azurecr.io/[module]:7.7.7 (no namespace prefixes)
           IMAGE_NAME="${{ env.REGISTRY }}/$MODULE:$IMAGE_TAG"
           
           echo "Deploying $MODULE with image $IMAGE_NAME"
@@ -154,7 +155,7 @@ jobs:
             --set global.ingress.annotations."nginx\.ingress\.kubernetes\.io/ssl-redirect"="true" \
             --set global.ingress.annotations."nginx\.ingress\.kubernetes\.io/enable-http2"="true" \
             --set global.ingress.annotations."nginx\.ingress\.kubernetes\.io/backend-protocol"="GRPC" \
-            --set ingress.tls[0].secretName=korenetcloud \
+            --set ingress.tls[0].secretName=wildcardcloudcert \
             --timeout 15m \
             --wait \
             --atomic || {
