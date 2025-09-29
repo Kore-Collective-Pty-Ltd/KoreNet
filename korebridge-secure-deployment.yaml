@@ -1,17 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: korebridge-module
+  name: korebridge
   namespace: korenet
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: korebridge-module
+      app: korebridge
   template:
     metadata:
       labels:
-        app: korebridge-module
+        app: korebridge
     spec:
       securityContext:
         runAsNonRoot: true

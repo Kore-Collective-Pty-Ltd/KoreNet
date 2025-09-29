@@ -61,7 +61,7 @@ kubectl get configmap korevault-configmap -n korenet
 kubectl get configmap korevault-configmap -n korenet -o jsonpath='{.data.vaults}'
 
 # Check KoreVault pods
-kubectl get pods -n korenet -l app.kubernetes.io/name=korevault-module
+kubectl get pods -n korenet -l app.kubernetes.io/name=korevault
 ```
 
 ### 4. Generate Compliance Digest
@@ -121,7 +121,7 @@ The system automatically updates ConfigMap when vault status changes occur:
 kubectl get pods -n korenet
 
 # View service logs
-kubectl logs -n korenet -l app.kubernetes.io/name=korevault-module
+kubectl logs -n korenet -l app.kubernetes.io/name=korevault
 
 # Check ConfigMap updates
 kubectl describe configmap korevault-configmap -n korenet
@@ -148,8 +148,8 @@ kubectl describe configmap korevault-configmap -n korenet
 
 **Pod Not Starting**
 ```bash
-kubectl describe pod -n korenet -l app.kubernetes.io/name=korevault-module
-kubectl logs -n korenet -l app.kubernetes.io/name=korevault-module
+kubectl describe pod -n korenet -l app.kubernetes.io/name=korevault
+kubectl logs -n korenet -l app.kubernetes.io/name=korevault
 ```
 
 **Compliance Digest Fails**
@@ -162,7 +162,7 @@ kubectl get configmap korevault-configmap -n korenet -o yaml
 ```
 
 ### Support
-- Check deployment logs: `kubectl logs -n korenet deployment/korevault-module`
+- Check deployment logs: `kubectl logs -n korenet deployment/korevault`
 - View ConfigMap events: `kubectl get events -n korenet --field-selector involvedObject.name=korevault-configmap`
 - Monitor message bus: Check RabbitMQ management console for `vault.operations` topic
 
