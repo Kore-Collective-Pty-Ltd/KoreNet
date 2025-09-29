@@ -53,7 +53,7 @@ bitcoin-node:
 globalmeshDashboard:
   enabled: true
   image:
-    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard:7.7.7
+    repository: korenetsacr.azurecr.io/globalmesh-dashboard:7.7.7
     tag: "2.0.0"
     pullPolicy: Always
   ingress:
@@ -68,7 +68,7 @@ globalmeshDashboard:
 mesh:
   enabled: true
   image:
-    repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+    repository: korenetsacr.azurecr.io/api:7.7.7
     tag: "2.0.0"
   env:
     - name: MESH_ENABLED
