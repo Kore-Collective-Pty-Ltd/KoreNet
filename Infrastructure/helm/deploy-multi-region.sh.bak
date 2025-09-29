@@ -383,8 +383,8 @@ deploy_umbrella_chart() {
         --set bitcoin-node.persistence.storageClass="managed-premium"
         --set monitoring.enabled=true
         --set globalmeshDashboard.enabled=true
-        --set mesh-module.enabled=true
-        --set mesh-module.env[2].value="PRODUCTION"
+        --set mesh.enabled=true
+        --set mesh.env[2].value="PRODUCTION"
         --wait
         --timeout 20m
     )

@@ -76,8 +76,8 @@ def verify_grpc_services():
     grpc_services = [
         "fabric-data.korenet.svc.cluster.local:50051",
         "korevault.korenet.svc.cluster.local:50051",
-        "koreledger-module.korenet.svc.cluster.local:50051",
-        "treasury-module.korenet.svc.cluster.local:50051"
+        "koreledger.korenet.svc.cluster.local:50051",
+        "treasury.korenet.svc.cluster.local:50051"
     ]
     
     accessible_services = 0

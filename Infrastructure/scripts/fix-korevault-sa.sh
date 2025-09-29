@@ -3,7 +3,7 @@ set -euo pipefail
 IFS=$'\n\t'
 
 NS="${NAMESPACE:-korenet}"
-SA_NAME="${SA_NAME:-korenet-korevault-module}"
+SA_NAME="${SA_NAME:-korenet-korevault}"
 
 kubectl get ns "$NS" >/dev/null 2>&1
 
