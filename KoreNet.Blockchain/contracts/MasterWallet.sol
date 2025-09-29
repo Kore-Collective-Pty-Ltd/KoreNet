@@ -5,9 +5,8 @@ import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
 import "@openzeppelin/contracts/token/ERC721/extensions/ERC721Burnable.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
-import "@openzeppelin/contracts/security/Pausable.sol";
-import "@openzeppelin/contracts/utils/Counters.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/Pausable.sol";
 import "@openzeppelin/contracts/utils/Base64.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
 
@@ -17,7 +16,6 @@ import "@openzeppelin/contracts/utils/Strings.sol";
  * @author Kore Collective
  */
 contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, ReentrancyGuard, Pausable {
-    using Counters for Counters.Counter;
     using Strings for uint256;
 
     // Constants
@@ -26,7 +24,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
     uint256 public constant METADATA_SIZE_LIMIT = 10000; // Maximum metadata JSON size in bytes
     
     // State variables
-    Counters.Counter private _tokenIdCounter;
+    uint256 private _tokenIdCounter;
     mapping(uint256 => string) private _tokenMetadata; // On-chain metadata storage
     mapping(uint256 => bytes32) private _metadataHashes; // Metadata integrity hashes
     mapping(address => bool) public authorizedMinters;
@@ -69,7 +67,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
     }
     
     modifier validTokenId(uint256 tokenId) {
-        require(_exists(tokenId), "MasterWallet: token does not exist");
+        require(_ownerOf(tokenId) != address(0), "MasterWallet: token does not exist");
         _;
     }
     
@@ -83,8 +81,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
         string memory symbol,
         address initialOwner,
         address _feeRecipient
-    ) ERC721(name, symbol) {
-        _transferOwnership(initialOwner);
+    ) ERC721(name, symbol) Ownable(initialOwner) {
         feeRecipient = _feeRecipient;
         
         // Create master wallet for owner
@@ -130,7 +127,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
             "MasterWallet: minting not authorized"
         );
         require(to != address(0), "MasterWallet: cannot mint to zero address");
-        require(_tokenIdCounter.current() < MAX_SUPPLY, "MasterWallet: max supply reached");
+        require(_tokenIdCounter < MAX_SUPPLY, "MasterWallet: max supply reached");
         require(bytes(metadataJson).length <= METADATA_SIZE_LIMIT, "MasterWallet: metadata too large");
         require(bytes(metadataJson).length > 0, "MasterWallet: empty metadata");
         
@@ -150,8 +147,8 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
         string memory hashString = _bytesToHexString(abi.encodePacked(metadataHash));
         require(!_metadataExists[hashString], "MasterWallet: metadata already exists");
         
-        _tokenIdCounter.increment();
-        uint256 tokenId = _tokenIdCounter.current();
+        _tokenIdCounter++;
+        uint256 tokenId = _tokenIdCounter;
         
         // Store metadata and hash
         _tokenMetadata[tokenId] = metadataJson;
@@ -168,8 +165,8 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
         userMintCounts[to]++;
         
         // Generate and set token URI
-        string memory tokenURI = _generateTokenURI(tokenId, metadataJson);
-        _setTokenURI(tokenId, tokenURI);
+        string memory generatedTokenURI = _generateTokenURI(tokenId, metadataJson);
+        _setTokenURI(tokenId, generatedTokenURI);
         
         // Transfer minting fee
         if (msg.value > 0 && feeRecipient != address(0)) {
@@ -193,7 +190,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
         require(metadataJsonArray.length > 0, "MasterWallet: empty metadata array");
         require(metadataJsonArray.length <= BATCH_MINT_LIMIT, "MasterWallet: batch too large");
         require(
-            _tokenIdCounter.current() + metadataJsonArray.length <= MAX_SUPPLY,
+            _tokenIdCounter + metadataJsonArray.length <= MAX_SUPPLY,
             "MasterWallet: would exceed max supply"
         );
         
@@ -210,7 +207,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
         require(wallets[to].isActive, "MasterWallet: wallet is deactivated");
         
         uint256[] memory tokenIds = new uint256[](metadataJsonArray.length);
-        uint256 startTokenId = _tokenIdCounter.current() + 1;
+        uint256 startTokenId = _tokenIdCounter + 1;
         
         for (uint256 i = 0; i < metadataJsonArray.length; i++) {
             string memory metadataJson = metadataJsonArray[i];
@@ -222,8 +219,8 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
             string memory hashString = _bytesToHexString(abi.encodePacked(metadataHash));
             require(!_metadataExists[hashString], "MasterWallet: duplicate metadata in batch");
             
-            _tokenIdCounter.increment();
-            uint256 tokenId = _tokenIdCounter.current();
+            _tokenIdCounter++;
+            uint256 tokenId = _tokenIdCounter;
             tokenIds[i] = tokenId;
             
             // Store metadata and hash
@@ -239,8 +236,8 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
             tokenWallets[tokenId] = to;
             
             // Generate and set token URI
-            string memory tokenURI = _generateTokenURI(tokenId, metadataJson);
-            _setTokenURI(tokenId, tokenURI);
+            string memory generatedTokenURI = _generateTokenURI(tokenId, metadataJson);
+            _setTokenURI(tokenId, generatedTokenURI);
         }
         
         // Update wallet info
@@ -403,7 +400,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
         bool contractPaused
     ) {
         return (
-            _tokenIdCounter.current(),
+            _tokenIdCounter,
             MAX_SUPPLY,
             totalWallets,
             mintingFee,
@@ -439,32 +436,37 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
     }
 
     /**
-     * @dev Required overrides
+     * @dev Override _update to handle burns and transfers
      */
-    function _burn(uint256 tokenId) internal override(ERC721, ERC721URIStorage) {
-        super._burn(tokenId);
+    function _update(address to, uint256 tokenId, address auth) internal override returns (address) {
+        address from = _ownerOf(tokenId);
         
-        // Clean up metadata
-        delete _tokenMetadata[tokenId];
-        delete _metadataHashes[tokenId];
-        
-        // Update wallet tracking
-        address tokenWallet = tokenWallets[tokenId];
-        if (tokenWallet != address(0)) {
-            wallets[tokenWallet].tokenCount--;
+        // Handle burn case (to == address(0))
+        if (to == address(0) && from != address(0)) {
+            // Clean up metadata
+            delete _tokenMetadata[tokenId];
+            delete _metadataHashes[tokenId];
             
-            // Remove from wallet tokens array
-            uint256[] storage tokens = walletTokens[tokenWallet];
-            for (uint256 i = 0; i < tokens.length; i++) {
-                if (tokens[i] == tokenId) {
-                    tokens[i] = tokens[tokens.length - 1];
-                    tokens.pop();
-                    break;
+            // Update wallet tracking
+            address tokenWallet = tokenWallets[tokenId];
+            if (tokenWallet != address(0)) {
+                wallets[tokenWallet].tokenCount--;
+                
+                // Remove from wallet tokens array
+                uint256[] storage tokens = walletTokens[tokenWallet];
+                for (uint256 i = 0; i < tokens.length; i++) {
+                    if (tokens[i] == tokenId) {
+                        tokens[i] = tokens[tokens.length - 1];
+                        tokens.pop();
+                        break;
+                    }
                 }
+                
+                delete tokenWallets[tokenId];
             }
-            
-            delete tokenWallets[tokenId];
         }
+        
+        return super._update(to, tokenId, auth);
     }
 
     function tokenURI(uint256 tokenId) public view override(ERC721, ERC721URIStorage) returns (string memory) {
