@@ -197,11 +197,11 @@ def main():
             "fabric-data",
             "korenet-api",
             "korevault-api",
-            "treasury-module",
-            "governance-module",
-            "compliance-module",
-            "stablecoin-module",
-            "smartcontract-module"
+            "treasury",
+            "governance",
+            "compliance",
+            "stablecoin",
+            "smartcontract"
         ],
         "signers": ["bryan-maiden"],
         "approved_execution": True,
