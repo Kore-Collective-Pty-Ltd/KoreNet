@@ -36,6 +36,12 @@ namespace KoreNet.API.Services
             _httpClient.BaseAddress = new Uri(_baseUrl);
             _httpClient.Timeout = TimeSpan.FromSeconds(_timeout);
             _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-API/1.0");
+            var bearer = Environment.GetEnvironmentVariable("SENTINEL_BEARER") 
+                         ?? _configuration["SentinelServices:Bearer"];
+            if (!string.IsNullOrWhiteSpace(bearer))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
+            }
         }
 
         public async Task<T> GetAsync<T>(string endpoint)
