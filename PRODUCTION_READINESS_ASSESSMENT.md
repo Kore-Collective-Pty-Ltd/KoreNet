@@ -23,7 +23,7 @@
 - **bitcoin-service**: CrashLoopBackOff (73 restarts) - PostgreSQL connection failures
 - **controlcenter**: CreateContainerConfigError - Missing environment variables
 - **fabric-data**: CrashLoopBackOff - Service startup failures
-- **treasury-module**: Not ready (0/1) - Configuration issues
+- **treasury**: Not ready (0/1) - Configuration issues
 - **korenet-api**: CreateContainerConfigError - Missing secrets/config
 
 #### Database Connectivity Issues
@@ -49,42 +49,42 @@ SequelizeConnectionError: no PostgreSQL user name specified in startup packet
 | fabric-data | ❌ | 0/2 | CrashLoopBackOff |
 | korevault-api | ✅ | 2/2 | Running |
 | korevault-worker | ✅ | 1/1 | Running |
-| treasury-module | ❌ | 0/1 | Not Ready |
+| treasury | ❌ | 0/1 | Not Ready |
 | controlcenter | ❌ | 0/2 | CreateContainerConfigError |
 
 ### Working Modules (15 services operational)
-- atomicswap-module (2/2)
-- compliance-module (2/2)
-- docs-module (2/2)
-- flashloan-module (2/2)
-- flashmint-module (2/2)
-- governance-module (2/2)
-- isdo-module (2/2)
-- keymanager-module (2/2)
-- korehq-module (2/2)
-- korenow-module (3/3)
-- koretunnel-module (1/1)
-- mesh-module (2/2)
-- quest-module (2/2)
-- security-module (2/2)
-- smartcontract-module (2/2)
-- unify-module (2/2)
+- atomicswap (2/2)
+- compliance (2/2)
+- docs (2/2)
+- flashloan (2/2)
+- flashmint (2/2)
+- governance (2/2)
+- isdo (2/2)
+- keymanager (2/2)
+- korehq (2/2)
+- korenow (3/3)
+- koretunnel (1/1)
+- mesh (2/2)
+- quest (2/2)
+- security (2/2)
+- smartcontract (2/2)
+- unify (2/2)
 
 ### Failed/Problematic Modules (12 services)
 - bitcoin-service (0/2) - Database connection failures
 - controlcenter (0/2) - Missing environment configuration
 - cryptohost-service (0/2) - CrashLoopBackOff
 - fabric-data (0/2) - Service startup failures
-- korebridge-module (0/1) - Not ready
-- koredoctor-module (0/1) - Not ready
-- koreid-module (0/2) - Not ready
-- koreoracle-module (0/1) - Not ready
-- korepulse-module (0/2) - Not ready
-- korerouter-module (0/1) - Not ready
-- korevalues-module (0/2) - Not ready
+- korebridge (0/1) - Not ready
+- koredoctor (0/1) - Not ready
+- koreid (0/2) - Not ready
+- koreoracle (0/1) - Not ready
+- korepulse (0/2) - Not ready
+- korerouter (0/1) - Not ready
+- korevalues (0/2) - Not ready
 - paylockx-monitor (0/1) - Not ready
-- stablecoin-module (0/2) - Not ready
-- treasury-module (0/1) - Not ready
+- stablecoin (0/2) - Not ready
+- treasury (0/1) - Not ready
 
 ## Protocol Deployment Status ✅
 
@@ -153,7 +153,7 @@ cryptohost-korenet-tls             ✅ Active
 3. **Restart Failed Services**
    - Restart bitcoin-service after fixing database config
    - Restart fabric-data with proper configuration
-   - Restart treasury-module with required environment variables
+   - Restart treasury with required environment variables
 
 ### High Priority (Fix within 1 week)
 1. **Complete HTTP/2 Rollout**

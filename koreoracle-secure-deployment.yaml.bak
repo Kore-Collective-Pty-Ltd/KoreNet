@@ -1,17 +1,17 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: koreoracle-module
+  name: koreoracle
   namespace: korenet
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: koreoracle-module
+      app: koreoracle
   template:
     metadata:
       labels:
-        app: koreoracle-module
+        app: koreoracle
     spec:
       securityContext:
         runAsNonRoot: true
