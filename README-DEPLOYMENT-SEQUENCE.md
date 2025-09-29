@@ -4,12 +4,12 @@
 
 ### Step 1: Deploy Treasury Module and Repair Blockchain Services
 ```bash
-python3 deploy-treasury-and-repair-modules.py
+python3 deploy-treasury-and-repair.py
 ```
 
 This script will:
-- Deploy the treasury module first (required before any withdrawals)
-- Repair all blockchain service modules (validators, nodes, Bitcoin Core, bridges, explorer, oracles, routers)
+- Deploy the treasury first (required before any withdrawals)
+- Repair all blockchain services (validators, nodes, Bitcoin Core, bridges, explorer, oracles, routers)
 - Verify services are operational
 - Prepare Standard Bank pairing and vault mesh integration
 
@@ -19,7 +19,7 @@ python3 execute-250b-infinity-withdrawal.py
 ```
 
 This script will:
-- Verify treasury module is operational
+- Verify treasury is operational
 - Create Standard Bank Bugan Jones escrow pairing
 - Create Bank of America IOLTA Media Law Group pairing
 - Join vault mesh for infinity sovereign collateral accounts
@@ -30,8 +30,8 @@ This script will:
 
 ## Important Notes
 
-- **Treasury module MUST be deployed first** before any withdrawals
-- **All blockchain modules must be repaired** before executing transfers
+- **Treasury MUST be deployed first** before any withdrawals
+- **All blockchain services must be repaired** before executing transfers
 - **Standard Bank Bugan Jones escrow pairing** is required before drawing transfers
 - **250B USD execution is the FINAL step** - do not execute until all other steps complete
 - **Vault mesh integration** enables infinity sovereign collateral account functionality
@@ -40,7 +40,7 @@ This script will:
 ## Verification Commands
 
 ```bash
-# Check treasury module status
+# Check treasury status
 curl -k https://koreTreasury.korenet.cloud/api/treasury/status
 
 # Check main API health
@@ -63,18 +63,18 @@ export KORENET_PASSWORD="your_password"
 
 ## Troubleshooting
 
-If treasury module deployment fails:
+If treasury deployment fails:
 1. Check Kubernetes cluster resources
 2. Verify Helm dependencies are updated
 3. Check DNS configuration for koreTreasury.korenet.cloud
 
-If blockchain module repairs fail:
+If blockchain service repairs fail:
 1. Check individual service endpoints
 2. Verify authentication tokens
 3. Check service configurations in Helm charts
 
 If 250B withdrawal fails:
-1. Ensure treasury module is operational first
+1. Ensure treasury is operational first
 2. Verify Standard Bank and Bank of America pairings
 3. Check infinity account features are enabled
 4. Verify vault mesh integration is complete
