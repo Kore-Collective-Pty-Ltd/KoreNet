@@ -24,8 +24,8 @@ if [[ -z "${SENTINEL_BEARER}" ]]; then
   SENTINEL_BEARER="$(openssl rand -base64 48)"
 fi
 
-echo "Storing SENTINEL_BEARER in Key Vault: ${KV_SECRETS}"
-az keyvault secret set --vault-name "${KV_SECRETS}" --name "SENTINEL_BEARER" --value "${SENTINEL_BEARER}" >/dev/null
+echo "Storing SENTINEL_BEARER in Key Vault: ${KV_SECRETS} (stored as SENTINEL-BEARER due to KV naming rules)"
+az keyvault secret set --vault-name "${KV_SECRETS}" --name "SENTINEL-BEARER" --value "${SENTINEL_BEARER}" >/dev/null
 
 echo "Creating/Updating k8s secret in namespace ${NS}"
 kubectl -n "${NS}" create secret generic sentinel-secrets \
