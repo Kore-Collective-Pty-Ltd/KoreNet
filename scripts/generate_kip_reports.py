@@ -2,7 +2,7 @@ import argparse
 import json
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 from reportlab.lib.pagesizes import A4
@@ -26,7 +26,7 @@ kip_workflow = {
             "report_id": "KIP_FULL_" + datetime.now().strftime("%Y%m%d_%H%M%S"),
             "generated_by": "KIP-Workflow-Python-Generator",
             # Replace deprecated utcnow() with timezone-aware now()
-            "timestamp": datetime.now(datetime.UTC).isoformat().replace("+00:00", "Z"),
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "compliance_status": "Approved"
         },
         "documentation": {
