@@ -21,7 +21,7 @@ declare -A SETTINGS
 SETTINGS["JWT__SecretKey"]="@Microsoft.KeyVault(SecretUri=https://${KV}.vault.azure.net/secrets/JWT-API-KEY)"
 SETTINGS["JWT__Issuer"]="korenet.cloud"
 SETTINGS["JWT__Audience"]="api.korenet.cloud"
-SETTINGS["SENTINEL_BEARER"]="@Microsoft.KeyVault(SecretUri=https://${KV}.vault.azure.net/secrets/SENTINEL_BEARER)"
+SETTINGS["SENTINEL_BEARER"]="@Microsoft.KeyVault(SecretUri=https://${KV}.vault.azure.net/secrets/SENTINEL-BEARER)"
 SETTINGS["ConnectionStrings__RabbitMQ"]="@Microsoft.KeyVault(SecretUri=https://${KV}.vault.azure.net/secrets/RabbitMQ-ConnectionString)"
 SETTINGS["ASPNETCORE_FORWARDEDHEADERS_ENABLED"]="true"
 
