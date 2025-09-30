@@ -101,7 +101,7 @@ var hc = builder.Services.AddHealthChecks()
 
 var dbCs = builder.Configuration.GetConnectionString("FabricDb");
 if (!string.IsNullOrWhiteSpace(dbCs))
-    hc.AddSqlServer(dbCs, name: "database");
+    hc.AddNpgSql(dbCs, "database");
 
 var redisCs = builder.Configuration.GetConnectionString("Redis");
 if (!string.IsNullOrWhiteSpace(redisCs))
