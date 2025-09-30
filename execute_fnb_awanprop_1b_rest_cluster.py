@@ -23,6 +23,8 @@ def get_production_jwt_token():
         raise ValueError("JWT_SECRET environment variable is not set")
     
     key_bytes = jwt_secret.encode('utf-8')
+    if len(key_bytes) not in [16, 24, 32]:
+        key_bytes = hashlib.sha256(key_bytes).digest()
     
     payload = {
         'sub': 'bryan@korenet.cloud',
