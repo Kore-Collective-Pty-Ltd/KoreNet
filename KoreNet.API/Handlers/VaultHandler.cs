@@ -1264,7 +1264,7 @@ namespace KoreNet.API.Handlers
                 if (request.GenerateSwiftMT103)
                 {
                     var isDomestic = string.Equals(request.BeneficiaryCountry?.Trim(), "SOUTH AFRICA", StringComparison.OrdinalIgnoreCase);
-                    var mtService = new KoreNet.API.Services.SwiftMt103Service();
+                    var mtService = new KoreNet.API.Services.SwiftMt103Service(_complianceService);
                     var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
                         request.Currency,
                         request.Amount,

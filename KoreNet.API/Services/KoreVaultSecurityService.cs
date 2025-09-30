@@ -96,7 +96,6 @@ namespace KoreNet.API.Services
                     "application/json"
                 );
 
-                var response = await _httpClient.PostAsync("korevault/enable-smartcontracts", jsonContent);
                 var response = await _httpClient.PostAsync("korevault/enable-smart-contracts", jsonContent);
 
                 if (response.IsSuccessStatusCode)
@@ -179,8 +178,6 @@ namespace KoreNet.API.Services
                     {
                         "Real-time balance tracking",
                         "Automated reconciliation",
-                        "Automated reconciliation", 
-                        "Audit trail generation",
                         "Compliance reporting",
                         "Transaction validation"
                     },

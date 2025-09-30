@@ -27,7 +27,7 @@ namespace KoreNet.API.Tests
             {
                 services.AddSingleton<IKoreGuidRegistryService, FakeKoreGuidRegistryService>();
                 services.AddSingleton<IKoreIdService, KoreIdService>();
-                services.AddSingleton<IKoreIdDisplayService, KoreIdService>();
+                services.AddSingleton<IKoreIdDisplayService, KoreIdDisplayService>();
             });
         }
     }
