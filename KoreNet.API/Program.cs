@@ -90,6 +90,7 @@ builder.Services.AddScoped<IBondManagementService, BondManagementService>();
 builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
 builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
 builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
+builder.Services.AddScoped<ISwiftMessageService, SwiftMessageService>();
 
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
