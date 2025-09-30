@@ -603,7 +603,7 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        public async Task<BankTransferResult> ExecuteFNBBankTransferAsync(double amount, string currency, string beneficiaryAccount, string beneficiaryName, string bankName, string branchCode, string swiftCode)
+        public async Task<BankTransferResult> ExecuteFNBBankTransferAsync(decimal amount, string currency, string beneficiaryAccount, string beneficiaryName, string bankName, string branchCode, string swiftCode)
         {
             try
             {
