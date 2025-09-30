@@ -397,6 +397,108 @@ class PaymentPDFGenerator:
         
         elements.extend(self.create_security_section(payment))
         
+    
+    def create_7step_tracking_section(self, payment: Dict[str, Any]) -> List:
+        """Create comprehensive 7-step tracking section"""
+        elements = []
+        
+        elements.append(Paragraph("7-STEP PAYMENT TRACKING & EVIDENCE", self.styles['Heading1']))
+        elements.append(Spacer(1, 0.2*inch))
+        
+        tracker = Payment7StepTracker(payment)
+        tracking_data = tracker.generate_all_steps()
+        
+        elements.append(Paragraph("<b>Step 1: Debit Originator Ledger (Capitec)</b>", self.styles['Heading2']))
+        step1 = tracking_data['steps']['1_originator_ledger']
+        step1_text = f"""
+        Ledger: {step1['ledger_name']}<br/>
+        Account: {step1['account_number']}<br/>
+        Debit Amount: {step1['currency']} {step1['debit_amount']:,.2f}<br/>
+        Timestamp: {step1['timestamp']}<br/>
+        Internal TX ID: {step1['internal_tx_id']}<br/>
+        Pre-Balance: {step1['currency']} {step1['pre_balance']:,.2f}<br/>
+        Post-Balance: {step1['currency']} {step1['post_balance']:,.2f}<br/>
+        Owner: Capitec Treasury
+        """
+        elements.append(Paragraph(step1_text, self.styles['Normal']))
+        elements.append(Spacer(1, 0.15*inch))
+        
+        elements.append(Paragraph("<b>Step 2: MT103 Transmission</b>", self.styles['Heading2']))
+        elements.append(Paragraph("Full MT103 copy attached to MT199 & emailed to FNB - See SWIFT MT103 section above<br/>Owner: Capitec SWIFT Ops", self.styles['Normal']))
+        elements.append(Spacer(1, 0.15*inch))
+        
+        elements.append(Paragraph("<b>Step 3: SWIFT gpi/UETR Trace</b>", self.styles['Heading2']))
+        step3 = tracking_data['steps']['3_uetr_trace']
+        step3_text = f"""
+        UETR: {step3['uetr']}<br/>
+        gpi Status: {step3['gpi_status']}<br/>
+        Tracker Reference: {step3['tracker_reference']}<br/>
+        Sent: {step3['sent_timestamp']}<br/>
+        Delivered: {step3.get('delivered_timestamp', 'Pending')}<br/>
+        Confirmed: {step3.get('confirmed_timestamp', 'Pending')}<br/>
+        Owner: Capitec / Correspondent
+        """
+        elements.append(Paragraph(step3_text, self.styles['Normal']))
+        elements.append(Spacer(1, 0.15*inch))
+        
+        elements.append(Paragraph("<b>Step 4: SARB RTGS Settlement</b>", self.styles['Heading2']))
+        step4 = tracking_data['steps']['4_sarb_settlement']
+        step4_text = f"""
+        SARB Reference: {step4['sarb_reference']}<br/>
+        Settlement Account: {step4['settlement_account']}<br/>
+        Settlement Timestamp: {step4['settlement_timestamp']}<br/>
+        Debit Posting: {payment.get('currency', 'ZAR')} {step4['debit_posting']:,.2f}<br/>
+        Credit Posting: {payment.get('currency', 'ZAR')} {step4['credit_posting']:,.2f}<br/>
+        Status: {step4['settlement_status']}<br/>
+        Owner: SARB Ops (via bank)
+        """
+        elements.append(Paragraph(step4_text, self.styles['Normal']))
+        elements.append(Spacer(1, 0.15*inch))
+        
+        elements.append(Paragraph("<b>Step 5: Inbound FNB Settlement & MT910 Credit Advice</b>", self.styles['Heading2']))
+        step5 = tracking_data['steps']['5_inbound_settlement']
+        elements.append(Paragraph(f"<font size=8><pre>{step5['mt910_message']}</pre></font>", self.styles['Normal']))
+        step5_text = f"""
+        FNB Settlement Ref: {step5['settlement_reference']}<br/>
+        Credit Amount: {payment.get('currency', 'ZAR')} {step5['credit_amount']:,.2f}<br/>
+        Value Date: {step5['value_date']}<br/>
+        Status: {step5['settlement_status']}<br/>
+        Owner: FNB Payments Ops
+        """
+        elements.append(Paragraph(step5_text, self.styles['Normal']))
+        elements.append(Spacer(1, 0.15*inch))
+        
+        elements.append(Paragraph("<b>Step 6: Beneficiary Ledger Credit</b>", self.styles['Heading2']))
+        step6 = tracking_data['steps']['6_beneficiary_credit']
+        step6_text = f"""
+        Beneficiary: {step6['beneficiary_name']}<br/>
+        Account: {step6['beneficiary_account']}<br/>
+        Credit Amount: {step6['currency']} {step6['credit_amount']:,.2f}<br/>
+        Value Date: {step6['value_date']}<br/>
+        Ledger Entry: {step6['ledger_entry']}<br/>
+        Status: {step6['reconciliation_status']}<br/>
+        Owner: Beneficiary / FNB
+        """
+        elements.append(Paragraph(step6_text, self.styles['Normal']))
+        elements.append(Spacer(1, 0.15*inch))
+        
+        elements.append(Paragraph("<b>Step 7: Final Audit Pack</b>", self.styles['Heading2']))
+        step7 = tracking_data['steps']['7_audit_pack']
+        step7_text = f"""
+        Audit Pack ID: {step7['audit_pack_id']}<br/>
+        MT103 Reference: {step7['mt103_reference']}<br/>
+        SARB Reference: {step7['sarb_reference']}<br/>
+        MT910 Reference: {step7['mt910_reference']}<br/>
+        Debit Proof: {step7['debit_proof']}<br/>
+        Credit Proof: {step7['credit_proof']}<br/>
+        Compliance Status: {step7['compliance_status']}<br/>
+        Storage Location: {step7['storage_location']}<br/>
+        Owner: Originator Treasury
+        """
+        elements.append(Paragraph(step7_text, self.styles['Normal']))
+        
+        return elements
+
         elements.extend(self.create_footer_section())
         
         doc.build(elements)
