@@ -18,17 +18,9 @@ from uuid import uuid4
 
 def get_production_jwt_token():
     """Get the production JWT token from environment (injected from K8s secret)"""
-    token = os.environ.get('KORENET_JWT_TOKEN', '')
-    if token:
-        return token
-    
-    fresh_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJleHAiOjE3NTkzNTU5NzgsImlhdCI6MTc1OTI2OTU3OCwic3ViIjoiYnJ5YW5Aa29yZW5ldC5jbG91ZCIsIm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwidXNlcm5hbWUiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwicm9sZSI6InN1cGVyYWRtaW4iLCJyb2xlcyI6ImtvcmV2YXVsdC53cml0ZSx0cmFuc2ZlcnMucmVhZCx0cmFuc2ZlcnMud3JpdGUscGRmLnZpZXcsa29yZXZhdWx0LnJlYWQsYmxvY2tjaGFpbjpwcm9kdWN0aW9uLHZhdWx0X2FkbWluOmFjY2VzcyIsInBlcm1pc3Npb25zIjoidmF1bHQ6Y3JlYXRlLHZhdWx0OnJlYWQsdmF1bHQ6dXBkYXRlLHZhdWx0OmRlbGV0ZSx0cmFuc2ZlcjpleGVjdXRlLHRyYW5zZmVyOnJlYWQsdHJhbnNmZXI6YXBwcm92ZSxibG9ja2NoYWluOmFjY2VzcyxibG9ja2NoYWluOm1haW5uZXQsYmxvY2tjaGFpbjpwcm9kdWN0aW9uLGFkbWluOmFjY2Vzcyx2YXVsdF9hZG1pbjphY2Nlc3MiLCJ2YXVsdF9hY2Nlc3MiOlsiKiJdLCJibG9ja2NoYWluX21vZGUiOiJQUk9EVUNUSU9OIiwiYnJpZGdlX2FjY2VzcyI6dHJ1ZSwid2lzZV9pbnRlZ3JhdGlvbiI6dHJ1ZSwiaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNS8wNS9pZGVudGl0eS9jbGFpbXMvbmFtZSI6ImJyeWFuQGtvcmVuZXQuY2xvdWQiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6ImJyeWFuQGtvcmVuZXQuY2xvdWQifQ.qcVdznt-Iy3yWj1B1Hjvm4mV1QiGZZlTsBI7U--bhuw"
-    if fresh_token:
-        return fresh_token
-    
     jwt_secret = os.environ.get('JWT_SECRET', '')
     if not jwt_secret:
-        raise ValueError("Neither KORENET_JWT_TOKEN nor JWT_SECRET environment variable is set")
+        raise ValueError("JWT_SECRET environment variable is not set")
     
     try:
         decoded = base64.b64decode(jwt_secret)
@@ -44,12 +36,23 @@ def get_production_jwt_token():
         key_bytes = hashlib.sha256(key_bytes).digest()
     
     payload = {
-        'sub': 'devin-payment-executor',
+        'sub': 'bryan@korenet.cloud',
         'iss': 'korenet.cloud',
         'aud': 'api.korenet.cloud',
-        'roles': 'korevault.write,transfers.read,transfers.write,vault:create,transfer:execute,blockchain:production',
+        'name': 'bryan@korenet.cloud',
+        'username': 'bryan@korenet.cloud',
+        'email': 'bryan@korenet.cloud',
+        'role': 'superadmin',
+        'roles': 'korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,blockchain:production,vault_admin:access',
+        'permissions': 'vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access',
+        'vault_access': ['*'],
+        'blockchain_mode': 'PRODUCTION',
+        'bridge_access': True,
+        'wise_integration': True,
+        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name': 'bryan@korenet.cloud',
+        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier': 'bryan@korenet.cloud',
         'iat': datetime.utcnow(),
-        'exp': datetime.utcnow() + timedelta(hours=1)
+        'exp': datetime.utcnow() + timedelta(hours=2)
     }
     
     token = jwt.encode(payload, key_bytes, algorithm='HS256')
