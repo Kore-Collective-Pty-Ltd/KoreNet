@@ -80,4 +80,3 @@ if __name__ == "__main__":
         print("\n⚠️ Bitcoin endpoints test failed - API may not be running")
         print("This is expected during development. The implementation should work when deployed.")
         sys.exit(1)
->
