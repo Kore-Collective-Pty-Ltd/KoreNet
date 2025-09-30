@@ -1767,7 +1767,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var pairingId = await _transferHandler.PairBankAccountAsync(
-                    request.VaultId ?? Guid.Empty,
+                    request.VaultId ?? Guid.Empty.ToString(),
                     request.BankAccountId ?? request.AccountNumber,
                     request.BankName,
                     request.SwiftCode);
@@ -5041,7 +5041,7 @@ namespace KoreNet.API.Controllers
                     Reference = $"Bryan Maiden FNB Drawdown {transferId} - T+0 Immediate Settlement - Bond Invoice Payment Approved"
                 };
 
-                var transferResult = await _transferHandler.ProcessFNBFromVaultTransferAsync(fnbTransferRequest);
+                var transferResult = await _transferHandler.ProcessFnbFromVaultTransferAsync(fnbTransferRequest);
 
                 if (!transferResult.Success)
                 {
