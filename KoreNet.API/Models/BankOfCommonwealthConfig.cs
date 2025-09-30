@@ -29,12 +29,6 @@ namespace KoreNet.API.Models
         public string Bank { get; set; } = string.Empty;
 
         
-        [Required]
-        public string Swift { get; set; } = string.Empty;
-        
-        [Required]
-        public string Bank { get; set; } = string.Empty;
-        
         public string? IntermediaryBank { get; set; }
         public string? IntermediaryAccount { get; set; }
         public List<AccountDetail> Accounts { get; set; } = new();
@@ -44,9 +38,6 @@ namespace KoreNet.API.Models
         [Required]
         public string LedgerMap { get; set; } = string.Empty;
 
-        
-        [Required]
-        public string LedgerMap { get; set; } = string.Empty;
         
         public string? LedgerPrefix { get; set; }
         public IntermediaryDetails? Intermediary { get; set; }
@@ -68,11 +59,9 @@ namespace KoreNet.API.Models
     public class KoreIdBinding
     {
         public string Entity { get; set; } = "Bank of Commonwealth";
-        public string KoreId { get; set; } = "150125a1/b231f4e5-3487-0a1b-03e8-001540009abc";
         public string KoreId { get; set; } = "KORE-ID:COMMBANK-UK-MT";
         public string VaultId { get; set; } = "KOREVAULT-MT-13";
     }
-
     public class SystemsActivated
     {
         public bool KoreSat { get; set; } = true;

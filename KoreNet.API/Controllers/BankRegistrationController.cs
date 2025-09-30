@@ -27,9 +27,6 @@ namespace KoreNet.API.Controllers
                     request.OwnerId,
                     request.InitialBalance,
                     request.VaultType,
-                    request.OwnerId, 
-                    request.InitialBalance, 
-                    request.VaultType, 
                     request.Jurisdiction,
                     request.MultiSigThreshold,
                     request.AuthorizedSigners,
@@ -73,7 +70,6 @@ namespace KoreNet.API.Controllers
             {
                 var pairingId = await _bankRegistrationHandler.RegisterBankAccountAsync(
                     request.VaultId,
-                    Guid.Parse(request.VaultId),
                     request.BankName,
                     request.SwiftCode,
                     request.RoutingNumber,
@@ -95,9 +91,8 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var result = await _bankRegistrationHandler.ValidateJurisdictionComplianceAsync(
-                    request.VaultId,
-                    Guid.Parse(request.VaultId),
+                var result = await _bankRegistrationHandler.ValidateJurisdictionComplianceAsync(
+                    request.VaultId,
                     request.Jurisdiction,
                     request.OperationType,
                     request.Amount);
@@ -117,7 +112,6 @@ namespace KoreNet.API.Controllers
             {
                 var result = await _bankRegistrationHandler.GenerateCallableInsuranceBondAsync(
                     request.VaultId,
-                    Guid.Parse(request.VaultId),
                     request.Jurisdiction,
                     request.VaultBalance);
 
