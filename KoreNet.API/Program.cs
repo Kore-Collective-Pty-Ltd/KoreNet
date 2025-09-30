@@ -245,11 +245,25 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("TransfersRead", p => p.RequireClaim("roles", "transfers.read"));
-    options.AddPolicy("TransfersWrite", p => p.RequireClaim("roles", "transfers.write"));
-    options.AddPolicy("PdfView", p => p.RequireClaim("roles", "pdf.view"));
-    options.AddPolicy("KoreVaultRead", p => p.RequireRole("korevault.read"));
-    options.AddPolicy("KoreVaultWrite", p => p.RequireRole("korevault.write"));
+    options.AddPolicy("TransfersRead", p => p.RequireAssertion(context =>
+        context.User.HasClaim(c => c.Type == "roles" && 
+            (c.Value == "transfers.read" || c.Value.Contains("transfers.read")))));
+    
+    options.AddPolicy("TransfersWrite", p => p.RequireAssertion(context =>
+        context.User.HasClaim(c => c.Type == "roles" && 
+            (c.Value == "transfers.write" || c.Value.Contains("transfers.write")))));
+    
+    options.AddPolicy("PdfView", p => p.RequireAssertion(context =>
+        context.User.HasClaim(c => c.Type == "roles" && 
+            (c.Value == "pdf.view" || c.Value.Contains("pdf.view")))));
+    
+    options.AddPolicy("KoreVaultRead", p => p.RequireAssertion(context =>
+        context.User.HasClaim(c => c.Type == "roles" && 
+            (c.Value == "korevault.read" || c.Value.Contains("korevault.read")))));
+    
+    options.AddPolicy("KoreVaultWrite", p => p.RequireAssertion(context =>
+        context.User.HasClaim(c => c.Type == "roles" && 
+            (c.Value == "korevault.write" || c.Value.Contains("korevault.write")))));
 });
 
 builder.Services.AddHttpContextAccessor();
