@@ -32,7 +32,7 @@ namespace KoreNet.API.Handlers
         Task<VaultResult> CreateSoharBankVaultAsync(string custodianId, double reserveAmount, double perpetualAmount, string vaultType);
         Task<VaultCreationResult> CreateABSASovereignVaultAsync(string custodianId, double vaultAmount, string vaultType, string bondType, string insuranceType);
         Task<VaultCreationResult> CreateEcobankGhanaVaultAsync(string accountNumber, double initialBalance, double reserveAmount);
-        Task<BankTransferResult> ExecuteFNBBankTransferAsync(double amount, string currency, string beneficiaryAccount, string beneficiaryName, string bankName, string branchCode, string swiftCode);
+        Task<BankTransferResult> ExecuteFNBBankTransferAsync(decimal amount, string currency, string beneficiaryAccount, string beneficiaryName, string bankName, string branchCode, string swiftCode);
         Task<VaultCreationResult> CreateSasfinBankVaultAsync(string accountNumber, double initialBalance, string vaultType);
         Task<LedgerVerificationResult> VerifySasfinLedgerAsync(string vaultId, string transactionId, double amount);
         Task<LedgerVerificationResult> VerifyStandardBankLedgerAsync(string vaultId, string transactionId, double amount);
