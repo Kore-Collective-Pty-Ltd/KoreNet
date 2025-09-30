@@ -43,7 +43,7 @@ namespace KoreNet.API.Controllers
                 bool isApproved = request.ApprovedExecution || (request.RemittanceInformation?.Contains("APPROVED") == true);
                 bool isUrgentFamily = request.RemittanceInformation?.Contains("URGENT") == true && request.RemittanceInformation?.Contains("Family support") == true;
 
-                if ((request.Amount >= 100_000 || (request.Amount >= 5_000 && isUrgentFamily) || isApproved) && (request.Currency == "EUR" || (request.Currency == "USD" && isApproved)))
+                if ((request.Amount >= 100_000m || (request.Amount >= 5_000m && isUrgentFamily) || isApproved) && (request.Currency == "EUR" || (request.Currency == "USD" && isApproved)))
                 {
                     var approvalRequest = new
                     {
