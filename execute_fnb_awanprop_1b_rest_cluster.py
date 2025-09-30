@@ -12,6 +12,7 @@ import hmac
 import hashlib
 import base64
 import requests
+import jwt
 from datetime import datetime, timedelta
 from uuid import uuid4
 
