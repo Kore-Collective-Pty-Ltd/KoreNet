@@ -7,7 +7,7 @@ import base64
 import os
 import hashlib
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Key-2024-Production-Grade"
+JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
 def process_jwt_secret(secret):
     """Process JWT secret using the same logic as korenet-api Program.cs"""
