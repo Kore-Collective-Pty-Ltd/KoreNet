@@ -68,8 +68,6 @@ namespace KoreNet.API.Services
                 .FirstOrDefault(a => a.Swift.Equals(swift, StringComparison.OrdinalIgnoreCase) &&
                                    a.Currency.Equals(currency, StringComparison.OrdinalIgnoreCase));
 
-                .FirstOrDefault(a => a.Swift.Equals(swift, StringComparison.OrdinalIgnoreCase) && 
-                                   a.Currency.Equals(currency, StringComparison.OrdinalIgnoreCase));
             
             var isValid = account != null;
             _logger.LogDebug("Correspondent account validation for {Swift}/{Currency}: {IsValid}", swift, currency, isValid);
@@ -96,7 +94,6 @@ namespace KoreNet.API.Services
             try
             {
                 _logger.LogInformation("Processing KoreNow payment: {KoreId} -> {Amount} {Currency} to {TargetAccount}",
-                _logger.LogInformation("Processing KoreNow payment: {KoreId} -> {Amount} {Currency} to {TargetAccount}", 
                     koreId, amount, currency, targetAccount);
 
                 if (!_config.SecurityValidation.BiometricKoreIdRequired || await ValidateKoreIdAsync(koreId))
@@ -129,7 +126,6 @@ namespace KoreNet.API.Services
 
             var pdfPattern = @"^[0-9]{6}[0-9a-f]{2}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$";
             return System.Text.RegularExpressions.Regex.IsMatch(koreId, pdfPattern);
-            return !string.IsNullOrEmpty(koreId) && koreId.StartsWith("KORE-ID:");
         }
 
         private int GetActivatedSystemsCount()
@@ -277,7 +273,6 @@ namespace KoreNet.API.Services
                 {
                     Entity = "Bank of Commonwealth",
                     KoreId = "250125a1/b231f4e5-840c-0a1b-03e8-001540009abc",
-                    KoreId = "KORE-ID:COMMBANK-UK-MT",
                     VaultId = "KOREVAULT-MT-13"
                 },
                 SystemsActivated = new SystemsActivated

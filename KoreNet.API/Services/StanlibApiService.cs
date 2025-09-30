@@ -29,7 +29,6 @@ namespace KoreNet.API.Services
             IAuditTrail auditTrail,
             ILogger<StanlibApiService> logger,
             IKoreIdService koreIdService)
-            ILogger<StanlibApiService> logger)
         {
             _httpClient = httpClient;
             _configuration = configuration;
@@ -97,7 +96,6 @@ namespace KoreNet.API.Services
             _httpClient.DefaultRequestHeaders.Clear();
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
             _httpClient.DefaultRequestHeaders.Add("X-Request-ID", _koreIdService.GenerateTransactionKoreId());
-            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
 
             var response = await _httpClient.PostAsync(transferUrl, content);
 
@@ -120,7 +118,6 @@ namespace KoreNet.API.Services
                 {
                     Success = true,
                     TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : _koreIdService.GenerateTransactionKoreId(),
-                    TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : Guid.NewGuid().ToString(),
                     Message = "Transfer completed successfully"
                 };
             }
