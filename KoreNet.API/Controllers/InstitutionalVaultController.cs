@@ -327,7 +327,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 var transferResult = await _vaultHandler.ExecuteFNBBankTransferAsync(
-                    request.Amount,
+                    (decimal)request.Amount,
                     request.Currency,
                     request.BeneficiaryAccount,
                     request.BeneficiaryName,
