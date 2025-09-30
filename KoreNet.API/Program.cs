@@ -459,7 +459,7 @@ builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementSer
 
 builder.Services.AddScoped(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://fabric-data:5001";
     var httpHandler = new HttpClientHandler
     {
         ServerCertificateCustomValidationCallback =
@@ -477,7 +477,7 @@ builder.Services.AddScoped(provider =>
 });
 builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
 {
-    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://fabric-data:5001";
     return new Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
 });
 
