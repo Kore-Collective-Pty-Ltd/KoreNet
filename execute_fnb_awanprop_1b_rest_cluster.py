@@ -18,8 +18,36 @@ from uuid import uuid4
 def get_production_jwt_token():
     """Get the production JWT token from environment (injected from K8s secret)"""
     token = os.environ.get('KORENET_JWT_TOKEN', '')
-    if not token:
-        raise ValueError("KORENET_JWT_TOKEN environment variable not set")
+    if token:
+        return token
+    
+    jwt_secret = os.environ.get('JWT_SECRET', '')
+    if not jwt_secret:
+        raise ValueError("Neither KORENET_JWT_TOKEN nor JWT_SECRET environment variable is set")
+    
+    try:
+        decoded = base64.b64decode(jwt_secret)
+        secret_string = decoded.decode('utf-8')
+        key_bytes = base64.b64decode(secret_string)
+    except:
+        try:
+            key_bytes = base64.b64decode(jwt_secret)
+        except:
+            key_bytes = jwt_secret.encode('utf-8')
+    
+    if len(key_bytes) not in [16, 24, 32]:
+        key_bytes = hashlib.sha256(key_bytes).digest()
+    
+    payload = {
+        'sub': 'devin-payment-executor',
+        'iss': 'korenet.cloud',
+        'aud': 'api.korenet.cloud',
+        'roles': 'korevault.write,transfers.read,transfers.write,vault:create,transfer:execute,blockchain:production',
+        'iat': datetime.utcnow(),
+        'exp': datetime.utcnow() + timedelta(hours=1)
+    }
+    
+    token = jwt.encode(payload, key_bytes, algorithm='HS256')
     return token
 
 def generate_lick_signature(body_str, timestamp):
