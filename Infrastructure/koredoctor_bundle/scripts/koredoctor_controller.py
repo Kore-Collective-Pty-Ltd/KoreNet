@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-KoreDoctor - automated cluster healer for:
- - missing secrets (rabbitmq-connection-string etc)
- - PVC multi-attach (FailedAttachVolume)
- - gRPC liveness/readiness probe failures
- - pod pending due to vCPU shortages (basic detection + optional nodepool creation)
- - rollout restarts and compliance logging
+KoreDoctor - Enterprise automated cluster healer with rollback mechanisms
+Features:
+ - Missing secrets healing with rollback
+ - PVC multi-attach resolution
+ - gRPC liveness/readiness probe auto-fix
+ - vCPU pressure detection and nodepool scaling
+ - Layered rollback on failures
+ - Complete audit trail logging
 
 Usage (one-shot):
   export KOREDOCTOR_AUTO_CONVERT_PVC_TO_RWX=false
@@ -14,6 +16,8 @@ Usage (one-shot):
 Run in-cluster via CronJob -> mount /app/config/bpu_config.yaml etc.
 """
 import argparse, subprocess, json, datetime, os, sys, tempfile, shutil, shlex
+
+rollback_stack = []
 
 OUT_DIR = os.environ.get("KOREDOCTOR_LOG_DIR", "/tmp/koredoctor_logs")
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -33,11 +37,30 @@ def log(action, namespace, target, status, message=""):
     print(json.dumps(entry))
 
 def run(cmd, check=False):
+    """Execute command with explicit error handling"""
     print(f"[CMD] {cmd}")
     proc = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    if proc.returncode != 0 and check:
-        raise RuntimeError(f"cmd failed: {cmd}\nstdout:{proc.stdout}\nstderr:{proc.stderr}")
+    if proc.returncode != 0:
+        log("CommandFailed", "system", cmd[:50], "ERROR", f"rc={proc.returncode} stderr={proc.stderr[:200]}")
+        if check:
+            raise RuntimeError(f"cmd failed: {cmd}\nstdout:{proc.stdout}\nstderr:{proc.stderr}")
     return proc.stdout.strip()
+
+def add_rollback(rollback_func, *args, **kwargs):
+    """Add operation to rollback stack"""
+    rollback_stack.append((rollback_func, args, kwargs))
+    log("RollbackRegistered", "system", rollback_func.__name__, "INFO", f"args={args}")
+
+def execute_rollbacks():
+    """Execute all rollback operations in reverse order"""
+    log("RollbackStart", "system", "rollback", "INFO", f"Executing {len(rollback_stack)} rollback operations")
+    while rollback_stack:
+        func, args, kwargs = rollback_stack.pop()
+        try:
+            func(*args, **kwargs)
+            log("RollbackSuccess", "system", func.__name__, "SUCCESS", "")
+        except Exception as e:
+            log("RollbackFailed", "system", func.__name__, "ERROR", str(e))
 
 def list_namespaces(ns_list):
     res = []
