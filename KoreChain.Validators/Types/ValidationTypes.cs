@@ -242,6 +242,8 @@ namespace KoreChain.Validators.Types
         public string? Error { get; set; }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     }
+    public class FeeEstimateResult : FeeEstimationResult { }
+
 
     public class UtxoConsolidationResult
     {
