@@ -29,6 +29,7 @@
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="../Fabric.Data/Protos/korefabric.proto" GrpcServices="Client" />
+    <Protobuf Include="../KoreSettlement.Module/Protos/postpaymentreport.proto" GrpcServices="Client" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
