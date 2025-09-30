@@ -315,6 +315,8 @@ builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
     var svc = new KoreNet.API.Services.AzureBlobStorageService(cfg);
     return svc.IsConfigured ? svc : new KoreNet.API.Services.NoOpBlobStorageService();
 });
+builder.Services.AddScoped<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusServiceStub>();
+
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
