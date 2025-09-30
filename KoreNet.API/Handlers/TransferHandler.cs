@@ -2367,45 +2367,6 @@ namespace KoreNet.API.Handlers
                 Message = "Wise GBP transfer executed"
             };
         }
-
-        public async Task<TransferResult> ProcessSpectroCoinLiquidityBridgeTransferAsync(TransferRequest request)
-        {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
-
-            await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferInitiated", new
-            {
-                transferId,
-                amount = request.Amount,
-                currency = request.Currency,
-                timestamp = DateTime.UtcNow
-            });
-
-            try
-            {
-                return new TransferResult
-                {
-                    Success = false,
-                    Error = "SpectroCoin Liquidity Bridge transfer not yet implemented",
-                    TransferId = transferId
-                };
-            }
-            catch (Exception ex)
-            {
-                await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferError", new
-                {
-                    transferId,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace
-                });
-
-                return new TransferResult
-                {
-                    Success = false,
-                    Error = ex.Message,
-                    TransferId = transferId
-                };
-            }
-        }
     }
 
     public class BankTransferResult
