@@ -67,7 +67,7 @@ def execute_payment():
     print(f"   Reference: {payment_data['reference']}")
     print(f"   Signers: {', '.join(payment_data['signers'])}")
     
-    api_url = "http://korenet-api.korenet-prod.svc.cluster.local/api/transfer/vault-to-bank"
+    api_url = "http://korenet-api.korenet-prod.svc.cluster.local:8080/api/transfer/vault-to-bank"
     
     headers = {
         'Authorization': f'Bearer {jwt_token}',
@@ -146,7 +146,7 @@ def generate_documentation(settlement_result):
         "institutionalBranding": "FNB"
     }
     
-    api_url = "http://korenet-api.korenet-prod.svc.cluster.local/api/v1/documentation/generate"
+    api_url = "http://korenet-api.korenet-prod.svc.cluster.local:8080/api/v1/documentation/generate"
     
     headers = {
         'Authorization': f'Bearer {jwt_token}',
