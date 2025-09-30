@@ -19,8 +19,105 @@ def generate_kore_id(prefix="KORE-TXN"):
     rand_suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
     return f"{prefix}-{timestamp}-{rand_suffix}"
 
+def create_proto_files():
+    """Create proto files for grpcurl"""
+    koresettlement_proto = """syntax = "proto3";
+
+option csharp_namespace = "KoreSettlement.Module.Protos";
+
+package koresettlement;
+
+service KoreSettlementService {
+  rpc ProcessSettlement(SettlementRequest) returns (SettlementResponse);
+  rpc GetSettlementStatus(SettlementStatusRequest) returns (SettlementStatusResponse);
+}
+
+message SettlementRequest {
+  string transaction_kore_id = 1;
+  string route_kore_id = 2;
+  double amount = 3;
+  string source_currency = 4;
+  string target_currency = 5;
+  string source_account_kore_id = 6;
+  string target_account_kore_id = 7;
+  string settlement_rail = 8;
+  string priority = 9;
+  repeated string compliance_checks = 10;
+}
+
+message SettlementResponse {
+  string settlement_kore_id = 1;
+  string transaction_kore_id = 2;
+  string status = 3;
+  double finality_time_seconds = 4;
+  string blockchain_tx_hash = 5;
+  string swift_reference = 6;
+  string fedwire_reference = 7;
+  double actual_cost = 8;
+  string settlement_timestamp = 9;
+}
+
+message SettlementStatusRequest {
+  string settlement_kore_id = 1;
+  string transaction_kore_id = 2;
+}
+
+message SettlementStatusResponse {
+  string settlement_kore_id = 1;
+  string status = 2;
+  double progress_percentage = 3;
+  string current_step = 4;
+  string estimated_completion = 6;
+}
+"""
+    
+    postpaymentreport_proto = """syntax = "proto3";
+
+option csharp_namespace = "KoreSettlement.Proto";
+
+package postpaymentreport;
+
+service PostPaymentReportService {
+  rpc GeneratePostPaymentReport (GeneratePostPaymentReportRequest) returns (GeneratePostPaymentReportResponse);
+}
+
+message GeneratePostPaymentReportRequest {
+  string uetr = 1;
+  string pid = 2;
+  bool force_complete = 3;
+}
+
+message ArtifactRecord {
+  string artifact_id = 1;
+  string type = 2;
+  string storage_uri = 3;
+  string hash = 4;
+  string kore_id = 5;
+  string created_at = 6;
+}
+
+message GeneratePostPaymentReportResponse {
+  string status = 1;
+  string kore_id = 2;
+  repeated ArtifactRecord artifacts = 3;
+  repeated string events = 4;
+  string consolidated_pdf_uri = 6;
+  string consolidated_pdf_filename = 7;
+}
+"""
+    
+    with open("/tmp/koresettlement.proto", 'w') as f:
+        f.write(koresettlement_proto)
+    
+    with open("/tmp/postpaymentreport.proto", 'w') as f:
+        f.write(postpaymentreport_proto)
+    
+    print("✅ Proto files created at /tmp/")
+
 def execute_settlement_via_grpcurl():
     """Execute the settlement using grpcurl to call the gRPC service"""
+    
+    create_proto_files()
     
     payment_data = {
         "transaction_kore_id": generate_kore_id("KORE-TXN"),
@@ -63,6 +160,7 @@ def execute_settlement_via_grpcurl():
         cmd = [
             "grpcurl",
             "-plaintext",
+            "-proto", "/tmp/koresettlement.proto",
             "-d", f"@{payload_file}",
             grpc_endpoint,
             "koresettlement.KoreSettlementService/ProcessSettlement"
@@ -126,6 +224,7 @@ def generate_post_payment_report(uetr, pid):
         cmd = [
             "grpcurl",
             "-plaintext",
+            "-proto", "/tmp/postpaymentreport.proto",
             "-d", f"@{payload_file}",
             grpc_endpoint,
             "postpaymentreport.PostPaymentReportService/GeneratePostPaymentReport"
