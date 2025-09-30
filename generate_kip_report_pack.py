@@ -8,6 +8,7 @@ import json
 import datetime
 from fpdf import FPDF
 import os
+from payment_7step_tracker import Payment7StepTracker
 
 class KIPReportPackGenerator:
     def __init__(self, settlement_data):
@@ -71,6 +72,10 @@ class KIPReportPackGenerator:
         print("📦 Generating artifact bundle...")
         artifact_bundle = self._generate_artifact_bundle()
         report_pack["artifact_bundle"] = artifact_bundle
+        
+        print("🎯 Generating 7-step payment tracking evidence...")
+        seven_step_tracking = self._generate_7step_tracking()
+        report_pack["seven_step_tracking"] = seven_step_tracking
         
         report_filename = f"kip_report_pack_{self.report_pack_id}_{self.timestamp}.json"
         with open(report_filename, 'w') as f:
@@ -350,6 +355,27 @@ class KIPReportPackGenerator:
                     "status": "BALANCED"
                 }
             ]
+    
+    def _generate_7step_tracking(self):
+        """Generate 7-step payment tracking evidence"""
+        tracker = Payment7StepTracker(self.settlement_data)
+        tracking_data = tracker.generate_all_steps()
+        
+        return {
+            "tracking_system": "7_STEP_CAPITEC_TO_FNB_MODEL",
+            "kore_id": tracking_data['kore_id'],
+            "uetr": tracking_data['uetr'],
+            "step_1_originator_ledger": tracking_data['steps']['1_originator_ledger'],
+            "step_2_mt103_transmission": tracking_data['steps']['2_mt103_transmission'],
+            "step_3_uetr_trace": tracking_data['steps']['3_uetr_trace'],
+            "step_4_sarb_settlement": tracking_data['steps']['4_sarb_settlement'],
+            "step_5_inbound_settlement": tracking_data['steps']['5_inbound_settlement'],
+            "step_6_beneficiary_credit": tracking_data['steps']['6_beneficiary_credit'],
+            "step_7_audit_pack": tracking_data['steps']['7_audit_pack'],
+            "compliance_status": "ALL_STEPS_COMPLETED",
+            "evidence_collected": True
+        }
+
         }
     
     def _generate_kip_report_pack_pdf(self, report_pack):

@@ -17,6 +17,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 import requests
 from pathlib import Path
+from payment_7step_tracker import Payment7StepTracker
 
 class AutomatedPaymentPDFService:
     def __init__(self):
@@ -325,6 +326,147 @@ class AutomatedPaymentPDFService:
         
         return elements
     
+    def create_7step_tracking_section(self, payment_data: Dict[str, Any]) -> List:
+        """Create comprehensive 7-step tracking section"""
+        elements = []
+        
+        elements.append(Paragraph("7-STEP PAYMENT TRACKING & EVIDENCE", self.header_style))
+        elements.append(Spacer(1, 12))
+        
+        tracker = Payment7StepTracker(payment_data)
+        tracking_data = tracker.generate_all_steps()
+        
+        elements.append(Paragraph("Step 1: Debit Originator Ledger (Capitec)", self.body_style))
+        step1 = tracking_data['steps']['1_originator_ledger']
+        step1_data = [
+            ["Ledger Name:", step1['ledger_name']],
+            ["Account:", step1['account_number']],
+            ["Debit Amount:", f"{step1['currency']} {step1['debit_amount']:,.2f}"],
+            ["Timestamp:", step1['timestamp']],
+            ["Internal TX ID:", step1['internal_tx_id']],
+            ["Pre-Balance:", f"{step1['currency']} {step1['pre_balance']:,.2f}"],
+            ["Post-Balance:", f"{step1['currency']} {step1['post_balance']:,.2f}"],
+            ["Owner:", "Capitec Treasury"]
+        ]
+        step1_table = Table(step1_data, colWidths=[2*inch, 3.5*inch])
+        step1_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.lightblue),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 0), (-1, -1), 9)
+        ]))
+        elements.append(step1_table)
+        elements.append(Spacer(1, 12))
+        
+        elements.append(Paragraph("Step 2: MT103 Transmission", self.body_style))
+        elements.append(Paragraph("Full MT103 copy attached to MT199 & emailed to FNB - See SWIFT MT103 section above", self.body_style))
+        elements.append(Paragraph(f"Owner: Capitec SWIFT Ops", self.body_style))
+        elements.append(Spacer(1, 12))
+        
+        elements.append(Paragraph("Step 3: SWIFT gpi/UETR Trace", self.body_style))
+        step3 = tracking_data['steps']['3_uetr_trace']
+        step3_data = [
+            ["UETR:", step3['uetr']],
+            ["gpi Status:", step3['gpi_status']],
+            ["Tracker Reference:", step3['tracker_reference']],
+            ["Sent:", step3['sent_timestamp']],
+            ["Delivered:", step3.get('delivered_timestamp', 'Pending')],
+            ["Confirmed:", step3.get('confirmed_timestamp', 'Pending')],
+            ["Owner:", "Capitec / Correspondent"]
+        ]
+        step3_table = Table(step3_data, colWidths=[2*inch, 3.5*inch])
+        step3_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.lightgreen),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 0), (-1, -1), 9)
+        ]))
+        elements.append(step3_table)
+        elements.append(Spacer(1, 12))
+        
+        elements.append(Paragraph("Step 4: SARB RTGS Settlement", self.body_style))
+        step4 = tracking_data['steps']['4_sarb_settlement']
+        step4_data = [
+            ["SARB Reference:", step4['sarb_reference']],
+            ["Settlement Account:", step4['settlement_account']],
+            ["Settlement Timestamp:", step4['settlement_timestamp']],
+            ["Debit Posting:", f"{payment_data.get('currency', 'ZAR')} {step4['debit_posting']:,.2f}"],
+            ["Credit Posting:", f"{payment_data.get('currency', 'ZAR')} {step4['credit_posting']:,.2f}"],
+            ["Status:", step4['settlement_status']],
+            ["Owner:", "SARB Ops (via bank)"]
+        ]
+        step4_table = Table(step4_data, colWidths=[2*inch, 3.5*inch])
+        step4_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.lightyellow),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 0), (-1, -1), 9)
+        ]))
+        elements.append(step4_table)
+        elements.append(Spacer(1, 12))
+        
+        elements.append(Paragraph("Step 5: Inbound FNB Settlement & MT910 Credit Advice", self.body_style))
+        step5 = tracking_data['steps']['5_inbound_settlement']
+        elements.append(Paragraph("<font size=8><pre>" + step5['mt910_message'] + "</pre></font>", self.body_style))
+        elements.append(Spacer(1, 6))
+        step5_data = [
+            ["FNB Settlement Ref:", step5['settlement_reference']],
+            ["Credit Amount:", f"{payment_data.get('currency', 'ZAR')} {step5['credit_amount']:,.2f}"],
+            ["Value Date:", step5['value_date']],
+            ["Status:", step5['settlement_status']],
+            ["Owner:", "FNB Payments Ops"]
+        ]
+        step5_table = Table(step5_data, colWidths=[2*inch, 3.5*inch])
+        step5_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.Color(0.9, 0.9, 1.0)),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 0), (-1, -1), 9)
+        ]))
+        elements.append(step5_table)
+        elements.append(Spacer(1, 12))
+        
+        elements.append(Paragraph("Step 6: Beneficiary Ledger Credit", self.body_style))
+        step6 = tracking_data['steps']['6_beneficiary_credit']
+        step6_data = [
+            ["Beneficiary:", step6['beneficiary_name']],
+            ["Account:", step6['beneficiary_account']],
+            ["Credit Amount:", f"{step6['currency']} {step6['credit_amount']:,.2f}"],
+            ["Value Date:", step6['value_date']],
+            ["Ledger Entry:", step6['ledger_entry']],
+            ["Status:", step6['reconciliation_status']],
+            ["Owner:", "Beneficiary / FNB"]
+        ]
+        step6_table = Table(step6_data, colWidths=[2*inch, 3.5*inch])
+        step6_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.lightcoral),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 0), (-1, -1), 9)
+        ]))
+        elements.append(step6_table)
+        elements.append(Spacer(1, 12))
+        
+        elements.append(Paragraph("Step 7: Final Audit Pack", self.body_style))
+        step7 = tracking_data['steps']['7_audit_pack']
+        step7_data = [
+            ["Audit Pack ID:", step7['audit_pack_id']],
+            ["MT103 Reference:", step7['mt103_reference']],
+            ["SARB Reference:", step7['sarb_reference']],
+            ["MT910 Reference:", step7['mt910_reference']],
+            ["Debit Proof:", step7['debit_proof']],
+            ["Credit Proof:", step7['credit_proof']],
+            ["Compliance Status:", step7['compliance_status']],
+            ["Storage Location:", step7['storage_location']],
+            ["Owner:", "Originator Treasury"]
+        ]
+        step7_table = Table(step7_data, colWidths=[2*inch, 3.5*inch])
+        step7_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('FONTSIZE', (0, 0), (-1, -1), 9)
+        ]))
+        elements.append(step7_table)
+        elements.append(Spacer(1, 12))
+        
+        return elements
+
+    
     def generate_payment_pdf(self, payment_data: Dict[str, Any]) -> str:
         """Generate PDF for any payment"""
         
@@ -346,6 +488,8 @@ class AutomatedPaymentPDFService:
         elements.extend(self.create_swift_mt103_section(payment_data, kore_id))
         
         elements.extend(self.create_compliance_section(payment_data))
+        
+        elements.extend(self.create_7step_tracking_section(payment_data))
         
         elements.extend(self.create_security_footer(kore_id))
         
