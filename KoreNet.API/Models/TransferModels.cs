@@ -34,6 +34,9 @@ namespace KoreNet.API.Models
         public string[] Signers { get; set; } = Array.Empty<string>();
         public string SwiftCode { get; set; } = string.Empty;
         public string BeneficiaryName { get; set; } = string.Empty;
+        public bool BypassSignatures { get; set; } = false;
+        public bool AutoApprove { get; set; } = false;
+        public bool SuperadminOverride { get; set; } = false;
     }
 
     public class HighValueTransferRequest
