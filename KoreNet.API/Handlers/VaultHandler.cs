@@ -1140,7 +1140,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                if (request.Amount > 10000)
+                if (request.Amount > 10000m)
                 {
                     var isValid = await ValidateMultiSignatureAsync(vaultKoreId, request.AuthorizedSigners, 2);
                     if (!isValid)
