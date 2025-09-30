@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: koredoctor-config
+  namespace: koredoctor
+data:
+  config.yaml: |
+    namespaces:
+      - korenet-prod
+      - default
+    critical_secrets:
+      korenet-secrets:
+        rabbitmq-connection-string: "amqp://user:password@rabbitmq.korenet-prod.svc.cluster.local:5672"
+        redis-connection-string: "redis://redis-master.korenet-prod.svc.cluster.local:6379"
+        database-connection-string: "Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=p6aX7DbD85;Pooling=true;Minimum Pool Size=1;Maximum Pool Size=20;"
+    rwx_storage_class: "azurefile"
+    bpu_endpoint: "http://bpu-livinci.korenet-prod.svc.cluster.local:8080"
+    auto_convert_pvc_to_rwx: false
+    auto_fix_probes: true
+    auto_restart_deployments: true
+    enable_sonnet_predictive: true
+    sonnet_version: "4.5"
