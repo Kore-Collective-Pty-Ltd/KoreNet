@@ -27,8 +27,6 @@ spec:
             - --namespaces
             - korenet-prod
             - default
-            - --secrets-file
-            - /config/config.yaml
             env:
             - name: KOREDOCTOR_LOG_DIR
               value: "/var/log/koredoctor"
