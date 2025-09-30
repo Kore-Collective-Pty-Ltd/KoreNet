@@ -15,36 +15,11 @@ import requests
 from datetime import datetime, timedelta
 from uuid import uuid4
 
-def generate_superadmin_jwt():
-    """Generate superadmin JWT token using production JWT secret"""
-    import jwt
-    
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-    
-    payload = {
-        'sub': 'devin-superadmin',
-        'name': 'Devin AI Superadmin',
-        'email': 'devin@korenet.cloud',
-        'roles': 'korevault.write,transfers.read,transfers.write,korevault.read',
-        'permissions': [
-            'vault:create',
-            'vault:read',
-            'vault:write',
-            'transfer:execute',
-            'transfer:read',
-            'transfer:write',
-            'settlement:execute',
-            'blockchain:production',
-            'kip:resync',
-            'documentation:generate'
-        ],
-        'iat': int(time.time()),
-        'exp': int(time.time()) + 3600,
-        'iss': 'korenet.cloud',
-        'aud': 'api.korenet.cloud'
-    }
-    
-    token = jwt.encode(payload, jwt_secret, algorithm='HS256')
+def get_production_jwt_token():
+    """Get the production JWT token from environment (injected from K8s secret)"""
+    token = os.environ.get('KORENET_JWT_TOKEN', '')
+    if not token:
+        raise ValueError("KORENET_JWT_TOKEN environment variable not set")
     return token
 
 def generate_lick_signature(body_str, timestamp):
@@ -64,12 +39,12 @@ def execute_payment():
     print(f"Execution Time: {datetime.utcnow().isoformat()}Z")
     print("=" * 80)
     
-    print("\n🔐 Generating superadmin JWT token...")
+    print("\n🔐 Getting production JWT token...")
     try:
-        jwt_token = generate_superadmin_jwt()
-        print("✅ JWT token generated successfully")
+        jwt_token = get_production_jwt_token()
+        print("✅ Production JWT token retrieved successfully")
     except Exception as e:
-        print(f"❌ Failed to generate JWT token: {e}")
+        print(f"❌ Failed to get JWT token: {e}")
         return None
     
     payment_data = {
@@ -143,9 +118,9 @@ def generate_documentation(settlement_result):
         return None
     
     try:
-        jwt_token = generate_superadmin_jwt()
+        jwt_token = get_production_jwt_token()
     except Exception as e:
-        print(f"❌ Failed to generate JWT token for documentation: {e}")
+        print(f"❌ Failed to get JWT token for documentation: {e}")
         return None
     
     uetr = settlement_result.get("uetr", settlement_result.get("swift_reference", str(uuid4())))
