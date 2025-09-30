@@ -99,9 +99,9 @@ builder.Services.AddKoreVaultMasterServices();
 var hc = builder.Services.AddHealthChecks()
     .AddCheck<KoreNetHealthCheck>("korenet");
 
-var dbCs = builder.Configuration.GetConnectionString("FabricDb");
-if (!string.IsNullOrWhiteSpace(dbCs))
-    hc.AddNpgsql(dbCs, name: "database");
+// var dbCs = builder.Configuration.GetConnectionString("FabricDb");
+// if (!string.IsNullOrWhiteSpace(dbCs))
+//     hc.AddNpgsql(dbCs);
 
 var redisCs = builder.Configuration.GetConnectionString("Redis");
 if (!string.IsNullOrWhiteSpace(redisCs))
