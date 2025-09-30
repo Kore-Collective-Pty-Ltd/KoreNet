@@ -5,7 +5,7 @@ namespace KoreNet.API.Models
     public class InvestecTransferRequest
     {
         public string TransferId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Priority { get; set; } = string.Empty;
         public string SettlementMode { get; set; } = string.Empty;
         public string Currency { get; set; } = "ZAR";
@@ -18,7 +18,7 @@ namespace KoreNet.API.Models
     {
         public bool Success { get; set; }
         public string TransferId { get; set; } = string.Empty;
-        public double Amount { get; set; }
+        public decimal Amount { get; set; }
         public string Priority { get; set; } = string.Empty;
         public string SettlementMode { get; set; } = string.Empty;
         public string ExecutionReference { get; set; } = string.Empty;
