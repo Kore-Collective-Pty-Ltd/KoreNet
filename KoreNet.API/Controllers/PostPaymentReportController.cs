@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -53,12 +54,21 @@ namespace KoreNet.API.Controllers
                     ForceComplete = req.ForceComplete
                 }, cancellationToken: ct);
 
+                var artifacts = grpcResp.Artifacts.Select(a => new Models.ArtifactRecord(
+                    a.ArtifactId,
+                    a.Type,
+                    a.StorageUri,
+                    a.Hash,
+                    a.KoreId,
+                    DateTimeOffset.TryParse(a.CreatedAt, out var dt) ? dt : DateTimeOffset.UtcNow
+                )).ToList();
+
                 var resp = new PostPaymentReportResponse(
                     grpcResp.Status,
                     grpcResp.KoreId,
-                    grpcResp.Artifacts,
-                    grpcResp.Events,
-                    grpcResp.Meta,
+                    artifacts,
+                    grpcResp.Events.ToList(),
+                    grpcResp.Meta.ToDictionary(kvp => kvp.Key, kvp => kvp.Value),
                     grpcResp.ConsolidatedPdfUri,
                     grpcResp.ConsolidatedPdfFilename
                 );

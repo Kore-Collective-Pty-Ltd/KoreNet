@@ -22,7 +22,6 @@ namespace KoreNet.API.Handlers
             IRegulatoryComplianceService complianceService,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService)
-            IAuditTrail auditTrail)
         {
             _client = client;
             _bankAccountRepository = bankAccountRepository;
@@ -82,7 +81,6 @@ namespace KoreNet.API.Handlers
         }
 
         public async Task<string> RegisterBankAccountAsync(string vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
-        public async Task<string> RegisterBankAccountAsync(Guid vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
         {
             await _auditTrail.LogAsync("RegisterBankAccount", new { vaultId, bankName, swiftCode, jurisdiction });
 
@@ -97,7 +95,6 @@ namespace KoreNet.API.Handlers
             var pairing = new BankAccountPairing
             {
                 Id = _koreIdService.GenerateEntityKoreId(),
-                Id = Guid.NewGuid(),
                 VaultId = vaultId,
                 BankName = bankName,
                 SwiftCode = swiftCode,
@@ -116,10 +113,6 @@ namespace KoreNet.API.Handlers
         }
 
         public async Task<object> ValidateJurisdictionComplianceAsync(string vaultId, string jurisdiction, string operationType, double amount)
-            return createdPairing.Id.ToString();
-        }
-
-        public async Task<object> ValidateJurisdictionComplianceAsync(Guid vaultId, string jurisdiction, string operationType, double amount)
         {
             await _auditTrail.LogAsync("ValidateJurisdictionCompliance", new { vaultId, jurisdiction, operationType, amount });
 
@@ -140,11 +133,6 @@ namespace KoreNet.API.Handlers
             await _auditTrail.LogAsync("GenerateCallableInsuranceBond", new { vaultId, jurisdiction, vaultBalance });
 
             var bondId = $"CIB-{vaultId}-{DateTime.UtcNow:yyyyMMdd}";
-        public async Task<object> GenerateCallableInsuranceBondAsync(Guid vaultId, string jurisdiction, double vaultBalance)
-        {
-            await _auditTrail.LogAsync("GenerateCallableInsuranceBond", new { vaultId, jurisdiction, vaultBalance });
-
-            var bondId = $"CIB-{vaultId:N}-{DateTime.UtcNow:yyyyMMdd}";
             var bondCertificate = $"CALLABLE_INSURANCE_BOND_{bondId}_JURISDICTION_{jurisdiction}_AMOUNT_{vaultBalance:F4}_ISSUED_{DateTime.UtcNow:yyyy-MM-ddTHH:mm:ssZ}";
 
             await _auditTrail.LogComplianceEventAsync($"{jurisdiction}_CALLABLE_BOND", new
