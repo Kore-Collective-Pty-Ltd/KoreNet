@@ -28,6 +28,5 @@ def test_bitcoin_validator():
 if __name__ == "__main__":
     test_validator_health()
     test_bitcoin_validator()
-||||||| merged common ancestors
 
 
