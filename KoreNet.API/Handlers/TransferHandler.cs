@@ -1089,79 +1089,6 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                await _auditTrail.LogAsync("fnb_from_vault_transfer_initiated", new
-                {
-                    request.VaultId,
-                    request.AccountId,
-                    request.Amount,
-                    request.Currency,
-                    request.Signers
-                });
-
-                var isValidSig = await _vaultHandler.ValidateMultiSignatureAsync(request.VaultId, request.Signers, 2);
-                if (!isValidSig)
-                {
-                    return new TransferResult { Success = false, Error = "Invalid signatures for FNB vault transfer" };
-                }
-
-                var balance = await _vaultHandler.GetBalanceAsync(request.VaultId);
-                if (BalanceTypeConverter.IsBalanceLessThanAmount(balance, request.Amount))
-                {
-                    return new TransferResult { Success = false, Error = "Insufficient vault balance" };
-                }
-
-                var fnbApiService = _serviceProvider.GetService<Services.IFnbApiService>();
-                if (fnbApiService == null)
-                {
-                    return new TransferResult { Success = false, Error = "FNB API service not available" };
-                }
-
-                var fnbRequest = new Models.FnbVaultToAccountRequest
-                {
-                    VaultId = request.VaultId,
-                    AccountId = request.AccountId,
-                    Amount = request.Amount,
-                    Currency = request.Currency,
-                    Reference = request.Reference
-                };
-
-                var fnbResult = await fnbApiService.TransferFromVaultToAccountAsync(fnbRequest);
-
-                if (fnbResult.Success)
-                {
-                    await _vaultHandler.UpdateBalanceAsync(request.VaultId, -BalanceTypeConverter.ToDouble(request.Amount));
-
-                    await _auditTrail.LogAsync("fnb_from_vault_transfer_completed", new
-                    {
-                        request.VaultId,
-                        transferId = fnbResult.TransferId,
-                        request.Amount,
-                        request.Currency
-                    });
-
-                    return new TransferResult
-                    {
-                        Success = true,
-                        TransferId = fnbResult.TransferId,
-                        Message = fnbResult.Message
-                    };
-                }
-                else
-                {
-                    return new TransferResult { Success = false, Error = fnbResult.Error };
-                }
-            }
-            catch (Exception ex)
-            {
-                await _auditTrail.LogAsync("fnb_from_vault_transfer_error", new { error = ex.Message });
-                return new TransferResult { Success = false, Error = ex.Message };
-            }
-        }
-
-        public async Task<TransferResult> ProcessFNBFromVaultTransferAsync(FNBFromVaultTransferRequest request)
-        {
-            try
-            {
                 var transferId = _koreIdService.GenerateEntityKoreId();
                 
                 await _auditTrail.LogAsync("fnb_from_vault_transfer_initiated", new
@@ -2252,7 +2179,8 @@ namespace KoreNet.API.Handlers
                 if (request.GenerateSwiftMT103)
                 {
                     var isDomestic = string.Equals(request.BeneficiaryCountry?.Trim(), "SOUTH AFRICA", StringComparison.OrdinalIgnoreCase);
-                    var mtService = new KoreNet.API.Services.SwiftMt103Service(_complianceService);
+                    var complianceService = _serviceProvider.GetRequiredService<Common.Fabric.Compliance.IRegulatoryComplianceService>();
+                    var mtService = new KoreNet.API.Services.SwiftMt103Service(complianceService);
                     var (reference, mt103, doc) = mtService.GenerateMt103WithDoc(
                         request.Currency,
                         request.Amount,
@@ -2366,7 +2294,8 @@ namespace KoreNet.API.Handlers
             if (request.DryRun)
             {
                 var utcNow = DateTime.UtcNow;
-                var mt103 = new SwiftMt103Service(_complianceService).GenerateMt103WithDoc(
+                var complianceService = _serviceProvider.GetRequiredService<Common.Fabric.Compliance.IRegulatoryComplianceService>();
+                var mt103 = new SwiftMt103Service(complianceService).GenerateMt103WithDoc(
                     currency: "GBP",
                     amount: request.Amount,
                     koreId: koreId,
@@ -2437,6 +2366,45 @@ namespace KoreNet.API.Handlers
                 Status = exec.Status,
                 Message = "Wise GBP transfer executed"
             };
+        }
+
+        public async Task<TransferResult> ProcessSpectroCoinLiquidityBridgeTransferAsync(TransferRequest request)
+        {
+            var transferId = _koreIdService.GenerateTransactionKoreId();
+
+            await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferInitiated", new
+            {
+                transferId,
+                amount = request.Amount,
+                currency = request.Currency,
+                timestamp = DateTime.UtcNow
+            });
+
+            try
+            {
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = "SpectroCoin Liquidity Bridge transfer not yet implemented",
+                    TransferId = transferId
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("SpectroCoinLiquidityBridgeTransferError", new
+                {
+                    transferId,
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace
+                });
+
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = ex.Message,
+                    TransferId = transferId
+                };
+            }
         }
     }
 
