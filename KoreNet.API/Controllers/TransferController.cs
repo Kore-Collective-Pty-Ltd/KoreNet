@@ -423,7 +423,7 @@ namespace KoreNet.API.Controllers
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
 
-                if (request.BondAmount >= 500000000000)
+                if (request.BondAmount >= 500000000000m)
                 {
                     var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                     var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
@@ -720,7 +720,7 @@ namespace KoreNet.API.Controllers
                     priority = request.Priority
                 });
 
-                if (request.Amount >= 50000000)
+                if (request.Amount >= 50000000m)
                 {
                     var requiredSigners = new[] { "Bryan Maiden", "General Benjii" };
                     var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
@@ -1449,7 +1449,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                if (request.Amount < 150000000)
+                if (request.Amount < 150000000m)
                 {
                     return BadRequest(new { error = "Hamilton Reserve transfers require minimum 150M amount" });
                 }
@@ -1558,7 +1558,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                if (request.Amount < 150000000)
+                if (request.Amount < 150000000m)
                 {
                     return BadRequest(new { error = "Hamilton Reserve transfers require minimum 150M amount" });
                 }

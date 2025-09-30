@@ -1563,7 +1563,7 @@ namespace KoreNet.API.Handlers
                     };
                 }
 
-                if (request.Amount > 10)
+                if (request.Amount > 10m)
                 {
                     bool hasRequiredSigners = request.Signers.Contains("Bryan") && request.Signers.Contains("General Benjii");
 
