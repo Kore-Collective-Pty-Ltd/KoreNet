@@ -13,9 +13,7 @@ namespace KoreNet.API.Services
         private readonly IKoreIdService _koreIdService;
 
         public TymebankApiService(HttpClient httpClient, IConfiguration configuration, ILogger<TymebankApiService> logger, IKoreIdService koreIdService)
-
-        public TymebankApiService(HttpClient httpClient, IConfiguration configuration, ILogger<TymebankApiService> logger)
-        {
+        {
             _httpClient = httpClient;
             _configuration = configuration;
             _logger = logger;
@@ -56,7 +54,6 @@ namespace KoreNet.API.Services
                 _httpClient.DefaultRequestHeaders.Clear();
                 _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
                 _httpClient.DefaultRequestHeaders.Add("X-Request-ID", _koreIdService.GenerateTransactionKoreId());
-                _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
 
                 var response = await _httpClient.PostAsync("/v1/transfers/internal/vault-to-account", content);
 
@@ -65,11 +62,6 @@ namespace KoreNet.API.Services
                     var responseContent = await response.Content.ReadAsStringAsync();
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
-                    return new TymebankTransferResult
-                    {
-                        Success = true,
-                        TransferId = result.GetProperty("transferId").GetString() ?? _koreIdService.GenerateTransactionKoreId(),
-                    
                     return new TymebankTransferResult
                     {
                         Success = true,
