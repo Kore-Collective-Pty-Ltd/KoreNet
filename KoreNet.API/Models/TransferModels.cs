@@ -261,6 +261,8 @@ namespace KoreNet.API.Models
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
+        public string VaultSource { get; set; } = "FNB_INSTITUTIONAL";
+        public bool ExcludeInvestec { get; set; } = true;
     }
 
     public class FnbVaultToAccountRequest

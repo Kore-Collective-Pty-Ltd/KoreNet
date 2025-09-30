@@ -22,8 +22,8 @@ namespace KoreNet.API.Handlers
         Task<TransferResult> ProcessAfricanBankFromVaultTransferAsync(Models.AfricanBankFromVaultTransferRequest request);
         Task<TransferResult> ProcessIthalaFromVaultTransferAsync(Models.IthalaFromVaultTransferRequest request);
         Task<TransferResult> ProcessFnbFromVaultTransferAsync(Models.FnbFromVaultTransferRequest request);
-        Task<TransferResult> ProcessFNBFromVaultTransferAsync(FNBFromVaultTransferRequest request);
         Task<TransferResult> ProcessCapitecFromVaultTransferAsync(Models.CapitecFromVaultTransferRequest request);
+        Task<Models.WiseBeneficiaryResult> ProcessWiseBusinessTransferAsync(Models.WiseBeneficiaryRequest request);
         Task<TransferResult> ProcessStanlibFromVaultTransferAsync(Models.StanlibFromVaultTransferRequest request);
         Task<string> PairBankAccountAsync(string vaultId, string bankAccountId, string bankName, string swiftCode);
         Task<List<Models.BankAccountPairing>> GetPairedBankAccountsAsync(string vaultId);
@@ -33,7 +33,6 @@ namespace KoreNet.API.Handlers
         Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request);
         Task<TransferResult> ProcessLiquidityBridgeCryptoTransferAsync(string sourceBridge, string toAddress, double amount, string currency, string network, string[] signers, bool approvedExecution);
         Task<TransferResult> ProcessSpectroCoinLiquidityBridgeTransferAsync(TransferRequest request);
-        Task<Models.WiseBeneficiaryResult> ProcessWiseBusinessTransferAsync(Models.WiseBeneficiaryRequest request);
 
     }
 
