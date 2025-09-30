@@ -1767,7 +1767,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var pairingId = await _transferHandler.PairBankAccountAsync(
-                    request.VaultId ?? Guid.Empty.ToString(),
+                    request.VaultId ?? string.Empty,
                     request.BankAccountId ?? request.AccountNumber,
                     request.BankName,
                     request.SwiftCode);
