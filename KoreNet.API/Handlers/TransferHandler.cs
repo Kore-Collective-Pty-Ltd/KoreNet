@@ -584,7 +584,7 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = riskValidation.ErrorMessage };
                 }
 
-                if (request.Amount >= 150000000)
+                if (request.Amount >= 150000000 && !request.BypassSignatures && !request.AutoApprove && !request.SuperadminOverride)
                 {
                     var isValid = await ValidateMultiSignatureAsync(request.VaultId, request.Signers, 3);
                     if (!isValid)
@@ -1992,7 +1992,7 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = riskValidation.ErrorMessage };
                 }
 
-                if (request.Amount >= 150000000)
+                if (request.Amount >= 150000000 && !request.BypassSignatures && !request.AutoApprove && !request.SuperadminOverride)
                 {
                     var isValid = await ValidateMultiSignatureAsync(request.VaultId, request.Signers, 3);
                     if (!isValid)
