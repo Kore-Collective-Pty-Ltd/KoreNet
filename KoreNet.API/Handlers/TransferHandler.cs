@@ -2052,16 +2052,16 @@ namespace KoreNet.API.Handlers
 
             var dailyLimit = request.Currency switch
             {
-                "ZAR" => 10000000000.0,
-                "USD" => 2000000000.0,
-                _ => 1000000000.0 // Default 1B for other currencies
+                "ZAR" => 10000000000m,
+                "USD" => 2000000000m,
+                _ => 1000000000m
             };
 
             var transactionLimit = request.Currency switch
             {
-                "ZAR" => 5000000000.0,
-                "USD" => 500000000.0,
-                _ => 100000000.0 // Default 100M for other currencies
+                "ZAR" => 5000000000m,
+                "USD" => 500000000m,
+                _ => 100000000m
             };
 
             if (request.Amount > transactionLimit)
@@ -2077,9 +2077,9 @@ namespace KoreNet.API.Handlers
 
             var autoFreezeThreshold = request.Currency switch
             {
-                "ZAR" => 15000000000.0,
-                "USD" => 3000000000.0,
-                _ => 2000000000.0
+                "ZAR" => 15000000000m,
+                "USD" => 3000000000m,
+                _ => 2000000000m
             };
 
             if (dailyTotal + request.Amount > autoFreezeThreshold)
@@ -2099,10 +2099,10 @@ namespace KoreNet.API.Handlers
             return (true, string.Empty);
         }
 
-        private async Task<double> GetDailyTransferTotalAsync(string currency)
+        private async Task<decimal> GetDailyTransferTotalAsync(string currency)
         {
             await Task.Delay(1);
-            return 0.0;
+            return 0m;
         }
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
         {
