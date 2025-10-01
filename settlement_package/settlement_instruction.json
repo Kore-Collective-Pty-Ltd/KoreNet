@@ -1,0 +1,68 @@
+{
+  "apiVersion": "korenet.settlement.v2",
+  "creationTimestamp": "2025-10-01T12:13:34Z",
+  "executionId": "EXEC-KCSA-20251001-0001",
+  "settlementPhase": "CLEARING",
+  "vault": {
+    "vaultId": "kcsa_vault",
+    "vaultCapacity": "500000000000.00",
+    "vaultCurrency": "EUR",
+    "reserveRatio": "0.15",
+    "minimumReserve": "75000000000.00"
+  },
+  "counterparty": {
+    "name": "Counterparty Example",
+    "entityId": "CP-0001",
+    "legalEntityIdentifier": "5493001K6S7K4A17JZ18",
+    "bankAccount": {
+      "iban": "DE89370400440532013000",
+      "bic": "DEUTDEFF",
+      "bankName": "Deutsche Bank AG"
+    },
+    "walletAddress": "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524",
+    "walletVerified": true
+  },
+  "settlement": {
+    "settlementId": "SETT-KCSA-20251001-0001",
+    "amount": "1000000.00",
+    "currency": "EUR",
+    "equivalentCryptoAmount": "3.45",
+    "settlementType": "FIAT_TO_CRYPTO",
+    "instructions": "Escrow drawdown to KoreVault then ETH transfer",
+    "valueDate": "2025-10-02",
+    "cutOffTime": "14:30:00Z"
+  },
+  "riskControls": {
+    "maxSingleTransaction": "5000000.00",
+    "dailyCounterpartyLimit": "25000000.00",
+    "requireDualApproval": true,
+    "approvalThreshold": "5000000.00"
+  },
+  "compliance": {
+    "kycStatus": "APPROVED",
+    "kycExpiry": "2026-10-01",
+    "amlScreening": "CLEARED",
+    "amlTimestamp": "2025-10-01T10:30:00Z",
+    "sanctionsCheck": "CLEARED",
+    "pepCheck": "CLEARED",
+    "riskRating": "LOW",
+    "approver": "bryan.kore@korenet.cloud",
+    "complianceOfficer": "sarah.audit@korenet.cloud"
+  },
+  "operations": {
+    "initiator": null,
+    "initiatorSignature": null,
+    "approver": null,
+    "approverSignature": null,
+    "executionStatus": "PENDING_CLEARING",
+    "clearingTimestamp": null,
+    "settlementTimestamp": null
+  },
+  "audit": {
+    "canonicalJsonLength": null,
+    "keccak256": null,
+    "anchorTx": null,
+    "anchorTimestamp": null,
+    "ledgerEntryId": null
+  }
+}
