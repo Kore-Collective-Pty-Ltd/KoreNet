@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Execute 10,000 ZAR payment to BW Maiden at FNB account 63153136273
+Execute 10,000 ZAR payment to BW Maiden at FNB account 63143136273
 Uses production JWT token generation with KoreNet API endpoints
 """
 
@@ -73,7 +73,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
         "koreId": koreid,
         "amount": 10000.00,
         "currency": "ZAR",
-        "targetAccount": "63153136273",
+        "targetAccount": "63143136273",
         "reference": "10K ZAR T+0 payment to BW Maiden FNB account",
         "accountHolder": "BW MAIDEN",
         "bankName": "FIRST NATIONAL BANK",
@@ -95,7 +95,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
         "initiatorKoreId": "bryan@korenet.cloud",
         "beneficiaryDetails": {
             "name": "BW MAIDEN",
-            "accountNumber": "63153136273",
+            "accountNumber": "63143136273",
             "bankName": "FIRST NATIONAL BANK",
             "swiftCode": "FIRNZAJJ",
             "country": "ZA"
@@ -181,7 +181,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
             "amount": 10000.00,
             "currency": "ZAR",
             "beneficiary": "BW MAIDEN",
-            "account": "63153136273"
+            "account": "63143136273"
         },
         "endpoint": "API_UNAVAILABLE",
         "status_code": 0
@@ -197,7 +197,7 @@ def execute_mt199_nudge(token: str, koreid: str, transaction_ref: str) -> Dict[s
         "transactionReference": transaction_ref,
         "amount": 10000.00,
         "currency": "ZAR",
-        "beneficiaryAccount": "63153136273",
+        "beneficiaryAccount": "63143136273",
         "beneficiaryName": "BW MAIDEN",
         "beneficiaryBank": "FIRST NATIONAL BANK",
         "swiftCode": "FIRNZAJJ",
@@ -269,7 +269,7 @@ def generate_comprehensive_documentation(koreid: str, transaction_ref: str, uetr
             "uetr": uetr,
             "amount": "ZAR 10,000.00",
             "beneficiary": "BW MAIDEN",
-            "account": "63153136273",
+            "account": "63143136273",
             "bank": "FIRST NATIONAL BANK",
             "swift": "FIRNZAJJ",
             "settlement_mode": "T+0",
@@ -280,7 +280,7 @@ def generate_comprehensive_documentation(koreid: str, transaction_ref: str, uetr
             "field_20": transaction_ref,
             "field_32a": f"{datetime.datetime.now().strftime('%y%m%d')}ZAR10000,00",
             "field_50k": "KORENET VAULT SYSTEM",
-            "field_59": "BW MAIDEN\n63153136273\nFIRST NATIONAL BANK",
+            "field_59": "BW MAIDEN\n63143136273\nFIRST NATIONAL BANK",
             "field_70": f"PAYMENT REFERENCE\n{koreid}\n/ACK/REQUEST ACKNOWLEDGMENT",
             "field_72": "/ACK/REQUEST ACKNOWLEDGMENT"
         },
@@ -319,7 +319,7 @@ def main():
     print("=" * 60)
     print("Amount: ZAR 10,000.00")
     print("Beneficiary: BW MAIDEN")
-    print("Account: 63153136273 (FNB)")
+    print("Account: 63143136273 (FNB)")
     print("Method: Production JWT authentication")
     print("Settlement: T+0 (Real-time)")
     print("Mode: PRODUCTION")

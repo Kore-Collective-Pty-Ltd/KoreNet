@@ -285,7 +285,7 @@ class CapitecRollbackToFNBWorkflow:
         try:
             release_payload = {
                 "workflowType": "comprehensive_release",
-                "vaultId": "FNB-ZAR-Vault-63153136273",
+                "vaultId": "FNB-ZAR-Vault-63143136273",
                 "preservedAccounts": [
                     "50023258486",  # Investec Nostro
                     "BOC-ESCROW-MARJORIE-20B-USD",
