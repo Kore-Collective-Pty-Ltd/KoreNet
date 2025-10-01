@@ -14,16 +14,13 @@ namespace KoreNet.API.Services
 
     public class LloydsInsuranceService : ILloydsInsuranceService
     {
-        private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<LloydsInsuranceService> _logger;
 
         public LloydsInsuranceService(
-            IKoreIdService koreIdService,
             IAuditTrail auditTrail,
             ILogger<LloydsInsuranceService> logger)
         {
-            _koreIdService = koreIdService;
             _auditTrail = auditTrail;
             _logger = logger;
         }
@@ -32,7 +29,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var policyId = _koreIdService.GenerateEntityKoreId();
+                var policyId = Guid.NewGuid().ToString();
                 var coverageAmount = bondAmount * 2m; // 200% coverage
                 var issuedAt = DateTime.UtcNow;
                 var expiresAt = issuedAt.AddYears(10);
@@ -221,7 +218,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var claimId = _koreIdService.GenerateEntityKoreId();
+                var claimId = Guid.NewGuid().ToString();
                 
                 await _auditTrail.LogAsync("lloyds_claim_processed", new
                 {

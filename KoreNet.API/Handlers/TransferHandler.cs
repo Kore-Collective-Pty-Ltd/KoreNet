@@ -32,7 +32,6 @@ namespace KoreNet.API.Handlers
         private readonly IServiceProvider _serviceProvider;
         private readonly Dictionary<string, TransferStatus> _transferStatuses;
         private readonly IWiseBusinessService _wiseBusinessService;
-        private readonly IKoreIdService _koreIdService;
         private readonly Common.Fabric.Services.IPolicyEngineService _policyEngine;
         private readonly Common.Fabric.Services.IEscrowEngineService _escrowEngine;
         private readonly IPdfConfirmationService _pdfService;
@@ -66,7 +65,6 @@ namespace KoreNet.API.Handlers
             _serviceProvider = serviceProvider;
             _transferStatuses = new Dictionary<string, TransferStatus>();
             _wiseBusinessService = wiseBusinessService;
-            _koreIdService = koreIdService;
             _policyEngine = policyEngine;
             _escrowEngine = escrowEngine;
             _pdfService = pdfService;
@@ -76,7 +74,7 @@ namespace KoreNet.API.Handlers
         public async Task<TransferResult> ProcessVaultTransferAsync(string fromVaultId, string toVaultId, double amount, string[] signers)
         {
 
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
 
             var policyRequest = new Common.Fabric.Services.TransferPolicyRequest
             {
@@ -155,7 +153,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var transferId = _koreIdService.GenerateTransactionKoreId();
+                var transferId = Guid.NewGuid().ToString();
 
                 if (request.Signatures != null && request.Signatures.Length > 0)
                 {
@@ -207,7 +205,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferResult> ProcessCryptoTransferAsync(string fromVaultId, string toAddress, double amount, string currency, string[] signers)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
 
             try
             {
@@ -303,7 +301,7 @@ namespace KoreNet.API.Handlers
         }
         public async Task<TransferResult> ProcessLiquidityBridgeCryptoTransferAsync(string sourceBridge, string toAddress, double amount, string currency, string network, string[] signers, bool approvedExecution)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
 
             if (!approvedExecution || !signers.Contains("bryan-maiden") || !signers.Contains("general-benjii"))
             {
@@ -420,7 +418,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferResult> ProcessFiatConversionAsync(string vaultId, double amount, string fromCurrency, string toCurrency, string[] signers)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
 
             try
             {
@@ -480,7 +478,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferResult> ProcessLickExtractionAsync(string vaultId, double amount, string extractionType, string[] signers)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
 
             try
             {
@@ -633,7 +631,7 @@ namespace KoreNet.API.Handlers
 
         private async Task<string> ProcessHamiltonReserveTransferAsync(Models.VaultToBankTransferRequest request)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
 
             var mt103Message = await GenerateMT103MessageAsync(request, "IRVTUS3N", "Hamilton Reserve LLC");
 
@@ -668,7 +666,7 @@ namespace KoreNet.API.Handlers
 
         private async Task<string> ProcessABSATransferAsync(Models.VaultToBankTransferRequest request)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
 
             await _auditTrail.LogAsync("absa_settlement_trigger", new
             {
@@ -1089,7 +1087,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var transferId = _koreIdService.GenerateEntityKoreId();
+                var transferId = Guid.NewGuid().ToString();
                 
                 await _auditTrail.LogAsync("fnb_from_vault_transfer_initiated", new
                 {
@@ -1242,7 +1240,7 @@ namespace KoreNet.API.Handlers
 
         private async Task<string> ProcessStandardBankTransferAsync(Models.VaultToBankTransferRequest request)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
 
             await _auditTrail.LogAsync("standard_bank_transfer", new
             {
@@ -1360,7 +1358,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var pairingId = _koreIdService.GenerateEntityKoreId();
+                var pairingId = Guid.NewGuid().ToString();
 
                 await _auditTrail.LogAsync("bank_account_pairing", new
                 {
@@ -1401,7 +1399,7 @@ namespace KoreNet.API.Handlers
             {
                 new Models.BankAccountPairing
                 {
-                    PairingId = _koreIdService.GenerateEntityKoreId(),
+                    PairingId = Guid.NewGuid().ToString(),
                     VaultId = vaultId,
                     BankAccountId = "hamilton-reserve-001",
                     BankName = "New York Mellon (Hamilton Reserve)",
@@ -1411,7 +1409,7 @@ namespace KoreNet.API.Handlers
                 },
                 new Models.BankAccountPairing
                 {
-                    PairingId = _koreIdService.GenerateEntityKoreId(),
+                    PairingId = Guid.NewGuid().ToString(),
                     VaultId = vaultId,
                     BankAccountId = "absa-sovereign-001",
                     BankName = "ABSA Bank Limited",
@@ -1540,7 +1538,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<TransferResult> ProcessBitcoinTransferAsync(Models.BitcoinTransferRequest request)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
 
             try
             {
@@ -2012,7 +2010,7 @@ namespace KoreNet.API.Handlers
                     VaultId = request.VaultId,
                     Amount = request.Amount,
                     Currency = request.Currency,
-                    TransactionId = _koreIdService.GenerateTransactionKoreId(),
+                    TransactionId = Guid.NewGuid().ToString(),
                     Reference = request.Reference ?? $"Vault transfer to Wise Euro account"
                 };
 
@@ -2106,8 +2104,8 @@ namespace KoreNet.API.Handlers
         }
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
-            var koreId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
+            var koreId = Guid.NewGuid().ToString();
             var utcNow = DateTime.UtcNow;
 
             try
@@ -2273,7 +2271,7 @@ namespace KoreNet.API.Handlers
             var required = new[] { "General Benjii", "BW Maiden", "settlement.executor@korenet.vip" };
             if (request.Signers == null || !required.All(s => request.Signers.Contains(s)))
                 return new Models.WiseBeneficiaryResult { Success = false, Error = "Required signers missing" };
-            var koreId = _koreIdService.GenerateTransactionKoreId();
+            var koreId = Guid.NewGuid().ToString();
             await _auditTrail.LogAsync("WiseGbpInitiated", new
             {
                 koreId,

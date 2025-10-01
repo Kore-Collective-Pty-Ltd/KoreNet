@@ -23,26 +23,23 @@ namespace KoreNet.API.Services
         private readonly IBarclaysQuantumService _quantumService;
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<QuantumPostmanService> _logger;
 
         public QuantumPostmanService(
             IBarclaysQuantumService quantumService,
             IRegulatoryComplianceService complianceService,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService,
             ILogger<QuantumPostmanService> logger)
         {
             _quantumService = quantumService;
             _complianceService = complianceService;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
             _logger = logger;
         }
 
         public async Task<QuantumPostmanResult> ProcessLayer3TransferAsync(QuantumPostmanRequest request)
         {
-            var transactionId = _koreIdService.GenerateTransactionKoreId();
+            var transactionId = Guid.NewGuid().ToString();
 
             await _auditTrail.LogAsync("QuantumPostmanL3Started", new
             {
@@ -224,7 +221,7 @@ namespace KoreNet.API.Services
                 transactionId,
                 quantumSignature = $"ENTANGLED_CONFIRMATION_{transactionId}",
                 blockHash = $"QUANTUM_BLOCK_{DateTime.UtcNow.Ticks}",
-                entanglementProof = $"QUBIT_ENTANGLEMENT_{_koreIdService.GenerateEntityKoreId()}"
+                entanglementProof = $"QUBIT_ENTANGLEMENT_{Guid.NewGuid().ToString()}"
             };
 
             return JsonSerializer.Serialize(receiptData);
