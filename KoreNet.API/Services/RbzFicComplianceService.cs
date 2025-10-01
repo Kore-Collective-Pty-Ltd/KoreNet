@@ -130,7 +130,7 @@ namespace KoreNet.API.Services
         {
             await Task.Delay(50);
 
-            var isValid = request.TotalAmount <= 10000000000; // 10B limit
+            var isValid = request.TotalAmount <= 10000000000m; // 10B limit
             var authCode = isValid ? $"RBZ_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..8]}" : string.Empty;
             var reason = isValid ? "Approved" : "Exceeds RBZ transaction limits";
 
