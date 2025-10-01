@@ -10,18 +10,15 @@ namespace KoreNet.API.Services
     {
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
-        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<ZimbabweNostroService> _logger;
 
         public ZimbabweNostroService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
-            IKoreIdService koreIdService,
             ILogger<ZimbabweNostroService> logger)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
-            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -144,7 +141,7 @@ namespace KoreNet.API.Services
 
             return new SettlementResult
             {
-                Reference = $"SC_NY_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..8]}",
+                Reference = $"SC_NY_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}",
                 Status = "SETTLED",
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
@@ -152,12 +149,12 @@ namespace KoreNet.API.Services
 
         private string GenerateNostroAccountNumber(string currency)
         {
-            return $"ZW_NOSTRO_{currency}_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateEntityKoreId()[..8]}";
+            return $"ZW_NOSTRO_{currency}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}";
         }
 
         private string GenerateSadcReference()
         {
-            return $"SADC_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..12]}";
+            return $"SADC_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..12]}";
         }
     }
 
