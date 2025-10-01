@@ -75,7 +75,7 @@ def execute_payment():
         return None
     
     payment_data = {
-        "vaultId": "KORE-VLT-0415692B-1795",
+        "vaultId": "KORE-VLT-CF417B36-4B58",
         "bankAccountId": "63099748130",
         "amount": 1000000000.00,
         "currency": "ZAR",
