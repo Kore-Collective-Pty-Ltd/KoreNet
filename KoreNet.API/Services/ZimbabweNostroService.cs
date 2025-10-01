@@ -38,7 +38,7 @@ namespace KoreNet.API.Services
 
             if (request.Currency == "USD")
             {
-                if (request.Amount > 500000000)
+                if (request.Amount > 500000000m)
                 {
                     return new ZimbabweTransferResult
                     {
@@ -49,7 +49,7 @@ namespace KoreNet.API.Services
                 }
 
                 var dailyTotal = await GetDailyTransferTotalAsync("USD");
-                if ((decimal)dailyTotal + request.Amount > 2000000000)
+                if ((decimal)dailyTotal + request.Amount > 2000000000m)
                 {
                     return new ZimbabweTransferResult
                     {
