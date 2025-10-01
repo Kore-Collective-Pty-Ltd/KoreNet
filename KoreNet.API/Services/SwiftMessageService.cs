@@ -16,18 +16,15 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<SwiftMessageService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
         private readonly FabricDbContext _dbContext;
 
         public SwiftMessageService(
             ILogger<SwiftMessageService> logger,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService,
             FabricDbContext dbContext)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
             _dbContext = dbContext;
         }
 
@@ -35,7 +32,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var transactionId = _koreIdService.GenerateTransactionKoreId();
+                var transactionId = Guid.NewGuid().ToString();
                 
                 var stagedTransaction = new StagedTransactionEntity
                 {

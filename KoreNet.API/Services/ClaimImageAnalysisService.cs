@@ -20,16 +20,13 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<ClaimImageAnalysisService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
 
         public ClaimImageAnalysisService(
             ILogger<ClaimImageAnalysisService> logger,
-            IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IAuditTrail auditTrail)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
         }
 
         public async Task<ClaimImageAnalysisResult> AnalyzeClaimImageAsync(ClaimImageAnalysisRequest request)
@@ -83,8 +80,8 @@ namespace KoreNet.API.Services
             
             if (fileName.Contains("claim1") || fileName.Contains("claim2"))
             {
-                var obligeeKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
-                var lenderKoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+                var obligeeKoreId = Guid.NewGuid().ToString();
+                var lenderKoreId = Guid.NewGuid().ToString();
 
                 return new ClaimImageAnalysisResult
                 {

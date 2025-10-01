@@ -15,16 +15,13 @@ namespace KoreNet.API.Services
 
     public class BinanceRegistryService : IBinanceRegistryService
     {
-        private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<BinanceRegistryService> _logger;
 
         public BinanceRegistryService(
-            IKoreIdService koreIdService,
             IAuditTrail auditTrail,
             ILogger<BinanceRegistryService> logger)
         {
-            _koreIdService = koreIdService;
             _auditTrail = auditTrail;
             _logger = logger;
         }
@@ -33,7 +30,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var registryId = _koreIdService.GenerateEntityKoreId();
+                var registryId = Guid.NewGuid().ToString();
                 var assetId = $"KORE-{bondType.ToUpper()}-{bondId[..8]}";
                 var contractAddress = GenerateContractAddress(bondId);
                 var transactionHash = GenerateTransactionHash(bondId, bondAmount);

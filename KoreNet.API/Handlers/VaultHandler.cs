@@ -63,7 +63,6 @@ namespace KoreNet.API.Handlers
             _client = client;
             _encryption = encryption;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
             _serviceProvider = serviceProvider;
             _pdf = pdf;
             _complianceService = complianceService;
@@ -167,7 +166,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> IssueVirtualCardAsync(string vaultKoreId, string cardType, string cardholderName, bool vaultLinked = false, bool spendingEnabled = false)
         {
-            var cardId = _koreIdService.GenerateEntityKoreId();
+            var cardId = Guid.NewGuid().ToString();
             var cardDescription = $"{System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(cardType.Replace("_", " "))} ({cardholderName})";
 
             await _auditTrail.LogAsync("IssueVirtualCard", new
@@ -191,7 +190,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairExistingCardAsync(string vaultKoreId, string cardNumber, string expiryDate, string cvv, string cardholderName)
         {
-            var cardId = _koreIdService.GenerateEntityKoreId();
+            var cardId = Guid.NewGuid().ToString();
 
             var encryptedCardNumber = await _encryption.EncryptAsync(cardNumber);
             var encryptedCvv = await _encryption.EncryptAsync(cvv);
@@ -226,7 +225,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> PairTRC20WalletAsync(string vaultKoreId, string walletAddress, string walletType)
         {
-            var pairingId = _koreIdService.GenerateEntityKoreId();
+            var pairingId = Guid.NewGuid().ToString();
             await _auditTrail.LogAsync("PairTRC20Wallet", new { vaultKoreId, pairingId, walletAddress, walletType });
             return pairingId;
         }
@@ -341,7 +340,7 @@ namespace KoreNet.API.Handlers
 
         public async Task<string> TransferUSDTAsync(string vaultKoreId, string toAddress, double amount, string[] signers)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
             var isValid = await ValidateMultiSignatureAsync(vaultKoreId, signers, 2);
             if (!isValid)
             {
@@ -494,7 +493,7 @@ namespace KoreNet.API.Handlers
             });
 
 
-            var suretyBondId = _koreIdService.GenerateEntityKoreId();
+            var suretyBondId = Guid.NewGuid().ToString();
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -508,7 +507,7 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+            var insurancePolicyId = Guid.NewGuid().ToString();
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -773,7 +772,7 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var suretyBondId = _koreIdService.GenerateEntityKoreId();
+            var suretyBondId = Guid.NewGuid().ToString();
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -787,7 +786,7 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+            var insurancePolicyId = Guid.NewGuid().ToString();
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -863,7 +862,7 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var suretyBondId = _koreIdService.GenerateEntityKoreId();
+            var suretyBondId = Guid.NewGuid().ToString();
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -877,7 +876,7 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+            var insurancePolicyId = Guid.NewGuid().ToString();
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -947,7 +946,7 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var suretyBondId = _koreIdService.GenerateEntityKoreId();
+            var suretyBondId = Guid.NewGuid().ToString();
             var suretyBond = new Models.SovereignSuretyBond
             {
                 BondId = suretyBondId,
@@ -961,7 +960,7 @@ namespace KoreNet.API.Handlers
                 Status = "active"
             };
 
-            var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+            var insurancePolicyId = Guid.NewGuid().ToString();
             var insurancePolicy = new Models.VaultInsurancePolicy
             {
                 PolicyId = insurancePolicyId,
@@ -1012,7 +1011,7 @@ namespace KoreNet.API.Handlers
                     collateralType
                 });
 
-                var pairingId = _koreIdService.GenerateEntityKoreId();
+                var pairingId = Guid.NewGuid().ToString();
 
                 return pairingId;
             }
@@ -1116,7 +1115,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var pairingId = _koreIdService.GenerateEntityKoreId();
+                var pairingId = Guid.NewGuid().ToString();
 
                 await _auditTrail.LogAsync("BankAccountPaired", new
                 {
@@ -1157,7 +1156,7 @@ namespace KoreNet.API.Handlers
 
                 await UpdateBalanceAsync(vaultKoreId, -(double)request.Amount);
 
-                var transactionId = _koreIdService.GenerateTransactionKoreId();
+                var transactionId = Guid.NewGuid().ToString();
 
                 await _auditTrail.LogAsync("CardTransaction", new
                 {
@@ -1191,8 +1190,8 @@ namespace KoreNet.API.Handlers
 
         public async Task<Models.NostroTransferResult> ProcessNostroTransferAsync(Models.NostroTransferRequest request)
         {
-            var transferId = _koreIdService.GenerateTransactionKoreId();
-            var koreId = _koreIdService.GenerateTransactionKoreId();
+            var transferId = Guid.NewGuid().ToString();
+            var koreId = Guid.NewGuid().ToString();
             var utcNow = DateTime.UtcNow;
 
             try
@@ -1457,7 +1456,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var vaultId = _koreIdService.GenerateEntityKoreId();
+                var vaultId = Guid.NewGuid().ToString();
                 
                 var vaultConfig = new VaultConfiguration
                 {
