@@ -65,7 +65,7 @@ def generate_lick_signature(body_str, timestamp):
     except:
         key_bytes = lick_key.encode('utf-8')
     
-    signing_string = body_str + timestamp
+    signing_string = body_str + "\n" + timestamp
     signature = hmac.new(key_bytes, signing_string.encode('utf-8'), hashlib.sha256).hexdigest()
     
     return signature
@@ -77,7 +77,7 @@ def get_auth_headers(body_dict=None):
         logger.error("❌ KORENET_PROD_TOKEN not found")
         raise ValueError("KORENET_PROD_TOKEN environment variable required")
     
-    timestamp = str(int(time.time() * 1000))
+    timestamp = str(int(time.time()))
     
     lick_sig = None
     if body_dict:
@@ -120,7 +120,7 @@ def create_vale_liquidity_bridge_vault():
     
     body_json = json.dumps(vault_payload, separators=(',', ':'))
     
-    timestamp = str(int(time.time() * 1000))
+    timestamp = str(int(time.time()))
     lick_sig = generate_lick_signature(body_json, timestamp)
     
     token = os.getenv("KORENET_PROD_TOKEN")
