@@ -18,7 +18,7 @@ def generate_bw_maiden_fnb_85m_pack():
         'swift_reference': f'FNB85M{datetime.datetime.now().strftime("%Y%m%d")}',
         'kore_id': f'10092501/fnb-bw-maiden-85m-{datetime.datetime.now().strftime("%Y%m%d")}',
         'sender_account': 'KORENET-ZAR-VAULT',
-        'receiver_account': '63153136273',
+        'receiver_account': '63143136273',
         'receiver_bic': 'FIRNZAJJ',
         'beneficiary_name': 'BW MAIDEN',
         'beneficiary_address': 'South Africa',

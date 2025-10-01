@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Comprehensive Capitec 1560706447 Rollback to BW Maiden FNB
-Rollback all payments to Capitec account 1560706447 and redirect to FNB BW Maiden (63153136273)
+Rollback all payments to Capitec account 1560706447 and redirect to FNB BW Maiden (63143136273)
 Includes: Release workflow → KIP resync → Comprehensive PDF documentation
 """
 
@@ -94,7 +94,7 @@ class CapitecRollbackToFNBWorkflow:
         ]
         
         self.fnb_bw_maiden_details = {
-            "accountNumber": "63153136273",
+            "accountNumber": "63143136273",
             "accountHolder": "BW MAIDEN",
             "bankName": "First National Bank",
             "swiftCode": "FIRNZAJJ",
@@ -634,7 +634,7 @@ def main():
             for doc_file in doc_files:
                 print(f"  📄 {doc_file}")
         
-        print(f"\nAll Capitec 1560706447 payments have been rolled back to FNB BW Maiden (63153136273)")
+        print(f"\nAll Capitec 1560706447 payments have been rolled back to FNB BW Maiden (63143136273)")
         print(f"Release workflow, KIP resync, and comprehensive documentation completed.")
         
         return results
