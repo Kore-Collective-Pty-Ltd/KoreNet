@@ -2064,13 +2064,13 @@ namespace KoreNet.API.Handlers
                 _ => 100000000m
             };
 
-            if (request.Amount > transactionLimit)
+            if ((decimal)request.Amount > transactionLimit)
             {
                 return (false, $"Transaction exceeds maximum {request.Currency} limit of {transactionLimit:N0} per transaction");
             }
 
             var dailyTotal = await GetDailyTransferTotalAsync(request.Currency);
-            if (dailyTotal + request.Amount > dailyLimit)
+            if (dailyTotal + (decimal)request.Amount > dailyLimit)
             {
                 return (false, $"Transaction would exceed daily {request.Currency} limit of {dailyLimit:N0}");
             }
@@ -2082,7 +2082,7 @@ namespace KoreNet.API.Handlers
                 _ => 2000000000m
             };
 
-            if (dailyTotal + request.Amount > autoFreezeThreshold)
+            if (dailyTotal + (decimal)request.Amount > autoFreezeThreshold)
             {
                 await _auditTrail.LogAsync("AutoFreezeTriggered", new
                 {
