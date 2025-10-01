@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import time
 import uuid
@@ -10,22 +11,9 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 from requests import Session
 from requests.exceptions import RequestException
-from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-OUT_DIR = os.getenv("KIP_OUT_DIR", "kip_out_resync")
-DEFAULT_BANK_STYLE = os.getenv("KIP_BANK_STYLE", "hsbc_hk")
-DEFAULT_LAYOUT = os.getenv("KIP_LAYOUT", "full")
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-_LAST_PAYMENTS: List[Dict[str, Any]] = []
-import hmac
-import base64
-import hashlib
-import argparse
-from datetime import datetime
-from typing import List, Dict, Any, Optional
-from requests import Session
-from requests.exceptions import RequestException
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
