@@ -4,11 +4,11 @@ replicaCount: 2
 
 image:
 
-  repository: korenetsacr.azurecr.io/stripehook:7.7.7
+  repository: korenetsacr.azurecr.io/stripehook
 
   pullPolicy: Always
 
-  tag: "7.7.7"
+  tag: "4.5.2"
 
 
 
