@@ -12,6 +12,8 @@ namespace Fabric.Data.Data.Models
         public int MultiSigThreshold { get; set; } = 1;
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
         public double WeeklyLimit { get; set; } = 1000000;
+        public double DailyLimit { get; set; } = 200000;
+        public double PerTxLimit { get; set; } = 100000;
         public string CallableInsuranceBondId { get; set; } = string.Empty;
         public JurisdictionType? Jurisdiction { get; set; }
         public string RegulatoryComplianceLevel { get; set; } = string.Empty;
