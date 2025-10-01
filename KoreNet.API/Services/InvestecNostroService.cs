@@ -47,7 +47,7 @@ namespace KoreNet.API.Services
             }
 
             var dailyTotal = await GetDailyInvestecTotalAsync();
-            if (dailyTotal + (double)request.Amount > 10000000000m)
+            if (dailyTotal + (double)request.Amount > 10000000000.0)
             {
                 return new InvestecTransferResult
                 {
