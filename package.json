@@ -1,0 +1,25 @@
+{
+  "name": "korenet-universal-settlement",
+  "version": "1.0.0",
+  "description": "KoreNet Universal Settlement Transfer Execution",
+  "main": "execute-transfer.js",
+  "scripts": {
+    "transfer:mock": "node execute-transfer.js universal_settlement_gowthega_galaxy.json mock",
+    "transfer:live": "node execute-transfer.js universal_settlement_gowthega_galaxy.json live"
+  },
+  "keywords": [
+    "korenet",
+    "settlement",
+    "pacs008",
+    "iso20022",
+    "blockchain"
+  ],
+  "author": "KoreNet",
+  "license": "PROPRIETARY",
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
