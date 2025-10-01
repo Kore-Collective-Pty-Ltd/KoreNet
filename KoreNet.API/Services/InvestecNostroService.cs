@@ -36,7 +36,7 @@ namespace KoreNet.API.Services
                 settlementMode = request.SettlementMode
             });
 
-            if (request.Amount > 5000000000)
+            if (request.Amount > 5000000000m)
             {
                 return new InvestecTransferResult
                 {
@@ -47,7 +47,7 @@ namespace KoreNet.API.Services
             }
 
             var dailyTotal = await GetDailyInvestecTotalAsync();
-            if (dailyTotal + (double)request.Amount > 10000000000)
+            if (dailyTotal + (double)request.Amount > 10000000000m)
             {
                 return new InvestecTransferResult
                 {
