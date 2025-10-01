@@ -43,7 +43,7 @@ CAPITEC_ACCOUNT = {
 
 FNB_ACCOUNTS = [
     {
-        "accountNumber": "63153136273",
+        "accountNumber": "63143136273",
         "accountHolder": "BW Maiden",
         "bankName": "First National Bank",
         "swiftCode": "FIRNZAJJ",

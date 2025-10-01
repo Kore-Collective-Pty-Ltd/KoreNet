@@ -1,0 +1,72 @@
+{
+  "koreid": "01102502/01140001-840c-0a1b-03e8-00010da37660",
+  "transaction_ref": "PAY-20251001-B78D8475",
+  "uetr": "cc13e1cf-b684-49a8-9c5a-b4f598f7aa70",
+  "amount": 10000.0,
+  "currency": "ZAR",
+  "beneficiary": "BW MAIDEN",
+  "account": "63153136273",
+  "execution_method": "PRODUCTION_JWT",
+  "timestamp": "2025-10-01T00:25:01.233211",
+  "workflow_steps": {
+    "force_credit_transfer": {
+      "success": false,
+      "attempted_endpoints": 3,
+      "response": {
+        "transferId": "ATTEMPT-01102502/01140001-840c-0a1b-03e8-00010da37660",
+        "status": "API_UNAVAILABLE",
+        "message": "Payment attempted but API endpoints unavailable",
+        "amount": 10000.0,
+        "currency": "ZAR",
+        "beneficiary": "BW MAIDEN",
+        "account": "63153136273"
+      },
+      "endpoint": "API_UNAVAILABLE",
+      "status_code": 0
+    },
+    "mt199_nudge": {
+      "success": false,
+      "attempted": true,
+      "response": {
+        "messageId": "MT199-1BB59587",
+        "status": "ATTEMPTED",
+        "message": "MT199 nudge attempted but endpoints unavailable"
+      }
+    },
+    "documentation": {
+      "success": true,
+      "documentation_file": "bw_maiden_10k_payment_documentation_20251001_002502.json",
+      "components": [
+        "payment_confirmation",
+        "mt103_equivalent",
+        "execution_summary"
+      ],
+      "compliance_verified": true
+    }
+  },
+  "force_credit_result": {
+    "success": false,
+    "attempted_endpoints": 3,
+    "response": {
+      "transferId": "ATTEMPT-01102502/01140001-840c-0a1b-03e8-00010da37660",
+      "status": "API_UNAVAILABLE",
+      "message": "Payment attempted but API endpoints unavailable",
+      "amount": 10000.0,
+      "currency": "ZAR",
+      "beneficiary": "BW MAIDEN",
+      "account": "63153136273"
+    },
+    "endpoint": "API_UNAVAILABLE",
+    "status_code": 0
+  },
+  "mt199_result": {
+    "success": false,
+    "attempted": true,
+    "response": {
+      "messageId": "MT199-1BB59587",
+      "status": "ATTEMPTED",
+      "message": "MT199 nudge attempted but endpoints unavailable"
+    }
+  },
+  "overall_status": "PAYMENT_ATTEMPTED"
+}
