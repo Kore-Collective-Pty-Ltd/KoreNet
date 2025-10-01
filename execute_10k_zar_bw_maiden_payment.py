@@ -15,39 +15,40 @@ import os
 from typing import Dict, Any
 
 def get_production_jwt_secret():
-    """Get the production JWT secret using the exact same logic as Kubernetes deployment"""
-    base_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
-    encoded_secret = base64.b64encode(base_secret.encode('utf-8')).decode('utf-8')
-    
-    try:
-        decoded_secret = base64.b64decode(encoded_secret).decode('utf-8')
-        print(f"✅ Using production JWT secret processing: {decoded_secret[:50]}...")
-        return decoded_secret
-    except Exception as e:
-        print(f"⚠️ Fallback to direct UTF8 encoding: {e}")
-        return base_secret
+    """Get the production JWT secret - same logic as generate_superadmin_jwt_token.py"""
+    secret = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET") or os.getenv("JWT_SECRET_KEY")
+    if not secret:
+        secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    return secret
 
 def generate_production_superadmin_jwt():
-    """Generate superadmin JWT token using production secret processing"""
+    """Generate superadmin JWT token using production secret - or use pre-generated token"""
+    existing_token = os.getenv("KORENET_PROD_TOKEN")
+    if existing_token:
+        print(f"✅ Using pre-generated superadmin JWT token from environment")
+        return existing_token
+    
     jwt_secret = get_production_jwt_secret()
+    print(f"✅ Using JWT secret: {jwt_secret[:30]}...")
     
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud", 
-        "exp": int(time.time()) + 172800,
+        "exp": int(time.time()) + 86400,
         "iat": int(time.time()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "username": "bryan@korenet.cloud",
         "email": "bryan@korenet.cloud",
         "role": "superadmin",
-        "roles": "transfers.read,transfers.write,korevault.write,korevault.read,pdf.view,admin.access,vault_admin.access,forced-credit.execute",
-        "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access,forced_credit:execute",
+        "roles": "korevault.write,transfers.read,transfers.write,pdf.view,korevault.read,blockchain:production,vault_admin:access",
+        "permissions": "vault:create,vault:read,vault:update,vault:delete,transfer:execute,transfer:read,transfer:approve,blockchain:access,blockchain:mainnet,blockchain:production,admin:access,vault_admin:access",
         "vault_access": ["*"],
         "blockchain_mode": "PRODUCTION",
-        "transfer_authority": "superadmin",
-        "multi_signature_override": True,
-        "force_credit_enabled": True
+        "bridge_access": True,
+        "wise_integration": True,
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
+        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud"
     }
     
     token = jwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -68,7 +69,23 @@ def generate_korenet_koreid() -> str:
 def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
     """Execute T+0 force credit transfer for 10K ZAR"""
     
-    force_credit_payload = {
+    korenow_payload = {
+        "koreId": koreid,
+        "amount": 10000.00,
+        "currency": "ZAR",
+        "targetAccount": "63153136273",
+        "reference": "10K ZAR T+0 payment to BW Maiden FNB account",
+        "accountHolder": "BW MAIDEN",
+        "bankName": "FIRST NATIONAL BANK",
+        "swiftCode": "FIRNZAJJ",
+        "settlementMode": "T+0",
+        "productionMode": True,
+        "disableSimulation": True,
+        "forceCredit": True,
+        "emergencyOverride": True
+    }
+    
+    force_credit_legacy_payload = {
         "requestId": koreid,
         "totalAmount": 10000.00,
         "currency": "ZAR",
@@ -100,25 +117,29 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
+        "X-Production-Mode": "true",
+        "X-Disable-Simulation": "true",
         "X-KoreNet-Source": "direct-execution",
         "X-Transaction-Priority": "URGENT",
-        "X-Production-Mode": "true",
-        "Host": "api.korenet.cloud"
+        "Host": "api.korenet.cloud",
+        "x-sentinel-trace": str(uuid.uuid4()),
+        "idempotency_key": str(uuid.uuid4())
     }
     
     endpoints = [
-        "https://4.157.37.241/api/v1/forced-credit/apply-all",
-        "https://4.157.37.241/api/KoreNow/process-payment",
-        "https://4.157.37.241/api/v1/transfer/force-credit"
+        ("https://4.157.37.241/api/KoreNow/process-payment", korenow_payload),
+        ("https://4.157.37.241/api/v1/forced-credit/apply-all", force_credit_legacy_payload),
+        ("https://4.157.37.241/api/v1/transfer/force-credit", force_credit_legacy_payload)
     ]
     
-    for endpoint in endpoints:
+    for endpoint, payload in endpoints:
         print(f"🚀 Attempting force credit transfer via {endpoint}...")
+        print(f"📦 Payload: {json.dumps(payload, indent=2)[:300]}...")
         try:
             response = requests.post(
                 endpoint,
                 headers=headers,
-                json=force_credit_payload,
+                json=payload,
                 timeout=30,
                 verify=False
             )
