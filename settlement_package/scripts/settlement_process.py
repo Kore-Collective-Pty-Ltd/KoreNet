@@ -14,6 +14,7 @@ class SettlementProcessor:
         self.key_manager_url = key_manager_url
     
     def canonical_json_bytes(self, obj):
+        """RFC 8785 compliant canonical JSON serialization"""
         return json.dumps(
             obj, 
             sort_keys=True, 
@@ -22,9 +23,11 @@ class SettlementProcessor:
         ).encode('utf-8')
     
     def compute_keccak(self, data_bytes):
+        """Compute Keccak-256 hash (used for both signing and anchoring)"""
         return keccak(data_bytes).hex()
     
     def validate_settlement_data(self, data):
+        """Comprehensive data validation"""
         errors = []
         
         try:
@@ -48,6 +51,7 @@ class SettlementProcessor:
         return errors
     
     def sign_settlement(self, data, private_key=None):
+        """Sign settlement with cryptographic consistency"""
         if errors := self.validate_settlement_data(data):
             raise ValueError(f"Validation errors: {errors}")
         
@@ -69,6 +73,7 @@ class SettlementProcessor:
         return data
     
     def approve_settlement(self, data, approver_private_key):
+        """Dual-control approval for high-value settlements"""
         amount = float(data['settlement']['amount'])
         approval_threshold = float(data['riskControls']['approvalThreshold'])
         

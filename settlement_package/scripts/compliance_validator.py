@@ -7,6 +7,8 @@ class ComplianceValidator:
         with open(rules_file, 'r') as f:
             self.rules = json.load(f)
     
+        """Validate Know Your Customer (KYC) compliance requirements"""
+
     def validate_kyc(self, settlement_data):
         errors = []
         compliance = settlement_data['compliance']
@@ -20,6 +22,8 @@ class ComplianceValidator:
         
         return errors
     
+        """Validate Anti-Money Laundering (AML) screening requirements"""
+
     def validate_aml(self, settlement_data):
         errors = []
         compliance = settlement_data['compliance']
@@ -39,6 +43,8 @@ class ComplianceValidator:
         
         return errors
     
+        """Validate transaction amount against configured limits"""
+
     def validate_transaction_limits(self, settlement_data):
         errors = []
         amount = float(settlement_data['settlement']['amount'])
@@ -51,6 +57,8 @@ class ComplianceValidator:
         
         return errors
     
+        """Validate dual approval requirements for high-value transactions"""
+
     def validate_dual_approval(self, settlement_data):
         errors = []
         amount = float(settlement_data['settlement']['amount'])
@@ -64,6 +72,8 @@ class ComplianceValidator:
         
         return errors
     
+        """Validate Basel III capital adequacy and liquidity requirements"""
+
     def validate_basel_compliance(self, settlement_data):
         errors = []
         vault = settlement_data['vault']
@@ -76,6 +86,8 @@ class ComplianceValidator:
         
         return errors
     
+        """Run all compliance validation checks and return combined results"""
+
     def validate_all(self, settlement_data):
         all_errors = []
         
