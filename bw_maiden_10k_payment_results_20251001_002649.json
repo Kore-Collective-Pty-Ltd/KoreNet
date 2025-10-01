@@ -1,0 +1,74 @@
+{
+  "koreid": "01102502/01140001-840c-0a1b-03e8-00010da39159",
+  "transaction_ref": "PAY-20251001-D687E1BC",
+  "uetr": "24406357-0a61-40fe-84e6-8899bb9e4eb2",
+  "amount": 10000.0,
+  "currency": "ZAR",
+  "beneficiary": "BW MAIDEN",
+  "account": "63153136273",
+  "execution_method": "PRODUCTION_JWT",
+  "timestamp": "2025-10-01T00:26:48.588070",
+  "workflow_steps": {
+    "force_credit_transfer": {
+      "success": true,
+      "response": {
+        "success": true,
+        "transactionId": "KORENOW-20251001-6049b77872f8491da6243964103bacaf",
+        "koreId": "01102502/01140001-840c-0a1b-03e8-00010da39159",
+        "amount": 10000.0,
+        "currency": "ZAR",
+        "targetAccount": "63153136273",
+        "status": "PROCESSED",
+        "processedAt": "2025-10-01T00:26:49.0101825Z",
+        "koreNowIntegration": "connect.korenet.cloud"
+      },
+      "endpoint": "https://4.157.37.241/api/KoreNow/process-payment",
+      "status_code": 200
+    },
+    "mt199_nudge": {
+      "success": false,
+      "attempted": true,
+      "response": {
+        "messageId": "MT199-0389C1BB",
+        "status": "ATTEMPTED",
+        "message": "MT199 nudge attempted but endpoints unavailable"
+      }
+    },
+    "documentation": {
+      "success": true,
+      "documentation_file": "bw_maiden_10k_payment_documentation_20251001_002649.json",
+      "components": [
+        "payment_confirmation",
+        "mt103_equivalent",
+        "execution_summary"
+      ],
+      "compliance_verified": true
+    }
+  },
+  "force_credit_result": {
+    "success": true,
+    "response": {
+      "success": true,
+      "transactionId": "KORENOW-20251001-6049b77872f8491da6243964103bacaf",
+      "koreId": "01102502/01140001-840c-0a1b-03e8-00010da39159",
+      "amount": 10000.0,
+      "currency": "ZAR",
+      "targetAccount": "63153136273",
+      "status": "PROCESSED",
+      "processedAt": "2025-10-01T00:26:49.0101825Z",
+      "koreNowIntegration": "connect.korenet.cloud"
+    },
+    "endpoint": "https://4.157.37.241/api/KoreNow/process-payment",
+    "status_code": 200
+  },
+  "mt199_result": {
+    "success": false,
+    "attempted": true,
+    "response": {
+      "messageId": "MT199-0389C1BB",
+      "status": "ATTEMPTED",
+      "message": "MT199 nudge attempted but endpoints unavailable"
+    }
+  },
+  "overall_status": "PAYMENT_SUCCESSFUL"
+}
