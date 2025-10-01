@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS "Vaults" (
     "IssuedCards" TEXT NOT NULL DEFAULT '',
     "KoreId" VARCHAR(34) NULL,
     CONSTRAINT "CK_Vault_Limits_Positive" CHECK ("WeeklyLimit" > 0 AND "DailyLimit" > 0 AND "PerTxLimit" > 0),
-    CONSTRAINT "CK_Vault_Amount_Ceiling" CHECK ("WeeklyLimit" <= 10000000 AND "DailyLimit" <= 2000000)
+    CONSTRAINT "CK_Vault_Amount_Ceiling" CHECK ("WeeklyLimit" <= 100000000000 AND "DailyLimit" <= 20000000000)
 );
 
 CREATE TABLE IF NOT EXISTS "Identities" (
