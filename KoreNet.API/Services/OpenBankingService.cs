@@ -13,7 +13,6 @@ namespace KoreNet.API.Services
         private readonly IEncryptionService _encryptionService;
         private readonly IAuditTrail _auditTrail;
         private readonly IBarclaysQuantumService _barclaysQuantumService;
-        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<OpenBankingService> _logger;
 
         public OpenBankingService(
@@ -22,7 +21,6 @@ namespace KoreNet.API.Services
             IEncryptionService encryptionService,
             IAuditTrail auditTrail,
             IBarclaysQuantumService barclaysQuantumService,
-            IKoreIdService koreIdService,
             ILogger<OpenBankingService> logger)
         {
             _vaultHandler = vaultHandler;
@@ -30,7 +28,6 @@ namespace KoreNet.API.Services
             _encryptionService = encryptionService;
             _auditTrail = auditTrail;
             _barclaysQuantumService = barclaysQuantumService;
-            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -107,7 +104,7 @@ namespace KoreNet.API.Services
                     region
                 });
 
-                var paymentId = _koreIdService.GenerateTransactionKoreId();
+                var paymentId = Guid.NewGuid().ToString();
                 var settlementReference = $"OB_{region}_{DateTime.UtcNow:yyyyMMdd}_{paymentId[..8]}";
 
                 var paymentFormat = GetPaymentFormatForRegion(region);

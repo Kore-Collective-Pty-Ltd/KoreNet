@@ -21,24 +21,21 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<KorePayXService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
         private readonly IElectronicSovereignCloudsService _escService;
 
         public KorePayXService(
             ILogger<KorePayXService> logger,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService,
             IElectronicSovereignCloudsService escService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
             _escService = escService;
         }
 
         public async Task<CrossBorderPaymentResult> ProcessCrossBorderPaymentAsync(CrossBorderPaymentRequest request)
         {
-            var paymentId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var paymentId = Guid.NewGuid().ToString();
             
             await _auditTrail.LogAsync("KorePayXCrossBorderPayment", new
             {
@@ -151,7 +148,7 @@ namespace KoreNet.API.Services
 
         public async Task<PaymentRouteOptimization> OptimizePaymentRouteAsync(PaymentRouteRequest request)
         {
-            var optimizationId = _koreIdService.GenerateKoreId(KoreIdType.Entity);
+            var optimizationId = Guid.NewGuid().ToString();
             
             await _auditTrail.LogAsync("PaymentRouteOptimization", new
             {
