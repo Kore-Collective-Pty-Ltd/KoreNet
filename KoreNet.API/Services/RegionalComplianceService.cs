@@ -106,7 +106,7 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                if (amount > 10000 && !await ValidateStrongCustomerAuthenticationAsync(consentId, "biometric", region))
+                if (amount > 10000m && !await ValidateStrongCustomerAuthenticationAsync(consentId, "biometric", region))
                 {
                     return new ConsentValidationResult
                     {
