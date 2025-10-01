@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
-using Common.Fabric.Services;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
@@ -18,7 +17,6 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<AbsaApiService> _logger;
-        private readonly IKoreIdService _koreIdService;
         private readonly string _baseUrl;
         private readonly string _clientId;
         private readonly string _clientSecret;
@@ -27,14 +25,12 @@ namespace KoreNet.API.Services
             HttpClient httpClient,
             IConfiguration configuration,
             IAuditTrail auditTrail,
-            ILogger<AbsaApiService> logger,
-            IKoreIdService koreIdService)
+            ILogger<AbsaApiService> logger)
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _auditTrail = auditTrail;
             _logger = logger;
-            _koreIdService = koreIdService;
             _baseUrl = _configuration["AbsaApi:BaseUrl"] ?? "https://api.absa.co.za";
             _clientId = _configuration["AbsaApi:ClientId"] ?? throw new InvalidOperationException("ABSA Client ID not configured");
             _clientSecret = _configuration["AbsaApi:ClientSecret"] ?? throw new InvalidOperationException("ABSA Client Secret not configured");
@@ -95,7 +91,7 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Clear();
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
-            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", _koreIdService.GenerateTransactionKoreId());
+            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
 
             var response = await _httpClient.PostAsync(transferUrl, content);
 
@@ -117,7 +113,7 @@ namespace KoreNet.API.Services
                 return new AbsaTransferResult
                 {
                     Success = true,
-                    TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : _koreIdService.GenerateTransactionKoreId(),
+                    TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : Guid.NewGuid().ToString(),
                     Message = "Transfer completed successfully"
                 };
             }
@@ -140,4 +136,4 @@ namespace KoreNet.API.Services
             }
         }
     }
-}
+}
