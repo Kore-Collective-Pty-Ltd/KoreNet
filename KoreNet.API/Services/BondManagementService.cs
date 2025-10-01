@@ -17,7 +17,6 @@ namespace KoreNet.API.Services
 
     public class BondManagementService : IBondManagementService
     {
-        private readonly IKoreIdService _koreIdService;
         private readonly IBinanceRegistryService _binanceRegistryService;
         private readonly ILloydsInsuranceService _lloydsInsuranceService;
         private readonly ICallableBondCertificateService _certificateService;
@@ -26,7 +25,6 @@ namespace KoreNet.API.Services
         private readonly ILogger<BondManagementService> _logger;
 
         public BondManagementService(
-            IKoreIdService koreIdService,
             IBinanceRegistryService binanceRegistryService,
             ILloydsInsuranceService lloydsInsuranceService,
             ICallableBondCertificateService certificateService,
@@ -34,7 +32,6 @@ namespace KoreNet.API.Services
             IAuditTrail auditTrail,
             ILogger<BondManagementService> logger)
         {
-            _koreIdService = koreIdService;
             _binanceRegistryService = binanceRegistryService;
             _lloydsInsuranceService = lloydsInsuranceService;
             _certificateService = certificateService;
@@ -47,8 +44,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var bondId = _koreIdService.GenerateEntityKoreId();
-                var vaultId = _koreIdService.GenerateEntityKoreId();
+                var bondId = Guid.NewGuid().ToString();
+                var vaultId = Guid.NewGuid().ToString();
 
                 var complianceValid = await ValidateComplianceAsync(bondId, "South Africa");
                 if (!complianceValid)
@@ -144,8 +141,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var bondId = _koreIdService.GenerateEntityKoreId();
-                var vaultId = _koreIdService.GenerateEntityKoreId();
+                var bondId = Guid.NewGuid().ToString();
+                var vaultId = Guid.NewGuid().ToString();
 
                 var complianceValid = await ValidateComplianceAsync(bondId, "South Africa");
                 if (!complianceValid)
@@ -259,7 +256,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var resolutionId = _koreIdService.GenerateEntityKoreId();
+                var resolutionId = Guid.NewGuid().ToString();
                 
                 var resolution = new AssayerResolution
                 {
