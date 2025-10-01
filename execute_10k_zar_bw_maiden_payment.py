@@ -107,9 +107,9 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
     }
     
     endpoints = [
-        "http://4.236.240.87/api/v1/forced-credit/apply-all",
-        "http://4.236.240.87/api/KoreNow/process-payment",
-        "http://4.236.240.87/api/v1/transfer/force-credit"
+        "https://4.157.37.241/api/v1/forced-credit/apply-all",
+        "https://4.157.37.241/api/KoreNow/process-payment",
+        "https://4.157.37.241/api/v1/transfer/force-credit"
     ]
     
     for endpoint in endpoints:
@@ -194,8 +194,8 @@ def execute_mt199_nudge(token: str, koreid: str, transaction_ref: str) -> Dict[s
     }
     
     endpoints = [
-        "http://4.236.240.87/api/v1/swift/mt199-nudge",
-        "http://4.236.240.87/api/swift/mt199"
+        "https://4.157.37.241/api/v1/swift/mt199-nudge",
+        "https://4.157.37.241/api/swift/mt199"
     ]
     
     for endpoint in endpoints:
