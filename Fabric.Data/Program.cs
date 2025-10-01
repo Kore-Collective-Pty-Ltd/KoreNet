@@ -1,3 +1,4 @@
+using Fabric.Data;
 using Fabric.Data.Data;
 using Fabric.Data.Services;
 using Microsoft.EntityFrameworkCore;
@@ -9,14 +10,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric.Security;
+using Common.Fabric;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
-builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("FabricDb") ?? "Host=localhost;Database=FabricDb;Username=postgres;Password=postgres;"));
-
-builder.Services.AddGrpc();
+builder.Services.AddFabricData(builder.Configuration);
+builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddSingleton<LickSigner>();
 
 builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
