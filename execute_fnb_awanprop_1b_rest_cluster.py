@@ -75,7 +75,7 @@ def execute_payment():
         return None
     
     payment_data = {
-        "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "vaultId": "KORE-VLT-02134F3A-0FAF",
         "bankAccountId": "63099748130",
         "amount": 1000000000.00,
         "currency": "ZAR",
