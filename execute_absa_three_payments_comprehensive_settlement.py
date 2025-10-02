@@ -158,7 +158,7 @@ class ABSAThreePaymentsSettlement:
                 return None
                 
             canonical_body = json.dumps(body, separators=(',', ':'), sort_keys=True)
-            message = f"{canonical_body}\n{timestamp}"
+            message = canonical_body + timestamp
             signature = hmac.new(self.hmac_key_bytes, message.encode('utf-8'), hashlib.sha256).hexdigest()
             return signature
         except Exception as e:
@@ -175,7 +175,6 @@ class ABSAThreePaymentsSettlement:
             return False, None
         
         headers = {
-            "Authorization": f"Bearer {self.production_token}",
             "Content-Type": "application/json",
             "x-lick-ts": timestamp,
             "x-lick-sig": signature,
