@@ -157,7 +157,7 @@ class ABSAThreePaymentsSettlement:
                 logger.error("❌ HMAC key not available for signature generation")
                 return None
                 
-            canonical_body = json.dumps(body, separators=(',', ':'), sort_keys=True)
+            canonical_body = json.dumps(body, separators=(',', ':'))
             message = canonical_body + timestamp
             signature = hmac.new(self.hmac_key_bytes, message.encode('utf-8'), hashlib.sha256).hexdigest()
             return signature
