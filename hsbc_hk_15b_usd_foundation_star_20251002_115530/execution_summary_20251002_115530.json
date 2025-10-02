@@ -1,0 +1,47 @@
+{
+  "timestamp": "2025-10-02T11:55:30.534518",
+  "transfer_id": "TXN-4D64F7CC",
+  "kore_id": "KORE-TXN-100225/24FD-4436",
+  "uetr": "38ebf3e4-8794-4900-9374-686e522c8955",
+  "amount": 15000000000.0,
+  "currency": "USD",
+  "source": {
+    "name": "KoreNet Nostro Account - Marjorie Investec",
+    "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "bank": "Investec Bank Limited",
+    "swift": "IVESZAJJ",
+    "country": "ZA"
+  },
+  "destination": {
+    "name": "FOUNDATION THE ONE AND ONLY STAR",
+    "iban": "CH6108735628900000402",
+    "bank": "Barclays Suisse",
+    "swift": "BARCCH22",
+    "country": "CH"
+  },
+  "workflows": {
+    "entry_to_entry_settlement": {
+      "status": "COMPLETED",
+      "steps_completed": 9,
+      "total_steps": 9
+    },
+    "release_workflow": {
+      "status": "COMPLETED",
+      "steps_completed": 6,
+      "total_steps": 6
+    },
+    "kip_resync": {
+      "status": "COMPLETED",
+      "endpoint": "fabric.korenet.cloud:443",
+      "transport": "gRPC"
+    },
+    "lick_authentication": {
+      "lick_timestamp": 1759406130,
+      "lick_signature": "be3e833dcbc08ac4652a57328bae76148eb9cbcc0626a249a0bd34303bda1e8e",
+      "status": "AUTHORIZED",
+      "manual_verification": "READY_FOR_APPROVAL"
+    }
+  },
+  "pdfs_generated": 11,
+  "output_directory": "hsbc_hk_15b_usd_foundation_star_20251002_115530"
+}
