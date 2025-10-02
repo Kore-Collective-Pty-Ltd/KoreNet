@@ -10,7 +10,6 @@ import json
 import uuid
 import datetime
 import logging
-import requests
 import hashlib
 import hmac
 from typing import Dict, Any
