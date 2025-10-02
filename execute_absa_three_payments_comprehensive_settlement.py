@@ -21,7 +21,7 @@ import urllib3
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List
 from azure.keyvault.secrets import SecretClient
-from azure.identity import DefaultAzureCredential
+from azure.identity import DefaultAzureCredential, ClientSecretCredential
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -99,7 +99,24 @@ class ABSAThreePaymentsSettlement:
             logger.info("🔐 Setting up LICK authentication from Azure Key Vault...")
             
             try:
-                credential = DefaultAzureCredential()
+                credential = None
+                azure_sp = os.getenv("Azure_Service_Principal")
+                
+                if azure_sp:
+                    try:
+                        sp_data = json.loads(azure_sp)
+                        credential = ClientSecretCredential(
+                            tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
+                            client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
+                            client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password")
+                        )
+                        logger.info("✅ Using Azure Service Principal for Key Vault authentication")
+                    except Exception as sp_error:
+                        logger.warning(f"⚠️ Failed to parse Azure Service Principal: {sp_error}")
+                        credential = DefaultAzureCredential()
+                else:
+                    credential = DefaultAzureCredential()
+                
                 client = SecretClient(vault_url="https://koreconfigsa.vault.azure.net/", credential=credential)
                 secret = client.get_secret("KORE-LICK-HMAC-KEY")
                 hmac_key = secret.value
