@@ -51,6 +51,11 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("Initiating Wise Business transfer from vault {VaultId} to Euro account for {Amount} {Currency}",
                     request.VaultId, request.Amount, request.Currency);
 
+                if (request.Amount < 5)
+                {
+                    return new WiseBusinessTransferResult { Success = false, Error = "Amount must be at least €5 for flash settlements" };
+                }
+
                 var quote = await GetTransferQuoteAsync(request.Amount, request.Currency);
                 if (!quote.Success)
                 {
@@ -236,6 +241,7 @@ namespace KoreNet.API.Services
                 if (string.IsNullOrWhiteSpace(req.Currency) || req.Currency.ToUpper() != "GBP")
                     return new WiseBusinessTransferResult { Success = false, Error = "Currency must be GBP" };
                 if (req.Amount <= 0) return new WiseBusinessTransferResult { Success = false, Error = "Amount must be greater than zero" };
+                if (req.Amount < 5) return new WiseBusinessTransferResult { Success = false, Error = "Amount must be at least £5 for flash settlements" };
                 var hasIban = !string.IsNullOrWhiteSpace(req.Iban);
                 var hasUk = !string.IsNullOrWhiteSpace(req.SortCode) && !string.IsNullOrWhiteSpace(req.AccountNumber);
                 if (!hasIban && !hasUk)
