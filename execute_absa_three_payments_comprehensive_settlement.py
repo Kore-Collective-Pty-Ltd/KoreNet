@@ -17,10 +17,13 @@ import time
 import uuid
 import requests
 import subprocess
+import urllib3
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List
 from azure.keyvault.secrets import SecretClient
 from azure.identity import DefaultAzureCredential
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -165,7 +168,7 @@ class ABSAThreePaymentsSettlement:
         }
         
         try:
-            response = requests.post(endpoint, json=payload, headers=headers, timeout=120)
+            response = requests.post(endpoint, json=payload, headers=headers, timeout=120, verify=False)
             
             if response.status_code == 200:
                 logger.info(f"✅ {description} completed successfully")
@@ -386,23 +389,31 @@ class ABSAThreePaymentsSettlement:
         
         try:
             kip_out_dir = f"kip_comprehensive_settlement_{payment_data['payment_id']}"
-            os.environ["KIP_OUT_DIR"] = kip_out_dir
-            os.environ["KIP_BANK_STYLE"] = "korecollective"
-            os.environ["KIP_LAYOUT"] = "full"
-            os.environ["RESYNC_TRANSPORT"] = "grpc"
-            os.environ["FABRIC_GRPC_URL"] = "fabric.korenet.cloud:443"
             
-            os.makedirs(os.environ["KIP_OUT_DIR"], exist_ok=True)
+            kip_env = os.environ.copy()
+            repo_root = "/home/ubuntu/repos/KoreNet"
+            existing_pythonpath = kip_env.get("PYTHONPATH", "")
+            kip_env["PYTHONPATH"] = f"{repo_root}:{existing_pythonpath}" if existing_pythonpath else repo_root
+            
+            kip_env.update({
+                "KIP_OUT_DIR": kip_out_dir,
+                "KIP_BANK_STYLE": "korecollective",
+                "KIP_LAYOUT": "full",
+                "RESYNC_TRANSPORT": "grpc",
+                "FABRIC_GRPC_URL": "fabric.korenet.cloud:443"
+            })
+            
+            os.makedirs(kip_out_dir, exist_ok=True)
             
             result = subprocess.run([
                 sys.executable,
                 "scripts/resync_all_payments_with_kip.py",
-                "--out-dir", os.environ["KIP_OUT_DIR"],
+                "--out-dir", kip_out_dir,
                 "--layout", "full",
                 "--force",
                 "--transport", "grpc",
                 "--grpc-url", "fabric.korenet.cloud:443"
-            ], capture_output=True, text=True, cwd="/home/ubuntu/repos/KoreNet")
+            ], capture_output=True, text=True, cwd=repo_root, env=kip_env)
             
             kip_success = result.returncode == 0
             
@@ -412,7 +423,7 @@ class ABSAThreePaymentsSettlement:
                 "payment_id": payment_data["payment_id"],
                 "status": "completed" if kip_success else "failed",
                 "kip_report_id": f"KIP-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-                "output_directory": os.environ["KIP_OUT_DIR"],
+                "output_directory": kip_out_dir,
                 "documentation_format": "Comprehensive PDF with granular metadata",
                 "generated_documents": {
                     "pdf_count": 1,
