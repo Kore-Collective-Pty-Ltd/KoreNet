@@ -1,0 +1,23 @@
+{
+  "timestamp": "2025-10-02T11:48:48.139974",
+  "transfer_id": "TXN-9669EEC9",
+  "kore_id": "KORE-TXN-100225/1E60-27D6",
+  "uetr": "18D52AFF-958B-4CFA-B63E-6AA83DB39187",
+  "trn": "BOC-MSTAR-20251002114848",
+  "amount": 100000000.0,
+  "currency": "USD",
+  "sender_vault": "BOC_VAULT",
+  "beneficiary": {
+    "name": "MSTAR BOC HK Institutional Account",
+    "account": "MSTAR-BOC-HK-100M-USD",
+    "bank": "Bank of China (Hong Kong) Limited",
+    "swift": "BKCHHKHH",
+    "country": "HK",
+    "branch": "001",
+    "jurisdiction": "Hong Kong SAR"
+  },
+  "lick_timestamp": 1759405728,
+  "lick_signature": "bb012b041ca994f960a6b55306cb3cc059759c5052b6ecc4ad9d455ecba50548",
+  "pdfs_generated": 11,
+  "status": "COMPLETED"
+}
