@@ -1,0 +1,45 @@
+{
+  "timestamp": "2025-10-02T11:18:05.485294Z",
+  "transfer_id": "TXN-B858A62A",
+  "kore_id": "KORE-TXN-10022505/CE4F-DCDC",
+  "uetr": "1c818914-4928-4ed7-93aa-b107e319e634",
+  "amount": 5000000000.0,
+  "currency": "USD",
+  "original_destination": {
+    "name": "BARCLAYS SUISSE",
+    "bank": "Barclays Bank Suisse SA",
+    "swift": "BARCCH22",
+    "country": "CH"
+  },
+  "redirected_destination": {
+    "name": "FOUNDATION THE ONE AND ONLY STAR",
+    "iban": "CH6108735628900000402",
+    "bank": "Barclays Bank Suisse SA",
+    "swift": "BARCCH22",
+    "country": "CH",
+    "city": "Geneva"
+  },
+  "steps_completed": [
+    "E2E-1: Withdraw 5B USD from vault to company account",
+    "E2E-2: Generate 5 release codes with LICK authentication",
+    "E2E-3: Apply LICK authentication with HMAC-SHA256 signatures",
+    "E2E-4: Credit company account",
+    "E2E-5: Perform settlement reconciliation",
+    "E2E-6: Execute complete release workflow",
+    "E2E-7: Conclude escrow smart contract",
+    "E2E-8: Verify available balance",
+    "E2E-9: Generate comprehensive documentation",
+    "Release: Release funds from vault",
+    "Release: Dissolve vault pairings (preserve Investec 20B, BOC 20B)",
+    "Release: Sync with master vault",
+    "Release: Broadcast to ULL systems",
+    "Release: Reinstate vault pairings",
+    "Release: Sync ledgers",
+    "KIP Resync completed"
+  ],
+  "lick_authentication": {
+    "timestamp": "1759403885",
+    "signature": "efcfe821b5c5680336abd981cf304a8a1009d21dbfe836225bff5889f427e80a",
+    "status": "AUTHORIZED"
+  }
+}
