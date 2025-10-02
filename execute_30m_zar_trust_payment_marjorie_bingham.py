@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 30M ZAR Trust Account Payment to Marjorie Bingham Attorneys
 Execute payment to ABSA trust account with comprehensive ledger tracing
@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 BASE_URL = "https://api.korenet.cloud"
 LOCAL_URL = "https://api.korenet.cloud/api"
 
-MOCK_MODE = True
+MOCK_MODE = False
 
 def get_auth_token():
     """Get authentication token for eddy@korenet.vip"""
