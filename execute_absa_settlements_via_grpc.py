@@ -241,19 +241,31 @@ class ABSASettlementViaGRPC:
             "result": settlement_result
         })
         
-        print("🔄 Phase 6: Generating KIP documentation...")
-        kip_result = self.generate_kip_documentation(payment_data)
-        workflow_result["phases"].append({
-            "name": "kip_documentation",
-            "result": kip_result
-        })
+        settlement_success = settlement_result.get("status") == "SUCCESS"
         
-        all_success = all(
-            phase["result"].get("status") == "SUCCESS" 
-            for phase in workflow_result["phases"]
-        )
-        
-        workflow_result["overall_status"] = "SUCCESS" if all_success else "PARTIAL_SUCCESS"
+        if settlement_success:
+            print("🔄 Phase 6: Generating KIP documentation...")
+            kip_result = self.generate_kip_documentation(payment_data)
+            workflow_result["phases"].append({
+                "name": "kip_documentation",
+                "result": kip_result
+            })
+            
+            all_success = all(
+                phase["result"].get("status") == "SUCCESS" 
+                for phase in workflow_result["phases"]
+            )
+            
+            workflow_result["overall_status"] = "SUCCESS" if all_success else "PARTIAL_SUCCESS"
+        else:
+            print("⚠️ Skipping Phase 6 (KIP documentation) because settlement failed")
+            workflow_result["phases"].append({
+                "name": "kip_documentation",
+                "status": "skipped",
+                "reason": "Settlement via gRPC failed - no documentation generated for failed settlements"
+            })
+            workflow_result["overall_status"] = "SETTLEMENT_FAILED"
+            print(f"❌ SETTLEMENT FAILED: Funds not transferred to beneficiary account")
         
         print(f"\n✅ Payment workflow completed: {workflow_result['overall_status']}\n")
         
