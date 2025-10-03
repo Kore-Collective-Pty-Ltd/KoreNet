@@ -6,14 +6,17 @@ EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
+COPY ["CardProcessor.Module/CardProcessor.Module.csproj", "CardProcessor.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "CardProcessor.Module/CardProcessor.Module.csproj"
 COPY . .
-RUN dotnet restore
-RUN dotnet build -c Release -o /app/build
+WORKDIR "/src/CardProcessor.Module"
+RUN dotnet build "CardProcessor.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish "CardProcessor.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "${module}.Module.dll"]
+ENTRYPOINT ["dotnet", "CardProcessor.Module.dll"]

@@ -6,14 +6,17 @@ EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
+COPY ["LiquidityCard.Module/LiquidityCard.Module.csproj", "LiquidityCard.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "LiquidityCard.Module/LiquidityCard.Module.csproj"
 COPY . .
-RUN dotnet restore
-RUN dotnet build -c Release -o /app/build
+WORKDIR "/src/LiquidityCard.Module"
+RUN dotnet build "LiquidityCard.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish "LiquidityCard.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "${module}.Module.dll"]
+ENTRYPOINT ["dotnet", "LiquidityCard.Module.dll"]
