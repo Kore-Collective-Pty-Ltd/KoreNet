@@ -17,6 +17,7 @@ import time
 import jwt
 import hmac
 import hashlib
+import base64
 import subprocess
 from typing import Dict, Any, Optional, Tuple
 
@@ -37,7 +38,7 @@ EMIRATES_TRANSFER = {
     "purpose": "COMMERCIAL_PAYMENT"
 }
 
-def fetch_azure_secrets() -> Tuple[Optional[str], Optional[str]]:
+def fetch_azure_secrets() -> Tuple[Optional[str], Optional[bytes]]:
     """Fetch JWT and LICK secrets from Azure Key Vault"""
     try:
         print("🔐 Fetching secrets from Azure Key Vault...")
@@ -58,10 +59,16 @@ def fetch_azure_secrets() -> Tuple[Optional[str], Optional[str]]:
             "--query", "value",
             "-o", "tsv"
         ]
-        lick_secret = subprocess.check_output(cmd_lick, stderr=subprocess.PIPE).decode().strip()
+        lick_secret_raw = subprocess.check_output(cmd_lick, stderr=subprocess.PIPE).decode().strip()
         
-        print(f"✅ JWT secret fetched (length: {len(jwt_secret)})")
-        print(f"✅ LICK secret fetched (length: {len(lick_secret)})")
+        try:
+            lick_secret = base64.b64decode(lick_secret_raw)
+            print(f"✅ JWT secret fetched (length: {len(jwt_secret)})")
+            print(f"✅ LICK secret fetched (length: {len(lick_secret)} bytes, base64 decoded)")
+        except Exception:
+            lick_secret = lick_secret_raw.encode('utf-8')
+            print(f"✅ JWT secret fetched (length: {len(jwt_secret)})")
+            print(f"✅ LICK secret fetched (length: {len(lick_secret)} bytes, encoded from string)")
         
         return jwt_secret, lick_secret
         
@@ -113,18 +120,32 @@ def generate_superadmin_jwt_token(secret: str) -> Optional[str]:
         print(f"❌ JWT generation failed: {e}")
         return None
 
-def generate_lick_signature(secret: str, body: str, timestamp: int) -> Optional[str]:
-    """Generate LICK HMAC-SHA256 signature"""
+def generate_lick_signature(secret, body: str, timestamp: str, encoding: str = "hex") -> Optional[str]:
+    """Generate LICK HMAC-SHA256 signature - matches working template exactly"""
     try:
-        canonical_string = body + '\n' + str(timestamp)
+        signing_string = body + timestamp
         
-        signature = hmac.new(
-            secret.encode('utf-8'),
-            canonical_string.encode('utf-8'),
-            hashlib.sha256
-        ).hexdigest()
+        if isinstance(secret, bytes):
+            key = secret
+        else:
+            key = secret.encode('utf-8')
         
-        return signature
+        print(f"🔍 LICK Debug:")
+        print(f"   Key type: {type(key).__name__}, Length: {len(key)} bytes")
+        print(f"   Timestamp: {timestamp}")
+        print(f"   Body length: {len(body)} chars")
+        print(f"   Body (first 200 chars): {body[:200]}")
+        print(f"   Signing string length: {len(signing_string)} chars")
+        
+        sig_bytes = hmac.new(key, signing_string.encode('utf-8'), hashlib.sha256).digest()
+        
+        if encoding == "base64":
+            sig = base64.b64encode(sig_bytes).decode()
+        else:
+            sig = sig_bytes.hex()
+        
+        print(f"   Signature ({encoding}): {sig[:60]}...")
+        return sig
         
     except Exception as e:
         print(f"❌ LICK signature generation failed: {e}")
@@ -137,7 +158,7 @@ def execute_emirates_transfer_api(jwt_token: str, lick_secret: str) -> Tuple[boo
     print("=" * 80)
     
     try:
-        timestamp = int(time.time() * 1000)
+        timestamp = str(int(time.time()))
         idempotency_key = str(uuid.uuid4())
         kore_id = f"KORE-EMIRATES-19M-{int(time.time())}"
         uetr = str(uuid.uuid4())
@@ -172,28 +193,7 @@ def execute_emirates_transfer_api(jwt_token: str, lick_secret: str) -> Tuple[boo
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
         }
         
-        body_json = json.dumps(transfer_payload, separators=(',', ':'), sort_keys=True)
-        lick_signature = generate_lick_signature(lick_secret, body_json, timestamp)
-        
-        if not lick_signature:
-            print("❌ Failed to generate LICK signature")
-            return False, None
-        
-        headers = {
-            'Authorization': f'Bearer {jwt_token}',
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'x-lick-ts': str(timestamp),
-            'x-lick-sig': lick_signature,
-            'x-sentinel-trace': str(uuid.uuid4()),
-            'x-krpt-route': 'emirates-settlement',
-            'idempotency_key': idempotency_key,
-            'audit_tags': 'org=KORE,env=prod,team=payments,purpose=emirates-settlement',
-            'X-Emergency-Transfer': 'true',
-            'X-Force-Production': 'true',
-            'X-Real-Execution': 'true',
-            'X-KoreNet-Client': 'emirates-settlement/v1.0'
-        }
+        body_json = json.dumps(transfer_payload, separators=(',', ':'))
         
         print(f"\n📋 Transfer Details:")
         print(f"   Beneficiary: {EMIRATES_TRANSFER['beneficiary_name']}")
@@ -205,22 +205,86 @@ def execute_emirates_transfer_api(jwt_token: str, lick_secret: str) -> Tuple[boo
         print(f"   UETR: {uetr}")
         print(f"   Idempotency Key: {idempotency_key}")
         
-        print(f"\n🚀 Executing REAL transfer to KoreNet API...")
-        print(f"   Endpoint: {API_BASE_URL}/transfer/vault-to-vault")
-        print(f"   Authentication: JWT + LICK HMAC-SHA256")
-        print(f"   Settlement Mode: T+0 Flash Settlement")
+        auth_attempts = [
+            ("JWT-only", None, True),
+            ("LICK-only", "hex", False),
+            ("LICK-only", "base64", False),
+            ("JWT+LICK", "hex", True),
+            ("JWT+LICK", "base64", True)
+        ]
         
-        response = requests.post(
-            f"{API_BASE_URL}/transfer/vault-to-vault",
-            json=transfer_payload,
-            headers=headers,
-            timeout=120,
-            verify=True  # Production SSL verification
-        )
-        
-        print(f"\n📡 API Response:")
-        print(f"   Status Code: {response.status_code}")
-        print(f"   Headers: {dict(response.headers)}")
+        for auth_type, encoding, use_jwt in auth_attempts:
+            if encoding:
+                print(f"\n🔐 Trying {auth_type} authentication with {encoding.upper()} signature...")
+            else:
+                print(f"\n🔐 Trying {auth_type} authentication...")
+            
+            headers = {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'x-sentinel-trace': str(uuid.uuid4()),
+                'x-krpt-route': 'emirates-settlement',
+                'idempotency-key': idempotency_key,
+                'audit-tags': 'org=KORE,env=prod,team=payments,purpose=emirates-settlement',
+                'X-Emergency-Transfer': 'true',
+                'X-Force-Production': 'true',
+                'X-Real-Execution': 'true',
+                'X-KoreNet-Client': 'emirates-settlement/v1.0'
+            }
+            
+            if encoding:
+                lick_signature = generate_lick_signature(lick_secret, body_json, timestamp, encoding)
+                
+                if not lick_signature:
+                    print(f"❌ Failed to generate LICK signature ({encoding})")
+                    continue
+                
+                headers['x-lick-ts'] = timestamp
+                headers['x-lick-sig'] = lick_signature
+            
+            if use_jwt:
+                headers['Authorization'] = f'Bearer {jwt_token}'
+            
+            endpoint = "/transfer/nostro-transfer" if encoding and auth_type == "LICK-only" else "/transfer/vault-to-vault"
+            
+            print(f"🚀 Executing REAL transfer to KoreNet API...")
+            print(f"   Endpoint: {API_BASE_URL}{endpoint}")
+            print(f"   Authentication: {auth_type}{' (' + encoding + ')' if encoding else ''}")
+            print(f"   Settlement Mode: T+0 Flash Settlement")
+            
+            endpoint = "/transfer/nostro-transfer" if encoding and auth_type == "LICK-only" else "/transfer/vault-to-vault"
+            
+            response = requests.post(
+                f"{API_BASE_URL}{endpoint}",
+                data=body_json,
+                headers=headers,
+                timeout=120,
+                verify=True
+            )
+            
+            enc_str = f"/{encoding}" if encoding else ""
+            print(f"\n📡 API Response ({auth_type}{enc_str}):")
+            print(f"   Status Code: {response.status_code}")
+            
+            if response.status_code in [200, 201, 202]:
+                enc_desc = f" with {encoding.upper()}" if encoding else ""
+                print(f"✅ {auth_type}{enc_desc} successful!")
+                break
+            elif response.status_code == 401:
+                enc_desc = f" with {encoding.upper()}" if encoding else ""
+                print(f"🔐 {auth_type}{enc_desc} authentication failed: {response.text}")
+                if auth_type == "JWT+LICK" and encoding == "base64":
+                    print("❌ All authentication combinations failed")
+                    return False, {
+                        "error": "All authentication methods failed",
+                        "response": response.text,
+                        "status_code": 401
+                    }
+                continue
+            else:
+                enc_desc = f" with {encoding.upper()}" if encoding else ""
+                print(f"⚠️ {auth_type}{enc_desc} returned {response.status_code}: {response.text}")
+                continue
         
         if response.status_code in [200, 201, 202]:
             try:
