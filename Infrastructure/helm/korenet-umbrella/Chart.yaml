@@ -193,6 +193,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/settlement
   condition: settlement.enabled
+- name: payment-reconciliation
+  version: 7.7.7
+  repository: file://./charts/payment-reconciliation
+  condition: payment-reconciliation.enabled
   - name: ufg
     version: "7.7.7"
     repository: "file://./charts/ufg"
