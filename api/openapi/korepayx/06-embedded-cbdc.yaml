@@ -1,0 +1,292 @@
+# KorePayX API - Part 6: Embedded Finance & CBDC Operations
+
+paths:
+  # Embedded Finance
+  /embed/sdk-config:
+    get:
+      tags: [Embedded Finance]
+      summary: Get SDK configuration
+      description: Retrieve SDK configuration for embedded payments
+      operationId: getSDKConfiguration
+      parameters:
+        - name: platform
+          in: query
+          schema:
+            type: string
+            enum: [web, mobile, native]
+        - name: integration_type
+          in: query
+          schema:
+            type: string
+            enum: [checkout, wallet, marketplace, subscription]
+      responses:
+        '200':
+          description: SDK configuration retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SDKConfigurationResponse'
+
+  /embed/whitelabel:
+    post:
+      tags: [Embedded Finance]
+      summary: Create white-label solution
+      description: Create customized white-label payment solution
+      operationId: createWhiteLabelSolution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WhiteLabelRequest'
+      responses:
+        '201':
+          description: White-label solution created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WhiteLabelResponse'
+
+  /embed/marketplace:
+    post:
+      tags: [Embedded Finance]
+      summary: Setup marketplace payments
+      description: Setup multi-party marketplace payment processing
+      operationId: setupMarketplacePayments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarketplaceSetupRequest'
+      responses:
+        '201':
+          description: Marketplace payments setup completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketplaceSetupResponse'
+
+  # CBDC Operations
+  /cbdc/support:
+    get:
+      tags: [CBDC Operations]
+      summary: Get CBDC support
+      description: Retrieve supported Central Bank Digital Currencies
+      operationId: getCBDCSupport
+      parameters:
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: cbdc_status
+          in: query
+          schema:
+            type: string
+            enum: [pilot, launched, planned]
+      responses:
+        '200':
+          description: CBDC support information retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CBDCSupportResponse'
+
+  /cbdc/wallets:
+    get:
+      tags: [CBDC Operations]
+      summary: Get CBDC wallets
+      description: Retrieve CBDC wallet information and balances
+      operationId: getCBDCWallets
+      parameters:
+        - name: cbdc_type
+          in: query
+          schema:
+            type: string
+        - name: wallet_status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive, suspended]
+      responses:
+        '200':
+          description: CBDC wallets retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CBDCWalletsResponse'
+
+  /cbdc/transactions:
+    post:
+      tags: [CBDC Operations]
+      summary: Process CBDC transaction
+      description: Process Central Bank Digital Currency transaction
+      operationId: processCBDCTransaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CBDCTransactionRequest'
+      responses:
+        '201':
+          description: CBDC transaction processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CBDCTransactionResponse'
+
+components:
+  schemas:
+    # Embedded Finance Schemas
+    SDKConfigurationResponse:
+      type: object
+      properties:
+        sdk_version:
+          type: string
+        configuration:
+          type: object
+        api_endpoints:
+          type: object
+        customization_options:
+          type: object
+
+    WhiteLabelRequest:
+      type: object
+      required:
+        - brand_name
+        - customization_options
+      properties:
+        brand_name:
+          type: string
+        customization_options:
+          type: object
+        feature_set:
+          type: array
+          items:
+            type: string
+        integration_preferences:
+          type: object
+
+    WhiteLabelResponse:
+      type: object
+      properties:
+        solution_id:
+          type: string
+        api_keys:
+          type: object
+        customization_urls:
+          type: object
+        status:
+          type: string
+
+    MarketplaceSetupRequest:
+      type: object
+      required:
+        - marketplace_type
+        - participant_roles
+      properties:
+        marketplace_type:
+          type: string
+          enum: [two_sided, multi_sided, b2b, b2c]
+        participant_roles:
+          type: array
+          items:
+            type: string
+        fee_structure:
+          type: object
+        settlement_preferences:
+          type: object
+
+    MarketplaceSetupResponse:
+      type: object
+      properties:
+        marketplace_id:
+          type: string
+        participant_onboarding:
+          type: object
+        payment_flows:
+          type: object
+        status:
+          type: string
+
+    # CBDC Schemas
+    CBDCSupportResponse:
+      type: object
+      properties:
+        supported_cbdcs:
+          type: array
+          items:
+            $ref: '#/components/schemas/CBDCInfo'
+
+    CBDCInfo:
+      type: object
+      properties:
+        cbdc_code:
+          type: string
+        country:
+          type: string
+        central_bank:
+          type: string
+        status:
+          type: string
+        launch_date:
+          type: string
+          format: date
+        features:
+          type: array
+          items:
+            type: string
+
+    CBDCWalletsResponse:
+      type: object
+      properties:
+        wallets:
+          type: array
+          items:
+            $ref: '#/components/schemas/CBDCWallet'
+
+    CBDCWallet:
+      type: object
+      properties:
+        wallet_id:
+          type: string
+        cbdc_type:
+          type: string
+        balance:
+          type: number
+        status:
+          type: string
+        last_transaction:
+          type: string
+          format: date-time
+
+    CBDCTransactionRequest:
+      type: object
+      required:
+        - cbdc_type
+        - amount
+        - recipient
+      properties:
+        cbdc_type:
+          type: string
+        amount:
+          type: number
+        recipient:
+          type: string
+        transaction_type:
+          type: string
+          enum: [transfer, payment, exchange]
+
+    CBDCTransactionResponse:
+      type: object
+      properties:
+        transaction_id:
+          type: string
+        status:
+          type: string
+        cbdc_reference:
+          type: string
+        settlement_time:
+          type: string
+          format: date-time

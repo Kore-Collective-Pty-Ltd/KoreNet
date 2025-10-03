@@ -1,0 +1,658 @@
+from fastapi import FastAPI, HTTPException, Depends, status, Header
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, validator
+from typing import Optional, List, Dict, Any, Union
+from datetime import datetime, timedelta
+from uuid import UUID, uuid4
+import uvicorn
+import logging
+import asyncio
+import hashlib
+import hmac
+import time
+import os
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Initialize FastAPI app
+app = FastAPI(
+    title="KoreNet API Gateway",
+    description="KoreNet PASSPORT Financial Settlement System - Main API Gateway",
+    version="2024.1",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json"
+)
+
+# Security
+security = HTTPBearer()
+
+# Middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://korenet.com", "https://*.korenet.com"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
+    allow_headers=["*"],
+)
+
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=["api.korenet.com", "*.korenet.com", "localhost", "127.0.0.1"]
+)
+
+# Pydantic Models
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=50)
+    password: str = Field(..., min_length=8, max_length=128)
+    mfa_token: Optional[str] = None
+
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=32)
+
+class AuthResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "Bearer"
+    expires_in: int = 3600
+    user_id: UUID
+    permissions: List[str]
+
+class PaymentRequest(BaseModel):
+    amount: float = Field(..., gt=0, description="Payment amount")
+    currency: str = Field(..., regex="^[A-Z]{3}$", description="ISO 4217 currency code")
+    from_account: str = Field(..., min_length=1, max_length=50)
+    to_account: str = Field(..., min_length=1, max_length=50)
+    reference: Optional[str] = Field(None, max_length=255)
+    description: Optional[str] = Field(None, max_length=500)
+    metadata: Optional[Dict[str, Any]] = None
+
+    @validator('currency')
+    def validate_currency(cls, v):
+        allowed_currencies = ['USD', 'EUR', 'GBP', 'ZAR', 'UGX', 'KES', 'NGN']
+        if v not in allowed_currencies:
+            raise ValueError(f'Currency must be one of: {", ".join(allowed_currencies)}')
+        return v
+
+class PaymentResponse(BaseModel):
+    payment_id: UUID
+    status: str
+    created_at: datetime
+    estimated_completion: Optional[datetime] = None
+
+class Payment(BaseModel):
+    payment_id: UUID
+    amount: float
+    currency: str
+    from_account: str
+    to_account: str
+    reference: Optional[str]
+    description: Optional[str]
+    status: str
+    created_at: datetime
+    updated_at: Optional[datetime]
+    completed_at: Optional[datetime]
+    metadata: Optional[Dict[str, Any]]
+    fees: Optional[float]
+    exchange_rate: Optional[float]
+
+class VaultCreateRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+    currency: str = Field(..., regex="^[A-Z]{3}$")
+    vault_type: str = Field(..., regex="^(OPERATIONAL|SETTLEMENT|RESERVE)$")
+    metadata: Optional[Dict[str, Any]] = None
+
+class VaultBalance(BaseModel):
+    vault_id: UUID
+    available_balance: float
+    reserved_balance: float
+    total_balance: float
+    currency: str
+    last_updated: datetime
+
+class HealthResponse(BaseModel):
+    status: str
+    version: str
+    timestamp: datetime
+    services: Dict[str, str]
+
+class ErrorResponse(BaseModel):
+    error: str
+    message: str
+    code: int
+    timestamp: datetime
+    request_id: UUID
+
+# Global variables for demo purposes
+auth_tokens = {}
+payments = {}
+vaults = {}
+
+# Utility Functions
+def generate_token() -> str:
+    """Generate a simple JWT-like token"""
+    return hashlib.sha256(f"{time.time()}:{uuid4()}".encode()).hexdigest()
+
+def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
+    """Verify JWT token"""
+    token = credentials.credentials
+    
+    if token not in auth_tokens:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token"
+        )
+    
+    return auth_tokens[token]
+
+def create_error_response(error: str, message: str, code: int) -> JSONResponse:
+    """Create standardized error response"""
+    return JSONResponse(
+        status_code=code,
+        content=ErrorResponse(
+            error=error,
+            message=message,
+            code=code,
+            timestamp=datetime.utcnow(),
+            request_id=uuid4()
+        ).dict()
+    )
+
+# Authentication Endpoints
+@app.post("/auth/login", response_model=AuthResponse, tags=["Authentication"])
+async def login_user(request: LoginRequest):
+    """Authenticate user and return JWT token"""
+    
+    # Demo authentication - replace with real authentication
+    if request.username == "demo" and request.password == "password123":
+        user_id = uuid4()
+        access_token = generate_token()
+        refresh_token = generate_token()
+        
+        # Store token info
+        auth_tokens[access_token] = {
+            "user_id": user_id,
+            "username": request.username,
+            "permissions": ["payments:read", "payments:write", "vaults:read", "vaults:write"],
+            "expires_at": datetime.utcnow() + timedelta(hours=1)
+        }
+        
+        return AuthResponse(
+            access_token=access_token,
+            refresh_token=refresh_token,
+            user_id=user_id,
+            permissions=["payments:read", "payments:write", "vaults:read", "vaults:write"]
+        )
+    
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid credentials"
+    )
+
+@app.post("/auth/refresh", response_model=AuthResponse, tags=["Authentication"])
+async def refresh_token(request: RefreshRequest):
+    """Refresh JWT token using refresh token"""
+    
+    # Demo refresh - replace with real token refresh logic
+    access_token = generate_token()
+    user_id = uuid4()
+    
+    auth_tokens[access_token] = {
+        "user_id": user_id,
+        "username": "demo",
+        "permissions": ["payments:read", "payments:write", "vaults:read", "vaults:write"],
+        "expires_at": datetime.utcnow() + timedelta(hours=1)
+    }
+    
+    return AuthResponse(
+        access_token=access_token,
+        refresh_token=request.refresh_token,
+        user_id=user_id,
+        permissions=["payments:read", "payments:write", "vaults:read", "vaults:write"]
+    )
+
+# Payment Endpoints
+@app.post("/payments", response_model=PaymentResponse, tags=["Payments"])
+async def initiate_payment(request: PaymentRequest, user: dict = Depends(verify_token)):
+    """Initiate a new payment transaction"""
+    
+    # Check permissions
+    if "payments:write" not in user.get("permissions", []):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions"
+        )
+    
+    # Create payment
+    payment_id = uuid4()
+    created_at = datetime.utcnow()
+    
+    payment = Payment(
+        payment_id=payment_id,
+        amount=request.amount,
+        currency=request.currency,
+        from_account=request.from_account,
+        to_account=request.to_account,
+        reference=request.reference,
+        description=request.description,
+        status="PENDING",
+        created_at=created_at,
+        metadata=request.metadata,
+        fees=request.amount * 0.001,  # Demo fee calculation
+        exchange_rate=1.0 if request.currency == "USD" else 0.85  # Demo exchange rate
+    )
+    
+    payments[payment_id] = payment
+    
+    return PaymentResponse(
+        payment_id=payment_id,
+        status="PENDING",
+        created_at=created_at,
+        estimated_completion=created_at + timedelta(minutes=15)
+    )
+
+@app.get("/payments", tags=["Payments"])
+async def list_payments(
+    limit: int = 20,
+    offset: int = 0,
+    status: Optional[str] = None,
+    user: dict = Depends(verify_token)
+):
+    """Retrieve list of payments for authenticated user"""
+    
+    if "payments:read" not in user.get("permissions", []):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions"
+        )
+    
+    # Filter and paginate payments
+    filtered_payments = list(payments.values())
+    
+    if status:
+        filtered_payments = [p for p in filtered_payments if p.status == status]
+    
+    total = len(filtered_payments)
+    paginated = filtered_payments[offset:offset + limit]
+    
+    return {
+        "payments": [p.dict() for p in paginated],
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "has_more": offset + limit < total
+    }
+
+@app.get("/payments/{payment_id}", response_model=Payment, tags=["Payments"])
+async def get_payment(payment_id: UUID, user: dict = Depends(verify_token)):
+    """Retrieve details of a specific payment"""
+    
+    if "payments:read" not in user.get("permissions", []):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions"
+        )
+    
+    if payment_id not in payments:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Payment not found"
+        )
+    
+    return payments[payment_id]
+
+@app.post("/payments/{payment_id}/cancel", tags=["Payments"])
+async def cancel_payment(payment_id: UUID, user: dict = Depends(verify_token)):
+    """Cancel a pending payment"""
+    
+    if "payments:write" not in user.get("permissions", []):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions"
+        )
+    
+    if payment_id not in payments:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Payment not found"
+        )
+    
+    payment = payments[payment_id]
+    
+    if payment.status != "PENDING":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Payment cannot be cancelled"
+        )
+    
+    payment.status = "CANCELLED"
+    payment.updated_at = datetime.utcnow()
+    
+    return {"message": "Payment cancelled successfully"}
+
+# Settlement Endpoints
+@app.post("/settlement/calculate", tags=["Settlement"])
+async def calculate_settlement(request: dict, user: dict = Depends(verify_token)):
+    """Calculate net settlement for a batch of transactions"""
+    
+    # Demo settlement calculation
+    batch_id = request.get("batch_id")
+    transactions = request.get("transactions", [])
+    
+    # Calculate net settlements
+    net_settlements = {}
+    total_volume = 0
+    
+    for tx in transactions:
+        sender = tx.get("sender_account")
+        receiver = tx.get("receiver_account")
+        amount = tx.get("amount", 0)
+        
+        # Update sender (debit)
+        if sender not in net_settlements:
+            net_settlements[sender] = 0
+        net_settlements[sender] -= amount
+        
+        # Update receiver (credit)
+        if receiver not in net_settlements:
+            net_settlements[receiver] = 0
+        net_settlements[receiver] += amount
+        
+        total_volume += amount
+    
+    # Format response
+    net_settlement_list = []
+    for account, net_amount in net_settlements.items():
+        if net_amount != 0:
+            net_settlement_list.append({
+                "account": account,
+                "net_amount": abs(net_amount),
+                "currency": "USD",
+                "settlement_type": "CREDIT" if net_amount > 0 else "DEBIT"
+            })
+    
+    return {
+        "batch_id": batch_id,
+        "net_settlements": net_settlement_list,
+        "total_volume": total_volume,
+        "transaction_count": len(transactions)
+    }
+
+@app.post("/settlement/execute", tags=["Settlement"])
+async def execute_settlement(request: dict, user: dict = Depends(verify_token)):
+    """Execute settlement on blockchain"""
+    
+    settlement_id = uuid4()
+    
+    # Demo blockchain execution
+    return {
+        "settlement_id": settlement_id,
+        "status": "PROCESSING",
+        "blockchain_tx_hash": hashlib.sha256(str(settlement_id).encode()).hexdigest(),
+        "estimated_confirmation": datetime.utcnow() + timedelta(minutes=10)
+    }
+
+# Vault Endpoints
+@app.get("/vaults", tags=["Vaults"])
+async def list_vaults(user: dict = Depends(verify_token)):
+    """List all vaults accessible to the user"""
+    
+    if "vaults:read" not in user.get("permissions", []):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions"
+        )
+    
+    return {"vaults": [v.dict() for v in vaults.values()]}
+
+@app.post("/vaults", tags=["Vaults"])
+async def create_vault(request: VaultCreateRequest, user: dict = Depends(verify_token)):
+    """Create a new vault"""
+    
+    if "vaults:write" not in user.get("permissions", []):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions"
+        )
+    
+    vault_id = uuid4()
+    vault = {
+        "vault_id": vault_id,
+        "name": request.name,
+        "currency": request.currency,
+        "vault_type": request.vault_type,
+        "status": "ACTIVE",
+        "created_at": datetime.utcnow(),
+        "metadata": request.metadata
+    }
+    
+    vaults[vault_id] = vault
+    
+    return vault
+
+@app.get("/vaults/{vault_id}/balance", response_model=VaultBalance, tags=["Vaults"])
+async def get_vault_balance(vault_id: UUID, user: dict = Depends(verify_token)):
+    """Get current balance of a vault"""
+    
+    if "vaults:read" not in user.get("permissions", []):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions"
+        )
+    
+    if vault_id not in vaults:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Vault not found"
+        )
+    
+    vault = vaults[vault_id]
+    
+    return VaultBalance(
+        vault_id=vault_id,
+        available_balance=10000.00,  # Demo balance
+        reserved_balance=500.00,
+        total_balance=10500.00,
+        currency=vault["currency"],
+        last_updated=datetime.utcnow()
+    )
+
+# Open Banking Endpoints
+@app.get("/open-banking/accounts", tags=["OpenBanking"])
+async def get_accounts(user: dict = Depends(verify_token)):
+    """Get list of bank accounts (Open Banking API)"""
+    
+    # Demo Open Banking response
+    return {
+        "accounts": [
+            {
+                "account_id": "12345678",
+                "iban": "GB12ABCD12345678901234",
+                "currency": "GBP",
+                "account_type": "Personal",
+                "account_sub_type": "CurrentAccount",
+                "nickname": "Main Account",
+                "account": [
+                    {
+                        "scheme_name": "UK.OBIE.IBAN",
+                        "identification": "GB12ABCD12345678901234",
+                        "name": "Main Account"
+                    }
+                ]
+            }
+        ]
+    }
+
+@app.get("/open-banking/accounts/{account_id}/balance", tags=["OpenBanking"])
+async def get_account_balance(account_id: str, user: dict = Depends(verify_token)):
+    """Get balance for specific account (Open Banking API)"""
+    
+    return {
+        "account_id": account_id,
+        "balance": [
+            {
+                "account_id": account_id,
+                "amount": {
+                    "amount": "5000.00",
+                    "currency": "GBP"
+                },
+                "credit_debit_indicator": "Credit",
+                "type": "InterimAvailable",
+                "date_time": datetime.utcnow().isoformat()
+            }
+        ]
+    }
+
+# Compliance Endpoints
+@app.post("/compliance/aml-check", tags=["Compliance"])
+async def aml_check(request: dict, user: dict = Depends(verify_token)):
+    """Perform Anti-Money Laundering screening"""
+    
+    # Demo AML check
+    risk_score = min(100, max(0, hash(request.get("customer_id", "")) % 101))
+    
+    if risk_score < 30:
+        risk_level = "LOW"
+        status = "APPROVED"
+    elif risk_score < 70:
+        risk_level = "MEDIUM"
+        status = "APPROVED"
+    elif risk_score < 90:
+        risk_level = "HIGH"
+        status = "MANUAL_REVIEW"
+    else:
+        risk_level = "CRITICAL"
+        status = "REJECTED"
+    
+    return {
+        "check_id": str(uuid4()),
+        "risk_score": risk_score,
+        "risk_level": risk_level,
+        "status": status,
+        "alerts": [] if status == "APPROVED" else ["High risk transaction detected"]
+    }
+
+@app.post("/compliance/sanctions-check", tags=["Compliance"])
+async def sanctions_check(request: dict, user: dict = Depends(verify_token)):
+    """Perform sanctions list screening"""
+    
+    # Demo sanctions check
+    entity_name = request.get("entity_name", "")
+    
+    # Simple check for demo purposes
+    if "sanctioned" in entity_name.lower():
+        return {
+            "check_id": str(uuid4()),
+            "status": "MATCH",
+            "matches": [
+                {
+                    "list_name": "OFAC SDN List",
+                    "entity_name": entity_name,
+                    "match_score": 0.95,
+                    "additional_info": "Exact name match"
+                }
+            ]
+        }
+    
+    return {
+        "check_id": str(uuid4()),
+        "status": "CLEAR",
+        "matches": []
+    }
+
+# Monitoring Endpoints
+@app.get("/health", response_model=HealthResponse, tags=["Monitoring"])
+async def health_check():
+    """Check system health status"""
+    
+    return HealthResponse(
+        status="UP",
+        version="2024.1",
+        timestamp=datetime.utcnow(),
+        services={
+            "database": "UP",
+            "redis": "UP",
+            "blockchain": "UP",
+            "payment_processor": "UP"
+        }
+    )
+
+@app.get("/metrics", tags=["Monitoring"])
+async def get_metrics(user: dict = Depends(verify_token)):
+    """Get system performance metrics"""
+    
+    return {
+        "requests_per_second": 150.5,
+        "average_response_time": 0.125,
+        "error_rate": 0.001,
+        "active_connections": 42,
+        "system_load": 0.65
+    }
+
+# Webhook Endpoints
+@app.post("/webhooks", tags=["Webhooks"])
+async def create_webhook(request: dict, user: dict = Depends(verify_token)):
+    """Create a new webhook subscription"""
+    
+    webhook_id = uuid4()
+    
+    webhook = {
+        "webhook_id": webhook_id,
+        "url": request.get("url"),
+        "events": request.get("events", []),
+        "status": "ACTIVE",
+        "created_at": datetime.utcnow()
+    }
+    
+    return webhook
+
+@app.get("/webhooks", tags=["Webhooks"])
+async def list_webhooks(user: dict = Depends(verify_token)):
+    """List all webhook subscriptions"""
+    
+    return {
+        "webhooks": []  # Demo empty list
+    }
+
+# Error Handlers
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request, exc):
+    return create_error_response(
+        error="HTTP_ERROR",
+        message=exc.detail,
+        code=exc.status_code
+    )
+
+@app.exception_handler(Exception)
+async def general_exception_handler(request, exc):
+    logger.error(f"Unhandled exception: {exc}")
+    return create_error_response(
+        error="INTERNAL_ERROR",
+        message="An internal error occurred",
+        code=500
+    )
+
+# Startup and shutdown events
+@app.on_event("startup")
+async def startup_event():
+    logger.info("KoreNet API Gateway starting up...")
+    # Initialize services, database connections, etc.
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    logger.info("KoreNet API Gateway shutting down...")
+    # Cleanup resources
+
+if __name__ == "__main__":
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True,
+        log_level="info"
+    )
