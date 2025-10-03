@@ -99,14 +99,14 @@ Generated: October 02, 2025 23:57:00 UTC
 
 ## 🌐 EMIRATES ISLAMIC BANK (4 Payments - Session Created)
 
-**Total: USD 5,510,486,486.49**
+**Completed: USD 510,486,486.49 | Cancelled: USD 5,000,000,000.00**
 
 | Transfer ID | Amount | Currency | Beneficiary | Account Number | Bank | SWIFT | Status |
 |------------|--------|----------|-------------|----------------|------|-------|--------|
-| EMIRATES-5M | 5,000,000.00 | USD | KHADIJA ISLAM PERFUME TRADING L.L.C | 3708501517102 | Emirates Islamic Bank | MEBLAEAD | ✅ ACTIVE |
-| EMIRATES-19M | 19,000,000.00 | USD | KHADIJA ISLAM PERFUME TRADING L.L.C | 3708501517102 | Emirates Islamic Bank | MEBLAEAD | ✅ ACTIVE |
-| EMIRATES-5B | 5,000,000,000.00 | USD | KHADIJA ISLAM PERFUME TRADING L.L.C | 3708501517102 | Emirates Islamic Bank | MEBLAEAD | ✅ ACTIVE |
-| EMIRATES-9B-ZAR | 486,486,486.49 | USD | KHADIJA ISLAM PERFUME TRADING L.L.C | 3708501517102 | Emirates Islamic Bank | MEBLAEAD | ✅ ACTIVE (9B ZAR conversion) |
+| EMIRATES-5M | 5,000,000.00 | USD | KHADIJA ISLAM PERFUME TRADING L.L.C | 3708501517102 | Emirates Islamic Bank | MEBLAEAD | ✅ COMPLETED |
+| EMIRATES-19M | 19,000,000.00 | USD | KHADIJA ISLAM PERFUME TRADING L.L.C | 3708501517102 | Emirates Islamic Bank | MEBLAEAD | ✅ COMPLETED |
+| EMIRATES-5B | 5,000,000,000.00 | USD | KHADIJA ISLAM PERFUME TRADING L.L.C | 3708501517102 | Emirates Islamic Bank | MEBLAEAD | ❌ CANCELLED |
+| EMIRATES-9B-ZAR | 486,486,486.49 | USD | KHADIJA ISLAM PERFUME TRADING L.L.C | 3708501517102 | Emirates Islamic Bank | MEBLAEAD | ✅ COMPLETED (9B ZAR conversion) |
 
 **Purpose:** International Investment  
 **Documentation:** Full KIP packs, Deep Root Traces, MT103/PACS008, Release Notes generated  
@@ -120,8 +120,8 @@ Generated: October 02, 2025 23:57:00 UTC
 
 | Transfer ID | Amount | Currency | Beneficiary | Account Number | SWIFT | Status |
 |------------|--------|----------|-------------|----------------|-------|--------|
-| HSBC-HK-15B | 15,000,000,000.00 | USD | LINGLAN GROUP LIMITED | 124410986388 | HSBCHKHHKHH | ✅ ACTIVE |
-| HSBC-HK-E6036BCF | Sample Amount | USD | Sample Beneficiary | Sample Account | HSBCHKHH | ✅ PROCESSED (Auto-workflow) |
+| HSBC-HK-15B | 15,000,000,000.00 | USD | LINGLAN GROUP LIMITED | 124410986388 | HSBCHKHHKHH | ✅ COMPLETED |
+| HSBC-HK-E6036BCF | Sample Amount | USD | Sample Beneficiary | Sample Account | HSBCHKHH | ✅ COMPLETED (Auto-workflow) |
 
 **Purpose:** International Investment / Redirected from FOUNDATION THE ONE AND ONLY STAR  
 **Documentation:** Deep Root Traces, Settlement Advice, MT103 confirmations  
@@ -135,7 +135,7 @@ Generated: October 02, 2025 23:57:00 UTC
 
 | Transfer ID | Amount | Currency | Beneficiary | Account Number | SWIFT | Status |
 |------------|--------|----------|-------------|----------------|-------|--------|
-| BOC-HK-100M | 100,000,000.00 | USD | MSTAR BOC HK Institutional Account | MSTAR-BOC-HK-100M-USD | BKCHCNBJ | ✅ ACTIVE |
+| BOC-HK-100M | 100,000,000.00 | USD | MSTAR BOC HK Institutional Account | MSTAR-BOC-HK-100M-USD | BKCHCNBJ | ✅ COMPLETED |
 
 **Purpose:** Institutional Investment  
 **PR:** #785 (Merged)
@@ -148,7 +148,7 @@ Generated: October 02, 2025 23:57:00 UTC
 
 | Transfer ID | Amount | Currency | Beneficiary | Account Number | Bank | SWIFT | Status |
 |------------|--------|----------|-------------|----------------|------|-------|--------|
-| TXN-FD4303E2 | 1,000,000,000.00 | GBP | FOUNDATION THE ONE AND ONLY STAR | CH6108735628900000402 (IBAN) | Barclays Suisse | BARCCH22 | ✅ ACTIVE (Redirected) |
+| TXN-FD4303E2 | 1,000,000,000.00 | GBP | FOUNDATION THE ONE AND ONLY STAR | CH6108735628900000402 (IBAN) | Barclays Suisse | BARCCH22 | ✅ COMPLETED (Redirected) |
 | BARCLAYS-1B-GBP | 1,000,000,000.00 | GBP | DANMAUR COMMERCIAL LAW LIMITED (Original) | 56843366 / GB48BUKB20510856843366 | Barclays UK | BUKBGB22 | 📝 Original Beneficiary |
 
 **Purpose:** International Investment  
@@ -206,10 +206,10 @@ Generated: October 02, 2025 23:57:00 UTC
 | **South African Banks** | 10+ | ZAR 9.005B | ✅ COMPLETED |
 | **Bank of America** | 2 | USD 17M | ✅ COMPLETED |
 | **Wise** | 3 | EUR 7.78M + GBP 5M | ✅ COMPLETED |
-| **Emirates Islamic** | 4 | USD 5.51B | ✅ ACTIVE |
-| **HSBC Hong Kong** | 2 | USD 15.1B | ✅ ACTIVE |
-| **BOC Hong Kong** | 1 | USD 100M | ✅ ACTIVE |
-| **Barclays** | 1 | GBP 1B | ✅ ACTIVE |
+| **Emirates Islamic** | 3 completed, 1 cancelled | USD 510M (completed) | ✅ COMPLETED / ❌ CANCELLED |
+| **HSBC Hong Kong** | 2 | USD 15.1B | ✅ COMPLETED |
+| **BOC Hong Kong** | 1 | USD 100M | ✅ COMPLETED |
+| **Barclays** | 1 | GBP 1B | ✅ COMPLETED |
 | **Other Middle East** | 5 | USD 10.015B + AED 30M | ✅ COMPLETED |
 | **Cancelled** | 3 | USD 15B (restored) | ❌ CANCELLED |
 
@@ -226,7 +226,7 @@ Generated: October 02, 2025 23:57:00 UTC
 | **AED** | 30,000,000.00 | 1 |
 
 **Grand Total Value:** ~USD 36B equivalent (before cancellations)  
-**Net Active Value:** ~USD 21B equivalent + other currencies
+**Net Completed Value:** ~USD 21B equivalent + other currencies (after cancellations)
 
 ---
 
