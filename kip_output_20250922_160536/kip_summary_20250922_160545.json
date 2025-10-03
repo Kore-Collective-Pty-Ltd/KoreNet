@@ -1,0 +1,11 @@
+{
+  "timestamp": "20250922_160545",
+  "total_payments": 346,
+  "spendable_count": 328,
+  "status_distribution": {
+    "customer_visible": 346,
+    "transactible": 313,
+    "available_usable": 335,
+    "spendable": 328
+  }
+}

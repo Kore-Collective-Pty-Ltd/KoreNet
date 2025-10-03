@@ -9,13 +9,15 @@ from typing import Any, Dict, Optional, List
 import requests
 from requests.exceptions import RequestException
 
-API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
-TOKEN = os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
+API_BASE = os.environ.get("KORE_VAULT_ENDPOINT") or os.environ.get("KORENET_API_BASE") or "https://api.korenet.cloud"
+# Prefer KORE_API_KEY when present
+TOKEN = os.environ.get("KORE_API_KEY") or os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
 
 def headers():
+    h = {"Content-Type": "application/json"}
     if TOKEN:
-        return {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
-    return {"Content-Type": "application/json"}
+        h["Authorization"] = f"Bearer {TOKEN}"
+    return h
 
 def try_get(path: str, params: Optional[dict]=None):
     try:

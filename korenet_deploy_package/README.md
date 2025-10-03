@@ -176,3 +176,29 @@ kubectl get configmap korevault-configmap -n korenet -o yaml
 ✅ API endpoints using `https://api.korenet.cloud`  
 
 The ConfigMap-driven compliance digest system is now ready for production use!
+
+# Example: Query last 60 days of transactions for vaultId KCSA-0001
+const { MongoClient } = require('mongodb');
+const uri = 'mongodb://localhost:27017'; // Update with your connection string
+
+async function getRecentTransactions(vaultId) {
+  const client = new MongoClient(uri);
+  try {
+    await client.connect();
+    const db = client.db('your_database'); // Replace with your DB name
+    const collection = db.collection('transactions');
+    const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+
+    const transactions = await collection.find({
+      vaultId: vaultId,
+      date: { $gte: sixtyDaysAgo }
+    }).toArray();
+
+    console.log(transactions);
+    return transactions;
+  } finally {
+    await client.close();
+  }
+}
+
+getRecentTransactions('KCSA-0001');
