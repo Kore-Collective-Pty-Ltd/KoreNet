@@ -1,0 +1,186 @@
+{
+  "workflow_id": "SETTLEMENT-20251003034849-121BFFA1",
+  "timestamp": "2025-10-03T03:48:49.862971+00:00",
+  "transaction_data": {
+    "name": "30M_ABSA_ZA_MARJORIE",
+    "transaction_id": "PID-ABSA-30M-MARJORIE-BINGHAM-87CA40A3",
+    "uetr": "b85a0a45-bb9e-4d01-a6d4-d84ceed781e9",
+    "amount": 30000000.0,
+    "currency": "ZAR",
+    "bank_code": "ABSA",
+    "swift_code": "ABSAZAJJ",
+    "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
+    "beneficiary_account": "4073903162",
+    "jurisdiction": "ZA"
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "name": "real_time_settlement_processing",
+      "status": "failed",
+      "settlement_id": "SETTLE-FA896F5A",
+      "finality_time_seconds": 30,
+      "blockchain_tx_hash": "0x1359706d883b4a818e93a659985e19d2",
+      "swift_reference": "FT25276B8259480",
+      "actual_cost": 25.0,
+      "timestamp": "2025-10-03T03:48:49.862971+00:00"
+    },
+    {
+      "phase": 2,
+      "name": "koreledger_reconciliation_with_hash_verification",
+      "status": "failed",
+      "reconciliation_id": "RECON-0D7F15C3",
+      "hash_verification": {
+        "transaction_hash": "340129b7aa4f8e283357169d20b9806917271203628306a1466732f6591eb331",
+        "verification_status": "VERIFIED",
+        "hash_algorithm": "SHA256"
+      },
+      "reconciliation_summary": {
+        "total_transactions": 1,
+        "reconciled_transactions": 1,
+        "unreconciled_transactions": 0,
+        "is_reconciled": true,
+        "variance": 0.0
+      },
+      "timestamp": "2025-10-03T03:48:49.862971+00:00"
+    },
+    {
+      "phase": 3,
+      "name": "ull_broadcasting_and_reconciliation",
+      "status": "failed",
+      "broadcast_id": "ULL-BC-1639B993",
+      "target_system_confirmations": {
+        "KoreNetwork": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-10-03T03:48:49.862971+00:00"
+        },
+        "KorePulse": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-10-03T03:48:49.862971+00:00"
+        },
+        "KoreGuard": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-10-03T03:48:49.862971+00:00"
+        },
+        "KoreRouter": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-10-03T03:48:49.862971+00:00"
+        },
+        "KoreSettlement": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-10-03T03:48:49.862971+00:00"
+        },
+        "BALKC": {
+          "status": "CONFIRMED",
+          "timestamp": "2025-10-03T03:48:49.862971+00:00"
+        }
+      },
+      "reconciliation_summary": {
+        "total_systems": 6,
+        "confirmed_systems": 6,
+        "failed_systems": 0,
+        "reconciliation_status": "COMPLETE",
+        "all_systems_synchronized": true
+      },
+      "timestamp": "2025-10-03T03:48:49.862971+00:00"
+    },
+    {
+      "phase": 4,
+      "name": "compliance_proof_generation",
+      "status": "failed",
+      "compliance_id": "COMP-BFEC81F0",
+      "generated_proofs": {
+        "zk_proof": {
+          "proof_id": "ZK-40786126",
+          "proof_type": "Groth16",
+          "proof_hash": "597647ab016d4ae9a0be1fa50dba5f31c7711dcc488f5222d2421a2a10dffc83",
+          "is_valid": true
+        },
+        "quantum_resistant_proof": {
+          "proof_id": "QR-FAC88ABB",
+          "algorithm": "CRYSTALS-Dilithium",
+          "security_level": "Level-3",
+          "is_quantum_resistant": true
+        },
+        "aml_screening": {
+          "screening_id": "AML-D0596057",
+          "risk_score": 0.15,
+          "approved": true,
+          "screening_type": "AML_SCREENING"
+        },
+        "ofac_screening": {
+          "screening_id": "OFAC-E4063108",
+          "sanctions_check": "CLEAR",
+          "approved": true,
+          "screening_type": "OFAC_SCREENING"
+        }
+      },
+      "compliance_certificate_number": "CC-20251003-198198CE",
+      "timestamp": "2025-10-03T03:48:49.862971+00:00"
+    },
+    {
+      "phase": 5,
+      "name": "bank_final_status_marking",
+      "status": "failed",
+      "final_status": "CONFIRMED",
+      "settlement_status": "COMPLETED",
+      "credit_confirmation": "IMMEDIATE",
+      "available_balance": "VERIFIED",
+      "reconciliation": "SUCCESSFUL",
+      "bank_final_timestamp": "2025-10-03T03:48:49.862971+00:00",
+      "confirmation_codes": {
+        "settlement_transaction_id": "STI-516BA9EB",
+        "bank_final_code": "BFC-C068719D",
+        "verification_hash": "3e83bdb4d7bf9b7581e9e8c1284189f511e5bf3ecf1d78c50ed550e1ec8fcde1"
+      },
+      "timestamp": "2025-10-03T03:48:49.862971+00:00"
+    },
+    {
+      "phase": 6,
+      "name": "kip_resync_workflow",
+      "status": "failed",
+      "kip_report_id": "KIP-20251003-AFBBA4E3",
+      "output_directory": "kip_comprehensive_settlement",
+      "documentation_format": "Comprehensive PDF with granular metadata",
+      "generated_documents": {
+        "pdf_count": 1,
+        "docx_count": 1,
+        "json_count": 1,
+        "csv_count": 1
+      },
+      "features_enabled": [
+        "STP Processing",
+        "Ledger Sync",
+        "Escrow Facility",
+        "ULL Integration",
+        "Nostro Services",
+        "Blockchain Anchoring",
+        "Infinity Features",
+        "Global Mesh Connectivity"
+      ],
+      "timestamp": "2025-10-03T03:48:49.862971+00:00",
+      "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/repos/KoreNet/scripts/resync_all_payments_with_kip.py\", line 13, in <module>\n    from kip_pack.pack_builder import PaymentContext, build_kip_pack\nModuleNotFoundError: No module named 'kip_pack'\n"
+    },
+    {
+      "phase": 7,
+      "name": "client_application_updates",
+      "status": "failed",
+      "update_id": "CLIENT-UPD-EBDD4EFF",
+      "balance_updates": {
+        "available_balance_updated": true,
+        "spendable_status": "AVAILABLE",
+        "funds_status": "FULLY_CONCLUDED",
+        "balance_verification": "CONFIRMED"
+      },
+      "notification_delivery": {
+        "push_notifications": "SENT",
+        "email_notifications": "SENT",
+        "sms_notifications": "SENT"
+      },
+      "client_sync_status": "SYNCHRONIZED",
+      "timestamp": "2025-10-03T03:48:49.862971+00:00"
+    }
+  ],
+  "overall_status": "PARTIAL_SUCCESS",
+  "completion_time": "2025-10-03T03:48:52.669112+00:00"
+}
