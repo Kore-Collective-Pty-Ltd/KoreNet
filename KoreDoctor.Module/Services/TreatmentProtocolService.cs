@@ -538,9 +538,7 @@ namespace KoreDoctor.Module.Services
         {
             _logger.LogInformation($"Initiating rollback for treatment: {treatmentPlan.TreatmentId}");
 
-            foreach (var step in treatmentPlan.RollbackPlan.RollbackSteps.AsEnumerable().Reverse())
-            
-            foreach (var step in treatmentPlan.RollbackPlan.RollbackSteps.Reverse())
+            foreach (var step in Enumerable.Reverse(treatmentPlan.RollbackPlan.RollbackSteps))
             {
                 await ExecuteTreatmentStepAsync(step, treatmentPlan);
             }
@@ -689,4 +687,4 @@ namespace KoreDoctor.Module.Services
     {
         public List<TreatmentStep> RollbackSteps { get; set; } = new();
     }
-}
+}
