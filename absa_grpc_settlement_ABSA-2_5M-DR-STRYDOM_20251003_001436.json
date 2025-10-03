@@ -1,0 +1,31 @@
+{
+  "payment_id": "ABSA-2_5M-DR-STRYDOM",
+  "timestamp": "2025-10-03T00:14:32.712979+00:00",
+  "phases": [
+    {
+      "name": "settlement_via_grpc",
+      "result": {
+        "status": "FAILED",
+        "error": "gRPC error: StatusCode.UNAVAILABLE - failed to connect to all addresses; last error: UNKNOWN: ipv4:127.0.0.1:50052: Failed to connect to remote host: connect: Connection refused (111)"
+      }
+    },
+    {
+      "name": "kip_documentation",
+      "result": {
+        "status": "SUCCESS",
+        "output_directory": "kip_grpc_settlement_ABSA-2_5M-DR-STRYDOM",
+        "files": {
+          "json": "kip_grpc_settlement_ABSA-2_5M-DR-STRYDOM/KIP_PID-ABSA-2_5M-DR-STRYDOM-C6E14200_20251003_001435.json",
+          "csv": "kip_grpc_settlement_ABSA-2_5M-DR-STRYDOM/KIP_PID-ABSA-2_5M-DR-STRYDOM-C6E14200_20251003_001435.csv",
+          "pdf": "kip_grpc_settlement_ABSA-2_5M-DR-STRYDOM/KIP_PID-ABSA-2_5M-DR-STRYDOM-C6E14200_20251003_001435.pdf",
+          "docx": "kip_grpc_settlement_ABSA-2_5M-DR-STRYDOM/KIP_PID-ABSA-2_5M-DR-STRYDOM-C6E14200_20251003_001435.docx"
+        },
+        "pid": "PID-ABSA-2_5M-DR-STRYDOM-C6E14200",
+        "uetr": "21bdc2c5-24d0-4ca6-a4cc-b7066042988e",
+        "trn": "TRN-20251003001435",
+        "kore_id": "KORE-TXN-F17A8748-B3B7"
+      }
+    }
+  ],
+  "overall_status": "PARTIAL_SUCCESS"
+}

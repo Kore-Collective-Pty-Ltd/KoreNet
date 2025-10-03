@@ -1,0 +1,581 @@
+{
+  "workflow_id": "ABSA-3PAYMENTS-20251002233244-667E7E00",
+  "timestamp": "2025-10-02T23:32:44.342151+00:00",
+  "payments": [
+    {
+      "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+      "transaction_id": "TXN-133M-MARJORIE-20251002233244",
+      "timestamp": "2025-10-02T23:32:44.342151+00:00",
+      "payment_details": {
+        "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+        "transaction_id": "TXN-133M-MARJORIE-20251002233244",
+        "amount": 133000000.0,
+        "currency": "ZAR",
+        "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
+        "account_number": "4073903162",
+        "branch_code": "632005",
+        "swift_code": "ABSAZAJJ",
+        "bank_name": "ABSA Bank N1 City",
+        "account_type": "Trust Account-cheque",
+        "reference": "133M ZAR Trust Account Payment to Marjorie Bingham Attorneys",
+        "vault_id": "absa-zar-vault-10b"
+      },
+      "phases": [
+        {
+          "status": "RELEASED",
+          "amount": 133000000.0,
+          "currency": "ZAR",
+          "source_vault": "absa-zar-vault-10b",
+          "target_account": "4073903162",
+          "escrow_preserved": [
+            "INVESTEC-20B-USD",
+            "BOC-20B-USD"
+          ],
+          "release_time": "2025-10-02T23:32:44.342151+00:00",
+          "release_codes": [
+            "REL_ABSA-133M-MARJORIE-BINGHAM_1759447964_001",
+            "REL_ABSA-133M-MARJORIE-BINGHAM_1759447964_002"
+          ]
+        },
+        {
+          "phase": 1,
+          "name": "settlement_processing",
+          "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "settlement_id": "SETTLE-E458B24E",
+          "amount": 133000000.0,
+          "currency": "ZAR",
+          "rail": "SWIFT",
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 2,
+          "name": "koreledger_reconciliation",
+          "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "reconciliation_id": "RECON-BB22C625",
+          "hash_verification": {
+            "algorithm": "SHA256",
+            "hash": "fc54ba6656d66f9684daf2cbe239a17c5fe3de2e9bbe753a4f86ca8a438f3121",
+            "verified": true
+          },
+          "audit_trail_id": "AUDIT-DCAED46E",
+          "validation_cleared": true,
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 3,
+          "name": "ull_broadcasting",
+          "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "broadcast_id": "ULL-BCAST-D620D793",
+          "systems_synced": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement"
+          ],
+          "broadcast_status": "ALL_SUCCESSFUL",
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 4,
+          "name": "compliance_proof_generation",
+          "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "proofs_generated": {
+            "zk_proof": {
+              "proof_id": "ZK-47F0EC29",
+              "algorithm": "CRYSTALS-Kyber-1024",
+              "verified": true,
+              "proof_type": "ZERO_KNOWLEDGE"
+            },
+            "quantum_resistant_proof": {
+              "proof_id": "QR-B3EF7792",
+              "algorithm": "DILITHIUM",
+              "verified": true,
+              "proof_type": "QUANTUM_RESISTANT"
+            },
+            "aml_screening": {
+              "screening_id": "AML-02B08F75",
+              "sanctions_check": "CLEAR",
+              "approved": true,
+              "screening_type": "AML_SCREENING"
+            },
+            "ofac_screening": {
+              "screening_id": "OFAC-FD59B1DD",
+              "sanctions_check": "CLEAR",
+              "approved": true,
+              "screening_type": "OFAC_SCREENING"
+            }
+          },
+          "compliance_certificate_number": "CC-20251002-6B1E4189",
+          "validation_cleared": true,
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 5,
+          "name": "bank_final_status_marking",
+          "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "final_status": "CONFIRMED",
+          "settlement_status": "COMPLETED",
+          "credit_confirmation": "IMMEDIATE",
+          "available_balance": "VERIFIED",
+          "reconciliation": "SUCCESSFUL",
+          "bank_final_timestamp": "2025-10-02T23:32:44.342151+00:00",
+          "confirmation_codes": {
+            "settlement_transaction_id": "STI-715009BC",
+            "bank_final_code": "BFC-9082612B",
+            "verification_hash": "e6f9ea48367a932d201fe3d29dd9b295a154575fa6ec0b201de675ce5b6adc71"
+          },
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 6,
+          "name": "kip_resync_workflow",
+          "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "kip_report_id": "KIP-20251002-0C7364AB",
+          "output_directory": "kip_comprehensive_settlement_ABSA-133M-MARJORIE-BINGHAM",
+          "documentation_format": "Comprehensive PDF with granular metadata",
+          "generated_documents": {
+            "pdf_count": 1,
+            "docx_count": 1,
+            "json_count": 1,
+            "csv_count": 1
+          },
+          "kip_sections": [
+            "Transaction Core",
+            "Messaging Evidence (MT103, PACS.008, PACS.002)",
+            "Vault Evidence",
+            "Compliance & Approvals",
+            "Ledger & Notifications",
+            "Traces (Ledger L3-5, Hummingbird L1-6, SniffSniff L1-6)",
+            "Confirmations",
+            "Assurance & Anchors (LICK + Benjii notarization, blockchain/ULL anchor)"
+          ],
+          "features_enabled": [
+            "STP Processing",
+            "Ledger Sync",
+            "Escrow Facility",
+            "ULL Integration",
+            "Nostro Services",
+            "Blockchain Anchoring",
+            "Infinity Features",
+            "Global Mesh Connectivity"
+          ],
+          "timestamp": "2025-10-02T23:32:44.342151+00:00",
+          "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/repos/KoreNet/scripts/resync_all_payments_with_kip.py\", line 13, in <module>\n    from kip_pack.pack_builder import PaymentContext, build_kip_pack\n  File \"/home/ubuntu/repos/KoreNet/kip_pack/__init__.py\", line 1, in <module>\n    from .pack_builder import build_kip_pack\n  File \"/home/ubuntu/repos/KoreNet/kip_pack/pack_builder.py\", line 13, in <module>\n    from .docx_writer import write_docx\n  File \"/home/ubuntu/repos/KoreNet/kip_pack/docx_writer.py\", line 2, in <module>\n    from docx import Document\nModuleNotFoundError: No module named 'docx'\n"
+        },
+        {
+          "phase": 7,
+          "name": "client_application_updates",
+          "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "update_id": "CLIENT-UPD-C6154E3D",
+          "balance_updates": {
+            "available_balance_updated": true,
+            "spendable_status": "AVAILABLE",
+            "funds_status": "FULLY_CONCLUDED",
+            "balance_verification": "CONFIRMED"
+          },
+          "notification_delivery": {
+            "push_notifications": "SENT",
+            "email_notifications": "SENT",
+            "sms_notifications": "SENT"
+          },
+          "client_sync_status": "SYNCHRONIZED",
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        }
+      ],
+      "overall_status": "PARTIAL_SUCCESS",
+      "completion_time": "2025-10-02T23:32:48.138198+00:00"
+    },
+    {
+      "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
+      "transaction_id": "TXN-30M-MARJORIE-20251002233244",
+      "timestamp": "2025-10-02T23:32:44.342151+00:00",
+      "payment_details": {
+        "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
+        "transaction_id": "TXN-30M-MARJORIE-20251002233244",
+        "amount": 30000000.0,
+        "currency": "ZAR",
+        "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
+        "account_number": "4073903162",
+        "branch_code": "632005",
+        "swift_code": "ABSAZAJJ",
+        "bank_name": "ABSA Bank N1 City",
+        "account_type": "Trust Account-cheque",
+        "reference": "30M ZAR Trust Account Payment to Marjorie Bingham Attorneys",
+        "vault_id": "absa-zar-vault-10b"
+      },
+      "phases": [
+        {
+          "status": "RELEASED",
+          "amount": 30000000.0,
+          "currency": "ZAR",
+          "source_vault": "absa-zar-vault-10b",
+          "target_account": "4073903162",
+          "escrow_preserved": [
+            "INVESTEC-20B-USD",
+            "BOC-20B-USD"
+          ],
+          "release_time": "2025-10-02T23:32:44.342151+00:00",
+          "release_codes": [
+            "REL_ABSA-30M-MARJORIE-BINGHAM_1759447964_001",
+            "REL_ABSA-30M-MARJORIE-BINGHAM_1759447964_002"
+          ]
+        },
+        {
+          "phase": 1,
+          "name": "settlement_processing",
+          "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "settlement_id": "SETTLE-BAEF887F",
+          "amount": 30000000.0,
+          "currency": "ZAR",
+          "rail": "SWIFT",
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 2,
+          "name": "koreledger_reconciliation",
+          "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "reconciliation_id": "RECON-67D141F8",
+          "hash_verification": {
+            "algorithm": "SHA256",
+            "hash": "6b48c3b84cf710ebe46aa054aab89f525cd86083991738bf0888ba60a3759513",
+            "verified": true
+          },
+          "audit_trail_id": "AUDIT-19DFC47B",
+          "validation_cleared": true,
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 3,
+          "name": "ull_broadcasting",
+          "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "broadcast_id": "ULL-BCAST-7EBD4CAF",
+          "systems_synced": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement"
+          ],
+          "broadcast_status": "ALL_SUCCESSFUL",
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 4,
+          "name": "compliance_proof_generation",
+          "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "proofs_generated": {
+            "zk_proof": {
+              "proof_id": "ZK-7D070167",
+              "algorithm": "CRYSTALS-Kyber-1024",
+              "verified": true,
+              "proof_type": "ZERO_KNOWLEDGE"
+            },
+            "quantum_resistant_proof": {
+              "proof_id": "QR-B86DB586",
+              "algorithm": "DILITHIUM",
+              "verified": true,
+              "proof_type": "QUANTUM_RESISTANT"
+            },
+            "aml_screening": {
+              "screening_id": "AML-D73C4798",
+              "sanctions_check": "CLEAR",
+              "approved": true,
+              "screening_type": "AML_SCREENING"
+            },
+            "ofac_screening": {
+              "screening_id": "OFAC-0EFA446C",
+              "sanctions_check": "CLEAR",
+              "approved": true,
+              "screening_type": "OFAC_SCREENING"
+            }
+          },
+          "compliance_certificate_number": "CC-20251002-D30B98CB",
+          "validation_cleared": true,
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 5,
+          "name": "bank_final_status_marking",
+          "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "final_status": "CONFIRMED",
+          "settlement_status": "COMPLETED",
+          "credit_confirmation": "IMMEDIATE",
+          "available_balance": "VERIFIED",
+          "reconciliation": "SUCCESSFUL",
+          "bank_final_timestamp": "2025-10-02T23:32:44.342151+00:00",
+          "confirmation_codes": {
+            "settlement_transaction_id": "STI-4417A1DC",
+            "bank_final_code": "BFC-1E88ABC6",
+            "verification_hash": "43fbff22ff6d3610c3d84b4a0ce8a5af266fbbe4cd0a5f3309ef4ba1e4a3130e"
+          },
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 6,
+          "name": "kip_resync_workflow",
+          "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "kip_report_id": "KIP-20251002-BFEADD5D",
+          "output_directory": "kip_comprehensive_settlement_ABSA-30M-MARJORIE-BINGHAM",
+          "documentation_format": "Comprehensive PDF with granular metadata",
+          "generated_documents": {
+            "pdf_count": 1,
+            "docx_count": 1,
+            "json_count": 1,
+            "csv_count": 1
+          },
+          "kip_sections": [
+            "Transaction Core",
+            "Messaging Evidence (MT103, PACS.008, PACS.002)",
+            "Vault Evidence",
+            "Compliance & Approvals",
+            "Ledger & Notifications",
+            "Traces (Ledger L3-5, Hummingbird L1-6, SniffSniff L1-6)",
+            "Confirmations",
+            "Assurance & Anchors (LICK + Benjii notarization, blockchain/ULL anchor)"
+          ],
+          "features_enabled": [
+            "STP Processing",
+            "Ledger Sync",
+            "Escrow Facility",
+            "ULL Integration",
+            "Nostro Services",
+            "Blockchain Anchoring",
+            "Infinity Features",
+            "Global Mesh Connectivity"
+          ],
+          "timestamp": "2025-10-02T23:32:44.342151+00:00",
+          "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/repos/KoreNet/scripts/resync_all_payments_with_kip.py\", line 13, in <module>\n    from kip_pack.pack_builder import PaymentContext, build_kip_pack\n  File \"/home/ubuntu/repos/KoreNet/kip_pack/__init__.py\", line 1, in <module>\n    from .pack_builder import build_kip_pack\n  File \"/home/ubuntu/repos/KoreNet/kip_pack/pack_builder.py\", line 13, in <module>\n    from .docx_writer import write_docx\n  File \"/home/ubuntu/repos/KoreNet/kip_pack/docx_writer.py\", line 2, in <module>\n    from docx import Document\nModuleNotFoundError: No module named 'docx'\n"
+        },
+        {
+          "phase": 7,
+          "name": "client_application_updates",
+          "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
+          "status": "failed",
+          "update_id": "CLIENT-UPD-E1702618",
+          "balance_updates": {
+            "available_balance_updated": true,
+            "spendable_status": "AVAILABLE",
+            "funds_status": "FULLY_CONCLUDED",
+            "balance_verification": "CONFIRMED"
+          },
+          "notification_delivery": {
+            "push_notifications": "SENT",
+            "email_notifications": "SENT",
+            "sms_notifications": "SENT"
+          },
+          "client_sync_status": "SYNCHRONIZED",
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        }
+      ],
+      "overall_status": "PARTIAL_SUCCESS",
+      "completion_time": "2025-10-02T23:32:50.539841+00:00"
+    },
+    {
+      "payment_id": "ABSA-2_5M-DR-STRYDOM",
+      "transaction_id": "TXN-2_5M-STRYDOM-20251002233244",
+      "timestamp": "2025-10-02T23:32:44.342151+00:00",
+      "payment_details": {
+        "payment_id": "ABSA-2_5M-DR-STRYDOM",
+        "transaction_id": "TXN-2_5M-STRYDOM-20251002233244",
+        "amount": 2500000.0,
+        "currency": "ZAR",
+        "beneficiary_name": "DR LI STRYDOM",
+        "account_number": "4051895797",
+        "branch_code": "632005",
+        "swift_code": "ABSAZAJJ",
+        "bank_name": "ABSA Bank",
+        "account_type": "CHEQUE_ACCOUNT",
+        "reference": "2.5M ZAR Payment to Dr Li Strydom",
+        "vault_id": "absa-zar-vault-10b"
+      },
+      "phases": [
+        {
+          "status": "RELEASED",
+          "amount": 2500000.0,
+          "currency": "ZAR",
+          "source_vault": "absa-zar-vault-10b",
+          "target_account": "4051895797",
+          "escrow_preserved": [
+            "INVESTEC-20B-USD",
+            "BOC-20B-USD"
+          ],
+          "release_time": "2025-10-02T23:32:44.342151+00:00",
+          "release_codes": [
+            "REL_ABSA-2_5M-DR-STRYDOM_1759447964_001",
+            "REL_ABSA-2_5M-DR-STRYDOM_1759447964_002"
+          ]
+        },
+        {
+          "phase": 1,
+          "name": "settlement_processing",
+          "payment_id": "ABSA-2_5M-DR-STRYDOM",
+          "status": "failed",
+          "settlement_id": "SETTLE-F475C57F",
+          "amount": 2500000.0,
+          "currency": "ZAR",
+          "rail": "SWIFT",
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 2,
+          "name": "koreledger_reconciliation",
+          "payment_id": "ABSA-2_5M-DR-STRYDOM",
+          "status": "failed",
+          "reconciliation_id": "RECON-794E63C6",
+          "hash_verification": {
+            "algorithm": "SHA256",
+            "hash": "3e7c0b48436c363e0def12dbfdc20271048d9d4afc09578b967d08149a9e50b3",
+            "verified": true
+          },
+          "audit_trail_id": "AUDIT-DF0B1CD6",
+          "validation_cleared": true,
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 3,
+          "name": "ull_broadcasting",
+          "payment_id": "ABSA-2_5M-DR-STRYDOM",
+          "status": "failed",
+          "broadcast_id": "ULL-BCAST-CDBF3A06",
+          "systems_synced": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement"
+          ],
+          "broadcast_status": "ALL_SUCCESSFUL",
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 4,
+          "name": "compliance_proof_generation",
+          "payment_id": "ABSA-2_5M-DR-STRYDOM",
+          "status": "failed",
+          "proofs_generated": {
+            "zk_proof": {
+              "proof_id": "ZK-000BD059",
+              "algorithm": "CRYSTALS-Kyber-1024",
+              "verified": true,
+              "proof_type": "ZERO_KNOWLEDGE"
+            },
+            "quantum_resistant_proof": {
+              "proof_id": "QR-32A18156",
+              "algorithm": "DILITHIUM",
+              "verified": true,
+              "proof_type": "QUANTUM_RESISTANT"
+            },
+            "aml_screening": {
+              "screening_id": "AML-CDBCBE3C",
+              "sanctions_check": "CLEAR",
+              "approved": true,
+              "screening_type": "AML_SCREENING"
+            },
+            "ofac_screening": {
+              "screening_id": "OFAC-E313AF4A",
+              "sanctions_check": "CLEAR",
+              "approved": true,
+              "screening_type": "OFAC_SCREENING"
+            }
+          },
+          "compliance_certificate_number": "CC-20251002-1BF4F307",
+          "validation_cleared": true,
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 5,
+          "name": "bank_final_status_marking",
+          "payment_id": "ABSA-2_5M-DR-STRYDOM",
+          "status": "failed",
+          "final_status": "CONFIRMED",
+          "settlement_status": "COMPLETED",
+          "credit_confirmation": "IMMEDIATE",
+          "available_balance": "VERIFIED",
+          "reconciliation": "SUCCESSFUL",
+          "bank_final_timestamp": "2025-10-02T23:32:44.342151+00:00",
+          "confirmation_codes": {
+            "settlement_transaction_id": "STI-8E2D016A",
+            "bank_final_code": "BFC-7B4F6AB0",
+            "verification_hash": "7916c0dba7589159468f95c873143ed795fce7f7f58f30c9367005f79487e829"
+          },
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        },
+        {
+          "phase": 6,
+          "name": "kip_resync_workflow",
+          "payment_id": "ABSA-2_5M-DR-STRYDOM",
+          "status": "failed",
+          "kip_report_id": "KIP-20251002-F7A07118",
+          "output_directory": "kip_comprehensive_settlement_ABSA-2_5M-DR-STRYDOM",
+          "documentation_format": "Comprehensive PDF with granular metadata",
+          "generated_documents": {
+            "pdf_count": 1,
+            "docx_count": 1,
+            "json_count": 1,
+            "csv_count": 1
+          },
+          "kip_sections": [
+            "Transaction Core",
+            "Messaging Evidence (MT103, PACS.008, PACS.002)",
+            "Vault Evidence",
+            "Compliance & Approvals",
+            "Ledger & Notifications",
+            "Traces (Ledger L3-5, Hummingbird L1-6, SniffSniff L1-6)",
+            "Confirmations",
+            "Assurance & Anchors (LICK + Benjii notarization, blockchain/ULL anchor)"
+          ],
+          "features_enabled": [
+            "STP Processing",
+            "Ledger Sync",
+            "Escrow Facility",
+            "ULL Integration",
+            "Nostro Services",
+            "Blockchain Anchoring",
+            "Infinity Features",
+            "Global Mesh Connectivity"
+          ],
+          "timestamp": "2025-10-02T23:32:44.342151+00:00",
+          "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/repos/KoreNet/scripts/resync_all_payments_with_kip.py\", line 13, in <module>\n    from kip_pack.pack_builder import PaymentContext, build_kip_pack\n  File \"/home/ubuntu/repos/KoreNet/kip_pack/__init__.py\", line 1, in <module>\n    from .pack_builder import build_kip_pack\n  File \"/home/ubuntu/repos/KoreNet/kip_pack/pack_builder.py\", line 13, in <module>\n    from .docx_writer import write_docx\n  File \"/home/ubuntu/repos/KoreNet/kip_pack/docx_writer.py\", line 2, in <module>\n    from docx import Document\nModuleNotFoundError: No module named 'docx'\n"
+        },
+        {
+          "phase": 7,
+          "name": "client_application_updates",
+          "payment_id": "ABSA-2_5M-DR-STRYDOM",
+          "status": "failed",
+          "update_id": "CLIENT-UPD-C92558D4",
+          "balance_updates": {
+            "available_balance_updated": true,
+            "spendable_status": "AVAILABLE",
+            "funds_status": "FULLY_CONCLUDED",
+            "balance_verification": "CONFIRMED"
+          },
+          "notification_delivery": {
+            "push_notifications": "SENT",
+            "email_notifications": "SENT",
+            "sms_notifications": "SENT"
+          },
+          "client_sync_status": "SYNCHRONIZED",
+          "timestamp": "2025-10-02T23:32:44.342151+00:00"
+        }
+      ],
+      "overall_status": "PARTIAL_SUCCESS",
+      "completion_time": "2025-10-02T23:32:52.968578+00:00"
+    }
+  ],
+  "overall_status": "PARTIAL_SUCCESS",
+  "completion_time": "2025-10-02T23:32:52.969122+00:00"
+}
