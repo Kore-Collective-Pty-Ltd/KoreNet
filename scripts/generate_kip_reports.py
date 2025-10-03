@@ -25,7 +25,8 @@ kip_workflow = {
         "metadata": {
             "report_id": "KIP_FULL_" + datetime.now().strftime("%Y%m%d_%H%M%S"),
             "generated_by": "KIP-Workflow-Python-Generator",
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            # Replace deprecated utcnow() with timezone-aware now()
+            "timestamp": datetime.now(datetime.UTC).isoformat().replace("+00:00", "Z"),
             "compliance_status": "Approved"
         },
         "documentation": {
