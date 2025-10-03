@@ -247,7 +247,7 @@ class ABSAThreePaymentsSettlement:
             "signers": ["General Benjii", "BW Maiden"]
         }
         
-        success, result = self.execute_api_call_with_lick(
+        success, result = self.execute_api_call_with_jwt(
             "https://api.korenet.cloud/api/transfer/absa-from-vault",
             transfer_request,
             f"ABSA vault-to-account transfer - {payment_data['payment_id']}"
