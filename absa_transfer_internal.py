@@ -12,7 +12,7 @@ from datetime import datetime
 def execute_transfer(transfer_data):
     """Execute ABSA transfer using internal cluster API"""
     
-    conn = http.client.HTTPConnection("api-gateway-enhanced.korenet-prod.svc.cluster.local", 80)
+    conn = http.client.HTTPConnection("korenet-api.korenet-prod.svc.cluster.local", 8080)
     
     headers = {
         'Content-Type': 'application/json',
