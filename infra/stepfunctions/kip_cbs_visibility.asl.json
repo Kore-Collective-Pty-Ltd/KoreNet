@@ -1,0 +1,99 @@
+{
+	"Comment": "KIP-CBS Visibility Workflow",
+	"StartAt": "PostCustomerHard",
+	"States": {
+		"PostCustomerHard": {
+			"Type": "Task",
+			"Resource": "arn:aws:lambda:us-east-1:123456789012:function:postCustomerHard",
+			"Next": "WaitForHardPosted",
+			"Retry": [
+				{
+					"ErrorEquals": ["States.TaskFailed"],
+					"IntervalSeconds": 5,
+					"MaxAttempts": 3,
+					"BackoffRate": 2
+				}
+			]
+		},
+		"WaitForHardPosted": {
+			"Type": "Wait",
+			"Seconds": 30,
+			"Next": "CheckHardPosted"
+		},
+		"CheckHardPosted": {
+			"Type": "Task",
+			"Resource": "arn:aws:lambda:us-east-1:123456789012:function:checkEvent",
+			"Parameters": {
+				"eventType": "cbs.customer_posting.hard_posted",
+				"correlation.$": "$.pid + ':' + $.uetr"
+			},
+			"Next": "RequestProjectionUpdate",
+			"Catch": [
+				{
+					"ErrorEquals": ["EventNotFound"],
+					"Next": "HardPostTimeout"
+				}
+			]
+		},
+		"RequestProjectionUpdate": {
+			"Type": "Task",
+			"Resource": "arn:aws:lambda:us-east-1:123456789012:function:requestProjectionUpdate",
+			"Next": "WaitForProjectionUpdated"
+		},
+		"WaitForProjectionUpdated": {
+			"Type": "Wait",
+			"Seconds": 30,
+			"Next": "CheckProjectionUpdated"
+		},
+		"CheckProjectionUpdated": {
+			"Type": "Task",
+			"Resource": "arn:aws:lambda:us-east-1:123456789012:function:checkEvent",
+			"Parameters": {
+				"eventType": "cbs.balance_projection.updated",
+				"correlation.$": "$.pid + ':' + $.uetr"
+			},
+			"Next": "ClearAdminHolds",
+			"Catch": [
+				{
+					"ErrorEquals": ["EventNotFound"],
+					"Next": "ProjectionTimeout"
+				}
+			]
+		},
+		"ClearAdminHolds": {
+			"Type": "Task",
+			"Resource": "arn:aws:lambda:us-east-1:123456789012:function:clearAdminHolds",
+			"Next": "EmitAvailableConfirmed"
+		},
+		"EmitAvailableConfirmed": {
+			"Type": "Task",
+			"Resource": "arn:aws:lambda:us-east-1:123456789012:function:emitEvent",
+			"Parameters": {
+				"type": "cbs.customer_visible.available_confirmed",
+				"payload.$": "$"
+			},
+			"End": true
+		},
+		"HardPostTimeout": {
+			"Type": "Task",
+			"Resource": "arn:aws:lambda:us-east-1:123456789012:function:handleTimeout",
+			"Parameters": {
+				"reason": "Hard post timeout",
+				"pid.$": "$.pid",
+				"uetr.$": "$.uetr"
+			},
+			"End": true
+		},
+		"ProjectionTimeout": {
+			"Type": "Task",
+			"Resource": "arn:aws:lambda:us-east-1:123456789012:function:handleTimeout",
+			"Parameters": {
+				"reason": "Projection update timeout",
+				"pid.$": "$.pid",
+				"uetr.$": "$.uetr"
+			},
+			"End": true
+		}
+	}
+}
+

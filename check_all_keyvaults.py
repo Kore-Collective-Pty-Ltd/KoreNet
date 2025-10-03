@@ -12,6 +12,7 @@ WARNING / TODO:
 import os
 import json
 import requests
+from typing import Optional
 
 def get_azure_access_token():
     """Get Azure access token using service principal"""
@@ -143,10 +144,11 @@ def test_jwt_candidates(jwt_candidates):
         }
         
         try:
-            # WARNING: calling production API for auth testing. Prefer dev/staging or
-            # internal gRPC test endpoints. Do not run in production with real secrets.
-            response = requests.get('https://api.korenet.cloud/api/Transfer/test-auth', 
-                                  headers=headers, timeout=10)
+        # WARNING: calling production API for auth testing. Prefer dev/staging or
+        # internal gRPC test endpoints. Do not run in production with real secrets.
+        api_base = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api"
+        response = requests.get(f"{api_base}/Transfer/test-auth", 
+                      headers=headers, timeout=10)
             print(f"  Bearer token test: {response.status_code}")
             
             if response.status_code == 200:
@@ -181,7 +183,7 @@ if __name__ == "__main__":
             
             try:
                 # WARNING: this will attempt a production crypto transfer. Use caution.
-                response = requests.post('https://api.korenet.cloud/api/Transfer/crypto-transfer', 
+                response = requests.post(f"{api_base}/Transfer/crypto-transfer", 
                                        json=btc_payload, headers=working_headers, timeout=120)
                 print(f"BTC Transfer: {response.status_code}")
                 print(f"Response: {response.text}")

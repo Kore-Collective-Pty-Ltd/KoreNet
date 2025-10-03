@@ -25,7 +25,9 @@ async function main() {
     
     const KoreStable = await ethers.getContractFactory("KoreStable");
     const koreStable = await KoreStable.deploy(
-        deployer.address, // initial owner
+        "KoreStable", // name
+        "KORE", // symbol
+        18, // decimals
         ethers.parseEther("1000000"), // initial supply (1M tokens)
         ethers.parseEther("100000000") // max supply (100M tokens)
     );
@@ -112,10 +114,8 @@ async function main() {
     await splitForwarder.setMinForwardAmount(1000);
     console.log("✅ Minimum forward amount set");
     
-    // Grant minter role to deployer for KoreStable
-    const MINTER_ROLE = await koreStable.MINTER_ROLE();
-    await koreStable.grantRole(MINTER_ROLE, deployer.address);
-    console.log("✅ Minter role granted to deployer");
+    // Set deployer as authorized minter for KoreStable (deployer is already authorized in constructor)
+    console.log("✅ Deployer already authorized as KoreStable minter");
     
     // Configure MasterWallet
     await masterWallet.setAuthorizedMinter(deployer.address, true);
@@ -144,7 +144,7 @@ async function main() {
     const tokenName = await koreStable.name();
     const tokenSymbol = await koreStable.symbol();
     const totalSupply = await koreStable.totalSupply();
-    const maxSupply = await koreStable.maxSupply();
+    const maxSupply = await koreStable.maxTotalSupply();
     
     console.log("\n💰 Token Configuration:");
     console.log(`   Name: ${tokenName}`);
@@ -158,11 +158,11 @@ async function main() {
     
     console.log("\n💸 Split Configuration:");
     console.log(`   Recipients: ${recipientCount}`);
-    console.log(`   Total BPS: ${totalBPS} (${totalBPS / 100}%)`);
+    console.log(`   Total BPS: ${totalBPS} (${Number(totalBPS) / 100}%)`);
     
     for (let i = 0; i < recipientCount; i++) {
         const recipient = await splitForwarder.getRecipient(i);
-        console.log(`   ${i + 1}. ${recipient.name}: ${recipient.bps / 100}% (${recipient.addr})`);
+        console.log(`   ${i + 1}. ${recipient.name}: ${Number(recipient.bps) / 100}% (${recipient.addr})`);
     }
     
     // Verify MasterWallet configuration

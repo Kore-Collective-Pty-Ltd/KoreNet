@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Execute R20M ZAR FIToFI Customer Credit Transfer to BFJ CONSULTING at First National Bank
-Real settlement from KORENET-INF01-ZAR20M-20250813 to BFJ CONSULTING account 62749749795
+Execute R20M ZAR FIToFI Customer Credit Transfer to BW MAIDEN at Wise
+Real settlement from KORENET-INF01-ZAR20M-20250813 to BW MAIDEN account GB77TRWI23147050928568
 Using PACS webhook endpoint that bypassed authentication successfully in previous settlements
 """
 
@@ -21,7 +21,7 @@ SETTLEMENT_DATA = {
     "amount": 20000000.00,  # R20M ZAR
     "currency": "ZAR",
     "debtorBIC": "KORENETVXXX",
-    "creditorBIC": "FIRNZAJJ",
+    "creditorBIC": "TRWIGB2LXXX",
     "creationDateTime": "2025-08-13T14:50:00Z",
     "priority": "HIGH",
     "settlementRail": "SWIFT",
@@ -36,13 +36,13 @@ DEBTOR_INFO = {
 }
 
 CREDITOR_INFO = {
-    "name": "BFJ CONSULTING",
-    "address": "First National Bank South Africa",
-    "city": "South Africa",
-    "state": "ZA",
+    "name": "BW MAIDEN",
+    "address": "Wise Payments Limited, London",
+    "city": "London",
+    "state": "GB",
     "postalCode": "",
-    "country": "ZA",
-    "accountId": "62749749795"
+    "country": "GB",
+    "accountId": "GB77TRWI23147050928568"
 }
 
 REQUIRED_SIGNERS = [
