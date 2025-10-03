@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,INVESTEC-NOSTRO-7763D52B
+transaction_core,uetr,f5b49bfe-8390-4dd4-a136-83340eb75a44
+transaction_core,trn,PAY-20251002-0001
+transaction_core,amount,"USD 5,000,000.00"
+transaction_core,beneficiary,Global Release Beneficiary
+transaction_core,beneficiary_account,1234567890
+transaction_core,risk_classification,domestic
+vault_evidence,certificate_hash,CC-20251002-EEBC83
+vault_evidence,settlement_tx_id,KESF-20251002-88237773
+compliance,certificate,CC-20251002-EEBC83
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-TXN-28F20418-A3C1
+assurance,release_id,REL-20251002231127
+assurance,verification_hash,9d05e526175ef96406ad6e09b25b87bb3b9017c544a0b22de43af263bcce503f
