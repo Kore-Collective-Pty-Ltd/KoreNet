@@ -1,20 +1,26 @@
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 WORKDIR /app
-EXPOSE 80
-EXPOSE 443
-EXPOSE 50051
+EXPOSE 8080
+EXPOSE 8443
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["CardProcessor.Module/CardProcessor.Module.csproj", "CardProcessor.Module/"]
-COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-RUN dotnet restore "CardProcessor.Module/CardProcessor.Module.csproj"
+
+# Copy project files
+COPY ["*.csproj", "./"]
+COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+
+# Restore dependencies
+RUN dotnet restore
+
+# Copy source files
 COPY . .
-WORKDIR "/src/CardProcessor.Module"
-RUN dotnet build "CardProcessor.Module.csproj" -c Release -o /app/build
+
+# Build
+RUN dotnet build "*.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "CardProcessor.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "*.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
