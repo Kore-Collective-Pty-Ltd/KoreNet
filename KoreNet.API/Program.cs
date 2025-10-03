@@ -79,6 +79,7 @@ builder.Services.AddSingleton<LICK.Module.Abstractions.IConsensusGammaProvider, 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IQuantumComplianceSigmaProvider, LICK.Module.Services.DefaultQuantumComplianceSigmaProvider>();
 builder.Services.Configure<Common.Fabric.Configuration.ULLSettings>(builder.Configuration.GetSection("ULL"));
 
+builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusServiceStub>();
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
 builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 
@@ -373,6 +374,7 @@ builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementSer
 builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProvider>();
 builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
 
+builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusServiceStub>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
@@ -715,7 +717,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     timestamp = DateTime.UtcNow,
-    version = "4.5.3",
+    version = "7.7.7",
     environment = app.Environment.EnvironmentName
 }));
 
@@ -734,7 +736,7 @@ app.MapGet("/health/live", () => Results.Ok(new
 app.MapGet("/api/info", () => Results.Ok(new
 {
     service = "KoreNet.API",
-    version = "4.5.3",
+    version = "7.7.7",
     domains = new[] { "hooks.korenet.cloud", "api.korenet.cloud" },
     timestamp = DateTime.UtcNow
 }));
