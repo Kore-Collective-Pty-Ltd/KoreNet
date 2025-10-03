@@ -1,0 +1,91 @@
+{
+  "UniversalSettlement": {
+    "metadata": {
+      "schema_version": "1.0",
+      "transaction_type": "CREDIT_TRANSFER",
+      "transaction_id": "EMIRATES-19M-USD-20251003-0001",
+      "timestamp": "2025-10-03T10:54:00Z",
+      "currency": "USD",
+      "amount": 19000000.00
+    },
+    "originator": {
+      "name": "Vale Liquidity Bridge",
+      "account_number": "VALE-LIQUIDITY-BRIDGE",
+      "bank": "KoreNet Settlement System",
+      "jurisdiction": "US"
+    },
+    "beneficiary": {
+      "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "account_number": "AE100340003708501517102",
+      "swift_code": "MEBLAEADXXX",
+      "bank": "Mashreq Bank - Emirates Branch",
+      "jurisdiction": "AE"
+    },
+    "purpose": "Commercial Payment - Emirates Settlement Transfer",
+    "iso20022_layer": {
+      "Document": {
+        "CstmrCdtTrfInitn": {
+          "GrpHdr": {
+            "MsgId": "PACS008_EMIRATES_19M_20251003_0001",
+            "CreDtTm": "2025-10-03T10:54:00Z",
+            "NbOfTxs": "1",
+            "CtrlSum": 19000000.00
+          },
+          "PmtInf": {
+            "PmtInfId": "PMT_EMIRATES_19M_20251003_0001",
+            "PmtMtd": "TRF",
+            "ReqdExctnDt": "2025-10-03",
+            "Dbtr": {
+              "Nm": "Vale Liquidity Bridge"
+            },
+            "DbtrAcct": {
+              "Id": {
+                "Othr": {
+                  "Id": "VALE-LIQUIDITY-BRIDGE"
+                }
+              }
+            },
+            "CdtTrfTxInf": {
+              "PmtId": {
+                "EndToEndId": "E2E_EMIRATES_19M_20251003_0001",
+                "TxId": "EMIRATES-19M-USD-20251003-0001"
+              },
+              "Amt": {
+                "InstdAmt": {
+                  "Ccy": "USD",
+                  "value": 19000000.00
+                }
+              },
+              "Cdtr": {
+                "Nm": "KHADIJA ISLAM PERFUME TRADING L.L.C"
+              },
+              "CdtrAcct": {
+                "Id": {
+                  "IBAN": "AE100340003708501517102"
+                }
+              },
+              "CdtrAgt": {
+                "FinInstnId": {
+                  "Nm": "Mashreq Bank - Emirates Branch",
+                  "BIC": "MEBLAEADXXX"
+                }
+              },
+              "RmtInf": {
+                "Ustrd": "Commercial Payment - Emirates Settlement Transfer - KoreNet Universal Settlement System"
+              }
+            }
+          }
+        }
+      }
+    },
+    "execution_layer": {
+      "transfer_type": "INTERNATIONAL_SWIFT",
+      "settlement_rail": "SWIFT",
+      "priority": "INSTITUTIONAL_HIGH",
+      "flash_settlement": true,
+      "t_plus_zero": true,
+      "compliance_level": "ENHANCED_INSTITUTIONAL",
+      "status": "READY"
+    }
+  }
+}
