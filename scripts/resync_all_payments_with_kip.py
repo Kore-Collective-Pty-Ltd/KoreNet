@@ -12,7 +12,7 @@ from requests import Session
 from requests.exceptions import RequestException
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+API_BASE_URL = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api/v1"
 OUT_DIR = os.getenv("KIP_OUT_DIR", "kip_out_resync")
 DEFAULT_BANK_STYLE = os.getenv("KIP_BANK_STYLE", "hsbc_hk")
 DEFAULT_LAYOUT = os.getenv("KIP_LAYOUT", "full")
@@ -255,9 +255,9 @@ def _payment_to_ctx(p: Dict[str, Any]) -> PaymentContext:
     except Exception:
         amount = 0.0
     ccy = _coerce_str(p.get("currency") or p.get("ccy") or "USD")
-    sender_bic = _coerce_str(p.get("senderBic") or p.get("sender_bic") or p.get("debtor_bic") or "KORENETVXXX")
+    sender_bic = _coerce_str(p.get("senderBic") or p.get("sender_bic") or p.get("debtor_bic") or "INVEZAJJ")
     receiver_bic = _coerce_str(p.get("receiverBic") or p.get("receiver_bic") or p.get("creditor_bic") or "KORENETVXXX")
-    ordering = _coerce_str(p.get("orderingCustomer") or p.get("debtor_name") or p.get("fromName") or "Kore Treasury")
+    ordering = _coerce_str(p.get("orderingCustomer") or p.get("debtor_name") or p.get("fromName") or "MARJORIE BINGHAM - INVESTEC NOSTRO")
     beneficiary_name = _coerce_str(p.get("beneficiaryName") or p.get("creditor_name") or p.get("toName") or "Unknown Beneficiary")
     beneficiary_account = _coerce_str(p.get("beneficiaryAccount") or p.get("creditor_account") or p.get("toAccount") or "0000000000")
     kore_id = _coerce_str(p.get("koreId") or p.get("kore_id") or os.getenv("DEFAULT_KORE_ID", "KORE-TXN-AAAA1111-BBBB"))
@@ -306,7 +306,7 @@ def resync_all(out_dir: str = OUT_DIR, layout: str = DEFAULT_LAYOUT, page_size: 
     if transport is None:
         transport = os.getenv("RESYNC_TRANSPORT", "grpc")
     if grpc_url is None:
-        grpc_url = os.getenv("FABRIC_GRPC_URL") or os.getenv("SENTINEL_GRPC_URL", "fabric.korenet.cloud:443")
+        grpc_url = os.getenv("FABRIC_GRPC_URL") or os.getenv("SENTINEL_GRPC_URL") or os.getenv("FABRIC_KORE_GRPC_URL") or os.getenv("SENTINEL_GRPC_URL", "fabric.korenet.cloud:443")
     payments = _fetch_all_payments_transport(transport, grpc_url, page_size=page_size, since=since, until=until)
     results: Dict[str, Any] = {"count": 0, "skipped": 0, "packs": []}
     for p in payments:

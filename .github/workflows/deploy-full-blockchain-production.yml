@@ -240,7 +240,7 @@ jobs:
             --set stablecoin.enabled=true \
             --set koredoctor.enabled=true \
             --set paylockx-monitor.enabled=true \
-            --set stripe-webhook.enabled=true \
+            --set stripehook.enabled=true \
             --set watchdog.enabled=true \
             --set doctor.enabled=true \
             --set explorer.enabled=true \

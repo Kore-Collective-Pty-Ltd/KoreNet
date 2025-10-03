@@ -3,20 +3,20 @@ kind: Deployment
 metadata:
   creationTimestamp: null
   labels:
-    app: treasury-module
-  name: treasury-module
+    app: treasury
+  name: treasury
   namespace: korenet
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: treasury-module
+      app: treasury
   strategy: {}
   template:
     metadata:
       creationTimestamp: null
       labels:
-        app: treasury-module
+        app: treasury
     spec:
       containers:
       - image: korenetsacr.azurecr.io/korenet:7.7.7/api:7.7.7

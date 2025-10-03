@@ -90,6 +90,7 @@ builder.Services.AddScoped<IBondManagementService, BondManagementService>();
 builder.Services.AddScoped<IBinanceRegistryService, BinanceRegistryService>();
 builder.Services.AddScoped<ILloydsInsuranceService, LloydsInsuranceService>();
 builder.Services.AddScoped<IPdfCertificateService, PdfCertificateService>();
+builder.Services.AddScoped<ISwiftMessageService, SwiftMessageService>();
 
 builder.Services.AddHostedService<ULLSchedulerHostedService>();
 
@@ -291,7 +292,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
 builder.Services.AddScoped<KoreNet.API.Services.IAbsaApiService, KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
-builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdService>();
+builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdDisplayService>();
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
@@ -338,6 +339,9 @@ builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>();
 builder.Services.AddScoped<KoreGuard.Module.Services.IAiFraudDetectionService, KoreGuard.Module.Services.AiFraudDetectionService>();
+
+builder.Services.AddSingleton<KoreNet.API.Services.ISignaturePolicy, KoreNet.API.Services.SignaturePolicy>();
+builder.Services.AddSingleton<KoreNet.API.Services.IReleaseGuardService, KoreNet.API.Services.ReleaseGuardService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.IZimbabweNostroService, KoreNet.API.Services.ZimbabweNostroService>();
 
@@ -469,6 +473,13 @@ builder.Services.AddScoped(provider =>
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
 });
+builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
+    return new Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
+});
+
+
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

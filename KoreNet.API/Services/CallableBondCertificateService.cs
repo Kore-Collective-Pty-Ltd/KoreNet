@@ -36,12 +36,7 @@ namespace KoreNet.API.Services
             _koreIdService = koreIdService;
             _auditTrail = auditTrail;
             _verificationCache = verificationCache;
-
-        public CallableBondCertificateService(IKoreIdService koreIdService, IAuditTrail auditTrail)
-        {
-            _koreIdService = koreIdService;
-            _auditTrail = auditTrail;
-        }
+        }
 
         public async Task<string> GenerateLWDixonFormatCertificateAsync(string bondId, decimal bondAmount, string currency, string beneficiaryName, string bankName, string accountNumber, string branchCode, string swiftCode = "")
         {
@@ -49,14 +44,12 @@ namespace KoreNet.API.Services
             var issueDate = DateTime.UtcNow;
             var maturityDate = issueDate.AddYears(10);
             var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
-            var insurancePolicyId = Guid.NewGuid().ToString();
             var transferId = $"ABSA-{issueDate:yyyyMMdd}-{bondId[..8].ToUpper()}";
             var certificateHash = bondId.Replace("-", "")[..32];
             var absaVaultId = "12345678-1234-5678-9abc-123456789012";
 
             await _auditTrail.LogAsync("lw_dixon_format_certificate_generated", new
-            {
-            await _auditTrail.LogAsync("lw_dixon_format_certificate_generated", new { 
+            {
                 certificateNumber,
                 bondId,
                 beneficiaryName,
@@ -219,7 +212,6 @@ Lookup: https://www.binance.com/
             var issueDate = DateTime.UtcNow;
             var maturityDate = issueDate.AddYears(10);
             var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
-            var insurancePolicyId = Guid.NewGuid().ToString();
             var transferId = $"ABSA-{issueDate:yyyyMMdd}-{bondId[..8].ToUpper()}";
             var certificateHash = bondId.Replace("-", "")[..32];
             var absaVaultId = "12345678-1234-5678-9abc-123456789012";
@@ -228,8 +220,6 @@ Lookup: https://www.binance.com/
             var walletAddress = $"0x{bondId.Replace("-", "")[8..48]}";
             var koreId = $"KID-{beneficiaryName.Replace(" ", "").ToUpper()}-{issueDate:yyyyMMdd}";
 
-            await _auditTrail.LogAsync("non_lloyds_format_certificate_generated", new
-            {
             await _auditTrail.LogAsync("non_lloyds_format_certificate_generated", new { 
                 certificateNumber,
                 bondId,
