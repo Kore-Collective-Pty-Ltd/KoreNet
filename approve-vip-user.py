@@ -3,8 +3,15 @@
 import requests
 import json
 import sys
+import os
 
-BASE_URL = "https://api.korenet.cloud/api"
+BASE_URL = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud"
+
+TOKEN = os.getenv("KORE_API_KEY") or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+
+if not TOKEN:
+    print("Missing KORE_API_KEY or KORENET_PROD_TOKEN or JWT_BEARER; set env and retry")
+    # do not exit here to allow import in tests; functions will check token
 
 def approve_vip_user(user_id):
     """Approve VIP user for vault access"""
@@ -15,6 +22,7 @@ def approve_vip_user(user_id):
     
     headers = {
         "Content-Type": "application/json",
+        "Authorization": f"Bearer {TOKEN}" if TOKEN else ""
     }
     
     try:

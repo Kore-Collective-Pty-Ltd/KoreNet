@@ -147,7 +147,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
         string memory hashString = _bytesToHexString(abi.encodePacked(metadataHash));
         require(!_metadataExists[hashString], "MasterWallet: metadata already exists");
         
-        ++_tokenIdCounter;
+        _tokenIdCounter++;
         uint256 tokenId = _tokenIdCounter;
         
         // Store metadata and hash
@@ -219,7 +219,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
             string memory hashString = _bytesToHexString(abi.encodePacked(metadataHash));
             require(!_metadataExists[hashString], "MasterWallet: duplicate metadata in batch");
             
-            ++_tokenIdCounter;
+            _tokenIdCounter++;
             uint256 tokenId = _tokenIdCounter;
             tokenIds[i] = tokenId;
             
@@ -236,8 +236,8 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
             tokenWallets[tokenId] = to;
             
             // Generate and set token URI
-            string memory batchTokenURI = _generateTokenURI(tokenId, metadataJson);
-            _setTokenURI(tokenId, batchTokenURI);
+            string memory generatedTokenURI = _generateTokenURI(tokenId, metadataJson);
+            _setTokenURI(tokenId, generatedTokenURI);
         }
         
         // Update wallet info
@@ -438,31 +438,35 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
     /**
      * @dev Custom burn function with metadata cleanup
      */
-    function _burnWithCleanup(uint256 tokenId) internal {
-        // Clean up metadata before burning
-        delete _tokenMetadata[tokenId];
-        delete _metadataHashes[tokenId];
+    function _update(address to, uint256 tokenId, address auth) internal override returns (address) {
+        address from = _ownerOf(tokenId);
         
-        // Update wallet tracking
-        address tokenWallet = tokenWallets[tokenId];
-        if (tokenWallet != address(0)) {
-            wallets[tokenWallet].tokenCount--;
+        // Handle burn case (to == address(0))
+        if (to == address(0) && from != address(0)) {
+            // Clean up metadata
+            delete _tokenMetadata[tokenId];
+            delete _metadataHashes[tokenId];
             
-            // Remove from wallet tokens array
-            uint256[] storage tokens = walletTokens[tokenWallet];
-            for (uint256 i = 0; i < tokens.length; i++) {
-                if (tokens[i] == tokenId) {
-                    tokens[i] = tokens[tokens.length - 1];
-                    tokens.pop();
-                    break;
+            // Update wallet tracking
+            address tokenWallet = tokenWallets[tokenId];
+            if (tokenWallet != address(0)) {
+                wallets[tokenWallet].tokenCount--;
+                
+                // Remove from wallet tokens array
+                uint256[] storage tokens = walletTokens[tokenWallet];
+                for (uint256 i = 0; i < tokens.length; i++) {
+                    if (tokens[i] == tokenId) {
+                        tokens[i] = tokens[tokens.length - 1];
+                        tokens.pop();
+                        break;
+                    }
                 }
+                
+                delete tokenWallets[tokenId];
             }
-            
-            delete tokenWallets[tokenId];
         }
         
-        // Finally burn the token
-        _burn(tokenId);
+        return super._update(to, tokenId, auth);
     }
 
     function tokenURI(uint256 tokenId) public view override(ERC721, ERC721URIStorage) returns (string memory) {

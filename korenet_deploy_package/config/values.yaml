@@ -866,7 +866,7 @@ fabric-data:
 
 
 
-treasury-module:
+treasury:
 
   enabled: true
 
@@ -904,7 +904,7 @@ treasury-module:
 
 
 
-koreid-module:
+koreid:
 
   enabled: true
 
@@ -942,7 +942,7 @@ koreid-module:
 
 
 
-korevalues-module:
+korevalues:
 
   enabled: true
 
@@ -980,7 +980,7 @@ korevalues-module:
 
 
 
-lick-module:
+lick:
 
   enabled: true
 

@@ -52,7 +52,7 @@ jobs:
           else
             if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
               NAMES=$(find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d -printf '%f\n' \
-                | tr '[:upper:]' '[:lower:]' | sed 's/-module//g' | sort -u)
+                | tr '[:upper:]' '[:lower:]' | sort -u)
               NAMES_JSON=$(printf "%s\n" "${NAMES}" | jq -R . | jq -s .)
             else
               NAMES_JSON="[]"
@@ -171,7 +171,7 @@ jobs:
             echo "::warning::Umbrella chart dir not found at ${UMBRELLA_DIR}"
           fi
 
-  deploy-modules:
+  deploy:
     runs-on: ubuntu-latest
     needs: [deploy-umbrella, plan-charts]
     strategy:
@@ -216,7 +216,7 @@ jobs:
 
   post-checks:
     runs-on: ubuntu-latest
-    needs: [deploy-umbrella, deploy-modules]
+    needs: [deploy-umbrella, deploy]
     steps:
       - name: Set AKS context
         uses: azure/aks-set-context@v4

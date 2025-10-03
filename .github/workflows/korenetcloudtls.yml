@@ -16,13 +16,17 @@ on:
         required: true
         default: "korenet-kv"
       certificateSecretName:
-        description: "Key Vault certificate (secret) name"
+        description: "Key Vault certificate (secret or certificate) name"
         required: true
         default: "korenetcloud2a355947-4abf-421a-88e0-80df83a72a94"
       k8sTlsSecretName:
         description: "K8s TLS secret name to create/update in each namespace"
         required: true
         default: "korenetcloud-tls"
+      ingressClassName:
+        description: "Optional ingressClassName filter (e.g., nginx). Blank = all."
+        required: false
+        default: ""
       namespaceFilter:
         description: "Optional space-separated list of namespaces to target (blank = all with Ingress)"
         required: false
@@ -35,7 +39,6 @@ on:
         description: "Parallel workers for Ingress patching"
         required: false
         default: "6"
-
   schedule:
     - cron: "17 2 * * *"  # 02:17 UTC daily
 
@@ -75,17 +78,15 @@ jobs:
 
       - name: Install CLI tools
         run: |
+          set -euo pipefail
           kubectl version --client
-          jq --version || (sudo apt-get update && sudo apt-get install -y jq)
+          command -v jq >/dev/null || (sudo apt-get update && sudo apt-get install -y jq)
           openssl version
           az version
 
-      - name: Fetch certificate from Key Vault (handles certificate or secret)
+      - name: Fetch certificate from Key Vault (certificate or secret)
         id: pullcert
         shell: bash
-        env:
-          KEYVAULT_NAME: ${{ env.KEYVAULT_NAME }}
-          CERT_SECRET_NAME: ${{ env.CERT_SECRET_NAME }}
         run: |
           set -euo pipefail
           echo "Resolving cert from Key Vault: ${KEYVAULT_NAME}/${CERT_SECRET_NAME}"
@@ -115,14 +116,13 @@ jobs:
             fi
           fi
 
-          ls -l cert.pfx
           test -s cert.pfx || { echo "Downloaded cert.pfx is empty"; exit 1; }
 
-      - name: Convert PFX -> tls.crt / tls.key
+      - name: Convert PFX -> tls.crt / tls.key and verify SANs
         id: convert
         shell: bash
         env:
-          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}  # optional
+          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}  # optional for protected PFX
         run: |
           set -euo pipefail
           echo "Validating PKCS#12 container…"
@@ -132,17 +132,24 @@ jobs:
           fi
 
           if [ -n "${CERT_PFX_PASSWORD:-}" ]; then
-            echo "Converting with PFX password."
             openssl pkcs12 -in cert.pfx -clcerts -nokeys -out tls.crt -passin pass:"$CERT_PFX_PASSWORD"
             openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:"$CERT_PFX_PASSWORD"
           else
-            echo "Converting with NO PFX password."
             openssl pkcs12 -in cert.pfx -clcerts -nokeys -out tls.crt -passin pass:
             openssl pkcs12 -in cert.pfx -nocerts -nodes -out tls.key -passin pass:
           fi
 
           test -s tls.crt && test -s tls.key
-          echo "tls.crt / tls.key generated."
+
+          echo "Checking CN/SANs contain korenet.cloud wildcard or root…"
+          SUBJ="$(openssl x509 -in tls.crt -noout -subject -nameopt RFC2253 || true)"
+          SANS="$(openssl x509 -in tls.crt -noout -ext subjectAltName | tr -d ' ' || true)"
+          echo "Subject: $SUBJ"
+          echo "SANs: $SANS"
+
+          echo "$SUBJ$SANS" | grep -E -qi '(DNS:\*\.korenet\.cloud|DNS:korenet\.cloud)' || {
+            echo "WARNING: Certificate does not appear to include korenet.cloud coverage. Proceeding anyway."
+          }
 
       - name: Determine target namespaces
         id: ns
@@ -150,31 +157,41 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${{ inputs.namespaceFilter }}" ]; then
-            echo "Using namespace filter provided by user."
             echo "${{ inputs.namespaceFilter }}" | tr ' ' '\n' | sed '/^$/d' | sort -u > ns.txt
           else
-            echo "Discovering namespaces that have Ingress resources."
-            kubectl get ingress --all-namespaces -o json \
-              | jq -r '.items[].metadata.namespace' \
-              | sort -u > ns.txt
+            if [ -n "${{ inputs.ingressClassName }}" ]; then
+              kubectl get ingress --all-namespaces -o json \
+                | jq -r '.items[] | select(.spec.ingressClassName=="${{ inputs.ingressClassName }}") | .metadata.namespace' \
+                | sort -u > ns.txt
+            else
+              kubectl get ingress --all-namespaces -o json \
+                | jq -r '.items[].metadata.namespace' \
+                | sort -u > ns.txt
+            fi
           fi
           echo "Namespaces to process:"
-          cat ns.txt
+          cat ns.txt || true
 
-      - name: Create/Update TLS secret in each namespace
+      - name: Create/Update TLS secret in each namespace (soft-fail per namespace)
         if: ${{ inputs.dryRun == false }}
+        continue-on-error: true
         shell: bash
         env:
           K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
         run: |
           set -euo pipefail
+          failures=0
           while read -r NS; do
             [ -z "$NS" ] && continue
             echo "Applying TLS secret '${K8S_TLS_SECRET_NAME}' in namespace: $NS"
-            kubectl create secret tls "${K8S_TLS_SECRET_NAME}" \
-              --cert=tls.crt --key=tls.key -n "$NS" \
-              --dry-run=client -o yaml | kubectl apply -f -
+            if ! kubectl create secret tls "${K8S_TLS_SECRET_NAME}" \
+                 --cert=tls.crt --key=tls.key -n "$NS" \
+                 --dry-run=client -o yaml | kubectl apply -f -; then
+              echo "⚠️  Failed to apply secret in namespace $NS — continuing" >&2
+              failures=$((failures+1))
+            fi
           done < ns.txt
+          echo "Secret apply completed with $failures failure(s)."
 
       - name: DRY RUN — Show secret apply commands
         if: ${{ inputs.dryRun == true }}
@@ -188,59 +205,97 @@ jobs:
             echo "kubectl create secret tls ${K8S_TLS_SECRET_NAME} --cert=tls.crt --key=tls.key -n ${NS} --dry-run=client -o yaml | kubectl apply -f -"
           done < ns.txt
 
-      - name: Patch all Ingresses to use the TLS secret (parallel)
+      - name: Enumerate ingress objects
+        id: list
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > pairs.txt
+          while read -r NS; do
+            [ -z "$NS" ] && continue
+            if [ -n "${{ inputs.ingressClassName }}" ]; then
+              kubectl get ingress -n "$NS" -o json \
+                | jq -r '.items[] | select(.spec.ingressClassName=="${{ inputs.ingressClassName }}") | .metadata.name' \
+                | awk -v ns="$NS" '{print ns, $0}' >> pairs.txt
+            else
+              kubectl get ingress -n "$NS" -o json \
+                | jq -r '.items[].metadata.name' \
+                | awk -v ns="$NS" '{print ns, $0}' >> pairs.txt
+            fi
+          done < ns.txt
+
+          if [ ! -s pairs.txt ]; then
+            echo "No Ingress objects found to patch."
+          else
+            echo "Ingress objects to process:"
+            cat pairs.txt
+          fi
+
+      - name: Patch all Ingresses (append secret if missing) — parallel, soft-fail
         if: ${{ inputs.dryRun == false }}
+        continue-on-error: true
         shell: bash
         env:
           K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
           PATCH_CONCURRENCY: ${{ env.PATCH_CONCURRENCY }}
         run: |
           set -euo pipefail
-          : > pairs.txt
-          while read -r NS; do
-            [ -z "$NS" ] && continue
-            kubectl get ingress -n "$NS" -o json \
-              | jq -r '.items[].metadata.name' \
-              | awk -v ns="$NS" '{print ns, $0}' >> pairs.txt
-          done < ns.txt
-
-          if [ ! -s pairs.txt ]; then
-            echo "No Ingress objects found to patch."
-            exit 0
-          fi
-
-          echo "Patching Ingresses in parallel with ${PATCH_CONCURRENCY:-6} workers…"
+          export K8S_TLS_SECRET_NAME
+          export FAIL_FILE="$(mktemp)"
+          : > "$FAIL_FILE"
           cat pairs.txt \
             | xargs -r -P "${PATCH_CONCURRENCY:-6}" -n 2 bash -c '
               set -euo pipefail
               NS="$1"; ING="$2"
-              echo " - ${NS}/${ING} -> spec.tls[0].secretName='"'"'${K8S_TLS_SECRET_NAME}'"'"'"
-              kubectl patch ingress "$ING" -n "$NS" \
-                --type merge \
-                -p "{\"spec\":{\"tls\":[{\"secretName\":\"'"${K8S_TLS_SECRET_NAME}"'\"}]}}"
-            ' _
+              # Already has the secret?
+              if kubectl get ingress "$ING" -n "$NS" -o json \
+                  | jq -e --arg s "$K8S_TLS_SECRET_NAME" ".spec.tls[]? | select(.secretName==\$s)" >/dev/null; then
+                echo "✓ ${NS}/${ING}: secret already present; skipping"
+                exit 0
+              fi
 
-      - name: DRY RUN — Show parallel patch commands
+              # Build JSONPatch
+              if kubectl get ingress "$ING" -n "$NS" -o json | jq -e ".spec.tls" >/dev/null; then
+                PATCH='\''[
+                  {"op":"add","path":"/spec/tls/-","value":{"secretName":"'"$K8S_TLS_SECRET_NAME"'" }}
+                ]'\''
+              else
+                PATCH='\''[
+                  {"op":"add","path":"/spec/tls","value":[{"secretName":"'"$K8S_TLS_SECRET_NAME"'"}]}
+                ]'\''
+              fi
+
+              echo "→ ${NS}/${ING}: appending secretName=${K8S_TLS_SECRET_NAME}"
+              if ! kubectl patch ingress "$ING" -n "$NS" --type json -p "$PATCH"; then
+                echo "⚠️  Patch failed for ${NS}/${ING}" >&2
+                echo "${NS}/${ING}" >> "$FAIL_FILE"
+              fi
+            ' _
+          fails=$(wc -l < "$FAIL_FILE" || echo 0)
+          echo "Ingress patch completed with ${fails} failure(s)."
+          if [ "$fails" -gt 0 ]; then
+            echo "Failures:"
+            cat "$FAIL_FILE"
+          fi
+
+      - name: DRY RUN — Show JSONPatch commands
         if: ${{ inputs.dryRun == true }}
         shell: bash
         env:
           K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
-          PATCH_CONCURRENCY: ${{ env.PATCH_CONCURRENCY }}
         run: |
           set -euo pipefail
-          : > pairs.txt
-          while read -r NS; do
+          while read -r NS ING; do
             [ -z "$NS" ] && continue
-            kubectl get ingress -n "$NS" -o json \
-              | jq -r '.items[].metadata.name' \
-              | awk -v ns="$NS" '{print ns, $0}' >> pairs.txt
-          done < ns.txt
-
-          if [ ! -s pairs.txt ]; then
-            echo "No Ingress objects found to patch."
-            exit 0
-          fi
-
-          echo "Would patch Ingresses in parallel with ${PATCH_CONCURRENCY:-6} workers…"
-          awk '{printf "kubectl patch ingress %s -n %s --type merge -p " \
-                      "'\''{\"spec\":{\"tls\":[{\"secretName\":\"%s\"}]}}'\''\n", $2, $1, ENVIRON["K8S_TLS_SECRET_NAME"]}' pairs.txt
+            [ -z "$ING" ] && continue
+            if kubectl get ingress "$ING" -n "$NS" -o json \
+                | jq -e --arg s "$K8S_TLS_SECRET_NAME" '.spec.tls[]? | select(.secretName==$s)' >/dev/null; then
+              echo "✓ ${NS}/${ING}: (would skip; already present)"
+            else
+              if kubectl get ingress "$ING" -n "$NS" -o json | jq -e ".spec.tls" >/dev/null; then
+                echo "kubectl patch ingress ${ING} -n ${NS} --type json -p '[{\"op\":\"add\",\"path\":\"/spec/tls/-\",\"value\":{\"secretName\":\"${K8S_TLS_SECRET_NAME}\"}}]'"
+              else
+                echo "kubectl patch ingress ${ING} -n ${NS} --type json -p '[{\"op\":\"add\",\"path\":\"/spec/tls\",\"value\":[{\"secretName\":\"${K8S_TLS_SECRET_NAME}\"}]}]'"
+              fi
+            fi
+          done < pairs.txt

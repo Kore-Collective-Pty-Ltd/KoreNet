@@ -63,33 +63,33 @@ def deploy_module(module_info):
         'Fabric.Common': 'common-fabric',
         'Fabric.Data': 'fabric-data', 
         'Fabric.Core': 'fabric-core',
-        'KoreBridge': 'korebridge-module',
-        'KoreLedger': 'koreledger-module',
-        'KoreChainExplorer': 'korechainexplorer-module',
-        'FlashLoans': 'flashloan-module',
-        'FlashMint': 'flashmint-module',
-        'KoreNow': 'korenow-module',
-        'KoreRouter': 'korerouter-module',
-        'KoreNation': 'korenation-module',
-        'KorePulse': 'korepulse-module',
-        'KoreValues': 'korevalues-module',
-        'KoreVault': 'korevault-module',
-        'KoreVaultDAO': 'korevaultdao-module',
-        'KorePay': 'korepay-module',
+        'KoreBridge': 'korebridge',
+        'KoreLedger': 'koreledger',
+        'KoreChainExplorer': 'korechainexplorer',
+        'FlashLoans': 'flashloan',
+        'FlashMint': 'flashmint',
+        'KoreNow': 'korenow',
+        'KoreRouter': 'korerouter',
+        'KoreNation': 'korenation',
+        'KorePulse': 'korepulse',
+        'KoreValues': 'korevalues',
+        'KoreVault': 'korevault',
+        'KoreVaultDAO': 'korevaultdao',
+        'KorePay': 'korepay',
         'PayLockX': 'paylockx-monitor',
-        'PayBlockX': 'payblockx-module',
-        'Sentinel': 'sentinel-module',
-        'Monitoring': 'monitoring-module',
-        'KoreDoctor': 'koredoctor-module',
-        'KoreGuard': 'koreguard-module',
+        'PayBlockX': 'payblockx',
+        'Sentinel': 'sentinel',
+        'Monitoring': 'monitoring',
+        'KoreDoctor': 'koredoctor',
+        'KoreGuard': 'koreguard',
         'Benjii': 'benjii',
-        'VIP': 'vip-module',
-        'Treasury': 'treasury-module',
-        'Admin': 'admin-module',
-        'Card': 'card-module',
-        'Morrison': 'morrison-module',
-        'SaharaSands': 'saharasands-module',
-        'RRR': 'rrr-module'
+        'VIP': 'vip',
+        'Treasury': 'treasury',
+        'Admin': 'admin',
+        'Card': 'card',
+        'Morrison': 'morrison',
+        'SaharaSands': 'saharasands',
+        'RRR': 'rrr'
     }
     
     if name in chart_name_mappings:
@@ -136,9 +136,9 @@ def deploy_infrastructure_first():
         'rabbitmq',
         'fabric-data',
         'korenet-api',
-        'koreid-module',
-        'korevalues-module',
-        'korepulse-module'
+        'koreid',
+        'korevalues',
+        'korepulse'
     ]
     
     for module_name in infrastructure_modules:
@@ -184,7 +184,7 @@ if __name__ == "__main__":
         print(f"❌ Failed to load modules.json: {e}")
         exit(1)
     
-    infrastructure_modules = {'postgresql', 'redis', 'rabbitmq', 'fabric-data', 'korenet-api', 'koreid-module', 'korevalues-module', 'korepulse-module'}
+    infrastructure_modules = {'postgresql', 'redis', 'rabbitmq', 'fabric-data', 'korenet-api', 'koreid', 'korevalues', 'korepulse'}
     modules_to_deploy = [m for m in modules_data['korenet_modules'] 
                         if m['name'] not in infrastructure_modules]
     

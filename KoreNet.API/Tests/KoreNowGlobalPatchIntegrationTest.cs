@@ -7,14 +7,12 @@ using Xunit;
 
 namespace KoreNet.API.Tests
 {
-    public class KoreNowGlobalPatchIntegrationTest : IClassFixture<TestWebApplicationFactory>
     public class KoreNowGlobalPatchIntegrationTest : IClassFixture<WebApplicationFactory<Program>>
     {
         private readonly WebApplicationFactory<Program> _factory;
         private readonly HttpClient _client;
 
         public KoreNowGlobalPatchIntegrationTest(TestWebApplicationFactory factory)
-        internal KoreNowGlobalPatchIntegrationTest(WebApplicationFactory<Program> factory)
         {
             _factory = factory;
             _client = _factory.CreateClient();
@@ -38,7 +36,6 @@ namespace KoreNet.API.Tests
             Assert.Equal("Montserrat, British West Indies", config.Domicile);
             Assert.Equal("L0004/2018", config.Registration);
             Assert.Equal("250125a1/b231f4e5-840c-0a1b-03e8-001540009abc", config.KoreIdBinding.KoreId);
-            Assert.Equal("KORE-ID:COMMBANK-UK-MT", config.KoreIdBinding.KoreId);
             Assert.Equal("KOREVAULT-MT-13", config.KoreIdBinding.VaultId);
         }
 
@@ -125,8 +122,6 @@ namespace KoreNet.API.Tests
             var response = await _client.PostAsync("/api/korenow/validate-correspondent-account",
                 new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
 
-            var response = await _client.PostAsync("/api/korenow/validate-correspondent-account", 
-                new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
             
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
@@ -149,8 +144,6 @@ namespace KoreNet.API.Tests
             var response = await _client.PostAsync("/api/korenow/validate-correspondent-account",
                 new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
 
-            var response = await _client.PostAsync("/api/korenow/validate-correspondent-account", 
-                new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
             
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
@@ -187,7 +180,6 @@ namespace KoreNet.API.Tests
             var request = new
             {
                 KoreId = "250125a1/b231f4e5-840c-0a1b-03e8-001540009abc",
-                KoreId = "KORE-ID:COMMBANK-UK-MT",
                 Amount = 1000.00m,
                 Currency = "USD",
                 TargetAccount = "123456789"
@@ -196,8 +188,6 @@ namespace KoreNet.API.Tests
             var response = await _client.PostAsync("/api/korenow/process-payment",
                 new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
 
-            var response = await _client.PostAsync("/api/korenow/process-payment", 
-                new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"));
             
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync();
@@ -205,7 +195,6 @@ namespace KoreNet.API.Tests
 
             Assert.True(result.GetProperty("success").GetBoolean());
             Assert.Equal("250125a1/b231f4e5-840c-0a1b-03e8-001540009abc", result.GetProperty("koreId").GetString());
-            Assert.Equal("KORE-ID:COMMBANK-UK-MT", result.GetProperty("koreId").GetString());
             Assert.Equal(1000.00m, result.GetProperty("amount").GetDecimal());
             Assert.Equal("USD", result.GetProperty("currency").GetString());
             Assert.Equal("PROCESSED", result.GetProperty("status").GetString());
@@ -275,7 +264,6 @@ namespace KoreNet.API.Tests
             Assert.NotNull(binding);
             Assert.Equal("Bank of Commonwealth", binding.Entity);
             Assert.Equal("250125a1/b231f4e5-840c-0a1b-03e8-001540009abc", binding.KoreId);
-            Assert.Equal("KORE-ID:COMMBANK-UK-MT", binding.KoreId);
             Assert.Equal("KOREVAULT-MT-13", binding.VaultId);
         }
 
