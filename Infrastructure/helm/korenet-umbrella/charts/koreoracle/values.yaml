@@ -3,7 +3,7 @@ enabled: true
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/koreoracle:7.7.7
+  repository: korenetsacr.azurecr.io/korenet/koreoracle
   pullPolicy: Always
   tag: "7.7.7"
 
@@ -50,7 +50,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenet-api-tls
       hosts:
         - koreoracle.korenet.cloud
 
