@@ -79,6 +79,7 @@ builder.Services.AddSingleton<LICK.Module.Abstractions.IConsensusGammaProvider, 
 builder.Services.AddSingleton<LICK.Module.Abstractions.IQuantumComplianceSigmaProvider, LICK.Module.Services.DefaultQuantumComplianceSigmaProvider>();
 builder.Services.Configure<Common.Fabric.Configuration.ULLSettings>(builder.Configuration.GetSection("ULL"));
 
+builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusServiceStub>();
 builder.Services.AddSingleton<IULLLiquidityService, ULLLiquidityService>();
 builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregationService>();
 
@@ -101,7 +102,7 @@ var hc = builder.Services.AddHealthChecks()
 
 var dbCs = builder.Configuration.GetConnectionString("FabricDb");
 if (!string.IsNullOrWhiteSpace(dbCs))
-    hc.AddSqlServer(dbCs, name: "database");
+    hc.AddNpgSql(dbCs);
 
 var redisCs = builder.Configuration.GetConnectionString("Redis");
 if (!string.IsNullOrWhiteSpace(redisCs))
@@ -664,12 +665,6 @@ app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context)
 {
     context.Items["SkipAuth"] = true;
     await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
-}).AllowAnonymous();
-
-app.MapPost("/api/pacs/webhook", async (HttpContext context) =>
-{
-    context.Items["SkipAuth"] = true;
-    await context.Response.WriteAsync("PACS webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 
 app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
