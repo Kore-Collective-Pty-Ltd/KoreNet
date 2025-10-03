@@ -6,14 +6,17 @@ EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
+COPY ["Tokenization.Module/Tokenization.Module.csproj", "Tokenization.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "Tokenization.Module/Tokenization.Module.csproj"
 COPY . .
-RUN dotnet restore
-RUN dotnet build -c Release -o /app/build
+WORKDIR "/src/Tokenization.Module"
+RUN dotnet build "Tokenization.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish "Tokenization.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "${module}.Module.dll"]
+ENTRYPOINT ["dotnet", "Tokenization.Module.dll"]
