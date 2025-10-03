@@ -2,7 +2,7 @@ api:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet/korevault-services:7.7.7
+    repository: korenetsacr.azurecr.io/korenet/korevault-services
     pullPolicy: Always
     tag: "7.7.7"
   service:
@@ -21,7 +21,7 @@ worker:
   enabled: true
   replicaCount: 1
   image:
-    repository: korenetsacr.azurecr.io/korenet/korevault-services:7.7.7
+    repository: korenetsacr.azurecr.io/korenet/korevault-services
     pullPolicy: Always
     tag: "7.7.7"
   service:
@@ -39,7 +39,7 @@ worker:
 migration:
   enabled: false
   image:
-    repository: korenetsacr.azurecr.io/korenet/korevault-services:7.7.7
+    repository: korenetsacr.azurecr.io/korenet/korevault-services
     pullPolicy: Always
     tag: "7.7.7"
 
@@ -84,7 +84,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenet-api-tls
       hosts:
         - vault.korenet.cloud
 
