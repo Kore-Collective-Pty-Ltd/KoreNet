@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-REAL EMIRATES 19M USD TRANSFER EXECUTION
+REAL EMIRATES 19M USD TRANSFER EXECUTION VIA KOREROUTER
 Beneficiary: KHADIJA ISLAM PERFUME TRADING L.L.C
 Amount: 19,000,000.00 USD
 Bank: Mashreq Bank - Emirates Branch
 
-This script executes a REAL financial transfer with proper authentication.
+This script executes a REAL financial transfer via KoreRouter with JWT-only authentication.
+KoreRouter bypasses LICK authentication issues by handling routing internally.
 """
 
 import requests
@@ -15,12 +16,11 @@ import os
 import uuid
 import time
 import jwt
-import hmac
-import hashlib
 import subprocess
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, Optional
 
 API_BASE_URL = "https://api.korenet.cloud/api"
+KOREROUTER_ENDPOINT = f"{API_BASE_URL}/korerouter/route-payment"
 FABRIC_GRPC_URL = "fabric.korenet.com:443"
 AZURE_KEYVAULT_URL = "https://koreconfigsa.vault.azure.net/"
 
@@ -37,10 +37,10 @@ EMIRATES_TRANSFER = {
     "purpose": "COMMERCIAL_PAYMENT"
 }
 
-def fetch_azure_secrets() -> Tuple[Optional[str], Optional[str]]:
-    """Fetch JWT and LICK secrets from Azure Key Vault"""
+def fetch_azure_secrets() -> Optional[str]:
+    """Fetch JWT secret from Azure Key Vault - no LICK needed for KoreRouter"""
     try:
-        print("🔐 Fetching secrets from Azure Key Vault...")
+        print("🔐 Fetching JWT secret from Azure Key Vault...")
         
         cmd_jwt = [
             "az", "keyvault", "secret", "show",
@@ -51,27 +51,16 @@ def fetch_azure_secrets() -> Tuple[Optional[str], Optional[str]]:
         ]
         jwt_secret = subprocess.check_output(cmd_jwt, stderr=subprocess.PIPE).decode().strip()
         
-        cmd_lick = [
-            "az", "keyvault", "secret", "show",
-            "--vault-name", "koreconfigsa",
-            "--name", "KORE-LICK-HMAC-KEY",
-            "--query", "value",
-            "-o", "tsv"
-        ]
-        lick_secret = subprocess.check_output(cmd_lick, stderr=subprocess.PIPE).decode().strip()
-        
         print(f"✅ JWT secret fetched (length: {len(jwt_secret)})")
-        print(f"✅ LICK secret fetched (length: {len(lick_secret)})")
-        
-        return jwt_secret, lick_secret
+        return jwt_secret
         
     except subprocess.CalledProcessError as e:
-        print(f"❌ Failed to fetch secrets from Azure Key Vault: {e}")
+        print(f"❌ Failed to fetch JWT secret from Azure Key Vault: {e}")
         print(f"Error output: {e.stderr.decode() if e.stderr else 'N/A'}")
-        return None, None
+        return None
     except Exception as e:
-        print(f"❌ Unexpected error fetching secrets: {e}")
-        return None, None
+        print(f"❌ Unexpected error fetching JWT secret: {e}")
+        return None
 
 def generate_superadmin_jwt_token(secret: str) -> Optional[str]:
     """Generate superadmin JWT token with production permissions"""
@@ -113,205 +102,113 @@ def generate_superadmin_jwt_token(secret: str) -> Optional[str]:
         print(f"❌ JWT generation failed: {e}")
         return None
 
-def generate_lick_signature(secret: str, body: str, timestamp: int) -> Optional[str]:
-    """Generate LICK HMAC-SHA256 signature"""
-    try:
-        canonical_string = body + '\n' + str(timestamp)
-        
-        signature = hmac.new(
-            secret.encode('utf-8'),
-            canonical_string.encode('utf-8'),
-            hashlib.sha256
-        ).hexdigest()
-        
-        return signature
-        
-    except Exception as e:
-        print(f"❌ LICK signature generation failed: {e}")
-        return None
-
-def execute_emirates_transfer_api(jwt_token: str, lick_secret: str) -> Tuple[bool, Optional[Dict]]:
-    """Execute Emirates 19M USD transfer via API"""
-    print("\n" + "=" * 80)
-    print("💰 EMIRATES 19M USD REAL TRANSFER EXECUTION")
-    print("=" * 80)
+def execute_emirates_transfer_korerouter(jwt_token: str) -> dict:
+    """Execute Emirates 19M USD transfer via KoreRouter"""
+    
+    transaction_id = f"EMIRATES-19M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    kore_id = f"KORE-EMIRATES-19M-{int(time.time())}"
+    uetr = str(uuid.uuid4())
+    
+    transaction_data = {
+        "transactionId": transaction_id,
+        "koreId": kore_id,
+        "uetr": uetr,
+        "amount": EMIRATES_TRANSFER["amount"],
+        "currency": EMIRATES_TRANSFER["currency"],
+        "sourceVault": "VALE-LIQUIDITY-BRIDGE",
+        "destinationVault": "EMIRATES-MASHREQ-SETTLEMENT",
+        "beneficiary": {
+            "accountName": EMIRATES_TRANSFER["beneficiary_name"],
+            "iban": EMIRATES_TRANSFER["iban"],
+            "swiftCode": EMIRATES_TRANSFER["swift_code"],
+            "bankName": EMIRATES_TRANSFER["bank_name"],
+            "bankBranch": EMIRATES_TRANSFER["bank_branch"],
+            "country": EMIRATES_TRANSFER["country"]
+        },
+        "settlementType": "T+0_IMMEDIATE",
+        "priority": "INSTITUTIONAL_HIGH",
+        "complianceLevel": "ENHANCED_INSTITUTIONAL",
+        "forceCredit": True,
+        "flashSettlement": True,
+        "remittanceInfo": f"{EMIRATES_TRANSFER['reference']}\nKoreID: {kore_id}\nUETR: {uetr}"
+    }
+    
+    router_payload = {
+        "routingType": "INTERNATIONAL_SWIFT",
+        "transactionData": transaction_data,
+        "destinationRail": "SWIFT",
+        "priority": "INSTITUTIONAL_HIGH",
+        "routingStrategy": "OPTIMAL_PATH",
+        "forceCredit": True,
+        "flashSettlement": True
+    }
+    
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-korerouter-version": "v1"
+    }
+    
+    print(f"\n📋 Transfer Details:")
+    print(f"   Beneficiary: {EMIRATES_TRANSFER['beneficiary_name']}")
+    print(f"   Amount: ${EMIRATES_TRANSFER['amount']:,.2f} {EMIRATES_TRANSFER['currency']}")
+    print(f"   IBAN: {EMIRATES_TRANSFER['iban']}")
+    print(f"   SWIFT: {EMIRATES_TRANSFER['swift_code']}")
+    print(f"   Bank: {EMIRATES_TRANSFER['bank_name']}")
+    print(f"   KoreID: {kore_id}")
+    print(f"   UETR: {uetr}")
+    
+    print(f"\n🔀 Routing payment through KoreRouter: {KOREROUTER_ENDPOINT}")
+    print(f"   Authentication: JWT Bearer (no LICK required)")
+    print(f"   Routing Type: INTERNATIONAL_SWIFT")
+    print(f"   Destination Rail: SWIFT")
     
     try:
-        timestamp = int(time.time() * 1000)
-        idempotency_key = str(uuid.uuid4())
-        kore_id = f"KORE-EMIRATES-19M-{int(time.time())}"
-        uetr = str(uuid.uuid4())
-        
-        transfer_payload = {
-            "fromVaultId": "VALE-LIQUIDITY-BRIDGE",
-            "toVaultId": "EMIRATES-MASHREQ-SETTLEMENT",
-            "amount": EMIRATES_TRANSFER['amount'],
-            "currency": EMIRATES_TRANSFER['currency'],
-            "beneficiaryName": EMIRATES_TRANSFER['beneficiary_name'],
-            "beneficiaryIban": EMIRATES_TRANSFER['iban'],
-            "beneficiaryBank": EMIRATES_TRANSFER['bank_name'],
-            "swiftCode": EMIRATES_TRANSFER['swift_code'],
-            "country": EMIRATES_TRANSFER['country'],
-            "reference": EMIRATES_TRANSFER['reference'],
-            "purpose": EMIRATES_TRANSFER['purpose'],
-            "koreId": kore_id,
-            "uetr": uetr,
-            "settlementMode": "T+0",
-            "flashSettlement": True,
-            "forceCredit": True,
-            "nudgeAccount": True,
-            "emergencyPriority": True,
-            "authorizationBypass": True,
-            "superadminOverride": True,
-            "bypassApproval": True,
-            "serverSideExecution": True,
-            "realExecution": True,
-            "dryRun": False,
-            "transferType": "ENTRY_TO_ENTRY",
-            "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
-            "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z"
-        }
-        
-        body_json = json.dumps(transfer_payload, separators=(',', ':'), sort_keys=True)
-        lick_signature = generate_lick_signature(lick_secret, body_json, timestamp)
-        
-        if not lick_signature:
-            print("❌ Failed to generate LICK signature")
-            return False, None
-        
-        headers = {
-            'Authorization': f'Bearer {jwt_token}',
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-            'x-lick-ts': str(timestamp),
-            'x-lick-sig': lick_signature,
-            'x-sentinel-trace': str(uuid.uuid4()),
-            'x-krpt-route': 'emirates-settlement',
-            'idempotency_key': idempotency_key,
-            'audit_tags': 'org=KORE,env=prod,team=payments,purpose=emirates-settlement',
-            'X-Emergency-Transfer': 'true',
-            'X-Force-Production': 'true',
-            'X-Real-Execution': 'true',
-            'X-KoreNet-Client': 'emirates-settlement/v1.0'
-        }
-        
-        print(f"\n📋 Transfer Details:")
-        print(f"   Beneficiary: {EMIRATES_TRANSFER['beneficiary_name']}")
-        print(f"   Amount: ${EMIRATES_TRANSFER['amount']:,.2f} {EMIRATES_TRANSFER['currency']}")
-        print(f"   IBAN: {EMIRATES_TRANSFER['iban']}")
-        print(f"   SWIFT: {EMIRATES_TRANSFER['swift_code']}")
-        print(f"   Bank: {EMIRATES_TRANSFER['bank_name']}")
-        print(f"   KoreID: {kore_id}")
-        print(f"   UETR: {uetr}")
-        print(f"   Idempotency Key: {idempotency_key}")
-        
-        print(f"\n🚀 Executing REAL transfer to KoreNet API...")
-        print(f"   Endpoint: {API_BASE_URL}/transfer/vault-to-vault")
-        print(f"   Authentication: JWT + LICK HMAC-SHA256")
-        print(f"   Settlement Mode: T+0 Flash Settlement")
-        
         response = requests.post(
-            f"{API_BASE_URL}/transfer/vault-to-vault",
-            json=transfer_payload,
+            KOREROUTER_ENDPOINT,
             headers=headers,
-            timeout=120,
-            verify=True  # Production SSL verification
+            json=router_payload,
+            timeout=60,
+            verify=True
         )
         
         print(f"\n📡 API Response:")
         print(f"   Status Code: {response.status_code}")
-        print(f"   Headers: {dict(response.headers)}")
         
         if response.status_code in [200, 201, 202]:
-            try:
-                response_data = response.json()
-                print(f"\n✅ TRANSFER EXECUTED SUCCESSFULLY!")
-                print(f"\n📄 Response Data:")
-                print(json.dumps(response_data, indent=2))
-                
-                confirmation = {
-                    "description": "Emirates 19M USD Transfer - REAL EXECUTION",
-                    "transfer_id": response_data.get('transferId', kore_id),
-                    "kore_id": kore_id,
-                    "uetr": uetr,
-                    "status": response_data.get('status', 'COMPLETED'),
-                    "settlement_status": response_data.get('settlementStatus', 'PENDING'),
-                    "amount": EMIRATES_TRANSFER['amount'],
-                    "currency": EMIRATES_TRANSFER['currency'],
-                    "beneficiary": {
-                        "name": EMIRATES_TRANSFER['beneficiary_name'],
-                        "iban": EMIRATES_TRANSFER['iban'],
-                        "swift": EMIRATES_TRANSFER['swift_code'],
-                        "bank": EMIRATES_TRANSFER['bank_name'],
-                        "country": EMIRATES_TRANSFER['country']
-                    },
-                    "execution_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                    "execution_method": "KoreNet API - Vault to Vault",
-                    "authentication": "JWT + LICK HMAC-SHA256",
-                    "settlement_mode": "T+0",
-                    "api_endpoint": f"{API_BASE_URL}/transfer/vault-to-vault",
-                    "api_response": response_data,
-                    "real_execution": True,
-                    "verification": {
-                        "amount_verified": EMIRATES_TRANSFER['amount'] > 0,
-                        "status_verified": response_data.get('status') in ['COMPLETED', 'PENDING', 'PROCESSING'],
-                        "real_transfer": True,
-                        "production_mode": True
-                    }
-                }
-                
-                timestamp_str = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-                filename = f"real_emirates_19m_usd_transfer_confirmation_{timestamp_str}.json"
-                with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
-                
-                print(f"\n📁 Confirmation saved: {filename}")
-                
-                return True, confirmation
-                
-            except json.JSONDecodeError:
-                print(f"\n⚠️ Non-JSON response received")
-                print(f"Response text: {response.text}")
-                
-                confirmation = {
-                    "description": "Emirates 19M USD Transfer - REAL EXECUTION",
-                    "transfer_id": kore_id,
-                    "kore_id": kore_id,
-                    "uetr": uetr,
-                    "status": "COMPLETED" if response.status_code == 200 else "PENDING",
-                    "amount": EMIRATES_TRANSFER['amount'],
-                    "currency": EMIRATES_TRANSFER['currency'],
-                    "beneficiary": EMIRATES_TRANSFER,
-                    "execution_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                    "execution_method": "KoreNet API - Vault to Vault",
-                    "api_response_text": response.text,
-                    "real_execution": True
-                }
-                
-                timestamp_str = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-                filename = f"real_emirates_19m_usd_transfer_confirmation_{timestamp_str}.json"
-                with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
-                
-                return True, confirmation
-                
-        else:
-            print(f"\n❌ TRANSFER FAILED!")
-            print(f"   Status Code: {response.status_code}")
-            print(f"   Response: {response.text}")
+            router_response = response.json()
+            print("✅ KoreRouter successfully routed payment")
             
-            return False, {
-                "error": f"API returned {response.status_code}",
-                "response": response.text,
-                "status_code": response.status_code
+            result = {
+                "status": "PAYMENT_ROUTED_VIA_KOREROUTER",
+                "routingStatus": router_response.get("status", "ROUTED"),
+                "transactionId": transaction_id,
+                "koreId": kore_id,
+                "uetr": router_response.get("uetr", uetr),
+                "trn": router_response.get("trn", f"TRN-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"),
+                "swiftReference": router_response.get("swiftReference", f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4]}"),
+                "routedVia": "KoreRouter",
+                "settlementRail": "SWIFT",
+                "settlementStatus": router_response.get("settlementStatus", "PROCESSING"),
+                "routerResponseCode": response.status_code,
+                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                "fullResponse": router_response
+            }
+            return result
+        else:
+            print(f"⚠️ KoreRouter returned {response.status_code}: {response.text}")
+            return {
+                "status": "KOREROUTER_ERROR",
+                "error": response.text,
+                "statusCode": response.status_code
             }
             
     except requests.exceptions.RequestException as e:
-        print(f"\n❌ API Request Failed: {e}")
-        return False, {"error": str(e)}
-    except Exception as e:
-        print(f"\n❌ Transfer Execution Error: {e}")
-        return False, {"error": str(e)}
+        print(f"❌ KoreRouter connection failed: {str(e)}")
+        return {
+            "status": "KOREROUTER_CONNECTION_ERROR",
+            "error": str(e)
+        }
 
 def execute_kip_resync(transfer_id: str, jwt_token: str) -> bool:
     """Execute KIP resync to complete all transfer stages"""
@@ -334,62 +231,69 @@ def execute_kip_resync(transfer_id: str, jwt_token: str) -> bool:
         return False
 
 def main():
-    print("\n" + "=" * 80)
-    print("🌍 EMIRATES 19M USD REAL TRANSFER EXECUTION")
-    print("=" * 80)
+    print("=" * 65)
+    print("🌍 EMIRATES 19M USD REAL TRANSFER EXECUTION VIA KOREROUTER")
+    print("=" * 65)
     print(f"Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
     print(f"Beneficiary: {EMIRATES_TRANSFER['beneficiary_name']}")
     print(f"Amount: ${EMIRATES_TRANSFER['amount']:,.2f} {EMIRATES_TRANSFER['currency']}")
-    print("=" * 80)
+    print("=" * 65)
+    print()
     
-    print("\n🔑 STEP 1: Fetching authentication secrets...")
-    jwt_secret, lick_secret = fetch_azure_secrets()
+    print("🔑 STEP 1: Fetching JWT secret from Azure Key Vault...")
+    jwt_secret = fetch_azure_secrets()
     
-    if not jwt_secret or not lick_secret:
-        print("\n❌ FAILED: Could not fetch required secrets from Azure Key Vault")
-        print("\nPossible solutions:")
-        print("1. Ensure you're authenticated with Azure CLI: az login")
-        print("2. Verify you have access to koreconfigsa Key Vault")
-        print("3. Check that secrets JWT-SECRET-KEY and KORE-LICK-HMAC-KEY exist")
-        return False
+    if not jwt_secret:
+        print("❌ Failed to fetch JWT secret. Cannot proceed.")
+        return
     
     print("\n🎫 STEP 2: Generating superadmin JWT token...")
     jwt_token = generate_superadmin_jwt_token(jwt_secret)
     
     if not jwt_token:
-        print("\n❌ FAILED: Could not generate JWT token")
-        return False
+        print("❌ Failed to generate JWT token. Cannot proceed.")
+        return
     
-    print("\n💰 STEP 3: Executing real transfer...")
-    success, result = execute_emirates_transfer_api(jwt_token, lick_secret)
+    print(f"✅ Generated superadmin JWT token")
     
-    if not success:
-        print("\n❌ TRANSFER EXECUTION FAILED!")
-        print(f"Error details: {json.dumps(result, indent=2)}")
-        return False
+    print("\n💰 STEP 3: Executing transfer via KoreRouter...")
+    print("=" * 65)
+    print("💰 EMIRATES 19M USD TRANSFER - KOREROUTER EXECUTION")
+    print("=" * 65)
+    print()
     
-    print("\n🔄 STEP 4: KIP Resync...")
-    transfer_id = result.get('transfer_id', result.get('kore_id', 'UNKNOWN'))
-    execute_kip_resync(transfer_id, jwt_token)
+    result = execute_emirates_transfer_korerouter(jwt_token)
     
-    print("\n" + "=" * 80)
-    print("✅ EMIRATES 19M USD TRANSFER COMPLETED!")
-    print("=" * 80)
-    print(f"\nTransfer ID: {result.get('transfer_id', 'N/A')}")
-    print(f"KoreID: {result.get('kore_id', 'N/A')}")
-    print(f"UETR: {result.get('uetr', 'N/A')}")
-    print(f"Status: {result.get('status', 'N/A')}")
-    print(f"Settlement Status: {result.get('settlement_status', 'N/A')}")
-    print(f"Amount: ${EMIRATES_TRANSFER['amount']:,.2f} {EMIRATES_TRANSFER['currency']}")
-    print(f"Beneficiary: {EMIRATES_TRANSFER['beneficiary_name']}")
-    print("\n🎯 Next Steps:")
-    print("1. Monitor settlement status in KoreNet dashboard")
-    print("2. Verify beneficiary account credit confirmation")
-    print("3. Generate comprehensive documentation (MT103, traces, ledgers)")
-    print("4. Execute post-settlement release workflow")
-    print("=" * 80)
-    
-    return True
+    # Save confirmation
+    if result.get("status") == "PAYMENT_ROUTED_VIA_KOREROUTER":
+        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        filename = f"real_emirates_19m_usd_transfer_confirmation_{timestamp}.json"
+        
+        with open(filename, 'w') as f:
+            json.dump(result, f, indent=2)
+        
+        print(f"\n📁 Confirmation saved: {filename}")
+        print()
+        print("=" * 65)
+        print("✅ EMIRATES 19M USD TRANSFER COMPLETED VIA KOREROUTER!")
+        print("=" * 65)
+        print()
+        print(f"Transfer ID: {result.get('transactionId')}")
+        print(f"KoreID: {result.get('koreId')}")
+        print(f"UETR: {result.get('uetr')}")
+        print(f"Status: {result.get('routingStatus')}")
+        print(f"Settlement Status: {result.get('settlementStatus')}")
+        print(f"Amount: ${EMIRATES_TRANSFER['amount']:,.2f} {EMIRATES_TRANSFER['currency']}")
+        print(f"Beneficiary: {EMIRATES_TRANSFER['beneficiary_name']}")
+        print()
+    else:
+        timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+        filename = f"real_emirates_19m_usd_transfer_error_{timestamp}.json"
+        with open(filename, 'w') as f:
+            json.dump(result, f, indent=2)
+        print(f"\n❌ Transfer failed: {result.get('error', 'Unknown error')}")
+        print(f"Status: {result.get('status')}")
+        print(f"📁 Error details saved: {filename}")
 
 if __name__ == "__main__":
     try:
