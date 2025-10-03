@@ -1065,3 +1065,70 @@ stripehook:
       value: "https://api.korenet.cloud/api/v1"
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
+
+# UFG Gateway Patch v3 - All 11 Modules
+ufg:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+ull:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+liquiditycard:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+cardprocessor:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+cardtokenvault:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+escrow:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+ucc:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+tokenization:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+fx:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+onofframp:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
+
+kcsa:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 3
