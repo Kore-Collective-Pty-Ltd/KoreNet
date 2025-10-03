@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 class BWMaidenFNBPaymentExecutor:
     def __init__(self):
         self.base_url = os.getenv("KORENET_API_URL", "https://4.236.240.87")
-        self.amount = 50000.00
+        self.amount = 1000000.00
         self.currency = "ZAR"
         self.beneficiary_account = "63143136273"
         self.beneficiary_name = "BW MAIDEN"
@@ -481,7 +481,7 @@ class BWMaidenFNBPaymentExecutor:
 
 def main():
     """Main execution function"""
-    logger.info("Starting BW Maiden FNB 50K ZAR T+0 Force Credit Payment Execution")
+    logger.info("Starting BW Maiden FNB 1M ZAR T+0 Force Credit Payment Execution")
     
     jwt_token = os.getenv('JWT_BEARER') or os.getenv('KORENET_PROD_TOKEN')
     if not jwt_token:
@@ -494,7 +494,7 @@ def main():
         results = executor.execute_complete_workflow()
         
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        results_file = f"bw_maiden_50k_fnb_force_credit_results_{timestamp}.json"
+        results_file = f"bw_maiden_1m_fnb_force_credit_results_{timestamp}.json"
         
         with open(results_file, 'w') as f:
             json.dump(results, f, indent=2, default=str)
@@ -502,7 +502,7 @@ def main():
         logger.info(f"Results saved to: {results_file}")
         
         print("\n" + "="*80)
-        print("BW MAIDEN FNB 50K ZAR T+0 FORCE CREDIT PAYMENT - EXECUTION SUMMARY")
+        print("BW MAIDEN FNB 1M ZAR T+0 FORCE CREDIT PAYMENT - EXECUTION SUMMARY")
         print("="*80)
         print(f"KoreID: {results['koreid']}")
         print(f"Transaction Ref: {results['transaction_ref']}")
