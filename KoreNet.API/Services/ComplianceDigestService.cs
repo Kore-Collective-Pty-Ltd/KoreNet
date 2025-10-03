@@ -22,6 +22,7 @@ namespace KoreNet.API.Services
         private readonly ILogger<ComplianceDigestService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly IKoreIdDisplayService _koreIdDisplayService;
         private readonly IKoreVaultMasterService _masterService;
         private readonly VaultGrpcService _vaultGrpcService;
         private readonly IConfigMapVaultService _configMapVaultService;
@@ -31,6 +32,7 @@ namespace KoreNet.API.Services
             ILogger<ComplianceDigestService> logger,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
+            IKoreIdDisplayService koreIdDisplayService,
             IKoreVaultMasterService masterService,
             VaultGrpcService vaultGrpcService,
             IConfigMapVaultService configMapVaultService)
@@ -38,6 +40,7 @@ namespace KoreNet.API.Services
             _logger = logger;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
+            _koreIdDisplayService = koreIdDisplayService;
             _masterService = masterService;
             _vaultGrpcService = vaultGrpcService;
             _configMapVaultService = configMapVaultService;
@@ -200,12 +203,12 @@ namespace KoreNet.API.Services
         private async Task<string> GenerateVaultKoreIdAsync(string vaultName)
         {
             var currency = GetVaultCurrency(vaultName);
-            var koreId = await _koreIdService.GenerateKoreIdDisplayAsync("01", null, currency);
+            var koreId = await _koreIdDisplayService.GenerateKoreIdDisplayAsync("01", null, currency);
 
             if (!_koreIdService.ValidateKoreId(koreId))
             {
                 _logger.LogWarning($"Generated invalid KoreId for vault {vaultName}: {koreId}");
-                return await _koreIdService.GenerateKoreIdDisplayAsync("01", null, "USD");
+                return await _koreIdDisplayService.GenerateKoreIdDisplayAsync("01", null, "USD");
             }
 
             return koreId;

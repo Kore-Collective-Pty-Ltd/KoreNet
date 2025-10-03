@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: koredoctor-config
+  namespace: default
+data:
+  secrets.json: |
+    {
+      "default": {
+        "korenet-secrets": {
+          "rabbitmq-connection-string": "amqp://user:password@rabbitmq.default.svc.cluster.local:5672",
+          "redis-connection-string": "redis://redis-master.default.svc.cluster.local:6379",
+          "postgres-connection-string": "postgresql://postgres:postgres@postgresql.default.svc.cluster.local:5432/korenet"
+        }
+      },
+      "rwx_storage_class": "azurefile"
+    }

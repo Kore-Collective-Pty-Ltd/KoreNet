@@ -7,13 +7,14 @@ from datetime import datetime
 import argparse
 import requests
 
-DEFAULT_API = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+DEFAULT_API = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api"
 
 def load_token(token_path: str) -> str:
     if token_path and os.path.exists(token_path):
         with open(token_path, "r") as f:
             return f.read().strip()
-    env_tok = os.getenv("KORENET_PROD_TOKEN", "").strip()
+    # prefer KORE_API_KEY
+    env_tok = os.getenv("KORE_API_KEY") or os.getenv("KORENET_PROD_TOKEN", "")
     if env_tok:
         return env_tok
     raise SystemExit("Missing bearer token. Provide --token or KORENET_PROD_TOKEN or a token file with --token-file")

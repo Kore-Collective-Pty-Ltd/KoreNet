@@ -10,7 +10,7 @@ metadata:
 
   labels:
 stripehook
-    app: stripe-webhook
+    app: stripehook
 
 spec:
 stripehook
@@ -20,7 +20,7 @@ stripehook
 stripehook
     matchLabels:stripehook
 
-      app: stripe-webhook
+      app: stripehook
 
   template:
 
@@ -28,7 +28,7 @@ stripehook
 
       labels:
 
-        app: stripe-webhook
+        app: stripehook
 
     spec:
 
@@ -36,9 +36,9 @@ stripehook
 
       containers:
 
-        - name: stripe-webhook
+        - name: stripehook
 
-          image: korenetsacr.azurecr.io/korenet/stripe-webhook:7.7.7
+          image: korenetsacr.azurecr.io/stripehook:7.7.7
 
           imagePullPolicy: Always
 

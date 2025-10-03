@@ -106,6 +106,5 @@ if __name__ == "__main__":
             print("\n💥 Real Bitcoin transfer failed")
     else:
         print("Transfer cancelled by user")
-||||||| merged common ancestors
 
 

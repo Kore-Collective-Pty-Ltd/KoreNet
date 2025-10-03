@@ -41,18 +41,18 @@ if __name__ == "__main__":
     print("=" * 50)
     
     image_fixes = {
-        'charts-module': 'korenetsacr.azurecr.io/charts:7.7.7',
-        'docs-module': 'korenetsacr.azurecr.io/docs:7.7.7',
-        'flashloan-module': 'korenetsacr.azurecr.io/flashloan:7.7.7',
-        'flashmint-module': 'korenetsacr.azurecr.io/flashmint:7.7.7',
-        'isdo-module': 'korenetsacr.azurecr.io/isdo:7.7.7',
-        'keymanager-module': 'korenetsacr.azurecr.io/keymanager:7.7.7',
-        'compliance-module': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
-        'governance-module': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
-        'koretunnel-module': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
-        'security-module': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
-        'smartcontract-module': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
-        'unify-module': 'korenetsacr.azurecr.io/korenet/api:7.7.7'
+        'charts': 'korenetsacr.azurecr.io/charts:7.7.7',
+        'docs': 'korenetsacr.azurecr.io/docs:7.7.7',
+        'flashloan': 'korenetsacr.azurecr.io/flashloan:7.7.7',
+        'flashmint': 'korenetsacr.azurecr.io/flashmint:7.7.7',
+        'isdo': 'korenetsacr.azurecr.io/isdo:7.7.7',
+        'keymanager': 'korenetsacr.azurecr.io/keymanager:7.7.7',
+        'compliance': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
+        'governance': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
+        'koretunnel': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
+        'security': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
+        'smartcontract': 'korenetsacr.azurecr.io/korenet/api:7.7.7',
+        'unify': 'korenetsacr.azurecr.io/korenet/api:7.7.7'
     }
     
     results = []
@@ -73,4 +73,4 @@ if __name__ == "__main__":
         subprocess.run("sleep 30", shell=True)
         
         print(f"\n🔍 Checking pod status...")
-        subprocess.run("kubectl get pods -n korenet | grep -E '(charts-module|docs-module|flashloan-module|flashmint-module|isdo-module|keymanager-module|compliance-module|governance-module|koretunnel-module|security-module|smartcontract-module|unify-module)'", shell=True)
+        subprocess.run("kubectl get pods -n korenet | grep -E '(charts|docs|flashloan|flashmint|isdo|keymanager|compliance|governance|koretunnel|security|smartcontract|unify)'", shell=True)
