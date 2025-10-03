@@ -1,0 +1,23 @@
+{
+  "kip_resync_timestamp": "2025-09-24T22:17:31.776623",
+  "payment_id": "FNB-KIP-4K-20250924113603",
+  "kip_protocol_version": "2.1",
+  "integration_status": "COMPLETED",
+  "documents_processed": 5,
+  "fnb_integration": {
+    "account": "63046711809",
+    "amount": "4000.00",
+    "currency": "ZAR",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "250655"
+  },
+  "compliance_features": [
+    "SARB_COMPLIANT",
+    "MT103_GENERATED",
+    "KIP_PROTOCOL_2_1",
+    "INSTITUTIONAL_GRADE",
+    "MULTI_SIG_CAPABLE"
+  ],
+  "documentation_complete": true,
+  "ready_for_settlement": true
+}
