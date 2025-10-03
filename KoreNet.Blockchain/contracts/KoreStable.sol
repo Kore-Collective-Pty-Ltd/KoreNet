@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.19;
+pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
@@ -211,7 +211,7 @@ contract KoreStable is ERC20, Ownable, Pausable, ReentrancyGuard {
     }
 
     /**
-     * @dev Override transfer functions to include compliance checks
+     * @dev Override update function to include compliance checks (replaces _beforeTokenTransfer in v5)
      */
     function _update(
         address from,
