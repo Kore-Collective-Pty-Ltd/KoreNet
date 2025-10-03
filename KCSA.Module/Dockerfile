@@ -6,14 +6,17 @@ EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
+COPY ["KCSA.Module/KCSA.Module.csproj", "KCSA.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "KCSA.Module/KCSA.Module.csproj"
 COPY . .
-RUN dotnet restore
-RUN dotnet build -c Release -o /app/build
+WORKDIR "/src/KCSA.Module"
+RUN dotnet build "KCSA.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish "KCSA.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "${module}.Module.dll"]
+ENTRYPOINT ["dotnet", "KCSA.Module.dll"]
