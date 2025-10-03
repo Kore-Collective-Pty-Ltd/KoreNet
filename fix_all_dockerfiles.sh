@@ -1,54 +1,64 @@
 #!/bin/bash
-# Fix all Dockerfiles to specify the correct .csproj file
+# Fix Dockerfiles for all UFG modules to work from within module directory
 
 set -e
 
 MODULES=(
-  "UFG:ufg"
-  "ULL:ull"
-  "LiquidityCard:liquiditycard"
-  "CardProcessor:cardprocessor"
-  "CardTokenVault:cardtokenvault"
-  "Escrow:escrow"
-  "UCC:ucc"
-  "Tokenization:tokenization"
-  "FX:fx"
-  "OnOffRamp:onofframp"
-  "KCSA:kcsa"
+  "UFG"
+  "ULL"
+  "LiquidityCard"
+  "CardProcessor"
+  "CardTokenVault"
+  "Escrow"
+  "UCC"
+  "Tokenization"
+  "FX"
+  "OnOffRamp"
+  "KCSA"
 )
 
-for module_pair in "${MODULES[@]}"; do
-  IFS=':' read -r module_name image_name <<< "$module_pair"
-  MODULE_DIR="${module_name}.Module"
+for module in "${MODULES[@]}"; do
+  MODULE_DIR="${module}.Module"
+  DOCKERFILE="${MODULE_DIR}/Dockerfile"
   
-  echo "Fixing Dockerfile for ${MODULE_DIR}..."
+  echo "Fixing ${DOCKERFILE}..."
   
-  cat > ${MODULE_DIR}/Dockerfile << EOF
+  # Create corrected Dockerfile that works when building from inside the module directory
+  cat > ${DOCKERFILE} << 'EOF'
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 WORKDIR /app
-EXPOSE 80
-EXPOSE 443
-EXPOSE 50051
+EXPOSE 8080
+EXPOSE 8443
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["${MODULE_DIR}/${module_name}.Module.csproj", "${MODULE_DIR}/"]
-COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-RUN dotnet restore "${MODULE_DIR}/${module_name}.Module.csproj"
+
+# Copy project files
+COPY ["*.csproj", "./"]
+COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+
+# Restore dependencies
+RUN dotnet restore
+
+# Copy source files
 COPY . .
-WORKDIR "/src/${MODULE_DIR}"
-RUN dotnet build "${module_name}.Module.csproj" -c Release -o /app/build
+
+# Build
+RUN dotnet build "*.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "${module_name}.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "*.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "${module_name}.Module.dll"]
+ENTRYPOINT ["dotnet", "MODULE_NAME.Module.dll"]
 EOF
 
-  echo "✓ Fixed ${MODULE_DIR}/Dockerfile"
+  # Replace MODULE_NAME with actual module name
+  sed -i "s/MODULE_NAME/${module}/g" ${DOCKERFILE}
+  
+  echo "✓ Fixed ${DOCKERFILE}"
 done
 
 echo ""
