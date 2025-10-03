@@ -34,7 +34,7 @@ build_module() {
   
   echo "[${image_name}] Building ${tag}..."
   
-  docker build -t ${tag} -f ${dir_name}/Dockerfile.root ${dir_name} > /tmp/build_${image_name}.log 2>&1
+  docker build -t ${tag} -f ${dir_name}/Dockerfile.root . > /tmp/build_${image_name}.log 2>&1
   
   if [ $? -eq 0 ]; then
     echo "[${image_name}] ✓ Build successful, pushing..."
