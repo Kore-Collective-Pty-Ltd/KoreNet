@@ -1916,6 +1916,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("absa-from-vault")]
+        [AllowAnonymous]
         public async Task<IActionResult> AbsaFromVaultTransfer([FromBody] Models.AbsaFromVaultTransferRequest request)
         {
             try
