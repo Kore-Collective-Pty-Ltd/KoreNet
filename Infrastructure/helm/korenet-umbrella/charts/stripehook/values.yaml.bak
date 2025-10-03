@@ -2,7 +2,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet:7.7.7/stripehook
+  repository: korenetsacr.azurecr.io/korenet/stripehook
   pullPolicy: Always
   tag: "7.7.7"
 
@@ -60,7 +60,7 @@ ingress:
         - path: /api/v1/webhooks/stripe-payment-webhook
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenet-api-tls
       hosts:
         - stripe.korenet.cloud
         - hooks.korenet.cloud
