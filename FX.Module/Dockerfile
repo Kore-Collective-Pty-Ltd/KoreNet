@@ -6,14 +6,17 @@ EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
+COPY ["FX.Module/FX.Module.csproj", "FX.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "FX.Module/FX.Module.csproj"
 COPY . .
-RUN dotnet restore
-RUN dotnet build -c Release -o /app/build
+WORKDIR "/src/FX.Module"
+RUN dotnet build "FX.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish "FX.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "${module}.Module.dll"]
+ENTRYPOINT ["dotnet", "FX.Module.dll"]
