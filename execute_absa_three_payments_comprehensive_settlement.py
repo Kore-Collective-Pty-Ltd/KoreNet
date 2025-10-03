@@ -59,7 +59,7 @@ class ABSAThreePaymentsSettlement:
                 "bank_name": "ABSA Bank N1 City",
                 "account_type": "Trust Account-cheque",
                 "reference": "133M ZAR Trust Account Payment to Marjorie Bingham Attorneys",
-                "vault_id": "absa-zar-vault-10b"
+                "vault_id": "KORE-VLT-CF417B36-4B58"
             },
             {
                 "payment_id": "ABSA-30M-MARJORIE-BINGHAM",
@@ -73,7 +73,7 @@ class ABSAThreePaymentsSettlement:
                 "bank_name": "ABSA Bank N1 City",
                 "account_type": "Trust Account-cheque",
                 "reference": "30M ZAR Trust Account Payment to Marjorie Bingham Attorneys",
-                "vault_id": "absa-zar-vault-10b"
+                "vault_id": "KORE-VLT-CF417B36-4B58"
             },
             {
                 "payment_id": "ABSA-2_5M-DR-STRYDOM",
@@ -87,7 +87,7 @@ class ABSAThreePaymentsSettlement:
                 "bank_name": "ABSA Bank",
                 "account_type": "CHEQUE_ACCOUNT",
                 "reference": "2.5M ZAR Payment to Dr Li Strydom",
-                "vault_id": "absa-zar-vault-10b"
+                "vault_id": "KORE-VLT-CF417B36-4B58"
             }
         ]
         
