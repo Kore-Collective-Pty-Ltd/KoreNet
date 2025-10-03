@@ -1,0 +1,33 @@
+{
+  "confirmation_id": "CONF-FNB-50K-ZAR-BW-MAIDEN-KIP",
+  "payment_details": {
+    "payment_id": "FNB-50K-ZAR-BW-MAIDEN",
+    "amount": 50000.0,
+    "currency": "ZAR",
+    "beneficiary_account": "63143136273",
+    "beneficiary_name": "BW Maiden",
+    "bank": "FNB",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "250655",
+    "payment_type": "NOSTRO_TRANSFER",
+    "status": "EXECUTED",
+    "execution_date": "2025-09-15T00:00:00Z"
+  },
+  "confirmation_timestamp": "2025-09-25T13:52:16.532531+00:00",
+  "status": "CONFIRMED_KIP_RESYNC",
+  "authorization": {
+    "authorized_by": "KIP Resync System",
+    "authorization_level": "SYSTEM_AUTOMATED",
+    "multi_sig_compliance": true
+  },
+  "settlement_confirmation": {
+    "settlement_network": "FNB",
+    "settlement_reference": "FNB-50K-ZAR-BW-MAIDEN",
+    "estimated_settlement": "T+0"
+  },
+  "kip_metadata": {
+    "protocol_version": "2.1",
+    "resync_mode": "COMPREHENSIVE",
+    "documentation_complete": true
+  }
+}
