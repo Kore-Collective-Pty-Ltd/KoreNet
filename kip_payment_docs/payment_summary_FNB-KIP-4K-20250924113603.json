@@ -1,0 +1,16 @@
+{
+  "summary": "4,000 ZAR payment to FNB account 63046711809",
+  "payment_id": "FNB-KIP-4K-20250924113603",
+  "status": "EXECUTED",
+  "amount": "4,000.00",
+  "currency": "ZAR",
+  "beneficiary_account": "63046711809",
+  "bank": "FNB (FIRNZAJJ)",
+  "executed_at": "2025-09-24T09:36:18.731855+00:00",
+  "documentation_files": [
+    "mt103_FNB-KIP-4K-20250924113603.json",
+    "confirmation_FNB-KIP-4K-20250924113603.json"
+  ],
+  "kip_enabled": true,
+  "compliance_verified": true
+}

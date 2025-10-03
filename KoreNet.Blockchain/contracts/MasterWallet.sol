@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.19;
+pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
@@ -436,7 +436,7 @@ contract MasterWallet is ERC721, ERC721URIStorage, ERC721Burnable, Ownable, Reen
     }
 
     /**
-     * @dev Override _update to handle burns and transfers
+     * @dev Custom burn function with metadata cleanup
      */
     function _update(address to, uint256 tokenId, address auth) internal override returns (address) {
         address from = _ownerOf(tokenId);
