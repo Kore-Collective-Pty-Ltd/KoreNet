@@ -1,0 +1,190 @@
+{
+  "payment_id": "ABSA-2_5M-DR-STRYDOM",
+  "transaction_id": "TXN-2_5M-STRYDOM-20251002233846",
+  "timestamp": "2025-10-02T23:38:46.366367+00:00",
+  "payment_details": {
+    "payment_id": "ABSA-2_5M-DR-STRYDOM",
+    "transaction_id": "TXN-2_5M-STRYDOM-20251002233846",
+    "amount": 2500000.0,
+    "currency": "ZAR",
+    "beneficiary_name": "DR LI STRYDOM",
+    "account_number": "4051895797",
+    "branch_code": "632005",
+    "swift_code": "ABSAZAJJ",
+    "bank_name": "ABSA Bank",
+    "account_type": "CHEQUE_ACCOUNT",
+    "reference": "2.5M ZAR Payment to Dr Li Strydom",
+    "vault_id": "absa-zar-vault-10b"
+  },
+  "phases": [
+    {
+      "status": "RELEASED",
+      "amount": 2500000.0,
+      "currency": "ZAR",
+      "source_vault": "absa-zar-vault-10b",
+      "target_account": "4051895797",
+      "escrow_preserved": [
+        "INVESTEC-20B-USD",
+        "BOC-20B-USD"
+      ],
+      "release_time": "2025-10-02T23:38:46.366367+00:00",
+      "release_codes": [
+        "REL_ABSA-2_5M-DR-STRYDOM_1759448326_001",
+        "REL_ABSA-2_5M-DR-STRYDOM_1759448326_002"
+      ]
+    },
+    {
+      "phase": 1,
+      "name": "settlement_processing",
+      "payment_id": "ABSA-2_5M-DR-STRYDOM",
+      "status": "failed",
+      "settlement_id": "SETTLE-87634F85",
+      "amount": 2500000.0,
+      "currency": "ZAR",
+      "rail": "SWIFT",
+      "timestamp": "2025-10-02T23:38:46.366367+00:00"
+    },
+    {
+      "phase": 2,
+      "name": "koreledger_reconciliation",
+      "payment_id": "ABSA-2_5M-DR-STRYDOM",
+      "status": "failed",
+      "reconciliation_id": "RECON-4C2DB263",
+      "hash_verification": {
+        "algorithm": "SHA256",
+        "hash": "e79ce94ce20de77adbb4ab174445fa30ce8070e10d195e6a62a71d95c4c79278",
+        "verified": true
+      },
+      "audit_trail_id": "AUDIT-72C27F5D",
+      "validation_cleared": true,
+      "timestamp": "2025-10-02T23:38:46.366367+00:00"
+    },
+    {
+      "phase": 3,
+      "name": "ull_broadcasting",
+      "payment_id": "ABSA-2_5M-DR-STRYDOM",
+      "status": "failed",
+      "broadcast_id": "ULL-BCAST-1AE8D7F6",
+      "systems_synced": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement"
+      ],
+      "broadcast_status": "ALL_SUCCESSFUL",
+      "timestamp": "2025-10-02T23:38:46.366367+00:00"
+    },
+    {
+      "phase": 4,
+      "name": "compliance_proof_generation",
+      "payment_id": "ABSA-2_5M-DR-STRYDOM",
+      "status": "failed",
+      "proofs_generated": {
+        "zk_proof": {
+          "proof_id": "ZK-C2ADA843",
+          "algorithm": "CRYSTALS-Kyber-1024",
+          "verified": true,
+          "proof_type": "ZERO_KNOWLEDGE"
+        },
+        "quantum_resistant_proof": {
+          "proof_id": "QR-7CF91FF0",
+          "algorithm": "DILITHIUM",
+          "verified": true,
+          "proof_type": "QUANTUM_RESISTANT"
+        },
+        "aml_screening": {
+          "screening_id": "AML-CD51AB9A",
+          "sanctions_check": "CLEAR",
+          "approved": true,
+          "screening_type": "AML_SCREENING"
+        },
+        "ofac_screening": {
+          "screening_id": "OFAC-0A18139D",
+          "sanctions_check": "CLEAR",
+          "approved": true,
+          "screening_type": "OFAC_SCREENING"
+        }
+      },
+      "compliance_certificate_number": "CC-20251002-3191A06C",
+      "validation_cleared": true,
+      "timestamp": "2025-10-02T23:38:46.366367+00:00"
+    },
+    {
+      "phase": 5,
+      "name": "bank_final_status_marking",
+      "payment_id": "ABSA-2_5M-DR-STRYDOM",
+      "status": "failed",
+      "final_status": "CONFIRMED",
+      "settlement_status": "COMPLETED",
+      "credit_confirmation": "IMMEDIATE",
+      "available_balance": "VERIFIED",
+      "reconciliation": "SUCCESSFUL",
+      "bank_final_timestamp": "2025-10-02T23:38:46.366367+00:00",
+      "confirmation_codes": {
+        "settlement_transaction_id": "STI-72C23ABF",
+        "bank_final_code": "BFC-4619C29F",
+        "verification_hash": "e0cc4a6f7305246cb26d310cb2ff2ab36f193079ccebf7441119ed5e8fa9fb10"
+      },
+      "timestamp": "2025-10-02T23:38:46.366367+00:00"
+    },
+    {
+      "phase": 6,
+      "name": "kip_resync_workflow",
+      "payment_id": "ABSA-2_5M-DR-STRYDOM",
+      "status": "completed",
+      "kip_report_id": "KIP-20251002-EAB85562",
+      "output_directory": "kip_comprehensive_settlement_ABSA-2_5M-DR-STRYDOM",
+      "documentation_format": "Comprehensive PDF with granular metadata",
+      "generated_documents": {
+        "pdf_count": 1,
+        "docx_count": 1,
+        "json_count": 1,
+        "csv_count": 1
+      },
+      "kip_sections": [
+        "Transaction Core",
+        "Messaging Evidence (MT103, PACS.008, PACS.002)",
+        "Vault Evidence",
+        "Compliance & Approvals",
+        "Ledger & Notifications",
+        "Traces (Ledger L3-5, Hummingbird L1-6, SniffSniff L1-6)",
+        "Confirmations",
+        "Assurance & Anchors (LICK + Benjii notarization, blockchain/ULL anchor)"
+      ],
+      "features_enabled": [
+        "STP Processing",
+        "Ledger Sync",
+        "Escrow Facility",
+        "ULL Integration",
+        "Nostro Services",
+        "Blockchain Anchoring",
+        "Infinity Features",
+        "Global Mesh Connectivity"
+      ],
+      "timestamp": "2025-10-02T23:38:46.366367+00:00"
+    },
+    {
+      "phase": 7,
+      "name": "client_application_updates",
+      "payment_id": "ABSA-2_5M-DR-STRYDOM",
+      "status": "failed",
+      "update_id": "CLIENT-UPD-E898D270",
+      "balance_updates": {
+        "available_balance_updated": true,
+        "spendable_status": "AVAILABLE",
+        "funds_status": "FULLY_CONCLUDED",
+        "balance_verification": "CONFIRMED"
+      },
+      "notification_delivery": {
+        "push_notifications": "SENT",
+        "email_notifications": "SENT",
+        "sms_notifications": "SENT"
+      },
+      "client_sync_status": "SYNCHRONIZED",
+      "timestamp": "2025-10-02T23:38:46.366367+00:00"
+    }
+  ],
+  "overall_status": "PARTIAL_SUCCESS",
+  "completion_time": "2025-10-02T23:40:31.931137+00:00"
+}
