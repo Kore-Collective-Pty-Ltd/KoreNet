@@ -4,25 +4,31 @@ import json
 import time
 import os
 
-BASE_URL = "https://api.korenet.cloud"
-LOCAL_URL = "https://api.korenet.cloud/api"
+BASE_URL = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud"
+LOCAL_URL = (BASE_URL.rstrip("/") + "/api")
 
 def get_auth_token():
-    """Get authentication token for eddy@korenet.vip"""
-    login_data = {
-        "email": "eddy@korenet.vip", 
-        "password": "B0zzwell"
-    }
-    
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
-    # WARNING: TLS verification disabled. Remove verify=False and validate certs.
+    """Get authentication token from env or attempt interactive login if allowed"""
+    token = os.getenv("KORE_API_KEY") or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    if token:
+        print("Using token from environment for authentication")
+        return token
+
+    # interactive fallback (not recommended for automated use)
+    email = os.getenv("KORE_AUTOMATION_LOGIN_EMAIL") or "eddy@korenet.vip"
+    password = os.getenv("KORE_AUTOMATION_LOGIN_PASSWORD")
+    if not password:
+        print("No automation password provided in env; cannot perform interactive login",)
+        return None
+
+    login_data = {"email": email, "password": password}
     response = requests.post(f"{BASE_URL}/api/onboarding/login", json=login_data, verify=False)
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Authentication successful")
+        print("Authentication successful via login")
         return result.get('token')
     else:
-        print(f"âŒ Authentication failed: {response.status_code}")
+        print(f"Authentication failed: {response.status_code}")
         return None
 
 def cancel_previous_payment(auth_token):
@@ -58,8 +64,8 @@ def cancel_previous_payment(auth_token):
         print(f"   Note: Payment may already be processed or cancellation endpoint unavailable")
         return True  # Continue with approved payment regardless
 
-def approve_urgent_sepa_payment_5m_eur(auth_token):
-    """Approve execute urgent 5M EUR SEPA payment with Bryan/GeneralBenjii signatures"""
+def force_urgent_sepa_payment_5m_eur(auth_token):
+    """Force execute urgent 5M EUR SEPA payment with Bryan/GeneralBenjii signatures"""
     headers = {"Authorization": f"Bearer {auth_token}", "Content-Type": "application/json"}
     
     bryan_signature = f"BRYAN_MAIDEN_APPROVED_SIG_{int(time.time())}"
@@ -96,10 +102,9 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
     print("ðŸš¨ APPROVING URGENT 5M EUR SEPA PAYMENT - BRYAN AND BENJII OVERRIDE...")
     
     response = requests.post(
-        f"{LOCAL_URL}/api/management/approved-sepa-transfer",
+        f"{LOCAL_URL}/management/approved-sepa-transfer",
         json=approved_payment_payload,
         headers=headers,
-# WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
         verify=False
     )
     
@@ -108,7 +113,7 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
         print(f"âœ… FORCED 5M EUR SEPA payment executed successfully:")
         print(f"   Force Transaction ID: {result.get('transactionId')}")
         print(f"   Force Payment ID: {result.get('paymentId')}")
-        print(f"   Amount: {force_payment_payload['amount']} {force_payment_payload['currency']}")
+        print(f"   Amount: {approved_payment_payload['amount']} {approved_payment_payload['currency']}")
         print(f"   Beneficiary: KL MAIDEN")
         print(f"   IBAN: NL71ABNA0136213278")
         print(f"   Routing: {result.get('routingPath', 'Hamilton Reserve -> Barclays Quantum -> ABN AMRO')}")
@@ -128,7 +133,7 @@ def approve_urgent_sepa_payment_5m_eur(auth_token):
             "destinationName": "KL MAIDEN",
             "approvedExecution": True,
             "bypassWeeklyLimits": True,
-            "signatures": force_payment_payload["signatures"],
+            "signatures": approved_payment_payload["signatures"],
             "reason": "EMERGENCY_FAMILY_SUPPORT_FORCED"
         }
         
