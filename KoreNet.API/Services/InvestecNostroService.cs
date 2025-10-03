@@ -67,7 +67,7 @@ namespace KoreNet.API.Services
                 Priority = request.Priority,
                 SettlementMode = request.SettlementMode,
                 ExecutionReference = executionReference,
-                Timestamp = DateTime.UtcNow
+                Timestamp = DateTime.UtcNow.ToString("o")
             };
 
             await _auditTrail.LogAsync("InvestecTransferCompleted", new

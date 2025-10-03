@@ -39,10 +39,6 @@ namespace KorePulse.Module.Services
             IAuditTrail auditTrail,
             IValidatorCoordinatorService validatorCoordinator,
             ILogger<KoreDoctorDiagnosticService> logger)
-            IEncryptionService encryption, 
-            IAuditTrail auditTrail,
-            IValidatorCoordinatorService validatorCoordinator,
-            ILogger<KoreDoctorDiagnosticService> logger) 
             : base(encryption, auditTrail)
         {
             _validatorCoordinator = validatorCoordinator;
@@ -78,12 +74,7 @@ namespace KorePulse.Module.Services
                 };
 
                 await LogDiagnosisAsync(diagnosis);
-
                 _logger.LogInformation($"System health diagnosis completed in {diagnosis.DiagnosisTimeMs}ms with score {diagnosis.OverallHealthScore}");
-
-                
-                _logger.LogInformation($"System health diagnosis completed in {diagnosis.DiagnosisTimeMs}ms with score {diagnosis.OverallHealthScore}");
-                
                 return diagnosis;
             }
             catch (Exception ex)
@@ -124,7 +115,6 @@ namespace KorePulse.Module.Services
                     RecommendedTreatments = GenerateFATFTreatments(complianceViolations),
                     DiagnosisTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
                     Severity = complianceViolations.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" :
-                    Severity = complianceViolations.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" : 
                               complianceViolations.Any(v => v.Severity == "HIGH") ? "HIGH" : "LOW"
                 };
 
@@ -169,7 +159,6 @@ namespace KorePulse.Module.Services
                     RecommendedTreatments = GenerateValidatorTreatments(unhealthyValidators),
                     DiagnosisTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
                     Severity = unhealthyValidators.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" :
-                    Severity = unhealthyValidators.Any(v => v.Severity == "CRITICAL") ? "CRITICAL" : 
                               unhealthyValidators.Any(v => v.Severity == "HIGH") ? "HIGH" : "LOW"
                 };
 
@@ -255,11 +244,6 @@ namespace KorePulse.Module.Services
             return true;
         }
 
-        private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents,
-            List<SystemAnomaly> anomalies, object complianceStatus)
-        {
-            var baseScore = 100.0;
-
         private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents, 
             List<SystemAnomaly> anomalies, object complianceStatus)
         {
@@ -280,7 +264,6 @@ namespace KorePulse.Module.Services
             return new List<ComplianceIssue>();
         }
 
-        private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth,
         private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth, 
             List<SystemAnomaly> anomalies, object complianceStatus)
         {
@@ -344,17 +327,6 @@ namespace KorePulse.Module.Services
             diagnosis.ComplianceIssues?.Count ?? 0,
             diagnosis.RecommendedTreatments?.Count ?? 0);
             await Task.CompletedTask;
-            await LogAsync("KoreDoctorDiagnosis", new
-            {
-                diagnosis.DiagnosisId,
-                diagnosis.DiagnosisType,
-                diagnosis.OverallHealthScore,
-                diagnosis.Severity,
-                diagnosis.DiagnosisTimeMs,
-                AnomalyCount = diagnosis.DetectedAnomalies?.Count ?? 0,
-                ComplianceIssueCount = diagnosis.ComplianceIssues?.Count ?? 0,
-                TreatmentCount = diagnosis.RecommendedTreatments?.Count ?? 0
-            });
         }
 
         private async Task LogAnomalyAsync(SystemAnomaly anomaly)
@@ -362,7 +334,6 @@ namespace KorePulse.Module.Services
             _logger.LogWarning("SystemAnomaly: {AnomalyId} {Type} {Description} {Severity}",
                 anomaly.AnomalyId, anomaly.Type, anomaly.Description, anomaly.Severity);
             await Task.CompletedTask;
-            await LogAsync("SystemAnomaly", anomaly);
         }
 
         private async Task<object> AssessComplianceStatusAsync()

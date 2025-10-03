@@ -2,11 +2,9 @@
 
 replicaCount: 2
 
-stripehook
-
 image:
 
-  repository: korenetsacr.azurecr.io/korenet/stripe-webhook:7.7.7
+  repository: korenetsacr.azurecr.io/stripehook:7.7.7
 
   pullPolicy: Always
 
@@ -99,7 +97,6 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit: "100"
 
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-stripehook
     nginx.ingress.kubernetes.io/proxy-read-timeout: "5"
 
   hosts:
@@ -170,13 +167,13 @@ tolerations: []
 
 
 
-affinitystripehook
+affinity: {}
 
 
 
 env:
 
-  - name: ASPNETstripehookNT
+  - name: ASPNETCORE_ENVIRONMENT
 
     value: "Production"
 
@@ -200,7 +197,7 @@ secretRefs:
 
   - korenet-secrets
 
-  - stripe-webhook-secrets
+  - stripehook-secrets
 
 
 
@@ -330,7 +327,7 @@ metrics:
 
   enabled: true
 
-  path: /metrics
+  path: "/metrics"
 
   port: 3000
 
@@ -342,7 +339,7 @@ secret:
 
   create: false
 
-  name: stripe-webhook-secret
+  name: stripehook-secret
 
   key: webhook-secret
 
@@ -350,11 +347,11 @@ secret:
 
 
 
-env:
+envFromSecret:
 
   - name: STRIPE_WEBHOOK_SECRET
 
-    secretName: stripe-webhook-secret
+    secretName: stripehook-secret
 
     secretKey: webhook-secret
 

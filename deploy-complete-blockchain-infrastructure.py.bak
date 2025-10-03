@@ -77,16 +77,16 @@ def repair_blockchain_services():
     success &= run_command("kubectl rollout restart deployment bitcoin-node -n korenet", 
                           "Restart Bitcoin Core service")
     
-    success &= run_command("kubectl rollout restart deployment korebridge-module -n korenet", 
+    success &= run_command("kubectl rollout restart deployment korebridge -n korenet", 
                           "Deploy bridge services")
     
-    success &= run_command("kubectl rollout restart deployment koreoracle-module -n korenet", 
+    success &= run_command("kubectl rollout restart deployment koreoracle -n korenet", 
                           "Deploy oracle services")
     
-    success &= run_command("kubectl rollout restart deployment korerouter-module -n korenet", 
+    success &= run_command("kubectl rollout restart deployment korerouter -n korenet", 
                           "Deploy router services")
     
-    success &= run_command("kubectl rollout restart deployment koredoctor-module -n korenet", 
+    success &= run_command("kubectl rollout restart deployment koredoctor -n korenet", 
                           "Restart doctor service")
     
     return success

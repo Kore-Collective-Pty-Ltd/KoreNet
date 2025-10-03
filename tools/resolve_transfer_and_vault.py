@@ -9,13 +9,15 @@ from typing import Any, Dict, Optional, List
 import requests
 from requests.exceptions import RequestException
 
-API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
-TOKEN = os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
+API_BASE = os.environ.get("KORE_VAULT_ENDPOINT") or os.environ.get("KORENET_API_BASE") or "https://api.korenet.cloud"
+# Prefer KORE_API_KEY when present
+TOKEN = os.environ.get("KORE_API_KEY") or os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
 
 def headers():
+    h = {"Content-Type": "application/json"}
     if TOKEN:
-        return {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
-    return {"Content-Type": "application/json"}
+        h["Authorization"] = f"Bearer {TOKEN}"
+    return h
 
 def try_get(path: str, params: Optional[dict]=None):
     try:
@@ -30,21 +32,24 @@ def try_get(path: str, params: Optional[dict]=None):
         return {"error": str(e)}, 0, "error"
 
 def api_lookup_transfer_by_koreid(kore_id: str) -> Optional[Dict[str, Any]]:
-    data, code, status = try_get("/api/transfer/lookup", params={"koreId": kore_id})
-    if status == "ok" and isinstance(data, dict) and data:
-        return data
+    for ep in ("/api/transfer/lookup", "/api/Transfer/lookup"):
+        data, code, status = try_get(ep, params={"koreId": kore_id})
+        if status == "ok" and isinstance(data, dict) and data:
+            return data
     return None
 
 def api_get_transfer_by_trn(trn: str) -> Optional[Dict[str, Any]]:
-    data, code, status = try_get("/api/transfer/lookup", params={"trn": trn})
-    if status == "ok" and isinstance(data, dict) and data:
-        return data
+    for ep in ("/api/transfer/lookup", "/api/Transfer/lookup"):
+        data, code, status = try_get(ep, params={"trn": trn})
+        if status == "ok" and isinstance(data, dict) and data:
+            return data
     return None
 
 def api_get_transfer_by_uetr(uetr: str) -> Optional[Dict[str, Any]]:
-    data, code, status = try_get("/api/transfer/lookup", params={"uetr": uetr})
-    if status == "ok" and isinstance(data, dict) and data:
-        return data
+    for ep in ("/api/transfer/lookup", "/api/Transfer/lookup"):
+        data, code, status = try_get(ep, params={"uetr": uetr})
+        if status == "ok" and isinstance(data, dict) and data:
+            return data
     return None
 
 def api_list_vaults() -> List[Dict[str, Any]]:
@@ -61,8 +66,14 @@ def find_equity_uganda_vault_id(candidates: Optional[List[Dict[str, Any]]] = Non
         name = (v.get("name") or v.get("bankName") or v.get("label") or "").lower()
         if "equity" in name and "uganda" in name:
             return vid or None
-        if isinstance(vid, str) and "equity" in vid.lower() and "uganda" in vid.lower():
-            return vid
+        if "investec" in name and "treasury" in name:
+            return vid or None
+        if isinstance(vid, str):
+            low = vid.lower()
+            if "equity" in low and "uganda" in low:
+                return vid
+            if "investec" in low and "treasury" in low:
+                return vid
     for p in glob.glob("equity_uganda_*vault*_documentation_*.json"):
         try:
             with open(p, "r") as f:

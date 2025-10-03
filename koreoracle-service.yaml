@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: koreoracle-module
+  name: koreoracle
   namespace: korenet
 spec:
   selector:
-    app: koreoracle-module
+    app: koreoracle
   ports:
     - protocol: TCP
       port: 80
