@@ -6,6 +6,7 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY ["KoreVault.Master/KoreVault.Master.csproj", "KoreVault.Master/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 RUN dotnet restore "KoreVault.Master/KoreVault.Master.csproj"
 COPY . .
 WORKDIR "/src/KoreVault.Master"
@@ -17,4 +18,5 @@ RUN dotnet publish "KoreVault.Master.csproj" -c Release -o /app/publish --no-res
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+ENV ASPNETCORE_URLS=http://+:5021
 ENTRYPOINT ["dotnet", "KoreVault.Master.dll"]

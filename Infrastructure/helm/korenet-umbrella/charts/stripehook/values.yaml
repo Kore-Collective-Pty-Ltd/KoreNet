@@ -4,7 +4,7 @@ replicaCount: 2
 
 image:
 
-  repository: korenetsacr.azurecr.io/stripehook:7.7.7
+  repository: korenetsacr.azurecr.io/stripehook
 
   pullPolicy: Always
 
@@ -119,7 +119,7 @@ ingress:
 
   tls:
 
-    - secretName: wildcardcloudcert
+    - secretName: korenet-api-tls
 
       hosts:
 
