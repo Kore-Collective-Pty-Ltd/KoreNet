@@ -73,6 +73,5 @@ if __name__ == "__main__":
     for method, token in tokens:
         print(f"\n{method}:")
         print(f"export KORENET_PROD_TOKEN='{token}'")
-||||||| merged common ancestors
 
 

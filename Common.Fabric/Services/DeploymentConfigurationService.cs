@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Net.Http;
 using Common.Fabric.Configuration;
 using Common.Fabric.Audit;
+using Common.Fabric.Clients;
 
 namespace Common.Fabric.Services
 {

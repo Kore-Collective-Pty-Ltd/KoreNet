@@ -61,7 +61,7 @@ kubectl get configmap korevault-configmap -n korenet
 kubectl get configmap korevault-configmap -n korenet -o jsonpath='{.data.vaults}'
 
 # Check KoreVault pods
-kubectl get pods -n korenet -l app.kubernetes.io/name=korevault-module
+kubectl get pods -n korenet -l app.kubernetes.io/name=korevault
 ```
 
 ### 4. Generate Compliance Digest
@@ -121,7 +121,7 @@ The system automatically updates ConfigMap when vault status changes occur:
 kubectl get pods -n korenet
 
 # View service logs
-kubectl logs -n korenet -l app.kubernetes.io/name=korevault-module
+kubectl logs -n korenet -l app.kubernetes.io/name=korevault
 
 # Check ConfigMap updates
 kubectl describe configmap korevault-configmap -n korenet
@@ -148,8 +148,8 @@ kubectl describe configmap korevault-configmap -n korenet
 
 **Pod Not Starting**
 ```bash
-kubectl describe pod -n korenet -l app.kubernetes.io/name=korevault-module
-kubectl logs -n korenet -l app.kubernetes.io/name=korevault-module
+kubectl describe pod -n korenet -l app.kubernetes.io/name=korevault
+kubectl logs -n korenet -l app.kubernetes.io/name=korevault
 ```
 
 **Compliance Digest Fails**
@@ -162,7 +162,7 @@ kubectl get configmap korevault-configmap -n korenet -o yaml
 ```
 
 ### Support
-- Check deployment logs: `kubectl logs -n korenet deployment/korevault-module`
+- Check deployment logs: `kubectl logs -n korenet deployment/korevault`
 - View ConfigMap events: `kubectl get events -n korenet --field-selector involvedObject.name=korevault-configmap`
 - Monitor message bus: Check RabbitMQ management console for `vault.operations` topic
 
@@ -176,3 +176,29 @@ kubectl get configmap korevault-configmap -n korenet -o yaml
 ✅ API endpoints using `https://api.korenet.cloud`  
 
 The ConfigMap-driven compliance digest system is now ready for production use!
+
+# Example: Query last 60 days of transactions for vaultId KCSA-0001
+const { MongoClient } = require('mongodb');
+const uri = 'mongodb://localhost:27017'; // Update with your connection string
+
+async function getRecentTransactions(vaultId) {
+  const client = new MongoClient(uri);
+  try {
+    await client.connect();
+    const db = client.db('your_database'); // Replace with your DB name
+    const collection = db.collection('transactions');
+    const sixtyDaysAgo = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+
+    const transactions = await collection.find({
+      vaultId: vaultId,
+      date: { $gte: sixtyDaysAgo }
+    }).toArray();
+
+    console.log(transactions);
+    return transactions;
+  } finally {
+    await client.close();
+  }
+}
+
+getRecentTransactions('KCSA-0001');

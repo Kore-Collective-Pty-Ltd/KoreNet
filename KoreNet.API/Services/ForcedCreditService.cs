@@ -140,6 +140,20 @@ namespace KoreNet.API.Services
         {
             await Task.Delay(1);
 
+            var minimumAmount = request.Currency switch
+            {
+                "USD" => 5m,
+                "ZAR" => 100m,
+                "EUR" => 5m,
+                "GBP" => 5m,
+                _ => 5m
+            };
+
+            if (request.TotalAmount < minimumAmount)
+            {
+                return (false, $"Transaction amount must be at least {minimumAmount} {request.Currency} for flash settlements");
+            }
+
             if (request.Currency == "ZAR" && request.TotalAmount > 5000000000)
             {
                 return (false, "Transaction exceeds maximum ZAR limit of 5B per transaction");
