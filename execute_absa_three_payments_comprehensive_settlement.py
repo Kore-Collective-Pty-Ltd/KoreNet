@@ -614,13 +614,32 @@ class ABSAThreePaymentsSettlement:
         }
         
         phases = [
-            ("Vault Fund Release (Simulated)", lambda: self.execute_vault_fund_release(payment_data)),
+            ("Vault Fund Release", lambda: self.execute_vault_fund_release(payment_data)),
+            ("Phase 1: Settlement Processing", lambda: self.phase_1_settlement_processing(payment_data)),
+            ("Phase 2: KoreLedger Reconciliation", lambda: self.phase_2_koreledger_reconciliation(payment_data)),
+            ("Phase 3: ULL Broadcasting", lambda: self.phase_3_ull_broadcasting(payment_data)),
+            ("Phase 4: Compliance Proof Generation", lambda: self.phase_4_compliance_proof_generation(payment_data)),
+            ("Phase 5: Bank Final Status Marking", lambda: self.phase_5_bank_final_marking(payment_data)),
             ("Phase 6: KIP Documentation Generation", lambda: self.phase_6_kip_resync_workflow(payment_data)),
+            ("Phase 7: Client Application Updates", lambda: self.phase_7_client_app_updates(payment_data)),
         ]
         
         all_phases_successful = True
+        settlement_phases_successful = True
         
-        for phase_name, phase_func in phases:
+        for phase_idx, (phase_name, phase_func) in enumerate(phases):
+            if phase_idx == 6 and not settlement_phases_successful:
+                logger.warning(f"⚠️ Skipping {phase_name} because settlement processing failed")
+                workflow_results["phases"].append({
+                    "phase": 6,
+                    "name": "kip_documentation_generation",
+                    "payment_id": payment_data["payment_id"],
+                    "status": "skipped",
+                    "reason": "Settlement phases 1-5 failed - no documentation generated for failed settlements",
+                    "timestamp": self.timestamp.isoformat()
+                })
+                continue
+            
             try:
                 logger.info(f"🔄 Executing {phase_name}...")
                 phase_result = phase_func()
@@ -631,7 +650,11 @@ class ABSAThreePaymentsSettlement:
                     status = phase_result.get("status", "unknown")
                     if status != "completed" and status != "RELEASED":
                         all_phases_successful = False
-                        logger.warning(f"⚠️ {phase_name} status: {status}")
+                        if phase_idx >= 1 and phase_idx <= 5:
+                            settlement_phases_successful = False
+                            logger.error(f"❌ CRITICAL: {phase_name} failed - actual settlement not executed")
+                        else:
+                            logger.warning(f"⚠️ {phase_name} status: {status}")
                     else:
                         logger.info(f"✅ {phase_name} completed successfully")
                 else:
@@ -641,6 +664,8 @@ class ABSAThreePaymentsSettlement:
             except Exception as e:
                 logger.error(f"❌ {phase_name} error: {e}")
                 all_phases_successful = False
+                if phase_idx >= 1 and phase_idx <= 5:
+                    settlement_phases_successful = False
                 workflow_results["phases"].append({
                     "name": phase_name,
                     "status": "failed",
@@ -648,7 +673,12 @@ class ABSAThreePaymentsSettlement:
                     "timestamp": self.timestamp.isoformat()
                 })
         
-        workflow_results["overall_status"] = "SUCCESS" if all_phases_successful else "PARTIAL_SUCCESS"
+        if settlement_phases_successful:
+            workflow_results["overall_status"] = "SUCCESS" if all_phases_successful else "PARTIAL_SUCCESS"
+        else:
+            workflow_results["overall_status"] = "SETTLEMENT_FAILED"
+            logger.error(f"❌ SETTLEMENT FAILED: Funds not transferred to beneficiary account")
+        
         workflow_results["completion_time"] = datetime.now(timezone.utc).isoformat()
         
         return workflow_results
