@@ -62,8 +62,8 @@ def apply_barclays_release_codes(release_codes):
     
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     
-    api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-    jwt_token = os.getenv("JWT_BEARER", "")
+    api_base = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api/v1"
+    jwt_token = os.getenv("KORE_API_KEY") or os.getenv("JWT_BEARER", "")
     
     headers = {
         "Authorization": f"Bearer {jwt_token}",

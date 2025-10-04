@@ -12,7 +12,7 @@ from requests import Session
 from requests.exceptions import RequestException
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+API_BASE_URL = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api/v1"
 OUT_DIR = os.getenv("KIP_OUT_DIR", "kip_out_resync")
 DEFAULT_BANK_STYLE = os.getenv("KIP_BANK_STYLE", "hsbc_hk")
 DEFAULT_LAYOUT = os.getenv("KIP_LAYOUT", "full")
@@ -306,7 +306,7 @@ def resync_all(out_dir: str = OUT_DIR, layout: str = DEFAULT_LAYOUT, page_size: 
     if transport is None:
         transport = os.getenv("RESYNC_TRANSPORT", "grpc")
     if grpc_url is None:
-        grpc_url = os.getenv("FABRIC_GRPC_URL") or os.getenv("SENTINEL_GRPC_URL", "fabric.korenet.cloud:443")
+        grpc_url = os.getenv("FABRIC_GRPC_URL") or os.getenv("SENTINEL_GRPC_URL") or os.getenv("FABRIC_KORE_GRPC_URL") or os.getenv("SENTINEL_GRPC_URL", "fabric.korenet.cloud:443")
     payments = _fetch_all_payments_transport(transport, grpc_url, page_size=page_size, since=since, until=until)
     results: Dict[str, Any] = {"count": 0, "skipped": 0, "packs": []}
     for p in payments:

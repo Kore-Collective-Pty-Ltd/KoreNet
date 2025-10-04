@@ -1,0 +1,12 @@
+{
+  "clientId": "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288",
+  "clientSecret": "w6T8Q~sslHWYof15drNEcOxKTzHgH5UkmwyDvaW6",
+  "subscriptionId": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "activeDirectoryEndpointUrl": "https://login.microsoftonline.com",
+  "resourceManagerEndpointUrl": "https://management.azure.com/",
+  "activeDirectoryGraphResourceId": "https://graph.windows.net/",
+  "sqlManagementEndpointUrl": "https://management.core.windows.net:8443/",
+  "galleryEndpointUrl": "https://gallery.azure.com/",
+  "managementEndpointUrl": "https://management.core.windows.net/"
+}

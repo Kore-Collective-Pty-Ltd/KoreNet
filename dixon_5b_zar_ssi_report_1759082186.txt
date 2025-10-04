@@ -10,7 +10,6 @@ VALIDITY PERIOD: PERMANENT (Until Revoked)
 AUTHORIZATION LEVEL: SOVEREIGN_GRADE
 
 BENEFICIARY SSI DETAILS
-=======================
 Legal Entity Name: DIXON ATTORNEYS
 Account Number: 6304 2640 359
 Account Type: BUSINESS_CURRENT_ACCOUNT
@@ -22,7 +21,6 @@ Country Code: ZA
 Physical Address: Hatfield, Pretoria, South Africa
 
 INTERMEDIARY BANK SSI
-====================
 Intermediary Bank: FirstRand Bank Limited
 Intermediary SWIFT: FIRNZAJJ
 Correspondent Role: PRIMARY_SETTLEMENT_PROCESSOR
@@ -31,7 +29,6 @@ Settlement Method: REAL_TIME_GROSS_SETTLEMENT
 Processing Priority: URGENT_PRIORITY
 
 PAYMENT PURPOSE & CODES
-======================
 Purpose Code: 6110
 Purpose Description: Legal Services - Sovereign Property Surety Bond
 Transaction Category: LEGAL_SERVICES_PAYMENT
@@ -40,7 +37,6 @@ Reporting Requirement: SARB_REQUIRED
 Compliance Level: ENHANCED_DUE_DILIGENCE
 
 SETTLEMENT INSTRUCTIONS
-======================
 Settlement Method: T+0 FLASH_SETTLEMENT
 Value Date: SAME_DAY_VALUE
 Cut-off Time: 15:00 SAST (No Restriction for Sovereign Grade)
@@ -50,7 +46,6 @@ Frequency: AS_REQUIRED
 Authorization: MULTI_SIGNATURE_REQUIRED
 
 ROUTING INSTRUCTIONS
-===================
 Primary Route: FNB_INTERNAL_NETWORK
 - Source: FNB ZAR Vault System
 - Processing: KoreNet Settlement Engine
@@ -70,7 +65,6 @@ Tertiary Route: SARB_RTGS
 - Monitoring: CENTRAL_BANK_OVERSIGHT
 
 COMPLIANCE & REGULATORY
-======================
 AML Requirements:
 - Enhanced Due Diligence: REQUIRED
 - Source of Funds: VERIFIED_VAULT_FUNDS
@@ -90,7 +84,6 @@ FIC Requirements:
 - Verification: ENHANCED_VERIFICATION
 
 AUTHORIZATION MATRIX
-===================
 Required Signers:
 1. General Benjii (Primary Authority)
 2. BW Maiden (Secondary Authority)
@@ -103,7 +96,6 @@ Authorization Levels:
 - Audit: IMMUTABLE_BLOCKCHAIN_LOGGING
 
 TECHNICAL SPECIFICATIONS
-=======================
 Message Standards:
 - SWIFT: ISO 15022 (MT Messages)
 - Real-Time: ISO 20022 (PACS Messages)
@@ -118,7 +110,6 @@ Security Measures:
 - Audit Trail: IMMUTABLE_LOGGING
 
 MONITORING & REPORTING
-=====================
 Real-Time Monitoring:
 - Settlement Status: CONTINUOUS_TRACKING
 - Fund Location: GPS_STYLE_TRACKING
@@ -134,7 +125,6 @@ Reporting Schedule:
 - Quarterly: Full Audit Review
 
 CONTINGENCY PROCEDURES
-=====================
 Standard Failure Response:
 1. Automatic retry via secondary route
 2. Escalation to manual processing
@@ -150,7 +140,6 @@ Emergency Procedures:
 - Regulatory Query: IMMEDIATE_RESPONSE
 
 VALIDITY & MAINTENANCE
-=====================
 SSI Validity: PERMANENT (Until Revoked)
 Review Schedule: QUARTERLY
 Update Authority: SOVEREIGN_GRADE_ADMIN
