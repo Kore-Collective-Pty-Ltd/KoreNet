@@ -66,7 +66,6 @@ class CapitecZARPaymentProcessor:
         
         swift_mt103 = f"""
 SWIFT MT103 CONFIRMATION - CAPITEC ZAR TRANSFER
-==============================================
 
 :20:{transfer_result.get('transferId', 'KORE-CAP-50K-ZAR-20250815')}
 :23B:CRED
@@ -84,7 +83,6 @@ KORE-TXN-{transfer_result.get('transferId', 'CAP50K001')}
 :71A:OUR
 
 SETTLEMENT DETAILS:
-==================
 Bank Name: Capitec Bank
 SWIFT Code: CABLZAJJ
 Account Number: 1560706447
@@ -94,7 +92,6 @@ Branch Code: 250655
 Bank Code: 470010
 
 COMPLIANCE INFORMATION:
-======================
 Risk Assessment: Domestic ZAR Transfer
 KYC Status: Verified
 AML Screening: Passed

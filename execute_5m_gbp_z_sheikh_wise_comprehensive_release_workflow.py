@@ -186,7 +186,6 @@ class WiseZSheikh5MReleaseWorkflow:
         report_filename = f"wise_z_sheikh_5m_gbp_kip_report_pack_{report_timestamp}.txt"
         
         mt103_message = f"""MT103 SWIFT CONFIRMATION
-================================================================================
 Sender:                 INVESTEC MARJORIE NOSTRO
 Receiver:               WISE PAYMENTS LIMITED
 SWIFT:                  TRWIGB2LXXX
@@ -242,7 +241,6 @@ MT103 COMPLETED - AWAITING ACKNOWLEDGMENT
 """
 
         pacs008_message = f"""PACS.008 ISO 20022 PAYMENT MESSAGE
-================================================================================
 Message ID:             {self.workflow_id}
 Creation DateTime:      {self.timestamp.isoformat()}
 Number of Transactions: 1
