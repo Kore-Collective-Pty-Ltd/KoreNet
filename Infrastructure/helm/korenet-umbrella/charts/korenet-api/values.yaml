@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/api:7.7.7
+  repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
   tag: "7.7.7"
 
@@ -75,7 +75,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenet-api-tls
       hosts:
         - api.korenet.cloud
         - hooks.korenet.cloud

@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/stablecoin:7.7.7
+  repository: korenetsacr.azurecr.io/korenet/stablecoin
   pullPolicy: Always
   tag: "7.7.7"
 
@@ -47,7 +47,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: wildcardcloudcert
+    - secretName: korenet-api-tls
       hosts:
         - stablecoin.korenet.cloud
 
