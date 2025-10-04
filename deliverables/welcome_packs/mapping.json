@@ -1,0 +1,242 @@
+[
+  {
+    "Client": "absa",
+    "Folder": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\absa_prod",
+    "CSR": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\absa_prod\\absa.csr.pem"
+    },
+    "Key": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\absa_prod\\absa.key.pem"
+    },
+    "Cert": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\absa_prod\\absa.cert.pem"
+    },
+    "PfxCandidates": [
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\absa_prod\\absa-client-cert-K0re.pfx"
+      },
+      {
+        "Exists": false,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\absa_prod\\absa-client-cert.pfx"
+      },
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\absa_prod\\absa-client-cert-K0re.pfx"
+      }
+    ]
+  },
+  {
+    "Client": "capitec",
+    "Folder": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\capitec_prod",
+    "CSR": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\capitec_prod\\capitec.csr.pem"
+    },
+    "Key": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\capitec_prod\\capitec.key.pem"
+    },
+    "Cert": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\capitec_prod\\capitec.cert.pem"
+    },
+    "PfxCandidates": [
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\capitec_prod\\capitec-client-cert-K0re.pfx"
+      },
+      {
+        "Exists": false,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\capitec_prod\\capitec-client-cert.pfx"
+      },
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\capitec_prod\\capitec-client-cert-K0re.pfx"
+      }
+    ]
+  },
+  {
+    "Client": "elite",
+    "Folder": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\elite_prod",
+    "CSR": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\elite_prod\\elite.csr.pem"
+    },
+    "Key": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\elite_prod\\elite.key.pem"
+    },
+    "Cert": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\elite_prod\\elite.cert.pem"
+    },
+    "PfxCandidates": [
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\elite_prod\\elite-client-cert-K0re.pfx"
+      },
+      {
+        "Exists": false,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\elite_prod\\elite-client-cert.pfx"
+      },
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\elite_prod\\elite-client-cert-K0re.pfx"
+      }
+    ]
+  },
+  {
+    "Client": "fidelity",
+    "Folder": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fidelity_prod",
+    "CSR": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fidelity_prod\\fidelity.csr.pem"
+    },
+    "Key": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fidelity_prod\\fidelity.key.pem"
+    },
+    "Cert": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fidelity_prod\\fidelity.cert.pem"
+    },
+    "PfxCandidates": [
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fidelity_prod\\fidelity-client-cert-K0re.pfx"
+      },
+      {
+        "Exists": false,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fidelity_prod\\fidelity-client-cert.pfx"
+      },
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fidelity_prod\\fidelity-client-cert-K0re.pfx"
+      }
+    ]
+  },
+  {
+    "Client": "fnb",
+    "Folder": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fnb_prod",
+    "CSR": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fnb_prod\\fnb.csr.pem"
+    },
+    "Key": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fnb_prod\\fnb.key.pem"
+    },
+    "Cert": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fnb_prod\\fnb.cert.pem"
+    },
+    "PfxCandidates": [
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fnb_prod\\fnb-client-cert-K0re.pfx"
+      },
+      {
+        "Exists": false,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fnb_prod\\fnb-client-cert.pfx"
+      },
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\fnb_prod\\fnb-client-cert-K0re.pfx"
+      }
+    ]
+  },
+  {
+    "Client": "gustavo",
+    "Folder": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\gustavo_prod",
+    "CSR": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\gustavo_prod\\gustavo.csr.pem"
+    },
+    "Key": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\gustavo_prod\\gustavo.key.pem"
+    },
+    "Cert": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\gustavo_prod\\gustavo.cert.pem"
+    },
+    "PfxCandidates": [
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\gustavo_prod\\gustavo-client-cert-K0re.pfx"
+      },
+      {
+        "Exists": false,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\gustavo_prod\\gustavo-client-cert.pfx"
+      },
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\gustavo_prod\\gustavo-client-cert-K0re.pfx"
+      }
+    ]
+  },
+  {
+    "Client": "jpmorgan",
+    "Folder": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\jpmorgan_prod",
+    "CSR": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\jpmorgan_prod\\jpmorgan.csr.pem"
+    },
+    "Key": {
+      "Exists": false,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\jpmorgan_prod\\jpmorgan.key.pem"
+    },
+    "Cert": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\jpmorgan_prod\\jpmorgan.cert.pem"
+    },
+    "PfxCandidates": [
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\jpmorgan_prod\\jpmorgan-client-cert-K0re.pfx"
+      },
+      {
+        "Exists": false,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\jpmorgan_prod\\jpmorgan-client-cert.pfx"
+      },
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\jpmorgan_prod\\jpmorgan-client-cert-K0re.pfx"
+      }
+    ]
+  },
+  {
+    "Client": "morrisonbank",
+    "Folder": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\morrisonbank_prod",
+    "CSR": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\morrisonbank_prod\\morrisonbank.csr.pem"
+    },
+    "Key": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\morrisonbank_prod\\morrisonbank.key.pem"
+    },
+    "Cert": {
+      "Exists": true,
+      "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\morrisonbank_prod\\morrisonbank.cert.pem"
+    },
+    "PfxCandidates": [
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\morrisonbank_prod\\morrisonbank-client-cert-K0re.pfx"
+      },
+      {
+        "Exists": false,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\morrisonbank_prod\\morrisonbank-client-cert.pfx"
+      },
+      {
+        "Exists": true,
+        "Path": "C:\\Users\\bryan\\OneDrive - Kore Collective Pty Ltd\\4 ONE 7 CONTENT\\Documents 1\\GitHub\\KoreNet\\deliverables\\welcome_packs\\morrisonbank_prod\\morrisonbank-client-cert-K0re.pfx"
+      }
+    ]
+  }
+]

@@ -10,7 +10,6 @@ VALIDITY PERIOD: PERMANENT (Until Revoked)
 AUTHORIZATION LEVEL: SOVEREIGN_GRADE
 
 PRIMARY BENEFICIARY SSI DETAILS
-===============================
 Legal Entity Name: BW MAIDEN
 Account Number: 63143136273
 Account Type: EXECUTIVE_CURRENT_ACCOUNT
@@ -21,7 +20,6 @@ Country Code: ZA
 Physical Address: South Africa
 
 ALTERNATIVE BENEFICIARY SSI DETAILS
-===================================
 Account Number: 1560706447
 Account Type: EXECUTIVE_BACKUP_ACCOUNT
 Branch Code: 250655
@@ -30,7 +28,6 @@ SWIFT/BIC Code: CABLZAJJ
 Usage: BACKUP_SETTLEMENT_ROUTE
 
 INTERMEDIARY BANK SSI
-====================
 Intermediary Bank: FirstRand Bank Limited
 Intermediary SWIFT: FIRNZAJJ
 Correspondent Role: PRIMARY_SETTLEMENT_PROCESSOR
@@ -39,7 +36,6 @@ Settlement Method: REAL_TIME_GROSS_SETTLEMENT
 Processing Priority: SOVEREIGN_PRIORITY
 
 PAYMENT PURPOSE & CODES
-======================
 Purpose Code: 1000
 Purpose Description: Sovereign Operations - Executive Transfer
 Transaction Category: SOVEREIGN_EXECUTIVE_TRANSFER
@@ -48,7 +44,6 @@ Reporting Requirement: SARB_REQUIRED
 Compliance Level: SOVEREIGN_GRADE_ENHANCED
 
 SETTLEMENT INSTRUCTIONS
-======================
 Settlement Method: T+0 FLASH_SETTLEMENT
 Value Date: SAME_DAY_VALUE
 Cut-off Time: NO_RESTRICTION (Sovereign Grade)
@@ -58,7 +53,6 @@ Frequency: AS_REQUIRED
 Authorization: MULTI_SIGNATURE_REQUIRED
 
 ROUTING INSTRUCTIONS
-===================
 Primary Route: FNB_INTERNAL_NETWORK
 - Source: FNB ZAR Vault System
 - Processing: KoreNet Settlement Engine
@@ -84,7 +78,6 @@ Quaternary Route: SARB_RTGS
 - Monitoring: CENTRAL_BANK_OVERSIGHT
 
 COMPLIANCE & REGULATORY
-======================
 AML Requirements:
 - Enhanced Due Diligence: SOVEREIGN_GRADE
 - Source of Funds: VERIFIED_VAULT_FUNDS
@@ -104,7 +97,6 @@ FIC Requirements:
 - Verification: SOVEREIGN_GRADE_VERIFICATION
 
 AUTHORIZATION MATRIX
-===================
 Required Signers:
 1. General Benjii (Primary Authority)
 2. BW Maiden (Executive Authority)
@@ -117,7 +109,6 @@ Authorization Levels:
 - Audit: IMMUTABLE_BLOCKCHAIN_LOGGING
 
 TECHNICAL SPECIFICATIONS
-=======================
 Message Standards:
 - SWIFT: ISO 15022 (MT Messages)
 - Real-Time: ISO 20022 (PACS Messages)
@@ -132,7 +123,6 @@ Security Measures:
 - Audit Trail: IMMUTABLE_LOGGING
 
 MONITORING & REPORTING
-=====================
 Real-Time Monitoring:
 - Settlement Status: CONTINUOUS_TRACKING
 - Fund Location: GPS_STYLE_TRACKING
@@ -148,7 +138,6 @@ Reporting Schedule:
 - Quarterly: Full Audit Review
 
 CONTINGENCY PROCEDURES
-=====================
 Standard Failure Response:
 1. Automatic retry via secondary route
 2. Escalation to Capitec backup account
@@ -164,7 +153,6 @@ Emergency Procedures:
 - Regulatory Query: IMMEDIATE_RESPONSE
 
 VALIDITY & MAINTENANCE
-=====================
 SSI Validity: PERMANENT (Until Revoked)
 Review Schedule: QUARTERLY
 Update Authority: SOVEREIGN_GRADE_ADMIN
