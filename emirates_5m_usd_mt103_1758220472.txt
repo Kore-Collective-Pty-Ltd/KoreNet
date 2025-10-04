@@ -1,5 +1,4 @@
 SWIFT MT103 SINGLE CUSTOMER CREDIT TRANSFER
-==========================================
 
 :20: EMIRATES-5M-USD-1758220472
 :23B: CRED

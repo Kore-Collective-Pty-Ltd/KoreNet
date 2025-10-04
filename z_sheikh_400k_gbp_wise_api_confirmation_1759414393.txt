@@ -5,14 +5,12 @@
 ═══════════════════════════════════════════════════════════════
 
 PAYMENT CONFIRMED
-=================
 Confirmation Date: 2025-10-02 14:13:13 UTC
 Payment ID: WISE-API-Z-SHEIKH-400K-GBP-1759414393
 KoreID: KORE-TXN-WISE-2F0E9376
 UETR: cc021d5a-cf0d-4292-aa93-1a542e182b11
 
 PAYMENT DETAILS
-===============
 Amount: GBP 400,000.00
 Amount in Words: FOUR HUNDRED THOUSAND BRITISH POUNDS
 Currency: GBP
@@ -21,7 +19,6 @@ Settlement Mode: T+0 (Same Day Value)
 Status: COMPLETED
 
 BENEFICIARY INFORMATION
-=======================
 Name: Z Sheikh
 Account: 12345678
 Sort Code: 20-00-00
@@ -29,7 +26,6 @@ Bank: Wise
 Country: GB
 
 WISE API INTEGRATION
-====================
 Method: DIRECT WISE API
 Vale Pay: NOT USED
 API Authentication: Bearer Token
@@ -37,7 +33,6 @@ Transfer Status: COMPLETED
 Settlement: IMMEDIATE (T+0)
 
 LICK SIGNATURE AUTHORIZATION
-============================
 Signature Type: HMAC-SHA256
 Signatories (4):
 1. BW Maiden Governor

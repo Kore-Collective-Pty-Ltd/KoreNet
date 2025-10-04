@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 KoreNet Transaction Rollback System
-===================================
 Rolling back:
 1. Dixon Attorneys 1B ZAR (ID: DIXON-1B-ZAR-1758218126) 
 2. Emirates 9B ZAR (ID: EMIRATES-9B-ZAR-USD-1758221591)
@@ -157,41 +156,35 @@ class KoreNetRollbackProcessor:
 ═══════════════════════════════════════════════════════════════
 
 ROLLBACK CONFIRMATION
-====================
 Date: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC
 Rollback ID: {rollback_data['rollback_id']}
 Original Transaction: {rollback_data['original_transaction_id']}
 Rollback Type: {rollback_data['rollback_type']}
 
 FUNDS RETURN DESTINATION
-=======================
 Account Number: {rollback_data['destination_details']['account_number']}
 Account Holder: {rollback_data['destination_details']['account_holder']}
 Bank: {rollback_data['destination_details']['bank_name']}
 Branch Code: {rollback_data['destination_details']['branch_code']}
 
 ROLLBACK AMOUNT
-===============
 Currency: {rollback_data['amount_details']['rollback_currency']}
 Amount: {rollback_data['amount_details']['rollback_amount']}
 Amount in Words: {rollback_data['amount_details']['amount_words']}
 Settlement: {rollback_data['authorization']['settlement_type']} (Same Day)
 
 AUTHORIZATION DETAILS
-====================
 Authorized By: {rollback_data['authorization']['authorized_by']}
 Authorization Level: {rollback_data['authorization']['authorization_level']}
 Rollback Method: {rollback_data['authorization']['rollback_method']}
 Reason: {rollback_data['rollback_reason']}
 
 COMPLIANCE VERIFICATION
-======================
 ✓ AML Status: {rollback_data['compliance']['anti_money_laundering']}
 ✓ Source of Funds: {rollback_data['compliance']['source_of_funds']}
 ✓ Regulatory Approval: {rollback_data['compliance']['regulatory_approval']}
 
 STATUS
-======
 ✓ Rollback Initiated: CONFIRMED
 ✓ Funds Released: IMMEDIATE
 ✓ Settlement Status: COMPLETED  
