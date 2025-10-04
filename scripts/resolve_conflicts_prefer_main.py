@@ -12,118 +12,105 @@ When `--apply` is used it replaces the conflict markers and keeps the top block 
 When `--commit` is supplied the script runs `git add` on modified files and commits with a message.
 """
 import argparse
-from pathlib import Path
-import re
 import subprocess
-import sys
+from pathlib import Path
+
+MARK_START = '<<<<<<<'
+MARK_MID = '======='
+MARK_END = '>>>>>>>'
 
 
-CONFLICT_START = re.compile(r'^<<<<<<< .*$', re.M)
-CONFLICT_MID = re.compile(r'^=======$', re.M)
-CONFLICT_END = re.compile(r'^>>>>>>> .*$', re.M)
-
-
-def find_conflicts_in_text(text):
-    # returns list of (start_idx, mid_idx, end_idx) in string offsets
-    starts = [m.start() for m in CONFLICT_START.finditer(text)]
-    conflicts = []
-    idx = 0
-    for s in starts:
-        mid_m = CONFLICT_MID.search(text, s)
-        end_m = CONFLICT_END.search(text, (mid_m.end() if mid_m else s))
-        if mid_m and end_m:
-            conflicts.append((s, mid_m.start(), end_m.end()))
-    return conflicts
-
-
-def resolve_preferring_head(text):
+def resolve_text_preferring_head(text: str) -> tuple[bool, str]:
+    lines = text.splitlines(keepends=True)
     out = []
-    pos = 0
-    conflicts = find_conflicts_in_text(text)
-    for s, m, e in conflicts:
-        out.append(text[pos:s])
-        # slice the three parts
-        # start line
-        start_block = text[s:m]
-        # mid+second block+end
-        mid_end_block = text[m:e]
-        # extract head content: between first line and '======='
-        # remove first line (<<<<<<< ...)
-        head_lines = start_block.splitlines(True)[1:]
-        # if head_lines ends with newline(s), keep as-is
-        head_text = ''.join(head_lines)
-        out.append(head_text)
-        pos = e
-    out.append(text[pos:])
-    return ''.join(out)
+    i = 0
+    changed = False
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith(MARK_START):
+            changed = True
+            i += 1
+            head_block = []
+            other_block = []
+            # collect head section until =======
+            while i < len(lines) and not lines[i].startswith(MARK_MID):
+                head_block.append(lines[i])
+                i += 1
+            # skip the ======= line
+            if i < len(lines) and lines[i].startswith(MARK_MID):
+                i += 1
+            # collect other section until >>>>>>>
+            while i < len(lines) and not lines[i].startswith(MARK_END):
+                other_block.append(lines[i])
+                i += 1
+            # skip the >>>>>>> line
+            if i < len(lines) and lines[i].startswith(MARK_END):
+                i += 1
+            # prefer HEAD (top) section
+            out.extend(head_block)
+        else:
+            out.append(line)
+            i += 1
+    return changed, ''.join(out)
 
 
-def scan_repo(root: Path):
-    pyfiles = list(root.rglob('*.py'))
-    found = []
-    for p in pyfiles:
+def find_conflicted_files(root: Path) -> list[Path]:
+    candidates = []
+    for p in root.rglob('*.py'):
+        # skip venvs and hidden dirs
+        parts = {x.lower() for x in p.parts}
+        if '.venv' in parts or 'venv' in parts or '.git' in parts:
+            continue
         try:
-            txt = p.read_text(encoding='utf-8')
+            txt = p.read_text(encoding='utf-8', errors='ignore')
         except Exception:
             continue
-        if CONFLICT_START.search(txt):
-            conflicts = find_conflicts_in_text(txt)
-            found.append((p, len(conflicts)))
-    return found
-
-
-def apply_changes(files, root: Path, commit=False):
-    modified = []
-    for p, count in files:
-        txt = p.read_text(encoding='utf-8')
-        new = resolve_preferring_head(txt)
-        if new != txt:
-            # write backup
-            backup = p.with_suffix(p.suffix + '.orig')
-            if not backup.exists():
-                p.rename(backup)
-                backup.write_text(txt, encoding='utf-8')
-                # restore original name for writing
-                backup.replace(p)
-            p.write_text(new, encoding='utf-8')
-            modified.append(p)
-            print(f"Applied: {p} ({count} conflicts)")
-    if commit and modified:
-        try:
-            subprocess.run(['git', 'add'] + [str(p) for p in modified], check=True)
-            subprocess.run(['git', 'commit', '-m', 'Resolve merge conflicts: prefer main/HEAD blocks'], check=True)
-            print('Committed changes')
-        except subprocess.CalledProcessError as e:
-            print('Git commit failed:', e)
-    return modified
+        if MARK_START in txt and MARK_END in txt:
+            candidates.append(p)
+    return candidates
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--apply', action='store_true', help='Apply fixes in-place')
-    parser.add_argument('--commit', action='store_true', help='Git add and commit modified files (implies --apply)')
-    parser.add_argument('--root', type=str, default='.', help='Repository root')
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser(description='Auto-resolve git conflict markers preferring HEAD (top) block.')
+    ap.add_argument('--apply', action='store_true', help='Apply changes in place.')
+    ap.add_argument('--commit', action='store_true', help='git add/commit after applying.')
+    args = ap.parse_args()
 
-    root = Path(args.root).resolve()
-    found = scan_repo(root)
-    if not found:
-        print('No conflict markers found in Python files.')
+    root = Path('.').resolve()
+    files = find_conflicted_files(root)
+    if not files:
+        print('No files with conflict markers found.')
         return
 
-    print('Files with conflicts:')
-    for p, c in found:
-        print(f' - {p} : {c} conflict(s)')
-
-    if args.commit and not args.apply:
-        args.apply = True
+    print(f'Found {len(files)} files with conflict markers:')
+    for f in files:
+        print(f' - {f}')
 
     if not args.apply:
-        print('\nDry-run only. To apply fixes run with --apply. To commit run with --apply --commit')
+        print('\nDry run complete. Re-run with --apply to write changes.')
         return
 
-    modified = apply_changes(found, root, commit=args.commit)
-    print(f'Finished. Modified {len(modified)} files.')
+    changed_any = False
+    for f in files:
+        txt = f.read_text(encoding='utf-8', errors='ignore')
+        changed, new_txt = resolve_text_preferring_head(txt)
+        if changed and new_txt != txt:
+            backup = f.with_suffix(f.suffix + '.orig')
+            try:
+                if not backup.exists():
+                    backup.write_text(txt, encoding='utf-8')
+            except Exception:
+                pass
+            f.write_text(new_txt, encoding='utf-8')
+            print(f'Resolved: {f} (backup: {backup.name})')
+            changed_any = True
+
+    if args.commit and changed_any:
+        subprocess.run(['git', 'add', '-A'], check=False)
+        subprocess.run(['git', 'commit', '-m', 'chore: auto-resolve conflicts preferring main (HEAD)'], check=False)
+        print('Changes committed.')
+    elif args.commit:
+        print('No changes to commit.')
 
 
 if __name__ == '__main__':

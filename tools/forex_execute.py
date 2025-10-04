@@ -2,10 +2,10 @@ import os, sys, json, time
 from typing import Dict, Any, Optional
 import requests
 
-API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
+API_BASE = os.environ.get("KORE_VAULT_ENDPOINT") or os.environ.get("KORENET_API_URL") or "https://api.korenet.cloud"
 
 def auth_header() -> Dict[str,str]:
-    tok = os.environ.get("KORENET_PROD_TOKEN", "")
+    tok = os.environ.get("KORE_API_KEY") or os.environ.get("KORENET_PROD_TOKEN", "")
     return {"Authorization": f"Bearer {tok}"} if tok else {}
 
 def post_json(path: str, payload: Dict[str, Any], extra_headers: Optional[Dict[str,str]]=None, timeout: int=60):

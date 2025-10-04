@@ -70,7 +70,6 @@ class TymeBankZARPaymentProcessor:
         
         swift_mt103 = f"""
 SWIFT MT103 CONFIRMATION - TYMEBANK ZAR TRANSFER
-===============================================
 
 :20:{transfer_result.get('transferId', 'KORE-TYME-973K-ZAR-20250815')}
 :23B:CRED
@@ -88,7 +87,6 @@ KORE-TXN-{transfer_result.get('transferId', 'TYME973K001')}
 :71A:OUR
 
 SETTLEMENT DETAILS:
-==================
 Bank Name: TymeBank
 Account Number: 51092117291
 Branch Code: 678910
@@ -97,7 +95,6 @@ Beneficiary: Monjenverley Cleo-ann Sasha-lee Van Heerden
 Amount: ZAR 973,000.00
 
 COMPLIANCE INFORMATION:
-======================
 Risk Assessment: Domestic ZAR Transfer
 KYC Status: Verified
 AML Screening: Passed
