@@ -16,7 +16,7 @@ jobs:
           $bad=@(); foreach ($f in git ls-files) {
             if ($f -match '\.(png|jpg|jpeg|gif|bmp|exe|dll|pdf)$') { continue }
             $c = Get-Content $f -Raw -EA SilentlyContinue
-            if ($c -match '<<<<<<<|=======|>>>>>>>') { $bad += $f }
+            if ($c -match '(?m)^<{7} |^={7}$|^>{7} ') { $bad += $f }
           }
           if ($bad.Count) { $bad | % {Write-Host $_ -ForegroundColor Red}; exit 1 }
 
