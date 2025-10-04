@@ -1,0 +1,73 @@
+{
+  "apiKeys": {
+    "production": {
+      "clients": [
+        {
+          "id": "gustavo-korenet-vip",
+          "email": "Gustavo@korenet.vip",
+          "apiKey": "kn_prod_389071204_508486552_gustavo",
+          "keyVaultSecret": "api-key-gustavo-korenet-vip",
+          "permissions": [
+            "read",
+            "write", 
+            "transfer",
+            "vault_access",
+            "performance_monitoring"
+          ],
+          "rateLimit": {
+            "requestsPerMinute": 10000,
+            "burstLimit": 50000
+          },
+          "services": [
+            "korenet-api",
+            "korevault-security",
+            "korenow-performance"
+          ],
+          "createdAt": "2025-09-25T07:51:40Z",
+          "status": "active"
+        },
+        {
+          "id": "fidelity-korenet-vip", 
+          "email": "fidelity@korenet.vip",
+          "apiKey": "kn_prod_695556607_721782332_fidelity",
+          "keyVaultSecret": "api-key-fidelity-korenet-vip",
+          "permissions": [
+            "read",
+            "write",
+            "transfer", 
+            "vault_access",
+            "performance_monitoring",
+            "institutional_access"
+          ],
+          "rateLimit": {
+            "requestsPerMinute": 25000,
+            "burstLimit": 100000
+          },
+          "services": [
+            "korenet-api",
+            "korevault-security", 
+            "korenow-performance"
+          ],
+          "createdAt": "2025-09-25T07:52:47Z",
+          "status": "active"
+        }
+      ]
+    }
+  },
+  "keyVault": {
+    "vaultName": "koreconfigsa",
+    "vaultUri": "https://koreconfigsa.vault.azure.net/",
+    "tier": "Premium"
+  },
+  "security": {
+    "keyRotationIntervalDays": 90,
+    "enforceHttpsOnly": true,
+    "requireClientCertificates": false,
+    "ipWhitelisting": false
+  },
+  "monitoring": {
+    "logAllRequests": true,
+    "alertOnSuspiciousActivity": true,
+    "trackUsageMetrics": true
+  }
+}

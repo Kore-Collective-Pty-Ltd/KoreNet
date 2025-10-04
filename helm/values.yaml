@@ -1,0 +1,539 @@
+# KoreNet PASSPORT Production Configuration
+# Financial Settlement System - Full Production Deployment
+
+# Global Configuration
+global:
+  imageRegistry: korenetsacr.azurecr.io
+  imagePullSecrets:
+    - name: korenet-registry-secret
+  storageClass: managed-premium
+  
+# Application Configuration
+app:
+  name: korenet-passport
+  version: "2024.1"
+  environment: production
+  
+# API Gateway Configuration
+apiGateway:
+  enabled: true
+  replicaCount: 3
+  image:
+    repository: korenet/api-gateway
+    tag: "2024.1"
+    pullPolicy: Always
+  service:
+    type: LoadBalancer
+    port: 443
+    targetPort: 8080
+    annotations:
+      service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: korenet-issuer
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    hosts:
+      - host: api.korenet.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - api.korenet.com
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+# Microservices Configuration
+microservices:
+  # Authentication Service
+  auth:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/auth-service
+      tag: "2024.1"
+    service:
+      port: 8081
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    env:
+      - name: JWT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: jwt-secret
+      - name: DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: auth-db-url
+
+  # Payment Processing Service
+  payment:
+    enabled: true
+    replicaCount: 5
+    image:
+      repository: korenet/payment-service
+      tag: "2024.1"
+    service:
+      port: 8082
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaling:
+      enabled: true
+      minReplicas: 5
+      maxReplicas: 50
+      targetCPUUtilizationPercentage: 60
+    env:
+      - name: ENCRYPTION_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: payment-encryption-key
+      - name: SWIFT_CREDENTIALS
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: swift-credentials
+
+  # Settlement Engine
+  settlement:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/settlement-engine
+      tag: "2024.1"
+    service:
+      port: 8083
+    resources:
+      limits:
+        cpu: 3000m
+        memory: 8Gi
+      requests:
+        cpu: 2000m
+        memory: 4Gi
+    env:
+      - name: BLOCKCHAIN_NODE_URL
+        value: "https://mainnet.infura.io/v3/YOUR_PROJECT_ID"
+      - name: QUANTUM_ENCRYPTION_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: quantum-key
+
+  # Compliance Service
+  compliance:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/compliance-service
+      tag: "2024.1"
+    service:
+      port: 8084
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    env:
+      - name: REGULATORY_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: korenet-secrets
+            key: regulatory-api-key
+
+  # Audit Service
+  audit:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/audit-service
+      tag: "2024.1"
+    service:
+      port: 8085
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # Notification Service
+  notification:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/notification-service
+      tag: "2024.1"
+    service:
+      port: 8086
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 250m
+        memory: 512Mi
+
+  # Risk Management Service
+  risk:
+    enabled: true
+    replicaCount: 3
+    image:
+      repository: korenet/risk-service
+      tag: "2024.1"
+    service:
+      port: 8087
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+
+  # Reporting Service
+  reporting:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/reporting-service
+      tag: "2024.1"
+    service:
+      port: 8088
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+  # Configuration Service
+  config:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/config-service
+      tag: "2024.1"
+    service:
+      port: 8089
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 250m
+        memory: 512Mi
+
+  # Health Check Service
+  health:
+    enabled: true
+    replicaCount: 2
+    image:
+      repository: korenet/health-service
+      tag: "2024.1"
+    service:
+      port: 8090
+    resources:
+      limits:
+        cpu: 250m
+        memory: 512Mi
+      requests:
+        cpu: 100m
+        memory: 256Mi
+
+# Database Configuration
+postgresql:
+  enabled: true
+  auth:
+    postgresPassword: "secure-postgres-password"
+    database: korenet
+  primary:
+    persistence:
+      enabled: true
+      size: 100Gi
+      storageClass: managed-premium
+    resources:
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+      requests:
+        cpu: 1000m
+        memory: 2Gi
+
+redis:
+  enabled: true
+  auth:
+    enabled: true
+    password: "secure-redis-password"
+  master:
+    persistence:
+      enabled: true
+      size: 50Gi
+      storageClass: managed-premium
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+
+mongodb:
+  enabled: true
+  auth:
+    enabled: true
+    rootPassword: "secure-mongodb-password"
+  persistence:
+    enabled: true
+    size: 100Gi
+    storageClass: managed-premium
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+
+rabbitmq:
+  enabled: true
+  auth:
+    username: korenet
+    password: "secure-rabbitmq-password"
+  persistence:
+    enabled: true
+    size: 20Gi
+    storageClass: managed-premium
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+    requests:
+      cpu: 500m
+      memory: 1Gi
+
+# Monitoring Configuration
+monitoring:
+  prometheus:
+    enabled: true
+    server:
+      persistentVolume:
+        enabled: true
+        size: 50Gi
+        storageClass: managed-premium
+      resources:
+        limits:
+          cpu: 2000m
+          memory: 4Gi
+        requests:
+          cpu: 1000m
+          memory: 2Gi
+    alertmanager:
+      enabled: true
+      persistentVolume:
+        enabled: true
+        size: 10Gi
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 250m
+          memory: 512Mi
+
+  grafana:
+    enabled: true
+    admin:
+      password: "secure-grafana-password"
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: managed-premium
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    dashboardProviders:
+      dashboardproviders.yaml:
+        apiVersion: 1
+        providers:
+        - name: 'korenet'
+          orgId: 1
+          folder: 'KoreNet'
+          type: file
+          disableDeletion: false
+          editable: true
+          options:
+            path: /var/lib/grafana/dashboards/korenet
+
+# Tracing Configuration
+tracing:
+  jaeger:
+    enabled: true
+    agent:
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 250m
+          memory: 512Mi
+    collector:
+      resources:
+        limits:
+          cpu: 1000m
+          memory: 2Gi
+        requests:
+          cpu: 500m
+          memory: 1Gi
+    query:
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 250m
+          memory: 512Mi
+
+# Security Configuration
+security:
+  certManager:
+    enabled: true
+    installCRDs: true
+    
+  vault:
+    enabled: true
+    server:
+      resources:
+        requests:
+          memory: 1Gi
+          cpu: 500m
+        limits:
+          memory: 2Gi
+          cpu: 1000m
+      dataStorage:
+        enabled: true
+        size: 10Gi
+        storageClass: managed-premium
+      auditStorage:
+        enabled: true
+        size: 10Gi
+
+  networkPolicies:
+    enabled: true
+    
+  podSecurityPolicy:
+    enabled: true
+    
+  rbac:
+    enabled: true
+
+# Ingress Controller
+ingress:
+  nginx:
+    enabled: true
+    controller:
+      replicaCount: 3
+      resources:
+        limits:
+          cpu: 1000m
+          memory: 2Gi
+        requests:
+          cpu: 500m
+          memory: 1Gi
+      service:
+        type: LoadBalancer
+        annotations:
+          service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+
+# Backup Configuration
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  retention: "30d"
+  storageAccount: korenetstorage
+  
+# Disaster Recovery
+disasterRecovery:
+  enabled: true
+  replicationRegions:
+    - westeurope
+    - southafricanorth
+  rpo: "1h"
+  rto: "4h"
+
+# Performance Configuration
+performance:
+  nodeSelector:
+    kubernetes.io/arch: amd64
+    node-type: compute-optimized
+  tolerations:
+    - key: "high-performance"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+
+# Logging Configuration
+logging:
+  fluentd:
+    enabled: true
+    resources:
+      limits:
+        cpu: 500m
+        memory: 1Gi
+      requests:
+        cpu: 250m
+        memory: 512Mi
+  logAnalytics:
+    workspaceId: "your-workspace-id"
+    workspaceKey: "your-workspace-key"
+
+# Service Mesh (Optional)
+serviceMesh:
+  istio:
+    enabled: false
+    
+# Testing Configuration
+testing:
+  enabled: true
+  loadTesting:
+    enabled: true
+    virtualUsers: 100
+    duration: 300
+  integrationTests:
+    enabled: true
+    timeout: 600

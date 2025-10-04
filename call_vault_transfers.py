@@ -12,7 +12,10 @@ JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+# Prefer new KORE_* environment variable names as fallbacks for endpoint/auth
+API_BASE_URL = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api"
+KORE_API_KEY = os.getenv("KORE_API_KEY") or os.getenv("KORENET_API_KEY")
+
 if os.getenv("ENVIRONMENT") == "development":
     API_BASE_URL = "http://localhost:8081/api"
 
@@ -33,26 +36,39 @@ def generate_jwt_token() -> str:
 
 def make_transfer_request(endpoint: str, payload: Dict[str, Any]) -> Dict[str, Any]:
     """Make a transfer request to the specified endpoint"""
-    approaches = [
-        {
-            'name': 'JWT Token',
+    # Build authentication approaches dynamically and prefer explicit KORE_API_KEY if present
+    approaches = []
+    if KORE_API_KEY:
+        approaches.append({
+            'name': 'KORE API Key',
             'headers': {
-                'Authorization': f'Bearer {generate_jwt_token()}',
+                'Authorization': f'Bearer {KORE_API_KEY}',
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'
             }
-        },
-        {
-            'name': 'Simple Headers',
-            'headers': {
-                'Content-Type': 'application/json'
-            }
-        },
-        {
-            'name': 'No Auth',
-            'headers': {}
+        })
+
+    # JWT approach remains as a fallback
+    approaches.append({
+        'name': 'JWT Token',
+        'headers': {
+            'Authorization': f'Bearer {generate_jwt_token()}',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
         }
-    ]
+    })
+
+    approaches.append({
+        'name': 'Simple Headers',
+        'headers': {
+            'Content-Type': 'application/json'
+        }
+    })
+
+    approaches.append({
+        'name': 'No Auth',
+        'headers': {}
+    })
     
     url = f"{API_BASE_URL}/transfer/{endpoint}"
 

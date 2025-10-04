@@ -1,0 +1,61 @@
+{
+  "metadata": {
+    "report_id": "KIP_20250925_115242",
+    "timestamp": "2025-09-25T11:52:42.664749Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "FNB-50K-ZAR-BW-MAIDEN",
+    "uetr": "ca5f5c9c-5ca2-4875-ac0b-c9e80dd7ebcc",
+    "trn": "TRN20250925135242",
+    "amount": "ZAR 50,000.00",
+    "beneficiary": "BW Maiden",
+    "beneficiary_account": "63143136273",
+    "risk_classification": "domestic"
+  },
+  "messaging": {
+    "mt103": ":20:TRN20250925135242\n:23B:CRED\n:32A:250915ZAR50000.00\n:50K:KoreNet Enterprise\n:52A:KORENETZ\n:57A:FIRNZAJJ\n:59:/63143136273\nBW Maiden\n:70:/KORE/KORE-FNB-50K-ZAR-BW-MAIDEN\n/UETR/ca5f5c9c-5ca2-4875-ac0b-c9e80dd7ebcc\n/PID/FNB-50K-ZAR-BW-MAIDEN\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:ca5f5c9c-5ca2-4875-ac0b-c9e80dd7ebcc",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20250925-0C9A3C",
+    "settlement_tx_id": "KESF-20250925-7E38DBEE"
+  },
+  "compliance": {
+    "certificate": "CC-20250925-0C9A3C",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "ca5f5c9c-5ca2-4875-ac0b-c9e80dd7ebcc",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "zar"
+    ],
+    "generated_at": "2025-09-25T11:52:42.664472Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-FNB-50K-ZAR-BW-MAIDEN"
+  },
+  "assurance": {
+    "release_id": "REL-20250925115242",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden",
+    "Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii"
+  ]
+}

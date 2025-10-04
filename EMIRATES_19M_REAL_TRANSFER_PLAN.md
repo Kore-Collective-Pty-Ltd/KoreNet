@@ -108,11 +108,9 @@ python3 execute_real_emirates_19m_usd_transfer.py
 ### Expected Output
 ```
 🌍 EMIRATES 19M USD REAL TRANSFER EXECUTION
-=================================================================
 Timestamp: 2025-10-03T07:45:00.000000+00:00
 Beneficiary: KHADIJA ISLAM PERFUME TRADING L.L.C
 Amount: $19,000,000.00 USD
-=================================================================
 
 🔑 STEP 1: Fetching authentication secrets...
 🔐 Fetching secrets from Azure Key Vault...
@@ -125,9 +123,7 @@ Amount: $19,000,000.00 USD
    Permissions: blockchain:production, emergency:override, superadmin_bypass
 
 💰 STEP 3: Executing real transfer...
-=================================================================
 💰 EMIRATES 19M USD REAL TRANSFER EXECUTION
-=================================================================
 
 📋 Transfer Details:
    Beneficiary: KHADIJA ISLAM PERFUME TRADING L.L.C
@@ -150,9 +146,7 @@ Amount: $19,000,000.00 USD
 
 📁 Confirmation saved: real_emirates_19m_usd_transfer_confirmation_20251003_074500.json
 
-=================================================================
 ✅ EMIRATES 19M USD TRANSFER COMPLETED!
-=================================================================
 
 Transfer ID: TRF-20251003-001234
 KoreID: KORE-EMIRATES-19M-1759477400
@@ -167,7 +161,6 @@ Beneficiary: KHADIJA ISLAM PERFUME TRADING L.L.C
 2. Verify beneficiary account credit confirmation
 3. Generate comprehensive documentation (MT103, traces, ledgers)
 4. Execute post-settlement release workflow
-=================================================================
 ```
 
 ### Verification Steps
