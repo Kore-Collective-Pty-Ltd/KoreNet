@@ -113,6 +113,10 @@ global:
   blockchain:
     ovexJwtToken: ""
 
+  bitcoin:
+    rpcUser: "korenetbitcoin"
+    rpcPassword: "KoreNet-Bitcoin-RPC-Password-2024"
+
   paylockx:
     baseUrl: "https://app-lpbqwbwd.fly.dev"
     apiKey: ""
