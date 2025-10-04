@@ -276,7 +276,6 @@
 ### 7.1 ZAR Settlement Confirmations (SARB SAMOS)
 ```
 SARB SAMOS SETTLEMENT CONFIRMATIONS
-===================================
 
 Payment 1 - Calteaux & Partners
 SARB Reference: SAMOS-20250923-CALTEAUX-11M
@@ -322,7 +321,6 @@ Account: 4084206181
 ### 7.2 USD Settlement Confirmations (Federal Reserve Fedwire)
 ```
 FEDERAL RESERVE FEDWIRE SETTLEMENT CONFIRMATIONS
-================================================
 
 Payment 6 - McAfee & Taft Professional Corp
 Fed Reference: FW25269MCAFEE5M
@@ -437,7 +435,6 @@ Purpose: Helicopter Manufacturing Payment
 ### 11.1 Portfolio Financial Summary
 ```
 VAN TONDER TRUST & AVIATION PORTFOLIO SUMMARY
-==============================================
 Total ZAR Payments: ZAR 142,660,273.63
 Total USD Payments: USD 8,876,000.00
 Combined Portfolio Value: ~ZAR 304,386,273.63
