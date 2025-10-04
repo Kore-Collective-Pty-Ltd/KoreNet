@@ -1,0 +1,29 @@
+{
+  "message_type": "MT103",
+  "sender_bic": "KORENETZ",
+  "receiver_bic": "SETTLXXX",
+  "transaction_reference": "SET250925LEMENT",
+  "bank_operation_code": "CRED",
+  "instructed_amount": {
+    "currency": "USD",
+    "amount": "7700000.00"
+  },
+  "sender_correspondent": {
+    "account": "/D/KORENET-VAULT-MAIN",
+    "name": "KORENET ENTERPRISE"
+  },
+  "receiver_correspondent": {
+    "account": "/D/SETTLEMENT-ESCROW",
+    "name": "Flash Settlement Account"
+  },
+  "beneficiary_bank": {
+    "bic": "SETTLXXX",
+    "name": "Settlement Bank",
+    "country": "US"
+  },
+  "remittance_information": "KIP RESYNC - FLASH_SETTLEMENT",
+  "regulatory_reporting": "OFAC_COMPLIANT",
+  "charges": "OUR",
+  "generated_at": "2025-09-25T13:52:25.213247+00:00",
+  "kip_protocol_version": "2.1"
+}

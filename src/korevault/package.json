@@ -1,0 +1,46 @@
+{
+  "name": "@korenet/korevault-security",
+  "version": "1.0.0",
+  "description": "KoreVault - Maximum Security Enhancement Service for KoreNet",
+  "main": "security_service.py",
+  "scripts": {
+    "requirements": "pip install -r requirements.txt",
+    "start": "python security_service.py",
+    "test": "python -m pytest tests/",
+    "security-audit": "python audit/security_audit.py",
+    "quantum-test": "python tests/quantum_cryptography_test.py"
+  },
+  "keywords": [
+    "security",
+    "quantum-cryptography",
+    "hsm",
+    "zero-trust",
+    "encryption",
+    "korenet"
+  ],
+  "author": "Kore Collective Pty Ltd",
+  "license": "PROPRIETARY",
+  "python": {
+    "version": ">=3.11",
+    "requirements": [
+      "fastapi>=0.104.0",
+      "uvicorn>=0.24.0",
+      "pydantic>=2.4.0",
+      "cryptography>=41.0.0",
+      "azure-keyvault-secrets>=4.7.0",
+      "azure-identity>=1.15.0",
+      "python-jose>=3.3.0",
+      "passlib>=1.7.4",
+      "bcrypt>=4.0.0",
+      "qiskit>=0.44.0",
+      "pycryptodome>=3.19.0"
+    ]
+  },
+  "security": {
+    "encryptionLevel": "quantum-resistant",
+    "hsmIntegration": true,
+    "zeroTrustMode": true,
+    "auditLogging": "comprehensive",
+    "complianceStandards": ["FIPS-140-2", "Common-Criteria", "SARB", "FSCA"]
+  }
+}
