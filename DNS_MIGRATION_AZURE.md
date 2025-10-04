@@ -1,4 +1,4 @@
-# DNS Migration from GoDaddy to Azure Private DNS Zones
+# DNS Migration from GoDaddy to Azure Public DNS Zones
 
 ## Migration Overview
 
@@ -6,7 +6,7 @@
 **Migrated by:** Devin AI (Session: e69e292666a34750a5af1c0825602fea)  
 **Requested by:** @Bryankore
 
-This document details the migration of DNS management for `korenet.cloud` and `korenet.vip` from GoDaddy nameservers to Azure Private DNS zones.
+This document details the migration of DNS management for `korenet.cloud` and `korenet.vip` from GoDaddy nameservers to Azure Public DNS zones.
 
 ## Source Configuration (GoDaddy)
 
@@ -27,9 +27,9 @@ This document details the migration of DNS management for `korenet.cloud` and `k
 - **Location:** eastus
 
 ### DNS Zone Type
-- **Type:** Private DNS Zones
-- **Resolution Scope:** Internal Azure VNets only
-- **Note:** External internet clients will continue using GoDaddy nameservers until nameserver delegation is updated
+- **Type:** Public DNS Zones
+- **Resolution Scope:** Global internet (public DNS resolution)
+- **Note:** Nameservers must be updated at GoDaddy to complete the migration
 
 ## DNS Records Migrated
 
@@ -66,7 +66,7 @@ This document details the migration of DNS management for `korenet.cloud` and `k
 #### Text Records (TXT)
 - **SPF Policy:** "v=spf1 include:spf.protection.outlook.com -all"
 
-**Total korenet.cloud Records:** ~21 records
+**Total korenet.cloud Records:** 24 records (including SOA and NS records)
 
 ### korenet.vip Records
 
@@ -83,7 +83,7 @@ This document details the migration of DNS management for `korenet.cloud` and `k
 #### Text Records (TXT)
 - **SPF Policy:** "v=spf1 include:spf.protection.outlook.com -all"
 
-**Total korenet.vip Records:** 4 records
+**Total korenet.vip Records:** 6 records (including SOA and NS records)
 
 ## Key Changes
 
@@ -95,90 +95,156 @@ This document details the migration of DNS management for `korenet.cloud` and `k
 - All existing GoDaddy DNS records have been migrated to Azure
 - No records were lost or modified (except korenet.vip IP as intended)
 
-## VNet Linking
+## Azure Nameservers
 
-The Private DNS zones are linked to the following Azure Virtual Networks for internal resolution:
+Azure has assigned the following nameservers for the Public DNS zones:
 
-### Linked VNets
-- MC_korenetprod_akskoreneet-eastus_eastus (AKS cluster managed VNet)
-- MC_korenetprod_akskoreneet_eastus (AKS cluster managed VNet)
+### korenet.cloud Nameservers
+```
+ns1-06.azure-dns.com
+ns2-06.azure-dns.net
+ns3-06.azure-dns.org
+ns4-06.azure-dns.info
+```
 
-### Registration
-- **Auto-registration:** Disabled
-- **Resolution:** Enabled for linked VNets
+### korenet.vip Nameservers
+```
+ns1-09.azure-dns.com
+ns2-09.azure-dns.net
+ns3-09.azure-dns.org
+ns4-09.azure-dns.info
+```
+
+**Important:** These nameservers must be configured at GoDaddy to complete the DNS migration.
 
 ## Important Notes
 
-### Private DNS Behavior
-⚠️ **Critical:** Azure Private DNS zones only resolve within linked Azure VNets. External internet clients will NOT be able to resolve these domains through Azure Private DNS.
-
-### Public Internet Access
-For public internet DNS resolution, one of the following is required:
-1. **Keep GoDaddy as authoritative:** Continue using GoDaddy nameservers for public resolution
-2. **Migrate to Azure Public DNS:** Convert to Azure Public DNS zones and update GoDaddy nameservers to point to Azure
-3. **Hybrid approach:** Use Private DNS for internal Azure resolution, GoDaddy for public internet resolution
+### Public DNS Migration Complete
+✅ **Azure Public DNS zones are now active** and ready to serve DNS queries globally once nameservers are updated at GoDaddy.
 
 ### Current State
-- ✅ Azure Private DNS zones created
-- ✅ All DNS records migrated
-- ✅ VNet links established
-- ⚠️ GoDaddy nameservers remain authoritative for public internet
-- ⚠️ Nameserver updates NOT performed (requires manual GoDaddy configuration)
+- ✅ Azure Public DNS zones created for korenet.cloud and korenet.vip
+- ✅ All DNS records migrated from GoDaddy to Azure
+- ✅ korenet.vip IP updated to 4.157.37.241 (matching korenet.cloud)
+- ✅ Azure nameservers assigned and ready
+- ⚠️ **Action Required:** GoDaddy nameservers must be updated to Azure nameservers (see instructions below)
+
+### DNS Resolution During Migration
+- **Before nameserver update:** DNS queries resolve via GoDaddy nameservers (old configuration)
+- **After nameserver update:** DNS queries resolve via Azure nameservers (new configuration)
+- **Propagation time:** 24-48 hours for global DNS propagation after nameserver update
 
 ## Verification Commands
 
-### List Private DNS Zones
+### List Public DNS Zones
 ```bash
-az network private-dns zone list -g korenetprod -o table
+az network dns zone list -g korenetprod -o table
 ```
 
 ### View korenet.cloud Records
 ```bash
-az network private-dns record-set list -g korenetprod -z korenet.cloud -o table
+az network dns record-set list -g korenetprod -z korenet.cloud -o table
 ```
 
 ### View korenet.vip Records
 ```bash
-az network private-dns record-set list -g korenetprod -z korenet.vip -o table
+az network dns record-set list -g korenetprod -z korenet.vip -o table
 ```
 
-### Test Internal Resolution (from within linked VNet)
+### Get Nameserver Information
 ```bash
-# From a pod/VM in the linked VNet
-nslookup api.korenet.cloud
-nslookup www.korenet.vip
+# korenet.cloud nameservers
+az network dns zone show -g korenetprod -n korenet.cloud --query nameServers -o tsv
+
+# korenet.vip nameservers
+az network dns zone show -g korenetprod -n korenet.vip --query nameServers -o tsv
 ```
 
-## Next Steps
+### Test DNS Resolution
+```bash
+# Test via Google DNS (after nameserver update at GoDaddy)
+dig @8.8.8.8 korenet.cloud
+dig @8.8.8.8 api.korenet.cloud
+dig @8.8.8.8 korenet.vip
+dig @8.8.8.8 www.korenet.vip
 
-To complete full DNS migration to Azure (optional):
+# Test directly against Azure nameservers (works immediately)
+dig @ns1-06.azure-dns.com korenet.cloud
+dig @ns1-09.azure-dns.com korenet.vip
+```
 
-1. **Convert to Public DNS** (if public internet access required)
-   ```bash
-   # Create public DNS zones
-   az network dns zone create -g korenetprod -n korenet.cloud
-   az network dns zone create -g korenetprod -n korenet.vip
-   
-   # Import all records to public zones
-   # ... (similar commands with 'dns' instead of 'private-dns')
+## Required Action: Update GoDaddy Nameservers
+
+To complete the DNS migration, update the nameservers at GoDaddy:
+
+### Step 1: Log into GoDaddy
+1. Go to https://dcc.godaddy.com/manage/
+2. Log in with your GoDaddy account credentials
+
+### Step 2: Update korenet.cloud Nameservers
+1. Find **korenet.cloud** in your domain list
+2. Click on the domain or the DNS/Nameservers section
+3. Select "Change Nameservers" or "Manage DNS"
+4. Choose "Use custom nameservers" or "I'll use my own nameservers"
+5. Replace the existing nameservers with:
    ```
+   ns1-06.azure-dns.com
+   ns2-06.azure-dns.net
+   ns3-06.azure-dns.org
+   ns4-06.azure-dns.info
+   ```
+6. Save changes
 
-2. **Update Nameservers at GoDaddy**
-   - Log into GoDaddy domain management
-   - Update nameservers for korenet.cloud to Azure DNS nameservers
-   - Update nameservers for korenet.vip to Azure DNS nameservers
-   - Azure will provide nameserver addresses when public zones are created
+### Step 3: Update korenet.vip Nameservers
+1. Find **korenet.vip** in your domain list
+2. Click on the domain or the DNS/Nameservers section
+3. Select "Change Nameservers" or "Manage DNS"
+4. Choose "Use custom nameservers" or "I'll use my own nameservers"
+5. Replace the existing nameservers with:
+   ```
+   ns1-09.azure-dns.com
+   ns2-09.azure-dns.net
+   ns3-09.azure-dns.org
+   ns4-09.azure-dns.info
+   ```
+6. Save changes
 
-3. **Wait for DNS Propagation**
-   - DNS changes can take 24-48 hours to propagate globally
-   - Monitor using `dig @8.8.8.8 korenet.cloud` to verify public resolution
+### Step 4: Wait for DNS Propagation
+- DNS changes can take 24-48 hours to propagate globally
+- You can monitor propagation using:
+  ```bash
+  dig @8.8.8.8 korenet.cloud
+  dig @8.8.8.8 korenet.vip
+  ```
+- Check multiple DNS servers worldwide using: https://www.whatsmydns.net/
+
+### Step 5: Verify DNS Resolution
+Once propagation is complete, verify that all records resolve correctly:
+```bash
+# Test root domains
+dig korenet.cloud
+dig korenet.vip
+
+# Test subdomains
+dig api.korenet.cloud
+dig www.korenet.vip
+
+# Test MX records
+dig MX korenet.cloud
+dig MX korenet.vip
+
+# Test TXT records (SPF)
+dig TXT korenet.cloud
+dig TXT korenet.vip
+```
 
 ## Security Considerations
 
-- Private DNS zones provide internal DNS resolution without exposing records publicly
-- All DNS queries remain within Azure infrastructure
-- No external DNS lookups required for internal services
-- VNet isolation ensures DNS resolution is controlled
+- Public DNS zones are managed by Azure and protected by Azure infrastructure
+- DNS records are publicly queryable (normal behavior for public DNS)
+- DNSSEC can be enabled for additional security if needed
+- Azure DNS provides 100% SLA for DNS query availability
+- All DNS management operations are logged in Azure Activity Log
 
 ## Support
 
