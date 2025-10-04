@@ -10,6 +10,9 @@ rabbitmq:
 redis:
   enabled: false
 
+bitcoin-node:
+  enabled: false
+
 global:
   imageRegistry: ""
   imagePullSecrets: []
