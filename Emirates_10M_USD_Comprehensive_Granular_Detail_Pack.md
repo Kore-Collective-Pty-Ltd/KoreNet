@@ -385,7 +385,6 @@
 ### 9.1 Enhanced Primary Settlement Confirmation
 ```
 EMIRATES BANK ENHANCED SETTLEMENT CONFIRMATION
-==============================================
 Payment Reference: EMIRATES_10M_USD_KIP_T0_20250923
 Bank: Emirates Bank PJSC
 SWIFT Code: EBILAEADXXX
@@ -409,7 +408,6 @@ Regulatory Compliance: ENHANCED LEVEL VERIFIED
 ### 9.2 Enhanced Correspondent Bank Confirmation
 ```
 JPMORGAN CHASE ENHANCED CORRESPONDENT CONFIRMATION
-==================================================
 Reference: JPM-CORR-HV-20250923-EMIRATES-10M
 Originating Bank: KoreNet Payment Systems
 Beneficiary Bank: Emirates Bank PJSC (EBILAEADXXX)
@@ -428,7 +426,6 @@ Next Settlement Window: N/A (Real-time processed)
 ### 9.3 Enhanced Federal Reserve Fedwire Confirmation
 ```
 FEDERAL RESERVE ENHANCED FEDWIRE SETTLEMENT CONFIRMATION
-========================================================
 Fedwire Reference: FW25268EMI10M-HV
 Transaction Type: HIGH VALUE COMMERCIAL PAYMENT
 Originating Institution: KoreNet Systems
