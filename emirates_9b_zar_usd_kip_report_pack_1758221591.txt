@@ -5,7 +5,6 @@
 ═══════════════════════════════════════════════════════════════
 
 SECTION 1: TRANSACTION CORE
-===========================
 Transaction Summary:
 - Transfer ID: EMIRATES-9B-ZAR-USD-1758221591
 - KoreID: KORE-TXN-09182511/C9AE-1649
@@ -30,7 +29,6 @@ SSI (Standing Settlement Instructions):
 - SWIFT: MEBLAEADXXX
 
 SECTION 2: MESSAGING EVIDENCE
-=============================
 MT103 SWIFT Message:
 - Message Type: MT103 Single Customer Credit Transfer
 - Priority: Emergency Flash Settlement
@@ -61,7 +59,6 @@ MT910 Confirmation:
 - Status: CONFIRMED
 
 SECTION 3: VAULT EVIDENCE
-=========================
 Source Vault Certificates:
 - Source Vault: FNB-ZAR-Vault
 - Source Account: 63172234460
@@ -88,7 +85,6 @@ Vault Pairings:
 - Escrow Accounts: PRESERVED
 
 SECTION 4: COMPLIANCE & APPROVALS
-=================================
 AML/KYC Results:
 - AML Screening: PASSED
 - KYC Verification: APPROVED
@@ -117,7 +113,6 @@ Release Codes:
 - Conversion: ZAR to USD
 
 SECTION 5: LEDGER & NOTIFICATIONS
-=================================
 Source General Ledger:
 - Account: 63172234460 (FNB)
 - Debit: ZAR 9,000,000,000.00
@@ -138,7 +133,6 @@ System Notifications:
 - Conversion Notifications: SENT
 
 SECTION 6: TRACES
-=================
 Ledger Traces L3-L5:
 - L3 Settlement: COMPLETED
 - L4 Reconciliation: VERIFIED
@@ -169,7 +163,6 @@ SniffSniff Traces L1-L6:
 - L6 Archive: STORED
 
 SECTION 7: CONFIRMATIONS
-========================
 Deposit Slip:
 - Generated: YES
 - Format: PDF
@@ -191,7 +184,6 @@ Branded Confirmation:
 - QR Verification: INCLUDED
 
 SECTION 8: ASSURANCE & ANCHORS
-==============================
 LICK Notarization:
 - HMAC Signature: VERIFIED
 - Timestamp: 2025-09-18T18:53:11.561074+00:00Z

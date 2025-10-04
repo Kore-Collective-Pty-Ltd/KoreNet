@@ -6,7 +6,6 @@
 ═══════════════════════════════════════════════════════════════
 
 SECTION 1: TRANSACTION CORE
-===========================
 Transaction Summary:
 - Transfer ID: 23411a0f-9de8-4440-91bb-f5cd9af4b18b
 - KoreID: KORE-20250927145613-R10B
@@ -30,7 +29,6 @@ SSI (Standing Settlement Instructions):
 - SWIFT: CABLZAJJ
 
 SECTION 2: MESSAGING EVIDENCE
-=============================
 MT103 SWIFT Message:
 - Message Type: MT103 Single Customer Credit Transfer
 - Priority: Emergency Flash Settlement
@@ -53,7 +51,6 @@ PACS.008 Message:
 - Creditor: NKEZA TRADING AND PROJ
 
 SECTION 3: VAULT EVIDENCE
-=========================
 Vault Certificates:
 - Source Vault: FNB-ZAR-Vault-63065703960
 - Vault Balance Pre-Transfer: 10,000,000,000.00 ZAR
@@ -63,7 +60,6 @@ Vault Certificates:
 - Timestamp: 2025-09-27T14:56:13.494543+00:00Z
 
 SECTION 4: COMPLIANCE & APPROVALS
-=================================
 Regulatory Compliance:
 - SARB Certificate: SARB-20250927-f38065c0
 - Treasury Certificate: TREAS-20250927-e295c8a8
@@ -76,7 +72,6 @@ Authorized Signers:
 - Notary Public: DIGITALLY NOTARIZED
 
 SECTION 5: LEDGER & NOTIFICATIONS
-=================================
 Ledger Entries:
 - Source Ledger: FNB-ZAR-VAULT-LEDGER
 - Destination Ledger: CAPITEC-BUSINESS-LEDGER
@@ -90,7 +85,6 @@ KIP Resync Results:
 - Broadcast Status: SUCCESS
 
 SECTION 6: TRACES & CONFIRMATIONS
-=================================
 Deep Ledger Trace (Level 3):
 - Trace ID: DLT-79a04782c750
 - Source Path: FNB → KoreVault → Capitec
@@ -110,7 +104,6 @@ SniffSniff Trace (Level 5):
 - Verification: CONFIRMED
 
 SECTION 7: ASSURANCE & ANCHORS
-==============================
 Release Codes:
 - Primary: RC-R10B-7EB80B62
 - Secondary: RC-R10B-AB8A83B4

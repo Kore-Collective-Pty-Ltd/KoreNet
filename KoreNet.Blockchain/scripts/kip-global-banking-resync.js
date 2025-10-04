@@ -381,7 +381,6 @@ async function generateMasterPDFReport(masterData) {
     
     const reportContent = `
 KIP MASTER GLOBAL COMPREHENSIVE REPORT
-======================================
 
 Protocol: ${masterData.protocol}
 Execution Time: ${masterData.executionTime}
