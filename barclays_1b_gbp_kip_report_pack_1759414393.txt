@@ -5,7 +5,6 @@
 ═══════════════════════════════════════════════════════════════
 
 SECTION 1: TRANSACTION CORE
-===========================
 Transaction Summary:
 - Transfer ID: BARC-1B-GBP-RELEASE-1759414393
 - KoreID: KORE-TXN-1B-BARC-AD7DBA28
@@ -28,7 +27,6 @@ SSI (Standing Settlement Instructions):
 - SWIFT: BUKBGB22
 
 SECTION 2: MESSAGING EVIDENCE
-=============================
 MT103 SWIFT Message:
 - Message Type: MT103 Single Customer Credit Transfer
 - Priority: Emergency Flash Settlement
@@ -56,7 +54,6 @@ MT910 Confirmation:
 - Status: CONFIRMED
 
 SECTION 3: VAULT EVIDENCE
-=========================
 Vault Certificates:
 - Vault: Investec-Marjorie-Nostro
 - Certificate ID: VAULT_CERT_1759414393
@@ -74,7 +71,6 @@ Vault Pairings:
 - Escrow Accounts: PRESERVED
 
 SECTION 4: COMPLIANCE & APPROVALS
-=================================
 AML/KYC Results:
 - AML Screening: PASSED
 - KYC Verification: APPROVED
@@ -99,7 +95,6 @@ Release Codes:
 - Status: ACTIVE
 
 SECTION 5: LEDGER & NOTIFICATIONS
-=================================
 Originator General Ledger:
 - Account: Investec-Marjorie-Nostro
 - Debit: GBP 1,000,000,000.00
@@ -119,7 +114,6 @@ System Notifications:
 - Status: ALL CONFIRMED
 
 SECTION 6: TRACES
-=================
 Ledger Traces L3-L5:
 - L3 Settlement: COMPLETED
 - L4 Reconciliation: VERIFIED
@@ -147,7 +141,6 @@ SniffSniff Traces L1-L6:
 - L6 Archive: STORED
 
 SECTION 7: CONFIRMATIONS
-========================
 Deposit Slip:
 - Generated: YES
 - Format: PDF
@@ -167,7 +160,6 @@ Branded Confirmation:
 - QR Verification: INCLUDED
 
 SECTION 8: ASSURANCE & ANCHORS
-==============================
 LICK Notarization:
 - HMAC Signature: VERIFIED
 - Timestamp: 2025-10-02T14:13:13.480890+00:00Z

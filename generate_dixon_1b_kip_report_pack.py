@@ -46,7 +46,6 @@ class DixonKIPReportGenerator:
 ═══════════════════════════════════════════════════════════════
 
 SECTION 1: TRANSACTION CORE
-===========================
 Transaction Summary:
 - Transfer ID: {self.transfer_data['transferId']}
 - KoreID: {self.transfer_data['koreId']}
@@ -68,7 +67,6 @@ SSI (Standing Settlement Instructions):
 - Reference: {self.transfer_data['reference']}
 
 SECTION 2: MESSAGING EVIDENCE
-=============================
 MT103 SWIFT Message:
 - Message Type: MT103 Single Customer Credit Transfer
 - Priority: Emergency Flash Settlement
@@ -99,7 +97,6 @@ MT910 Confirmation:
 - Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
 
 SECTION 3: VAULT EVIDENCE
-=========================
 Vault Certificates:
 - Source Vault: FNB-ZAR-Vault-63172234460
 - Certificate ID: VAULT_CERT_{timestamp}
@@ -117,7 +114,6 @@ Vault Pairings:
 - Escrow Accounts: PRESERVED
 
 SECTION 4: COMPLIANCE & APPROVALS
-=================================
 AML/KYC Results:
 - AML Screening: PASSED
 - KYC Verification: APPROVED
@@ -146,7 +142,6 @@ Release Codes:
 - Codes: REL_FNB_ZAR_{timestamp}_001, REL_FNB_ZAR_{timestamp}_002, REL_FNB_ZAR_{timestamp}_003
 
 SECTION 5: LEDGER & NOTIFICATIONS
-=================================
 Originator General Ledger:
 - Account: 63172234460 (FNB)
 - Debit: {self.transfer_data['currency']} {self.transfer_data['amount']:,.2f}
@@ -167,7 +162,6 @@ System Notifications:
 - Status: ALL CONFIRMED
 
 SECTION 6: TRACES
-=================
 Ledger Traces L3-L5:
 - L3 Settlement: COMPLETED
 - L4 Reconciliation: VERIFIED
@@ -195,7 +189,6 @@ SniffSniff Traces L1-L6:
 - L6 Archive: STORED
 
 SECTION 7: CONFIRMATIONS
-========================
 Deposit Slip:
 - Generated: YES
 - Format: PDF
@@ -217,7 +210,6 @@ Branded Confirmation:
 - QR Verification: INCLUDED
 
 SECTION 8: ASSURANCE & ANCHORS
-==============================
 LICK Notarization:
 - HMAC Signature: VERIFIED
 - Timestamp: {self.transfer_data['timestamp']}
@@ -278,21 +270,18 @@ Legal Services: CONFIRMED
 ═══════════════════════════════════════════════════════════════
 
 DEPOSIT CONFIRMATION
-===================
 Date: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 Deposit ID: {self.transfer_data['transferId']}
 Reference: {self.transfer_data['reference']}
 KoreID: {self.transfer_data['koreId']}
 
 ACCOUNT DETAILS
-===============
 Account Holder: {self.transfer_data['beneficiaryName']}
 Account Number: {self.transfer_data['accountNumber']}
 Branch Code: {self.transfer_data['branchCode']}
 Bank: {self.transfer_data['bankName']}
 
 DEPOSIT AMOUNT
-==============
 Currency: {self.transfer_data['currency']}
 Amount: {self.transfer_data['amount']:,.2f}
 Amount in Words: ONE BILLION RAND
@@ -300,7 +289,6 @@ Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
 Settlement: T+0 (Same Day)
 
 SOURCE DETAILS
-==============
 Source Account: {self.transfer_data['sourceAccount']}
 Source Bank: First National Bank
 Transfer Type: Flash Settlement
@@ -308,7 +296,6 @@ Priority: Emergency
 Purpose: {self.transfer_data['purpose']}
 
 VERIFICATION
-============
 ✓ Amount Verified: {self.transfer_data['currency']} {self.transfer_data['amount']:,.2f}
 ✓ Account Verified: {self.transfer_data['accountNumber']}
 ✓ Settlement Confirmed: T+0
@@ -316,7 +303,6 @@ VERIFICATION
 ✓ Legal Services: CONFIRMED
 
 AUTHORIZATION
-=============
 Authorized By: system@korenet.cloud
 Authorization Level: Superadmin
 Digital Signature: APPLIED
@@ -354,14 +340,12 @@ Support: support@korenet.cloud
 ═══════════════════════════════════════════════════════════════
 
 PAYMENT CONFIRMED
-=================
 Confirmation Date: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 Payment ID: {self.transfer_data['transferId']}
 KoreID: {self.transfer_data['koreId']}
 UETR: {self.transfer_data['uetr']}
 
 PAYMENT DETAILS
-===============
 Amount: {self.transfer_data['currency']} {self.transfer_data['amount']:,.2f}
 Amount in Words: ONE BILLION RAND
 Currency: {self.transfer_data['currency']}
@@ -370,7 +354,6 @@ Settlement Mode: T+0 (Same Day Value)
 Status: COMPLETED
 
 BENEFICIARY INFORMATION
-=======================
 Name: {self.transfer_data['beneficiaryName']}
 Account: {self.transfer_data['accountNumber']}
 Branch Code: {self.transfer_data['branchCode']}
@@ -379,7 +362,6 @@ Reference: {self.transfer_data['reference']}
 Purpose: {self.transfer_data['purpose']}
 
 PAYMENT EXECUTION
-=================
 Execution Time: {self.transfer_data['timestamp']}
 Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
 Settlement: IMMEDIATE (T+0)
@@ -388,7 +370,6 @@ Emergency Priority: HIGH
 Source Account: {self.transfer_data['sourceAccount']}
 
 COMPLIANCE VERIFICATION
-=======================
 ✓ AML Screening: PASSED
 ✓ Sanctions Check: CLEAR
 ✓ KYC Verification: APPROVED
@@ -397,7 +378,6 @@ COMPLIANCE VERIFICATION
 ✓ Risk Assessment: LOW
 
 TECHNICAL CONFIRMATION
-======================
 Flash Settlement: SUCCESSFUL
 ULL Broadcast: COMPLETED
 Escrow Contract: CONCLUDED
@@ -406,7 +386,6 @@ Documentation: COMPLETE
 Legal Services: VERIFIED
 
 AUTHORIZATION TRAIL
-===================
 Initiated By: system@korenet.cloud
 Authorization: Superadmin Override
 LICK Authentication: VERIFIED
@@ -415,7 +394,6 @@ Approval Status: BYPASSED (SUPERADMIN)
 Legal Compliance: CONFIRMED
 
 SETTLEMENT CONFIRMATION
-=======================
 Settlement Status: COMPLETED
 Credit Confirmation: IMMEDIATE
 Available Balance: VERIFIED
