@@ -4,14 +4,14 @@ FROM node:18-alpine AS builder
 WORKDIR /app
 
 # Copy package files
-COPY package.json ./
-COPY package-lock.json* ./
+COPY GlobalMesh.Dashboard/package.json ./
+COPY GlobalMesh.Dashboard/package-lock.json* ./
 
 # Install dependencies
 RUN npm install
 
 # Copy source code
-COPY . .
+COPY GlobalMesh.Dashboard/ .
 
 # Build the application
 RUN npm run build
