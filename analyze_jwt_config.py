@@ -9,6 +9,10 @@ import datetime
 import json
 import hashlib
 import base64
+import os
+
+# Prefer KORE_VAULT_ENDPOINT, fall back to legacy KORENET_API_URL, then production
+API_BASE = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api"
 
 def test_jwt_config_from_api():
     """Get JWT configuration from the test-auth endpoint"""
@@ -16,7 +20,7 @@ def test_jwt_config_from_api():
     print("=" * 50)
     
     try:
-        response = requests.get('https://api.korenet.cloud/api/Transfer/test-auth', timeout=10)
+        response = requests.get(f"{API_BASE}/Transfer/test-auth", timeout=10)
         if response.status_code == 200:
             result = response.json()
             jwt_config = result.get('jwtConfig', {})
@@ -99,7 +103,7 @@ def test_alternative_auth_methods():
     
     print("Testing anonymous access...")
     try:
-        response = requests.get('https://api.korenet.cloud/api/Transfer/test-auth', timeout=10)
+        response = requests.get(f"{API_BASE}/Transfer/test-auth", timeout=10)
         print(f"Anonymous access: {response.status_code}")
         if response.status_code == 200:
             print("✅ Anonymous access works")
@@ -110,7 +114,7 @@ def test_alternative_auth_methods():
     
     print("\nTesting basic auth...")
     try:
-        response = requests.get('https://api.korenet.cloud/api/Transfer/test-auth', 
+        response = requests.get(f"{API_BASE}/Transfer/test-auth", 
                               auth=('bryan@korenet.cloud', 'password'), timeout=10)
         print(f"Basic auth: {response.status_code}")
     except Exception as e:
@@ -122,7 +126,7 @@ def test_alternative_auth_methods():
         'X-KoreNet-Client': 'production-client'
     }
     try:
-        response = requests.get('https://api.korenet.cloud/api/Transfer/test-auth', 
+        response = requests.get(f"{API_BASE}/Transfer/test-auth", 
                               headers=headers, timeout=10)
         print(f"API key header: {response.status_code}")
     except Exception as e:
@@ -155,7 +159,7 @@ if __name__ == "__main__":
             }
             
             try:
-                response = requests.post('https://api.korenet.cloud/api/Transfer/crypto-transfer', 
+                response = requests.post(f"{API_BASE}/Transfer/crypto-transfer", 
                                        json=payload, headers=headers, timeout=30)
                 print(f"Crypto transfer test: {response.status_code}")
                 print(f"Response: {response.text}")

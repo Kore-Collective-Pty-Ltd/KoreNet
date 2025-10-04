@@ -1,0 +1,560 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import "@openzeppelin/contracts/access/AccessControl.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/Pausable.sol";
+
+/**
+ * @title LedgerSynchronizationSystem
+ * @dev Synchronizes blockchain transactions with Bank of Ghana core banking system
+ * Provides real-time ledger synchronization and audit trail
+ */
+contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable {
+    // Role definitions
+    bytes32 public constant LEDGER_ADMIN_ROLE = keccak256("LEDGER_ADMIN_ROLE");
+    bytes32 public constant SYNC_OPERATOR_ROLE = keccak256("SYNC_OPERATOR_ROLE");
+    bytes32 public constant AUDIT_ROLE = keccak256("AUDIT_ROLE");
+    bytes32 public constant BANK_SYSTEM_ROLE = keccak256("BANK_SYSTEM_ROLE");
+    bytes32 public constant EMERGENCY_ROLE = keccak256("EMERGENCY_ROLE");
+
+    // Sync states
+    enum SyncState {
+        Pending,        // 0: Awaiting synchronization
+        InProgress,     // 1: Synchronization in progress
+        Completed,      // 2: Successfully synchronized
+        Failed,         // 3: Synchronization failed
+        Retrying,       // 4: Retry in progress
+        Cancelled       // 5: Synchronization cancelled
+    }
+
+    // Transaction types
+    enum TransactionType {
+        VaultOperation,     // 0: Vault-related transaction
+        STPTransaction,     // 1: STP banking transaction
+        EscrowOperation,    // 2: Escrow transaction
+        ComplianceCheck,    // 3: Compliance verification
+        BalanceUpdate,      // 4: Balance reconciliation
+        SystemMaintenance   // 5: System maintenance
+    }
+
+    // Ledger entry structure
+    struct LedgerEntry {
+        bytes32 entryId;
+        bytes32 blockchainTxHash;
+        address initiator;
+        TransactionType txType;
+        uint256 amount;
+        string currency;
+        string bankReference;
+        string swiftMessage;
+        SyncState syncState;
+        uint256 timestamp;
+        uint256 syncAttempts;
+        uint256 lastSyncAttempt;
+        bytes32 bankSystemHash;
+        bool requiresManualReview;
+        string errorDetails;
+    }
+
+    // Bank system configuration
+    struct BankSystemConfig {
+        string systemName;
+        string endpoint;
+        bytes32 authHash;
+        uint256 maxRetries;
+        uint256 retryInterval;
+        bool isActive;
+        uint256 lastHeartbeat;
+    }
+
+    // Storage
+    mapping(bytes32 => LedgerEntry) public ledgerEntries;
+    mapping(bytes32 => bool) public synchronizedTransactions;
+    mapping(address => uint256) public userSyncCount;
+    
+    bytes32[] public allEntryIds;
+    uint256 public totalEntries;
+    uint256 public syncedEntries;
+    uint256 public failedEntries;
+    uint256 public pendingEntries;
+
+    // Bank system configuration
+    BankSystemConfig public bankSystem;
+    
+    // Configuration
+    uint256 public maxSyncAttempts = 5;
+    uint256 public syncTimeout = 300; // 5 minutes
+    uint256 public batchSize = 100;
+    bool public autoSyncEnabled = true;
+    uint256 public heartbeatInterval = 60; // 1 minute
+
+    // Events
+    event LedgerEntryCreated(
+        bytes32 indexed entryId,
+        bytes32 indexed blockchainTxHash,
+        address indexed initiator,
+        TransactionType txType,
+        uint256 amount
+    );
+
+    event SynchronizationStarted(
+        bytes32 indexed entryId,
+        address indexed operator,
+        uint256 attempt
+    );
+
+    event SynchronizationCompleted(
+        bytes32 indexed entryId,
+        bytes32 bankSystemHash,
+        string bankReference
+    );
+
+    event SynchronizationFailed(
+        bytes32 indexed entryId,
+        uint256 attempt,
+        string error
+    );
+
+    event BankSystemConfigured(
+        string systemName,
+        string endpoint,
+        bool isActive
+    );
+
+    event BatchSyncCompleted(
+        uint256 processed,
+        uint256 successful,
+        uint256 failed
+    );
+
+    event AuditTrailGenerated(
+        bytes32 indexed entryId,
+        address auditor,
+        string auditHash
+    );
+
+    event EmergencySync(
+        bytes32 indexed entryId,
+        address operator,
+        string reason
+    );
+
+    /**
+     * @dev Constructor sets up ledger synchronization system
+     */
+    constructor(
+        string memory _systemName,
+        string memory _endpoint
+    ) {
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        _grantRole(LEDGER_ADMIN_ROLE, msg.sender);
+        _grantRole(SYNC_OPERATOR_ROLE, msg.sender);
+        _grantRole(AUDIT_ROLE, msg.sender);
+        _grantRole(BANK_SYSTEM_ROLE, msg.sender);
+        _grantRole(EMERGENCY_ROLE, msg.sender);
+
+        // Configure bank system
+        bankSystem = BankSystemConfig({
+            systemName: _systemName,
+            endpoint: _endpoint,
+            authHash: bytes32(0),
+            maxRetries: 3,
+            retryInterval: 30, // 30 seconds
+            isActive: true,
+            lastHeartbeat: block.timestamp
+        });
+
+        emit BankSystemConfigured(_systemName, _endpoint, true);
+    }
+
+    /**
+     * @dev Create ledger entry for blockchain transaction
+     */
+    function createLedgerEntry(
+        bytes32 _blockchainTxHash,
+        address _initiator,
+        TransactionType _txType,
+        uint256 _amount,
+        string memory _currency,
+        string memory _swiftMessage,
+        bool _requiresManualReview
+    ) external onlyRole(SYNC_OPERATOR_ROLE) nonReentrant whenNotPaused returns (bytes32) {
+        require(_blockchainTxHash != bytes32(0), "Invalid transaction hash");
+        require(_initiator != address(0), "Invalid initiator");
+        require(!synchronizedTransactions[_blockchainTxHash], "Transaction already processed");
+
+        // Generate unique entry ID
+        bytes32 entryId = keccak256(
+            abi.encodePacked(
+                _blockchainTxHash,
+                _initiator,
+                _amount,
+                block.timestamp,
+                totalEntries
+            )
+        );
+
+        // Create ledger entry
+        ledgerEntries[entryId] = LedgerEntry({
+            entryId: entryId,
+            blockchainTxHash: _blockchainTxHash,
+            initiator: _initiator,
+            txType: _txType,
+            amount: _amount,
+            currency: _currency,
+            bankReference: "",
+            swiftMessage: _swiftMessage,
+            syncState: SyncState.Pending,
+            timestamp: block.timestamp,
+            syncAttempts: 0,
+            lastSyncAttempt: 0,
+            bankSystemHash: bytes32(0),
+            requiresManualReview: _requiresManualReview,
+            errorDetails: ""
+        });
+
+        // Track entry
+        allEntryIds.push(entryId);
+        userSyncCount[_initiator]++;
+        totalEntries++;
+        pendingEntries++;
+        synchronizedTransactions[_blockchainTxHash] = true;
+
+        emit LedgerEntryCreated(entryId, _blockchainTxHash, _initiator, _txType, _amount);
+
+        // Trigger auto-sync if enabled and no manual review required
+        if (autoSyncEnabled && !_requiresManualReview) {
+            _initiateSynchronization(entryId);
+        }
+
+        return entryId;
+    }
+
+    /**
+     * @dev Manually initiate synchronization
+     */
+    function initiateSynchronization(bytes32 _entryId) 
+        external 
+        onlyRole(SYNC_OPERATOR_ROLE) 
+        nonReentrant 
+    {
+        _initiateSynchronization(_entryId);
+    }
+
+    /**
+     * @dev Internal synchronization logic
+     */
+    function _initiateSynchronization(bytes32 _entryId) internal {
+        LedgerEntry storage entry = ledgerEntries[_entryId];
+        require(entry.entryId == _entryId, "Entry not found");
+        require(entry.syncState == SyncState.Pending || entry.syncState == SyncState.Failed, "Invalid sync state");
+        require(entry.syncAttempts < maxSyncAttempts, "Max sync attempts exceeded");
+        require(bankSystem.isActive, "Bank system not active");
+
+        entry.syncState = SyncState.InProgress;
+        entry.syncAttempts++;
+        entry.lastSyncAttempt = block.timestamp;
+
+        emit SynchronizationStarted(_entryId, msg.sender, entry.syncAttempts);
+
+        // In a real implementation, this would call external bank API
+        // For now, we simulate the synchronization process
+        _simulateBankSystemSync(_entryId);
+    }
+
+    /**
+     * @dev Simulate bank system synchronization (replace with real API call)
+     */
+    function _simulateBankSystemSync(bytes32 _entryId) internal {
+        // This is a simulation - in production, this would be an external API call
+        // For demonstration, we'll mark it as completed with a generated reference
+        
+        LedgerEntry storage entry = ledgerEntries[_entryId];
+        
+        // Generate bank reference and hash
+        string memory bankRef = string(abi.encodePacked("BOG-", _toString(block.timestamp)));
+        bytes32 bankHash = keccak256(abi.encodePacked(bankRef, entry.blockchainTxHash));
+        
+        entry.bankReference = bankRef;
+        entry.bankSystemHash = bankHash;
+        entry.syncState = SyncState.Completed;
+        
+        // Update counters
+        pendingEntries--;
+        syncedEntries++;
+        
+        emit SynchronizationCompleted(_entryId, bankHash, bankRef);
+    }
+
+    /**
+     * @dev Mark synchronization as failed
+     */
+    function markSyncFailed(
+        bytes32 _entryId,
+        string memory _error
+    ) external onlyRole(BANK_SYSTEM_ROLE) nonReentrant {
+        LedgerEntry storage entry = ledgerEntries[_entryId];
+        require(entry.entryId == _entryId, "Entry not found");
+        require(entry.syncState == SyncState.InProgress, "Not in progress");
+
+        entry.syncState = SyncState.Failed;
+        entry.errorDetails = _error;
+
+        pendingEntries--;
+        failedEntries++;
+
+        emit SynchronizationFailed(_entryId, entry.syncAttempts, _error);
+
+        // Schedule retry if attempts remaining
+        if (entry.syncAttempts < maxSyncAttempts) {
+            entry.syncState = SyncState.Retrying;
+        }
+    }
+
+    /**
+     * @dev Batch synchronization
+     */
+    function batchSynchronization() 
+        external 
+        onlyRole(SYNC_OPERATOR_ROLE) 
+        nonReentrant 
+        whenNotPaused 
+    {
+        uint256 processed = 0;
+        uint256 successful = 0;
+        uint256 failed = 0;
+
+        for (uint256 i = 0; i < allEntryIds.length && processed < batchSize; i++) {
+            bytes32 entryId = allEntryIds[i];
+            LedgerEntry storage entry = ledgerEntries[entryId];
+
+            if (entry.syncState == SyncState.Pending || 
+                (entry.syncState == SyncState.Failed && entry.syncAttempts < maxSyncAttempts)) {
+                
+                processed++;
+                
+                try this.initiateSynchronization(entryId) {
+                    successful++;
+                } catch {
+                    failed++;
+                }
+            }
+        }
+
+        emit BatchSyncCompleted(processed, successful, failed);
+    }
+
+    /**
+     * @dev Update bank system heartbeat
+     */
+    function updateHeartbeat() external onlyRole(BANK_SYSTEM_ROLE) {
+        bankSystem.lastHeartbeat = block.timestamp;
+        
+        // Check if system was inactive and reactivate
+        if (!bankSystem.isActive) {
+            bankSystem.isActive = true;
+            emit BankSystemConfigured(bankSystem.systemName, bankSystem.endpoint, true);
+        }
+    }
+
+    /**
+     * @dev Generate audit trail
+     */
+    function generateAuditTrail(bytes32 _entryId) 
+        external 
+        onlyRole(AUDIT_ROLE) 
+        returns (string memory) 
+    {
+        LedgerEntry storage entry = ledgerEntries[_entryId];
+        require(entry.entryId == _entryId, "Entry not found");
+
+        string memory auditData = string(abi.encodePacked(
+            "EntryID:", _toString(uint256(_entryId)),
+            ",TxHash:", _toString(uint256(entry.blockchainTxHash)),
+            ",Amount:", _toString(entry.amount),
+            ",Timestamp:", _toString(entry.timestamp),
+            ",State:", _toString(uint256(entry.syncState))
+        ));
+
+        string memory auditHash = _toString(uint256(keccak256(abi.encodePacked(auditData))));
+
+        emit AuditTrailGenerated(_entryId, msg.sender, auditHash);
+
+        return auditData;
+    }
+
+    /**
+     * @dev Emergency synchronization
+     */
+    function emergencySync(
+        bytes32 _entryId,
+        string memory _reason
+    ) external onlyRole(EMERGENCY_ROLE) nonReentrant {
+        LedgerEntry storage entry = ledgerEntries[_entryId];
+        require(entry.entryId == _entryId, "Entry not found");
+
+        // Reset sync attempts for emergency sync
+        entry.syncAttempts = 0;
+        entry.syncState = SyncState.Pending;
+
+        emit EmergencySync(_entryId, msg.sender, _reason);
+
+        // Force synchronization
+        _initiateSynchronization(_entryId);
+    }
+
+    /**
+     * @dev Get entry details (basic info)
+     */
+    function getEntryDetails(bytes32 _entryId)
+        external
+        view
+        returns (
+            bytes32 blockchainTxHash,
+            address initiator,
+            TransactionType txType,
+            uint256 amount,
+            SyncState syncState
+        )
+    {
+        LedgerEntry storage entry = ledgerEntries[_entryId];
+        require(entry.entryId == _entryId, "Entry not found");
+
+        return (
+            entry.blockchainTxHash,
+            entry.initiator,
+            entry.txType,
+            entry.amount,
+            entry.syncState
+        );
+    }
+
+    /**
+     * @dev Get entry sync info
+     */
+    function getEntrySyncInfo(bytes32 _entryId)
+        external
+        view
+        returns (
+            string memory currency,
+            uint256 timestamp,
+            string memory bankReference,
+            uint256 syncAttempts
+        )
+    {
+        LedgerEntry storage entry = ledgerEntries[_entryId];
+        require(entry.entryId == _entryId, "Entry not found");
+
+        return (
+            entry.currency,
+            entry.timestamp,
+            entry.bankReference,
+            entry.syncAttempts
+        );
+    }
+
+    /**
+     * @dev Get synchronization statistics
+     */
+    function getSyncStatistics()
+        external
+        view
+        returns (
+            uint256 total,
+            uint256 synced,
+            uint256 failed,
+            uint256 pending,
+            bool systemActive
+        )
+    {
+        return (
+            totalEntries,
+            syncedEntries,
+            failedEntries,
+            pendingEntries,
+            bankSystem.isActive
+        );
+    }
+
+    /**
+     * @dev Configure bank system
+     */
+    function configureBankSystem(
+        string memory _systemName,
+        string memory _endpoint,
+        bytes32 _authHash,
+        uint256 _maxRetries,
+        uint256 _retryInterval
+    ) external onlyRole(LEDGER_ADMIN_ROLE) {
+        bankSystem.systemName = _systemName;
+        bankSystem.endpoint = _endpoint;
+        bankSystem.authHash = _authHash;
+        bankSystem.maxRetries = _maxRetries;
+        bankSystem.retryInterval = _retryInterval;
+        bankSystem.lastHeartbeat = block.timestamp;
+
+        emit BankSystemConfigured(_systemName, _endpoint, bankSystem.isActive);
+    }
+
+    /**
+     * @dev Update sync configuration
+     */
+    function updateSyncConfig(
+        uint256 _maxAttempts,
+        uint256 _timeout,
+        uint256 _batchSize,
+        bool _autoSync
+    ) external onlyRole(LEDGER_ADMIN_ROLE) {
+        maxSyncAttempts = _maxAttempts;
+        syncTimeout = _timeout;
+        batchSize = _batchSize;
+        autoSyncEnabled = _autoSync;
+    }
+
+    /**
+     * @dev Check system health
+     */
+    function checkSystemHealth() external view returns (bool) {
+        return (
+            bankSystem.isActive &&
+            (block.timestamp - bankSystem.lastHeartbeat) <= (heartbeatInterval * 2)
+        );
+    }
+
+    /**
+     * @dev Emergency pause
+     */
+    function emergencyPause() external onlyRole(EMERGENCY_ROLE) {
+        _pause();
+    }
+
+    /**
+     * @dev Resume operations
+     */
+    function resumeOperations() external onlyRole(LEDGER_ADMIN_ROLE) {
+        _unpause();
+    }
+
+    /**
+     * @dev Convert uint to string (helper function)
+     */
+    function _toString(uint256 value) internal pure returns (string memory) {
+        if (value == 0) {
+            return "0";
+        }
+        uint256 temp = value;
+        uint256 digits;
+        while (temp != 0) {
+            digits++;
+            temp /= 10;
+        }
+        bytes memory buffer = new bytes(digits);
+        while (value != 0) {
+            digits -= 1;
+            buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
+            value /= 10;
+        }
+        return string(buffer);
+    }
+}

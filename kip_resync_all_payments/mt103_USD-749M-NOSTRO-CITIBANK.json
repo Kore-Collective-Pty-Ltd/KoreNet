@@ -1,0 +1,29 @@
+{
+  "message_type": "MT103",
+  "sender_bic": "KORENETZ",
+  "receiver_bic": "CITIUS33",
+  "transaction_reference": "CIT250925TIBANK",
+  "bank_operation_code": "CRED",
+  "instructed_amount": {
+    "currency": "USD",
+    "amount": "749000000.00"
+  },
+  "sender_correspondent": {
+    "account": "/D/KORENET-VAULT-MAIN",
+    "name": "KORENET ENTERPRISE"
+  },
+  "receiver_correspondent": {
+    "account": "/D/CITI-NOSTRO-USD",
+    "name": "Citibank Nostro Account"
+  },
+  "beneficiary_bank": {
+    "bic": "CITIUS33",
+    "name": "Citibank",
+    "country": "US"
+  },
+  "remittance_information": "KIP RESYNC - NOSTRO_RELEASE",
+  "regulatory_reporting": "OFAC_COMPLIANT",
+  "charges": "OUR",
+  "generated_at": "2025-09-25T13:52:24.846798+00:00",
+  "kip_protocol_version": "2.1"
+}
