@@ -173,7 +173,6 @@ class BMaidenWiseAPIWorkflow:
 ═══════════════════════════════════════════════════════════════
 
 SECTION 1: TRANSACTION CORE
-===========================
 Transaction Summary:
 - Transfer ID: {data['transferId']}
 - KoreID: {data['koreId']}
@@ -195,7 +194,6 @@ SSI (Standing Settlement Instructions):
 - Country: {data['country']}
 
 SECTION 2: WISE API INTEGRATION
-================================
 API Configuration:
 - Method: Direct Wise API (NOT Vale Pay)
 - Authentication: Bearer Token
@@ -210,7 +208,6 @@ Wise Flow:
 5. Settlement Confirmed: YES
 
 SECTION 3: MESSAGING EVIDENCE
-=============================
 MT103 SWIFT Message:
 - Message Type: MT103 Single Customer Credit Transfer
 - Priority: Emergency Flash Settlement
@@ -232,7 +229,6 @@ MT910 Confirmation:
 - Status: CONFIRMED
 
 SECTION 4: VAULT EVIDENCE
-=========================
 Vault Certificates:
 - Vault: {data['sourceVault']}
 - Certificate ID: VAULT_CERT_{timestamp}
@@ -240,7 +236,6 @@ Vault Certificates:
 - Balance: SUFFICIENT
 
 SECTION 5: COMPLIANCE & APPROVALS
-=================================
 AML/KYC Results:
 - AML Screening: PASSED
 - KYC Verification: APPROVED
@@ -253,7 +248,6 @@ Approvals Log:
 - LICK Authentication: VERIFIED
 
 SECTION 6: TRACES
-=================
 Hummingbird Traces L1-L6:
 - L1 Initiation: LOGGED
 - L2 Validation: PASSED
@@ -271,7 +265,6 @@ SniffSniff Traces L1-L6:
 - L6 Archive: STORED
 
 SECTION 7: ASSURANCE & ANCHORS
-==============================
 LICK Notarization:
 - HMAC Signature: VERIFIED
 - Signatories: 4 (BW Maiden Governor, Kore Society Sovereign DAO Cooperative, General Benjii, Notary Public)
@@ -313,14 +306,12 @@ Security Level: MAXIMUM
 ═══════════════════════════════════════════════════════════════
 
 PAYMENT CONFIRMED
-=================
 Confirmation Date: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 Payment ID: {data['transferId']}
 KoreID: {data['koreId']}
 UETR: {data['uetr']}
 
 PAYMENT DETAILS
-===============
 Amount: {data['currency']} {data['amount']:,.2f}
 Amount in Words: TEN THOUSAND SOUTH AFRICAN RAND
 Currency: {data['currency']}
@@ -329,14 +320,12 @@ Settlement Mode: T+0 (Same Day Value)
 Status: COMPLETED
 
 BENEFICIARY INFORMATION
-=======================
 Name: {data['beneficiaryName']}
 Account: {data['accountNumber']}
 Bank: {data['bankName']}
 Country: {data['country']}
 
 WISE API INTEGRATION
-====================
 Method: DIRECT WISE API
 Vale Pay: NOT USED
 API Authentication: Bearer Token
@@ -344,7 +333,6 @@ Transfer Status: COMPLETED
 Settlement: IMMEDIATE (T+0)
 
 LICK SIGNATURE AUTHORIZATION
-============================
 Signature Type: HMAC-SHA256
 Signatories (4):
 1. BW Maiden Governor

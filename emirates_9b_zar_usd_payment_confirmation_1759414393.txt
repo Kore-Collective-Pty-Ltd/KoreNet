@@ -5,14 +5,12 @@
 ═══════════════════════════════════════════════════════════════
 
 PAYMENT CONFIRMED
-=================
 Confirmation Date: 2025-10-02 14:13:13 UTC
 Payment ID: EMIRATES-9B-ZAR-USD-1759414393
 KoreID: KORE-TXN-10022513/1FC5-DA43
 UETR: b67cd50e-42e0-438a-8340-dfafab484fb2
 
 PAYMENT DETAILS
-===============
 Original Amount: ZAR 9,000,000,000.00
 Exchange Rate: 18.5
 Converted Amount: USD 486,486,486.49
@@ -21,7 +19,6 @@ Settlement Mode: T+0 (Same Day Value)
 Status: COMPLETED
 
 BENEFICIARY INFORMATION
-=======================
 Name: KHADIJA ISLAM PERFUME TRADING L.L.C
 Account: 3708501517102
 IBAN: AE100340003708501517102
@@ -30,7 +27,6 @@ SWIFT: MEBLAEADXXX
 Country: UNITED ARAB EMIRATES
 
 PAYMENT EXECUTION
-=================
 Execution Time: 2025-10-02T14:13:13.348526+00:00Z
 Value Date: 2025-10-02
 Settlement: IMMEDIATE (T+0)
@@ -40,7 +36,6 @@ Source Account: 63172234460
 Remaining Source Balance: ZAR 10,000,000,000.00
 
 COMPLIANCE VERIFICATION
-=======================
 ✓ AML Screening: PASSED
 ✓ Sanctions Check: CLEAR
 ✓ KYC Verification: APPROVED
@@ -49,7 +44,6 @@ COMPLIANCE VERIFICATION
 ✓ Risk Assessment: LOW
 
 TECHNICAL CONFIRMATION
-======================
 Currency Conversion: SUCCESSFUL
 Flash Settlement: SUCCESSFUL
 ULL Broadcast: COMPLETED
@@ -58,7 +52,6 @@ Balance Verification: CONFIRMED
 Documentation: COMPLETE
 
 AUTHORIZATION TRAIL
-===================
 Initiated By: system@korenet.cloud
 Authorization: Superadmin Override
 LICK Authentication: VERIFIED
@@ -67,7 +60,6 @@ Approval Status: BYPASSED (SUPERADMIN)
 Conversion Authorization: APPROVED
 
 SETTLEMENT CONFIRMATION
-=======================
 Settlement Status: COMPLETED
 Credit Confirmation: IMMEDIATE
 Available Balance: VERIFIED

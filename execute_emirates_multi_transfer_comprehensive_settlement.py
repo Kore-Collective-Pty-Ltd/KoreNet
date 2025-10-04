@@ -573,7 +573,6 @@ Time: {datetime.datetime.now().strftime('%H:%M:%S UTC')}
 Reference: {data['transferId']}
 
 ACCOUNT DETAILS
-===============
 Account Holder: {data['beneficiaryName']}
 Account Number: {data['accountNumber']}
 IBAN: {data['iban']}
@@ -581,20 +580,17 @@ Bank: {data['bankName']}
 SWIFT Code: {data['swiftCode']}
 
 DEPOSIT INFORMATION
-===================
 Amount: {data['currency']} {data['amount']:,.2f}
 Currency: {data['currency']}
 Settlement Mode: {data['settlementMode']}
 Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
 
 TRANSACTION TRACKING
-====================
 KoreID: {data['koreId']}
 UETR: {data['uetr']}
 Transfer ID: {data['transferId']}
 
 AUTHORIZATION
-=============
 Authorized By: General Benjii, BW Maiden Governor
 Status: APPROVED
 Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}
@@ -628,20 +624,17 @@ PAYMENT REFERENCE: {data['transferId']}
 CONFIRMATION DATE: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 
 PAYMENT DETAILS
-===============
 Amount: {data['currency']} {data['amount']:,.2f}
 Currency: {data['currency']}
 Purpose: {data['purpose']}
 Reference: {data['reference']}
 
 ORIGINATOR INFORMATION
-======================
 Name: KORE COLLECTIVE PTY LTD
 Account: KORE-TREASURY-001
 Registration: 2020/118214/07
 
 BENEFICIARY INFORMATION
-=======================
 Name: {data['beneficiaryName']}
 Account: {data['accountNumber']}
 IBAN: {data['iban']}
@@ -650,7 +643,6 @@ SWIFT Code: {data['swiftCode']}
 Country: {data['country']}
 
 SETTLEMENT INFORMATION
-======================
 Settlement Mode: {data['settlementMode']}
 Settlement Status: COMPLETED
 Value Date: {datetime.datetime.now().strftime('%Y-%m-%d')}
@@ -658,14 +650,12 @@ UETR: {data['uetr']}
 KoreID: {data['koreId']}
 
 COMPLIANCE & SECURITY
-=====================
 AML Screening: PASSED
 KYC Verification: VERIFIED
 OFAC Check: CLEARED
 Transaction Hash: {hashlib.sha256(json.dumps(data).encode()).hexdigest()}
 
 DIGITAL NOTARIZATION
-====================
 BW Maiden Governor: SIGNED
 General Benjii: SIGNED
 Kore Society Sovereign DAO Cooperative: SIGNED

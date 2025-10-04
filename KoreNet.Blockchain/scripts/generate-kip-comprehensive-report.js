@@ -301,52 +301,44 @@ async function performRiskAssessment(report) {
 function generatePDFContent(report) {
     return `
 KoreNet Infrastructure Protocol (KIP) Comprehensive Analysis Report
-================================================================
 Report ID: ${report.header.reportId}
 Generated: ${report.header.generatedAt}
 Classification: ${report.header.classification}
 Network: ${report.header.network} (Chain ID: ${report.header.chainId})
 
 EXECUTIVE SUMMARY
-================
 This comprehensive analysis covers the complete KoreNet infrastructure deployment,
 including Central Bank Ghana vault systems, ABSA nostro connections, and high-value
 wire transfer processing capabilities.
 
 INFRASTRUCTURE OVERVIEW
-======================
 Deployed Contracts: ${report.infrastructureOverview.contractCount}
 Active Vaults: ${report.infrastructureOverview.vaultCount}
 Total Value Locked: $${report.infrastructureOverview.tvl}
 Deployment Status: ${report.infrastructureOverview.deploymentStatus}
 
 LEVEL 3 LEDGER ANALYSIS
-=======================
 Transaction Traces: ${report.ledgerAnalysis.level3.traceCount}
 Reconciliations: ${report.ledgerAnalysis.level3.reconciliationCount}
 Compliance Status: ${report.ledgerAnalysis.level3.balanceVerification}
 
 LEVEL 4 DEEP TRACE ANALYSIS
-===========================
 Deep Traces: ${report.ledgerAnalysis.level4.deepTraceCount}
 Cross-Chain Links: ${report.ledgerAnalysis.level4.crossChainLinks.length}
 Pattern Analysis: ${report.ledgerAnalysis.level4.patternAnalysis}
 Risk Score: ${report.ledgerAnalysis.level4.riskScore}
 
 COMPLIANCE METADATA
-==================
 Regulatory Records: ${report.complianceMetadata.regulatoryRecords.length}
 AML/KYC Entries: ${report.complianceMetadata.amlKycEntries.length}
 Audit Trails: ${report.complianceMetadata.auditTrails.length}
 
 RISK ASSESSMENT
-===============
 Overall Risk Level: ${report.riskAssessment.overallRiskLevel}
 Compliance Score: ${report.riskAssessment.complianceScore}
 Security Rating: ${report.riskAssessment.securityRating}
 
 DETAILED TRANSACTION ANALYSIS
-============================
 Recent High-Value Transaction:
 - Amount: $1,000,000,000 USD
 - Reference: CTI1758692852760498
