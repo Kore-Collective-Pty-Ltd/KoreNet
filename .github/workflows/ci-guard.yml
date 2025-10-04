@@ -23,7 +23,7 @@ jobs:
       - name: Block internal HTTP (non-API)
         shell: pwsh
         run: |
-          $pats = 'api\.korenet\.cloud','hooks\.korenet\.cloud','webhooksapi\.azurewebsites\.net','http[s]?://.+/api/','\\.Fetch\\(','HttpClient'
+          $pats = 'api\.korenet\.cloud','hooks\.korenet\.cloud','webhooksapi\.azurewebsites\.net','http[s]?://.+/api/','\.Fetch\(','HttpClient'
           $viol=@(); foreach ($f in git ls-files) {
             if ($f -notmatch '\.(cs|ts|js|py|go)$') { continue }
             if ($f -match '/src/KoreNet\.Api/|\\src\\KoreNet\.Api\\') { continue }
