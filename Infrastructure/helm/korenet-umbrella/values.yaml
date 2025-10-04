@@ -1,6 +1,15 @@
 saharaIngress:
   enabled: true
 
+postgresql:
+  enabled: false
+
+rabbitmq:
+  enabled: false
+
+redis:
+  enabled: false
+
 global:
   imageRegistry: ""
   imagePullSecrets: []
@@ -83,22 +92,22 @@ global:
     fabric: "fabric.korenet.cloud"
 
   database:
-    host: "postgresql"
+    host: "korenet-postgresql.korenet-prod.svc.cluster.local"
     port: 5432
-    name: "korenet_fabric"
-    username: "korenet"
+    name: "korenet"
+    username: "korenetuser"
 
   korevault:
     jwtSecret: ""
     hmacKey: ""
 
   messageBus:
-    host: "rabbitmq"
+    host: "korenet-rabbitmq.korenet-prod.svc.cluster.local"
     port: 5672
     username: "korenet"
 
   redis:
-    host: "redis-master"
+    host: "korenet-redis-master.korenet-prod.svc.cluster.local"
     port: 6379
 
   security:
