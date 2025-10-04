@@ -78,7 +78,7 @@ dependencies:
   repository: file://./charts/korevault
   condition: korevault.enabled
 - name: postgresql
-  version: 15.5.38
+  version: 16.7.27
   repository: https://charts.bitnami.com/bitnami
   condition: postgresql.enabled
 - name: redis
@@ -86,7 +86,7 @@ dependencies:
   repository: https://charts.bitnami.com/bitnami
   condition: redis.enabled
 - name: rabbitmq
-  version: 15.0.7
+  version: 16.0.14
   repository: https://charts.bitnami.com/bitnami
   condition: rabbitmq.enabled
 - name: bitcoin-node
