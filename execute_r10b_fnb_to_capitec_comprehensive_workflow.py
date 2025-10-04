@@ -427,7 +427,6 @@ class R10BFNBToCapitecWorkflow:
 ═══════════════════════════════════════════════════════════════
 
 SECTION 1: TRANSACTION CORE
-===========================
 Transaction Summary:
 - Transfer ID: {data['transferId']}
 - KoreID: {data['koreId']}
@@ -451,7 +450,6 @@ SSI (Standing Settlement Instructions):
 - SWIFT: {data['swiftCode']}
 
 SECTION 2: MESSAGING EVIDENCE
-=============================
 MT103 SWIFT Message:
 - Message Type: MT103 Single Customer Credit Transfer
 - Priority: Emergency Flash Settlement
@@ -474,7 +472,6 @@ PACS.008 Message:
 - Creditor: {data['beneficiaryName']}
 
 SECTION 3: VAULT EVIDENCE
-=========================
 Vault Certificates:
 - Source Vault: {data['sourceVault']}
 - Vault Balance Pre-Transfer: 10,000,000,000.00 ZAR
@@ -484,7 +481,6 @@ Vault Certificates:
 - Timestamp: {data['timestamp']}
 
 SECTION 4: COMPLIANCE & APPROVALS
-=================================
 Regulatory Compliance:
 - SARB Certificate: SARB-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}
 - Treasury Certificate: TREAS-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}
@@ -497,7 +493,6 @@ Authorized Signers:
 - Notary Public: DIGITALLY NOTARIZED
 
 SECTION 5: LEDGER & NOTIFICATIONS
-=================================
 Ledger Entries:
 - Source Ledger: FNB-ZAR-VAULT-LEDGER
 - Destination Ledger: CAPITEC-BUSINESS-LEDGER
@@ -511,7 +506,6 @@ KIP Resync Results:
 - Broadcast Status: SUCCESS
 
 SECTION 6: TRACES & CONFIRMATIONS
-=================================
 Deep Ledger Trace (Level 3):
 - Trace ID: DLT-{uuid.uuid4().hex[:12]}
 - Source Path: FNB → KoreVault → Capitec
@@ -531,7 +525,6 @@ SniffSniff Trace (Level 5):
 - Verification: CONFIRMED
 
 SECTION 7: ASSURANCE & ANCHORS
-==============================
 Release Codes:
 - Primary: RC-R10B-{uuid.uuid4().hex[:8].upper()}
 - Secondary: RC-R10B-{uuid.uuid4().hex[:8].upper()}

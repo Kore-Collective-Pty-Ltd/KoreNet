@@ -13,10 +13,11 @@ def main():
     parser.add_argument("--force-complete", action="store_true", default=True)
     args = parser.parse_args()
 
-    base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    # prefer KORE_VAULT_ENDPOINT and KORE_API_KEY for new env names
+    base_url = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud"
+    token = os.getenv("KORE_API_KEY") or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
-        print("Missing KORENET_PROD_TOKEN or JWT_BEARER", file=sys.stderr)
+        print("Missing KORE_API_KEY or KORENET_PROD_TOKEN or JWT_BEARER", file=sys.stderr)
         sys.exit(2)
 
     url = f"{base_url}/api/v1/postpaymentreport"

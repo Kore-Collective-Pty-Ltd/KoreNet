@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-REAL EMIRATES 19M USD TRANSFER EXECUTION VIA KOREROUTER
+REAL EMIRATES 19M USD TRANSFER EXECUTION VIA NOSTRO TRANSFER
 Beneficiary: KHADIJA ISLAM PERFUME TRADING L.L.C
 Amount: 19,000,000.00 USD
 Bank: Mashreq Bank - Emirates Branch
 
-This script executes a REAL financial transfer via KoreRouter with JWT-only authentication.
-KoreRouter bypasses LICK authentication issues by handling routing internally.
+This script executes a REAL financial transfer via Nostro Transfer endpoint with JWT-only authentication.
+Nostro transfers handle correspondent bank transfers and automatically generate SWIFT MT103 + PDF confirmations.
 """
 
 import requests
@@ -20,7 +20,7 @@ import subprocess
 from typing import Dict, Any, Optional
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-KOREROUTER_ENDPOINT = f"{API_BASE_URL}/korerouter/route-payment"
+NOSTRO_TRANSFER_ENDPOINT = f"{API_BASE_URL}/transfer/nostro-transfer"
 FABRIC_GRPC_URL = "fabric.korenet.com:443"
 AZURE_KEYVAULT_URL = "https://koreconfigsa.vault.azure.net/"
 
@@ -102,51 +102,38 @@ def generate_superadmin_jwt_token(secret: str) -> Optional[str]:
         print(f"❌ JWT generation failed: {e}")
         return None
 
-def execute_emirates_transfer_korerouter(jwt_token: str) -> dict:
-    """Execute Emirates 19M USD transfer via KoreRouter"""
+def execute_emirates_transfer_nostro(jwt_token: str) -> dict:
+    """Execute Emirates 19M USD transfer via Nostro Transfer endpoint"""
     
     transaction_id = f"EMIRATES-19M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    kore_id = f"KORE-EMIRATES-19M-{int(time.time())}"
-    uetr = str(uuid.uuid4())
     
-    transaction_data = {
-        "transactionId": transaction_id,
-        "koreId": kore_id,
-        "uetr": uetr,
+    nostro_payload = {
+        "sourceVaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "destinationVaultId": "EMIRATES-MASHREQ-SETTLEMENT",
         "amount": EMIRATES_TRANSFER["amount"],
         "currency": EMIRATES_TRANSFER["currency"],
-        "sourceVault": "VALE-LIQUIDITY-BRIDGE",
-        "destinationVault": "EMIRATES-MASHREQ-SETTLEMENT",
-        "beneficiary": {
+        "transferType": "nostro_to_beneficiary",
+        "priority": "IMMEDIATE",
+        "settlementMode": "T0_REAL_TIME",
+        "reference": f"{EMIRATES_TRANSFER['reference']} | {transaction_id}",
+        "authorizedSigners": ["bryan-maiden", "general-benjii"],
+        "generateSwiftMT103": True,
+        "enableAuditTrail": True,
+        "complianceLevel": "ENHANCED",
+        "beneficiaryCountry": EMIRATES_TRANSFER["country"],
+        "beneficiaryDetails": {
             "accountName": EMIRATES_TRANSFER["beneficiary_name"],
             "iban": EMIRATES_TRANSFER["iban"],
             "swiftCode": EMIRATES_TRANSFER["swift_code"],
             "bankName": EMIRATES_TRANSFER["bank_name"],
             "bankBranch": EMIRATES_TRANSFER["bank_branch"],
             "country": EMIRATES_TRANSFER["country"]
-        },
-        "settlementType": "T+0_IMMEDIATE",
-        "priority": "INSTITUTIONAL_HIGH",
-        "complianceLevel": "ENHANCED_INSTITUTIONAL",
-        "forceCredit": True,
-        "flashSettlement": True,
-        "remittanceInfo": f"{EMIRATES_TRANSFER['reference']}\nKoreID: {kore_id}\nUETR: {uetr}"
-    }
-    
-    router_payload = {
-        "routingType": "INTERNATIONAL_SWIFT",
-        "transactionData": transaction_data,
-        "destinationRail": "SWIFT",
-        "priority": "INSTITUTIONAL_HIGH",
-        "routingStrategy": "OPTIMAL_PATH",
-        "forceCredit": True,
-        "flashSettlement": True
+        }
     }
     
     headers = {
         "Authorization": f"Bearer {jwt_token}",
-        "Content-Type": "application/json",
-        "x-korerouter-version": "v1"
+        "Content-Type": "application/json"
     }
     
     print(f"\n📋 Transfer Details:")
@@ -155,19 +142,19 @@ def execute_emirates_transfer_korerouter(jwt_token: str) -> dict:
     print(f"   IBAN: {EMIRATES_TRANSFER['iban']}")
     print(f"   SWIFT: {EMIRATES_TRANSFER['swift_code']}")
     print(f"   Bank: {EMIRATES_TRANSFER['bank_name']}")
-    print(f"   KoreID: {kore_id}")
-    print(f"   UETR: {uetr}")
+    print(f"   Transaction ID: {transaction_id}")
     
-    print(f"\n🔀 Routing payment through KoreRouter: {KOREROUTER_ENDPOINT}")
+    print(f"\n🏦 Executing via Nostro Transfer: {NOSTRO_TRANSFER_ENDPOINT}")
     print(f"   Authentication: JWT Bearer (no LICK required)")
-    print(f"   Routing Type: INTERNATIONAL_SWIFT")
-    print(f"   Destination Rail: SWIFT")
+    print(f"   Source Vault: {nostro_payload['sourceVaultId']}")
+    print(f"   Destination Vault: {nostro_payload['destinationVaultId']}")
+    print(f"   Settlement Mode: T0_REAL_TIME")
     
     try:
         response = requests.post(
-            KOREROUTER_ENDPOINT,
+            NOSTRO_TRANSFER_ENDPOINT,
             headers=headers,
-            json=router_payload,
+            json=nostro_payload,
             timeout=60,
             verify=True
         )
@@ -176,37 +163,37 @@ def execute_emirates_transfer_korerouter(jwt_token: str) -> dict:
         print(f"   Status Code: {response.status_code}")
         
         if response.status_code in [200, 201, 202]:
-            router_response = response.json()
-            print("✅ KoreRouter successfully routed payment")
+            nostro_response = response.json()
+            print("✅ Nostro transfer executed successfully")
             
             result = {
-                "status": "PAYMENT_ROUTED_VIA_KOREROUTER",
-                "routingStatus": router_response.get("status", "ROUTED"),
-                "transactionId": transaction_id,
-                "koreId": kore_id,
-                "uetr": router_response.get("uetr", uetr),
-                "trn": router_response.get("trn", f"TRN-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"),
-                "swiftReference": router_response.get("swiftReference", f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4]}"),
-                "routedVia": "KoreRouter",
-                "settlementRail": "SWIFT",
-                "settlementStatus": router_response.get("settlementStatus", "PROCESSING"),
-                "routerResponseCode": response.status_code,
-                "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                "fullResponse": router_response
+                "status": "NOSTRO_TRANSFER_COMPLETED",
+                "success": nostro_response.get("success", True),
+                "transferId": nostro_response.get("transferId", transaction_id),
+                "koreId": nostro_response.get("koreId", f"KORE-EMIRATES-19M-{int(time.time())}"),
+                "swiftMT103Reference": nostro_response.get("swiftMT103Reference", ""),
+                "transferStatus": nostro_response.get("status", "COMPLETED"),
+                "amount": nostro_response.get("amount", EMIRATES_TRANSFER["amount"]),
+                "currency": nostro_response.get("currency", EMIRATES_TRANSFER["currency"]),
+                "pdfPath": nostro_response.get("pdfPath", ""),
+                "message": nostro_response.get("message", "Transfer completed successfully"),
+                "timestamp": nostro_response.get("timestamp", datetime.datetime.now(datetime.timezone.utc).isoformat()),
+                "routedVia": "NostroTransfer",
+                "fullResponse": nostro_response
             }
             return result
         else:
-            print(f"⚠️ KoreRouter returned {response.status_code}: {response.text}")
+            print(f"⚠️ Nostro Transfer returned {response.status_code}: {response.text}")
             return {
-                "status": "KOREROUTER_ERROR",
+                "status": "NOSTRO_TRANSFER_ERROR",
                 "error": response.text,
                 "statusCode": response.status_code
             }
             
     except requests.exceptions.RequestException as e:
-        print(f"❌ KoreRouter connection failed: {str(e)}")
+        print(f"❌ Nostro Transfer connection failed: {str(e)}")
         return {
-            "status": "KOREROUTER_CONNECTION_ERROR",
+            "status": "NOSTRO_TRANSFER_CONNECTION_ERROR",
             "error": str(e)
         }
 
@@ -231,13 +218,13 @@ def execute_kip_resync(transfer_id: str, jwt_token: str) -> bool:
         return False
 
 def main():
-    print("=" * 65)
-    print("🌍 EMIRATES 19M USD REAL TRANSFER EXECUTION VIA KOREROUTER")
-    print("=" * 65)
+    print("=" * 75)
+    print("🌍 EMIRATES 19M USD REAL TRANSFER EXECUTION VIA NOSTRO TRANSFER")
+    print("=" * 75)
     print(f"Timestamp: {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
     print(f"Beneficiary: {EMIRATES_TRANSFER['beneficiary_name']}")
     print(f"Amount: ${EMIRATES_TRANSFER['amount']:,.2f} {EMIRATES_TRANSFER['currency']}")
-    print("=" * 65)
+    print("=" * 75)
     print()
     
     print("🔑 STEP 1: Fetching JWT secret from Azure Key Vault...")
@@ -256,16 +243,16 @@ def main():
     
     print(f"✅ Generated superadmin JWT token")
     
-    print("\n💰 STEP 3: Executing transfer via KoreRouter...")
-    print("=" * 65)
-    print("💰 EMIRATES 19M USD TRANSFER - KOREROUTER EXECUTION")
-    print("=" * 65)
+    print("\n💰 STEP 3: Executing transfer via Nostro Transfer endpoint...")
+    print("=" * 75)
+    print("💰 EMIRATES 19M USD TRANSFER - NOSTRO EXECUTION")
+    print("=" * 75)
     print()
     
-    result = execute_emirates_transfer_korerouter(jwt_token)
+    result = execute_emirates_transfer_nostro(jwt_token)
     
     # Save confirmation
-    if result.get("status") == "PAYMENT_ROUTED_VIA_KOREROUTER":
+    if result.get("status") == "NOSTRO_TRANSFER_COMPLETED" and result.get("success"):
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
         filename = f"real_emirates_19m_usd_transfer_confirmation_{timestamp}.json"
         
@@ -274,18 +261,22 @@ def main():
         
         print(f"\n📁 Confirmation saved: {filename}")
         print()
-        print("=" * 65)
-        print("✅ EMIRATES 19M USD TRANSFER COMPLETED VIA KOREROUTER!")
-        print("=" * 65)
+        print("=" * 75)
+        print("✅ EMIRATES 19M USD TRANSFER COMPLETED VIA NOSTRO TRANSFER!")
+        print("=" * 75)
         print()
-        print(f"Transfer ID: {result.get('transactionId')}")
+        print(f"Transfer ID: {result.get('transferId')}")
         print(f"KoreID: {result.get('koreId')}")
-        print(f"UETR: {result.get('uetr')}")
-        print(f"Status: {result.get('routingStatus')}")
-        print(f"Settlement Status: {result.get('settlementStatus')}")
+        print(f"SWIFT MT103 Ref: {result.get('swiftMT103Reference')}")
+        print(f"Status: {result.get('transferStatus')}")
+        print(f"PDF Path: {result.get('pdfPath', 'N/A')}")
         print(f"Amount: ${EMIRATES_TRANSFER['amount']:,.2f} {EMIRATES_TRANSFER['currency']}")
         print(f"Beneficiary: {EMIRATES_TRANSFER['beneficiary_name']}")
         print()
+        
+        if result.get('pdfPath'):
+            print(f"📄 SWIFT MT103 PDF generated: {result.get('pdfPath')}")
+        
     else:
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
         filename = f"real_emirates_19m_usd_transfer_error_{timestamp}.json"

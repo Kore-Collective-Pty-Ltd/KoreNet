@@ -1,0 +1,33 @@
+{
+  "confirmation_id": "CONF-FNB-90M-ZAR-ALPHA-ROBOTIC-KIP",
+  "payment_details": {
+    "payment_id": "FNB-90M-ZAR-ALPHA-ROBOTIC",
+    "amount": 90000000.0,
+    "currency": "ZAR",
+    "beneficiary_account": "63132824037",
+    "beneficiary_name": "ALPHA ROBOTIC",
+    "bank": "FNB",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "210835",
+    "payment_type": "VAULT_TRANSFER",
+    "status": "EXECUTED",
+    "execution_date": "2025-08-25T00:00:00Z"
+  },
+  "confirmation_timestamp": "2025-09-25T13:52:21.818221+00:00",
+  "status": "CONFIRMED_KIP_RESYNC",
+  "authorization": {
+    "authorized_by": "KIP Resync System",
+    "authorization_level": "SYSTEM_AUTOMATED",
+    "multi_sig_compliance": true
+  },
+  "settlement_confirmation": {
+    "settlement_network": "FNB",
+    "settlement_reference": "FNB-90M-ZAR-ALPHA-ROBOTIC",
+    "estimated_settlement": "T+0"
+  },
+  "kip_metadata": {
+    "protocol_version": "2.1",
+    "resync_mode": "COMPREHENSIVE",
+    "documentation_complete": true
+  }
+}
