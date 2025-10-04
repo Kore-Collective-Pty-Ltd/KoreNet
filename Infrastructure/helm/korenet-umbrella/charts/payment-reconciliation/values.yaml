@@ -1,12 +1,11 @@
 replicaCount: 2
 
 image:
-  repository: korenet.azurecr.io/payment-reconciliation
-  pullPolicy: IfNotPresent
+  repository: korenetsacr.azurecr.io/payment-reconciliation
+  pullPolicy: Always
   tag: "7.7.7"
 
-imagePullSecrets:
-  - name: acr-secret
+imagePullSecrets: []
 
 serviceAccount:
   create: true
@@ -70,12 +69,9 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: database-url
+        key: postgres-connection-string
   - name: JWT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: jwt-secret
+    value: "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
   - name: PORT
     value: "5000"
   - name: FLASK_ENV
