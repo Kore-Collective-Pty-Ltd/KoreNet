@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 Vale Vault Settlement to DFCU Bank via DevMind API
-====================================================
 Processes 5 billion EUR settlement from Vale vault (Bank of China) to DFCU Bank Limited
 via DevMind Global Financial Gateway API with Instant Server Settlement.
 
@@ -217,9 +216,7 @@ def generate_mt103_trace(transaction_data: Dict[str, Any]) -> str:
     txn_created = transaction_data.get('created_at', timestamp.isoformat())
     
     mt103 = f"""
-========================================
 SWIFT MT103 CONFIRMATION
-========================================
 
 {{20:TRN}} Transaction Reference Number
 VALE-DFCU-{timestamp.strftime('%Y%m%d')}-{txn_id}
@@ -280,9 +277,7 @@ Multi-Signature Authorization:
 - Bryan Maiden (Authorized Signer)
 - General Benjii (Authorized Signer)
 
-========================================
 END OF MT103 MESSAGE
-========================================
 """
     return mt103
 
@@ -294,10 +289,8 @@ def generate_settlement_report(
     timestamp = datetime.now(timezone.utc).isoformat()
     
     report = f"""
-================================================================================
 VALE VAULT SETTLEMENT REPORT
 DevMind Global Financial Gateway - Instant Server Settlement
-================================================================================
 
 EXECUTION TIMESTAMP: {timestamp}
 
@@ -358,9 +351,7 @@ KYC Status:             VERIFIED
 Sanctions Check:        PASSED
 Risk Assessment:        INTERNATIONAL (Non-South African beneficiary)
 
-================================================================================
 END OF SETTLEMENT REPORT
-================================================================================
 """
     return report
 
