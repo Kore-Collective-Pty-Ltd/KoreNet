@@ -84,6 +84,50 @@ def perform_live_calls(token: str, profile: str, quote_payload: dict, transfer_p
         'Content-Type': 'application/json',
         'User-Agent': 'korenet/1.0'
     }
+    # Helper: create recipient (targetAccount) from raw beneficiary data. This uses
+    # the /v1/accounts endpoint and returns the created account id on success.
+    def create_recipient_from_details(account_number: str, sort_code: str = None, bic: str = None, account_holder_name: str = None, currency: str = 'GBP'):
+        payload = {
+            'profile': profile,
+            'accountHolderName': account_holder_name or 'KoreNet beneficiary',
+            'currency': currency,
+            # type: choose 'sort_code' for UK local accounts when providing sort code/account
+            'type': 'sort_code',
+            'details': {
+                'accountNumber': account_number
+            }
+        }
+        if sort_code:
+            payload['details']['sortCode'] = sort_code
+        if bic:
+            payload['details']['bic'] = bic
+
+        r = requests.post(f"{BASE_URL}/v1/accounts", json=payload, headers=headers, timeout=30)
+        return r
+
+    # Attempt to create a recipient first if transfer_payload.targetAccount looks like a raw account number
+    raw_target = transfer_payload.get('targetAccount')
+    created_account_id = None
+    try:
+        # If the target looks numeric (account number), try creating a recipient
+        if raw_target and raw_target.isdigit():
+            print('Creating recipient in Wise from provided bank details...')
+            r_acct = create_recipient_from_details(account_number=raw_target, sort_code=transfer_payload.get('_sort_code'), bic=transfer_payload.get('_bic'), account_holder_name=transfer_payload.get('_account_holder_name'))
+            print(f"Recipient create status: {r_acct.status_code}")
+            if r_acct.status_code in (200, 201):
+                acct_json = r_acct.json()
+                # Wise may return an 'id' or 'accountId' depending on API version
+                created_account_id = acct_json.get('id') or acct_json.get('accountId')
+                print(f"Created recipient id: {created_account_id}")
+            else:
+                print('Recipient creation response:')
+                try:
+                    print(r_acct.text)
+                except Exception:
+                    print('<non-text response>')
+
+    except Exception as ex:
+        print('Recipient creation failed with exception:', ex)
 
     # Step 1: Quote
     q = requests.post(f"{BASE_URL}/v2/quotes", json=quote_payload, headers=headers, timeout=30)
@@ -97,6 +141,10 @@ def perform_live_calls(token: str, profile: str, quote_payload: dict, transfer_p
 
     # Step 2: Create transfer
     transfer_payload['quoteUuid'] = quote_id
+    # If we created a recipient id, replace the provided raw account with the account id
+    if created_account_id:
+        transfer_payload['targetAccount'] = created_account_id
+
     t = requests.post(f"{BASE_URL}/v1/transfers", json=transfer_payload, headers=headers, timeout=30)
     print(f"Transfer create status: {t.status_code}")
     if t.status_code not in (200, 201):
