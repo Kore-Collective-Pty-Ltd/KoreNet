@@ -1,0 +1,134 @@
+syntax = "proto3";
+package kore.settlement;
+
+option java_package = "com.kore.settlement";
+option go_package = "github.com/kore/settlement;settlement";
+
+import "google/protobuf/timestamp.proto";
+import "google/type/money.proto";
+import "Protos/korevaultdao.proto";
+
+// Enhanced settlement status enum
+enum SettlementStatus {
+  SETTLEMENT_PENDING = 0;
+  SETTLEMENT_INITIATED = 1;
+  SETTLEMENT_COMPLETED = 2;
+  SETTLEMENT_FAILED = 3;
+  SETTLEMENT_REVERSED = 4;
+}
+
+// Payment method types
+enum PaymentMethod {
+  BANK_TRANSFER = 0;
+  CARD_PAYMENT = 1;
+  DIGITAL_WALLET = 2;
+  CRYPTO = 3;
+  WISE_TRANSFER = 4;
+}
+
+// Enhanced MT910 with full compliance
+message MT910 {
+  string message_id = 1;
+  string receiver_bic = 2;
+  string ordering_institution = 3;
+  string account_number = 4;
+  google.type.Money amount = 5;  // Fixed: using proper money type
+  string currency = 6;
+  string reference = 7;
+  kore.vault.Transaction linked_tx = 8;
+  google.protobuf.Timestamp timestamp = 9;
+  SettlementStatus status = 10;  // Fixed: using enum
+  string transaction_hash = 11;
+  string compliance_id = 12;
+  string regulatory_code = 13;
+  repeated string audit_trail = 14;
+  string settlement_reference = 15;  // Unique settlement ID
+}
+
+// Payment initiation request
+message PaymentInitiationRequest {
+  string payment_id = 1;
+  google.type.Money amount = 2;
+  string source_account = 3;
+  string destination_account = 4;
+  PaymentMethod payment_method = 5;
+  string beneficiary_name = 6;
+  string beneficiary_bank = 7;
+  string iban = 8;
+  string swift_code = 9;
+  string payment_reference = 10;
+  map<string, string> metadata = 11;
+  bool use_popup_flow = 12;  // Control popup behavior
+}
+
+// Payment initiation response
+message PaymentInitiationResponse {
+  bool success = 1;
+  string payment_id = 2;
+  string status = 3;
+  string approval_url = 4;  // URL for payment popup/redirect
+  string error_message = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  string client_secret = 7;  // For Stripe-like integrations
+}
+
+// Settlement batch request
+message SettlementBatchRequest {
+  string batch_id = 1;
+  repeated PaymentInitiationRequest payments = 2;
+  string settlement_reference = 3;
+  google.protobuf.Timestamp value_date = 4;
+}
+
+// Settlement batch response
+message SettlementBatchResponse {
+  bool success = 1;
+  string batch_id = 2;
+  int32 successful_payments = 3;
+  int32 failed_payments = 4;
+  repeated PaymentInitiationResponse results = 5;
+  string settlement_journal = 6;  // JSON string of settlement journal
+  MT910 mt910_confirmation = 7;
+}
+
+// Webhook event for settlement status
+message SettlementWebhook {
+  string event_id = 1;
+  string event_type = 2;
+  string payment_id = 3;
+  SettlementStatus status = 4;
+  google.protobuf.Timestamp timestamp = 5;
+  map<string, string> details = 6;
+  string signature = 7;  // Webhook signature for verification
+}
+
+message MT910Request {
+  kore.vault.Transaction tx = 1;
+  string receiver_bic = 2;
+  string ordering_institution = 3;
+}
+
+message MT910Response {
+  bool success = 1;
+  string message = 2;
+  MT910 mt910 = 3;
+}
+
+message SettlementStatusRequest {
+  string payment_id = 1;
+}
+
+message SettlementStatusResponse {
+  string payment_id = 1;
+  SettlementStatus status = 2;
+  google.protobuf.Timestamp last_updated = 3;
+  string details = 4;
+}
+
+service KoreSettlementService {
+  rpc IssueMT910 (MT910Request) returns (MT910Response);
+  rpc InitiatePayment (PaymentInitiationRequest) returns (PaymentInitiationResponse);
+  rpc ProcessSettlementBatch (SettlementBatchRequest) returns (SettlementBatchResponse);
+  rpc HandleSettlementWebhook (SettlementWebhook) returns (google.protobuf.Empty);
+  rpc GetSettlementStatus (SettlementStatusRequest) returns (SettlementStatusResponse);
+}
