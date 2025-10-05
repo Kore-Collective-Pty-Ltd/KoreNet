@@ -1,5 +1,5 @@
 apiVersion: v2
-name: cryptohost-service
+name: cryptohost
 description: CryptoHost Service - SSH CRYPTOHOST with file processing, escrow, and compliance
 type: application
 version: 7.7.7
