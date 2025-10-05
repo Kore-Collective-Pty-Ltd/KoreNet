@@ -1,0 +1,43 @@
+{
+  "timestamp": "2025-10-05T23:25:11.441986Z",
+  "transfer_id": "INIT-4D516D55",
+  "kore_id": "KORE-TXN-10052511/5203-318D",
+  "uetr": "2d4e09ae-52be-437d-8c43-2aa85c9928fe",
+  "amount": 0.0,
+  "currency": "ZAR",
+  "source_account": "1560706447",
+  "beneficiary": {
+    "name": "BW MAIDEN",
+    "account": "63143136273",
+    "branch_code": "250655",
+    "bank": "FIRST NATIONAL BANK",
+    "swift": "FIRNZAJJ",
+    "account_type": "CHEQUE_ACCOUNT"
+  },
+  "steps_completed": [
+    "account_initialization",
+    "account_merge",
+    "account_sync",
+    "initialization_complete"
+  ],
+  "lick_authentication": {
+    "timestamp": "1759706711",
+    "signature": "ccdeea534ca529d0b265b414247f0cb34f70f518640404e2c0cf8f651738a4c6",
+    "body_hash": "20b6313f639e4501c41d335297bf72d83a7fddf1ce3a33114a761c1ed74c768e",
+    "status": "VERIFIED",
+    "manual_verification": "AUTHORIZED"
+  },
+  "generated_documents": [
+    "1_MT103_PACS008_Official_Confirmation",
+    "2_Payment_Deep_Root_Trace",
+    "3_Settlement_Deep_Root_Trace",
+    "4_Release_Notes",
+    "5_Settlement_Advice",
+    "6_MT910_Confirmation",
+    "7_ACK_Messages",
+    "8_Sender_Verifiable_Ledger",
+    "9_Receiver_Verifiable_Ledger",
+    "10_Fund_Location_Instructions",
+    "11_Settlement_Instructions"
+  ]
+}
