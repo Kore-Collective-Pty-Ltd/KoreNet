@@ -169,10 +169,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/bitcoin-service
   condition: bitcoin-service.enabled
-- name: cryptohost-service
+- name: cryptohost
   version: 7.7.7
-  repository: file://./charts/cryptohost-service
-  condition: cryptohost-service.enabled
+  repository: file://./charts/cryptohost
+  condition: cryptohost.enabled
 - name: verify
   version: 7.7.7
   repository: file://./charts/verify

@@ -13,6 +13,9 @@ redis:
 bitcoin-node:
   enabled: false
 
+cryptohost:
+  enabled: true
+
 global:
   imageRegistry: ""
   imagePullSecrets: []
