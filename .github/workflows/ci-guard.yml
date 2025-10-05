@@ -41,12 +41,12 @@ jobs:
 
       - name: Restore (locked)
         shell: pwsh
-        run: dotnet restore --locked-mode
+        run: dotnet restore KoreNet.Solution.sln --locked-mode
 
       - name: Build
         shell: pwsh
-        run: dotnet build --no-restore -c Release
+        run: dotnet build KoreNet.Solution.sln --no-restore -c Release
 
       - name: Test
         shell: pwsh
-        run: dotnet test --no-build -c Release --logger "trx;LogFileName=test_results.trx"
+        run: dotnet test KoreNet.Solution.sln --no-build -c Release --logger "trx;LogFileName=test_results.trx"
