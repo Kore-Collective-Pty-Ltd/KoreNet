@@ -32,7 +32,7 @@ def generate_superadmin_jwt():
             "admin:*"
         ],
         "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud",
+        "aud": "korenet-api.korenet-prod.svc.cluster.local",
         "iat": int(time.time()),
         "exp": int(time.time()) + 3600,
         "nbf": int(time.time()) - 60
