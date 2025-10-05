@@ -5,6 +5,7 @@ option java_package = "com.kore.settlement";
 option go_package = "github.com/kore/settlement;settlement";
 
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
 import "google/type/money.proto";
 import "Protos/korevaultdao.proto";
 
@@ -116,6 +117,8 @@ message MT910Response {
 
 message SettlementStatusRequest {
   string payment_id = 1;
+  string settlement_kore_id = 2;
+  string transaction_kore_id = 3;
 }
 
 message SettlementStatusResponse {
@@ -123,6 +126,67 @@ message SettlementStatusResponse {
   SettlementStatus status = 2;
   google.protobuf.Timestamp last_updated = 3;
   string details = 4;
+  string settlement_kore_id = 5;
+  double progress_percentage = 6;
+  string current_step = 7;
+  repeated SettlementStep steps = 8;
+  string estimated_completion = 9;
+}
+
+message SettlementRequest {
+  string transaction_kore_id = 1;
+  double amount = 2;
+  string settlement_rail = 3;
+  string priority = 4;
+  repeated string compliance_checks = 5;
+}
+
+message SettlementResponse {
+  string settlement_kore_id = 1;
+  string transaction_kore_id = 2;
+  string status = 3;
+  double finality_time_seconds = 4;
+  string blockchain_tx_hash = 5;
+  string swift_reference = 6;
+  string fedwire_reference = 7;
+  double actual_cost = 8;
+  string settlement_timestamp = 9;
+}
+
+message SettlementStep {
+  string step_kore_id = 1;
+  string description = 2;
+  string status = 3;
+  string timestamp = 4;
+  double duration_seconds = 5;
+}
+
+message ValidationRequest {
+  string settlement_rail = 1;
+  double amount = 2;
+  string source_currency = 3;
+  string target_currency = 4;
+}
+
+message ValidationResponse {
+  bool is_valid = 1;
+  string validation_message = 2;
+  repeated string requirements = 3;
+  double estimated_time_seconds = 4;
+  double estimated_cost = 5;
+}
+
+message FinalityRequest {
+  double transaction_value = 1;
+  double compliance_cost_factor = 2;
+  int32 network_redundancy_nodes = 3;
+  double cryptographic_proof_time = 4;
+}
+
+message FinalityResponse {
+  double finality_time_seconds = 1;
+  string calculation_formula = 2;
+  repeated string factors = 3;
 }
 
 service KoreSettlementService {
@@ -131,4 +195,7 @@ service KoreSettlementService {
   rpc ProcessSettlementBatch (SettlementBatchRequest) returns (SettlementBatchResponse);
   rpc HandleSettlementWebhook (SettlementWebhook) returns (google.protobuf.Empty);
   rpc GetSettlementStatus (SettlementStatusRequest) returns (SettlementStatusResponse);
+  rpc ProcessSettlement (SettlementRequest) returns (SettlementResponse);
+  rpc ValidateSettlementPath (ValidationRequest) returns (ValidationResponse);
+  rpc CalculateFinality (FinalityRequest) returns (FinalityResponse);
 }

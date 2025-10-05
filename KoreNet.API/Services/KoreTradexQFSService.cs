@@ -6,6 +6,7 @@ using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using KoreSettlement.Module.Services;
+using Kore.Settlement;
 using KoreGuard.Module.Services;
 using Microsoft.Extensions.Logging;
 
@@ -157,7 +158,7 @@ namespace KoreNet.API.Services
             var quantumSecurityValidation = await ValidateQuantumSecurityAsync(request);
             var crossBorderCompliance = await ValidateCrossBorderComplianceAsync(request);
 
-            var settlementRequest = new KoreSettlement.Module.Protos.SettlementRequest
+            var settlementRequest = new SettlementRequest
             {
                 TransactionKoreId = bridgeId,
                 Amount = request.Amount,
@@ -260,7 +261,7 @@ namespace KoreNet.API.Services
 
         public async Task<QuantumFinalityResult> CalculateQuantumFinalityAsync(QuantumFinalityRequest request)
         {
-            var finalityRequest = new KoreSettlement.Module.Protos.FinalityRequest
+            var finalityRequest = new FinalityRequest
             {
                 TransactionValue = request.TransactionValue,
                 ComplianceCostFactor = request.ComplianceCostFactor,
