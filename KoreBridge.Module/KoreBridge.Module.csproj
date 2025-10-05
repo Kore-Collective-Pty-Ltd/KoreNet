@@ -23,8 +23,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos/korebridge.proto" GrpcServices="Server" />
-    <Protobuf Include="Protos/korevaultdao.proto" GrpcServices="None" />
+    <Protobuf Include="Protos/common_messages.proto" GrpcServices="None" />
+    <Protobuf Include="Protos/cross_chain_bridge.proto" GrpcServices="Server" />
   </ItemGroup>
 
 </Project>
