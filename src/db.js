@@ -1,0 +1,66 @@
+require('dotenv').config();
+const pgp = require('pg-promise')({
+	connect(e) { if (process.env.DB_DEBUG) console.log('DB connect:', e.cn); },
+	error(err) { if (process.env.DB_DEBUG) console.error('DB error:', err); }
+});
+
+// Build connection from DATABASE_URL or DB_* parts
+function buildConnection() {
+	if (process.env.DATABASE_URL) {
+		const ssl = process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false };
+		return { connectionString: process.env.DATABASE_URL, ssl };
+	}
+	
+	const host = process.env.DB_URL || 'localhost';
+	const port = parseInt(process.env.DB_PORT || '5432', 10);
+	const database = process.env.DB_NAME || 'postgres';
+	const user = process.env.DB_USER || 'postgres';
+	const password = process.env.DB_PASS || '';
+	const ssl = process.env.DB_SSL === 'false' ? false : 
+		(process.env.DB_SSL === 'true' || process.env.AZURE_POSTGRES === '1') ? 
+		{ rejectUnauthorized: false } : false;
+	
+	return { host, port, database, user, password, ssl };
+}
+
+let db;
+if (process.env.NO_DB === '1') {
+	db = {
+		oneOrNone: async () => null,
+		one: async () => ({ ok: 1 }),
+		none: async () => undefined,
+		result: async () => ({ rowCount: 0 }),
+		tx: async (fn) => fn({ none: async () => undefined })
+	};
+} else {
+	try {
+		db = pgp(buildConnection());
+	} catch (err) {
+		console.warn('DB connection failed, using no-op fallback:', err.message);
+		db = {
+			oneOrNone: async () => null,
+			one: async () => ({ ok: 1 }),
+			none: async () => undefined,
+			result: async () => ({ rowCount: 0 }),
+			tx: async (fn) => fn({ none: async () => undefined })
+		};
+	}
+}
+
+// Helper to check if table exists
+async function tableExists(schema, table) {
+	if (process.env.NO_DB === '1') return false;
+	try {
+		const s = schema || 'public';
+		const row = await db.oneOrNone(
+			`SELECT 1 FROM information_schema.tables WHERE table_schema=$1 AND table_name=$2`,
+			[s, table]
+		);
+		return !!row;
+	} catch {
+		return false;
+	}
+}
+
+module.exports = Object.assign(db, { pgp, tableExists });
+
