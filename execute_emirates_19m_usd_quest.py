@@ -16,10 +16,12 @@ TRANSFER_DETAILS = {
     "amount": 19000000.00,
     "currency": "USD",
     "originator": {
-        "name": "Vale Liquidity Bridge",
-        "account": "VALE-LIQUIDITY-BRIDGE",
-        "bank": "KoreNet Settlement System",
-        "jurisdiction": "US"
+        "name": "Capitec Bank - KoreNet Vault",
+        "account": "1560706447",
+        "bank": "Capitec Bank",
+        "branch_code": "470010",
+        "swift": "CABLZAJJ",
+        "jurisdiction": "ZA"
     },
     "beneficiary": {
         "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
