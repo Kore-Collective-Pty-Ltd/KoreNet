@@ -4,11 +4,11 @@
 The production documentation contained an outdated ingress controller IP address (4.156.27.147) while the actual deployed infrastructure uses 4.236.240.87. This mismatch caused DNS resolution failures for multiple korenet.cloud subdomains.
 
 ## Root Cause Analysis
-- **Actual Production IP**: 4.236.240.87 (confirmed in bicep/dns-zones.bicep)
-- **Documented IP**: 4.156.27.147 (outdated in README-prod.md)
-- **DNS Management**: GoDaddy (not Azure DNS)
+- **Current Production IP**: 4.157.37.241 (confirmed via kubectl)
+- **Previous IP**: 4.236.240.87 (outdated)
+- **DNS Management**: Azure Public DNS zones
 - **Ingress Configurations**: All properly defined in Helm charts
-- **Issue Type**: Documentation/DNS records, not ingress configuration
+- **Issue Type**: DNS A records needed to be created in Azure DNS zone
 
 ## Changes Made
 
@@ -36,15 +36,15 @@ The production documentation contained an outdated ingress controller IP address
 - **Features**: Checks all korenet.cloud subdomains against expected IP
 
 ## Current Status (Post-Fix)
-- ✅ Documentation updated to correct IP (4.236.240.87)
-- ✅ DNS configuration guide created
-- ✅ Verification script available
-- ⏳ DNS records in GoDaddy need manual update by user
-- ⏳ DNS propagation required (up to 48 hours)
+- ✅ Documentation updated to correct IP (4.157.37.241)
+- ✅ DNS configuration guide updated
+- ✅ Azure DNS zones active with nameservers configured
+- ✅ A records created in Azure DNS pointing to ingress controller
+- ✅ DNS resolution active
 
-## Next Steps for User
-1. **Update GoDaddy DNS Records**: Use DNS-CONFIGURATION.md as reference
-2. **Verify DNS Propagation**: Run `python3 verify_ingress_status.py`
+## Verification Steps
+1. **Test DNS Resolution**: Use `dig @8.8.8.8 +short api.korenet.cloud`
+2. **Verify A Records**: Use Azure CLI to list all A records
 3. **Test Service Connectivity**: Confirm all subdomains resolve correctly
 
 ## Verification Commands
