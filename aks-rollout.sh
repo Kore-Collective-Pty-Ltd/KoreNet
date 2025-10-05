@@ -116,6 +116,6 @@ log "Verifying critical services exist"
 kubectl -n "$APP_NAMESPACE" get ingress | grep -E 'api\.korenet\.cloud|command\.korenet\.cloud|koretreasury\.korenet\.cloud|watchdog\.korenet\.cloud|doctor\.korenet\.cloud' || true
 
 log "Rollout complete. Reminder:"
-echo "- DNS is managed via GoDaddy; ensure A records point to the ingress LB IP (e.g., 4.156.27.147)."
+echo "- DNS is managed via Azure Public DNS zones; all A records point to the ingress LB IP (4.157.37.241)."
 echo "- No Let's Encrypt/ACME operations performed; TLS provided via Key Vault-imported secrets."
 echo "- Ensure required images exist in $ACR_LOGIN_SERVER before deploying specific tags."
