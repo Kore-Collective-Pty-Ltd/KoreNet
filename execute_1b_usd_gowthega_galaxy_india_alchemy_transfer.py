@@ -368,7 +368,6 @@ class GowThegaGalaxy1BAlchemyTransfer:
         report_filename = f"gowthega_galaxy_1b_usd_kip_report_pack_{report_timestamp}.txt"
         
         mt103_message = f"""MT103 SWIFT CONFIRMATION
-================================================================================
 Sender:                 INVESTEC MARJORIE NOSTRO
 Receiver:               IDFC FIRST BANK
 SWIFT:                  IDFBINBBMUM
@@ -426,7 +425,6 @@ MT103 COMPLETED - AWAITING ACKNOWLEDGMENT
 """
 
         pacs008_message = f"""PACS.008 ISO 20022 PAYMENT MESSAGE
-================================================================================
 Message ID:             {self.workflow_id}
 Creation DateTime:      {self.timestamp.isoformat()}
 Number of Transactions: 1

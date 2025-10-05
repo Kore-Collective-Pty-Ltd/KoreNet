@@ -10,9 +10,11 @@ from typing import Dict, Any, Optional
 
 class ApiClient:
     def __init__(self):
-        self.base = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud").rstrip("/")
+        # Prefer new KORE_* env names as fallbacks for base and auth
+        self.base = (os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_BASE") or "https://api.korenet.cloud").rstrip("/")
         self.verify = str(os.getenv("KORENET_VERIFY_TLS", "1")).lower() not in ("0", "false", "no")
-        self.jwt = os.getenv("KORENET_VAULT_TRANSFER_TOKEN") or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        # Prefer KORE_API_KEY when present
+        self.jwt = os.getenv("KORE_API_KEY") or os.getenv("KORENET_VAULT_TRANSFER_TOKEN") or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         self.use_lick = False
         self.lick_key = None
         if not self.jwt and os.getenv("KORE_LICK_HMAC_KEY"):

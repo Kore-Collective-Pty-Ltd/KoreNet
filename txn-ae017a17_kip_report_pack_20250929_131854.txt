@@ -5,7 +5,6 @@
 ═══════════════════════════════════════════════════════════════
 
 EXECUTIVE SUMMARY
-=================
 Transfer ID: TXN-AE017A17
 KoreID: KORE-TXN-F1700028-1221
 UETR: 9434c583-ec72-42cd-9e15-e6d28d7b9b84
@@ -18,7 +17,6 @@ Status: PROCESSING
 Generation Timestamp: 2025-09-29T13:18:54.784192+00:00
 
 SECTION 1: TRANSACTION CORE
-===========================
 Transaction Identification:
 - Transfer ID: TXN-AE017A17
 - KoreID: KORE-TXN-F1700028-1221
@@ -36,7 +34,6 @@ Transaction Status:
 - Compliance Status: ENHANCED_DUE_DILIGENCE_COMPLETE
 
 SECTION 2: MESSAGING EVIDENCE
-=============================
 SWIFT MT103 Message:
 {1:F01FIRNZAJJ0000000000}
 {2:I103FIRNZAJJXXXXN}
@@ -76,7 +73,6 @@ PACS.008 Message:
 </Document>
 
 SECTION 3: VAULT EVIDENCE
-=========================
 Vault Operations:
 - Vault ID: VAULT-TXN-AE017A17
 - Release Amount: ZAR 1,000,000.00
@@ -91,7 +87,6 @@ Master Vault Sync:
 - Ledger Reconciled: TRUE
 
 SECTION 4: COMPLIANCE & APPROVALS
-=================================
 KIP Operations:
 - KIP Sync ID: KIP-TXN-AE017A17
 - Resync Status: SYNCHRONIZED
@@ -107,7 +102,6 @@ Regulatory Compliance:
 - Sanctions Check: CLEAR_NO_MATCHES
 
 SECTION 5: LEDGER & NOTIFICATIONS
-=================================
 ULL Operations:
 - ULL Sync ID: ULL-TXN-AE017A17
 - Broadcast Networks: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement
@@ -122,7 +116,6 @@ Settlement Notifications:
 - Regulatory Reporting: AUTOMATED_NOTIFICATION_COMPLETE
 
 SECTION 6: MULTI-LEVEL TRACES
-=============================
 Level 3 Deep Ledger Trace:
 - Trace ID: DLT-TXN-AE017A17-320c615c5460
 - Source Ledger: VAULT-LEDGER-ZAR
@@ -153,7 +146,6 @@ Level 6 SniffSniff AI Deep Analysis:
 - Transaction Legitimacy: CONFIRMED_AUTHENTIC
 
 SECTION 7: DIGITAL SIGNATURES
-=============================
 Required Signatories (4-of-4):
 1. BW Maiden Governor
    - Signature: f45691b55a27f4391fc178a617344ad2f4eb5fe0aec56b0c1694bf62656e077e
@@ -176,7 +168,6 @@ Required Signatories (4-of-4):
    - Status: VERIFIED
 
 SECTION 8: BLOCKCHAIN ANCHORING
-===============================
 Blockchain Anchor Details:
 - Block Hash: 408e59f4a166841b2e89a062fdaa65c41fbfc7f05fb7db62f52ac07a44fa5351
 - Transaction Hash: b73795a48c3ca0d103e72cd2a16bdb2c320d28afa9a542a949308ae746f334b8
