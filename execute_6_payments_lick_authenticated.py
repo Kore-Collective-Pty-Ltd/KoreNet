@@ -23,7 +23,7 @@ from azure.keyvault.secrets import SecretClient
 
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
-API_BASE = "https://api.korenet.cloud/api"
+API_BASE = "http://korenet-api.korenet-prod.svc.cluster.local:8080/api"
 GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 
 PAYMENTS = [
