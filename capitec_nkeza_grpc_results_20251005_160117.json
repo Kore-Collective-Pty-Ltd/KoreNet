@@ -1,0 +1,48 @@
+{
+  "execution_method": "gRPC Fabric with LICK authentication",
+  "execution_timestamp": "2025-10-05T16:01:17.500576",
+  "sender": {
+    "vault": "1560706447",
+    "bank": "Capitec Business Bank",
+    "swift": "CABLZAJJ"
+  },
+  "beneficiary": {
+    "name": "Nkeza Trading and Projects Pty Ltd",
+    "account": "1051447178",
+    "bank": "Capitec Business Bank",
+    "swift": "CABLZAJJ"
+  },
+  "test_payment": {
+    "kore_id": "KORE-TXN-20251005160112-27C7893B",
+    "amount": 0.0,
+    "status": "error",
+    "error": "[Errno 2] No such file or directory: 'grpcurl'",
+    "timestamp": "2025-10-05T16:01:12.498117"
+  },
+  "production_payment": {
+    "kore_id": "KORE-TXN-20251005160117-2615368E",
+    "amount": 100000000.0,
+    "status": "error",
+    "error": "[Errno 2] No such file or directory: 'grpcurl'",
+    "timestamp": "2025-10-05T16:01:17.500543"
+  },
+  "system_syncs": [
+    "KoreID",
+    "KoreNow",
+    "KoreNation",
+    "KoreRouter",
+    "KoreOracle",
+    "KoreLedger",
+    "ULL",
+    "Universal Settlement",
+    "Payment Reconciler",
+    "Payment Gateway",
+    "Visibility",
+    "Escrow Contract",
+    "Barclays Suisse"
+  ],
+  "ledger_operations": [
+    "Settlement Ledger Merge",
+    "Deposit Ledger Merge"
+  ]
+}
