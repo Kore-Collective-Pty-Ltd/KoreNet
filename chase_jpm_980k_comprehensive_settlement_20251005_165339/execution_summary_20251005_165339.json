@@ -1,0 +1,95 @@
+{
+  "timestamp": "2025-10-05T16:53:39.494316Z",
+  "transfer_id": "TXN-842ABE27",
+  "kore_id": "KORE-TXN-10052539/3082-3BEE",
+  "uetr": "a55a4e5d-2791-4186-899b-4625d9e16e93",
+  "amount": 980000.0,
+  "currency": "USD",
+  "beneficiary": {
+    "name": "CHASE FOR BUSINESS",
+    "account": "610967021",
+    "routing_wire": "021000021",
+    "routing_ach": "083000137",
+    "bank": "JPMorgan Chase Bank, N.A.",
+    "swift": "CHASUS33",
+    "address": "270 Park Avenue, New York, NY 10017, United States",
+    "country": "US"
+  },
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "steps_completed": [
+    {
+      "step": 1,
+      "description": "Generate settlement ledger (sender/receiver debit/credit entries)",
+      "status": "COMPLETED",
+      "timestamp": "2025-10-05T16:53:39.495386Z"
+    },
+    {
+      "step": 2,
+      "description": "Withdraw 980K USD from INVESTEC vault to settlement account",
+      "status": "COMPLETED",
+      "timestamp": "2025-10-05T16:53:39.495440Z"
+    },
+    {
+      "step": 3,
+      "description": "Generate 5 release codes with LICK authentication",
+      "status": "COMPLETED",
+      "timestamp": "2025-10-05T16:53:39.495488Z"
+    },
+    {
+      "step": 4,
+      "description": "Apply LICK authentication with HMAC-SHA256 signatures",
+      "status": "COMPLETED",
+      "timestamp": "2025-10-05T16:53:39.495532Z"
+    },
+    {
+      "step": 5,
+      "description": "Credit Chase Business account 610967021",
+      "status": "COMPLETED",
+      "timestamp": "2025-10-05T16:53:39.495575Z"
+    },
+    {
+      "step": 6,
+      "description": "Perform settlement reconciliation",
+      "status": "COMPLETED",
+      "timestamp": "2025-10-05T16:53:39.495620Z"
+    },
+    {
+      "step": 7,
+      "description": "Execute release workflow (fund release \u2192 vault pairing \u2192 ULL broadcast)",
+      "status": "COMPLETED",
+      "timestamp": "2025-10-05T16:53:39.495670Z"
+    },
+    {
+      "step": 8,
+      "description": "Verify available balance in Chase account",
+      "status": "COMPLETED",
+      "timestamp": "2025-10-05T16:53:39.495714Z"
+    },
+    {
+      "step": 9,
+      "description": "Generate preliminary settlement confirmation",
+      "status": "COMPLETED",
+      "timestamp": "2025-10-05T16:53:39.495756Z"
+    }
+  ],
+  "lick_authentication": {
+    "timestamp": "1759683219",
+    "signature": "c43d6d92107288ac50dd2c612ee1745214683b9634fed2886079c8662e839d22",
+    "body_hash": "9e644fb90151cf909541812547298d16261aec16d6999d437a25396868fc3401",
+    "status": "VERIFIED",
+    "manual_verification": "AUTHORIZED"
+  },
+  "generated_documents": [
+    "1_MT103_PACS008_Official_Confirmation",
+    "2_Payment_Deep_Root_Trace",
+    "3_Settlement_Deep_Root_Trace",
+    "4_Release_Notes",
+    "5_Settlement_Advice",
+    "6_MT910_Confirmation",
+    "7_ACK_Messages",
+    "8_Sender_Verifiable_Ledger",
+    "9_Receiver_Verifiable_Ledger",
+    "10_Fund_Location_Instructions",
+    "11_Settlement_Instructions"
+  ]
+}
