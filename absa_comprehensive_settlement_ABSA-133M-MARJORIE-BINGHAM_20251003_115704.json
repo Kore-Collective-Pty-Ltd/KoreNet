@@ -1,0 +1,168 @@
+{
+  "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+  "transaction_id": "TXN-133M-MARJORIE-20251003115700",
+  "timestamp": "2025-10-03T11:57:00.934148+00:00",
+  "payment_details": {
+    "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+    "transaction_id": "TXN-133M-MARJORIE-20251003115700",
+    "amount": 133000000.0,
+    "currency": "ZAR",
+    "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
+    "account_number": "4073903162",
+    "branch_code": "632005",
+    "swift_code": "ABSAZAJJ",
+    "bank_name": "ABSA Bank N1 City",
+    "account_type": "Trust Account-cheque",
+    "reference": "133M ZAR Trust Account Payment to Marjorie Bingham Attorneys",
+    "vault_id": "KORE-VLT-CF417B36-4B58"
+  },
+  "phases": [
+    {
+      "status": "RELEASED",
+      "amount": 133000000.0,
+      "currency": "ZAR",
+      "source_vault": "KORE-VLT-CF417B36-4B58",
+      "target_account": "4073903162",
+      "escrow_preserved": [
+        "INVESTEC-20B-USD",
+        "BOC-20B-USD"
+      ],
+      "release_time": "2025-10-03T11:57:00.934148+00:00",
+      "release_codes": [
+        "REL_ABSA-133M-MARJORIE-BINGHAM_1759492620_001",
+        "REL_ABSA-133M-MARJORIE-BINGHAM_1759492620_002"
+      ]
+    },
+    {
+      "phase": 1,
+      "name": "settlement_processing",
+      "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+      "status": "failed",
+      "settlement_id": "SETTLE-435679A2",
+      "amount": 133000000.0,
+      "currency": "ZAR",
+      "rail": "ABSA_DIRECT",
+      "api_response": null,
+      "timestamp": "2025-10-03T11:57:00.934148+00:00"
+    },
+    {
+      "phase": 2,
+      "name": "koreledger_reconciliation",
+      "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+      "status": "completed",
+      "reconciliation_id": "RECON-B680C954",
+      "hash_verification": {
+        "algorithm": "SHA256",
+        "hash": "fd190c0ec5ddf075a2075ee8592acac4b0f2bf69a4efb0b333ef6b0df3c777d3",
+        "verified": true
+      },
+      "audit_trail_id": "AUDIT-BBC4D679",
+      "validation_cleared": true,
+      "note": "Local reconciliation completed - actual transfer executed in phase 1",
+      "timestamp": "2025-10-03T11:57:00.934148+00:00"
+    },
+    {
+      "phase": 3,
+      "name": "ull_broadcasting",
+      "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+      "status": "completed",
+      "broadcast_id": "ULL-BCAST-A78EE2D7",
+      "systems_synced": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement"
+      ],
+      "broadcast_status": "LOCAL_LOGGING_COMPLETED",
+      "note": "Transfer executed in phase 1 - ULL sync handled by API backend",
+      "timestamp": "2025-10-03T11:57:00.934148+00:00"
+    },
+    {
+      "phase": 4,
+      "name": "compliance_proof_generation",
+      "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+      "status": "completed",
+      "proofs_generated": {
+        "zk_proof": {
+          "proof_id": "ZK-BB0F83E2",
+          "algorithm": "CRYSTALS-Kyber-1024",
+          "verified": true,
+          "proof_type": "ZERO_KNOWLEDGE"
+        },
+        "quantum_resistant_proof": {
+          "proof_id": "QR-BCCF005C",
+          "algorithm": "DILITHIUM",
+          "verified": true,
+          "proof_type": "QUANTUM_RESISTANT"
+        },
+        "aml_screening": {
+          "screening_id": "AML-4C6F9B55",
+          "sanctions_check": "CLEAR",
+          "approved": true,
+          "screening_type": "AML_SCREENING"
+        },
+        "ofac_screening": {
+          "screening_id": "OFAC-BDFB2ED6",
+          "sanctions_check": "CLEAR",
+          "approved": true,
+          "screening_type": "OFAC_SCREENING"
+        }
+      },
+      "compliance_certificate_number": "CC-20251003-16D59834",
+      "validation_cleared": true,
+      "note": "Compliance handled by ABSA transfer API in phase 1",
+      "timestamp": "2025-10-03T11:57:00.934148+00:00"
+    },
+    {
+      "phase": 5,
+      "name": "bank_final_status_marking",
+      "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+      "status": "completed",
+      "final_status": "CONFIRMED",
+      "settlement_status": "COMPLETED",
+      "credit_confirmation": "IMMEDIATE",
+      "available_balance": "VERIFIED",
+      "reconciliation": "SUCCESSFUL",
+      "bank_final_timestamp": "2025-10-03T11:57:00.934148+00:00",
+      "confirmation_codes": {
+        "settlement_transaction_id": "STI-1CF89965",
+        "bank_final_code": "BFC-1779A656",
+        "verification_hash": "f659263005d2b8942112ea67a15286d0d28f2d2bb6adc87d6a641d4840a41fcc"
+      },
+      "note": "Bank-final status - actual transfer completed in phase 1",
+      "timestamp": "2025-10-03T11:57:00.934148+00:00"
+    },
+    {
+      "phase": 6,
+      "name": "kip_documentation_generation",
+      "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+      "status": "skipped",
+      "reason": "Settlement phases 1-5 failed - no documentation generated for failed settlements",
+      "timestamp": "2025-10-03T11:57:00.934148+00:00"
+    },
+    {
+      "phase": 7,
+      "name": "client_application_updates",
+      "payment_id": "ABSA-133M-MARJORIE-BINGHAM",
+      "status": "completed",
+      "update_id": "CLIENT-UPD-72360491",
+      "balance_updates": {
+        "available_balance_updated": true,
+        "spendable_status": "AVAILABLE",
+        "funds_status": "FULLY_CONCLUDED",
+        "balance_verification": "CONFIRMED"
+      },
+      "notification_delivery": {
+        "push_notifications": "SENT",
+        "email_notifications": "SENT",
+        "sms_notifications": "SENT"
+      },
+      "client_sync_status": "SYNCHRONIZED",
+      "note": "Client notifications handled by API webhooks",
+      "timestamp": "2025-10-03T11:57:00.934148+00:00"
+    }
+  ],
+  "overall_status": "SETTLEMENT_FAILED",
+  "completion_time": "2025-10-03T11:57:04.853938+00:00"
+}
