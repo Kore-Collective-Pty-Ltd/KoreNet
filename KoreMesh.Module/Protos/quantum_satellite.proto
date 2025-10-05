@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package Company.Protos;
+option csharp_namespace = "Company.Protos";
+
+import "Protos/common_messages.proto";
+
+message QuantumSignalRequest {
+  string satellite_id = 1;
+  QuantumPayload payload = 2;
+  int64 timestamp = 3;
+}
+
+message QuantumSignalResponse {
+  string status = 1;
+  int64 received_timestamp = 2;
+}
+
+service QuantumSatelliteService {
+  rpc SendQuantumSignal(QuantumSignalRequest) returns (QuantumSignalResponse);
+}

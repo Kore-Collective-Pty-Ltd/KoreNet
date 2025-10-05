@@ -5,14 +5,12 @@
 ═══════════════════════════════════════════════════════════════
 
 PAYMENT CONFIRMED
-=================
 Confirmation Date: 2025-10-02 14:13:13 UTC
 Payment ID: WISE-API-GUY-VANDAL-500K-GBP-1759414393
 KoreID: KORE-TXN-WISE-DACA0827
 UETR: 4ad4e10c-e48f-4394-8d00-d2b82b8506fd
 
 PAYMENT DETAILS
-===============
 Amount: GBP 500,000.00
 Amount in Words: FIVE HUNDRED THOUSAND BRITISH POUNDS
 Currency: GBP
@@ -21,7 +19,6 @@ Settlement Mode: T+0 (Same Day Value)
 Status: COMPLETED
 
 BENEFICIARY INFORMATION
-=======================
 Name: Guy R. Vandal
 Account: 87654321
 Sort Code: 20-00-00
@@ -29,7 +26,6 @@ Bank: Wise
 Country: GB
 
 WISE API INTEGRATION
-====================
 Method: DIRECT WISE API
 Vale Pay: NOT USED
 API Authentication: Bearer Token
@@ -37,7 +33,6 @@ Transfer Status: COMPLETED
 Settlement: IMMEDIATE (T+0)
 
 LICK SIGNATURE AUTHORIZATION
-============================
 Signature Type: HMAC-SHA256
 Signatories (4):
 1. BW Maiden Governor

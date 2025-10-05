@@ -3,35 +3,35 @@ import requests
 import json
 import uuid
 
-def execute_direct_wise_transfer():
-    """Execute $50 USD transfer directly to Wise Business API"""
+def execute_direct__transfer():
+    """Execute $50 USD transfer directly to  Business API"""
     
-    print("🏦 Direct Wise Business API Transfer - $50 USD to infiinnitepowersystemsllc")
+    print("🏦 Direct  Business API Transfer - $50 USD to infiinnitepowersystemsllc")
     print("=" * 70)
     
-    wise_api_token = "9f6cefc1-4302-4d6c-b52e-274fb2337250"
-    profile_id = "Infinitepowersystemsllc"
-    euro_account_id = "458148146692943"
+    _api_token = "bed72eba-e2ef-4d4b-93ab-b3836de09aff"
+    profile_id = "kingsqueenstvltd"
+    euro_account_id = "BE44 9672 3490 3145"
     base_url = "https://api.wise.com"
     
     headers = {
-        'Authorization': f'Bearer {wise_api_token}',
+        'Authorization': f'Bearer {_api_token}',
         'Content-Type': 'application/json',
         'User-Agent': 'korenet/1.0'
     }
     
     print(f"Profile ID: {profile_id}")
     print(f"Euro Account ID: {euro_account_id}")
-    print(f"Amount: $50.00 USD")
+    print(f"Amount: $500000.00 USD")
     print(f"Recipient: infiinnitepowersystemsllc")
     print("=" * 70)
     
     try:
         print("\n🔄 Step 1: Getting transfer quote...")
         quote_payload = {
-            "sourceCurrency": "USD",
+            "sourceCurrency": "EUR",
             "targetCurrency": "EUR", 
-            "sourceAmount": 50.00,
+            "sourceAmount": 500000.00,
             "profile": profile_id
         }
         
@@ -97,7 +97,7 @@ def execute_direct_wise_transfer():
             
         print(f"✅ Transfer funded successfully!")
         
-        print("\n🎉 WISE BUSINESS TRANSFER COMPLETED SUCCESSFULLY!")
+        print("\n🎉  BUSINESS TRANSFER COMPLETED SUCCESSFULLY!")
         print("=" * 70)
         print(f"Transfer ID: {transfer_id}")
         print(f"Quote ID: {quote_id}")
@@ -116,11 +116,11 @@ def execute_direct_wise_transfer():
         return False
 
 if __name__ == "__main__":
-    success = execute_direct_wise_transfer()
+    success = execute_direct__transfer()
     
     if not success:
-        print("\n⚠️ DIRECT WISE API TRANSFER FAILED")
+        print("\n⚠️ DIRECT  API TRANSFER FAILED")
         print("Falling back to KoreNet API may be required")
-||||||| merged common ancestors
+
 
 

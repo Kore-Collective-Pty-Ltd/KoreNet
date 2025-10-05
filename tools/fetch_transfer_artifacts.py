@@ -4,13 +4,16 @@ import argparse
 import datetime
 import requests
 
-API_BASE = os.environ.get("KORENET_API_BASE", "https://api.korenet.cloud")
-TOKEN = os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
+API_BASE = os.environ.get("KORE_VAULT_ENDPOINT") or os.environ.get("KORENET_API_BASE") or "https://api.korenet.cloud"
+# Prefer KORE_API_KEY when present
+TOKEN = os.environ.get("KORE_API_KEY") or os.environ.get("KORENET_PROD_TOKEN") or os.environ.get("JWT_BEARER")
 TRACE_TAG = os.environ.get("TRACKING_ID", "D1872087387637")
 TLS_IGNORE = os.environ.get("TLS_IGNORE", "0") == "1"
 
 def _headers():
-    h = {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
+    h = {"Content-Type": "application/json"}
+    if TOKEN:
+        h["Authorization"] = f"Bearer {TOKEN}"
     if TRACE_TAG:
         h["X-Trace-Tag"] = TRACE_TAG
     return h
@@ -95,7 +98,7 @@ def main():
     p.add_argument("--uetr")
     args = p.parse_args()
     if not TOKEN:
-        raise SystemExit("Missing KORENET_PROD_TOKEN or JWT_BEARER")
+        raise SystemExit("Missing KORE_API_KEY or KORENET_PROD_TOKEN or JWT_BEARER")
     if args.action == "mt103":
         payload = json.loads(args.payload)
         print(fetch_mt103_by_payload(payload))
