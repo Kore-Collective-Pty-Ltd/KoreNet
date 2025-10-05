@@ -21,7 +21,7 @@ import uuid
 from typing import Dict, Any, List
 from decimal import Decimal
 
-KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+KORENET_API_BASE = os.getenv("KORENET_API_URL", "http://korenet-api.korenet-prod.svc.cluster.local:8080/api")
 VAULT_TO_BANK_ENDPOINT = f"{KORENET_API_BASE}/Transfer/vault-to-bank"
 
 JWT_TOKEN = os.getenv("UNIVERSAL_SETTLEMENT_TOKEN", os.getenv("KORENET_API_TOKEN", ""))
