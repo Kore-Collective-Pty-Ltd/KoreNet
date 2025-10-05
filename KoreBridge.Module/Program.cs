@@ -12,7 +12,6 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 builder.Services.AddGrpc();
-builder.Services.AddScoped<ICrossChainBridgeService, CrossChainBridgeService>();
 
 var app = builder.Build();
 
