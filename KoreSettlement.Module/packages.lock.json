@@ -2,6 +2,15 @@
   "version": 1,
   "dependencies": {
     "net9.0": {
+      "Google.Api.CommonProtos": {
+        "type": "Direct",
+        "requested": "[2.12.0, )",
+        "resolved": "2.12.0",
+        "contentHash": "E8PT8b7MpkgDt76asK52EmrUNKQCwAPTWRx9M803+k7TbCdHHMqbWTsSPCR2+1HYrRGVfK4HDrS4KBKeE03zVg==",
+        "dependencies": {
+          "Google.Protobuf": "[3.23.0, 4.0.0)"
+        }
+      },
       "Google.Protobuf": {
         "type": "Direct",
         "requested": "[3.25.1, )",
