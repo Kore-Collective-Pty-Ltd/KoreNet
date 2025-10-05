@@ -244,8 +244,6 @@ namespace KoreDoctor.Module.Controllers
                         TreatmentId = treatmentPlan.TreatmentId,
                         StepsCompleted = executionResult.StepResults?.Count(s => s.Success) ?? 0
                     },
-                    Message = executionResult.Success
-                        ? "FATF Travel Rule violation cured successfully"
                     Message = executionResult.Success 
                         ? "FATF Travel Rule violation cured successfully" 
                         : "FATF cure failed - escalating to human surgeon",

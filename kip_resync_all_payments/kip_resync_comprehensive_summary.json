@@ -1,0 +1,55 @@
+{
+  "resync_summary": {
+    "execution_timestamp": "2025-09-25T13:52:25.473052+00:00",
+    "total_payments_processed": 8,
+    "simulation_count": 0,
+    "kip_protocol_version": "2.1",
+    "documentation_mode": "COMPREHENSIVE",
+    "output_directory": "kip_resync_all_payments"
+  },
+  "payment_breakdown": {
+    "by_currency": {
+      "ZAR": {
+        "count": 5,
+        "total_amount": 223074000.0
+      },
+      "EUR": {
+        "count": 1,
+        "total_amount": 100000.0
+      },
+      "USD": {
+        "count": 2,
+        "total_amount": 756700000.0
+      }
+    },
+    "by_bank": {
+      "FNB": 3,
+      "ABSA": 1,
+      "Capitec Bank": 1,
+      "Wise": 1,
+      "Citibank": 1,
+      "Settlement Bank": 1
+    },
+    "by_type": {
+      "KIP_ENABLED": 1,
+      "INSTITUTIONAL": 1,
+      "VAULT_TRANSFER": 2,
+      "NOSTRO_TRANSFER": 1,
+      "INTERNATIONAL": 1,
+      "NOSTRO_RELEASE": 1,
+      "FLASH_SETTLEMENT": 1
+    }
+  },
+  "compliance_summary": {
+    "all_payments_sarb_compliant": true,
+    "mt103_messages_generated": 8,
+    "confirmations_generated": 8,
+    "kip_packs_attempted": 8
+  },
+  "technical_metadata": {
+    "kip_pack_available": true,
+    "api_connectivity": false,
+    "workspace_mode": true,
+    "generator_version": "KoreNet KIP Resync v2.1"
+  }
+}

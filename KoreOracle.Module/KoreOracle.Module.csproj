@@ -23,7 +23,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos\koreoracle.proto" GrpcServices="Server" />
+    <Protobuf Include="Protos\common_messages.proto" GrpcServices="None" />
+    <Protobuf Include="Protos\oracle_data.proto" GrpcServices="Server" />
   </ItemGroup>
 
 

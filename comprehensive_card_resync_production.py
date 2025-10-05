@@ -30,7 +30,8 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 class ComprehensiveCardResyncProduction:
     def __init__(self):
-        self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+        # prefer KORE_VAULT_ENDPOINT and KORE_API_KEY for environment
+        self.api_base_url = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud"
         self.headers = self.get_auth_headers()
         self.master_vault_id = "KV-MASTER-EUR-500B"
         self.operations_log = []
@@ -41,19 +42,17 @@ class ComprehensiveCardResyncProduction:
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key from Azure Key Vault"""
         try:
-            vault_name = "koreconfigsa"
-            secret_name = "KORE-LICK-HMAC-KEY"
+            vault_name = os.getenv("KORE_AZURE_KEYVAULT_NAME") or "koreconfigsa"
+            secret_name = os.getenv("KORE_LICK_HMAC_SECRET_NAME") or "KORE-LICK-HMAC-KEY"
             kv_url = f"https://{vault_name}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
             secret_value = client.get_secret(secret_name).value
-            
             try:
                 return base64.b64decode(secret_value)  # secret stored as base64
             except Exception:
                 return secret_value.encode()  # secret stored as plain string
-                
         except Exception as e:
-            print(f"âŒ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
+            print(f"Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
             return None
 
     def generate_lick_signature(self, body: str, timestamp: str, encoding: str = "hex"):
@@ -119,23 +118,19 @@ class ComprehensiveCardResyncProduction:
 
     def get_auth_headers(self):
         """Get production authentication headers (JWT Bearer method)"""
-        token = os.getenv("JWT_BEARER")
-        if not token:
-            token = os.getenv("KORENET_PROD_TOKEN")
-        if not token:
-            token = os.getenv("JWT_SECRET")
-        
+        # Prefer KORE_API_KEY for auth, fallback to existing env names and Azure KeyVault
+        token = os.getenv("KORE_API_KEY") or os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_SECRET")
         if not token:
             token = self.fetch_jwt_token_from_azure()
             
         if not token:
-            print("âŒ No JWT token available from environment or Azure Key Vault")
+            print("No JWT token available from environment or Azure Key Vault")
             return {
                 "Content-Type": "application/json",
                 "x-sentinel-trace": str(uuid.uuid4())
             }
-        
-        print("ðŸ” Using production JWT token for KoreNet API authentication")
+
+        print("Using production token for KoreNet API authentication")
         return {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",

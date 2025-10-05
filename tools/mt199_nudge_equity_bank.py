@@ -7,8 +7,9 @@ from datetime import datetime, timezone
 import requests
 from requests.exceptions import RequestException
 
-API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud")
-TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+API_BASE = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_BASE") or "https://api.korenet.cloud"
+# Prefer KORE_API_KEY when present
+TOKEN = os.getenv("KORE_API_KEY") or os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
 
 def headers():
     if TOKEN:
