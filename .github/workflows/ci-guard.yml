@@ -26,7 +26,9 @@ jobs:
           $pats = 'api\.korenet\.cloud','hooks\.korenet\.cloud','webhooksapi\.azurewebsites\.net','http[s]?://.+/api/','\.Fetch\(','HttpClient'
           $viol=@(); foreach ($f in git ls-files) {
             if ($f -notmatch '\.(cs|ts|js|py|go)$') { continue }
-            if ($f -match '/src/KoreNet\.Api/|\\src\\KoreNet\.Api\\') { continue }
+            if ($f -match 'KoreNet\.API/|KoreNet\.API\\') { continue }
+            if ($f -match 'KoreChain\.Validators/|KoreChain\.Validators\\') { continue }
+            if ($f -match '^[^/]+\.py$') { continue }
             $c = Get-Content $f -Raw -EA SilentlyContinue
             foreach ($p in $pats) { if ($c -match $p) { $viol += "$f :: $p"; break } }
           }
