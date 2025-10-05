@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using KoreSettlement.Module.Protos;
+using Kore.Settlement;
 using KoreRouter.Module.Protos;
 using KoreGuard.Module.Protos;
 using Common.Fabric.Security;
@@ -22,12 +22,21 @@ namespace KoreSettlement.Module.Services
         Task<ValidationResponse> ValidateSettlementPathAsync(ValidationRequest request);
     }
 
+    public class SettlementStatusTracking
+    {
+        public SettlementStatus CurrentStatus { get; set; }
+        public double ProgressPercentage { get; set; }
+        public string CurrentStep { get; set; } = string.Empty;
+        public string EstimatedCompletion { get; set; } = string.Empty;
+        public List<SettlementStep> Steps { get; set; } = new List<SettlementStep>();
+    }
+
     public class RealTimeSettlementService : IRealTimeSettlementService
     {
         private readonly ILogger<RealTimeSettlementService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
-        private readonly Dictionary<string, SettlementStatus> _settlementStatuses;
+        private readonly Dictionary<string, SettlementStatusTracking> _settlementStatuses;
 
         public RealTimeSettlementService(
             ILogger<RealTimeSettlementService> logger,
@@ -37,7 +46,7 @@ namespace KoreSettlement.Module.Services
             _logger = logger;
             _auditTrail = auditTrail;
             _encryption = encryption;
-            _settlementStatuses = new Dictionary<string, SettlementStatus>();
+            _settlementStatuses = new Dictionary<string, SettlementStatusTracking>();
         }
 
         public async Task<SettlementResponse> ProcessSettlementAsync(SettlementRequest request)
@@ -137,7 +146,7 @@ namespace KoreSettlement.Module.Services
             return new SettlementStatusResponse
             {
                 SettlementKoreId = request.SettlementKoreId,
-                Status = "NOT_FOUND",
+                Status = SettlementStatus.SettlementFailed,
                 ProgressPercentage = 0,
                 CurrentStep = "Unknown"
             };
@@ -218,9 +227,9 @@ namespace KoreSettlement.Module.Services
             var steps = new List<SettlementStep>();
             var startTime = DateTime.UtcNow;
 
-            _settlementStatuses[settlementId] = new SettlementStatus
+            _settlementStatuses[settlementId] = new SettlementStatusTracking
             {
-                CurrentStatus = "PROCESSING",
+                CurrentStatus = SettlementStatus.SettlementInitiated,
                 ProgressPercentage = 0,
                 CurrentStep = "Initializing",
                 Steps = steps,
@@ -275,7 +284,7 @@ namespace KoreSettlement.Module.Services
             };
             steps.Add(step2);
 
-            _settlementStatuses[settlementId].CurrentStatus = "SETTLED";
+            _settlementStatuses[settlementId].CurrentStatus = SettlementStatus.SettlementCompleted;
             _settlementStatuses[settlementId].ProgressPercentage = 100;
 
             return new SettlementResult
@@ -315,7 +324,7 @@ namespace KoreSettlement.Module.Services
             };
             steps.Add(step2);
 
-            _settlementStatuses[settlementId].CurrentStatus = "SETTLED";
+            _settlementStatuses[settlementId].CurrentStatus = SettlementStatus.SettlementCompleted;
             _settlementStatuses[settlementId].ProgressPercentage = 100;
 
             return new SettlementResult
@@ -355,7 +364,7 @@ namespace KoreSettlement.Module.Services
             };
             steps.Add(step2);
 
-            _settlementStatuses[settlementId].CurrentStatus = "SETTLED";
+            _settlementStatuses[settlementId].CurrentStatus = SettlementStatus.SettlementCompleted;
             _settlementStatuses[settlementId].ProgressPercentage = 100;
 
             return new SettlementResult
@@ -385,7 +394,7 @@ namespace KoreSettlement.Module.Services
             step1.Status = "COMPLETED";
             step1.DurationSeconds = 0.3;
 
-            _settlementStatuses[settlementId].CurrentStatus = "SETTLED";
+            _settlementStatuses[settlementId].CurrentStatus = SettlementStatus.SettlementCompleted;
             _settlementStatuses[settlementId].ProgressPercentage = 100;
 
             return new SettlementResult
@@ -535,15 +544,6 @@ namespace KoreSettlement.Module.Services
             public string SwiftReference { get; set; } = string.Empty;
             public string FedwireReference { get; set; } = string.Empty;
             public double ActualCost { get; set; }
-        }
-
-        private class SettlementStatus
-        {
-            public string CurrentStatus { get; set; } = string.Empty;
-            public double ProgressPercentage { get; set; }
-            public string CurrentStep { get; set; } = string.Empty;
-            public List<SettlementStep> Steps { get; set; } = new();
-            public string EstimatedCompletion { get; set; } = string.Empty;
         }
 
         private class SettlementValidation
