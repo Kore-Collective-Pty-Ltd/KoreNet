@@ -46,6 +46,6 @@ What it does
   - ./Infrastructure/helm/prod-values-akskoreneet.yaml
 
 Notes
-- No Let’s Encrypt/ACME or Azure DNS operations are performed.
-- DNS is managed via GoDaddy; A records should point to the ingress controller IP.
+- No Let's Encrypt/ACME operations are performed.
+- DNS is managed via Azure Public DNS zones; all A records point to the ingress controller IP (4.157.37.241).
 - Critical services expected: command.korenet.cloud, koretreasury.korenet.cloud, watchdog.korenet.cloud, doctor.korenet.cloud.
