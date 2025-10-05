@@ -6,33 +6,3 @@ option go_package = "github.com/kore/settlement;settlement";
 
 import "google/protobuf/timestamp.proto";
 import "Protos/korevaultdao.proto";
-
-// MT910 - Confirmation of Credit via LICK
-message MT910 {
-  uint64 message_id = 1;
-  string receiver_bic = 2;           // Beneficiary bank
-  string ordering_institution = 3;   // Originating bank
-  string account_number = 4;         // Beneficiary account
-  double amount = 5;
-  string currency = 6;
-  string reference = 7;              // Transaction reference
-  kore.vault.Transaction linked_tx = 8; // Link to Vault transaction
-  google.protobuf.Timestamp timestamp = 9;
-  string status = 10;                // SENT / CONFIRMED / FAILED
-}
-
-message MT910Request {
-  kore.vault.Transaction tx = 1;     // Vault transaction to confirm
-  string receiver_bic = 2;
-  string ordering_institution = 3;
-}
-
-message MT910Response {
-  bool success = 1;
-  string message = 2;
-  MT910 mt910 = 3;
-}
-
-service KoreSettlementService {
-  rpc IssueMT910 (MT910Request) returns (MT910Response);
-}
