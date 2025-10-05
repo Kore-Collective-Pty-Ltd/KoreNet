@@ -2,7 +2,7 @@ import os, sys, json, urllib.parse, time
 import requests
 import re
 
-API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
+API_BASE = os.environ.get("KORE_VAULT_ENDPOINT") or os.environ.get("KORENET_API_URL") or "https://api.korenet.cloud"
 
 def _sanitize_token(raw: str) -> str:
     if not raw:
@@ -19,7 +19,8 @@ def _sanitize_token(raw: str) -> str:
     return s
 
 def auth_header():
-    tok = _sanitize_token(os.environ.get("KORENET_PROD_TOKEN", ""))
+    # prefer KORE_API_KEY
+    tok = _sanitize_token(os.environ.get("KORE_API_KEY") or os.environ.get("KORENET_PROD_TOKEN", ""))
     return {"Authorization": f"Bearer {tok}"} if tok else {}
 
 def try_get(url):

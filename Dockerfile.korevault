@@ -1,0 +1,48 @@
+# KoreVault Security Enhancement Container
+FROM python:3.13-slim-bullseye
+
+# Install security and cryptographic packages
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libssl-dev \
+    libffi-dev \
+    curl \
+    gnupg2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create secure application user
+RUN useradd --create-home --shell /bin/bash korevault
+
+# Set working directory
+WORKDIR /app
+
+# Install Python security dependencies
+COPY src/korevault/requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Copy KoreVault security application
+COPY src/korevault/ ./
+RUN chown -R korevault:korevault /app
+
+# Switch to non-root user
+USER korevault
+
+# Security-focused environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PRODUCTION_MODE=true \
+    SECURITY_LEVEL=maximum \
+    HSM_ENABLED=true \
+    QUANTUM_RESISTANT=true \
+    ZERO_TRUST_MODE=enabled
+
+# Expose secure port
+EXPOSE 8080
+
+# Health check for security service
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+# Run KoreVault security service
+CMD ["python", "security_service.py"]
