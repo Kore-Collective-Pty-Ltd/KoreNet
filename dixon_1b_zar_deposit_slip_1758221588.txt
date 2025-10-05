@@ -5,21 +5,18 @@
 ═══════════════════════════════════════════════════════════════
 
 DEPOSIT CONFIRMATION
-===================
 Date: 2025-09-18 18:53:08 UTC
 Deposit ID: DIXON-1B-ZAR-1758218126
 Reference: BLC-001
 KoreID: KORE-TXN-1EC8767A-735E
 
 ACCOUNT DETAILS
-===============
 Account Holder: DIXON ATTORNEYS
 Account Number: 6304 2640 359
 Branch Code: 250 655
 Bank: FIRST NATIONAL BANK - HATFIELD
 
 DEPOSIT AMOUNT
-==============
 Currency: ZAR
 Amount: 1,000,000,000.00
 Amount in Words: ONE BILLION RAND
@@ -27,7 +24,6 @@ Value Date: 2025-09-18
 Settlement: T+0 (Same Day)
 
 SOURCE DETAILS
-==============
 Source Account: 63172234460
 Source Bank: First National Bank
 Transfer Type: Flash Settlement
@@ -35,7 +31,6 @@ Priority: Emergency
 Purpose: Legal Services Payment
 
 VERIFICATION
-============
 ✓ Amount Verified: ZAR 1,000,000,000.00
 ✓ Account Verified: 6304 2640 359
 ✓ Settlement Confirmed: T+0
@@ -43,7 +38,6 @@ VERIFICATION
 ✓ Legal Services: CONFIRMED
 
 AUTHORIZATION
-=============
 Authorized By: system@korenet.cloud
 Authorization Level: Superadmin
 Digital Signature: APPLIED
