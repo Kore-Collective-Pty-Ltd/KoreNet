@@ -85,3 +85,8 @@ PRODUCTION_MT199_*.pdf
 *.mergebak
 *.tgz
 *.tgz
+
+# Backup files (to prevent merge conflict marker CI failures)
+*.mergebak.*
+*.bak
+*.backup
