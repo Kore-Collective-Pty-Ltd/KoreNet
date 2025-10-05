@@ -24,7 +24,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos\korevaultdao.proto" GrpcServices="Server" />
+    <Protobuf Include="Protos\common_messages.proto" GrpcServices="None" />
+    <Protobuf Include="Protos\asset_tokenization.proto" GrpcServices="Server" />
   </ItemGroup>
 
 </Project>
