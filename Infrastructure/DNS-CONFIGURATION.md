@@ -1,80 +1,69 @@
 # KoreNet DNS Configuration Guide
 
 ## Overview
-KoreNet DNS is managed through GoDaddy (not Azure DNS) to prevent conflicts. All korenet.cloud subdomains must point to the production Kubernetes ingress controller IP.
+KoreNet DNS is managed through Azure Public DNS zones. All korenet.cloud subdomains point to the production Kubernetes ingress controller IP.
 
 ## Current Production IP
-**Ingress Controller IP: 4.236.240.87**
+**Ingress Controller IP: 4.157.37.241**
 
-## Required DNS A Records (GoDaddy)
-Configure the following A records in GoDaddy DNS management:
+## DNS A Records (Azure DNS)
+The following A records are configured in Azure DNS (resource group: korenetprod, zone: korenet.cloud):
 
 ### Core Services
-- api.korenet.cloud → 4.236.240.87
-- vault.korenet.cloud → 4.236.240.87  
-- admin.korenet.cloud → 4.236.240.87
-- monitor.korenet.cloud → 4.236.240.87
-- settlement.korenet.cloud → 4.236.240.87
-- openbanking.korenet.cloud → 4.236.240.87
+- @ (root) → 4.157.37.241
+- api.korenet.cloud → 4.157.37.241
+- vault.korenet.cloud → 4.157.37.241
+- admin.korenet.cloud → 4.157.37.241
+- monitor.korenet.cloud → 4.157.37.241
+- settlement.korenet.cloud → 4.157.37.241
+- openbanking.korenet.cloud → 4.157.37.241
 
 ### Additional Services
-- hooks.korenet.cloud → 4.236.240.87 ✅ (WORKING)
-- control.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- command.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- payments.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- auth.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- koretreasury.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- watchdog.korenet.cloud → 4.236.240.87
-- doctor.korenet.cloud → 4.236.240.87
-- explorer.korenet.cloud → 4.236.240.87
-- bridge.korenet.cloud → 4.236.240.87
-- chain.korenet.cloud → 4.236.240.87
-- governance.korenet.cloud → 4.236.240.87
-- compliance.korenet.cloud → 4.236.240.87
-- btc.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-
-### Critical Missing DNS Records (NXDOMAIN)
-The following subdomains are configured in Kubernetes ingress but missing DNS A records:
-- vault.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- admin.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- monitor.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- globalmesh.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- ledger.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- korenow.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- cryptohost.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- stripe.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- korevault.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- openbanking.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
-- settlement.korenet.cloud → 4.236.240.87 ❌ (MISSING DNS RECORD)
+- hooks.korenet.cloud → 4.157.37.241
+- control.korenet.cloud → 4.157.37.241
+- command.korenet.cloud → 4.157.37.241
+- payments.korenet.cloud → 4.157.37.241
+- quest.korenet.cloud → 4.157.37.241
+- koretreasury.korenet.cloud → 4.157.37.241
+- sentinel.korenet.cloud → 4.157.37.241
+- governance.korenet.cloud → 4.157.37.241
+- compliance.korenet.cloud → 4.157.37.241
+- bitcoin.korenet.cloud → 4.157.37.241
+- btc.korenet.cloud → 4.157.37.241
+- globalmesh.korenet.cloud → 4.157.37.241
+- sahara.korenet.cloud → 4.157.37.241
+- rrr.korenet.cloud → 4.157.37.241
+- korehq.korenet.cloud → 4.157.37.241
+- one.korenet.cloud → 4.157.37.241
+- bastion.korenet.cloud → 4.157.37.241
+- benjii.korenet.cloud → 4.157.37.241
+- crypto.korenet.cloud → 4.157.37.241
+- cryptohost.korenet.cloud → 4.157.37.241
+- explorer.korenet.cloud → 4.157.37.241
+- korechain.korenet.cloud → 4.157.37.241
+- mail.korenet.cloud → 4.157.37.241
+- www.korenet.cloud → 4.157.37.241
 
 ## Verification Commands
-After updating DNS records, verify resolution:
+Verify DNS resolution using Azure or Google DNS:
 ```bash
-# Test working records
-dig +short api.korenet.cloud
-dig +short hooks.korenet.cloud
+# Test via Google DNS
+dig @8.8.8.8 +short api.korenet.cloud
+dig @8.8.8.8 +short vault.korenet.cloud
+dig @8.8.8.8 +short admin.korenet.cloud
 
-# Test missing records (should return 4.236.240.87 after adding)
-dig +short vault.korenet.cloud  
-dig +short admin.korenet.cloud
-dig +short monitor.korenet.cloud
-dig +short globalmesh.korenet.cloud
-dig +short btc.korenet.cloud
-dig +short ledger.korenet.cloud
-dig +short korenow.korenet.cloud
-dig +short cryptohost.korenet.cloud
-dig +short payments.korenet.cloud
-dig +short control.korenet.cloud
-dig +short command.korenet.cloud
-dig +short stripe.korenet.cloud
-dig +short koretreasury.korenet.cloud
-dig +short openbanking.korenet.cloud
-dig +short settlement.korenet.cloud
-dig +short auth.korenet.cloud
-dig +short korevault.korenet.cloud
+# Test via Azure DNS directly
+dig @ns1-06.azure-dns.com +short korenet.cloud
+dig @ns1-06.azure-dns.com +short api.korenet.cloud
+
+# List all A records in Azure
+az network dns record-set a list \
+  --resource-group korenetprod \
+  --zone-name korenet.cloud \
+  --output table
 ```
 
-All should return: 4.236.240.87
+All should return: 4.157.37.241
 
 ## Comprehensive DNS Testing Script
 Use the monitoring script: `/home/ubuntu/repos/KoreNet/scripts/monitor-dns-resolution.py`
@@ -85,7 +74,9 @@ Use the monitoring script: `/home/ubuntu/repos/KoreNet/scripts/monitor-dns-resol
 - Clear local DNS cache if needed
 
 ## Important Notes
-- DNS records are managed exclusively through GoDaddy
-- Do not create Azure DNS zones as they will conflict with GoDaddy
-- The IP 4.156.27.147 shown in older documentation is outdated
-- All korenet.cloud subdomains must use the same IP for proper ingress routing
+- DNS records are managed exclusively through Azure Public DNS zones
+- Resource Group: korenetprod
+- DNS Zone: korenet.cloud (Public)
+- Nameservers configured at domain registrar: ns1-06.azure-dns.com, ns2-06.azure-dns.net, ns3-06.azure-dns.org, ns4-06.azure-dns.info
+- TTL: 300 seconds (5 minutes)
+- All korenet.cloud subdomains use the same IP for proper ingress routing
