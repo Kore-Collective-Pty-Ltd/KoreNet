@@ -2,9 +2,11 @@
 
 replicaCount: 2
 
+stripehook
+
 image:
 
-  repository: korenetsacr.azurecr.io/stripehook
+  repository: korenetsacr.azurecr.io/stripehook:7.7.7
 
   pullPolicy: Always
 
@@ -97,6 +99,7 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit: "100"
 
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+stripehook
     nginx.ingress.kubernetes.io/proxy-read-timeout: "5"
 
   hosts:
@@ -119,7 +122,7 @@ ingress:
 
   tls:
 
-    - secretName: korenet-api-tls
+    - secretName: wildcardcloudcert
 
       hosts:
 
@@ -167,13 +170,13 @@ tolerations: []
 
 
 
-affinity: {}
+affinitystripehook
 
 
 
 env:
 
-  - name: ASPNETCORE_ENVIRONMENT
+  - name: ASPNETstripehookNT
 
     value: "Production"
 
@@ -327,7 +330,7 @@ metrics:
 
   enabled: true
 
-  path: "/metrics"
+  path: /metrics
 
   port: 3000
 
@@ -347,7 +350,7 @@ secret:
 
 
 
-envFromSecret:
+env:
 
   - name: STRIPE_WEBHOOK_SECRET
 
