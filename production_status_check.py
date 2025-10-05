@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 SYMBOLIC PRODUCTION STATUS VERIFICATION
-======================================
 Comprehensive check of all SYMBOLIC systems in production
 """
 

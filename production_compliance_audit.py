@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 KORENET PRODUCTION COMPLIANCE AUDIT
-===================================
 Complete audit of SARB, FIC, FSCA, and Treasury components
 Ensures no incomplete tasks or components across the entire ecosystem
 """

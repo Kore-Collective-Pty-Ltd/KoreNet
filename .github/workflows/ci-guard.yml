@@ -16,14 +16,14 @@ jobs:
           $bad=@(); foreach ($f in git ls-files) {
             if ($f -match '\.(png|jpg|jpeg|gif|bmp|exe|dll|pdf)$') { continue }
             $c = Get-Content $f -Raw -EA SilentlyContinue
-            if ($c -match '<<<<<<<|=======|>>>>>>>') { $bad += $f }
+            if ($c -match '(?m)^<{7} |^={7}$|^>{7} ') { $bad += $f }
           }
           if ($bad.Count) { $bad | % {Write-Host $_ -ForegroundColor Red}; exit 1 }
 
       - name: Block internal HTTP (non-API)
         shell: pwsh
         run: |
-          $pats = 'api\.korenet\.cloud','hooks\.korenet\.cloud','webhooksapi\.azurewebsites\.net','http[s]?://.+/api/','\\.Fetch\\(','HttpClient'
+          $pats = 'api\.korenet\.cloud','hooks\.korenet\.cloud','webhooksapi\.azurewebsites\.net','http[s]?://.+/api/','\.Fetch\(','HttpClient'
           $viol=@(); foreach ($f in git ls-files) {
             if ($f -notmatch '\.(cs|ts|js|py|go)$') { continue }
             if ($f -match '/src/KoreNet\.Api/|\\src\\KoreNet\.Api\\') { continue }
