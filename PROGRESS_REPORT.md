@@ -63,7 +63,7 @@
 - **Solution**: Found PostgreSQL-compatible image in ACR
 - **Image Changed**: 
   - FROM: `korenetsacr.azurecr.io/korenet-api:7.7.7`
-  - TO: `korenetsacr.azurecr.io/korenet/api:4.5.2-postgresql-fix`
+  - TO: `korenetsacr.azurecr.io/korenet/api:7.7.7-postgresql-fix`
 
 #### Problem 2: Database Authentication (RESOLVED)
 - **Issue**: Password authentication failed for user "korenet"
@@ -125,7 +125,7 @@ Fixed 10+ deployments using wrong image registry paths:
 
 1. ✅ **Network Layer 100% Operational**: All Azure infrastructure (NSG, Load Balancer, Ingress) working perfectly
 2. ✅ **Critical Infrastructure Services**: PostgreSQL, Redis, RabbitMQ running
-3. ✅ **Found PostgreSQL-Compatible Image**: Discovered `korenet/api:4.5.2-postgresql-fix` in ACR
+3. ✅ **Found PostgreSQL-Compatible Image**: Discovered `korenet/api:7.7.7-postgresql-fix` in ACR
 4. ✅ **Database Credentials Fixed**: Corrected username and connection string format
 5. ✅ **Image Registry Paths**: Fixed 10+ deployments with wrong paths
 
@@ -145,8 +145,8 @@ Fixed 10+ deployments using wrong image registry paths:
 
 ### Available PostgreSQL-Compatible Images in ACR
 - `korenet/api:7.7.7`
-- `korenet/api:4.5.2-postgresql-fix` ← **Currently using**
-- `korenet/api:4.5.2-postgresql-fix-vault-endpoint`
+- `korenet/api:7.7.7-postgresql-fix` ← **Currently using**
+- `korenet/api:7.7.7-postgresql-fix-vault-endpoint`
 - `korenet/api:2.0.1`
 - `korenet/api:latest`
 
