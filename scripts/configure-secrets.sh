@@ -28,12 +28,17 @@ DB_NAME="KoreNetProd"
 DB_USER="korenet-admin"
 DB_PASSWORD="${KORENET_DB_PASSWORD:-$(openssl rand -base64 24)}"
 
-# Bank API keys (generated)
+# Bank API keys (generated - replace with real keys in production)
 CITIBANK_API_KEY="$(openssl rand -base64 24)"
 DEUTSCHEBANK_API_KEY="$(openssl rand -base64 24)"
 STANDARDBANK_API_KEY="$(openssl rand -base64 24)"
 ABSA_API_KEY="$(openssl rand -base64 24)"
 FNB_API_KEY="$(openssl rand -base64 24)"
+CAPITEC_API_KEY="$(openssl rand -base64 24)"
+NEDBANK_API_KEY="$(openssl rand -base64 24)"
+HSBC_API_KEY="$(openssl rand -base64 24)"
+BARCLAYS_API_KEY="$(openssl rand -base64 24)"
+INVESTEC_API_KEY="$(openssl rand -base64 24)"
 
 # GitHub configuration
 GITHUB_REPO="Kore-Collective-Pty-Ltd/KoreNet"
@@ -63,7 +68,7 @@ az aks get-credentials --resource-group "$RESOURCE_GROUP" --name "$AKS_NAME" --o
 DB_CONNECTION_STRING="Server=${DB_SERVER};Database=${DB_NAME};User Id=${DB_USER};Password=${DB_PASSWORD};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
 
 # Create bank API keys JSON
-BANK_API_KEYS_JSON="{\"citibank\":\"${CITIBANK_API_KEY}\",\"deutschebank\":\"${DEUTSCHEBANK_API_KEY}\",\"standardbank\":\"${STANDARDBANK_API_KEY}\",\"absa\":\"${ABSA_API_KEY}\",\"fnb\":\"${FNB_API_KEY}\"}"
+BANK_API_KEYS_JSON="{\"citibank\":\"${CITIBANK_API_KEY}\",\"deutschebank\":\"${DEUTSCHEBANK_API_KEY}\",\"standardbank\":\"${STANDARDBANK_API_KEY}\",\"absa\":\"${ABSA_API_KEY}\",\"fnb\":\"${FNB_API_KEY}\",\"capitec\":\"${CAPITEC_API_KEY}\",\"nedbank\":\"${NEDBANK_API_KEY}\",\"hsbc\":\"${HSBC_API_KEY}\",\"barclays\":\"${BARCLAYS_API_KEY}\",\"investec\":\"${INVESTEC_API_KEY}\"}"
 
 log "🎯 Phase 1: Configuring AKS KoreNet Secrets"
 
@@ -74,6 +79,18 @@ kubectl create secret generic transaction-processor-secrets \
   --from-literal=TRANSACTION_DB_CONNECTION="$DB_CONNECTION_STRING" \
   --from-literal=BANK_API_KEYS="$BANK_API_KEYS_JSON" \
   --from-literal=LICK_HMAC_KEY="$LICK_HMAC_KEY" \
+  --from-literal=JWT_SECRET_KEY="$JWT_SECRET_KEY" \
+  --from-literal=DB_ENCRYPTION_KEY="$DB_ENCRYPTION_KEY" \
+  --from-literal=CITIBANK_API_KEY="$CITIBANK_API_KEY" \
+  --from-literal=DEUTSCHEBANK_API_KEY="$DEUTSCHEBANK_API_KEY" \
+  --from-literal=STANDARDBANK_API_KEY="$STANDARDBANK_API_KEY" \
+  --from-literal=ABSA_API_KEY="$ABSA_API_KEY" \
+  --from-literal=FNB_API_KEY="$FNB_API_KEY" \
+  --from-literal=CAPITEC_API_KEY="$CAPITEC_API_KEY" \
+  --from-literal=NEDBANK_API_KEY="$NEDBANK_API_KEY" \
+  --from-literal=HSBC_API_KEY="$HSBC_API_KEY" \
+  --from-literal=BARCLAYS_API_KEY="$BARCLAYS_API_KEY" \
+  --from-literal=INVESTEC_API_KEY="$INVESTEC_API_KEY" \
   --dry-run=client -o yaml | kubectl apply -f -
 
 # Update main KoreNet secrets
