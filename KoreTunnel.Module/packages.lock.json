@@ -70,7 +70,7 @@
         "contentHash": "ZoRg3KmOJ2urTF4+u3H0b1Yv10xzz2Y/flFWS2tnRmj8dbKLeiJaSRqu4LOBD3ova90evqLkVZ85kUkC4JT4lw==",
         "dependencies": {
           "Grpc.Core.Api": "2.46.6",
-          "System.Memory": "4.5.3"
+          "System.Memory": "7.7.7"
         }
       },
       "Grpc.Core.Api": {
