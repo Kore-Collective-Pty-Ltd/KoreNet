@@ -466,7 +466,7 @@ POST   /api/v1/webhooks/register           - Register webhook
 ## Version History
 
 - **7.7.7** (Current) - KoreISO SuperPak Production Release
-- **4.5.2** (Legacy) - Previous production version
+- **7.7.7** (Legacy) - Previous production version
 - **2.0.0** (Deprecated) - Initial production release
 
 ---

@@ -356,7 +356,7 @@
         "contentHash": "ZoRg3KmOJ2urTF4+u3H0b1Yv10xzz2Y/flFWS2tnRmj8dbKLeiJaSRqu4LOBD3ova90evqLkVZ85kUkC4JT4lw==",
         "dependencies": {
           "Grpc.Core.Api": "2.46.6",
-          "System.Memory": "4.5.3"
+          "System.Memory": "7.7.7"
         }
       },
       "Grpc.Core.Api": {
@@ -1371,7 +1371,7 @@
         "resolved": "1.14.0",
         "contentHash": "c6qvGpgbsvi3heFPP+9wUscmSwfDNDfhUjyviNLH/8nsaULj/Ex8AC1mmHCxaUrHBgBIn6daRcMAlzsOGQxjTQ==",
         "dependencies": {
-          "System.Memory": "4.5.3"
+          "System.Memory": "7.7.7"
         }
       },
       "Microsoft.ML.OnnxTransformer": {
@@ -1699,7 +1699,7 @@
         "resolved": "0.1.8",
         "contentHash": "8J74SVRjrsid+26pCkRo2A1e0tWIv1R/Qvin7zDVD3Pm1C3lK0XEQXNJ7nk3Qb1jwfNYCRaXBvFJZrj0X7ocTA==",
         "dependencies": {
-          "System.Memory": "4.5.3"
+          "System.Memory": "7.7.7"
         }
       },
       "Pipelines.Sockets.Unofficial": {
