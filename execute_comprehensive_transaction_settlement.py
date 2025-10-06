@@ -419,8 +419,17 @@ class ComprehensiveTransactionSettlement:
             }
     
     def phase_7_client_app_updates(self, transaction_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Phase 7: Push updates to client applications"""
-        logger.info("📱 PHASE 7: Pushing updates to client applications...")
+        """Phase 7: Push updates to client applications with ETA information"""
+        logger.info("📱 PHASE 7: Pushing updates to client applications with ETA visibility...")
+        
+        # Import ETA service (lazy import to avoid circular dependencies)
+        try:
+            from client_eta_service import ClientETAService
+            eta_service = ClientETAService()
+            eta_update = eta_service.get_client_eta_update(transaction_data)
+        except ImportError:
+            logger.warning("ETA service not available, proceeding without ETA")
+            eta_update = {}
         
         client_update_request = {
             "transactionId": transaction_data.get("transaction_id"),
@@ -430,13 +439,17 @@ class ComprehensiveTransactionSettlement:
             "balanceUpdate": True,
             "spendableStatus": "AVAILABLE",
             "settlementStatus": "FULLY_CONCLUDED",
-            "notificationTypes": ["PUSH", "EMAIL", "SMS"]
+            "notificationTypes": ["PUSH", "EMAIL", "SMS"],
+            # Add ETA information for client visibility
+            "eta_information": eta_update.get("eta_information", {}),
+            "status_indicators": eta_update.get("status_indicators", {}),
+            "client_actions": eta_update.get("client_actions", {})
         }
         
         success, result = self.execute_api_call_with_lick(
             "https://api.korenet.cloud/api/v1/client/balance-update",
             client_update_request,
-            "Client application updates"
+            "Client application updates with ETA"
         )
         
         phase_result = {
@@ -456,6 +469,12 @@ class ComprehensiveTransactionSettlement:
                 "sms_notifications": "SENT"
             },
             "client_sync_status": "SYNCHRONIZED",
+            "eta_integration": {
+                "eta_service_enabled": bool(eta_update),
+                "eta_calculation_id": eta_update.get("eta_information", {}).get("calculation_id"),
+                "estimated_completion": eta_update.get("eta_information", {}).get("estimated_completion"),
+                "human_readable_eta": eta_update.get("eta_information", {}).get("human_readable_eta")
+            },
             "timestamp": self.timestamp.isoformat()
         }
         
