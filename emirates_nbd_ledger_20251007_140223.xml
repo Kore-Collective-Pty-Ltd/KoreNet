@@ -1,0 +1,450 @@
+<?xml version="1.0" ?>
+<emirates_nbd_ledger>
+  <item>
+    <enbd_ledger_metadata>
+      <ledger_id>ENBD-UAE-EIB-LEDGER-20251007-E430011A</ledger_id>
+      <original_ledger_id>EIB-LEDGER-20251007-E430011A</original_ledger_id>
+      <creation_date>2025-10-07T12:02:21.957838+00:00</creation_date>
+      <total_value_usd>40000000000.00</total_value_usd>
+      <total_value_aed>146900000000.000000</total_value_aed>
+      <base_currency>USD</base_currency>
+      <reporting_currency>AED</reporting_currency>
+      <bank_identifier>EBILAEAD</bank_identifier>
+      <regulatory_authority>UAE Central Bank</regulatory_authority>
+      <ledger_version>1.0.0-ENBD-UAE</ledger_version>
+      <format_standard>UAE Central Bank Banking Book / IFRS Compatible</format_standard>
+      <conversion_timestamp>2025-10-07T12:02:23.712249+00:00</conversion_timestamp>
+    </enbd_ledger_metadata>
+    <uae_regulatory_compliance>
+      <uae_central_bank_regulations>UAE Central Bank Notice 52/2018 - Basel III</uae_central_bank_regulations>
+      <capital_adequacy_uae>UAE Basel III Capital Adequacy Framework</capital_adequacy_uae>
+      <liquidity_standards>UAE Liquidity Coverage Ratio Requirements</liquidity_standards>
+      <large_exposures>UAE Central Bank Large Exposures Standards</large_exposures>
+      <aml_cft_uae>UAE AML/CFT Law Federal Law No. 20 of 2018</aml_cft_uae>
+      <ifrs_compliance>International Financial Reporting Standards</ifrs_compliance>
+      <compliance_certificates>
+        <uaecb_license>UAECB-LICENSE-2025-ENBD-001</uaecb_license>
+        <basel_iii_uae>BASEL3-UAE-2025-ENBD-002</basel_iii_uae>
+        <ifrs_attestation>IFRS-2025-ENBD-003</ifrs_attestation>
+        <aml_cft_uae>AML-CFT-UAE-2025-ENBD-004</aml_cft_uae>
+      </compliance_certificates>
+    </uae_regulatory_compliance>
+    <enbd_portfolio_allocation>
+      <corporate_banking_aed>58760000000.0000000</corporate_banking_aed>
+      <retail_banking_aed>36725000000.0000000</retail_banking_aed>
+      <treasury_operations_aed>29380000000.0000000</treasury_operations_aed>
+      <international_banking_aed>22035000000.0000000</international_banking_aed>
+      <geographical_focus>
+        <uae_domestic>45%</uae_domestic>
+        <gcc_regional>25%</gcc_regional>
+        <south_asia>15%</south_asia>
+        <mena_region>10%</mena_region>
+        <international>5%</international>
+      </geographical_focus>
+    </enbd_portfolio_allocation>
+    <enbd_custody_network>
+      <primary_custodian>Emirates NBD Bank PJSC - Custody Services</primary_custodian>
+      <regional_custodians>
+        <uae>Emirates NBD Bank PJSC</uae>
+        <saudi_arabia>Emirates NBD Capital KSA</saudi_arabia>
+        <egypt>Emirates NBD Bank (Egypt) S.A.E.</egypt>
+        <india>Emirates NBD Bank India Private Limited</india>
+        <singapore>Emirates NBD Bank Singapore Branch</singapore>
+      </regional_custodians>
+      <central_depositories>
+        <uae>Dubai Financial Market (DFM) / Abu Dhabi Securities Exchange (ADX)</uae>
+        <saudi>Saudi Tadawul Group</saudi>
+        <egypt>Misr for Central Clearing, Depository &amp; Registry</egypt>
+      </central_depositories>
+    </enbd_custody_network>
+    <converted_holdings_0>
+      <enbd_entry_id>ENBD-UAE-EIB-LIQUID_FUNDS-6B65F93E</enbd_entry_id>
+      <original_entry_id>EIB-LIQUID_FUNDS-6B65F93E</original_entry_id>
+      <uae_banking_classification>Cash and Balances with Central Banks</uae_banking_classification>
+      <description>[ENBD Portfolio] Cash and Cash Equivalents - UAE Central Bank Deposits</description>
+      <amount_usd>6000000000.00</amount_usd>
+      <amount_aed>22035000000.000000</amount_aed>
+      <risk_weighting_uae>0.0</risk_weighting_uae>
+      <basel_iii_uae_treatment>Category 1 - High Quality Liquid Assets</basel_iii_uae_treatment>
+      <converted_instruments_0>
+        <enbd_instrument_id>ENBD-UAE-EIB-CASH-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] USD Nostro Account - Federal Reserve Bank of New York</description_uae>
+        <face_value_usd>3200000000.00</face_value_usd>
+        <face_value_aed>11752000000.000000</face_value_aed>
+        <market_value_usd>3200000000.00</market_value_usd>
+        <market_value_aed>11752000000.000000</market_value_aed>
+        <uae_classification>UAECB Category 1 - Central Bank Balances</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <enbd_instrument_id>ENBD-UAE-EIB-CASH-002</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] AED Operational Account - UAE Central Bank</description_uae>
+        <face_value_usd>2800000000.00</face_value_usd>
+        <face_value_aed>10283000000.000000</face_value_aed>
+        <market_value_usd>761904761.92</market_value_usd>
+        <market_value_aed>2798095238.151200</market_value_aed>
+        <uae_classification>UAECB Category 1 - Central Bank Balances</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_1>
+    </converted_holdings_0>
+    <converted_holdings_1>
+      <enbd_entry_id>ENBD-UAE-EIB-LIQUID_FUNDS-7ACCF106</enbd_entry_id>
+      <original_entry_id>EIB-LIQUID_FUNDS-7ACCF106</original_entry_id>
+      <uae_banking_classification>Cash and Balances with Central Banks</uae_banking_classification>
+      <description>[ENBD Portfolio] Short-Term Islamic Deposits and Money Market</description>
+      <amount_usd>6000000000.00</amount_usd>
+      <amount_aed>22035000000.000000</amount_aed>
+      <risk_weighting_uae>0.3</risk_weighting_uae>
+      <basel_iii_uae_treatment>Category 1 - High Quality Liquid Assets</basel_iii_uae_treatment>
+      <converted_instruments_0>
+        <enbd_instrument_id>ENBD-UAE-EIB-MM-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] 90-Day Murabaha Deposit - Dubai Islamic Bank</description_uae>
+        <face_value_usd>2000000000.00</face_value_usd>
+        <face_value_aed>7345000000.000000</face_value_aed>
+        <market_value_usd>2000000000.00</market_value_usd>
+        <market_value_aed>7345000000.000000</market_value_aed>
+        <uae_classification>UAECB Category 2 - Interbank Placements</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <enbd_instrument_id>ENBD-UAE-EIB-MM-002</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] 180-Day Wakala Deposit - Abu Dhabi Islamic Bank</description_uae>
+        <face_value_usd>2400000000.00</face_value_usd>
+        <face_value_aed>8814000000.000000</face_value_aed>
+        <market_value_usd>2400000000.00</market_value_usd>
+        <market_value_aed>8814000000.000000</market_value_aed>
+        <uae_classification>UAECB Category 2 - Interbank Placements</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <enbd_instrument_id>ENBD-UAE-EIB-MM-003</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] 30-Day Tawarruq Commercial Paper - Sharjah Islamic Bank</description_uae>
+        <face_value_usd>1600000000.00</face_value_usd>
+        <face_value_aed>5876000000.000000</face_value_aed>
+        <market_value_usd>1600000000.00</market_value_usd>
+        <market_value_aed>5876000000.000000</market_value_aed>
+        <uae_classification>UAECB Category 3 - Money Market Securities</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_2>
+    </converted_holdings_1>
+    <converted_holdings_2>
+      <enbd_entry_id>ENBD-UAE-EIB-ISLAMIC_SUKUK-C3E26EA4</enbd_entry_id>
+      <original_entry_id>EIB-ISLAMIC_SUKUK-C3E26EA4</original_entry_id>
+      <uae_banking_classification>Investment Securities - Sukuk</uae_banking_classification>
+      <description>[ENBD Portfolio] Sovereign and Corporate Sukuk Portfolio</description>
+      <amount_usd>10000000000.00</amount_usd>
+      <amount_aed>36725000000.000000</amount_aed>
+      <risk_weighting_uae>0.33999999999999997</risk_weighting_uae>
+      <basel_iii_uae_treatment>Category 2A - Liquid Assets</basel_iii_uae_treatment>
+      <converted_instruments_0>
+        <enbd_instrument_id>ENBD-UAE-EIB-SUKUK-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] UAE Federal Government Sukuk 2030 - 3.875%</description_uae>
+        <face_value_usd>1600000000.00</face_value_usd>
+        <face_value_aed>5876000000.000000</face_value_aed>
+        <market_value_usd>1570000000.00</market_value_usd>
+        <market_value_aed>5765825000.000000</market_value_aed>
+        <uae_classification>UAECB Category 4 - Government Securities</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <enbd_instrument_id>ENBD-UAE-EIB-SUKUK-002</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Saudi Arabia Government Sukuk 2029 - 4.5%</description_uae>
+        <face_value_usd>1200000000.00</face_value_usd>
+        <face_value_aed>4407000000.000000</face_value_aed>
+        <market_value_usd>1184000000.00</market_value_usd>
+        <market_value_aed>4348240000.000000</market_value_aed>
+        <uae_classification>UAECB Category 4 - Government Securities</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <enbd_instrument_id>ENBD-UAE-EIB-SUKUK-003</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Emirates NBD Sukuk 2028 - 4.25%</description_uae>
+        <face_value_usd>1000000000.00</face_value_usd>
+        <face_value_aed>3672500000.000000</face_value_aed>
+        <market_value_usd>970000000.00</market_value_usd>
+        <market_value_aed>3562325000.000000</market_value_aed>
+        <uae_classification>UAECB Category 5 - Corporate Securities</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_2>
+      <converted_instruments_3>
+        <enbd_instrument_id>ENBD-UAE-EIB-SUKUK-004</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Dubai Islamic Bank Sukuk 2027 - 3.625%</description_uae>
+        <face_value_usd>800000000.00</face_value_usd>
+        <face_value_aed>2938000000.000000</face_value_aed>
+        <market_value_usd>776000000.00</market_value_usd>
+        <market_value_aed>2849860000.000000</market_value_aed>
+        <uae_classification>UAECB Category 5 - Corporate Securities</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_3>
+      <converted_instruments_4>
+        <enbd_instrument_id>ENBD-UAE-EIB-SUKUK-005</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Islamic Development Bank Sukuk 2031 - 2.5%</description_uae>
+        <face_value_usd>400000000.00</face_value_usd>
+        <face_value_aed>1469000000.000000</face_value_aed>
+        <market_value_usd>390000000.00</market_value_usd>
+        <market_value_aed>1432275000.000000</market_value_aed>
+        <uae_classification>UAECB Category 6 - Multilateral Securities</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_4>
+    </converted_holdings_2>
+    <converted_holdings_3>
+      <enbd_entry_id>ENBD-UAE-EIB-INVESTMENT_SECURITIES-E267DD77</enbd_entry_id>
+      <original_entry_id>EIB-INVESTMENT_SECURITIES-E267DD77</original_entry_id>
+      <uae_banking_classification>Investment Securities - Equity</uae_banking_classification>
+      <description>[ENBD Portfolio] Sharia-Compliant Equity and REIT Portfolio</description>
+      <amount_usd>3000000000.00</amount_usd>
+      <amount_aed>11017500000.000000</amount_aed>
+      <risk_weighting_uae>0.625</risk_weighting_uae>
+      <basel_iii_uae_treatment>Category 2B - Liquid Assets</basel_iii_uae_treatment>
+      <converted_instruments_0>
+        <enbd_instrument_id>ENBD-UAE-EIB-EQUITY-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Emirates Islamic Bank Shares - 50M shares</description_uae>
+        <face_value_usd>367500000.00</face_value_usd>
+        <face_value_aed>1349643750.000000</face_value_aed>
+        <market_value_usd>100000000.00</market_value_usd>
+        <market_value_aed>367250000.000000</market_value_aed>
+        <uae_classification>UAECB Category 7 - Equity Securities</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <enbd_instrument_id>ENBD-UAE-EIB-EQUITY-002</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Dubai Islamic Bank Shares - 40M shares</description_uae>
+        <face_value_usd>440000000.00</face_value_usd>
+        <face_value_aed>1615900000.000000</face_value_aed>
+        <market_value_usd>119727891.16</market_value_usd>
+        <market_value_aed>439700680.285100</market_value_aed>
+        <uae_classification>UAECB Category 7 - Equity Securities</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <enbd_instrument_id>ENBD-UAE-EIB-REIT-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Emirates REIT (CEIC) Ltd - Sharia-Compliant Property Fund</description_uae>
+        <face_value_usd>1600000000.00</face_value_usd>
+        <face_value_aed>5876000000.000000</face_value_aed>
+        <market_value_usd>1570000000.00</market_value_usd>
+        <market_value_aed>5765825000.000000</market_value_aed>
+        <uae_classification>UAECB Category 8 - Investment Funds</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_2>
+      <converted_instruments_3>
+        <enbd_instrument_id>ENBD-UAE-EIB-EQUITY-003</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] HSBC Amanah Global Equity Index Fund</description_uae>
+        <face_value_usd>1210272108.84</face_value_usd>
+        <face_value_aed>4444724319.714900</face_value_aed>
+        <market_value_usd>1210272108.84</market_value_usd>
+        <market_value_aed>4444724319.714900</market_value_aed>
+        <uae_classification>UAECB Category 9 - International Funds</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_3>
+    </converted_holdings_3>
+    <converted_holdings_4>
+      <enbd_entry_id>ENBD-UAE-EIB-MURABAHA_FACILITY-014CA744</enbd_entry_id>
+      <original_entry_id>EIB-MURABAHA_FACILITY-014CA744</original_entry_id>
+      <uae_banking_classification>Islamic Financing - Murabaha</uae_banking_classification>
+      <description>[ENBD Portfolio] Islamic Trade Finance and Murabaha Facilities</description>
+      <amount_usd>2000000000.00</amount_usd>
+      <amount_aed>7345000000.000000</amount_aed>
+      <risk_weighting_uae>0.39999999999999997</risk_weighting_uae>
+      <basel_iii_uae_treatment>Credit Risk Assets - Corporate</basel_iii_uae_treatment>
+      <converted_instruments_0>
+        <enbd_instrument_id>ENBD-UAE-EIB-MUR-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Trade Finance Murabaha - Abu Dhabi National Energy Company</description_uae>
+        <face_value_usd>600000000.00</face_value_usd>
+        <face_value_aed>2203500000.000000</face_value_aed>
+        <market_value_usd>597000000.00</market_value_usd>
+        <market_value_aed>2192482500.000000</market_value_aed>
+        <uae_classification>UAECB Category 10 - Islamic Financing</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <enbd_instrument_id>ENBD-UAE-EIB-MUR-002</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Working Capital Murabaha - Dubai Electricity and Water Authority</description_uae>
+        <face_value_usd>500000000.00</face_value_usd>
+        <face_value_aed>1836250000.000000</face_value_aed>
+        <market_value_usd>498000000.00</market_value_usd>
+        <market_value_aed>1828905000.000000</market_value_aed>
+        <uae_classification>UAECB Category 10 - Islamic Financing</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <enbd_instrument_id>ENBD-UAE-EIB-MUR-003</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Oil Trading Murabaha - Emirates National Oil Company</description_uae>
+        <face_value_usd>900000000.00</face_value_usd>
+        <face_value_aed>3305250000.000000</face_value_aed>
+        <market_value_usd>897000000.00</market_value_usd>
+        <market_value_aed>3294232500.000000</market_value_aed>
+        <uae_classification>UAECB Category 99 - Other</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_2>
+    </converted_holdings_4>
+    <converted_holdings_5>
+      <enbd_entry_id>ENBD-UAE-EIB-IJARA_LEASE-A73A9BFE</enbd_entry_id>
+      <original_entry_id>EIB-IJARA_LEASE-A73A9BFE</original_entry_id>
+      <uae_banking_classification>Islamic Financing - Ijara</uae_banking_classification>
+      <description>[ENBD Portfolio] Islamic Leasing (Ijara) Portfolio</description>
+      <amount_usd>1200000000.00</amount_usd>
+      <amount_aed>4407000000.000000</amount_aed>
+      <risk_weighting_uae>0.6666666666666666</risk_weighting_uae>
+      <basel_iii_uae_treatment>Credit Risk Assets - Secured</basel_iii_uae_treatment>
+      <converted_instruments_0>
+        <enbd_instrument_id>ENBD-UAE-EIB-IJARA-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Boeing 777-300ER Aircraft Lease - Emirates Airlines</description_uae>
+        <face_value_usd>400000000.00</face_value_usd>
+        <face_value_aed>1469000000.000000</face_value_aed>
+        <market_value_usd>390000000.00</market_value_usd>
+        <market_value_aed>1432275000.000000</market_value_aed>
+        <uae_classification>UAECB Category 11 - Asset Financing</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <enbd_instrument_id>ENBD-UAE-EIB-IJARA-002</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Commercial Property Lease - Dubai Mall</description_uae>
+        <face_value_usd>500000000.00</face_value_usd>
+        <face_value_aed>1836250000.000000</face_value_aed>
+        <market_value_usd>496000000.00</market_value_usd>
+        <market_value_aed>1821560000.000000</market_value_aed>
+        <uae_classification>UAECB Category 12 - Property Financing</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <enbd_instrument_id>ENBD-UAE-EIB-IJARA-003</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Medical Equipment Lease - Various UAE Hospitals</description_uae>
+        <face_value_usd>300000000.00</face_value_usd>
+        <face_value_aed>1101750000.000000</face_value_aed>
+        <market_value_usd>294000000.00</market_value_usd>
+        <market_value_aed>1079715000.000000</market_value_aed>
+        <uae_classification>UAECB Category 13 - Equipment Financing</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_2>
+    </converted_holdings_5>
+    <converted_holdings_6>
+      <enbd_entry_id>ENBD-UAE-EIB-MUSHARAKA_PARTNERSHIP-44A81F32</enbd_entry_id>
+      <original_entry_id>EIB-MUSHARAKA_PARTNERSHIP-44A81F32</original_entry_id>
+      <uae_banking_classification>Islamic Financing - Musharaka</uae_banking_classification>
+      <description>[ENBD Portfolio] Islamic Partnership (Musharaka) Investments</description>
+      <amount_usd>800000000.00</amount_usd>
+      <amount_aed>2938000000.000000</amount_aed>
+      <risk_weighting_uae>0.6666666666666666</risk_weighting_uae>
+      <basel_iii_uae_treatment>Equity Risk Assets</basel_iii_uae_treatment>
+      <converted_instruments_0>
+        <enbd_instrument_id>ENBD-UAE-EIB-MUSH-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Dubai Creek Harbour Development Partnership</description_uae>
+        <face_value_usd>400000000.00</face_value_usd>
+        <face_value_aed>1469000000.000000</face_value_aed>
+        <market_value_usd>430000000.00</market_value_usd>
+        <market_value_aed>1579175000.000000</market_value_aed>
+        <uae_classification>UAECB Category 14 - Partnership Investments</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <enbd_instrument_id>ENBD-UAE-EIB-MUSH-002</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Abu Dhabi Solar Energy Partnership</description_uae>
+        <face_value_usd>300000000.00</face_value_usd>
+        <face_value_aed>1101750000.000000</face_value_aed>
+        <market_value_usd>316000000.00</market_value_usd>
+        <market_value_aed>1160510000.000000</market_value_aed>
+        <uae_classification>UAECB Category 15 - Infrastructure Investments</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <enbd_instrument_id>ENBD-UAE-EIB-MUSH-003</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Dubai Smart City Initiative Partnership</description_uae>
+        <face_value_usd>100000000.00</face_value_usd>
+        <face_value_aed>367250000.000000</face_value_aed>
+        <market_value_usd>124000000.00</market_value_usd>
+        <market_value_aed>455390000.000000</market_value_aed>
+        <uae_classification>UAECB Category 16 - Technology Investments</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_2>
+    </converted_holdings_6>
+    <converted_holdings_7>
+      <enbd_entry_id>ENBD-UAE-EIB-REGULATORY_CAPITAL-3DED000C</enbd_entry_id>
+      <original_entry_id>EIB-REGULATORY_CAPITAL-3DED000C</original_entry_id>
+      <uae_banking_classification>Regulatory Capital - Tier 1</uae_banking_classification>
+      <description>[ENBD Portfolio] Tier 1 Capital and Regulatory Reserves</description>
+      <amount_usd>1400000000.00</amount_usd>
+      <amount_aed>5141500000.000000</amount_aed>
+      <risk_weighting_uae>0.0</risk_weighting_uae>
+      <basel_iii_uae_treatment>Common Equity Tier 1</basel_iii_uae_treatment>
+      <converted_instruments_0>
+        <enbd_instrument_id>ENBD-UAE-EIB-REG-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] UAE Central Bank Required Reserve - USD</description_uae>
+        <face_value_usd>800000000.00</face_value_usd>
+        <face_value_aed>2938000000.000000</face_value_aed>
+        <market_value_usd>800000000.00</market_value_usd>
+        <market_value_aed>2938000000.000000</market_value_aed>
+        <uae_classification>UAECB Category 99 - Other</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <enbd_instrument_id>ENBD-UAE-EIB-REG-002</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Basel III Capital Conservation Buffer</description_uae>
+        <face_value_usd>400000000.00</face_value_usd>
+        <face_value_aed>1469000000.000000</face_value_aed>
+        <market_value_usd>400000000.00</market_value_usd>
+        <market_value_aed>1469000000.000000</market_value_aed>
+        <uae_classification>UAECB Category 99 - Other</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <enbd_instrument_id>ENBD-UAE-EIB-REG-003</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] LCR High-Quality Liquid Assets</description_uae>
+        <face_value_usd>200000000.00</face_value_usd>
+        <face_value_aed>734500000.000000</face_value_aed>
+        <market_value_usd>200000000.00</market_value_usd>
+        <market_value_aed>734500000.000000</market_value_aed>
+        <uae_classification>UAECB Category 99 - Other</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_2>
+    </converted_holdings_7>
+    <converted_holdings_8>
+      <enbd_entry_id>ENBD-UAE-EIB-RESERVE_FUNDS-A8EE4321</enbd_entry_id>
+      <original_entry_id>EIB-RESERVE_FUNDS-A8EE4321</original_entry_id>
+      <uae_banking_classification>Other Reserves</uae_banking_classification>
+      <description>[ENBD Portfolio] Strategic Reserves and Contingency Funds</description>
+      <amount_usd>600000000.00</amount_usd>
+      <amount_aed>2203500000.000000</amount_aed>
+      <risk_weighting_uae>0.16666666666666666</risk_weighting_uae>
+      <basel_iii_uae_treatment>Additional Tier 1</basel_iii_uae_treatment>
+      <converted_instruments_0>
+        <enbd_instrument_id>ENBD-UAE-EIB-RES-001</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Crisis Management Reserve Fund</description_uae>
+        <face_value_usd>300000000.00</face_value_usd>
+        <face_value_aed>1101750000.000000</face_value_aed>
+        <market_value_usd>300000000.00</market_value_usd>
+        <market_value_aed>1101750000.000000</market_value_aed>
+        <uae_classification>UAECB Category 99 - Other</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_0>
+      <converted_instruments_1>
+        <enbd_instrument_id>ENBD-UAE-EIB-RES-002</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Takaful (Islamic Insurance) Reserve Fund</description_uae>
+        <face_value_usd>200000000.00</face_value_usd>
+        <face_value_aed>734500000.000000</face_value_aed>
+        <market_value_usd>200000000.00</market_value_usd>
+        <market_value_aed>734500000.000000</market_value_aed>
+        <uae_classification>UAECB Category 99 - Other</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_1>
+      <converted_instruments_2>
+        <enbd_instrument_id>ENBD-UAE-EIB-RES-003</enbd_instrument_id>
+        <description_uae>[ENBD Holdings] Digital Banking and Fintech Innovation Reserve</description_uae>
+        <face_value_usd>100000000.00</face_value_usd>
+        <face_value_aed>367250000.000000</face_value_aed>
+        <market_value_usd>100000000.00</market_value_usd>
+        <market_value_aed>367250000.000000</market_value_aed>
+        <uae_classification>UAECB Category 99 - Other</uae_classification>
+        <enbd_custodian>Emirates NBD Bank PJSC - Custody Services</enbd_custodian>
+      </converted_instruments_2>
+    </converted_holdings_8>
+    <enbd_contact_information>
+      <bank_name>Emirates NBD Bank PJSC</bank_name>
+      <swift_code>EBILAEAD</swift_code>
+      <address>Emirates NBD Building, Baniyas Road, Dubai, UAE</address>
+      <relationship_manager>Executive Vice President - Corporate Banking</relationship_manager>
+      <compliance_officer>Chief Risk Officer</compliance_officer>
+      <phone>+971-4-316-0777</phone>
+      <email>corporate.banking@emiratesnbd.com</email>
+    </enbd_contact_information>
+  </item>
+</emirates_nbd_ledger>

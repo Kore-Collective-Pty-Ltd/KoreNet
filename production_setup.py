@@ -3,7 +3,7 @@
 🚀 KoreNet Production Setup and Safety Check
 ======================================================================
 This script helps you set up and verify your production environment
-for real cryptocurrency transactions.
+for real cryptocurrency transactions. 
 ======================================================================
 """
 
