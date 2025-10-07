@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" ?>
+<WellsFargo100MLedger version="2.1" currency="USD" amount="100000000.0" generated="2025-10-07T20:55:29.128061+00:00">
+  <ledger_header>
+    <ledger_id>WF_100M_1759870529</ledger_id>
+    <bank_name>Wells Fargo Bank, N.A.</bank_name>
+    <bank_code>WFBIUS6SXXX</bank_code>
+    <bank_address>
+      <street>420 Montgomery Street</street>
+      <city>San Francisco</city>
+      <state>California</state>
+      <country>United States</country>
+      <postal_code>94104</postal_code>
+    </bank_address>
+    <swift_code>WFBIUS6SXXX</swift_code>
+    <routing_number>121000248</routing_number>
+    <country_code>US</country_code>
+    <regulatory_authority>Federal Reserve System (FRS)</regulatory_authority>
+    <occ_charter_number>1</occ_charter_number>
+    <fdic_certificate>3511</fdic_certificate>
+  </ledger_header>
+  <ledger_details>
+    <principal_amount>100000000.0</principal_amount>
+    <currency>USD</currency>
+    <ledger_type>COMMERCIAL_DEPOSIT_LEDGER</ledger_type>
+    <purpose>COMMERCIAL_COLLATERAL_READY</purpose>
+    <maturity_period>ON_DEMAND</maturity_period>
+    <interest_rate>COMMERCIAL_NEGOTIABLE</interest_rate>
+    <ledger_status>ACTIVE_VERIFIED</ledger_status>
+    <risk_rating>AA_COMMERCIAL</risk_rating>
+  </ledger_details>
+  <account_information>
+    <account_holder>KoreNet Financial Systems</account_holder>
+    <account_number>WF_100M_COMMERCIAL_001</account_number>
+    <account_type>COMMERCIAL_CORPORATE</account_type>
+    <account_status>ACTIVE_VERIFIED</account_status>
+    <opening_date>2025-10-07T20:55:29.105756+00:00</opening_date>
+    <account_manager>Wells Fargo Commercial Banking Division</account_manager>
+    <relationship_manager>Wells Fargo Treasury Services</relationship_manager>
+  </account_information>
+  <regulatory_compliance>
+    <federal_reserve_compliance>
+      <regulation_d_compliant>True</regulation_d_compliant>
+      <regulation_cc_compliant>True</regulation_cc_compliant>
+      <large_transaction_reported>True</large_transaction_reported>
+      <federal_reserve_approval>GRANTED</federal_reserve_approval>
+      <compliance_officer>Wells Fargo Federal Compliance Division</compliance_officer>
+      <compliance_date>2025-10-07T20:55:29.106153+00:00</compliance_date>
+    </federal_reserve_compliance>
+    <occ_compliance>
+      <national_bank_charter_valid>True</national_bank_charter_valid>
+      <capital_adequacy_ratio>COMPLIANT</capital_adequacy_ratio>
+      <stress_test_passed>True</stress_test_passed>
+      <dodd_frank_compliant>True</dodd_frank_compliant>
+    </occ_compliance>
+    <international_compliance>
+      <fatf_compliant>True</fatf_compliant>
+      <swift_network_verified>True</swift_network_verified>
+      <correspondent_banking_cleared>True</correspondent_banking_cleared>
+      <sanctions_screening_passed>True</sanctions_screening_passed>
+      <kyc_commercial_cleared>True</kyc_commercial_cleared>
+    </international_compliance>
+  </regulatory_compliance>
+  <commercial_features>
+    <treasury_services>
+      <cash_management>COMMERCIAL_GRADE</cash_management>
+      <liquidity_management>STANDARD_ACCESS</liquidity_management>
+      <foreign_exchange>COMMERCIAL_RATES</foreign_exchange>
+      <wire_transfers>UNLIMITED_COMMERCIAL</wire_transfers>
+    </treasury_services>
+    <risk_management>
+      <credit_rating>AA_COMMERCIAL</credit_rating>
+      <counterparty_risk>LOW</counterparty_risk>
+      <operational_risk>MANAGED</operational_risk>
+      <market_risk>MONITORED</market_risk>
+    </risk_management>
+  </commercial_features>
+  <transaction_trail>
+    <origination>
+      <source>KoreNet Commercial Vault System</source>
+      <authorization_code>WF_COMM_AUTH_722D553C30400F2B</authorization_code>
+      <timestamp>2025-10-07T20:55:29.106600+00:00</timestamp>
+    </origination>
+    <verification_steps>
+      <item_0>
+        <step>1</step>
+        <description>Commercial amount verification</description>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T20:55:29.106624+00:00</timestamp>
+      </item_0>
+      <item_1>
+        <step>2</step>
+        <description>Source of funds verification</description>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T20:55:29.106653+00:00</timestamp>
+      </item_1>
+      <item_2>
+        <step>3</step>
+        <description>Regulatory compliance check</description>
+        <status>APPROVED</status>
+        <timestamp>2025-10-07T20:55:29.106664+00:00</timestamp>
+      </item_2>
+      <item_3>
+        <step>4</step>
+        <description>Digital signature validation</description>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T20:55:29.106672+00:00</timestamp>
+      </item_3>
+    </verification_steps>
+  </transaction_trail>
+  <ledger_metadata>
+    <creation_timestamp>2025-10-07T20:55:29.106681+00:00</creation_timestamp>
+    <ledger_version>WELLS_FARGO_V2.1</ledger_version>
+    <system_reference>WF_SYS_1759870529</system_reference>
+    <processing_node>Wells Fargo Core Banking System</processing_node>
+    <backup_location>Wells Fargo DR Network</backup_location>
+    <audit_trail_id>WF_AUDIT_F8A5695A4C9B4C22E04160A6</audit_trail_id>
+  </ledger_metadata>
+  <verification>
+    <verification_hash>81853B889762827C</verification_hash>
+    <verification_algorithm>HMAC_SHA256</verification_algorithm>
+    <verification_key_id>WF_KEY_4a18424fddc7c970</verification_key_id>
+    <verification_timestamp>2025-10-07T20:55:29.108484+00:00</verification_timestamp>
+    <verification_status>VERIFIED_AUTHENTIC</verification_status>
+  </verification>
+  <digital_signature>
+    <signature_hash>E58717D15CF4F9E09A1F01048D453D43</signature_hash>
+    <signature_algorithm>SHA256</signature_algorithm>
+    <signature_version>WELLS_FARGO_V2.1</signature_version>
+    <signature_timestamp>2025-10-07T20:55:29.108468+00:00</signature_timestamp>
+  </digital_signature>
+  <ledger_summary>
+    <total_amount>$100,000,000.00</total_amount>
+    <currency>USD</currency>
+    <bank>Wells Fargo Bank, N.A.</bank>
+    <country>United States</country>
+    <status>VERIFIED_READY_FOR_DEPOSIT</status>
+    <collateral_ready>True</collateral_ready>
+    <regulatory_approved>True</regulatory_approved>
+  </ledger_summary>
+</WellsFargo100MLedger>
