@@ -28,7 +28,10 @@ def check_dependencies():
     required_packages = [
         'tronpy',
         'requests', 
-        'cryptography'
+        'cryptography',
+        'python-dotenv',
+        'pydantic',
+        'aiohttp'
     ]
     
     missing_packages = []
