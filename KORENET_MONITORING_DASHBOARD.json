@@ -1,0 +1,27 @@
+{
+  "timestamp": "2025-10-07T10:02:03.816474",
+  "overall_status": "critical",
+  "systems_monitored": 8,
+  "active_alerts": 57,
+  "system_statuses": {
+    "ai_transaction_intelligence": "critical",
+    "realtime_integration_hub": "critical",
+    "advanced_bank_orchestration": "critical",
+    "enhanced_logging_monitoring": "critical",
+    "optimized_client_dashboard": "critical",
+    "optimized_bank_api_client": "critical",
+    "enhanced_card_pairing_automation": "critical",
+    "okx_integration_suite": "critical"
+  },
+  "performance_summary": {
+    "total_metrics_collected": 288,
+    "alerts_generated_today": 57,
+    "systems_healthy": 0,
+    "systems_warning": 0,
+    "systems_critical": 8
+  },
+  "recent_alerts": [
+    {
+      "alert_id": "okx_integration_suite_system_memory_usage_1759824103",
+      "timestamp": "2025-10-07T10:01:41.982349",
+      "severity": 
