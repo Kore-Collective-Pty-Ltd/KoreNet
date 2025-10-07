@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" ?>
+<FNBSouthAfrica100MZARLedger version="2.2" currency="ZAR" amount="100000000.0" account_holder="Corne van Tonder" country="South_Africa" generated="2025-10-07T21:17:03.993190+00:00">
+  <ledger_header>
+    <ledger_id>FNB_SA_100M_ZAR_1759871823</ledger_id>
+    <bank_name>First National Bank of Southern Africa Limited</bank_name>
+    <bank_code>FIRNZAJJXXX</bank_code>
+    <bank_address>
+      <street>4 First Place, Bank City</street>
+      <city>Johannesburg</city>
+      <province>Gauteng</province>
+      <country>South Africa</country>
+      <postal_code>2001</postal_code>
+    </bank_address>
+    <swift_code>FIRNZAJJXXX</swift_code>
+    <branch_code>250655</branch_code>
+    <country_code>ZA</country_code>
+    <regulatory_authority>South African Reserve Bank (SARB)</regulatory_authority>
+    <banking_license>SARB_LICENSE_FNB_001</banking_license>
+    <registered_bank_number>1</registered_bank_number>
+  </ledger_header>
+  <ledger_details>
+    <principal_amount>100000000.0</principal_amount>
+    <currency>ZAR</currency>
+    <ledger_type>SA_COMMERCIAL_DEPOSIT_LEDGER</ledger_type>
+    <purpose>SA_COMMERCIAL_COLLATERAL_READY</purpose>
+    <maturity_period>ON_DEMAND</maturity_period>
+    <interest_rate>SA_PRIME_LINKED</interest_rate>
+    <ledger_status>ACTIVE_VERIFIED_SA</ledger_status>
+    <risk_rating>AA_SA_COMMERCIAL</risk_rating>
+    <basel_iii_sa_compliant>True</basel_iii_sa_compliant>
+  </ledger_details>
+  <account_information>
+    <account_holder>Corne van Tonder</account_holder>
+    <account_holder_id>CONFIDENTIAL_SA_ID</account_holder_id>
+    <account_number>FNB_SA_100M_ZAR_1759871823</account_number>
+    <account_type>SA_COMMERCIAL_CURRENT_ACCOUNT</account_type>
+    <account_status>ACTIVE_VERIFIED</account_status>
+    <opening_date>2025-10-07T21:17:03.606040+00:00</opening_date>
+    <account_manager>FNB Commercial Banking Division</account_manager>
+    <relationship_manager>FNB Corporate &amp; Investment Banking SA</relationship_manager>
+    <credit_facility>R100M_COMMERCIAL_FACILITY</credit_facility>
+    <account_classification>HIGH_VALUE_COMMERCIAL</account_classification>
+  </account_information>
+  <account_holder_details>
+    <full_name>Corne van Tonder</full_name>
+    <nationality>South African</nationality>
+    <residential_status>SA_Resident</residential_status>
+    <tax_number>CONFIDENTIAL_SA_TAX_REF</tax_number>
+    <fica_status>FULLY_COMPLIANT</fica_status>
+    <kyc_status>VERIFIED_COMPLETE</kyc_status>
+    <aml_screening>CLEARED</aml_screening>
+    <verification_date>2025-10-07T21:17:03.606795+00:00</verification_date>
+  </account_holder_details>
+  <regulatory_compliance>
+    <sarb_compliance>
+      <reserve_bank_approved>True</reserve_bank_approved>
+      <exchange_control_compliant>True</exchange_control_compliant>
+      <currency_regulation_met>True</currency_regulation_met>
+      <large_transaction_reported>True</large_transaction_reported>
+      <sarb_approval>GRANTED</sarb_approval>
+      <compliance_officer>FNB SARB Compliance Division</compliance_officer>
+      <compliance_date>2025-10-07T21:17:03.606813+00:00</compliance_date>
+    </sarb_compliance>
+    <sa_regulatory_compliance>
+      <banks_act_compliant>True</banks_act_compliant>
+      <national_credit_act_compliant>True</national_credit_act_compliant>
+      <financial_intelligence_centre_act_compliant>True</financial_intelligence_centre_act_compliant>
+      <fica_verified>True</fica_verified>
+      <popi_act_compliant>True</popi_act_compliant>
+    </sa_regulatory_compliance>
+    <international_compliance>
+      <fatf_compliant>True</fatf_compliant>
+      <swift_network_verified>True</swift_network_verified>
+      <correspondent_banking_cleared>True</correspondent_banking_cleared>
+      <sanctions_screening_passed>True</sanctions_screening_passed>
+      <kyc_sa_commercial_cleared>True</kyc_sa_commercial_cleared>
+    </international_compliance>
+    <johannesburg_specific>
+      <jse_ready>True</jse_ready>
+      <strate_participant>True</strate_participant>
+      <sarb_rtgs_participant>True</sarb_rtgs_participant>
+      <saswitch_member>True</saswitch_member>
+    </johannesburg_specific>
+  </regulatory_compliance>
+  <sa_banking_features>
+    <treasury_services>
+      <cash_management>SA_COMMERCIAL_GRADE</cash_management>
+      <liquidity_management>SA_STANDARD_ACCESS</liquidity_management>
+      <foreign_exchange>SA_COMMERCIAL_RATES</foreign_exchange>
+      <derivatives_access>SA_COMMERCIAL_DERIVATIVES</derivatives_access>
+      <trade_finance>SA_IMPORT_EXPORT_READY</trade_finance>
+    </treasury_services>
+    <risk_management>
+      <credit_rating>AA_SA_COMMERCIAL</credit_rating>
+      <counterparty_risk>SA_LOW</counterparty_risk>
+      <operational_risk>SA_MANAGED</operational_risk>
+      <market_risk>SA_MONITORED</market_risk>
+      <currency_risk>ZAR_NATIVE</currency_risk>
+    </risk_management>
+    <payment_systems>
+      <eft_unlimited>True</eft_unlimited>
+      <real_time_gross_settlement>True</real_time_gross_settlement>
+      <saswitch_access>True</saswitch_access>
+      <swift_payments>True</swift_payments>
+      <cross_border_payments>True</cross_border_payments>
+    </payment_systems>
+  </sa_banking_features>
+  <transaction_trail>
+    <origination>
+      <source>KoreNet SA Vault System</source>
+      <authorization_code>FNB_SA_AUTH_1AF480ECEE01633F</authorization_code>
+      <account_holder_authorization>Corne van Tonder</account_holder_authorization>
+      <timestamp>2025-10-07T21:17:03.607379+00:00</timestamp>
+    </origination>
+    <verification_steps>
+      <item_0>
+        <step>1</step>
+        <description>SA commercial amount verification</description>
+        <amount_class>R100M_COMMERCIAL</amount_class>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T21:17:03.607414+00:00</timestamp>
+      </item_0>
+      <item_1>
+        <step>2</step>
+        <description>Account holder identity verification</description>
+        <identity_holder>Corne van Tonder</identity_holder>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T21:17:03.607423+00:00</timestamp>
+      </item_1>
+      <item_2>
+        <step>3</step>
+        <description>FICA compliance verification</description>
+        <compliance_level>FULL_FICA_COMPLIANT</compliance_level>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T21:17:03.607433+00:00</timestamp>
+      </item_2>
+      <item_3>
+        <step>4</step>
+        <description>SARB regulatory compliance check</description>
+        <regulatory_level>SARB_APPROVED</regulatory_level>
+        <status>APPROVED</status>
+        <timestamp>2025-10-07T21:17:03.607440+00:00</timestamp>
+      </item_3>
+      <item_4>
+        <step>5</step>
+        <description>SA digital signature validation</description>
+        <signature_class>FNB_SA_COMMERCIAL</signature_class>
+        <status>VERIFIED</status>
+        <timestamp>2025-10-07T21:17:03.607448+00:00</timestamp>
+      </item_4>
+    </verification_steps>
+  </transaction_trail>
+  <ledger_metadata>
+    <creation_timestamp>2025-10-07T21:17:03.607458+00:00</creation_timestamp>
+    <ledger_version>FNB_SA_V2.2</ledger_version>
+    <system_reference>FNB_SA_SYS_1759871823</system_reference>
+    <processing_node>FNB SA Core Banking Johannesburg</processing_node>
+    <backup_location>FNB SA DR Site Cape Town</backup_location>
+    <audit_trail_id>FNB_SA_AUDIT_53ED5803F5626AB7C81EC8CF</audit_trail_id>
+    <sa_classification>COMMERCIAL_HIGH_VALUE</sa_classification>
+    <time_zone>SAST (UTC+2)</time_zone>
+    <regulatory_reporting>AUTOMATED_SARB_REPORTING</regulatory_reporting>
+  </ledger_metadata>
+  <verification>
+    <verification_hash>FACA4206800FA916</verification_hash>
+    <verification_algorithm>HMAC_SHA256_SA</verification_algorithm>
+    <verification_key_id>FNB_SA_KEY_ebbdbb4d2b3df39c</verification_key_id>
+    <verification_timestamp>2025-10-07T21:17:03.612192+00:00</verification_timestamp>
+    <verification_status>VERIFIED_SA_AUTHENTIC</verification_status>
+  </verification>
+  <digital_signature>
+    <signature_hash>C01EF3810E0ACCCC714F88E5E313BE79</signature_hash>
+    <signature_algorithm>SHA256</signature_algorithm>
+    <signature_version>FNB_SA_V2.2</signature_version>
+    <signature_timestamp>2025-10-07T21:17:03.612176+00:00</signature_timestamp>
+  </digital_signature>
+  <ledger_summary>
+    <total_amount>R100,000,000.00</total_amount>
+    <currency>ZAR</currency>
+    <bank>First National Bank of Southern Africa Limited</bank>
+    <account_holder>Corne van Tonder</account_holder>
+    <country>South Africa</country>
+    <province>Gauteng</province>
+    <city>Johannesburg</city>
+    <status>VERIFIED_READY_FOR_SA_DEPOSIT</status>
+    <collateral_ready>True</collateral_ready>
+    <fica_compliant>True</fica_compliant>
+    <sarb_approved>True</sarb_approved>
+    <commercial_grade>True</commercial_grade>
+  </ledger_summary>
+</FNBSouthAfrica100MZARLedger>
