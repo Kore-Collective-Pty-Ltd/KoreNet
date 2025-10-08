@@ -58,13 +58,6 @@ HSBC_PAYMENTS = [
         "amount_numeric": 16000000000.00,
         "uetr": "B4B4131C-6FF9-4FC8-8C92-043CDFE50E0F",
         "description": "16 Billion USD Payment to HSBC Hong Kong"
-    },
-    {
-        "payment_id": "HSBC_HK_100B_USD_PAYMENT",
-        "amount": "USD 100,000,000,000.00",
-        "amount_numeric": 100000000000.00,
-        "uetr": "A7B3C5D9-E1F4-4A2B-8C6D-9E7F5A3B1C8D",
-        "description": "100 Billion USD Liquidity Bridge Payment to HSBC Hong Kong"
     }
 ]
 
@@ -295,19 +288,19 @@ def generate_debit_note():
     title_style = ParagraphStyle(
         'CustomTitle',
         parent=styles['Heading1'],
-        fontSize=20,
+        fontSize=18,
         spaceAfter=20,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003D5C'),
+        textColor=colors.black,
         fontName='Helvetica-Bold'
     )
     
     header_style = ParagraphStyle(
         'CustomHeader',
         parent=styles['Normal'],
-        fontSize=10,
+        fontSize=9,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003D5C')
+        textColor=colors.black
     )
     
     content = []
@@ -317,7 +310,7 @@ def generate_debit_note():
     
     content.append(Paragraph("INVESTEC BANK LIMITED", title_style))
     content.append(Paragraph(config["bank_address"], header_style))
-    content.append(Paragraph(f"SWIFT: {config['swift_code']} | Registration: 1969/004763/06", header_style))
+    content.append(Paragraph(f"SWIFT: {config['swift_code']} | Registration: 1972/008905/07", header_style))
     content.append(Spacer(1, 30))
     
     content.append(Paragraph("DEBIT NOTE", title_style))
@@ -363,6 +356,19 @@ def generate_debit_note():
         "for HSBC Hong Kong payments as authorized.",
         styles['Normal']
     ))
+    content.append(Spacer(1, 30))
+    
+    footer_style = ParagraphStyle(
+        'Footer',
+        parent=styles['Normal'],
+        fontSize=8,
+        alignment=TA_CENTER,
+        textColor=colors.grey
+    )
+    content.append(Paragraph(
+        "Investec Ltd Reg No 1972/008905/07. Licensed financial services and registered credit provider (NCRCP9).",
+        footer_style
+    ))
     
     doc.build(content)
     print(f"✅ Debit note generated: {filename}")
@@ -382,19 +388,19 @@ def generate_remittance_advice():
     title_style = ParagraphStyle(
         'CustomTitle',
         parent=styles['Heading1'],
-        fontSize=20,
+        fontSize=18,
         spaceAfter=20,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003D5C'),
+        textColor=colors.black,
         fontName='Helvetica-Bold'
     )
     
     header_style = ParagraphStyle(
         'CustomHeader',
         parent=styles['Normal'],
-        fontSize=10,
+        fontSize=9,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003D5C')
+        textColor=colors.black
     )
     
     content = []
@@ -404,7 +410,7 @@ def generate_remittance_advice():
     
     content.append(Paragraph("INVESTEC BANK LIMITED", title_style))
     content.append(Paragraph(config["bank_address"], header_style))
-    content.append(Paragraph(f"SWIFT: {config['swift_code']} | Registration: 1969/004763/06", header_style))
+    content.append(Paragraph(f"SWIFT: {config['swift_code']} | Registration: 1972/008905/07", header_style))
     content.append(Spacer(1, 30))
     
     content.append(Paragraph("REMITTANCE ADVICE", title_style))
@@ -457,6 +463,19 @@ def generate_remittance_advice():
     ]))
     
     content.append(breakdown_table)
+    content.append(Spacer(1, 30))
+    
+    footer_style = ParagraphStyle(
+        'Footer',
+        parent=styles['Normal'],
+        fontSize=8,
+        alignment=TA_CENTER,
+        textColor=colors.grey
+    )
+    content.append(Paragraph(
+        "Investec Ltd Reg No 1972/008905/07. Licensed financial services and registered credit provider (NCRCP9).",
+        footer_style
+    ))
     
     doc.build(content)
     print(f"✅ Remittance advice generated: {filename}")
@@ -476,19 +495,19 @@ def generate_vault_statement():
     title_style = ParagraphStyle(
         'CustomTitle',
         parent=styles['Heading1'],
-        fontSize=20,
+        fontSize=18,
         spaceAfter=20,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003D5C'),
+        textColor=colors.black,
         fontName='Helvetica-Bold'
     )
     
     header_style = ParagraphStyle(
         'CustomHeader',
         parent=styles['Normal'],
-        fontSize=10,
+        fontSize=9,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003D5C')
+        textColor=colors.black
     )
     
     content = []
@@ -500,7 +519,7 @@ def generate_vault_statement():
     
     content.append(Paragraph("INVESTEC BANK LIMITED", title_style))
     content.append(Paragraph(config["bank_address"], header_style))
-    content.append(Paragraph(f"SWIFT: {config['swift_code']} | Registration: 1969/004763/06", header_style))
+    content.append(Paragraph(f"SWIFT: {config['swift_code']} | Registration: 1972/008905/07", header_style))
     content.append(Spacer(1, 30))
     
     content.append(Paragraph("VAULT ACCOUNT STATEMENT", title_style))
@@ -561,6 +580,19 @@ def generate_vault_statement():
     ]))
     
     content.append(history_table)
+    content.append(Spacer(1, 30))
+    
+    footer_style = ParagraphStyle(
+        'Footer',
+        parent=styles['Normal'],
+        fontSize=8,
+        alignment=TA_CENTER,
+        textColor=colors.grey
+    )
+    content.append(Paragraph(
+        "Investec Ltd Reg No 1972/008905/07. Licensed financial services and registered credit provider (NCRCP9).",
+        footer_style
+    ))
     
     doc.build(content)
     print(f"✅ Vault statement generated: {filename}")
@@ -577,19 +609,19 @@ def generate_hsbc_payment_statement(payment):
     title_style = ParagraphStyle(
         'CustomTitle',
         parent=styles['Heading1'],
-        fontSize=20,
+        fontSize=18,
         spaceAfter=20,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003D5C'),
+        textColor=colors.black,
         fontName='Helvetica-Bold'
     )
     
     header_style = ParagraphStyle(
         'CustomHeader',
         parent=styles['Normal'],
-        fontSize=10,
+        fontSize=9,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003D5C')
+        textColor=colors.black
     )
     
     section_style = ParagraphStyle(
@@ -597,7 +629,7 @@ def generate_hsbc_payment_statement(payment):
         parent=styles['Heading2'],
         fontSize=14,
         spaceAfter=12,
-        textColor=colors.HexColor('#003D5C')
+        textColor=colors.black
     )
     
     content = []
@@ -605,7 +637,7 @@ def generate_hsbc_payment_statement(payment):
     
     content.append(Paragraph("INVESTEC BANK LIMITED", title_style))
     content.append(Paragraph(config["bank_address"], header_style))
-    content.append(Paragraph(f"SWIFT: {config['swift_code']} | Registration: 1969/004763/06", header_style))
+    content.append(Paragraph(f"SWIFT: {config['swift_code']} | Registration: 1972/008905/07", header_style))
     content.append(Spacer(1, 30))
     
     content.append(Paragraph("PAYMENT CONFIRMATION STATEMENT", section_style))
@@ -684,8 +716,7 @@ def generate_hsbc_payment_statement(payment):
     )
     
     content.append(Paragraph(
-        "This document is generated electronically and is valid without signature. "
-        "For verification, contact Investec Bank Limited Treasury Operations.",
+        "Investec Ltd Reg No 1972/008905/07. Licensed financial services and registered credit provider (NCRCP9).",
         footer_style
     ))
     
