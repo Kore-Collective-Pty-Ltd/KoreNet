@@ -12,6 +12,7 @@ namespace Common.Fabric.Services
         Task<List<ReconciliationDiscrepancy>> GetUnreconciledItemsAsync(string category);
         Task<bool> MarkAsReconciledAsync(string transactionId, string reconciliationType);
         Task ScheduleReconciliationJobAsync(ReconciliationJobConfig config);
+        Task<bool> ReconcileAsync(string paymentId, decimal amount, string currency);
     }
 
     public class ReconciliationRequest

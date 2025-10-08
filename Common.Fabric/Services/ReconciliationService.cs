@@ -318,6 +318,29 @@ namespace Common.Fabric.Services
             };
         }
 
+        public async Task<bool> ReconcileAsync(string paymentId, decimal amount, string currency)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("reconcile_settlement", new
+                {
+                    paymentId,
+                    amount,
+                    currency
+                });
+
+                _logger.LogInformation("Reconciling settlement for payment {PaymentId}, amount {Amount} {Currency}",
+                    paymentId, amount, currency);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error reconciling settlement for payment {PaymentId}", paymentId);
+                return false;
+            }
+        }
+
         private class MockTransaction
         {
             public string Id { get; set; } = string.Empty;
