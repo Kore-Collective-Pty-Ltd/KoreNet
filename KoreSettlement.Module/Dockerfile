@@ -4,11 +4,11 @@ EXPOSE 5008
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["KoreSettlement.Module.csproj", "./"]
-COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-COPY ["../KoreRouter.Module/KoreRouter.Module.csproj", "KoreRouter.Module/"]
-COPY ["../KoreGuard.Module/KoreGuard.Module.csproj", "KoreGuard.Module/"]
-RUN dotnet restore "KoreSettlement.Module.csproj"
+COPY ["KoreSettlement.Module/KoreSettlement.Module.csproj", "KoreSettlement.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreRouter.Module/KoreRouter.Module.csproj", "KoreRouter.Module/"]
+COPY ["KoreGuard.Module/KoreGuard.Module.csproj", "KoreGuard.Module/"]
+RUN dotnet restore "KoreSettlement.Module/KoreSettlement.Module.csproj"
 COPY . .
 WORKDIR "/src/KoreSettlement.Module"
 RUN dotnet build "KoreSettlement.Module.csproj" -c Release -o /app/build
