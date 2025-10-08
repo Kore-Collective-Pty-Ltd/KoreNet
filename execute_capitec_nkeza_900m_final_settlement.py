@@ -6,7 +6,6 @@ Complete settlement workflow with dual LICK signatures, GL posting, mark-final, 
 
 import os
 import sys
-import base64
 import json
 import uuid
 import hmac
@@ -28,14 +27,7 @@ class CapitecNkeza900MFinalSettlement:
         self.transfer_id = str(uuid.uuid4())
         
         self.jwt_token = os.getenv("JWT_BEARER")
-        
-        lick_key_raw = os.getenv("JWT_SECRET")
-        if lick_key_raw and lick_key_raw.startswith('base64:'):
-            lick_key_raw = lick_key_raw[7:]
-            self.lick_key = base64.b64decode(lick_key_raw).decode('utf-8')
-        else:
-            self.lick_key = lick_key_raw
-        
+        self.lick_key = os.getenv("JWT_SECRET")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
         
         self.amount = 900000000.00
