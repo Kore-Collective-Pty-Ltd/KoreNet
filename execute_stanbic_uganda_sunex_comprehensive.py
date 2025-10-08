@@ -198,7 +198,7 @@ class StanbicUgandaSunexTransfer:
         
         settlement_data = {
             "paymentId": self.transfer_id,
-            "amount": self.amount,
+            "amount": int(self.amount),
             "currency": self.currency,
             "customerId": "REAL-SUNEX-LTD",
             "customerName": self.beneficiary["name"],

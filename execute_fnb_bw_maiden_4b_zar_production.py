@@ -997,7 +997,7 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
             "clientApps": ["KoreNetMobile", "KoreNetWeb", "KoreNetAPI"],
             "balanceUpdate": {
                 "account": self.beneficiary['account'],
-                "amount": self.amount,
+                "amount": int(self.amount),
                 "currency": self.currency,
                 "status": "AVAILABLE_SPENDABLE"
             }
@@ -1041,13 +1041,13 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         
         posting_data = {
             "vaultId": self.source_account,
-            "delta": self.amount,
+            "delta": int(self.amount),
             "transactionId": self.transfer_id,
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "fromVault": self.source_account,
             "toAccount": self.beneficiary['account'],
-            "amount": self.amount,
+            "amount": int(self.amount),
             "currency": self.currency,
             "postingType": "GENERAL_LEDGER_RECONCILIATION",
             "settlementStatus": "COMPLETED"
