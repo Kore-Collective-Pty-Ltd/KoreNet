@@ -5,9 +5,9 @@ EXPOSE 443
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["Morrison.Module.csproj", "./"]
-COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-COPY ["../Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["Morrison.Module/Morrison.Module.csproj", "Morrison.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 RUN dotnet restore "Morrison.Module/Morrison.Module.csproj"
 COPY . .
 WORKDIR "/src/Morrison.Module"
