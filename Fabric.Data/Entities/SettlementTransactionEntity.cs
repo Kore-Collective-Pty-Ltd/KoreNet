@@ -26,8 +26,7 @@ namespace Fabric.Data.Entities
         public bool GlPosted { get; set; }
 
         [Required]
-        [Column("amount")]
-        [Column(TypeName = "decimal(18,2)")]
+        [Column("amount", TypeName = "decimal(18,2)")]
         public decimal Amount { get; set; }
 
         [Required]
