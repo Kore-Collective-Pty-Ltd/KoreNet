@@ -1,25 +1,52 @@
 {
   "name": "korenet-universal-settlement",
   "version": "1.0.0",
-  "description": "KoreNet Universal Settlement Transfer Execution",
+  "description": "KoreNet Universal Settlement Transfer Execution and Ledger Watcher",
   "main": "execute-transfer.js",
   "scripts": {
     "transfer:mock": "node execute-transfer.js universal_settlement_gowthega_galaxy.json mock",
-    "transfer:live": "node execute-transfer.js universal_settlement_gowthega_galaxy.json live"
+    "transfer:live": "node execute-transfer.js universal_settlement_gowthega_galaxy.json live",
+    "ledger-watcher:start": "node ledger-watcher.js",
+    "ledger-watcher:dev": "NODE_ENV=development nodemon ledger-watcher.js",
+    "ledger-watcher:test": "jest",
+    "ledger-watcher:lint": "eslint ledger-watcher.js",
+    "ledger-watcher:docker-build": "docker build -t korenet/ledger-watcher:latest .",
+    "ledger-watcher:k8s-deploy": "kubectl apply -f k8s-ledger-watcher-complete.yaml",
+    "ledger-watcher:k8s-logs": "kubectl logs -f deployment/korenet-ledger-watcher -n korenet-ledger-watcher",
+    "test-connectivity": "node test-connectivity.js",
+    "test-service": "node test-service.js"
   },
   "keywords": [
     "korenet",
     "settlement",
+    "ledger",
+    "dual-posting",
+    "general-ledger",
+    "customer-balance",
     "pacs008",
     "iso20022",
-    "blockchain"
+    "blockchain",
+    "azure",
+    "kubernetes"
   ],
   "author": "KoreNet",
   "license": "PROPRIETARY",
   "dependencies": {
-    "node-fetch": "^2.7.0"
+    "@azure/identity": "^4.0.1",
+    "@azure/keyvault-secrets": "^4.7.0",
+    "axios": "^1.6.2",
+    "dotenv": "^16.6.1",
+    "node-fetch": "^2.7.0",
+    "prom-client": "^15.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.55.0",
+    "eslint-config-standard": "^17.1.0",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2"
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
   }
 }

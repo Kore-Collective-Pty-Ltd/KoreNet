@@ -14,7 +14,7 @@
         "system_status": {
           "status": "healthy",
           "timestamp": "2025-09-10T15:30:10.0380011Z",
-          "version": "4.5.3",
+          "version": "7.7.7",
           "environment": "Production"
         },
         "compliance_status": {
