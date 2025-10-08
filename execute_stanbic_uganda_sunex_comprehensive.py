@@ -241,8 +241,6 @@ class StanbicUgandaSunexTransfer:
         else:
             logger.warning(f"   ⚠ Vault rebind simulated (API unavailable)")
             return False
-
-        return signature
     
     def setup_pdf_styles(self):
         """Setup PDF styles for documents"""
