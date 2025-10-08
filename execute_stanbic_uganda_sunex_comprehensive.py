@@ -70,7 +70,7 @@ class StanbicUgandaSunexTransfer:
             "country": "US"
         }
         
-        self.lick_timestamp = int(dt.utcnow().timestamp())
+        self.lick_timestamp = int(dt.utcnow().timestamp() * 1000)
         self.lick_signature = self.generate_lick_signature()
     
     def generate_kore_id(self):
@@ -135,7 +135,7 @@ class StanbicUgandaSunexTransfer:
         if not self.lick_key:
             logger.warning("⚠️ No LICK HMAC key available")
         
-        self.lick_timestamp = int(dt.utcnow().timestamp())
+        self.lick_timestamp = int(dt.utcnow().timestamp() * 1000)
         self.lick_signature = self.generate_lick_signature()
     
     def canonicalize_json(self, json_str: str) -> str:
