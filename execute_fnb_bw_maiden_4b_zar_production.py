@@ -153,13 +153,19 @@ class FNBBWMaiden4BProductionTransfer:
             logger.error(f"❌ Failed to setup authentication: {e}")
             raise
     
+    def canonicalize_json(self, json_str: str) -> str:
+        """Canonicalize JSON to match server-side LickHmac.Canonicalize()"""
+        obj = json.loads(json_str)
+        return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
+    
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         try:
             if not self.lick_key:
                 logger.warning("LICK key not found, using fallback")
                 return "FALLBACK_LICK_SIGNATURE"
-            canonical_string = f"{body}\n{timestamp}"
+            canonical_body = self.canonicalize_json(body)
+            canonical_string = f"{canonical_body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode('utf-8'),
                 canonical_string.encode('utf-8'),
