@@ -18,7 +18,7 @@
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="9.0.9" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions" Version="9.0.9" />
     <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1" />
-    <PackageReference Include="Microsoft.AspNetCore.RateLimiting" Version="9.*" />
+    <PackageReference Include="Microsoft.AspNetCore.RateLimiting" Version="7.*" />
   </ItemGroup>
 
   <ItemGroup>
