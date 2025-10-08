@@ -41,8 +41,8 @@ korenet-api:
     className: "nginx"
     annotations:
       cert-manager.io/cluster-issuer: "akv-issuer"
-      deployment.timestamp: "2025-10-08T12:03:29Z"
-      deployment.trigger: "clientapps-controller-pr842"
+      deployment.timestamp: "2025-10-08T12:31:30Z"
+      deployment.trigger: "code-security-enabled-deployment"
     tls:
       - secretName: korenet-api-tls
         hosts:
