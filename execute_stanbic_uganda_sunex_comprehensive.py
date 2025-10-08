@@ -154,7 +154,7 @@ class StanbicUgandaSunexTransfer:
     
     def make_api_call(self, endpoint, payload, description):
         """Make actual API call with LICK authentication"""
-        timestamp = str(int(dt.utcnow().timestamp()))
+        timestamp = str(int(dt.utcnow().timestamp() * 1000))
         body = json.dumps(payload)
         
         # Generate LICK signature for API authentication

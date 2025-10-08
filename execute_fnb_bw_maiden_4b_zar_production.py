@@ -955,7 +955,7 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         }
     def make_api_call(self, endpoint, payload, description):
         """Make actual API call with LICK authentication"""
-        timestamp = str(int(dt.utcnow().timestamp()))
+        timestamp = str(int(dt.utcnow().timestamp() * 1000))
         body = json.dumps(payload)
         signature = self.generate_lick_signature(body, timestamp)
         
@@ -1089,7 +1089,7 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         logger.info("APPLYING LICK AUTHENTICATION FOR FINALIZATION")
         logger.info("=" * 80)
         
-        timestamp = str(int(dt.utcnow().timestamp()))
+        timestamp = str(int(dt.utcnow().timestamp() * 1000))
         body = json.dumps({
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,
