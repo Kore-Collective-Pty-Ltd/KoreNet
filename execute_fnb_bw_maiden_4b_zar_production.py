@@ -956,7 +956,7 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
     def make_api_call(self, endpoint, payload, description):
         """Make actual API call with LICK authentication"""
         timestamp = str(int(dt.utcnow().timestamp() * 1000))
-        body = json.dumps(payload)
+        body = json.dumps(payload, separators=(',', ':'))
         signature = self.generate_lick_signature(body, timestamp)
         
         headers = {
