@@ -134,13 +134,7 @@ class FNBBWMaiden4BProductionTransfer:
                 
                 try:
                     hmac_secret = client.get_secret("KORE-LICK-HMAC-KEY")
-                    hmac_key = hmac_secret.value
-                    
-                    if hmac_key.startswith('base64:'):
-                        hmac_key = hmac_key[7:]
-                        self.lick_key = base64.b64decode(hmac_key).decode('utf-8')
-                    else:
-                        self.lick_key = hmac_key
+                    self.lick_key = hmac_secret.value
                     logger.info("✅ LICK HMAC key retrieved from Azure Key Vault")
                 except Exception as hmac_error:
                     logger.warning(f"⚠️ Failed to fetch HMAC key from Key Vault: {hmac_error}")
@@ -159,13 +153,19 @@ class FNBBWMaiden4BProductionTransfer:
             logger.error(f"❌ Failed to setup authentication: {e}")
             raise
     
+    def canonicalize_json(self, json_str: str) -> str:
+        """Canonicalize JSON to match server-side LickHmac.Canonicalize()"""
+        obj = json.loads(json_str)
+        return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
+    
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         try:
             if not self.lick_key:
                 logger.warning("LICK key not found, using fallback")
                 return "FALLBACK_LICK_SIGNATURE"
-            canonical_string = f"{body}\n{timestamp}"
+            canonical_body = self.canonicalize_json(body)
+            canonical_string = f"{canonical_body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode('utf-8'),
                 canonical_string.encode('utf-8'),
@@ -961,8 +961,8 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         }
     def make_api_call(self, endpoint, payload, description):
         """Make actual API call with LICK authentication"""
-        timestamp = str(int(dt.utcnow().timestamp()))
-        body = json.dumps(payload)
+        timestamp = str(int(dt.utcnow().timestamp() * 1000))
+        body = json.dumps(payload, separators=(',', ':'))
         signature = self.generate_lick_signature(body, timestamp)
         
         headers = {
@@ -1003,7 +1003,7 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
             "clientApps": ["KoreNetMobile", "KoreNetWeb", "KoreNetAPI"],
             "balanceUpdate": {
                 "account": self.beneficiary['account'],
-                "amount": self.amount,
+                "amount": int(self.amount),
                 "currency": self.currency,
                 "status": "AVAILABLE_SPENDABLE"
             }
@@ -1047,13 +1047,13 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         
         posting_data = {
             "vaultId": self.source_account,
-            "delta": self.amount,
+            "delta": int(self.amount),
             "transactionId": self.transfer_id,
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "fromVault": self.source_account,
             "toAccount": self.beneficiary['account'],
-            "amount": self.amount,
+            "amount": int(self.amount),
             "currency": self.currency,
             "postingType": "GENERAL_LEDGER_RECONCILIATION",
             "settlementStatus": "COMPLETED"
@@ -1095,7 +1095,7 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         logger.info("APPLYING LICK AUTHENTICATION FOR FINALIZATION")
         logger.info("=" * 80)
         
-        timestamp = str(int(dt.utcnow().timestamp()))
+        timestamp = str(int(dt.utcnow().timestamp() * 1000))
         body = json.dumps({
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,
