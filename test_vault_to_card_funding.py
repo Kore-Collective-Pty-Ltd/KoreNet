@@ -120,24 +120,23 @@ def test_rollback_functionality():
 
 def check_rollback_api():
     print("\n" + "=" * 80)
-    print("🔧 CHECKING ROLLBACK API SERVICE")
+    print("🔧 CHECKING ROLLBACK GRPC SERVICE")
     print("=" * 80)
     
     try:
-        response = requests.get("http://localhost:5001/health", timeout=5)
+        import grpc
+        channel = grpc.insecure_channel('localhost:50051')
+        grpc.channel_ready_future(channel).result(timeout=5)
+        channel.close()
         
-        if response.status_code == 200:
-            result = response.json()
-            print(f"\n✅ Rollback API Service: {result.get('status', 'unknown')}")
-            print(f"   Service: {result.get('service', 'N/A')}")
-            return True
-        else:
-            print(f"\n⚠️  Rollback API returned status {response.status_code}")
-            return False
+        print(f"\n✅ Rollback gRPC Service: RUNNING")
+        print(f"   Service: localhost:50051")
+        print(f"   Protocol: gRPC")
+        return True
             
     except Exception as e:
-        print(f"\n⚠️  Rollback API not accessible: {str(e)}")
-        print(f"   Note: Rollback API should be started with:")
+        print(f"\n⚠️  Rollback gRPC Service not accessible: {str(e)}")
+        print(f"   Note: Rollback gRPC service should be started with:")
         print(f"   cd /home/ubuntu/repos/KoreNet/symbolic/rollback && python3 rollback_api.py &")
         return False
 
