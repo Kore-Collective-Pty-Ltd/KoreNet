@@ -40,22 +40,22 @@ INVESTEC_NOSTRO_CONFIG = {
 HSBC_PAYMENTS = [
     {
         "payment_id": "HSBC_HK_99M_USD_PAYMENT",
-        "amount": "USD 99,000,000.00",
-        "amount_numeric": 99000000.00,
+        "amount": "USD 99,009,999.00",
+        "amount_numeric": 99009999.00,
         "uetr": "0F3968F8-1165-4230-B644-173B039472B3",
         "description": "99 Million USD Payment to HSBC Hong Kong"
     },
     {
         "payment_id": "HSBC_HK_3B_USD_PAYMENT",
-        "amount": "USD 3,000,000,000.00",
-        "amount_numeric": 3000000000.00,
+        "amount": "USD 3,000,009,999.00",
+        "amount_numeric": 3000009999.00,
         "uetr": "D861FC21-FD76-41E8-98F5-C7F3A8CD8682",
         "description": "3 Billion USD Payment to HSBC Hong Kong"
     },
     {
         "payment_id": "HSBC_HK_16B_USD_PAYMENT",
-        "amount": "USD 16,000,000,000.00",
-        "amount_numeric": 16000000000.00,
+        "amount": "USD 16,000,909,999.00",
+        "amount_numeric": 16000909999.00,
         "uetr": "B4B4131C-6FF9-4FC8-8C92-043CDFE50E0F",
         "description": "16 Billion USD Payment to HSBC Hong Kong"
     }
