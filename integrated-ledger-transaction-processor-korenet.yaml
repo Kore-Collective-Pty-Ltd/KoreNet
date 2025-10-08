@@ -51,13 +51,11 @@ spec:
         - name: NODE_ENV
           value: "production"
         - name: KORENET_API_ENDPOINT
-          value: "https://korenet-api.bank.korenet.cloud"
+          value: "https://api.korenet.cloud"
         - name: KOREVAULT_SECURITY_ENDPOINT
-          value: "https://korevault-security.bank.korenet.cloud"
+          value: "https://api.korenet.cloud"
         - name: LIVINCI_PENDING_URL
           value: "https://api.korenet.cloud/v1/settlement/pending_for_post"
-        - name: WEBSOCKET_ENDPOINT
-          value: "wss://realtime.korenet.cloud/ledger-transactions"
         - name: AZURE_KEY_VAULT_URI
           value: "https://koreconfigsa.vault.azure.net/"
         - name: POLL_INTERVAL_MS
@@ -77,7 +75,7 @@ spec:
         - name: HIGH_VALUE_THRESHOLD_USD
           value: "10000"
         - name: ENABLE_REAL_TIME_PROCESSING
-          value: "true"
+          value: "false"
         - name: ENABLE_BATCH_OPTIMIZATION
           value: "true"
         - name: ENABLE_PREDICTIVE_QUEUING
@@ -193,10 +191,9 @@ data:
     TRANSACTION_BATCH_SIZE=50
     PROCESSING_TIMEOUT_MS=60000
     
-    KORENET_API_ENDPOINT=https://korenet-api.bank.korenet.cloud
-    KOREVAULT_SECURITY_ENDPOINT=https://korevault-security.bank.korenet.cloud
+    KORENET_API_ENDPOINT=https://api.korenet.cloud
+    KOREVAULT_SECURITY_ENDPOINT=https://api.korenet.cloud
     LIVINCI_PENDING_URL=https://api.korenet.cloud/v1/settlement/pending_for_post
-    WEBSOCKET_ENDPOINT=wss://realtime.korenet.cloud/ledger-transactions
     
     AZURE_KEY_VAULT_URI=https://koreconfigsa.vault.azure.net/
     
@@ -206,7 +203,7 @@ data:
     
     HIGH_VALUE_THRESHOLD_USD=10000
     
-    ENABLE_REAL_TIME_PROCESSING=true
+    ENABLE_REAL_TIME_PROCESSING=false
     ENABLE_BATCH_OPTIMIZATION=true
     ENABLE_PREDICTIVE_QUEUING=true
     
