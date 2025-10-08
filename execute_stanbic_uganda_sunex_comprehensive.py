@@ -182,7 +182,8 @@ class StanbicUgandaSunexTransfer:
         logger.info(f"LEDGER MERGE RECONCILIATION - {self.amount_label} USD")
         logger.info(f"={'=' * 80}")
         
-        logger.info(f"   ✓ Merging settlement ledger with account ****{self.beneficiary['account'][-4:]}")
+        masked_account = f"****{self.beneficiary['account'][-4:]}"
+        logger.info(f"   ✓ Merging settlement ledger with account {masked_account}")
         logger.info(f"   ✓ Reconciling balances and transactions")
         logger.info(f"   ✓ Closing temporary settlement ledger")
         logger.info(f"   ✓ Confirming account balance alignment")
@@ -220,7 +221,8 @@ class StanbicUgandaSunexTransfer:
         logger.info(f"BANK ACCOUNT REREGISTRATION - {self.amount_label} USD")
         logger.info(f"={'=' * 80}")
         
-        logger.info(f"   ✓ Reregistering account ****{self.beneficiary['account'][-4:]} with Stanbic Uganda")
+        masked_account = f"****{self.beneficiary['account'][-4:]}"
+        logger.info(f"   ✓ Reregistering account {masked_account} with Stanbic Uganda")
         logger.info(f"   ✓ Updating account profile with vault linkage")
         logger.info(f"   ✓ Establishing bidirectional sync protocols")
         logger.info(f"   ✓ Confirming SWIFT routing configuration")
