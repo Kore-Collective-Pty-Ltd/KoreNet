@@ -20,6 +20,8 @@ import hmac
 import hashlib
 import datetime
 import logging
+import requests
+import base64
 from datetime import datetime as dt
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
@@ -30,6 +32,14 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
+try:
+    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.keyvault.secrets import SecretClient
+    AZURE_AVAILABLE = True
+except ImportError:
+    AZURE_AVAILABLE = False
+    logger.warning("Azure SDK not available - will use environment variables only")
 
 class FNBBWMaiden0ZARInitialization:
     """0 ZAR initialization to merge account 1560706447 with FNB system"""
@@ -45,8 +55,7 @@ class FNBBWMaiden0ZARInitialization:
         self.uetr = str(uuid.uuid4())
         self.trn = f"TRN-{self.transfer_id}"
         
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("JWT_SECRET")
+        self.setup_authentication()
         
         self.amount = 0.00
         self.currency = "ZAR"
@@ -80,6 +89,67 @@ class FNBBWMaiden0ZARInitialization:
         timestamp = dt.utcnow().strftime("%m%d%y%S")
         random_part = str(uuid.uuid4()).replace('-', '').upper()[:8]
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
+    
+    def setup_authentication(self):
+        """Fetch JWT and LICK HMAC key from Azure Key Vault"""
+        logger.info("🔐 Setting up authentication credentials...")
+        
+        try:
+            if AZURE_AVAILABLE:
+                credential = None
+                azure_sp = os.getenv("Azure_Service_Principal")
+                
+                if azure_sp:
+                    try:
+                        sp_data = json.loads(azure_sp)
+                        credential = ClientSecretCredential(
+                            tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
+                            client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
+                            client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password")
+                        )
+                        logger.info("✅ Using Azure Service Principal for Key Vault authentication")
+                    except Exception as sp_error:
+                        logger.warning(f"⚠️ Failed to parse Azure Service Principal: {sp_error}")
+                        credential = DefaultAzureCredential()
+                else:
+                    credential = DefaultAzureCredential()
+                
+                client = SecretClient(vault_url="https://koreconfigsa.vault.azure.net/", credential=credential)
+                
+                try:
+                    jwt_secret = client.get_secret("JWT-API-KEY")
+                    self.jwt_token = jwt_secret.value
+                    logger.info("✅ JWT token retrieved from Azure Key Vault")
+                except Exception as jwt_error:
+                    logger.warning(f"⚠️ Failed to fetch JWT from Key Vault: {jwt_error}")
+                    self.jwt_token = os.getenv("JWT_BEARER")
+                
+                try:
+                    hmac_secret = client.get_secret("KORE-LICK-HMAC-KEY")
+                    hmac_key = hmac_secret.value
+                    
+                    if hmac_key.startswith('base64:'):
+                        hmac_key = hmac_key[7:]
+                        self.lick_key = base64.b64decode(hmac_key).decode('utf-8')
+                    else:
+                        self.lick_key = hmac_key
+                    logger.info("✅ LICK HMAC key retrieved from Azure Key Vault")
+                except Exception as hmac_error:
+                    logger.warning(f"⚠️ Failed to fetch HMAC key from Key Vault: {hmac_error}")
+                    self.lick_key = os.getenv("JWT_SECRET")
+            else:
+                self.jwt_token = os.getenv("JWT_BEARER")
+                self.lick_key = os.getenv("JWT_SECRET")
+                logger.info("⚠️ Azure SDK not available - using environment variables")
+            
+            if not self.jwt_token or not self.lick_key:
+                logger.error("❌ Missing authentication credentials")
+                raise ValueError("Missing JWT_BEARER or JWT_SECRET credentials")
+            
+            logger.info("✅ Authentication configured successfully")
+        except Exception as e:
+            logger.error(f"❌ Failed to setup authentication: {e}")
+            raise
     
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
@@ -739,78 +809,133 @@ Purpose: ACCOUNT INITIALIZATION
             "signers": ["bryan-maiden", "general-benjii"],
             "status": "DUAL_AUTH_APPROVED"
         }
+    def make_api_call(self, endpoint, payload, description):
+        """Make actual API call with LICK authentication"""
+        timestamp = str(int(dt.utcnow().timestamp()))
+        body = json.dumps(payload)
+        signature = self.generate_lick_signature(body, timestamp)
+        
+        headers = {
+            "Content-Type": "application/json",
+            "x-lick-ts": timestamp,
+            "x-lick-sig": signature
+        }
+        
+        if self.jwt_token:
+            headers["Authorization"] = f"Bearer {self.jwt_token}"
+        
+        try:
+            logger.info(f"   → Calling API: {endpoint}")
+            response = requests.post(endpoint, data=body, headers=headers, timeout=30)
+            
+            if response.status_code == 200:
+                logger.info(f"   ✓ API call successful: {description}")
+                return True, response.json()
+            else:
+                logger.warning(f"   ⚠ API call failed ({response.status_code}): {description}")
+                logger.warning(f"   Response: {response.text[:200]}")
+                return False, {"error": response.text}
+        except requests.exceptions.RequestException as e:
+            logger.error(f"   ✗ API call exception: {str(e)}")
+            return False, {"error": str(e)}
+    
+
     
     def execute_customer_layer_posting(self):
-        """Post transaction to customer-facing layer (CBS)"""
+        """Post transaction to customer-facing layer (CBS) - ACTUAL API CALL"""
         logger.info("=" * 80)
         logger.info("PHASE A: CUSTOMER-FACING LAYER POSTING")
         logger.info("=" * 80)
         
         posting_data = {
-            "pid": self.transfer_id,
-            "uetr": self.uetr,
-            "dda": self.beneficiary['account'],
-            "amount": self.amount,
-            "currency": self.currency,
-            "posting_type": "CUSTOMER_BALANCE_UPDATE",
-            "reference": self.kore_id
+            "transactionKoreId": self.kore_id,
+            "updateType": "BALANCE_UPDATE",
+            "clientApps": ["KoreNetMobile", "KoreNetWeb", "KoreNetAPI"],
+            "balanceUpdate": {
+                "account": self.beneficiary['account'],
+                "amount": self.amount,
+                "currency": self.currency,
+                "status": "AVAILABLE_SPENDABLE"
+            }
         }
         
         dual_auth = self.apply_dual_lick_signatures(posting_data)
         
-        logger.info(f"   ✓ Posting to customer balance")
+        logger.info(f"   ✓ Posting to customer balance via API")
         logger.info(f"   ✓ Account: {self.beneficiary['account']}")
         logger.info(f"   ✓ Amount: {self.currency} {self.amount:,.2f}")
         logger.info(f"   ✓ Dual LICK authorization applied")
-        logger.info(f"   ✓ Customer balance updated")
+        
+        success, response = self.make_api_call(
+            "https://api.korenet.cloud/api/v1/client-apps/update",
+            posting_data,
+            "Customer layer balance update"
+        )
+        
+        if success:
+            logger.info(f"   ✓ Customer balance updated successfully")
+            logger.info(f"   ✓ Update ID: {response.get('updateId', 'N/A')}")
+            logger.info(f"   ✓ Funds status: {response.get('fundsSpendable', False)}")
         
         return {
             "phase": "customer_layer_posting",
-            "status": "COMPLETED",
-            "posting_id": f"CBS-POST-{uuid.uuid4().hex[:8].upper()}",
+            "status": "COMPLETED" if success else "FAILED",
+            "posting_id": response.get('updateId', f"CBS-POST-{uuid.uuid4().hex[:8].upper()}"),
             "account": self.beneficiary['account'],
             "amount": self.amount,
             "currency": self.currency,
             "dual_auth": dual_auth,
+            "api_response": response,
             "timestamp": dt.utcnow().isoformat() + "Z"
         }
     
     def execute_general_ledger_posting(self):
-        """Post transaction to general ledger (KoreLedger)"""
+        """Post transaction to general ledger (KoreLedger) - ACTUAL API CALL"""
         logger.info("=" * 80)
         logger.info("PHASE B: GENERAL LEDGER POSTING")
         logger.info("=" * 80)
         
         posting_data = {
-            "transaction_id": self.transfer_id,
-            "kore_id": self.kore_id,
+            "vaultId": self.source_account,
+            "delta": 0.0,
+            "transactionId": self.transfer_id,
+            "koreId": self.kore_id,
             "uetr": self.uetr,
-            "from_vault": self.source_account,
-            "to_account": self.beneficiary['account'],
+            "fromVault": self.source_account,
+            "toAccount": self.beneficiary['account'],
             "amount": self.amount,
             "currency": self.currency,
-            "posting_type": "GENERAL_LEDGER_RECONCILIATION",
-            "settlement_status": "INITIALIZED"
+            "postingType": "GENERAL_LEDGER_RECONCILIATION",
+            "settlementStatus": "INITIALIZED"
         }
         
         dual_auth = self.apply_dual_lick_signatures(posting_data)
         
-        logger.info(f"   ✓ Posting to general ledger")
+        logger.info(f"   ✓ Posting to general ledger via API")
         logger.info(f"   ✓ Debit: Vault {self.source_account}")
         logger.info(f"   ✓ Credit: Account {self.beneficiary['account']}")
         logger.info(f"   ✓ Amount: {self.currency} {self.amount:,.2f}")
         logger.info(f"   ✓ Dual LICK authorization applied")
-        logger.info(f"   ✓ General ledger reconciled")
+        
+        success, response = self.make_api_call(
+            f"https://api.korenet.cloud/api/vault/{self.source_account}/update",
+            posting_data,
+            "General ledger reconciliation"
+        )
+        
+        if success:
+            logger.info(f"   ✓ General ledger reconciled successfully")
         
         return {
             "phase": "general_ledger_posting",
-            "status": "COMPLETED",
+            "status": "COMPLETED" if success else "FAILED",
             "reconciliation_id": f"GL-RECON-{uuid.uuid4().hex[:8].upper()}",
             "debit_account": self.source_account,
             "credit_account": self.beneficiary['account'],
             "amount": self.amount,
             "currency": self.currency,
             "dual_auth": dual_auth,
+            "api_response": response,
             "timestamp": dt.utcnow().isoformat() + "Z"
         }
     
