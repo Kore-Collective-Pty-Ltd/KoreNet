@@ -323,6 +323,14 @@
           "System.IO.Hashing": "8.0.0"
         }
       },
+      "Google.Api.CommonProtos": {
+        "type": "Transitive",
+        "resolved": "2.15.0",
+        "contentHash": "k+43CTEgMbT4C2JjcIJon3GvMNFJ3kLMjPTedOkXUAt0D5cFfrlee+M4oieueAVhbXktR89yoj5O/kVmC/AKJw==",
+        "dependencies": {
+          "Google.Protobuf": "[3.25.0, 4.0.0)"
+        }
+      },
       "Grpc.AspNetCore": {
         "type": "Transitive",
         "resolved": "2.71.0",
@@ -2521,6 +2529,16 @@
           "Newtonsoft.Json": "[13.0.3, )"
         }
       },
+      "korenet.data": {
+        "type": "Project",
+        "dependencies": {
+          "Fabric.Data": "[1.0.0, )",
+          "Google.Protobuf": "[3.*, )",
+          "Grpc.Net.Client": "[2.71.0, )",
+          "Microsoft.Extensions.Configuration": "[9.0.9, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[9.0.9, )"
+        }
+      },
       "korerouter.module": {
         "type": "Project",
         "dependencies": {
@@ -2539,6 +2557,7 @@
         "type": "Project",
         "dependencies": {
           "Common.Fabric": "[1.0.0, )",
+          "Google.Api.CommonProtos": "[2.15.0, )",
           "Google.Protobuf": "[3.25.1, )",
           "Grpc.AspNetCore": "[2.60.0, )",
           "Grpc.Tools": "[2.60.0, )",
