@@ -134,13 +134,7 @@ class FNBBWMaiden4BProductionTransfer:
                 
                 try:
                     hmac_secret = client.get_secret("KORE-LICK-HMAC-KEY")
-                    hmac_key = hmac_secret.value
-                    
-                    if hmac_key.startswith('base64:'):
-                        hmac_key = hmac_key[7:]
-                        self.lick_key = base64.b64decode(hmac_key).decode('utf-8')
-                    else:
-                        self.lick_key = hmac_key
+                    self.lick_key = hmac_secret.value
                     logger.info("✅ LICK HMAC key retrieved from Azure Key Vault")
                 except Exception as hmac_error:
                     logger.warning(f"⚠️ Failed to fetch HMAC key from Key Vault: {hmac_error}")
