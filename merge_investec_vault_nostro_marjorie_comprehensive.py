@@ -15,7 +15,7 @@ import uuid
 import requests
 from datetime import datetime
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -62,6 +62,7 @@ HSBC_PAYMENTS = [
 ]
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+LOGO_PATH = os.path.join(os.path.dirname(__file__), 'investec_branding', 'investec-000.png')
 
 def get_auth_headers():
     """Get production authentication headers"""
@@ -306,6 +307,11 @@ def generate_debit_note():
     content = []
     config = INVESTEC_NOSTRO_CONFIG
     
+    if os.path.exists(LOGO_PATH):
+        logo = Image(LOGO_PATH, width=2.5*inch, height=0.95*inch)
+        content.append(logo)
+        content.append(Spacer(1, 10))
+    
     total_amount = sum(payment['amount_numeric'] for payment in HSBC_PAYMENTS)
     
     content.append(Paragraph("INVESTEC BANK LIMITED", title_style))
@@ -405,6 +411,11 @@ def generate_remittance_advice():
     
     content = []
     config = INVESTEC_NOSTRO_CONFIG
+    
+    if os.path.exists(LOGO_PATH):
+        logo = Image(LOGO_PATH, width=2.5*inch, height=0.95*inch)
+        content.append(logo)
+        content.append(Spacer(1, 10))
     
     total_amount = sum(payment['amount_numeric'] for payment in HSBC_PAYMENTS)
     
@@ -512,6 +523,11 @@ def generate_vault_statement():
     
     content = []
     config = INVESTEC_NOSTRO_CONFIG
+    
+    if os.path.exists(LOGO_PATH):
+        logo = Image(LOGO_PATH, width=2.5*inch, height=0.95*inch)
+        content.append(logo)
+        content.append(Spacer(1, 10))
     
     total_debits = sum(payment['amount_numeric'] for payment in HSBC_PAYMENTS)
     opening_balance = 20000000000.00
@@ -634,6 +650,11 @@ def generate_hsbc_payment_statement(payment):
     
     content = []
     config = INVESTEC_NOSTRO_CONFIG
+    
+    if os.path.exists(LOGO_PATH):
+        logo = Image(LOGO_PATH, width=2.5*inch, height=0.95*inch)
+        content.append(logo)
+        content.append(Spacer(1, 10))
     
     content.append(Paragraph("INVESTEC BANK LIMITED", title_style))
     content.append(Paragraph(config["bank_address"], header_style))
