@@ -1,0 +1,23 @@
+# KoreNet Internal Hosts Configuration
+# Add this to your Windows hosts file: C:\Windows\System32\drivers\etc\hosts
+# You'll need Administrator privileges to edit this file
+
+# KoreNet Internal Infrastructure
+# Replace these IPs with actual internal IP addresses from your network admin
+
+# Core Banking APIs
+192.168.1.100    korenet-api.bank.korenet.cloud
+192.168.1.101    korevault-security.bank.korenet.cloud  
+192.168.1.102    korenow-performance.bank.korenet.cloud
+
+# External Integration APIs
+192.168.1.110    api.korenet.cloud
+
+# Monitoring and Alerting
+192.168.1.120    alertmgr.internal
+192.168.1.121    grafana.internal
+192.168.1.122    prometheus.internal
+
+# IMPORTANT: 
+# Contact your network administrator or KoreNet SRE team to get the correct IP addresses
+# These are placeholder IPs and will not work without proper configuration

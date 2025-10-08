@@ -214,9 +214,9 @@ def process_service(service_name):
             log_message(f"Service {service_name} already has 7.7.7 tag, skipping")
             return {'service': service_name, 'status': 'already_exists'}
         
-        if '4.5.2' in existing_tags:
-            log_message(f"Found 4.5.2 tag for {service_name}, retagging to 7.7.7")
-            return retag_image(service_name, '4.5.2')
+        if '7.7.7' in existing_tags:
+            log_message(f"Found 7.7.7 tag for {service_name}, retagging to 7.7.7")
+            return retag_image(service_name, '7.7.7')
         
         timestamp_tags = [tag for tag in existing_tags if tag.isdigit() and len(tag) == 10]
         if timestamp_tags:
