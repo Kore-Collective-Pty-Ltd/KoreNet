@@ -1,0 +1,121 @@
+{
+  "timestamp": "2025-10-08T11:57:59.009756Z",
+  "transfer_id": "PROD-4B-FC8851F4",
+  "kore_id": "KORE-TXN-10082559/7A0A-E05A",
+  "uetr": "ce82d41d-6a6a-4b93-b22e-187c18447fc1",
+  "amount": 4000000000.0,
+  "currency": "ZAR",
+  "source_account": "1560706447",
+  "beneficiary": {
+    "name": "BW MAIDEN",
+    "account": "63143136273",
+    "branch_code": "250655",
+    "bank": "FIRST NATIONAL BANK",
+    "swift": "FIRNZAJJ",
+    "account_type": "CHEQUE_ACCOUNT"
+  },
+  "settlement_path": [
+    "SARB_RTGS_Settlement",
+    "FNB_Common_Ledger",
+    "Named_Pool_Account",
+    "Beneficiary_Account_Credit",
+    "Account_Posting"
+  ],
+  "steps_completed": [
+    "sarb_rtgs_clearing",
+    "fnb_common_ledger",
+    "named_pool_withdrawal",
+    "beneficiary_credit",
+    "account_posting",
+    {
+      "step": "ledger_merge_reconciliation",
+      "timestamp": "2025-10-08T11:58:01.814533Z",
+      "status": "completed",
+      "amount_reconciled": 4000000000.0
+    },
+    {
+      "step": "system_sync_initialize",
+      "timestamp": "2025-10-08T11:58:01.815049Z",
+      "status": "completed",
+      "systems_synced": [
+        "KoreNet",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "FNB Core Banking",
+        "SARB RTGS"
+      ]
+    },
+    {
+      "step": "bank_reregistration",
+      "timestamp": "2025-10-08T11:58:01.815453Z",
+      "status": "completed"
+    }
+  ],
+  "customer_layer_posting": {
+    "phase": "customer_layer_posting",
+    "status": "FAILED",
+    "posting_id": "CBS-POST-961AE650",
+    "account": "63143136273",
+    "amount": 4000000000.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759924681",
+      "bryan_signature": "813338acc35e4a639020b4424ea0adf6f908b90c730cccdb51005f65c803e7d3",
+      "benjii_signature": "813338acc35e4a639020b4424ea0adf6f908b90c730cccdb51005f65c803e7d3",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "api_response": {
+      "error": "LICK authentication failed"
+    },
+    "timestamp": "2025-10-08T11:58:02.113510Z"
+  },
+  "general_ledger_posting": {
+    "phase": "general_ledger_posting",
+    "status": "FAILED",
+    "reconciliation_id": "GL-RECON-D705997B",
+    "debit_account": "1560706447",
+    "credit_account": "63143136273",
+    "amount": 4000000000.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759924682",
+      "bryan_signature": "893fc931020e94406e3fac6157daa9fe6c2ee3153f04c51340b1f3e005e71b2f",
+      "benjii_signature": "893fc931020e94406e3fac6157daa9fe6c2ee3153f04c51340b1f3e005e71b2f",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "api_response": {
+      "error": "LICK authentication failed"
+    },
+    "timestamp": "2025-10-08T11:58:02.367013Z"
+  },
+  "lick_authentication": {
+    "timestamp": "1759924682",
+    "signature": "c4769360374751d0bf2b98daff95cba83a309f668d03be0abf526264b6d42b57",
+    "body_hash": "0203e2d25857221c3566c869e1870bccc7e7f20292d99c01877ffbac1af7e3bf",
+    "status": "VERIFIED",
+    "manual_verification": "AUTHORIZED"
+  },
+  "generated_documents": [
+    "1_MT103_PACS008_Official_Confirmation",
+    "2_Payment_Deep_Root_Trace",
+    "3_Settlement_Deep_Root_Trace",
+    "4_Release_Notes",
+    "5_Settlement_Advice",
+    "6_MT910_Confirmation",
+    "7_ACK_Messages",
+    "8_Sender_Verifiable_Ledger",
+    "9_Receiver_Verifiable_Ledger",
+    "10_Fund_Location_Instructions",
+    "11_Settlement_Instructions"
+  ]
+}
