@@ -1,0 +1,32 @@
+🔍 FNB 4B RAND TRANSACTION FORENSIC ANALYSIS REPORT
+======================================================================
+
+EXECUTIVE SUMMARY
+--------------------
+Transaction Amount: R4,000,000,000.00
+Beneficiary: BW MAIDEN
+Risk Level: HIGH
+Recommendation: HOLD_FOR_MANUAL_REVIEW
+Manual Review Required: True
+Escalation Required: False
+
+KEY FINDINGS
+--------------------
+HIGH PRIORITY ALERTS:
+  • HIGH_RISK_TRANSACTION_DETECTED
+  • ESCALATING_PAYMENT_PATTERN
+
+RECOMMENDATIONS
+--------------------
+1. Conduct enhanced due diligence on beneficiary BW MAIDEN
+2. Verify legitimate business purpose for 4B Rand payment
+3. Request source of funds documentation
+4. Contact customer to confirm transaction authorization
+5. Investigate suspicious transaction patterns identified
+6. Complete SARB large transaction reporting within 15 days
+7. Document all investigative steps for regulatory compliance
+8. Set up ongoing monitoring for future transactions to this beneficiary
+9. Review and update transaction limits if necessary
+
+Report Generated: 2025-10-07T23:14:58.634160+00:00
+Report ID: FNB_4B_FORENSIC_1759878898
