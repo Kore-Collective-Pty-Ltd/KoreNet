@@ -27,7 +27,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos/google/type/money.proto" GrpcServices="None" />
     <Protobuf Include="Protos/koresettlement_enhanced.proto" GrpcServices="Server" ProtoRoot="Protos" />
     <Protobuf Include="Protos/korevaultdao.proto" GrpcServices="None" ProtoRoot="Protos" />
     <Protobuf Include="Protos/postpaymentreport.proto" GrpcServices="Server" ProtoRoot="Protos" />
