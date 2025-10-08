@@ -85,7 +85,7 @@ class StanbicUgandaSunexTransfer:
             canonical_string.encode('utf-8'),
             hashlib.sha256
         ).hexdigest()
-        
+        return signature
     
     def make_api_call(self, endpoint, payload, description):
         """Make actual API call with LICK authentication"""
