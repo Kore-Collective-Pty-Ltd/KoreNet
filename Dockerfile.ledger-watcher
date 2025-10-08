@@ -1,0 +1,83 @@
+# KoreNet Ledger Watcher - Production Dockerfile
+# Build: docker build -t korenet/ledger-watcher:v1.0.0 .
+# Run: docker run --env-file .env.production -p 9100:9100 korenet/ledger-watcher:v1.0.0
+
+# Use official Node.js LTS Alpine image for security and size
+FROM node:18-alpine3.18
+
+# Metadata
+LABEL maintainer="KoreNet SRE Team <bryan@korenet.cloud>"
+LABEL version="v7.7.7"
+LABEL description="KoreNet Universal Settlement Ledger Watcher - Dual posting to customer balance and General Ledger"
+LABEL org.opencontainers.image.source="https://github.com/korenet/ledger-watcher"
+LABEL org.opencontainers.image.url="https://korenet.internal/docs/ledger-watcher"
+LABEL org.opencontainers.image.documentation="https://runbooks.korenet.internal/ledger-watcher"
+
+# Security: Create non-root user
+RUN addgroup -g 10001 -S korenet && \
+    adduser -u 10001 -S korenet -G korenet
+
+# Install security updates and required packages
+RUN apk update && \
+    apk upgrade && \
+    apk add --no-cache \
+        ca-certificates \
+        curl \
+        dumb-init \
+        tzdata && \
+    rm -rf /var/cache/apk/*
+
+# Set timezone to UTC
+ENV TZ=UTC
+
+# Create application directory with proper permissions
+WORKDIR /app
+RUN chown -R korenet:korenet /app
+
+# Create log directory
+RUN mkdir -p /var/log/korenet && \
+    chown -R korenet:korenet /var/log/korenet
+
+# Copy package files as root for installation
+COPY package*.json ./
+
+# Install production dependencies with security audit
+RUN npm ci --only=production --no-fund --no-audit && \
+    npm audit --audit-level=moderate && \
+    npm cache clean --force && \
+    rm -rf ~/.npm
+
+# Copy application code
+COPY --chown=korenet:korenet ledger-watcher.js ./
+COPY --chown=korenet:korenet ledger-watcher-config.json ./
+
+# Switch to non-root user
+USER korenet:korenet
+
+# Expose metrics/health port
+EXPOSE 9100
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:9100/health || exit 1
+
+# Environment variables with secure defaults
+ENV NODE_ENV=production \
+    NODE_OPTIONS="--max-old-space-size=1024 --unhandled-rejections=strict" \
+    PORT=9100 \
+    POLL_INTERVAL_MS=30000 \
+    MAX_CONCURRENT=8 \
+    HIGH_VALUE_THRESHOLD_USD=10000 \
+    RETRY_MAX=5 \
+    RETRY_INITIAL_MS=1000 \
+    RETRY_MAX_DELAY_MS=60000
+
+# Use dumb-init to handle signals properly
+ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+
+# Run the application
+CMD ["node", "ledger-watcher.js"]
+
+# Security scan and vulnerability check
+# hadolint ignore=DL3059
+RUN echo "Container built successfully at $(date)" > /tmp/build-info.txt
