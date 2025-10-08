@@ -138,6 +138,11 @@ class StanbicUgandaSunexTransfer:
         self.lick_timestamp = int(dt.utcnow().timestamp())
         self.lick_signature = self.generate_lick_signature()
     
+    def canonicalize_json(self, json_str: str) -> str:
+        """Canonicalize JSON to match server-side LickHmac.Canonicalize()"""
+        obj = json.loads(json_str)
+        return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
+    
     def generate_lick_signature(self):
         """Generate LICK HMAC-SHA256 signature for authentication"""
         if not self.lick_key:
@@ -161,7 +166,8 @@ class StanbicUgandaSunexTransfer:
         if not self.lick_key:
             signature = "FALLBACK_LICK_SIGNATURE"
         else:
-            canonical_string = f"{body}\n{timestamp}"
+            canonical_body = self.canonicalize_json(body)
+            canonical_string = f"{canonical_body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode('utf-8'),
                 canonical_string.encode('utf-8'),
@@ -198,7 +204,7 @@ class StanbicUgandaSunexTransfer:
         
         settlement_data = {
             "paymentId": self.transfer_id,
-            "amount": self.amount,
+            "amount": int(self.amount),
             "currency": self.currency,
             "customerId": "REAL-SUNEX-LTD",
             "customerName": self.beneficiary["name"],
