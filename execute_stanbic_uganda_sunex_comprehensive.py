@@ -23,6 +23,13 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 
+try:
+    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.keyvault.secrets import SecretClient
+    AZURE_AVAILABLE = True
+except ImportError:
+    AZURE_AVAILABLE = False
+
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -42,8 +49,7 @@ class StanbicUgandaSunexTransfer:
         self.uetr = str(uuid.uuid4()).upper()
         self.trn = f"STANBIC-SUNEX-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
         
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("JWT_SECRET")
+        self.setup_authentication()
         
         self.currency = "USD"
         
@@ -72,6 +78,64 @@ class StanbicUgandaSunexTransfer:
         random_part = uuid.uuid4().hex[:4].upper()
         hash_part = uuid.uuid4().hex[:4].upper()
         return f"KORE-TXN-{date_part}/{random_part}-{hash_part}"
+    
+    def setup_authentication(self):
+        """Fetch JWT and LICK HMAC key from Azure Key Vault"""
+        logger.info("🔐 Setting up authentication credentials...")
+        
+        try:
+            if AZURE_AVAILABLE:
+                credential = None
+                azure_sp = os.getenv("Azure_Service_Principal")
+                
+                if azure_sp:
+                    try:
+                        sp_data = json.loads(azure_sp)
+                        credential = ClientSecretCredential(
+                            tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
+                            client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
+                            client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password")
+                        )
+                        logger.info("✅ Using Azure Service Principal for Key Vault authentication")
+                    except Exception as sp_error:
+                        logger.warning(f"⚠️ Failed to parse Azure Service Principal: {sp_error}")
+                        credential = DefaultAzureCredential()
+                else:
+                    credential = DefaultAzureCredential()
+                
+                client = SecretClient(vault_url="https://koreconfigsa.vault.azure.net/", credential=credential)
+                
+                try:
+                    jwt_secret = client.get_secret("JWT-API-KEY")
+                    self.jwt_token = jwt_secret.value
+                    logger.info("✅ JWT token retrieved from Azure Key Vault")
+                except Exception as jwt_error:
+                    logger.warning(f"⚠️ Failed to fetch JWT from Key Vault: {jwt_error}")
+                    self.jwt_token = os.getenv("JWT_BEARER")
+                
+                try:
+                    lick_secret = client.get_secret("KORE-LICK-HMAC-KEY")
+                    self.lick_key = lick_secret.value
+                    logger.info("✅ LICK HMAC key retrieved from Azure Key Vault")
+                except Exception as lick_error:
+                    logger.warning(f"⚠️ Failed to fetch LICK key from Key Vault: {lick_error}")
+                    self.lick_key = os.getenv("JWT_SECRET")
+            else:
+                logger.warning("⚠️ Azure SDK not available, using environment variables")
+                self.jwt_token = os.getenv("JWT_BEARER")
+                self.lick_key = os.getenv("JWT_SECRET")
+        except Exception as e:
+            logger.error(f"❌ Authentication setup failed: {e}")
+            self.jwt_token = os.getenv("JWT_BEARER")
+            self.lick_key = os.getenv("JWT_SECRET")
+        
+        if not self.jwt_token:
+            logger.warning("⚠️ No JWT token available")
+        if not self.lick_key:
+            logger.warning("⚠️ No LICK HMAC key available")
+        
+        self.lick_timestamp = int(dt.utcnow().timestamp())
+        self.lick_signature = self.generate_lick_signature()
     
     def generate_lick_signature(self):
         """Generate LICK HMAC-SHA256 signature for authentication"""
