@@ -182,7 +182,7 @@ class StanbicUgandaSunexTransfer:
         logger.info(f"LEDGER MERGE RECONCILIATION - {self.amount_label} USD")
         logger.info(f"={'=' * 80}")
         
-        logger.info(f"   ✓ Merging settlement ledger with account {self.beneficiary['account']}")
+        logger.info(f"   ✓ Merging settlement ledger with account ****{self.beneficiary['account'][-4:]}")
         logger.info(f"   ✓ Reconciling balances and transactions")
         logger.info(f"   ✓ Closing temporary settlement ledger")
         logger.info(f"   ✓ Confirming account balance alignment")
@@ -220,11 +220,11 @@ class StanbicUgandaSunexTransfer:
         logger.info(f"BANK ACCOUNT REREGISTRATION - {self.amount_label} USD")
         logger.info(f"={'=' * 80}")
         
-        logger.info(f"   ✓ Reregistering account {self.beneficiary['account']} with Stanbic Uganda")
+        logger.info(f"   ✓ Reregistering account ****{self.beneficiary['account'][-4:]} with Stanbic Uganda")
         logger.info(f"   ✓ Updating account profile with vault linkage")
         logger.info(f"   ✓ Establishing bidirectional sync protocols")
-        logger.info(f"   ✓ Confirming SWIFT routing configuration ({self.beneficiary['swift']})")
-        logger.info(f"   ✓ Confirming Citibank intermediary routing ({self.intermediary['swift']})")
+        logger.info(f"   ✓ Confirming SWIFT routing configuration")
+        logger.info(f"   ✓ Confirming Citibank intermediary routing")
         logger.info(f"   ✓ Activating T+0 immediate drawdown capability")
         
         logger.info(f"\n✅ Bank reregistration completed for {self.amount_label} USD\n")
