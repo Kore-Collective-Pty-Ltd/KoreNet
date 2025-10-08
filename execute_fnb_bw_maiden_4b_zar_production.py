@@ -153,13 +153,19 @@ class FNBBWMaiden4BProductionTransfer:
             logger.error(f"❌ Failed to setup authentication: {e}")
             raise
     
+    def canonicalize_json(self, json_str: str) -> str:
+        """Canonicalize JSON to match server-side LickHmac.Canonicalize()"""
+        obj = json.loads(json_str)
+        return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
+    
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         try:
             if not self.lick_key:
                 logger.warning("LICK key not found, using fallback")
                 return "FALLBACK_LICK_SIGNATURE"
-            canonical_string = f"{body}\n{timestamp}"
+            canonical_body = self.canonicalize_json(body)
+            canonical_string = f"{canonical_body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode('utf-8'),
                 canonical_string.encode('utf-8'),
@@ -997,7 +1003,7 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
             "clientApps": ["KoreNetMobile", "KoreNetWeb", "KoreNetAPI"],
             "balanceUpdate": {
                 "account": self.beneficiary['account'],
-                "amount": self.amount,
+                "amount": int(self.amount),
                 "currency": self.currency,
                 "status": "AVAILABLE_SPENDABLE"
             }
@@ -1041,13 +1047,13 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
         
         posting_data = {
             "vaultId": self.source_account,
-            "delta": self.amount,
+            "delta": int(self.amount),
             "transactionId": self.transfer_id,
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "fromVault": self.source_account,
             "toAccount": self.beneficiary['account'],
-            "amount": self.amount,
+            "amount": int(self.amount),
             "currency": self.currency,
             "postingType": "GENERAL_LEDGER_RECONCILIATION",
             "settlementStatus": "COMPLETED"
