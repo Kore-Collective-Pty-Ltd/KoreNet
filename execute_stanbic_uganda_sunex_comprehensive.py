@@ -7,6 +7,7 @@ Generates 33+ PDF documents (11 per transfer) with LICK authentication
 
 import os
 import sys
+import base64
 import json
 import logging
 import hashlib
@@ -115,7 +116,13 @@ class StanbicUgandaSunexTransfer:
                 
                 try:
                     lick_secret = client.get_secret("KORE-LICK-HMAC-KEY")
-                    self.lick_key = lick_secret.value
+                    hmac_key = lick_secret.value
+                    
+                    if hmac_key.startswith('base64:'):
+                        hmac_key = hmac_key[7:]
+                        self.lick_key = base64.b64decode(hmac_key).decode('utf-8')
+                    else:
+                        self.lick_key = hmac_key
                     logger.info("✅ LICK HMAC key retrieved from Azure Key Vault")
                 except Exception as lick_error:
                     logger.warning(f"⚠️ Failed to fetch LICK key from Key Vault: {lick_error}")
