@@ -54,8 +54,8 @@ HSBC_PAYMENTS = [
     },
     {
         "payment_id": "HSBC_HK_16B_USD_PAYMENT",
-        "amount": "USD 16,000,909,999.00",
-        "amount_numeric": 16000909999.00,
+        "amount": "USD 16,900,909,999.00",
+        "amount_numeric": 16900909999.00,
         "uetr": "B4B4131C-6FF9-4FC8-8C92-043CDFE50E0F",
         "description": "16 Billion USD Payment to HSBC Hong Kong"
     }
