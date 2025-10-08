@@ -88,6 +88,8 @@ temp/
 
 # Large data files
 *.json
+!ledger-watcher-config.json
+!package*.json
 *.xml
 data/
 migrations/
