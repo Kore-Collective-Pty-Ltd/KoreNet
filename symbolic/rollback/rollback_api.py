@@ -10,7 +10,7 @@ import asyncio
 import logging
 import json
 from datetime import datetime
-from symbolic.rollback.rollback_system import SymbolicRollbackSystem
+from rollback_system import SymbolicRollbackSystem
 
 logging.basicConfig(
     level=logging.INFO,
@@ -19,8 +19,8 @@ logging.basicConfig(
 logger = logging.getLogger("RollbackGrpcService")
 
 try:
-    from symbolic.rollback import rollback_pb2
-    from symbolic.rollback import rollback_pb2_grpc
+    import rollback_pb2
+    import rollback_pb2_grpc
 except ImportError:
     logger.warning("gRPC proto files not generated. Run: python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. symbolic/rollback/rollback.proto")
     import sys
