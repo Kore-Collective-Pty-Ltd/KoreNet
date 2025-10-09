@@ -24,7 +24,10 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Retrieving Investec nostro statement for account {AccountNumber}", request.AccountNumber);
+                var maskedAccount = request.AccountNumber.Length > 4 
+                    ? $"{new string('*', request.AccountNumber.Length - 4)}{request.AccountNumber.Substring(request.AccountNumber.Length - 4)}"
+                    : new string('*', request.AccountNumber.Length);
+                _logger.LogInformation("Retrieving Investec nostro statement for account {AccountNumber}", maskedAccount);
 
                 var response = await _nostroService.GetNostroStatementAsync(request);
 
