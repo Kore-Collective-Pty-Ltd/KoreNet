@@ -61,6 +61,9 @@ HSBC_PAYMENTS = [
     }
 ]
 
+SETTLEMENT_DATE = datetime(2025, 9, 10)
+GENERATION_DATE = datetime(2025, 9, 12)
+
 INVESTEC_OFFICER = {
     "name": "Jarret Geldenhuys",
     "email": "jarrett.geldenhuys@investec.com",
@@ -415,7 +418,7 @@ def generate_debit_note():
     
     debit_data = [
         ['Debit Note Number:', f'DN-{timestamp}'],
-        ['Date:', datetime.now().strftime('%d %B %Y')],
+        ['Date:', SETTLEMENT_DATE.strftime('%d %B %Y')],
         ['Account Number:', config['account_number']],
         ['Account Holder:', config['account_holder']],
         ['Vault ID:', config['vault_id']],
@@ -531,7 +534,7 @@ def generate_remittance_advice():
     
     remittance_data = [
         ['Remittance Reference:', f'REM-{timestamp}'],
-        ['Date:', datetime.now().strftime('%d %B %Y')],
+        ['Date:', SETTLEMENT_DATE.strftime('%d %B %Y')],
         ['From Account:', config['account_number']],
         ['Account Holder:', config['account_holder']],
         ['To Beneficiary:', 'HSBC Hong Kong'],
@@ -655,7 +658,7 @@ def generate_vault_statement():
     content.append(Spacer(1, 20))
     
     statement_data = [
-        ['Statement Period:', datetime.now().strftime('%B %Y')],
+        ['Statement Period:', SETTLEMENT_DATE.strftime('%B %Y')],
         ['Account Number:', config['account_number']],
         ['Account Holder:', config['account_holder']],
         ['Vault ID:', config['vault_id']],
@@ -689,7 +692,7 @@ def generate_vault_statement():
     for idx, payment in enumerate(HSBC_PAYMENTS, 1):
         balance -= payment['amount_numeric']
         transaction_history.append([
-            datetime.now().strftime('%d/%m/%Y'),
+            SETTLEMENT_DATE.strftime('%d/%m/%Y'),
             f"Payment to HSBC HK - {payment['payment_id']}",
             payment['amount'],
             '-',
@@ -789,7 +792,7 @@ def generate_hsbc_payment_statement(payment):
     content.append(Spacer(1, 20))
     
     payment_data = [
-        ['Statement Date:', datetime.now().strftime('%d %B %Y')],
+        ['Statement Date:', SETTLEMENT_DATE.strftime('%d %B %Y')],
         ['Statement Reference:', f'STMT-{timestamp}'],
         ['Payment ID:', payment['payment_id']],
         ['UETR:', payment['uetr']],
@@ -847,7 +850,7 @@ def generate_hsbc_payment_statement(payment):
     content.append(Paragraph("DIGITAL NOTARIZATION", section_style))
     content.append(Paragraph(
         f"This document has been digitally notarized and verified through KoreNet blockchain "
-        f"anchoring system. Verification hash: {datetime.now().strftime('%Y%m%d%H%M%S')}-{payment['payment_id']}",
+        f"anchoring system. Verification hash: {GENERATION_DATE.strftime('%Y%m%d%H%M%S')}-{payment['payment_id']}",
         styles['Normal']
     ))
     content.append(Spacer(1, 20))
