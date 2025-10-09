@@ -36,8 +36,10 @@
     "@azure/keyvault-secrets": "^4.7.0",
     "axios": "^1.6.2",
     "dotenv": "^16.6.1",
+    "express": "^4.19.2",
     "node-fetch": "^2.7.0",
-    "prom-client": "^15.0.0"
+    "prom-client": "^15.0.0",
+    "ws": "^8.14.2"
   },
   "devDependencies": {
     "eslint": "^8.55.0",
