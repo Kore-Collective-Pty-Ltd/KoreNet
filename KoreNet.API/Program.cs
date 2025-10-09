@@ -238,6 +238,8 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "Entry-to-Entry Infrastructure" };
         if (api.ActionDescriptor.RouteValues["controller"] == "QuantumDNS")
             return new[] { "Quantum DNS System" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "UserMigration")
+            return new[] { "User Migration Pipeline" };
 
         return new[] { api.ActionDescriptor.RouteValues["controller"] ?? "Default" };
     });
