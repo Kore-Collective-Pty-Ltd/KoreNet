@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package symbolic.rollback;
+
+service RollbackService {
+  rpc CreateRollbackPoint(CreateRollbackPointRequest) returns (RollbackPointResponse);
+  rpc ExecuteRollback(ExecuteRollbackRequest) returns (RollbackExecutionResponse);
+  rpc GetRollbackStatus(RollbackStatusRequest) returns (RollbackStatusResponse);
+}
+
+message CreateRollbackPointRequest {
+  string component = 1;
+  string version = 2;
+  string description = 3;
+  string state_data_json = 4;
+  repeated string dependencies = 5;
+}
+
+message RollbackPointResponse {
+  bool success = 1;
+  string rollback_id = 2;
+  string version = 3;
+  string description = 4;
+  string component = 5;
+  string timestamp = 6;
+  string state_hash = 7;
+  string verification_proof = 8;
+  string error_message = 9;
+}
+
+message ExecuteRollbackRequest {
+  string rollback_id = 1;
+  string rollback_type = 2;
+  bool verify = 3;
+}
+
+message RollbackExecutionResponse {
+  bool success = 1;
+  string rollback_id = 2;
+  int32 operations_executed = 3;
+  string message = 4;
+  string error_message = 5;
+}
+
+message RollbackStatusRequest {
+}
+
+message RollbackStatusResponse {
+  bool is_healthy = 1;
+  int32 total_rollback_points = 2;
+  int32 successful_rollbacks = 3;
+  int32 failed_rollbacks = 4;
+  string status_json = 5;
+  string error_message = 6;
+}
