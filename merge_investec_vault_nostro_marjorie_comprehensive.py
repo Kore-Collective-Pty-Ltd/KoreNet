@@ -61,6 +61,16 @@ HSBC_PAYMENTS = [
     }
 ]
 
+INVESTEC_OFFICER = {
+    "name": "Jarret Geldenhuys",
+    "email": "jarrett.geldenhuys@investec.com",
+    "phone": "+27 11 286 9481",
+    "title": "Vice President - Business Banking Central District",
+    "department": "Commercial Banking",
+    "address": "Investec Bank Limited, 100 Grayston Drive, Sandown, Sandton, 2196",
+    "website": "www.investec.com"
+}
+
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LOGO_PATH = os.path.join(os.path.dirname(__file__), 'investec_branding', 'investec-000.png')
 
@@ -275,6 +285,87 @@ def display_account_info():
     print(f"\n✅ Account Number (Local Bank ID): {config['account_number']}")
     return account_info
 
+def generate_officer_card_section(styles):
+    """Generate bank officer card section for documents"""
+    officer_data = [
+        ['BANK OFFICER', ''],
+        ['Name:', INVESTEC_OFFICER['name']],
+        ['Title:', INVESTEC_OFFICER['title']],
+        ['Email:', INVESTEC_OFFICER['email']],
+        ['Phone:', INVESTEC_OFFICER['phone']],
+        ['Department:', INVESTEC_OFFICER['department']]
+    ]
+    
+    officer_table = Table(officer_data, colWidths=[1.5*inch, 4.5*inch])
+    officer_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003d5c')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('BACKGROUND', (0, 1), (0, -1), colors.lightgrey),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 11),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 9),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    
+    return officer_table
+
+def generate_bank_stamp_section(styles):
+    """Generate bank stamp section for documents"""
+    stamp_style = ParagraphStyle(
+        'BankStamp',
+        parent=styles['Normal'],
+        fontSize=10,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor('#003d5c'),
+        fontName='Helvetica-Bold',
+        borderWidth=2,
+        borderColor=colors.HexColor('#003d5c'),
+        borderPadding=15,
+        spaceAfter=10
+    )
+    
+    stamp_text = f"""
+    <b>INVESTEC BANK LIMITED</b><br/>
+    <b>OFFICIAL BANK STAMP</b><br/>
+    Reg No: 1972/008905/07<br/>
+    SWIFT: {INVESTEC_NOSTRO_CONFIG['swift_code']}<br/>
+    Licensed FSP (NCRCP9)<br/>
+    Document Date: {datetime.now().strftime('%d %B %Y')}
+    """
+    
+    return Paragraph(stamp_text, stamp_style)
+
+def generate_signature_section(styles):
+    """Generate authorized signature section for documents"""
+    sig_data = [
+        ['AUTHORIZED SIGNATURE', ''],
+        ['', ''],
+        ['Signature:', '_' * 50],
+        ['Name:', INVESTEC_OFFICER['name']],
+        ['Title:', INVESTEC_OFFICER['title']],
+        ['Date:', datetime.now().strftime('%d %B %Y')],
+        ['', ''],
+        ['Capacity:', 'Authorized Bank Officer - Commercial Banking Division']
+    ]
+    
+    sig_table = Table(sig_data, colWidths=[1.5*inch, 4.5*inch])
+    sig_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003d5c')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 11),
+        ('FONTNAME', (0, 2), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 2), (-1, -1), 9),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    
+    return sig_table
+
 def generate_debit_note():
     """Generate debit note for the vault"""
     print("\n📄 GENERATING DEBIT NOTE")
@@ -363,6 +454,17 @@ def generate_debit_note():
         styles['Normal']
     ))
     content.append(Spacer(1, 30))
+    
+    content.append(Paragraph("BANK OFFICER DETAILS", styles['Heading2']))
+    content.append(Spacer(1, 10))
+    content.append(generate_officer_card_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_bank_stamp_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_signature_section(styles))
+    content.append(Spacer(1, 20))
     
     footer_style = ParagraphStyle(
         'Footer',
@@ -475,6 +577,17 @@ def generate_remittance_advice():
     
     content.append(breakdown_table)
     content.append(Spacer(1, 30))
+    
+    content.append(Paragraph("BANK OFFICER DETAILS", styles['Heading2']))
+    content.append(Spacer(1, 10))
+    content.append(generate_officer_card_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_bank_stamp_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_signature_section(styles))
+    content.append(Spacer(1, 20))
     
     footer_style = ParagraphStyle(
         'Footer',
@@ -597,6 +710,17 @@ def generate_vault_statement():
     
     content.append(history_table)
     content.append(Spacer(1, 30))
+    
+    content.append(Paragraph("BANK OFFICER DETAILS", styles['Heading2']))
+    content.append(Spacer(1, 10))
+    content.append(generate_officer_card_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_bank_stamp_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_signature_section(styles))
+    content.append(Spacer(1, 20))
     
     footer_style = ParagraphStyle(
         'Footer',
@@ -726,6 +850,17 @@ def generate_hsbc_payment_statement(payment):
         f"anchoring system. Verification hash: {datetime.now().strftime('%Y%m%d%H%M%S')}-{payment['payment_id']}",
         styles['Normal']
     ))
+    content.append(Spacer(1, 20))
+    
+    content.append(Paragraph("BANK OFFICER DETAILS", styles['Heading2']))
+    content.append(Spacer(1, 10))
+    content.append(generate_officer_card_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_bank_stamp_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_signature_section(styles))
     content.append(Spacer(1, 20))
     
     footer_style = ParagraphStyle(
