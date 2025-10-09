@@ -1,0 +1,32 @@
+{
+  "transaction": {
+    "from": "crypto-vault",
+    "to": "0x549eb9AA5A732AafA8f434A33fE8ca215EeFABd9",
+    "value": "0x8ac7230489e80000",
+    "gas": "0x5208",
+    "gasPrice": "0x6fc23ac00",
+    "nonce": "0x151",
+    "chainId": "0x1",
+    "data": "0x"
+  },
+  "signatures": {
+    "bryan_maiden": {
+      "signature": "BM_9b86742407bcfcfbb7ab3a0c4841cdf9",
+      "timestamp": 1760007337,
+      "approved": true
+    },
+    "general_benjii": {
+      "signature": "GB_232ecdabbde53c5359b9e53d431fca89",
+      "timestamp": 1760007337,
+      "approved": true
+    }
+  },
+  "transfer_metadata": {
+    "transfer_id": "ETH_TRANSFER_1760007337",
+    "amount_eth": 10.0,
+    "from_vault": "crypto-vault",
+    "to_address": "0x549eb9AA5A732AafA8f434A33fE8ca215EeFABd9",
+    "timestamp": "2025-10-09T10:55:37.524507",
+    "dual_auth_verified": true
+  }
+}
