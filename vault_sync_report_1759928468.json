@@ -1,0 +1,23 @@
+{
+  "sync_summary": {
+    "total_vaults": 2,
+    "successful": 0,
+    "skipped": 1,
+    "failed": 1
+  },
+  "sync_details": [
+    {
+      "vault_id": "INFINITY_MASTER_VAULT",
+      "status": "SKIPPED",
+      "reason": "Master vault does not sync with itself"
+    },
+    {
+      "vault_id": "1560706447",
+      "status": "FAILED",
+      "error": "",
+      "status_code": 404
+    }
+  ],
+  "broadcast_details": [],
+  "timestamp": "2025-10-08T13:01:08.076678"
+}
