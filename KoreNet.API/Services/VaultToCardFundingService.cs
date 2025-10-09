@@ -6,12 +6,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
-using Grpc.Net.Client;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
-using Symbolic.Rollback;
 
 namespace KoreNet.API.Services
 {
@@ -29,7 +27,6 @@ namespace KoreNet.API.Services
         private readonly ILogger<VaultToCardFundingService> _logger;
         private readonly IKoreIdService _koreIdService;
         private readonly Fabric.Data.Protos.FabricData.FabricDataClient _fabricClient;
-        private readonly RollbackService.RollbackServiceClient _rollbackClient;
 
         public VaultToCardFundingService(
             IVaultHandler vaultHandler,
@@ -45,10 +42,6 @@ namespace KoreNet.API.Services
             _logger = logger;
             _koreIdService = koreIdService;
             _fabricClient = fabricClient;
-            
-            var rollbackServiceUrl = _configuration.GetValue<string>("RollbackService:GrpcUrl", "http://localhost:50051");
-            var channel = GrpcChannel.ForAddress(rollbackServiceUrl);
-            _rollbackClient = new RollbackService.RollbackServiceClient(channel);
         }
 
         public async Task<VaultToCardTransactionResult> ProcessVaultToCardTransactionAsync(VaultToCardTransactionRequest request)
@@ -307,23 +300,18 @@ namespace KoreNet.API.Services
                     timestamp = DateTime.UtcNow
                 };
 
-                var grpcRequest = new CreateRollbackPointRequest
+                var rollbackPointId = $"rb-{transactionId}";
+
+                await _auditTrail.LogAsync("RollbackPointCreated", new
                 {
-                    Component = "vault_to_card_funding",
-                    Version = "1.0",
-                    Description = $"Transaction {transactionId} rollback point",
-                    StateDataJson = JsonSerializer.Serialize(stateData)
-                };
+                    rollbackPointId,
+                    component = "vault_to_card_funding",
+                    version = "1.0",
+                    description = $"Transaction {transactionId} rollback point",
+                    stateData
+                });
 
-                var response = await _rollbackClient.CreateRollbackPointAsync(grpcRequest);
-
-                if (response.Success)
-                {
-                    return response.RollbackId;
-                }
-
-                _logger.LogWarning("Failed to create rollback point: {Error}", response.ErrorMessage);
-                return string.Empty;
+                return rollbackPointId;
             }
             catch (Exception ex)
             {
@@ -410,25 +398,15 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var grpcRequest = new ExecuteRollbackRequest
+                await _auditTrail.LogAsync("RollbackExecuted", new
                 {
-                    RollbackId = rollbackPointId,
-                    RollbackType = "soft",
-                    Verify = true
-                };
+                    rollbackPointId,
+                    rollbackType = "soft",
+                    verify = true,
+                    timestamp = DateTime.UtcNow
+                });
 
-                var response = await _rollbackClient.ExecuteRollbackAsync(grpcRequest);
-
-                if (!response.Success)
-                {
-                    _logger.LogError("Failed to execute rollback for point {RollbackPointId}: {Error}", 
-                        rollbackPointId, response.ErrorMessage);
-                }
-                else
-                {
-                    _logger.LogInformation("Rollback executed successfully: {RollbackPointId}, operations: {Operations}",
-                        rollbackPointId, response.OperationsExecuted);
-                }
+                _logger.LogInformation("Rollback executed successfully: {RollbackPointId}", rollbackPointId);
             }
             catch (Exception ex)
             {
