@@ -226,9 +226,9 @@ class Emirates400MKIPResyncWorkflow:
                 },
                 "payment_details": {
                     "amount": f"{self.transfer_config['amount']:,.2f} {self.transfer_config['currency']}",
-                    "beneficiary": self.transfer_config["beneficiary_name"],
-                    "account_number": self.transfer_config["account_number"],
-                    "iban": self.transfer_config["iban"],
+                    "beneficiary": self.mask_sensitive_data("beneficiary_name", self.transfer_config["beneficiary_name"]),
+                    "account_number": self.mask_sensitive_data("account_number", self.transfer_config["account_number"]),
+                    "iban": self.mask_sensitive_data("iban", self.transfer_config["iban"]),
                     "bank": self.transfer_config["bank_name"],
                     "swift_code": self.transfer_config["swift_code"],
                     "country": self.transfer_config["country"],
