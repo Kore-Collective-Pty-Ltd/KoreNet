@@ -99,8 +99,8 @@ namespace KoreNet.API.Services
                         validationErrors = kycAmlValidation.ValidationErrors
                     });
 
-                    var duration = (DateTime.UtcNow - startTime).TotalSeconds;
-                    _metricsService.RecordMigrationCompleted(migrationId, false, duration);
+                    var failedDuration = (DateTime.UtcNow - startTime).TotalSeconds;
+                    _metricsService.RecordMigrationCompleted(migrationId, false, failedDuration);
 
                     await _emailService.SendMigrationFailedEmailAsync(request.Email, migrationId, "KYC/AML validation failed", ct);
 
