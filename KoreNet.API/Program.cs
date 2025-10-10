@@ -85,6 +85,7 @@ builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregati
 
 builder.Services.AddScoped<IULLRepository, ULLRepository>();
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
+builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
 builder.Services.AddScoped<ITwoPhaseTransactionHandler, TwoPhaseTransactionHandler>();
 
 builder.Services.AddScoped<IBondManagementService, BondManagementService>();
@@ -254,6 +255,7 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
+builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
