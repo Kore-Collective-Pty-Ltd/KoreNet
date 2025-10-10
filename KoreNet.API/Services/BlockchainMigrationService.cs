@@ -170,7 +170,9 @@ namespace KoreNet.API.Services
         VAULT_CREATED,
         BANK_ACCOUNTS_LINKED,
         MIGRATION_COMPLETED,
-        MIGRATION_FAILED
+        MIGRATION_FAILED,
+        MIGRATION_ROLLED_BACK,
+        COMPLIANCE_DOCUMENT_GENERATED
     }
 
     public class BlockchainAnchorResult
