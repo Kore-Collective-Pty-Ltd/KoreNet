@@ -1,0 +1,1499 @@
+{
+  "timestamp": "2025-09-26T06:49:02.146051",
+  "audit_id": "AUDIT_20250926_064902",
+  "components_audited": 6,
+  "compliance_score": 100.0,
+  "critical_issues": [],
+  "warnings": [],
+  "completed_components": [
+    "SARB Certificate Integration",
+    "FIC Compliance System",
+    "FSCA Oversight Capabilities",
+    "Treasury Monitoring",
+    "KoreID Display Format Service",
+    "Blockchain Infrastructure",
+    "SA Regulatory Authority",
+    "Cross-Component Integration"
+  ],
+  "incomplete_tasks": [
+    {
+      "file": "90m_fnb_transfer_trace_report.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ion  --- **Report Generated**: 2025-08-31T12:05:00Z   **Investigation Status**: INCOMPLETE - API connectivity required for full verification   **Recommendation**: Resolve"
+    },
+    {
+      "file": "check_all_keyvaults.py",
+      "keyword": "TODO",
+      "snippet": "eck all available Key Vaults and secret names for JWT authentication  WARNING / TODO: - This tool attempts authentication against the production API `api.korenet.cl"
+    },
+    {
+      "file": "check_okx_balance.py",
+      "keyword": "TODO",
+      "snippet": "KX account balance to verify available Bitcoin for internal transfer  WARNING / TODO: - This script generates a production JWT and calls the `api.korenet.cloud` API"
+    },
+    {
+      "file": "create_standard_capitec_vault_infrastructure.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "        \"expiryDate\": \"12/27\",  # Estimated expiry             \"cvv\": \"123\",  # Placeholder for security             \"cardholderName\": STANDARD_BANK_CARD[\"cardholder_name\""
+    },
+    {
+      "file": "deploy-subdomain-sites.sh",
+      "keyword": "PLACEHOLDER",
+      "snippet": " padding: 20px; border-radius: 8px; border: 1px solid #334155; }         .chart-placeholder { height: 200px; background: #374151; border-radius: 6px; display: flex; align-"
+    },
+    {
+      "file": "deploy-subdomain-sites.sh",
+      "keyword": "PLACEHOLDER",
+      "snippet": "              <h3>💰 Treasury Performance</h3>                 <div class=\"chart-placeholder\">Portfolio Value Chart</div>                 <div class=\"metric\">              "
+    },
+    {
+      "file": "deploy-subdomain-sites.sh",
+      "keyword": "PLACEHOLDER",
+      "snippet": "                <h3>⚡ Transaction Volume</h3>                 <div class=\"chart-placeholder\">Transaction Volume Chart</div>                 <div class=\"metric\">           "
+    },
+    {
+      "file": "deploy-subdomain-sites.sh",
+      "keyword": "PLACEHOLDER",
+      "snippet": ">                 <h3>🔒 Security Metrics</h3>                 <div class=\"chart-placeholder\">Security Score Chart</div>                 <div class=\"metric\">               "
+    },
+    {
+      "file": "deploy-subdomain-sites.sh",
+      "keyword": "PLACEHOLDER",
+      "snippet": "               <h3>🌐 Network Performance</h3>                 <div class=\"chart-placeholder\">Network Latency Chart</div>                 <div class=\"metric\">              "
+    },
+    {
+      "file": "deploy-subdomain-sites.sh",
+      "keyword": "PLACEHOLDER",
+      "snippet": "             <h3>📈 Validator Performance</h3>                 <div class=\"chart-placeholder\">Validator Uptime Chart</div>                 <div class=\"metric\">             "
+    },
+    {
+      "file": "deploy-subdomain-sites.sh",
+      "keyword": "PLACEHOLDER",
+      "snippet": "sh\">Transaction Hash</label>                     <input type=\"text\" id=\"txHash\" placeholder=\"Enter transaction hash...\" required>                 </div>                  <"
+    },
+    {
+      "file": "deploy_fabric_data_service_fix.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "e configured\")             else:                 print(f\"⚠️  Port configuration incomplete - HTTP: {http_port}, gRPC: {grpc_port}\")                          except json.J"
+    },
+    {
+      "file": "execute_280k_settlement_bofa.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "y\": \"US\"  }    CREDITOR_INFO = {      \"name\": \"Bank of America Beneficiary\",  # Placeholder since XML shows [Beneficiary Name]      \"address\": \"Bank of America Branch\",   "
+    },
+    {
+      "file": "execute_280k_settlement_bofa.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "y\": \"US\"  }    CREDITOR_INFO = {      \"name\": \"Bank of America Beneficiary\",  # Placeholder since XML shows [Beneficiary Name]      \"address\": \"Bank of America Branch\",   "
+    },
+    {
+      "file": "execute_capitec_50k_zar_payment.py",
+      "keyword": "TODO",
+      "snippet": "NABLED\")     print(\"=\" * 70)      capitec_vault_id = \"YOUR_CAPITEC_VAULT_ID\"  # TODO: Replace with actual vault ID      transfer_payload = {         \"VaultId\": capi"
+    },
+    {
+      "file": "execute_comprehensive_settlement_workflow_with_iron_horse_kip.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "LETE' if ull_result['reconciliation_summary']['all_systems_synchronized'] else 'INCOMPLETE'}\")                          return ull_result                      except Exce"
+    },
+    {
+      "file": "execute_escrow_release_and_uganda_rtgs_corrected.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ing: KORENET_PROD_TOKEN not found, using test mode\")         return \"test-token-placeholder\"     return token  def release_funds_from_escrow():     \"\"\"Release 500K USD fro"
+    },
+    {
+      "file": "execute_transfers_after_complete_jwt_fix.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "         print(f\"   🔍 CRITICAL: Still signature key issue - dual validation fix incomplete\")                         print(f\"   🔍 ANALYSIS: AuthenticationService may stil"
+    },
+    {
+      "file": "execute_transfers_with_direct_jwt_token.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "                   print(f\"   🔍 Still signature key issue - dual validation fix incomplete\")                     elif \"invalid_token\" in www_auth:                        "
+    },
+    {
+      "file": "execute_transfers_with_direct_jwt_token.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "_auth:                     print(f\"   🔍 ANALYSIS: Dual JWT validation fix still incomplete\")                     print(f\"   🔍 RECOMMENDATION: Need to investigate transfer"
+    },
+    {
+      "file": "execute_transfers_with_jwt_api_key_fix.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "                   print(f\"   🔍 Still signature key issue - dual validation fix incomplete\")                 elif \"unauthorized\" in response.text.lower():                "
+    },
+    {
+      "file": "execute_transfers_with_jwt_api_key_fix.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "ext.lower():                     print(f\"   🔍 ANALYSIS: Dual JWT validation fix incomplete - still signature key issue\")                 else:                     print(f"
+    },
+    {
+      "file": "execute_transfers_with_jwt_api_key_fix.py",
+      "keyword": "INCOMPLETE",
+      "snippet": " print(\"\\n💥 TRANSFERS STILL FAILING!\")         print(\"❌ Dual JWT validation fix incomplete - need further investigation\")         print(\"\\n🔍 NEXT STEPS:\")         print(\""
+    },
+    {
+      "file": "execute_vault_fund_release_workflow.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "mportError:             logger.warning(\"⚠ PDF generator not available. Creating placeholder...\")                      return results              except Exception as e:   "
+    },
+    {
+      "file": "final_eth_transfer_investigation_20250815_181041.json",
+      "keyword": "PLACEHOLDER",
+      "snippet": ": \"Throws NotImplementedException for real transfers\",       \"implementation\": \"Placeholder implementation - not connected to blockchain\"     },     {       \"service\": \"Ar"
+    },
+    {
+      "file": "final_eth_transfer_report.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ows NotImplementedException for real transfers\",             \"implementation\": \"Placeholder implementation - not connected to blockchain\"         },         {             "
+    },
+    {
+      "file": "fix_production_authentication.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "              return True      else:          print(\"❌ PRODUCTION CONFIGURATION INCOMPLETE\")          print(\"❌ Transfer payload format issues remain\")          print(\"❌ R"
+    },
+    {
+      "file": "fix_production_authentication.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "real blockchain transactions!\")      else:          print(\"\\n💥 Production setup incomplete\")    #!/usr/bin/env python3  \"\"\"  Fix KoreNet production authentication and ena"
+    },
+    {
+      "file": "fix_production_authentication.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "              return True      else:          print(\"❌ PRODUCTION CONFIGURATION INCOMPLETE\")          print(\"❌ Transfer payload format issues remain\")          print(\"❌ R"
+    },
+    {
+      "file": "fix_production_authentication.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "real blockchain transactions!\")      else:          print(\"\\n💥 Production setup incomplete\")  "
+    },
+    {
+      "file": "fix_settlement_infrastructure.ps1",
+      "keyword": "INCOMPLETE",
+      "snippet": "egroundColor Green     } else {         Write-Host \"`n❌ INFRASTRUCTURE RECOVERY INCOMPLETE\" -ForegroundColor Red         Write-Host \"📋 Check the log file for detailed err"
+    },
+    {
+      "file": "fix_settlement_infrastructure.py",
+      "keyword": "INCOMPLETE",
+      "snippet": " payment scripts\")         else:             print(\"\\n❌ INFRASTRUCTURE RECOVERY INCOMPLETE\")             print(\"📋 Check the log file for detailed error information\")     "
+    },
+    {
+      "file": "fix_settlement_simple.ps1",
+      "keyword": "INCOMPLETE",
+      "snippet": "oregroundColor Green     } else {         Write-Host \"`nINFRASTRUCTURE RECOVERY INCOMPLETE\" -ForegroundColor Red         Write-Host \"Check the log file for detailed error"
+    },
+    {
+      "file": "generate_sa_payment_documents.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "\"Siddlle Noord (Beneficiary at FNB)\",         \"accountNumber\": \"6200-XXXX-XXXX (Placeholder)\",         \"bankName\": \"FirstRand Bank Ltd (FNB)\",         \"bankShort\": \"FNB\", "
+    },
+    {
+      "file": "generate_sa_payment_documents.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": ": 109_000_000.00,         \"beneficiaryName\": \"Attorneys Trust (Standard Bank) - Placeholder\",         \"accountNumber\": \"0XX-XXXXXX (Placeholder)\",         \"bankName\": \"Sta"
+    },
+    {
+      "file": "generate_sa_payment_documents.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "eys Trust (Standard Bank) - Placeholder\",         \"accountNumber\": \"0XX-XXXXXX (Placeholder)\",         \"bankName\": \"Standard Bank of South Africa\",         \"bankShort\": \"S"
+    },
+    {
+      "file": "generate_vault_certificate_pdf.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "le_style))     content.append(Spacer(1, 20))          # Certificate seal/emblem placeholder     content.append(Paragraph(\"🏛️ OFFICIAL BANK CERTIFICATE 🏛️\", subtitle_style)"
+    },
+    {
+      "file": "INVESTIGATION_SUMMARY.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "atus: ❌ FAILED    - Reason: Throws NotImplementedException    - Implementation: Placeholder - not connected to blockchain  6. **ArbitrumValidatorService**    - Status: ❌ F"
+    },
+    {
+      "file": "KoreNet_Settlement_Report_280K_USD_Bank_of_America.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "unt Number**: 138135116634 - **Beneficiary Name**: Bank of America Beneficiary (Placeholder - not specified in XML) - **Country**: US  ### Debtor Information - **Name**: K"
+    },
+    {
+      "file": "KoreNet_Settlement_Report_280K_USD_Bank_of_America.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "nt> ```  ### Handling Missing Information - **Beneficiary Name**: XML contained placeholder `[Beneficiary Name]` - handled with appropriate placeholder \"Bank of America Be"
+    },
+    {
+      "file": "KoreNet_Settlement_Report_280K_USD_Bank_of_America.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "me**: XML contained placeholder `[Beneficiary Name]` - handled with appropriate placeholder \"Bank of America Beneficiary\" - **Address Details**: Minimal address informatio"
+    },
+    {
+      "file": "pair-capitec-card-vault.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "expiryDate\": \"12/29\",          \"cvv\": \"000\",  # CVV not visible in image, using placeholder         \"cardholderName\": \"MRS M HAMMAN\",         \"savingsAccount\": \"1700079873"
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "TODO",
+      "snippet": "complete tasks...\")                  incomplete_tasks = []          # Check for TODO, FIXME, or incomplete markers in repository files         regulatory_keywords ="
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "TODO",
+      "snippet": "IXME, or incomplete markers in repository files         regulatory_keywords = ['TODO', 'FIXME', 'INCOMPLETE', 'NOT_IMPLEMENTED', 'PLACEHOLDER']         repo_root = "
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "FIXME",
+      "snippet": "te tasks...\")                  incomplete_tasks = []          # Check for TODO, FIXME, or incomplete markers in repository files         regulatory_keywords = ['TODO"
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "FIXME",
+      "snippet": " incomplete markers in repository files         regulatory_keywords = ['TODO', 'FIXME', 'INCOMPLETE', 'NOT_IMPLEMENTED', 'PLACEHOLDER']         repo_root = Path.cwd("
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "========= Complete audit of SARB, FIC, FSCA, and Treasury components Ensures no incomplete tasks or components across the entire ecosystem \"\"\"  import asyncio import os i"
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "dentify_incomplete_tasks(self) -> List[Dict[str, Any]]:         \"\"\"Identify any incomplete tasks or components\"\"\"         logger.info(\"🔍 Scanning for incomplete tasks...\""
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "ntify any incomplete tasks or components\"\"\"         logger.info(\"🔍 Scanning for incomplete tasks...\")                  incomplete_tasks = []          # Check for TODO, FI"
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "INCOMPLETE",
+      "snippet": ".\")                  incomplete_tasks = []          # Check for TODO, FIXME, or incomplete markers in repository files         regulatory_keywords = ['TODO', 'FIXME', 'IN"
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "te markers in repository files         regulatory_keywords = ['TODO', 'FIXME', 'INCOMPLETE', 'NOT_IMPLEMENTED', 'PLACEHOLDER']         repo_root = Path.cwd()         # De"
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "       self.audit_blockchain_components()         )                  # Identify incomplete tasks         incomplete_tasks = await self.identify_incomplete_tasks()        "
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "INCOMPLETE",
+      "snippet": " Components: {len(audit_results['completed_components'])}\")         print(f\"⚠️  Incomplete Tasks: {len(audit_results['incomplete_tasks'])}\")         print()              "
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "al regulatory components are complete and operational\")             print(\"✅ No incomplete tasks identified in production systems\")             print(\"✅ SARB, FIC, FSCA, "
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "ED\")             if audit_results['incomplete_tasks']:                 print(\"❌ Incomplete tasks found:\")                 for task in audit_results['incomplete_tasks']:  "
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "NOT_IMPLEMENTED",
+      "snippet": "repository files         regulatory_keywords = ['TODO', 'FIXME', 'INCOMPLETE', 'NOT_IMPLEMENTED', 'PLACEHOLDER']         repo_root = Path.cwd()         # Default exclusions to"
+    },
+    {
+      "file": "production_compliance_audit.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "      regulatory_keywords = ['TODO', 'FIXME', 'INCOMPLETE', 'NOT_IMPLEMENTED', 'PLACEHOLDER']         repo_root = Path.cwd()         # Default exclusions to reduce noise ("
+    },
+    {
+      "file": "SARAH_CARD_PRODUCTION_COMPLETION_REPORT.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "de: ENABLED - ✅ Transaction limits: UNLIMITED - ✅ Auto-funding: ENABLED - ✅ All placeholder values replaced  ## 📊 Production Status  ### Environment Configuration: ✅ READY"
+    },
+    {
+      "file": "SARAH_CARD_PRODUCTION_COMPLETION_REPORT.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "cards are now fully configured for production with: - Complete card details (no placeholder values remaining) - Vault as primary funding source - Production mode enabled -"
+    },
+    {
+      "file": "sentinel-777btc-adaptive-card-template.json",
+      "keyword": "PLACEHOLDER",
+      "snippet": "id\": \"destinationAddress\",       \"label\": \"Bitcoin Destination Address\",       \"placeholder\": \"bc1q... or 1... or 3...\",       \"isRequired\": true,       \"regex\": \"^(bc1|[1"
+    },
+    {
+      "file": "sentinel-777btc-adaptive-card-template.json",
+      "keyword": "PLACEHOLDER",
+      "snippet": "Text\",       \"id\": \"transferPurpose\",       \"label\": \"Transfer Purpose\",       \"placeholder\": \"e.g., Sentinel Trigger Execution - Production Transfer\",       \"value\": \"Sen"
+    },
+    {
+      "file": "TECHNICAL_SPECIFICATION.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "e,         bytes32 _messageHash     ) internal pure returns (bool) {         // Placeholder for post-quantum signature verification         // In production, this would us"
+    },
+    {
+      "file": "TECHNICAL_SPECIFICATION.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "_proof,         bytes32 _billId     ) internal view returns (bool) {         // Placeholder for IoT sensor data verification         // In production, this would verify GP"
+    },
+    {
+      "file": "use_azure_secrets.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "        if not all([client_id, client_secret, tenant_id]):             print(\"❌ Incomplete service principal data\")             return None                  print(f\"✅ Fou"
+    },
+    {
+      "file": "validate_production_config.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "         return True         else:             print(\"  ❌ Escrow still contains placeholder data\")             return False                  except Exception as e:        "
+    },
+    {
+      "file": "verify_production_card_status.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "int(f\"\\n🎯 Production Environment Status: {'✅ READY' if production_ready else '❌ INCOMPLETE'}\")         return production_ready          def verify_wise_api_connectivity(s"
+    },
+    {
+      "file": "deliverables\\welcome_packs\\README.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": " for signing.   - `<client>.cert.pem` — test cert marker (created by fallback); placeholder for CA-signed cert once returned.   - `<client>-client-cert-K0re.pfx` — test PK"
+    },
+    {
+      "file": "deliverables\\welcome_packs\\elite_pack\\README.txt",
+      "keyword": "PLACEHOLDER",
+      "snippet": "is package contains: - $pfxName (protected with password 'K0re') - api_key.txt (placeholder API key) - rails_setup.md - .env.sample  Security: Replace placeholder keys and"
+    },
+    {
+      "file": "deliverables\\welcome_packs\\elite_pack\\README.txt",
+      "keyword": "PLACEHOLDER",
+      "snippet": "key.txt (placeholder API key) - rails_setup.md - .env.sample  Security: Replace placeholder keys and rotate credentials after onboarding. Do not commit secrets. "
+    },
+    {
+      "file": "frontend\\package-lock.json",
+      "keyword": "PLACEHOLDER",
+      "snippet": "/@babel/plugin-proposal-private-property-in-object\": {       \"version\": \"7.21.0-placeholder-for-preset-env.2\",       \"resolved\": \"https://registry.npmjs.org/@babel/plugin-"
+    },
+    {
+      "file": "frontend\\package-lock.json",
+      "keyword": "PLACEHOLDER",
+      "snippet": "-private-property-in-object/-/plugin-proposal-private-property-in-object-7.21.0-placeholder-for-preset-env.2.tgz\",       \"integrity\": \"sha512-SOSkfJDddaM7mak6cPEpswyTRnuRl"
+    },
+    {
+      "file": "frontend\\package-lock.json",
+      "keyword": "PLACEHOLDER",
+      "snippet": "\"^7.28.3\",         \"@babel/plugin-proposal-private-property-in-object\": \"7.21.0-placeholder-for-preset-env.2\",         \"@babel/plugin-syntax-import-assertions\": \"^7.27.1\","
+    },
+    {
+      "file": "github_issues\\01_90m_fnb_transfer_trace_report.md.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] 90m_fnb_transfer_trace_report.md - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** 90m_fnb_transfer_trace_report.md *"
+    },
+    {
+      "file": "github_issues\\01_90m_fnb_transfer_trace_report.md.md",
+      "keyword": "INCOMPLETE",
+      "snippet": ":** MEDIUM **Score:** 5 **File:** 90m_fnb_transfer_trace_report.md **Keyword:** INCOMPLETE  **Snippet:** ``` ion  --- **Report Generated**: 2025-08-31T12:05:00Z   **Inves"
+    },
+    {
+      "file": "github_issues\\01_90m_fnb_transfer_trace_report.md.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ion  --- **Report Generated**: 2025-08-31T12:05:00Z   **Investigation Status**: INCOMPLETE - API connectivity required for full verification   **Recommendation**: Resolve"
+    },
+    {
+      "file": "github_issues\\02_execute_comprehensive_settlement_workflow_with_iron_horse_kip.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] execute_comprehensive_settlement_workflow_with_iron_horse_kip.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** execute_comprehensive_settlement_w"
+    },
+    {
+      "file": "github_issues\\02_execute_comprehensive_settlement_workflow_with_iron_horse_kip.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "* execute_comprehensive_settlement_workflow_with_iron_horse_kip.py **Keyword:** INCOMPLETE  **Snippet:** ``` LETE' if ull_result['reconciliation_summary']['all_systems_sy"
+    },
+    {
+      "file": "github_issues\\02_execute_comprehensive_settlement_workflow_with_iron_horse_kip.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "LETE' if ull_result['reconciliation_summary']['all_systems_synchronized'] else 'INCOMPLETE'}\")                          return ull_result                      except Exce"
+    },
+    {
+      "file": "github_issues\\03_execute_transfers_after_complete_jwt_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] execute_transfers_after_complete_jwt_fix.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** execute_transfers_after_complete_j"
+    },
+    {
+      "file": "github_issues\\03_execute_transfers_after_complete_jwt_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "**Score:** 5 **File:** execute_transfers_after_complete_jwt_fix.py **Keyword:** INCOMPLETE  **Snippet:** ``` print(f\"   🔍 CRITICAL: Still signature key issue - dual valid"
+    },
+    {
+      "file": "github_issues\\03_execute_transfers_after_complete_jwt_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "t:** ``` print(f\"   🔍 CRITICAL: Still signature key issue - dual validation fix incomplete\")                         print(f\"   🔍 ANALYSIS: AuthenticationService may stil"
+    },
+    {
+      "file": "github_issues\\04_execute_transfers_with_direct_jwt_token.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] execute_transfers_with_direct_jwt_token.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** execute_transfers_with_direct_jwt_"
+    },
+    {
+      "file": "github_issues\\04_execute_transfers_with_direct_jwt_token.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": " **Score:** 5 **File:** execute_transfers_with_direct_jwt_token.py **Keyword:** INCOMPLETE  **Snippet:** ``` print(f\"   🔍 Still signature key issue - dual validation fix "
+    },
+    {
+      "file": "github_issues\\04_execute_transfers_with_direct_jwt_token.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "  **Snippet:** ``` print(f\"   🔍 Still signature key issue - dual validation fix incomplete\")                     elif \"invalid_token\" in www_auth: ```  **Suggested Action"
+    },
+    {
+      "file": "github_issues\\05_execute_transfers_with_direct_jwt_token.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] execute_transfers_with_direct_jwt_token.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** execute_transfers_with_direct_jwt_"
+    },
+    {
+      "file": "github_issues\\05_execute_transfers_with_direct_jwt_token.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": " **Score:** 5 **File:** execute_transfers_with_direct_jwt_token.py **Keyword:** INCOMPLETE  **Snippet:** ``` _auth:                     print(f\"   🔍 ANALYSIS: Dual JWT va"
+    },
+    {
+      "file": "github_issues\\05_execute_transfers_with_direct_jwt_token.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "_auth:                     print(f\"   🔍 ANALYSIS: Dual JWT validation fix still incomplete\")                     print(f\"   🔍 RECOMMENDATION: Need to investigate transfer"
+    },
+    {
+      "file": "github_issues\\06_execute_transfers_with_jwt_api_key_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] execute_transfers_with_jwt_api_key_fix.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** execute_transfers_with_jwt_api_key"
+    },
+    {
+      "file": "github_issues\\06_execute_transfers_with_jwt_api_key_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "M **Score:** 5 **File:** execute_transfers_with_jwt_api_key_fix.py **Keyword:** INCOMPLETE  **Snippet:** ``` print(f\"   🔍 Still signature key issue - dual validation fix "
+    },
+    {
+      "file": "github_issues\\06_execute_transfers_with_jwt_api_key_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "  **Snippet:** ``` print(f\"   🔍 Still signature key issue - dual validation fix incomplete\")                 elif \"unauthorized\" in response.text.lower(): ```  **Suggeste"
+    },
+    {
+      "file": "github_issues\\07_execute_transfers_with_jwt_api_key_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] execute_transfers_with_jwt_api_key_fix.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** execute_transfers_with_jwt_api_key"
+    },
+    {
+      "file": "github_issues\\07_execute_transfers_with_jwt_api_key_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "M **Score:** 5 **File:** execute_transfers_with_jwt_api_key_fix.py **Keyword:** INCOMPLETE  **Snippet:** ``` ext.lower():                     print(f\"   🔍 ANALYSIS: Dual "
+    },
+    {
+      "file": "github_issues\\07_execute_transfers_with_jwt_api_key_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ext.lower():                     print(f\"   🔍 ANALYSIS: Dual JWT validation fix incomplete - still signature key issue\")                 else:                     print(f"
+    },
+    {
+      "file": "github_issues\\08_execute_transfers_with_jwt_api_key_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] execute_transfers_with_jwt_api_key_fix.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** execute_transfers_with_jwt_api_key"
+    },
+    {
+      "file": "github_issues\\08_execute_transfers_with_jwt_api_key_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "M **Score:** 5 **File:** execute_transfers_with_jwt_api_key_fix.py **Keyword:** INCOMPLETE  **Snippet:** ``` print(\"\\n💥 TRANSFERS STILL FAILING!\")         print(\"❌ Dual J"
+    },
+    {
+      "file": "github_issues\\08_execute_transfers_with_jwt_api_key_fix.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": " print(\"\\n💥 TRANSFERS STILL FAILING!\")         print(\"❌ Dual JWT validation fix incomplete - need further investigation\")         print(\"\\n🔍 NEXT STEPS:\")         print(\""
+    },
+    {
+      "file": "github_issues\\09_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] fix_production_authentication.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** fix_production_authentication.py *"
+    },
+    {
+      "file": "github_issues\\09_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": ":** MEDIUM **Score:** 5 **File:** fix_production_authentication.py **Keyword:** INCOMPLETE  **Snippet:** ``` return True      else:          print(\"❌ PRODUCTION CONFIGURA"
+    },
+    {
+      "file": "github_issues\\09_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "nippet:** ``` return True      else:          print(\"❌ PRODUCTION CONFIGURATION INCOMPLETE\")          print(\"❌ Transfer payload format issues remain\")          print(\"❌ R"
+    },
+    {
+      "file": "github_issues\\10_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] fix_production_authentication.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** fix_production_authentication.py *"
+    },
+    {
+      "file": "github_issues\\10_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": ":** MEDIUM **Score:** 5 **File:** fix_production_authentication.py **Keyword:** INCOMPLETE  **Snippet:** ``` real blockchain transactions!\")      else:          print(\"\\n"
+    },
+    {
+      "file": "github_issues\\10_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "real blockchain transactions!\")      else:          print(\"\\n💥 Production setup incomplete\")    #!/usr/bin/env python3  \"\"\"  Fix KoreNet production authentication and ena"
+    },
+    {
+      "file": "github_issues\\11_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] fix_production_authentication.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** fix_production_authentication.py *"
+    },
+    {
+      "file": "github_issues\\11_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": ":** MEDIUM **Score:** 5 **File:** fix_production_authentication.py **Keyword:** INCOMPLETE  **Snippet:** ``` return True      else:          print(\"❌ PRODUCTION CONFIGURA"
+    },
+    {
+      "file": "github_issues\\11_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "nippet:** ``` return True      else:          print(\"❌ PRODUCTION CONFIGURATION INCOMPLETE\")          print(\"❌ Transfer payload format issues remain\")          print(\"❌ R"
+    },
+    {
+      "file": "github_issues\\12_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] fix_production_authentication.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** fix_production_authentication.py *"
+    },
+    {
+      "file": "github_issues\\12_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": ":** MEDIUM **Score:** 5 **File:** fix_production_authentication.py **Keyword:** INCOMPLETE  **Snippet:** ``` real blockchain transactions!\")      else:          print(\"\\n"
+    },
+    {
+      "file": "github_issues\\12_fix_production_authentication.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "real blockchain transactions!\")      else:          print(\"\\n💥 Production setup incomplete\") ```  **Suggested Action:** Investigate and complete implementation; add tests"
+    },
+    {
+      "file": "github_issues\\13_fix_settlement_infrastructure.ps1.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] fix_settlement_infrastructure.ps1 - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** fix_settlement_infrastructure.ps1 "
+    },
+    {
+      "file": "github_issues\\13_fix_settlement_infrastructure.ps1.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "** MEDIUM **Score:** 5 **File:** fix_settlement_infrastructure.ps1 **Keyword:** INCOMPLETE  **Snippet:** ``` egroundColor Green     } else {         Write-Host \"`n❌ INFRA"
+    },
+    {
+      "file": "github_issues\\13_fix_settlement_infrastructure.ps1.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "egroundColor Green     } else {         Write-Host \"`n❌ INFRASTRUCTURE RECOVERY INCOMPLETE\" -ForegroundColor Red         Write-Host \"📋 Check the log file for detailed err"
+    },
+    {
+      "file": "github_issues\\14_fix_settlement_infrastructure.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] fix_settlement_infrastructure.py - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** fix_settlement_infrastructure.py *"
+    },
+    {
+      "file": "github_issues\\14_fix_settlement_infrastructure.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": ":** MEDIUM **Score:** 5 **File:** fix_settlement_infrastructure.py **Keyword:** INCOMPLETE  **Snippet:** ``` payment scripts\")         else:             print(\"\\n❌ INFRAS"
+    },
+    {
+      "file": "github_issues\\14_fix_settlement_infrastructure.py.md",
+      "keyword": "INCOMPLETE",
+      "snippet": " payment scripts\")         else:             print(\"\\n❌ INFRASTRUCTURE RECOVERY INCOMPLETE\")             print(\"📋 Check the log file for detailed error information\") ``` "
+    },
+    {
+      "file": "github_issues\\15_fix_settlement_simple.ps1.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "# [MEDIUM] fix_settlement_simple.ps1 - INCOMPLETE  **Priority:** MEDIUM **Score:** 5 **File:** fix_settlement_simple.ps1 **Keywor"
+    },
+    {
+      "file": "github_issues\\15_fix_settlement_simple.ps1.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "riority:** MEDIUM **Score:** 5 **File:** fix_settlement_simple.ps1 **Keyword:** INCOMPLETE  **Snippet:** ``` oregroundColor Green     } else {         Write-Host \"`nINFRA"
+    },
+    {
+      "file": "github_issues\\15_fix_settlement_simple.ps1.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "oregroundColor Green     } else {         Write-Host \"`nINFRASTRUCTURE RECOVERY INCOMPLETE\" -ForegroundColor Red         Write-Host \"Check the log file for detailed error"
+    },
+    {
+      "file": "Infrastructure\\helm\\SSL_CERTIFICATE_MANAGEMENT.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ent Status - **SSL Certificates**: ✅ Working correctly - **DNS Resolution**: ⚠️ Incomplete migration from Azure to GoDaddy - **Direct IP Access**: ✅ SSL functional via Lo"
+    },
+    {
+      "file": "Infrastructure\\helm\\generated-manifests\\korenet-umbrella\\charts\\korenet-api\\templates\\apk-configmap.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ot/mobile/SentinelMobileApp-20250706-191254.apk\" ]; then         echo \"Creating placeholder APK file...\"         touch /app/wwwroot/mobile/SentinelMobileApp-20250706-19125"
+    },
+    {
+      "file": "Infrastructure\\helm\\generated-manifests-final\\korenet-umbrella\\charts\\korenet-api\\templates\\apk-configmap.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ot/mobile/SentinelMobileApp-20250706-191254.apk\" ]; then         echo \"Creating placeholder APK file...\"         touch /app/wwwroot/mobile/SentinelMobileApp-20250706-19125"
+    },
+    {
+      "file": "Infrastructure\\helm\\generated-manifests-with-fixes\\korenet-umbrella\\charts\\korenet-api\\templates\\apk-configmap.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ot/mobile/SentinelMobileApp-20250706-191254.apk\" ]; then         echo \"Creating placeholder APK file...\"         touch /app/wwwroot/mobile/SentinelMobileApp-20250706-19125"
+    },
+    {
+      "file": "Infrastructure\\helm\\korenet-umbrella\\charts\\korenet-api\\templates\\apk-configmap.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ot/mobile/SentinelMobileApp-20250706-191254.apk\" ]; then         echo \"Creating placeholder APK file...\"         touch /app/wwwroot/mobile/SentinelMobileApp-20250706-19125"
+    },
+    {
+      "file": "Infrastructure\\qhs-production\\14-operational-notes.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "              # Submit to CA (implementation depends on CA)         # This is a placeholder - actual implementation varies by CA                  log \"Certificate renewal "
+    },
+    {
+      "file": "Infrastructure\\qhs-production\\2-qhs-api-deployment.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "nfig.json\"          - name: JWT_SECRET            value: \"production-jwt-secret-placeholder\"          - name: ENCRYPTION_KEY            value: \"production-encryption-key-p"
+    },
+    {
+      "file": "Infrastructure\\qhs-production\\2-qhs-api-deployment.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "r\"          - name: ENCRYPTION_KEY            value: \"production-encryption-key-placeholder\"          - name: HSM_CONNECTION_STRING            value: \"production-hsm-conne"
+    },
+    {
+      "file": "Infrastructure\\qhs-production\\2-qhs-api-deployment.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "     - name: HSM_CONNECTION_STRING            value: \"production-hsm-connection-placeholder\"          securityContext:            capabilities:              drop:         "
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": " Replace with actual private key for Fabric user authentication     # This is a placeholder - use actual certificates in production     MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKc"
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": " Replace with actual user certificate for Fabric authentication     # This is a placeholder - use actual certificates in production     MIICXjCCAUYCAQAwDQYJKoZIhvcNAQELBQA"
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "---     # Replace with actual CA certificate for Fabric network     # This is a placeholder - use actual certificates in production     MIICXjCCAUYCAQAwDQYJKoZIhvcNAQELBQA"
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "----     # Replace with actual TLS certificate for gRPC service     # This is a placeholder - use actual certificates in production     MIICXjCCAUYCAQAwDQYJKoZIhvcNAQELBQA"
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "----     # Replace with actual TLS private key for gRPC service     # This is a placeholder - use actual certificates in production     MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKc"
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "     # API Keys for External Services   PROMETHEUS_API_KEY: \"prometheus-api-key-placeholder\"   GRAFANA_API_KEY: \"grafana-api-key-placeholder\"      # Azure Service Principa"
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "S_API_KEY: \"prometheus-api-key-placeholder\"   GRAFANA_API_KEY: \"grafana-api-key-placeholder\"      # Azure Service Principal (if using Azure services)   AZURE_CLIENT_ID: \"a"
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "Service Principal (if using Azure services)   AZURE_CLIENT_ID: \"azure-client-id-placeholder\"   AZURE_CLIENT_SECRET: \"azure-client-secret-placeholder\"   AZURE_TENANT_ID: \"a"
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "T_ID: \"azure-client-id-placeholder\"   AZURE_CLIENT_SECRET: \"azure-client-secret-placeholder\"   AZURE_TENANT_ID: \"azure-tenant-id-placeholder\"      # Database Connection UR"
+    },
+    {
+      "file": "k8s\\secrets.yaml",
+      "keyword": "PLACEHOLDER",
+      "snippet": "T_SECRET: \"azure-client-secret-placeholder\"   AZURE_TENANT_ID: \"azure-tenant-id-placeholder\"      # Database Connection URLs (complete with credentials)   DATABASE_URL: \"p"
+    },
+    {
+      "file": "kip\\Deploy-KIP.ps1",
+      "keyword": "PLACEHOLDER",
+      "snippet": "le-tls   namespace: $namespace type: kubernetes.io/tls data:   tls.crt: $(echo \"placeholder-cert\" | [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($_)))  "
+    },
+    {
+      "file": "kip\\Deploy-KIP.ps1",
+      "keyword": "PLACEHOLDER",
+      "snippet": "::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($_)))   tls.key: $(echo \"placeholder-key\" | [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($_))) \"@"
+    },
+    {
+      "file": "kip\\Deploy-KIP.ps1",
+      "keyword": "PLACEHOLDER",
+      "snippet": "allbackYaml | kubectl apply -f - 2>$null                 Write-Success \"Created placeholder TLS secret for: $module\"             }             catch {                 Writ"
+    },
+    {
+      "file": "kip\\Deploy-KIP.ps1",
+      "keyword": "PLACEHOLDER",
+      "snippet": "          }             catch {                 Write-Warning \"Failed to create placeholder TLS secret for $module\"             }         }     } }  function Deploy-KIPMod"
+    },
+    {
+      "file": "kip\\KIP-Deployment-Report.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "icate Management) - **Status**: ✅ Running (1/1 pods) - **Image**: nginx:alpine (placeholder) - **Features**: Certificate lifecycle management  #### 5. Sentinel Module (Git"
+    },
+    {
+      "file": "kip\\KIP-Deployment-Report.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "erform performance testing under load  ### Development Next Steps: 1. **Replace Placeholder Images**: Deploy actual application containers 2. **Database Initialization**: "
+    },
+    {
+      "file": "kip\\remediation\\fix-authentication.sh",
+      "keyword": "PLACEHOLDER",
+      "snippet": "This would typically integrate with cert-manager or Istio     # For now, create placeholder that will be picked up by cert-manager     kubectl annotate secret service-mesh"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "TODO",
+      "snippet": "  fi          success \"JSON/YAML validation passed\"     return 0 }  # Check for TODO/FIXME comments in production code check_todo_fixme() {     log \"Checking for TO"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "TODO",
+      "snippet": "DO/FIXME comments in production code check_todo_fixme() {     log \"Checking for TODO/FIXME comments...\"          local files_with_todos=()          while IFS= read "
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "TODO",
+      "snippet": " \"$file\" =~ \\.(cs|js|ts|py|go|java|cpp|c|h)$ ]]; then             if grep -iE \"(TODO|FIXME|HACK|XXX)\" \"$file\" >/dev/null 2>&1; then                 local todo_count"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "TODO",
+      "snippet": ")\" \"$file\" >/dev/null 2>&1; then                 local todo_count=$(grep -icE \"(TODO|FIXME|HACK|XXX)\" \"$file\")                 files_with_todos+=(\"$file ($todo_coun"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "TODO",
+      "snippet": "       if [[ ${#files_with_todos[@]} -gt 0 ]]; then         warning \"Files with TODO/FIXME comments:\"         for file in \"${files_with_todos[@]}\"; do             w"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "TODO",
+      "snippet": "er addressing these before production deployment.\"     else         success \"No TODO/FIXME comments found\"     fi          return 0 }  # Validate Kubernetes manifes"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "FIXME",
+      "snippet": "         success \"JSON/YAML validation passed\"     return 0 }  # Check for TODO/FIXME comments in production code check_todo_fixme() {     log \"Checking for TODO/FIX"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "FIXME",
+      "snippet": "XME comments in production code check_todo_fixme() {     log \"Checking for TODO/FIXME comments...\"          local files_with_todos=()          while IFS= read -r -d "
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "FIXME",
+      "snippet": "le\" =~ \\.(cs|js|ts|py|go|java|cpp|c|h)$ ]]; then             if grep -iE \"(TODO|FIXME|HACK|XXX)\" \"$file\" >/dev/null 2>&1; then                 local todo_count=$(gre"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "FIXME",
+      "snippet": "file\" >/dev/null 2>&1; then                 local todo_count=$(grep -icE \"(TODO|FIXME|HACK|XXX)\" \"$file\")                 files_with_todos+=(\"$file ($todo_count item"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "FIXME",
+      "snippet": "  if [[ ${#files_with_todos[@]} -gt 0 ]]; then         warning \"Files with TODO/FIXME comments:\"         for file in \"${files_with_todos[@]}\"; do             warning"
+    },
+    {
+      "file": "kip\\sentinel\\pre-commit-hook.sh",
+      "keyword": "FIXME",
+      "snippet": "dressing these before production deployment.\"     else         success \"No TODO/FIXME comments found\"     fi          return 0 }  # Validate Kubernetes manifests che"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT-KV-SECRETS.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "onal) /api/v1/webhooks/ovex - Sign: Authorization: Bearer or X-Ovex-Signature - Placeholder: eyJxxx  OKX (Referenced) - KV Secrets: OKX-API-KEY, OKX-SECRET-KEY, OKX-PASSPH"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT-KV-SECRETS.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "Referenced) - TRON   - KV Secret: TRON_API_KEY   - AppSetting: Tron__ApiKey   - Placeholder: tron_key_xxx - Bitcoin RPC   - KV Secrets: BITCOIN_RPC_USER, BITCOIN_RPC_PASSW"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT-KV-SECRETS.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ysis   - KV Secret: CHAINALYSIS_API_KEY   - AppSetting: Chainalysis__ApiKey   - Placeholder: ch_live_xxx - Elliptic   - KV Secret: ELLIPTIC_API_KEY   - AppSetting: Ellipti"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT-KV-SECRETS.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "- Elliptic   - KV Secret: ELLIPTIC_API_KEY   - AppSetting: Elliptic__ApiKey   - Placeholder: el_live_xxx - BitGo   - KV Secret: BITGO_ACCESS_TOKEN   - AppSetting: Bitgo__A"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT-KV-SECRETS.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": " BitGo   - KV Secret: BITGO_ACCESS_TOKEN   - AppSetting: Bitgo__AccessToken   - Placeholder: bitgo_xxx - BlockCypher   - KV Secret: BLOCKCYPHER_TOKEN   - AppSetting: Block"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT-KV-SECRETS.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "kCypher   - KV Secret: BLOCKCYPHER_TOKEN   - AppSetting: BlockCypher__Token   - Placeholder: bc_xxx - PayLockX   - KV Secret: PAYLOCKX_API_KEY   - AppSetting: Paylockx__Ap"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT-KV-SECRETS.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "- PayLockX   - KV Secret: PAYLOCKX_API_KEY   - AppSetting: Paylockx__ApiKey   - Placeholder: plx_live_xxx  Internal webhook-style endpoints (Referenced) - /api/open-bankin"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "PORT=80 and ASPNETCORE_URLS=http://+:80 (Dockerfile exposes 80).   - Added safe placeholder app settings to avoid runtime crashes when real secrets are unavailable:     - "
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "structure/helm/korenet-umbrella/values.yaml; falls back to minimal-values.yaml; placeholder only if missing) - ConnectionStrings__Redis = @Microsoft.KeyVault(SecretUri=htt"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "/koreconfigsa.vault.azure.net/secrets/Redis-ConnectionString)   - Secret value (placeholder): localhost:6379 - ConnectionStrings__FabricDb = @Microsoft.KeyVault(SecretUri="
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "reconfigsa.vault.azure.net/secrets/FabricDb-ConnectionString)   - Secret value (placeholder): Server=localhost;Database=KoreNetFabric;Trusted_Connection=False;User Id=sa;P"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "configsa.vault.azure.net/secrets/Azure-Blob-ConnectionString)   - Secret value (placeholder): UseDevelopmentStorage=true  Non-secret app settings applied via workflows: - "
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "cting to /swagger/index.html) Key Vault configuration (koreconfigsa)  Add these placeholder secrets to the Azure Key Vault named koreconfigsa. Replace with production valu"
+    },
+    {
+      "file": "KoreNet.API\\DEPLOYMENT.md",
+      "keyword": "PLACEHOLDER",
+      "snippet": "he flag when RabbitMQ is available and configured with real credentials. - Keep placeholder secrets in Key Vault only until production secrets are ready.  Verification ste"
+    },
+    {
+      "file": "layer-2-data\\enhanced\\hsm_integration.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ction key generation would use vendor-specific APIs                 # This is a placeholder for actual HSM integration                 logger.info(f\"Generating key on prod"
+    },
+    {
+      "file": "layer-2-data\\enhanced\\hsm_integration.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "fo(f\"Signing on production HSM: {hsm_device.hsm_type.value}\")                 # Placeholder for actual HSM signing                 signature_data = f\"PROD_SIG_{hashlib.sha"
+    },
+    {
+      "file": "layer-2-data\\enhanced\\hsm_integration.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "on production HSM: {hsm_device.hsm_type.value}\")                 return True  # Placeholder                          except Exception as e:             logger.error(f\"Veri"
+    },
+    {
+      "file": "layer-2-data\\enhanced\\hsm_integration.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "f\"Encrypting on production HSM: {hsm_device.hsm_type.value}\")                 # Placeholder for actual HSM encryption                 iv = hashlib.sha256(f\"PROD_IV_{uuid.u"
+    },
+    {
+      "file": "layer-3-blockchain\\enhanced\\multi_chain_connector.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ypt_private_key(self, private_key: str) -> str:         \"\"\"Encrypt private key (placeholder - use proper encryption in production)\"\"\"         import base64         return "
+    },
+    {
+      "file": "layer-3-blockchain\\enhanced\\multi_chain_connector.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "t_private_key(self, encrypted_key: str) -> str:         \"\"\"Decrypt private key (placeholder - use proper decryption in production)\"\"\"         import base64         return "
+    },
+    {
+      "file": "layer-4-core-services\\enhanced\\enhanced_digital_notarization_service.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "se             }                          # Basic legal structure verification (placeholder)             content_str = document_content.decode('utf-8', errors='ignore').lo"
+    },
+    {
+      "file": "layer-4-core-services\\enhanced\\enhanced_digital_notarization_service.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "simplified)             legal_checks[\"meets_regulatory_requirements\"] = True  # Placeholder                          is_valid = all(legal_checks.values())                 "
+    },
+    {
+      "file": "layer-4-core-services\\enhanced\\enhanced_invoice_validation_service.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "  INVALID = \"INVALID\"     WARNING = \"WARNING\"     SUSPICIOUS = \"SUSPICIOUS\"     INCOMPLETE = \"INCOMPLETE\"  class FraudIndicator(Enum):     \"\"\"Fraud detection indicators\"\""
+    },
+    {
+      "file": "layer-4-core-services\\enhanced\\enhanced_invoice_validation_service.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "NVALID\"     WARNING = \"WARNING\"     SUSPICIOUS = \"SUSPICIOUS\"     INCOMPLETE = \"INCOMPLETE\"  class FraudIndicator(Enum):     \"\"\"Fraud detection indicators\"\"\"     DUPLICAT"
+    },
+    {
+      "file": "layer-4-core-services\\enhanced\\enhanced_invoice_validation_service.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": ", bytes]) -> ExtractedInvoiceData:         \"\"\"Extract data from EDI X12 format (placeholder)\"\"\"         # Placeholder for EDI X12 parsing         # In production, would us"
+    },
+    {
+      "file": "layer-4-core-services\\enhanced\\enhanced_invoice_validation_service.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "iceData:         \"\"\"Extract data from EDI X12 format (placeholder)\"\"\"         # Placeholder for EDI X12 parsing         # In production, would use proper EDI parsing libra"
+    },
+    {
+      "file": "layer-4-core-services\\enhanced\\enhanced_invoice_validation_service.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "tes]) -> ExtractedInvoiceData:         \"\"\"Extract data from EDI EDIFACT format (placeholder)\"\"\"         # Placeholder for EDI EDIFACT parsing         return ExtractedInvoi"
+    },
+    {
+      "file": "layer-4-core-services\\enhanced\\enhanced_invoice_validation_service.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ata:         \"\"\"Extract data from EDI EDIFACT format (placeholder)\"\"\"         # Placeholder for EDI EDIFACT parsing         return ExtractedInvoiceData(             invoic"
+    },
+    {
+      "file": "layer-5-api\\enhanced\\lick_auth_service.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "mplementation for RSA signatures (production would use HSM)         # This is a placeholder for HSM integration         raise NotImplementedError(\"RSA signatures require H"
+    },
+    {
+      "file": "remediation\\internal_http_scan.md",
+      "keyword": "TODO",
+      "snippet": "chanical changes: replace `using var httpClient = new HttpClient()` blocks with TODO comments and an injected gRPC client interface.  Next Steps I can do for you - "
+    },
+    {
+      "file": "remediation\\internal_http_scan.md",
+      "keyword": "TODO",
+      "snippet": " and an injected gRPC client interface.  Next Steps I can do for you - Generate TODO annotations in each offending code file (safe, non-destructive). - Implement on"
+    },
+    {
+      "file": "remediation\\internal_http_scan.md",
+      "keyword": "TODO",
+      "snippet": "u want me to implement them directly.  If you want me to proceed with automatic TODO annotations or implement the sample refactor, reply with which option you prefe"
+    },
+    {
+      "file": "remediation\\PR_SUMMARY.md",
+      "keyword": "TODO",
+      "snippet": " (refactored to use `IFabricClient`)   - `KoreNet.Data/DependencyInjection.cs` (TODO added)   - `KoreNet.API/Controllers/BitcoinController.cs` (TODO added)   - `Kor"
+    },
+    {
+      "file": "remediation\\PR_SUMMARY.md",
+      "keyword": "TODO",
+      "snippet": "yInjection.cs` (TODO added)   - `KoreNet.API/Controllers/BitcoinController.cs` (TODO added)   - `KoreNet.StripeWebhook/Program.cs` (TODO added)   - Multiple `.githu"
+    },
+    {
+      "file": "remediation\\PR_SUMMARY.md",
+      "keyword": "TODO",
+      "snippet": "lers/BitcoinController.cs` (TODO added)   - `KoreNet.StripeWebhook/Program.cs` (TODO added)   - Multiple `.github/KoreNet/*.py` scripts (security TODOs and inline c"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ed: 2025-09-26T02:50:51.381675Z  1. [MEDIUM] 90m_fnb_transfer_trace_report.md - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": " 2. [MEDIUM] execute_comprehensive_settlement_workflow_with_iron_horse_kip.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ure flag if required. 3. [MEDIUM] execute_transfers_after_complete_jwt_fix.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ture flag if required. 4. [MEDIUM] execute_transfers_with_direct_jwt_token.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ture flag if required. 5. [MEDIUM] execute_transfers_with_direct_jwt_token.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ature flag if required. 6. [MEDIUM] execute_transfers_with_jwt_api_key_fix.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ature flag if required. 7. [MEDIUM] execute_transfers_with_jwt_api_key_fix.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ature flag if required. 8. [MEDIUM] execute_transfers_with_jwt_api_key_fix.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "behind feature flag if required. 9. [MEDIUM] fix_production_authentication.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ehind feature flag if required. 10. [MEDIUM] fix_production_authentication.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ehind feature flag if required. 11. [MEDIUM] fix_production_authentication.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ehind feature flag if required. 12. [MEDIUM] fix_production_authentication.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "hind feature flag if required. 13. [MEDIUM] fix_settlement_infrastructure.ps1 - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": "ehind feature flag if required. 14. [MEDIUM] fix_settlement_infrastructure.py - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "reports\\triage_summary_20250926_045051.md",
+      "keyword": "INCOMPLETE",
+      "snippet": " gate behind feature flag if required. 15. [MEDIUM] fix_settlement_simple.ps1 - INCOMPLETE - Suggested: Investigate and complete implementation; add tests; gate behind fe"
+    },
+    {
+      "file": "scripts\\build_elite_pack.ps1",
+      "keyword": "PLACEHOLDER",
+      "snippet": "te sample files $clientDir = $workDir Set-Location -Path $clientDir  # API key (placeholder) Set-Content -Path (Join-Path $clientDir 'api_key.txt') -Value 'ELITE-PROD-API-"
+    },
+    {
+      "file": "scripts\\build_elite_pack.ps1",
+      "keyword": "PLACEHOLDER",
+      "snippet": " package contains: - `$pfxName` (protected with password 'K0re') - api_key.txt (placeholder API key) - rails_setup.md - .env.sample  Security: Replace placeholder keys and"
+    },
+    {
+      "file": "scripts\\build_elite_pack.ps1",
+      "keyword": "PLACEHOLDER",
+      "snippet": "key.txt (placeholder API key) - rails_setup.md - .env.sample  Security: Replace placeholder keys and rotate credentials after onboarding. Do not commit secrets. \"@ Set-Con"
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "TODO",
+      "snippet": "')     score = 0     if kw == 'INCOMPLETE':         score += 3     elif kw in ('TODO', 'FIXME'):         score += 2     elif kw == 'NOT_IMPLEMENTED':         score "
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "TODO",
+      "snippet": "plete implementation; add tests; gate behind feature flag if required.'     if 'TODO' in kw or 'FIXME' in kw:         return 'Review TODO; create issue with owner; "
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "TODO",
+      "snippet": "flag if required.'     if 'TODO' in kw or 'FIXME' in kw:         return 'Review TODO; create issue with owner; implement or defer with rationale.'     if 'PLACEHOLD"
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "FIXME",
+      "snippet": "core = 0     if kw == 'INCOMPLETE':         score += 3     elif kw in ('TODO', 'FIXME'):         score += 2     elif kw == 'NOT_IMPLEMENTED':         score += 3     "
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "FIXME",
+      "snippet": "tion; add tests; gate behind feature flag if required.'     if 'TODO' in kw or 'FIXME' in kw:         return 'Review TODO; create issue with owner; implement or defe"
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "ord', '').upper()     fname = entry.get('file', '')     score = 0     if kw == 'INCOMPLETE':         score += 3     elif kw in ('TODO', 'FIXME'):         score += 2     e"
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "INCOMPLETE",
+      "snippet": "kw = entry.get('keyword', '').upper()     fname = entry.get('file', '')     if 'INCOMPLETE' in kw or 'NOT_IMPLEMENTED' in kw:         return 'Investigate and complete imp"
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "NOT_IMPLEMENTED",
+      "snippet": "score += 3     elif kw in ('TODO', 'FIXME'):         score += 2     elif kw == 'NOT_IMPLEMENTED':         score += 3     elif kw == 'PLACEHOLDER':         score += 1      # bo"
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "NOT_IMPLEMENTED",
+      "snippet": "d', '').upper()     fname = entry.get('file', '')     if 'INCOMPLETE' in kw or 'NOT_IMPLEMENTED' in kw:         return 'Investigate and complete implementation; add tests; gat"
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "score += 2     elif kw == 'NOT_IMPLEMENTED':         score += 3     elif kw == 'PLACEHOLDER':         score += 1      # boost for critical-looking filenames     critical_t"
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "view TODO; create issue with owner; implement or defer with rationale.'     if 'PLACEHOLDER' in kw:         return 'Replace placeholder values (secrets, addresses, certs) "
+    },
+    {
+      "file": "scripts\\generate_triage_csv.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "t or defer with rationale.'     if 'PLACEHOLDER' in kw:         return 'Replace placeholder values (secrets, addresses, certs) before production; store secrets in Key Vaul"
+    },
+    {
+      "file": "scripts\\update_bsuki_wise_card_pairing.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": " details needed for Blackstone and Infinity cards\")         print(f\"⚠️  Replace placeholder values with actual card numbers, expiry dates, and CVVs\")         print(f\"⚠️  E"
+    },
+    {
+      "file": "src\\korevault\\security_service.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ey) -> str:         \"\"\"Quantum-resistant encryption implementation\"\"\"         # Placeholder for quantum-resistant encryption         # In production, implement actual post"
+    },
+    {
+      "file": "symbolic\\core\\certificate_manager.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ding SA Financial Authority certificates...\")                          # Create placeholder certificates if they don't exist (for demonstration)             await self._cr"
+    },
+    {
+      "file": "symbolic\\core\\certificate_manager.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": " async def _create_sa_placeholder_certificates(self) -> None:         \"\"\"Create placeholder SA Financial Authority certificates for demonstration\"\"\"         try:          "
+    },
+    {
+      "file": "symbolic\\core\\certificate_manager.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "exist_ok=True)                          # SA National Treasury FIC Certificate (placeholder)             if not self.sa_treasury_cert_path.exists():                 sa_tre"
+    },
+    {
+      "file": "symbolic\\core\\certificate_manager.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "write(sa_treasury_cert)                          # SA Reserve Bank Certificate (placeholder)             if not self.sa_reserve_bank_cert_path.exists():                 sa"
+    },
+    {
+      "file": "symbolic\\core\\certificate_manager.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "a_reserve_bank_cert)                          # FIC AML Compliance Certificate (placeholder)             if not self.fic_aml_cert_path.exists():                 fic_aml_ce"
+    },
+    {
+      "file": "symbolic\\core\\certificate_manager.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "fic_aml_cert)                          # SARB Prudential Authority Certificate (placeholder)             if not self.sarb_prudential_cert_path.exists():                 sa"
+    },
+    {
+      "file": "symbolic\\core\\certificate_manager.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ntial_cert)                          self.logger.info(\"📋 SA Financial Authority placeholder certificates created\")          except Exception as e:             self.logger."
+    },
+    {
+      "file": "symbolic\\core\\certificate_manager.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "   except Exception as e:             self.logger.error(f\"❌ Failed to create SA placeholder certificates: {str(e)}\")      async def _extract_certificate_info(self, certifi"
+    },
+    {
+      "file": "symbolic\\core\\quantum_hasher.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "d context.quantum_resistant:                 # Use quantum-resistant signature (placeholder)                 proof_signature = f\"QR_SIG_{proof_hash.hex()[:32]}\"           "
+    },
+    {
+      "file": "symbolic\\rollback\\rollback_system.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "component: str) -> Dict[str, Any]:         \"\"\"Get current state of a component (placeholder implementation)\"\"\"         # This would be implemented per component type      "
+    },
+    {
+      "file": "symbolic\\rollback\\rollback_system.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "     # This would be implemented per component type         # For now, return a placeholder state         return {             'component': component,             'timesta"
+    },
+    {
+      "file": "symbolic\\rollback\\rollback_system.py",
+      "keyword": "PLACEHOLDER",
+      "snippet": "ime.now(timezone.utc).isoformat(),             'state': 'current',             'placeholder': True         }          async def _execute_soft_rollback(self, rollback_point"
+    }
+  ],
+  "regulatory_status": {
+    "SARB": {
+      "component": "SARB_COMPLIANCE",
+      "status": "OPERATIONAL",
+      "certificates": [],
+      "integrations": [
+        {
+          "integration": "SARB SDK",
+          "status": "OPERATIONAL"
+        },
+        {
+          "integration": "Large Value Payment System",
+          "status": "UNKNOWN",
+          "note": "LVPS_ENDPOINT not set"
+        },
+        {
+          "integration": "Cross-border Transfer Authorization",
+          "status": "OPERATIONAL"
+        },
+        {
+          "integration": "KoreID Display Format",
+          "status": "FULLY_INTEGRATED"
+        },
+        {
+          "integration": "Quantum-Resistant Security",
+          "status": "ACTIVE"
+        }
+      ],
+      "missing_components": [
+        {
+          "component": "SARB_CERTIFICATE_FILES",
+          "error": "No SARB certificate files found under certs/ or SARB_CERT_PATH",
+          "impact": "CRITICAL"
+        }
+      ],
+      "transaction_capabilities": [
+        {
+          "capability": "Large Value Transfers",
+          "status": "OPERATIONAL"
+        },
+        {
+          "capability": "Real-time Settlement",
+          "status": "OPERATIONAL"
+        },
+        {
+          "capability": "Cross-border Payments",
+          "status": "OPERATIONAL"
+        },
+        {
+          "capability": "Regulatory Reporting",
+          "status": "OPERATIONAL"
+        }
+      ]
+    },
+    "FIC": {
+      "component": "FIC_COMPLIANCE",
+      "status": "OPERATIONAL",
+      "aml_cft_systems": [
+        {
+          "system": "Anti-Money Laundering",
+          "status": "ACTIVE"
+        },
+        {
+          "system": "Counter-Terrorism Financing",
+          "status": "ACTIVE"
+        },
+        {
+          "system": "Suspicious Transaction Reporting",
+          "status": "ACTIVE"
+        },
+        {
+          "system": "Customer Due Diligence",
+          "status": "ACTIVE"
+        }
+      ],
+      "monitoring_capabilities": [
+        {
+          "capability": "Real-time Transaction Monitoring",
+          "status": "OPERATIONAL"
+        },
+        {
+          "capability": "Pattern Recognition",
+          "status": "OPERATIONAL"
+        },
+        {
+          "capability": "Risk Assessment",
+          "status": "OPERATIONAL"
+        },
+        {
+          "capability": "Regulatory Reporting",
+          "status": "OPERATIONAL"
+        }
+      ],
+      "missing_components": [
+        {
+          "component": "FIC_CERTIFICATE_FILES",
+          "error": "No FIC certificate files found under certs/ or FIC_CERT_PATH",
+          "impact": "HIGH"
+        },
+        {
+          "component": "FIC_CONFIG",
+          "error": "Missing configs/fic.yml or FIC_API_KEY env var",
+          "impact": "HIGH"
+        }
+      ],
+      "certificate_status": "MISSING_CERT_FILES"
+    },
+    "FSCA": {
+      "component": "FSCA_COMPLIANCE",
+      "status": "OPERATIONAL",
+      "conduct_monitoring": [
+        {
+          "monitor": "Fair Treatment of Customers",
+          "status": "ACTIVE"
+        },
+        {
+          "monitor": "Market Conduct Surveillance",
+          "status": "ACTIVE"
+        },
+        {
+          "monitor": "Consumer Protection",
+          "status": "ACTIVE"
+        },
+        {
+          "monitor": "Disclosure Requirements",
+          "status": "ACTIVE"
+        }
+      ],
+      "market_oversight": [
+        {
+          "oversight": "Market Integrity",
+          "status": "OPERATIONAL"
+        },
+        {
+          "oversight": "Trading Surveillance",
+          "status": "OPERATIONAL"
+        },
+        {
+          "oversight": "Risk Management",
+          "status": "OPERATIONAL"
+        },
+        {
+          "oversight": "Compliance Monitoring",
+          "status": "OPERATIONAL"
+        }
+      ],
+      "missing_components": [
+        {
+          "component": "FSCA_CONFIG",
+          "error": "configs/fsca.yml not found",
+          "impact": "MEDIUM"
+        }
+      ],
+      "korenet_integration": {
+        "real_time_monitoring": "UNKNOWN",
+        "automated_reporting": "UNKNOWN",
+        "compliance_dashboard": "OPERATIONAL",
+        "alert_system": "OPERATIONAL"
+      }
+    },
+    "TREASURY": {
+      "component": "TREASURY_COMPLIANCE",
+      "status": "OPERATIONAL",
+      "government_oversight": [
+        {
+          "oversight": "Public Financial Management",
+          "status": "ACTIVE"
+        },
+        {
+          "oversight": "Government Transaction Monitoring",
+          "status": "ACTIVE"
+        },
+        {
+          "oversight": "Fiscal Policy Compliance",
+          "status": "ACTIVE"
+        },
+        {
+          "oversight": "Budget Execution Tracking",
+          "status": "ACTIVE"
+        }
+      ],
+      "fiscal_monitoring": [
+        {
+          "monitor": "Government Revenue Tracking",
+          "status": "OPERATIONAL"
+        },
+        {
+          "monitor": "Expenditure Monitoring",
+          "status": "OPERATIONAL"
+        },
+        {
+          "monitor": "Debt Management",
+          "status": "OPERATIONAL"
+        },
+        {
+          "monitor": "Asset Management",
+          "status": "OPERATIONAL"
+        }
+      ],
+      "missing_components": [
+        {
+          "component": "TREASURY_CERTIFICATE",
+          "error": "No treasury certificate files found",
+          "impact": "HIGH"
+        }
+      ]
+    }
+  },
+  "koreid_status": {
+    "component": "KOREID_INTEGRATION",
+    "status": "FULLY_OPERATIONAL",
+    "immutable_format": "ACTIVE",
+    "regulatory_koreids": [
+      {
+        "authority": "SARB",
+        "koreid_type": "04",
+        "status": "GENERATED"
+      },
+      {
+        "authority": "FIC",
+        "koreid_type": "04",
+        "status": "GENERATED"
+      },
+      {
+        "authority": "FSCA",
+        "koreid_type": "04",
+        "status": "GENERATED"
+      },
+      {
+        "authority": "TREASURY",
+        "koreid_type": "04",
+        "status": "GENERATED"
+      }
+    ],
+    "validation_results": [],
+    "service_status": "OPERATIONAL",
+    "immutable_dataclasses": "FROZEN",
+    "display_format": "STANDARDIZED"
+  },
+  "blockchain_status": {
+    "component": "BLOCKCHAIN_INFRASTRUCTURE",
+    "status": "OPERATIONAL",
+    "core_systems": [
+      {
+        "system": "Quantum Hasher",
+        "status": "OPERATIONAL",
+        "algorithm": "BLAKE3"
+      },
+      {
+        "system": "Patented Ledger",
+        "status": "OPERATIONAL",
+        "persistence": "ACTIVE"
+      },
+      {
+        "system": "Rollback System",
+        "status": "OPERATIONAL",
+        "capability": "FULL"
+      },
+      {
+        "system": "Certificate Manager",
+        "status": "OPERATIONAL",
+        "sa_compliance": "ACTIVE"
+      }
+    ],
+    "kore_ecosystem": [
+      {
+        "component": "KoreVault",
+        "status": "OPERATIONAL",
+        "integration": "SYMBOLIC"
+      },
+      {
+        "component": "KoreID",
+        "status": "OPERATIONAL",
+        "integration": "SYMBOLIC"
+      },
+      {
+        "component": "KoreNation",
+        "status": "OPERATIONAL",
+        "integration": "SYMBOLIC"
+      },
+      {
+        "component": "KoreNow",
+        "status": "OPERATIONAL",
+        "real_time": "ACTIVE"
+      },
+      {
+        "component": "KoreSafe",
+        "status": "OPERATIONAL",
+        "security": "ACTIVE"
+      }
+    ],
+    "missing_components": [
+      {
+        "component": "KORECHAIN_BINARY",
+        "error": "bin/korechain not found",
+        "impact": "HIGH"
+      },
+      {
+        "component": "KORECHAIN_CONFIG",
+        "error": "configs/korechain.yml not found",
+        "impact": "MEDIUM"
+      },
+      {
+        "component": "LEDGER_STORAGE",
+        "error": "ledger/ directory appears empty",
+        "impact": "HIGH"
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pvc-test-pod
+  namespace: korenet-prod
+spec:
+  containers:
+  - name: busybox
+    image: busybox
+    command: ["sleep", "3600"]
+    volumeMounts:
+    - mountPath: "/mnt/test"
+      name: korenet-api-sentinel-apk-vol
+  volumes:
+  - name: korenet-api-sentinel-apk-vol
+    persistentVolumeClaim:
+      claimName: korenet-api-sentinel-apk
