@@ -1,7 +1,7 @@
 # KIP Resync Report - Barclays Suisse 5B USD
 
-**Generated:** 2025-10-10 13:39:25 UTC
-**Report ID:** KIP-REPORT-20251010133918-00809184
+**Generated:** 2025-10-10 21:00:50 UTC
+**Report ID:** KIP-REPORT-20251010210042-3EC67B1F
 **Final Status:** SPENDABLE ✅
 
 ## Original Transfer Details
@@ -9,8 +9,8 @@
 - **UETR:** 3e733791-0fed-495f-ac91-e0a75df0d0ac
 - **Transfer ID:** TXN-AF905AAF
 - **Amount:** 5,000,000,000.00 USD
-- **Original Destination:** KHADIJA ISLAM PERFUME TRADING L.L.C
-- **Redirected To:** BARCLAYS SUISSE
+- **Original Destination:** KHADIJA ****** L.L.C
+- **Redirected To:** BARCLAYS ****** SUISSE
 - **Bank:** Barclays Bank Suisse SA
 - **SWIFT:** BARCCH22
 
