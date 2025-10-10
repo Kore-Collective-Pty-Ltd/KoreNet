@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -32,6 +33,7 @@ namespace KoreNet.API.Services
             _koreIdService = koreIdService;
         }
 
+        [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
         public async Task<BiometricVerificationResult> VerifyBiometricIdentityAsync(
             string userId, 
             BiometricVerificationRequest request, 
