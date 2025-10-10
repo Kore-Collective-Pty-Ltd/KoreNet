@@ -6,5 +6,6 @@ namespace KoreNet.API.Services
     public interface IInvestecNostroService
     {
         Task<InvestecTransferResult> ExecuteTransferAsync(InvestecTransferRequest request);
+        Task<InvestecNostroOperationsResponse> GetNostroStatementAsync(InvestecNostroOperationsRequest request);
     }
 }
