@@ -96,6 +96,7 @@ namespace KoreNet.API.Services
             }
         }
 
+        [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
         public async Task<DnaIdentityResult> CreateDnaIdentityProofAsync(string userId, CancellationToken ct = default)
         {
             _logger.LogInformation("Creating DNA identity proof for user {UserId}", userId);
