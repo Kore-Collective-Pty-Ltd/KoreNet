@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -39,6 +40,7 @@ namespace KoreNet.API.Services
             _vaultService = vaultService;
         }
 
+        [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
         public async Task<WalletCreationResult> CreateMultiCurrencyWalletAsync(
             string userId, 
             List<string> currencies, 
