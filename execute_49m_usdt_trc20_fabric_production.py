@@ -174,7 +174,7 @@ def generate_comprehensive_documentation(transfer_result):
             "status": transfer_result.get('status', 'FAILED') if transfer_result else 'FAILED'
         },
         "authorization": {
-            "signers": ["General Benjii", "BW Maiden"],
+            "signers": ["general-benjii", "bryan-maiden"],
             "multi_signature_threshold": 2,
             "auto_approved": True
         },
