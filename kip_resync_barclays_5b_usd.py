@@ -227,8 +227,8 @@ class Barclays5BKIPResyncWorkflow:
                 },
                 "payment_details": {
                     "amount": f"{self.transfer_config['amount']:,.2f} {self.transfer_config['currency']}",
-                    "original_beneficiary": self.transfer_config["original_beneficiary"],
-                    "redirected_beneficiary": self.transfer_config["redirected_beneficiary"],
+                    "original_beneficiary": self.mask_sensitive_data("beneficiary_name", self.transfer_config["original_beneficiary"]),
+                    "redirected_beneficiary": self.mask_sensitive_data("beneficiary_name", self.transfer_config["redirected_beneficiary"]),
                     "bank": self.transfer_config["bank_name"],
                     "swift_code": self.transfer_config["swift_code"],
                     "country": self.transfer_config["country"],
