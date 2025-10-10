@@ -27,6 +27,10 @@ namespace KoreNet.API.Services
         private readonly IKoreIdService _koreIdService;
         private readonly IProductionTokenGenerator _tokenGenerator;
         private readonly IRoleAssignmentService _roleAssignment;
+        private readonly IEmailNotificationService _emailService;
+        private readonly IWebhookService _webhookService;
+        private readonly IVaultIntegrationService _vaultService;
+        private readonly IMigrationMetricsService _metricsService;
 
         public UserMigrationService(
             ILogger<UserMigrationService> logger,
@@ -35,7 +39,11 @@ namespace KoreNet.API.Services
             IEncryptionService encryption,
             IKoreIdService koreIdService,
             IProductionTokenGenerator tokenGenerator,
-            IRoleAssignmentService roleAssignment)
+            IRoleAssignmentService roleAssignment,
+            IEmailNotificationService emailService,
+            IWebhookService webhookService,
+            IVaultIntegrationService vaultService,
+            IMigrationMetricsService metricsService)
         {
             _logger = logger;
             _complianceEngine = complianceEngine;
@@ -44,24 +52,57 @@ namespace KoreNet.API.Services
             _koreIdService = koreIdService;
             _tokenGenerator = tokenGenerator;
             _roleAssignment = roleAssignment;
+            _emailService = emailService;
+            _webhookService = webhookService;
+            _vaultService = vaultService;
+            _metricsService = metricsService;
         }
 
         public async Task<UserMigrationResult> MigrateSandboxUserToProductionAsync(SandboxUserMigrationRequest request, CancellationToken ct = default)
         {
-            _logger.LogInformation("Starting sandbox to production migration for user {UserId}", request.SandboxUserId);
+            var migrationId = _koreIdService.GenerateEntityKoreId();
+            _logger.LogInformation("Starting sandbox to production migration for user {UserId}, migration {MigrationId}", request.SandboxUserId, migrationId);
+
+            _metricsService.RecordMigrationStarted(migrationId);
+            var startTime = DateTime.UtcNow;
+
+            await _emailService.SendMigrationStartedEmailAsync(request.Email, migrationId, ct);
+
+            await _webhookService.SendMigrationWebhookAsync(new WebhookEvent
+            {
+                EventType = "user.migration.started",
+                Timestamp = DateTime.UtcNow,
+                Data = new Dictionary<string, object>
+                {
+                    ["migrationId"] = migrationId,
+                    ["sandboxUserId"] = request.SandboxUserId,
+                    ["email"] = request.Email
+                }
+            }, ct);
 
             try
             {
                 var kycAmlValidation = await ValidateSandboxUserAsync(request.SandboxUserId, ct);
                 
+                _metricsService.RecordKycAmlValidation(kycAmlValidation.IsValid);
+                _metricsService.RecordOfacScreening(kycAmlValidation.OfacResult?.IsCompliant ?? false);
+
+                await _emailService.SendKycAmlValidationEmailAsync(request.Email, kycAmlValidation.IsValid, kycAmlValidation.Certificate, ct);
+
                 if (!kycAmlValidation.IsValid)
                 {
                     await _auditTrail.LogAsync("SANDBOX_MIGRATION_FAILED", new
                     {
+                        migrationId,
                         sandboxUserId = request.SandboxUserId,
                         reason = "KYC/AML validation failed",
                         validationErrors = kycAmlValidation.ValidationErrors
                     });
+
+                    var duration = (DateTime.UtcNow - startTime).TotalSeconds;
+                    _metricsService.RecordMigrationCompleted(migrationId, false, duration);
+
+                    await _emailService.SendMigrationFailedEmailAsync(request.Email, migrationId, "KYC/AML validation failed", ct);
 
                     return new UserMigrationResult
                     {
@@ -101,15 +142,50 @@ namespace KoreNet.API.Services
                     request.RequestedPermissions, 
                     ct);
 
+                var vaultCreation = await _vaultService.CreateProductionVaultForUserAsync(
+                    productionUser.ProductionUserId,
+                    "production_user",
+                    1000.00m,
+                    ct);
+
+                _metricsService.RecordVaultCreation(vaultCreation.Success);
+
+                if (vaultCreation.Success)
+                {
+                    await _vaultService.AssociateVaultWithUserAsync(productionUser.ProductionUserId, vaultCreation.VaultId, ct);
+                }
+
+                var duration = (DateTime.UtcNow - startTime).TotalSeconds;
+                _metricsService.RecordMigrationCompleted(migrationId, true, duration);
+
                 await _auditTrail.LogAsync("SANDBOX_MIGRATION_COMPLETED", new
                 {
+                    migrationId,
                     sandboxUserId = request.SandboxUserId,
                     productionUserId = productionUser.ProductionUserId,
+                    vaultId = vaultCreation.VaultId,
                     kycAmlValid = true,
                     tokensGenerated = true,
                     rolesAssigned = rolesAssigned.Count,
+                    vaultCreated = vaultCreation.Success,
                     timestamp = DateTime.UtcNow
                 });
+
+                await _emailService.SendMigrationCompletedEmailAsync(request.Email, migrationId, productionUser.ProductionUserId, tokens.AccessToken, ct);
+
+                await _webhookService.SendMigrationWebhookAsync(new WebhookEvent
+                {
+                    EventType = "user.migration.completed",
+                    Timestamp = DateTime.UtcNow,
+                    Data = new Dictionary<string, object>
+                    {
+                        ["migrationId"] = migrationId,
+                        ["sandboxUserId"] = request.SandboxUserId,
+                        ["productionUserId"] = productionUser.ProductionUserId,
+                        ["vaultId"] = vaultCreation.VaultId ?? "",
+                        ["success"] = true
+                    }
+                }, ct);
 
                 return new UserMigrationResult
                 {
@@ -128,11 +204,30 @@ namespace KoreNet.API.Services
             {
                 _logger.LogError(ex, "Error during sandbox to production migration for user {UserId}", request.SandboxUserId);
                 
+                var duration = (DateTime.UtcNow - startTime).TotalSeconds;
+                _metricsService.RecordMigrationCompleted(migrationId, false, duration);
+
                 await _auditTrail.LogSecurityEventAsync("MIGRATION_ERROR", request.SandboxUserId, new
                 {
+                    migrationId,
                     error = ex.Message,
                     stackTrace = ex.StackTrace
                 });
+
+                await _emailService.SendMigrationFailedEmailAsync(request.Email, migrationId, ex.Message, ct);
+
+                await _webhookService.SendMigrationWebhookAsync(new WebhookEvent
+                {
+                    EventType = "user.migration.failed",
+                    Timestamp = DateTime.UtcNow,
+                    Data = new Dictionary<string, object>
+                    {
+                        ["migrationId"] = migrationId,
+                        ["sandboxUserId"] = request.SandboxUserId,
+                        ["error"] = ex.Message,
+                        ["success"] = false
+                    }
+                }, ct);
 
                 return new UserMigrationResult
                 {
