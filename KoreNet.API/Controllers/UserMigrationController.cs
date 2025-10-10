@@ -13,15 +13,24 @@ namespace KoreNet.API.Controllers
     {
         private readonly IUserMigrationService _migrationService;
         private readonly IPromptExecutionQueueService _queueService;
+        private readonly IBatchMigrationService _batchMigrationService;
+        private readonly IWebhookService _webhookService;
+        private readonly IMigrationMetricsService _metricsService;
         private readonly ILogger<UserMigrationController> _logger;
 
         public UserMigrationController(
             IUserMigrationService migrationService,
             IPromptExecutionQueueService queueService,
+            IBatchMigrationService batchMigrationService,
+            IWebhookService webhookService,
+            IMigrationMetricsService metricsService,
             ILogger<UserMigrationController> logger)
         {
             _migrationService = migrationService;
             _queueService = queueService;
+            _batchMigrationService = batchMigrationService;
+            _webhookService = webhookService;
+            _metricsService = metricsService;
             _logger = logger;
         }
 
@@ -193,10 +202,137 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = ex.Message });
             }
         }
+
+        [HttpPost("batch/migrate")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> MigrateBatch([FromBody] BatchMigrationRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Starting batch migration with {Count} users", request.Users.Count);
+
+                var result = await _batchMigrationService.MigrateBatchAsync(request, ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    batchId = result.BatchId,
+                    totalUsers = result.TotalUsers,
+                    successfulMigrations = result.SuccessfulMigrations,
+                    failedMigrations = result.FailedMigrations,
+                    startedAt = result.StartedAt,
+                    completedAt = result.CompletedAt,
+                    duration = (result.CompletedAt - result.StartedAt).TotalSeconds,
+                    results = result.IndividualResults
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in batch migration");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("batch/status/{batchId}")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> GetBatchStatus(string batchId, CancellationToken ct = default)
+        {
+            try
+            {
+                var status = await _batchMigrationService.GetBatchStatusAsync(batchId, ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    batchId = status.BatchId,
+                    status = status.Status,
+                    totalUsers = status.TotalUsers,
+                    processedUsers = status.ProcessedUsers,
+                    successfulMigrations = status.SuccessfulMigrations,
+                    failedMigrations = status.FailedMigrations,
+                    progress = status.Progress
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving batch status for {BatchId}", batchId);
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("webhooks/register")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> RegisterWebhook([FromBody] WebhookRegistrationRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                await _webhookService.RegisterWebhookEndpointAsync(request.Url, request.Events, request.Secret, ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Webhook endpoint registered successfully",
+                    url = request.Url,
+                    events = request.Events
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error registering webhook");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("metrics")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> GetMetrics(CancellationToken ct = default)
+        {
+            try
+            {
+                var metrics = await _metricsService.GetMetricsAsync(ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    metrics = new
+                    {
+                        totalMigrationsStarted = metrics.TotalMigrationsStarted,
+                        totalMigrationsCompleted = metrics.TotalMigrationsCompleted,
+                        totalMigrationsFailed = metrics.TotalMigrationsFailed,
+                        successRate = metrics.SuccessRate,
+                        kycAmlMetrics = new
+                        {
+                            totalPassed = metrics.TotalKycAmlPassed,
+                            totalFailed = metrics.TotalKycAmlFailed,
+                            passRate = metrics.KycAmlPassRate
+                        },
+                        ofacMetrics = new
+                        {
+                            totalPassed = metrics.TotalOfacPassed,
+                            totalFailed = metrics.TotalOfacFailed,
+                            passRate = metrics.OfacPassRate
+                        },
+                        timestamp = metrics.Timestamp
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving migration metrics");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
     }
 
     public class ValidateSandboxUserRequest
     {
         public string UserId { get; set; } = string.Empty;
+    }
+
+    public class WebhookRegistrationRequest
+    {
+        public string Url { get; set; } = string.Empty;
+        public string[] Events { get; set; } = Array.Empty<string>();
+        public string Secret { get; set; } = string.Empty;
     }
 }

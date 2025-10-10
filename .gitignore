@@ -95,3 +95,6 @@ PRODUCTION_MT199_*.pdf
 *settlement*_pack_*.txt
 *settlement*_report_*.txt
 *settlement*_release_*.txt
+
+# Exclude compressed tar archives
+*.tgz
