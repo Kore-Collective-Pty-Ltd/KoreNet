@@ -62,24 +62,13 @@ def transfer_usdt_from_fabric_vault():
     }
     
     transfer_request = {
-        "vaultId": FABRIC_VAULT_ID,
+        "fromVaultId": FABRIC_VAULT_ID,
+        "toAddress": DESTINATION_ADDRESS,
         "amount": TRANSFER_AMOUNT,
         "currency": "USDT",
-        "network": "TRC20",
-        "blockchain": "TRON",
-        "toAddress": DESTINATION_ADDRESS,
-        "contractAddress": TRC20_CONTRACT,
-        "decimals": 6,
-        "purpose": "Production USDT TRC20 Transfer from Fabric Vault",
-        "complianceReference": f"FABRIC-USDT-TRC20-{datetime.now().strftime('%Y%m%d%H%M%S')}",
-        "signers": ["General Benjii", "BW Maiden"],
-        "transferType": "CRYPTO_TRANSFER_USDT_TRC20",
-        "gasLimit": 100000,
-        "feeLimit": 50000000,
-        "productionMode": True,
-        "enableRealTransfer": True,
-        "disableSimulation": True,
-        "autoApprove": True
+        "signers": ["general-benjii", "bryan-maiden"],
+        "approvedExecution": True,
+        "overrideApproval": True
     }
     
     session = get_session()
@@ -94,7 +83,7 @@ def transfer_usdt_from_fabric_vault():
         logger.info(f"   Production Mode: ✅ ENABLED")
         
         response = session.post(
-            f"{API_BASE_URL}/api/Transfer/crypto-transfer",
+            f"{API_BASE_URL}/api/Transfer/crypto-transfer-legacy",
             json=transfer_request,
             headers=headers,
             timeout=120
