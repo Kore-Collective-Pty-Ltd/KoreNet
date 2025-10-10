@@ -389,6 +389,10 @@ builder.Services.AddScoped<KoreNet.API.Services.IEmailNotificationService, KoreN
 builder.Services.AddScoped<KoreNet.API.Services.IWebhookService, KoreNet.API.Services.WebhookService>();
 builder.Services.AddHttpClient("WebhookClient");
 builder.Services.AddScoped<KoreNet.API.Services.IBatchMigrationService, KoreNet.API.Services.BatchMigrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAdvancedNotificationService, KoreNet.API.Services.AdvancedNotificationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.AdvancedNotificationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationRollbackService, KoreNet.API.Services.MigrationRollbackService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationComplianceDocumentService, KoreNet.API.Services.MigrationComplianceDocumentService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultIntegrationService, KoreNet.API.Services.VaultIntegrationService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IMigrationMetricsService, KoreNet.API.Services.MigrationMetricsService>();
 
