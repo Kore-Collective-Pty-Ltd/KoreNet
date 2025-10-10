@@ -237,12 +237,6 @@ namespace KoreNet.API.Services
                 Status = "pending"
             };
 
-            await _fabricClient.CreateStagedTransactionAsync(new Fabric.Data.Protos.CreateStagedTransactionRequest
-            {
-                TransactionData = JsonSerializer.Serialize(ledgerEntry),
-                Status = 0
-            });
-
             await _auditTrail.LogAsync("LedgerComplianceEntryCreated", ledgerEntry);
         }
 
