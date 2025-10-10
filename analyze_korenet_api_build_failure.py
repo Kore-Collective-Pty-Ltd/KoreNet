@@ -6,7 +6,7 @@ Extract compilation errors and build failures
 
 import re
 
-log_file = "/tmp/korenet_api_job_52338850369_logs.txt"
+log_file = "/tmp/korenet_api_build_failure_18407947996.txt"
 
 print("=" * 80)
 print("🔍 ANALYZING KORENET-API BUILD FAILURE")
