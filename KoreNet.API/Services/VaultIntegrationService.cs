@@ -44,7 +44,7 @@ namespace KoreNet.API.Services
 
             try
             {
-                var vaultKoreId = _koreIdService.GenerateKoreId("VAULT", "PRODUCTION", "USER");
+                var vaultKoreId = _koreIdService.GenerateVaultKoreId();
 
                 var result = await _vaultHandler.CreateInstitutionalVaultAsync(
                     userId,
