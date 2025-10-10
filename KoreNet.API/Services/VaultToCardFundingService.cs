@@ -237,11 +237,19 @@ namespace KoreNet.API.Services
                 Status = "pending"
             };
 
-            await _fabricClient.CreateStagedTransactionAsync(new Fabric.Data.Protos.CreateStagedTransactionRequest
-            {
-                TransactionData = JsonSerializer.Serialize(ledgerEntry),
-                Status = 0
-            });
+            // TODO: Temporarily disabled until CreateStagedTransactionRequest is added to korefabric.proto
+            // This ledger compliance entry creation requires adding the following to Fabric.Data/Protos/korefabric.proto:
+            // rpc CreateStagedTransaction(CreateStagedTransactionRequest) returns (CreateStagedTransactionResponse);
+            // message CreateStagedTransactionRequest {
+            //     string TransactionData = 1;
+            //     int32 Status = 2;
+            // }
+            //
+            // await _fabricClient.CreateStagedTransactionAsync(new Fabric.Data.Protos.CreateStagedTransactionRequest
+            // {
+            //     TransactionData = JsonSerializer.Serialize(ledgerEntry),
+            //     Status = 0
+            // });
 
             await _auditTrail.LogAsync("LedgerComplianceEntryCreated", ledgerEntry);
         }
