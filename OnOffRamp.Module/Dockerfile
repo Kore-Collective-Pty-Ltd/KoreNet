@@ -7,20 +7,22 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
 # Copy project files
-COPY ["*.csproj", "./"]
-COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["OnOffRamp.Module/OnOffRamp.Module.csproj", "OnOffRamp.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 
 # Restore dependencies
-RUN dotnet restore
+RUN dotnet restore "OnOffRamp.Module/OnOffRamp.Module.csproj"
 
 # Copy source files
 COPY . .
 
 # Build
-RUN dotnet build "*.csproj" -c Release -o /app/build
+WORKDIR "/src/OnOffRamp.Module"
+RUN dotnet build "OnOffRamp.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "*.csproj" -c Release -o /app/publish /p:UseAppHost=false
+WORKDIR "/src/OnOffRamp.Module"
+RUN dotnet publish "OnOffRamp.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
