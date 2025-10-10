@@ -23,7 +23,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
+API_BASE_URL = os.getenv("KORENET_API_URL", "http://korenet-korenet-api")
 DESTINATION_ADDRESS = "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg"
 TRC20_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
 FABRIC_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
@@ -40,7 +40,6 @@ def get_auth_token():
 def get_session():
     """Create requests session with production configuration"""
     session = requests.Session()
-    session.verify = False
     return session
 
 def initialize_transfer():
@@ -95,7 +94,7 @@ def transfer_usdt_from_fabric_vault():
         logger.info(f"   Production Mode: ✅ ENABLED")
         
         response = session.post(
-            f"{API_BASE_URL}/api/v1/transfer/crypto-transfer",
+            f"{API_BASE_URL}/api/Transfer/crypto-transfer",
             json=transfer_request,
             headers=headers,
             timeout=120
