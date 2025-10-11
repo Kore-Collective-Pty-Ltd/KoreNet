@@ -4,8 +4,8 @@ EXPOSE 5004
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["LICK.Module.csproj", "./"]
-COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["LICK.Module/LICK.Module.csproj", "LICK.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 RUN dotnet restore "LICK.Module/LICK.Module.csproj"
 COPY . .
 WORKDIR "/src/LICK.Module"

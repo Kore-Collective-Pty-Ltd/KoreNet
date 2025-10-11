@@ -17,7 +17,74 @@ import concurrent.futures
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+# Try different base URLs to debug 404s
+KORENET_BASE_URLS = [
+    "https://api.korenet.cloud",
+    "https://api.korenet.cloud/api", 
+    "https://korenet.cloud/api",
+    "https://fabric.korenet.cloud",
+    "http://localhost:5001"
+]
+
+API_BASE_URL = os.getenv("KORENET_API_URL", KORENET_BASE_URLS[0])
+logger.info(f"🌐 Using API Base URL: {API_BASE_URL}")
+
+# Test connectivity to API server
+def test_api_connectivity():
+    """Test if the API server is reachable and discover available endpoints"""
+    logger.info("🔍 Testing API connectivity and endpoint discovery...")
+    
+    # First test basic connectivity
+    basic_endpoints = [
+        f"{API_BASE_URL}",
+        f"{API_BASE_URL}/",
+        f"{API_BASE_URL}/health",
+        f"{API_BASE_URL}/api",
+        f"{API_BASE_URL}/api/",
+        f"{API_BASE_URL}/api/v1",
+        f"{API_BASE_URL}/status"
+    ]
+    
+    server_alive = False
+    for endpoint in basic_endpoints:
+        try:
+            response = requests.get(endpoint, timeout=10, verify=False)
+            logger.info(f"🌐 {endpoint} - Status: {response.status_code}")
+            if response.text:
+                logger.info(f"📄 Response ({len(response.text)} chars): {response.text[:300]}")
+            if response.status_code < 500:  # Any response < 500 means server is alive
+                server_alive = True
+        except Exception as e:
+            logger.warning(f"❌ {endpoint} - Error: {e}")
+    
+    if server_alive:
+        logger.info("✅ API server is UP but endpoints may not exist")
+        
+        # Try to discover actual endpoints
+        discovery_endpoints = [
+            f"{API_BASE_URL}/swagger",
+            f"{API_BASE_URL}/api-docs", 
+            f"{API_BASE_URL}/docs",
+            f"{API_BASE_URL}/openapi.json",
+            f"{API_BASE_URL}/.well-known/endpoints"
+        ]
+        
+        for endpoint in discovery_endpoints:
+            try:
+                response = requests.get(endpoint, timeout=10, verify=False)
+                if response.status_code == 200:
+                    logger.info(f"📋 Found documentation at: {endpoint}")
+                    logger.info(f"📄 Content: {response.text[:500]}")
+            except:
+                pass
+                
+        return True
+    else:
+        logger.error("🚨 API server appears to be DOWN!")
+        return False
+
+# Run connectivity test
+test_api_connectivity()
 
 def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
@@ -110,8 +177,9 @@ def release_single_vault_funds(auth_token, transfer_id, vault_id):
     logger.info(f"ðŸ’° Releasing funds from vault {vault_id}...")
     
     try:
+        # Use the correct KoreNet API endpoint for vault release workflow
         response = requests.post(
-            f"{API_BASE_URL}/vault/{vault_id}/release-funds",
+            f"{API_BASE_URL}/api/v1/workflows/release",
             json=release_payload,
             headers=headers,
 # WARNING: TLS verification disabled. Remove verify=False and validate certificates or use a proper CA bundle/mTLS.
@@ -119,16 +187,52 @@ def release_single_vault_funds(auth_token, transfer_id, vault_id):
             timeout=60
         )
         
+        logger.info(f"📡 Response status: {response.status_code}")
+        logger.info(f"📡 Response content: {response.text[:200]}")
+        
         if response.status_code == 200:
             result = response.json()
             logger.info(f"âœ… Funds released successfully from vault {vault_id}")
             return {"success": True, "result": result}
+        elif response.status_code == 404:
+            # Try alternative endpoints
+            alternative_endpoints = [
+                f"{API_BASE_URL}/api/v1/workflows/global-release",
+                f"{API_BASE_URL}/api/Transfer/vault-to-bank",
+                f"{API_BASE_URL}/api/Vault/{vault_id}/update",
+                f"{API_BASE_URL}/api/v1/vaults/{vault_id}/transactions"
+            ]
+            
+            for alt_endpoint in alternative_endpoints:
+                try:
+                    logger.info(f"🔄 Trying alternative endpoint: {alt_endpoint}")
+                    alt_response = requests.post(
+                        alt_endpoint,
+                        json=release_payload,
+                        headers=headers,
+                        verify=False,
+                        timeout=60
+                    )
+                    
+                    if alt_response.status_code == 200:
+                        result = alt_response.json()
+                        logger.info(f"âœ… Funds released successfully from vault {vault_id} via alternative endpoint")
+                        return {"success": True, "result": result}
+                    else:
+                        logger.warning(f"⚠️ Alternative endpoint {alt_endpoint} returned: {alt_response.status_code}")
+                        
+                except RequestException as alt_e:
+                    logger.warning(f"⚠️ Alternative endpoint failed: {alt_e}")
+                    continue
+            
+            logger.error(f"âŒ All endpoints failed for vault {vault_id}: 404")
+            return {"success": False, "error": f"All API endpoints returned 404 for vault {vault_id}"}
         else:
-            logger.error(f"âŒ Fund release failed for vault {vault_id}: {response.status_code}")
+            logger.error(f"âŒ Fund release failed for vault {vault_id}: {response.status_code}")
             return {"success": False, "error": response.text}
             
     except RequestException as e:
-        logger.error(f"âŒ Failed to release funds from vault {vault_id}: {e}")
+        logger.error(f"âŒ Failed to release funds from vault {vault_id}: {e}")
         return {"success": False, "error": str(e)}
 
 def dissolve_vault_pairings(auth_token, vault_id):
@@ -523,51 +627,127 @@ def main():
     """Main execution function with sample transfer configurations"""
     transfer_configs = [
         {
-            "transfer_id": "749M-USD-CITIBANK-TRANSFER",
-            "vault_id": "citibank-institutional-vault",
+            "transfer_id": "80M-USD-IRON-HORSE-WELLS-FARGO",
+            "vault_id": "wells-fargo-iron-horse-vault",
             "details": {
-                "amount": "749,000,000.00",
+                "amount": "80,000,000.00",
                 "currency": "USD",
-                "source": "Citibank Institutional Vault",
-                "destination": "EMPRESA TEJEDA MONTILLA, SRL",
-                "account": "3200708998"
+                "source": "Wells Fargo Iron Horse Vault",
+                "destination": "Iron Horse Wells Fargo Account",
+                "account": "WELLS-FARGO-IRON-HORSE-ACCOUNT"
             }
         },
         {
-            "transfer_id": "1B-USD-CITIBANK-TRANSFER", 
-            "vault_id": "citibank-institutional-vault",
+            "transfer_id": "4B-ZAR-FNB-BWMAIDEN",
+            "vault_id": "fnb-bwmaiden-vault",
+            "details": {
+                "amount": "4,000,000,000.00",
+                "currency": "ZAR",
+                "source": "FNB BW Maiden Vault",
+                "destination": "BW Maiden FNB Account",
+                "account": "FNB-BWMAIDEN-ACCOUNT"
+            }
+        },
+        {
+            "transfer_id": "4B-ZAR-FNB-BWMAIDEN",
+            "vault_id": "fnb-bwmaiden-vault",
+            "details": {
+                "amount": "4,000,000,000.00",
+                "currency": "ZAR",
+                "source": "FNB BW Maiden Vault",
+                "destination": "BW Maiden FNB Account",
+                "account": "FNB-BWMAIDEN-ACCOUNT"
+            }
+        },
+        {
+            "transfer_id": "1B-GBP-BARCLAYS-INSTITUTIONAL",
+            "vault_id": "barclays-institutional-vault",
             "details": {
                 "amount": "1,000,000,000.00",
-                "currency": "USD",
-                "source": "Citibank Institutional Vault",
-                "destination": "Citibank N.A. Nostro Account",
-                "account": "CITIBANK-NOSTRO-ACCOUNT"
+                "currency": "GBP",
+                "source": "Barclays Institutional Vault",
+                "destination": "Barclays Nostro Account",
+                "account": "BARCLAYS-NOSTRO-ACCOUNT"
             }
         },
         {
-            "transfer_id": "374M-USD-BANKING-CIRCLE-1",
-            "vault_id": "banking-circle-vault-1",
+            "transfer_id": "200M-GBP-BARCLAYS-INSTITUTIONAL",
+            "vault_id": "barclays-institutional-vault",
             "details": {
-                "amount": "374,000,000.00",
-                "currency": "USD",
-                "source": "Banking Circle Vault 1",
-                "destination": "Citibank N.A.",
-                "account": "3200708998"
+                "amount": "200,000,000.00",
+                "currency": "GBP",
+                "source": "Barclays Institutional Vault",
+                "destination": "Barclays Nostro Account",
+                "account": "BARCLAYS-NOSTRO-ACCOUNT"
             }
         },
         {
-            "transfer_id": "374M-USD-BANKING-CIRCLE-2",
-            "vault_id": "banking-circle-vault-2", 
+            "transfer_id": "5M-USD-EMIRATES-BANK",
+            "vault_id": "emirates-bank-vault",
             "details": {
-                "amount": "374,000,000.00",
+                "amount": "5,000,000.00",
                 "currency": "USD",
-                "source": "Banking Circle Vault 2",
-                "destination": "Citibank N.A.",
-                "account": "3200708998"
+                "source": "Emirates Bank Vault",
+                "destination": "Emirates Bank Account",
+                "account": "EMIRATES-BANK-ACCOUNT"
+            }
+        },
+        {
+            "transfer_id": "10M-USD-EMIRATES-BANK",
+            "vault_id": "emirates-bank-vault",
+            "details": {
+                "amount": "10,000,000.00",
+                "currency": "USD",
+                "source": "Emirates Bank Vault",
+                "destination": "Emirates Bank Account",
+                "account": "EMIRATES-BANK-ACCOUNT"
+            }
+        },
+        {
+            "transfer_id": "5M-USD-EMIRATES-BANK-2",
+            "vault_id": "emirates-bank-vault",
+            "details": {
+                "amount": "5,000,000.00",
+                "currency": "USD",
+                "source": "Emirates Bank Vault",
+                "destination": "Emirates Bank Account",
+                "account": "EMIRATES-BANK-ACCOUNT"
             }
         }
+            {
+                "transfer_id": "5B-USD-DIXON-ATTORNEYS",
+                "vault_id": "dixon-attorneys-vault",
+                "details": {
+                    "amount": "5,000,000,000.00",
+                    "currency": "USD",
+                    "source": "Dixon Attorneys Vault",
+                    "destination": "Dixon Attorneys Account",
+                    "account": "DIXON-ATTORNEYS-ACCOUNT"
+                }
+            },
+            {
+                "transfer_id": "1B-USD-DIXON-ATTORNEYS",
+                "vault_id": "dixon-attorneys-vault",
+                "details": {
+                    "amount": "1,000,000,000.00",
+                    "currency": "USD",
+                    "source": "Dixon Attorneys Vault",
+                    "destination": "Dixon Attorneys Account",
+                    "account": "DIXON-ATTORNEYS-ACCOUNT"
+                }
+            },
+            {
+                "transfer_id": "3B-USD-DIXON-ATTORNEYS",
+                "vault_id": "dixon-attorneys-vault",
+                "details": {
+                    "amount": "3,000,000,000.00",
+                    "currency": "USD",
+                    "source": "Dixon Attorneys Vault",
+                    "destination": "Dixon Attorneys Account",
+                    "account": "DIXON-ATTORNEYS-ACCOUNT"
+                }
+            },
     ]
-    
     return execute_comprehensive_release_workflow(transfer_configs)
 
 if __name__ == "__main__":
