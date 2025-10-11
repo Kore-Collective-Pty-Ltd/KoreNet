@@ -1,0 +1,44 @@
+# Dockerfile for KoreNet Integrated Ledger Transaction Processor v7.7.7
+# Standalone Node.js service for transaction processing
+
+FROM node:20-alpine AS base
+
+# Add security and operational packages
+RUN apk add --no-cache \
+    ca-certificates \
+    tzdata \
+    && addgroup -g 1001 -S korenet \
+    && adduser -S korenet -u 1001
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install production dependencies
+RUN npm ci --only=production --audit-level=high \
+    && npm cache clean --force
+
+# Copy application code
+COPY integrated-ledger-transaction-processor-v7.7.7.js ./
+
+# Set ownership
+RUN chown -R korenet:korenet /app
+
+# Switch to non-root user
+USER korenet
+
+# Set environment
+ENV NODE_ENV=production \
+    SERVICE_NAME=korenet-integrated-ledger-transaction-processor \
+    VERSION=v7.7.7
+
+# Expose ports for metrics and websocket
+EXPOSE 9100 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD node -e "require('http').get('http://localhost:9100/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1));"
+
+# Start the service
+CMD ["node", "integrated-ledger-transaction-processor-v7.7.7.js"]

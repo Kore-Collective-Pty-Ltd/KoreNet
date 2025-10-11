@@ -1,0 +1,168 @@
+{
+  "Tests": [
+    {
+      "Timestamp": "2025-10-08T07:40:51.5828893+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Azure CLI Authentication",
+      "Message": "Successfully authenticated to Azure"
+    },
+    {
+      "Timestamp": "2025-10-08T07:40:52.5910195+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Kubectl Client",
+      "Message": "Kubectl client available"
+    },
+    {
+      "Timestamp": "2025-10-08T07:40:57.1835714+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Kubernetes Connectivity",
+      "Message": "Cluster connection successful"
+    },
+    {
+      "Timestamp": "2025-10-08T07:41:07.5059242+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Resource Group",
+      "Message": "Resource group exists and is provisioned"
+    },
+    {
+      "Timestamp": "2025-10-08T07:41:18.2865107+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Azure Container Registry",
+      "Message": "ACR available and healthy"
+    },
+    {
+      "Timestamp": "2025-10-08T07:41:28.2259482+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Azure Key Vault",
+      "Message": "Key Vault accessible"
+    },
+    {
+      "Timestamp": "2025-10-08T07:41:39.5745084+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Key Vault Secrets",
+      "Message": "12 secrets available"
+    },
+    {
+      "Timestamp": "2025-10-08T07:41:44.4792228+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Kubernetes Namespace",
+      "Message": "Namespace is active"
+    },
+    {
+      "Timestamp": "2025-10-08T07:41:48.3630621+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Deployment korenet-transaction-processor",
+      "Message": "5/5 replicas ready"
+    },
+    {
+      "Timestamp": "2025-10-08T07:41:52.4776058+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Service korenet-transaction-processor",
+      "Message": "Service endpoint available"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:00.4258447+02:00",
+      "Details": "",
+      "Status": "WARN",
+      "Name": "Health Check korenet-transaction-processor",
+      "Message": "Health check verification failed"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:03.7357893+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Application ConfigMaps",
+      "Message": "No custom ConfigMaps (using defaults)"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:03.7474796+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "System ConfigMaps",
+      "Message": "System ConfigMaps available"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:07.2087871+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Secrets",
+      "Message": "No secrets deployed (may be expected)"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:10.6456821+02:00",
+      "Details": "",
+      "Status": "WARN",
+      "Name": "Network Policies",
+      "Message": "No network policies configured"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:13.8128768+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "RBAC Configuration",
+      "Message": "1 service accounts configured"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:26.1139931+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Azure Functions",
+      "Message": "No Function Apps deployed (optional component)"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:35.0009341+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Event Grid Topic",
+      "Message": "No Event Grid topics (optional component)"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:45.1371399+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Service Bus Namespace",
+      "Message": "No Service Bus namespaces (optional component)"
+    },
+    {
+      "Timestamp": "2025-10-08T07:42:57.0707898+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Application Insights",
+      "Message": "No Application Insights (optional component)"
+    },
+    {
+      "Timestamp": "2025-10-08T07:43:01.1287025+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Monitoring Stack",
+      "Message": "63 monitoring pods running"
+    },
+    {
+      "Timestamp": "2025-10-08T07:43:09.3425119+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Backup Vault",
+      "Message": "No Recovery Services Vaults (optional component)"
+    },
+    {
+      "Timestamp": "2025-10-08T07:43:12.9658201+02:00",
+      "Details": "",
+      "Status": "PASS",
+      "Name": "Velero Backup",
+      "Message": "Velero not installed (optional component)"
+    }
+  ],
+  "Passed": 21,
+  "Warnings": 2,
+  "Failed": 0
+}
