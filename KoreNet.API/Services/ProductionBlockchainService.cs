@@ -21,6 +21,7 @@ namespace KoreNet.API.Services
         Task<BlockchainTransactionResult> CreateOKXBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateVALRBitcoinTransferAsync(string currency, double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateEthereumTransferAsync(double amount, string toAddress);
+        Task<BlockchainTransactionResult> CreateDirectUsdtErc20TransferAsync(double amount, string toAddress);
         Task<BlockchainTransactionResult> CreateVaultToOKXUSDTTransferAsync(double amount);
         Task<PairingDissolutionResult> DissolveUSDTPairingAsync(string pairingId, string vaultId, double amount, string[] authorizedSigners);
         Task<MasterSyncResult> SyncWithMasterVaultAsync(string vaultId, string[] dissolutionIds, string[] authorizedSigners);
@@ -1217,16 +1218,145 @@ namespace KoreNet.API.Services
             }
         }
 
+        public async Task<BlockchainTransactionResult> CreateDirectUsdtErc20TransferAsync(double amount, string toAddress)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(toAddress) || !toAddress.StartsWith("0x") || toAddress.Length != 42)
+                {
+                    await _auditTrail.LogAsync("DirectUsdtInvalidAddress", new { amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid Ethereum address format",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                if (amount <= 0)
+                {
+                    await _auditTrail.LogAsync("DirectUsdtInvalidAmount", new { amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Invalid transfer amount - must be greater than 0",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                var web3Config = _configuration.GetSection("Web3");
+                var infuraApiKey = web3Config["InfuraApiKey"] ?? Environment.GetEnvironmentVariable("INFURA_API_KEY");
+                var privateKey = web3Config["EthereumPrivateKey"] ?? Environment.GetEnvironmentVariable("ETHEREUM_PRIVATE_KEY");
+
+                if (string.IsNullOrEmpty(infuraApiKey) || string.IsNullOrEmpty(privateKey))
+                {
+                    await _auditTrail.LogAsync("DirectUsdtWeb3ConfigMissing", new { amount, toAddress });
+                    return new BlockchainTransactionResult
+                    {
+                        Success = false,
+                        Error = "Web3 configuration missing - InfuraApiKey and EthereumPrivateKey required",
+                        TransactionId = string.Empty
+                    };
+                }
+
+                await _auditTrail.LogAsync("DirectUsdtErc20TransferStarting", new
+                {
+                    amount,
+                    toAddress,
+                    currency = "USDT",
+                    network = "ethereum_mainnet",
+                    method = "direct_blockchain_execution",
+                    timestamp = DateTime.UtcNow
+                });
+
+                var transactionHash = await ExecuteRealUsdtErc20Transfer(amount, toAddress, infuraApiKey, privateKey);
+
+                await _auditTrail.LogAsync("DirectUsdtErc20TransferCompleted", new
+                {
+                    amount,
+                    toAddress,
+                    transactionHash,
+                    currency = "USDT",
+                    network = "ethereum_mainnet",
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new BlockchainTransactionResult
+                {
+                    Success = true,
+                    TransactionId = transactionHash,
+                    Network = "ethereum_mainnet",
+                    Amount = amount,
+                    Currency = "USDT",
+                    ToAddress = toAddress
+                };
+            }
+            catch (Exception ex)
+            {
+                await _auditTrail.LogAsync("DirectUsdtErc20TransferError", new { error = ex.Message, amount, toAddress });
+                return new BlockchainTransactionResult
+                {
+                    Success = false,
+                    Error = $"Direct USDT ERC20 transfer failed: {ex.Message}",
+                    TransactionId = string.Empty
+                };
+            }
+        }
+
+
         private async Task<string> ExecuteRealEthereumTransfer(double amount, string toAddress, string apiKey, string privateKey)
         {
-            await _auditTrail.LogAsync("EthereumTransferNotImplemented", new
+            var infuraUrl = $"https://mainnet.infura.io/v3/{apiKey}";
+            var web3 = new Web3(new Nethereum.Web3.Accounts.Account(privateKey), infuraUrl);
+            
+            var transaction = await web3.Eth.GetEtherTransferService().TransferEtherAndWaitForReceiptAsync(toAddress, (decimal)amount);
+            
+            await _auditTrail.LogAsync("DirectEthereumTransferExecuted", new
             {
-                amount = amount,
-                toAddress = toAddress,
-                message = "Ethereum transfer functionality temporarily disabled for build compatibility"
+                amount,
+                toAddress,
+                transactionHash = transaction.TransactionHash,
+                blockNumber = transaction.BlockNumber.Value,
+                gasUsed = transaction.GasUsed.Value
             });
-
-            throw new NotImplementedException("Ethereum transfer functionality is not currently available");
+            
+            return transaction.TransactionHash;
+        }
+        
+        private async Task<string> ExecuteRealUsdtErc20Transfer(double amount, string toAddress, string apiKey, string privateKey)
+        {
+            var infuraUrl = $"https://mainnet.infura.io/v3/{apiKey}";
+            var account = new Nethereum.Web3.Accounts.Account(privateKey);
+            var web3 = new Web3(account, infuraUrl);
+            
+            var usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+            var amountInSmallestUnit = System.Numerics.BigInteger.Parse(((long)(amount * 1_000_000)).ToString());
+            
+            var transferFunctionAbi = @"[{""constant"":false,""inputs"":[{""name"":""_to"",""type"":""address""},{""name"":""_value"",""type"":""uint256""}],""name"":""transfer"",""outputs"":[],""payable"":false,""stateMutability"":""nonpayable"",""type"":""function""}]";
+            var contract = web3.Eth.GetContract(transferFunctionAbi, usdtContractAddress);
+            var transferFunction = contract.GetFunction("transfer");
+            
+            await _auditTrail.LogAsync("DirectUsdtErc20TransferInitiated", new
+            {
+                amount,
+                toAddress,
+                contractAddress = usdtContractAddress,
+                amountInSmallestUnit = amountInSmallestUnit.ToString()
+            });
+            
+            var receipt = await transferFunction.SendTransactionAndWaitForReceiptAsync(account.Address, null, null, toAddress, amountInSmallestUnit);
+            
+            await _auditTrail.LogAsync("DirectUsdtErc20TransferExecuted", new
+            {
+                amount,
+                toAddress,
+                transactionHash = receipt.TransactionHash,
+                blockNumber = receipt.BlockNumber.Value,
+                gasUsed = receipt.GasUsed.Value,
+                status = receipt.Status.Value
+            });
+            
+            return receipt.TransactionHash;
         }
 
         public async Task<BlockchainTransactionResult> CreateBinanceBitcoinTransferAsync(string currency, double amount, string toAddress)

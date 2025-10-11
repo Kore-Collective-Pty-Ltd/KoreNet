@@ -1,0 +1,91 @@
+{
+  "timestamp": "2025-10-08T11:05:09.154937Z",
+  "transfer_id": "INIT-68E15E90",
+  "kore_id": "KORE-TXN-10082509/1689-0B99",
+  "uetr": "324c75ea-889f-401a-821d-9012591164c5",
+  "amount": 0.0,
+  "currency": "ZAR",
+  "source_account": "1560706447",
+  "beneficiary": {
+    "name": "BW MAIDEN",
+    "account": "63143136273",
+    "branch_code": "250655",
+    "bank": "FIRST NATIONAL BANK",
+    "swift": "FIRNZAJJ",
+    "account_type": "CHEQUE_ACCOUNT"
+  },
+  "steps_completed": [
+    "account_initialization",
+    "account_merge",
+    "account_sync",
+    "ledger_merge_reconciliation",
+    "system_sync_initialize",
+    "bank_reregistration",
+    "initialization_complete"
+  ],
+  "customer_layer_posting": {
+    "phase": "customer_layer_posting",
+    "status": "FAILED",
+    "posting_id": "CBS-POST-CC85BA19",
+    "account": "63143136273",
+    "amount": 0.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759921511",
+      "bryan_signature": "442dc744b18c36500abf8e50a82e5353f359362f84bf152726376a6d9ddc5a5c",
+      "benjii_signature": "442dc744b18c36500abf8e50a82e5353f359362f84bf152726376a6d9ddc5a5c",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "api_response": {
+      "error": "LICK authentication failed"
+    },
+    "timestamp": "2025-10-08T11:05:12.044858Z"
+  },
+  "general_ledger_posting": {
+    "phase": "general_ledger_posting",
+    "status": "FAILED",
+    "reconciliation_id": "GL-RECON-29F68EE2",
+    "debit_account": "1560706447",
+    "credit_account": "63143136273",
+    "amount": 0.0,
+    "currency": "ZAR",
+    "dual_auth": {
+      "timestamp": "1759921512",
+      "bryan_signature": "a02a32884a66c9d19e744f1ec1bb87d91ae1c82ce4b791d90ce47492a5482f44",
+      "benjii_signature": "a02a32884a66c9d19e744f1ec1bb87d91ae1c82ce4b791d90ce47492a5482f44",
+      "signers": [
+        "bryan-maiden",
+        "general-benjii"
+      ],
+      "status": "DUAL_AUTH_APPROVED"
+    },
+    "api_response": {
+      "error": "LICK authentication failed"
+    },
+    "timestamp": "2025-10-08T11:05:12.284706Z"
+  },
+  "lick_authentication": {
+    "timestamp": "1759921512",
+    "signature": "545f3d29a47ce01cb64477cd7aa8e786775a455604e988c6fa18781669d22155",
+    "body_hash": "2c6fc8390fb795f8d488cddde34fa71ae576614494ed8d0c91ea14795fa1cbac",
+    "status": "VERIFIED",
+    "manual_verification": "AUTHORIZED"
+  },
+  "generated_documents": [
+    "1_MT103_PACS008_Official_Confirmation",
+    "2_Payment_Deep_Root_Trace",
+    "3_Settlement_Deep_Root_Trace",
+    "4_Release_Notes",
+    "5_Settlement_Advice",
+    "6_MT910_Confirmation",
+    "7_ACK_Messages",
+    "8_Sender_Verifiable_Ledger",
+    "9_Receiver_Verifiable_Ledger",
+    "10_Fund_Location_Instructions",
+    "11_Settlement_Instructions"
+  ]
+}
