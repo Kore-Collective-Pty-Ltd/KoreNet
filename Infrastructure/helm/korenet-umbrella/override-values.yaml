@@ -1,0 +1,29 @@
+global:
+  postgresql:
+    auth:
+      postgresPassword: postgres-password-production-v777
+
+postgresql:
+  enabled: true
+  auth:
+    username: korenet
+    password: korenet-password-production-v777
+    postgresPassword: postgres-password-production-v777
+    database: korenet_fabric
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+
+redis:
+  enabled: true
+  auth:
+    enabled: true
+    password: redis-password-production-v777
+
+rabbitmq:
+  enabled: true
+  auth:
+    username: korenet
+    password: rabbitmq-password-production-v777
+    erlangCookie: korenet-erlang-cookie-v777-production
