@@ -169,6 +169,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/stripehook
   condition: stripehook.enabled
+- name: stripe-webhook-injector
+  version: 7.7.7
+  repository: file://./charts/stripe-webhook-injector
+  condition: stripe-webhook-injector.enabled
 - name: koretunnel
   version: 7.7.7
   repository: file://./charts/koretunnel
