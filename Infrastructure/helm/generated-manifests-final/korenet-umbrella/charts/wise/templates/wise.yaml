@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wise
+  namespace: korenet-prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wise
+  template:
+    metadata:
+      labels:
+        app: wise
+      annotations:
+        app.kubernetes.io/name: wise
+        app.kubernetes.io/version: "v1.0.0"
+        app.kubernetes.io/managed-by: helm
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: korenet
+        app.kubernetes.io/owner: bryan
+    spec:
+      containers:
+      - name: wise
+        image: wiseplatform/wise-api:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: WISE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: wise-secrets
+              key: api-key
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "250m"
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wise
+  namespace: korenet-prod
+spec:
+  selector:
+    app: wise
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wise
+  namespace: korenet-prod
+spec:
+  rules:
+  - host: wise.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: wise
+            port:
+              number: 80
