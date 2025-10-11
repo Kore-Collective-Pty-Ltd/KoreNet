@@ -1,8 +1,14 @@
+global:
+  postgresql:
+    auth:
+      postgresPassword: postgres-password-production-v777
+
 postgresql:
   enabled: true
   auth:
     username: korenet
     password: korenet-password-production-v777
+    postgresPassword: postgres-password-production-v777
     database: korenet_fabric
   primary:
     persistence:
