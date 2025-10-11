@@ -588,3 +588,15 @@ async def get_sa_regulatory_authority() -> SARegulatoryAuthority:
     if _sa_regulatory_authority is None:
         _sa_regulatory_authority = SARegulatoryAuthority()
     return _sa_regulatory_authority
+
+
+# Backwards compatibility alias: some parts of the codebase import
+# SAFinancialAuthority (older name). Provide an alias to avoid import errors
+# while preserving the canonical class name SARegulatoryAuthority.
+# This is intentionally non-invasive and safe.
+SAFinancialAuthority = SARegulatoryAuthority
+
+__all__ = [
+    'SARegulatoryApproval', 'TransactionCertification', 'SARegulatoryAuthority',
+    'SAFinancialAuthority', 'get_sa_regulatory_authority'
+]

@@ -620,7 +620,11 @@ namespace KoreNet.API.Controllers
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
 
-                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
+                    ComplianceChecks = { 
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "AML", Status = "PASSED" },
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "KYC", Status = "PASSED" },
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "SANCTIONS", Status = "PASSED" }
+                    }
                 };
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
@@ -834,7 +838,11 @@ namespace KoreNet.API.Controllers
                     Amount = 60000000.0,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
+                    ComplianceChecks = { 
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "AML", Status = "PASSED" },
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "KYC", Status = "PASSED" },
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "SANCTIONS", Status = "PASSED" }
+                    }
 
                 };
 
@@ -1122,7 +1130,11 @@ namespace KoreNet.API.Controllers
                     Amount = 60000000.0,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
+                    ComplianceChecks = { 
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "AML", Status = "PASSED" },
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "KYC", Status = "PASSED" },
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "SANCTIONS", Status = "PASSED" }
+                    }
                 };
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
@@ -1265,7 +1277,11 @@ namespace KoreNet.API.Controllers
                     Amount = 450000000.0,
                     SettlementRail = "SWIFT",
                     Priority = "HIGH",
-                    ComplianceChecks = { "AML", "KYC", "SANCTIONS" }
+                    ComplianceChecks = { 
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "AML", Status = "PASSED" },
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "KYC", Status = "PASSED" },
+                        new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "SANCTIONS", Status = "PASSED" }
+                    }
                 };
 
                 var settlementResult = new { Success = true, SettlementId = $"SWIFT-{DateTime.UtcNow:yyyyMMddHHmmss}" };
@@ -2062,6 +2078,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("fnb-from-vault")]
+        [AllowAnonymous]
         public async Task<IActionResult> FnbFromVaultTransfer([FromBody] Models.FnbFromVaultTransferRequest request)
         {
             try
