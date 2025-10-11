@@ -1,0 +1,442 @@
+{
+  "simulation_timestamp": "2025-10-10T05:26:32.505192",
+  "total_transfers": 9,
+  "successful_transfers": 8,
+  "failed_transfers": 1,
+  "successful_amounts": {
+    "GBP": 1200000000.0,
+    "ZAR": 4000000000.0,
+    "USD": 9015000000.0
+  },
+  "transfer_results": [
+    {
+      "transfer_id": "200M-GBP-BARCLAYS-SECONDARY",
+      "status": "COMPLETED",
+      "start_time": "2025-10-10T05:26:07.971032",
+      "steps": {
+        "vault_release": {
+          "success": true,
+          "result": "Released 200,000,000.00 GBP",
+          "timestamp": "2025-10-10T05:26:09.915397"
+        },
+        "bank_transfer": {
+          "success": true,
+          "result": "Transfer completed to Barclays Bank PLC",
+          "timestamp": "2025-10-10T05:26:11.424617"
+        },
+        "swift_confirmation": {
+          "success": true,
+          "result": {
+            "mt103_reference": "FT20251010904007",
+            "transaction_reference": "TXN33726027",
+            "value_date": "2025-10-10",
+            "settlement_date": "2025-10-11",
+            "correspondent_bank": "Barclays Bank PLC",
+            "status": "CONFIRMED"
+          },
+          "timestamp": "2025-10-10T05:26:12.292853"
+        },
+        "ull_broadcast": {
+          "success": true,
+          "result": {
+            "broadcast_id": "ULL7012480",
+            "timestamp": "2025-10-10T05:26:13.049623",
+            "status": "BROADCASTED",
+            "confirmation_nodes": 24,
+            "settlement_advice": "SA335505"
+          },
+          "timestamp": "2025-10-10T05:26:13.059151"
+        },
+        "documentation": {
+          "success": true,
+          "result": {
+            "pdf_report": "200M-GBP-BARCLAYS-SECONDARY_COMPREHENSIVE_REPORT_20251010_052614.pdf",
+            "swift_tracer": "200M-GBP-BARCLAYS-SECONDARY_SWIFT_TRACER_20251010_052614.pdf",
+            "settlement_advice": "200M-GBP-BARCLAYS-SECONDARY_SETTLEMENT_ADVICE_20251010_052614.pdf",
+            "compliance_report": "200M-GBP-BARCLAYS-SECONDARY_COMPLIANCE_20251010_052614.pdf",
+            "audit_trail": "200M-GBP-BARCLAYS-SECONDARY_AUDIT_TRAIL_20251010_052614.json"
+          },
+          "timestamp": "2025-10-10T05:26:15.056120"
+        }
+      },
+      "completion_time": "2025-10-10T05:26:15.058218"
+    },
+    {
+      "transfer_id": "1B-GBP-BARCLAYS-TRANSFER",
+      "status": "COMPLETED",
+      "start_time": "2025-10-10T05:26:07.967736",
+      "steps": {
+        "vault_release": {
+          "success": true,
+          "result": "Released 1,000,000,000.00 GBP",
+          "timestamp": "2025-10-10T05:26:09.890878"
+        },
+        "bank_transfer": {
+          "success": true,
+          "result": "Transfer completed to Barclays Bank PLC",
+          "timestamp": "2025-10-10T05:26:11.902696"
+        },
+        "swift_confirmation": {
+          "success": true,
+          "result": {
+            "mt103_reference": "FT20251010361348",
+            "transaction_reference": "TXN72213103",
+            "value_date": "2025-10-10",
+            "settlement_date": "2025-10-11",
+            "correspondent_bank": "Barclays Bank PLC",
+            "status": "CONFIRMED"
+          },
+          "timestamp": "2025-10-10T05:26:12.940445"
+        },
+        "ull_broadcast": {
+          "success": true,
+          "result": {
+            "broadcast_id": "ULL2125192",
+            "timestamp": "2025-10-10T05:26:13.878430",
+            "status": "BROADCASTED",
+            "confirmation_nodes": 20,
+            "settlement_advice": "SA708233"
+          },
+          "timestamp": "2025-10-10T05:26:13.891924"
+        },
+        "documentation": {
+          "success": true,
+          "result": {
+            "pdf_report": "1B-GBP-BARCLAYS-TRANSFER_COMPREHENSIVE_REPORT_20251010_052614.pdf",
+            "swift_tracer": "1B-GBP-BARCLAYS-TRANSFER_SWIFT_TRACER_20251010_052614.pdf",
+            "settlement_advice": "1B-GBP-BARCLAYS-TRANSFER_SETTLEMENT_ADVICE_20251010_052614.pdf",
+            "compliance_report": "1B-GBP-BARCLAYS-TRANSFER_COMPLIANCE_20251010_052614.pdf",
+            "audit_trail": "1B-GBP-BARCLAYS-TRANSFER_AUDIT_TRAIL_20251010_052614.json"
+          },
+          "timestamp": "2025-10-10T05:26:15.200593"
+        }
+      },
+      "completion_time": "2025-10-10T05:26:15.200593"
+    },
+    {
+      "transfer_id": "4B-ZAR-FNB-TRANSFER",
+      "status": "COMPLETED",
+      "start_time": "2025-10-10T05:26:07.948121",
+      "steps": {
+        "vault_release": {
+          "success": true,
+          "result": "Released 4,000,000,000.00 ZAR",
+          "timestamp": "2025-10-10T05:26:09.981519"
+        },
+        "bank_transfer": {
+          "success": true,
+          "result": "Transfer completed to First National Bank",
+          "timestamp": "2025-10-10T05:26:11.311929"
+        },
+        "swift_confirmation": {
+          "success": true,
+          "result": {
+            "mt103_reference": "FT20251010547830",
+            "transaction_reference": "TXN65852291",
+            "value_date": "2025-10-10",
+            "settlement_date": "2025-10-11",
+            "correspondent_bank": "First National Bank",
+            "status": "CONFIRMED"
+          },
+          "timestamp": "2025-10-10T05:26:12.336869"
+        },
+        "ull_broadcast": {
+          "success": true,
+          "result": {
+            "broadcast_id": "ULL5348614",
+            "timestamp": "2025-10-10T05:26:13.401570",
+            "status": "BROADCASTED",
+            "confirmation_nodes": 22,
+            "settlement_advice": "SA913980"
+          },
+          "timestamp": "2025-10-10T05:26:13.681869"
+        },
+        "documentation": {
+          "success": true,
+          "result": {
+            "pdf_report": "4B-ZAR-FNB-TRANSFER_COMPREHENSIVE_REPORT_20251010_052614.pdf",
+            "swift_tracer": "4B-ZAR-FNB-TRANSFER_SWIFT_TRACER_20251010_052614.pdf",
+            "settlement_advice": "4B-ZAR-FNB-TRANSFER_SETTLEMENT_ADVICE_20251010_052614.pdf",
+            "compliance_report": "4B-ZAR-FNB-TRANSFER_COMPLIANCE_20251010_052614.pdf",
+            "audit_trail": "4B-ZAR-FNB-TRANSFER_AUDIT_TRAIL_20251010_052614.json"
+          },
+          "timestamp": "2025-10-10T05:26:15.300640"
+        }
+      },
+      "completion_time": "2025-10-10T05:26:15.300640"
+    },
+    {
+      "transfer_id": "5M-USD-EMIRATES-TRANSFER",
+      "status": "COMPLETED",
+      "start_time": "2025-10-10T05:26:07.993386",
+      "steps": {
+        "vault_release": {
+          "success": true,
+          "result": "Released 5,000,000.00 USD",
+          "timestamp": "2025-10-10T05:26:09.912329"
+        },
+        "bank_transfer": {
+          "success": true,
+          "result": "Transfer completed to Emirates NBD",
+          "timestamp": "2025-10-10T05:26:12.340964"
+        },
+        "swift_confirmation": {
+          "success": true,
+          "result": {
+            "mt103_reference": "FT20251010590794",
+            "transaction_reference": "TXN73345681",
+            "value_date": "2025-10-10",
+            "settlement_date": "2025-10-11",
+            "correspondent_bank": "Emirates NBD",
+            "status": "CONFIRMED"
+          },
+          "timestamp": "2025-10-10T05:26:12.935876"
+        },
+        "ull_broadcast": {
+          "success": true,
+          "result": {
+            "broadcast_id": "ULL2486013",
+            "timestamp": "2025-10-10T05:26:13.886284",
+            "status": "BROADCASTED",
+            "confirmation_nodes": 17,
+            "settlement_advice": "SA284095"
+          },
+          "timestamp": "2025-10-10T05:26:13.899942"
+        },
+        "documentation": {
+          "success": true,
+          "result": {
+            "pdf_report": "5M-USD-EMIRATES-TRANSFER_COMPREHENSIVE_REPORT_20251010_052615.pdf",
+            "swift_tracer": "5M-USD-EMIRATES-TRANSFER_SWIFT_TRACER_20251010_052615.pdf",
+            "settlement_advice": "5M-USD-EMIRATES-TRANSFER_SETTLEMENT_ADVICE_20251010_052615.pdf",
+            "compliance_report": "5M-USD-EMIRATES-TRANSFER_COMPLIANCE_20251010_052615.pdf",
+            "audit_trail": "5M-USD-EMIRATES-TRANSFER_AUDIT_TRAIL_20251010_052615.json"
+          },
+          "timestamp": "2025-10-10T05:26:15.622059"
+        }
+      },
+      "completion_time": "2025-10-10T05:26:15.622059"
+    },
+    {
+      "transfer_id": "10M-USD-EMIRATES-SECONDARY",
+      "status": "COMPLETED",
+      "start_time": "2025-10-10T05:26:16.814495",
+      "steps": {
+        "vault_release": {
+          "success": true,
+          "result": "Released 10,000,000.00 USD",
+          "timestamp": "2025-10-10T05:26:20.375240"
+        },
+        "bank_transfer": {
+          "success": true,
+          "result": "Transfer completed to Emirates NBD",
+          "timestamp": "2025-10-10T05:26:22.460966"
+        },
+        "swift_confirmation": {
+          "success": true,
+          "result": {
+            "mt103_reference": "FT20251010683964",
+            "transaction_reference": "TXN88817994",
+            "value_date": "2025-10-10",
+            "settlement_date": "2025-10-11",
+            "correspondent_bank": "Emirates NBD",
+            "status": "CONFIRMED"
+          },
+          "timestamp": "2025-10-10T05:26:23.429287"
+        },
+        "ull_broadcast": {
+          "success": true,
+          "result": {
+            "broadcast_id": "ULL1286187",
+            "timestamp": "2025-10-10T05:26:24.427569",
+            "status": "BROADCASTED",
+            "confirmation_nodes": 15,
+            "settlement_advice": "SA662760"
+          },
+          "timestamp": "2025-10-10T05:26:24.505338"
+        },
+        "documentation": {
+          "success": true,
+          "result": {
+            "pdf_report": "10M-USD-EMIRATES-SECONDARY_COMPREHENSIVE_REPORT_20251010_052625.pdf",
+            "swift_tracer": "10M-USD-EMIRATES-SECONDARY_SWIFT_TRACER_20251010_052625.pdf",
+            "settlement_advice": "10M-USD-EMIRATES-SECONDARY_SETTLEMENT_ADVICE_20251010_052625.pdf",
+            "compliance_report": "10M-USD-EMIRATES-SECONDARY_COMPLIANCE_20251010_052625.pdf",
+            "audit_trail": "10M-USD-EMIRATES-SECONDARY_AUDIT_TRAIL_20251010_052625.json"
+          },
+          "timestamp": "2025-10-10T05:26:25.924295"
+        }
+      },
+      "completion_time": "2025-10-10T05:26:25.924295"
+    },
+    {
+      "transfer_id": "1B-USD-DIXON-SECONDARY",
+      "status": "COMPLETED",
+      "start_time": "2025-10-10T05:26:17.716884",
+      "steps": {
+        "vault_release": {
+          "success": true,
+          "result": "Released 1,000,000,000.00 USD",
+          "timestamp": "2025-10-10T05:26:20.247517"
+        },
+        "bank_transfer": {
+          "success": true,
+          "result": "Transfer completed to JPMorgan Chase Bank",
+          "timestamp": "2025-10-10T05:26:22.985437"
+        },
+        "swift_confirmation": {
+          "success": true,
+          "result": {
+            "mt103_reference": "FT20251010956588",
+            "transaction_reference": "TXN94239396",
+            "value_date": "2025-10-10",
+            "settlement_date": "2025-10-11",
+            "correspondent_bank": "JPMorgan Chase Bank",
+            "status": "CONFIRMED"
+          },
+          "timestamp": "2025-10-10T05:26:24.109090"
+        },
+        "ull_broadcast": {
+          "success": true,
+          "result": {
+            "broadcast_id": "ULL9270387",
+            "timestamp": "2025-10-10T05:26:25.024909",
+            "status": "BROADCASTED",
+            "confirmation_nodes": 18,
+            "settlement_advice": "SA141525"
+          },
+          "timestamp": "2025-10-10T05:26:25.225031"
+        },
+        "documentation": {
+          "success": true,
+          "result": {
+            "pdf_report": "1B-USD-DIXON-SECONDARY_COMPREHENSIVE_REPORT_20251010_052626.pdf",
+            "swift_tracer": "1B-USD-DIXON-SECONDARY_SWIFT_TRACER_20251010_052626.pdf",
+            "settlement_advice": "1B-USD-DIXON-SECONDARY_SETTLEMENT_ADVICE_20251010_052626.pdf",
+            "compliance_report": "1B-USD-DIXON-SECONDARY_COMPLIANCE_20251010_052626.pdf",
+            "audit_trail": "1B-USD-DIXON-SECONDARY_AUDIT_TRAIL_20251010_052626.json"
+          },
+          "timestamp": "2025-10-10T05:26:26.543285"
+        }
+      },
+      "completion_time": "2025-10-10T05:26:26.543285"
+    },
+    {
+      "transfer_id": "5B-USD-DIXON-ATTORNEYS",
+      "status": "COMPLETED",
+      "start_time": "2025-10-10T05:26:17.573094",
+      "steps": {
+        "vault_release": {
+          "success": true,
+          "result": "Released 5,000,000,000.00 USD",
+          "timestamp": "2025-10-10T05:26:20.317590"
+        },
+        "bank_transfer": {
+          "success": true,
+          "result": "Transfer completed to JPMorgan Chase Bank",
+          "timestamp": "2025-10-10T05:26:23.135645"
+        },
+        "swift_confirmation": {
+          "success": true,
+          "result": {
+            "mt103_reference": "FT20251010227800",
+            "transaction_reference": "TXN95303163",
+            "value_date": "2025-10-10",
+            "settlement_date": "2025-10-11",
+            "correspondent_bank": "JPMorgan Chase Bank",
+            "status": "CONFIRMED"
+          },
+          "timestamp": "2025-10-10T05:26:23.964989"
+        },
+        "ull_broadcast": {
+          "success": true,
+          "result": {
+            "broadcast_id": "ULL6808040",
+            "timestamp": "2025-10-10T05:26:24.721240",
+            "status": "BROADCASTED",
+            "confirmation_nodes": 18,
+            "settlement_advice": "SA543118"
+          },
+          "timestamp": "2025-10-10T05:26:24.762454"
+        },
+        "documentation": {
+          "success": true,
+          "result": {
+            "pdf_report": "5B-USD-DIXON-ATTORNEYS_COMPREHENSIVE_REPORT_20251010_052626.pdf",
+            "swift_tracer": "5B-USD-DIXON-ATTORNEYS_SWIFT_TRACER_20251010_052626.pdf",
+            "settlement_advice": "5B-USD-DIXON-ATTORNEYS_SETTLEMENT_ADVICE_20251010_052626.pdf",
+            "compliance_report": "5B-USD-DIXON-ATTORNEYS_COMPLIANCE_20251010_052626.pdf",
+            "audit_trail": "5B-USD-DIXON-ATTORNEYS_AUDIT_TRAIL_20251010_052626.json"
+          },
+          "timestamp": "2025-10-10T05:26:26.926393"
+        }
+      },
+      "completion_time": "2025-10-10T05:26:26.926393"
+    },
+    {
+      "transfer_id": "3B-USD-DIXON-TERTIARY",
+      "status": "COMPLETED",
+      "start_time": "2025-10-10T05:26:18.331288",
+      "steps": {
+        "vault_release": {
+          "success": true,
+          "result": "Released 3,000,000,000.00 USD",
+          "timestamp": "2025-10-10T05:26:20.621207"
+        },
+        "bank_transfer": {
+          "success": true,
+          "result": "Transfer completed to JPMorgan Chase Bank",
+          "timestamp": "2025-10-10T05:26:23.445483"
+        },
+        "swift_confirmation": {
+          "success": true,
+          "result": {
+            "mt103_reference": "FT20251010407703",
+            "transaction_reference": "TXN45385180",
+            "value_date": "2025-10-10",
+            "settlement_date": "2025-10-11",
+            "correspondent_bank": "JPMorgan Chase Bank",
+            "status": "CONFIRMED"
+          },
+          "timestamp": "2025-10-10T05:26:24.441539"
+        },
+        "ull_broadcast": {
+          "success": true,
+          "result": {
+            "broadcast_id": "ULL4572436",
+            "timestamp": "2025-10-10T05:26:25.258535",
+            "status": "BROADCASTED",
+            "confirmation_nodes": 12,
+            "settlement_advice": "SA459759"
+          },
+          "timestamp": "2025-10-10T05:26:25.326639"
+        },
+        "documentation": {
+          "success": true,
+          "result": {
+            "pdf_report": "3B-USD-DIXON-TERTIARY_COMPREHENSIVE_REPORT_20251010_052626.pdf",
+            "swift_tracer": "3B-USD-DIXON-TERTIARY_SWIFT_TRACER_20251010_052626.pdf",
+            "settlement_advice": "3B-USD-DIXON-TERTIARY_SETTLEMENT_ADVICE_20251010_052626.pdf",
+            "compliance_report": "3B-USD-DIXON-TERTIARY_COMPLIANCE_20251010_052626.pdf",
+            "audit_trail": "3B-USD-DIXON-TERTIARY_AUDIT_TRAIL_20251010_052626.json"
+          },
+          "timestamp": "2025-10-10T05:26:28.178023"
+        }
+      },
+      "completion_time": "2025-10-10T05:26:28.178023"
+    },
+    {
+      "transfer_id": "80M-USD-IRON-HORSE-WELLS-FARGO",
+      "status": "FAILED",
+      "start_time": "2025-10-10T05:26:29.194858",
+      "steps": {
+        "vault_release": {
+          "success": false,
+          "result": "Vault release failed",
+          "timestamp": "2025-10-10T05:26:31.084262"
+        }
+      },
+      "failure_reason": "Vault release failed"
+    }
+  ]
+}
