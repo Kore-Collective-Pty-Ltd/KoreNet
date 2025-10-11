@@ -667,7 +667,7 @@ app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context)
     await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 
-app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
+app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
 {
     context.Items["SkipAuth"] = true;
 
