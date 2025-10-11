@@ -1,0 +1,25 @@
+{
+  "description": "Luke EUR Emergency Transfer - SERVER-SIDE SIMPLE EXECUTION",
+  "transfer_id": "09092502/01140001-840c-0a1b-03e8-03b1427ede0c",
+  "status": "FAILED",
+  "amount": 0,
+  "currency": "EUR",
+  "destination": "Wise Account",
+  "iban": "GB29NWBK60161331926819",
+  "swift_bic": "TRWIGB2LXXX",
+  "beneficiary": "Luke",
+  "timestamp": "2025-09-12T06:36:15.191042+00:00",
+  "execution_method": "Server-Side Shell TCP Execution",
+  "pod_name": "korenet-api-677b65dcd9-48z6r",
+  "real_execution": false,
+  "emergency_type": "MEDICAL",
+  "shell_output": "HTTP/1.1 401 Unauthorized\nContent-Length: 0\nDate: Fri, 12 Sep 2025 06:36:08 GMT\nServer: Kestrel\nWWW-Authenticate: Bearer error=\"invalid_token\", error_description=\"The signature key was not found\"\n\ncat: -: Connection reset by peer\n",
+  "verification": {
+    "amount_verified": false,
+    "status_verified": false,
+    "real_transfer": false
+  },
+  "response_data": {
+    "raw_response": "cat: -: Connection reset by peer"
+  }
+}
