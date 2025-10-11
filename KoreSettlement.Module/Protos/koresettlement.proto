@@ -5,7 +5,18 @@ option java_package = "com.kore.settlement";
 option go_package = "github.com/kore/settlement;settlement";
 
 import "google/protobuf/timestamp.proto";
-import "Protos/korevaultdao.proto";
+import "korevaultdao.proto";
+
+enum SettlementStatus {
+  UNSPECIFIED = 0;
+  PENDING = 1;
+  PROCESSING = 2;
+  SETTLED = 3;
+  FAILED = 4;
+  REVERSED = 5;
+  DISPUTED = 6;
+  NOT_FOUND = 7;
+}
 
 // MT910 - Confirmation of Credit via LICK
 message MT910 {
