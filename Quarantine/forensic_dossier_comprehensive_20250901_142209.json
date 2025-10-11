@@ -1,0 +1,214 @@
+{
+  "forensic_dossier_metadata": {
+    "generated_at": "2025-09-01T14:22:09.727033+00:00",
+    "generator": "KoreNet Forensic Analysis System",
+    "version": "1.0.0",
+    "classification": "CONFIDENTIAL - REGULATORY ESCALATION"
+  },
+  "executive_summary": {
+    "investigation_scope": "Comprehensive forensic analysis of KoreNet payment flows",
+    "total_transactions_analyzed": 12,
+    "pre_rollback_transactions": 11,
+    "post_rollback_transactions": 1,
+    "forensic_indicators": {
+      "mirror_creation_detected": 8,
+      "trading_activity_detected": 9,
+      "unauthorized_diversion_detected": 2,
+      "compliance_flags_raised": 0
+    },
+    "financial_exposure": {
+      "total_usd_volume": 10000000000.0,
+      "total_zar_volume": 150000000.0
+    },
+    "escalation_targets": [
+      "South African Reserve Bank (SARB) Enforcement",
+      "U.S. Federal Reserve Criminal Compliance Division",
+      "Local banking institutions (FNB, Investec, Stanbic)",
+      "Federal criminal departments"
+    ]
+  },
+  "scope_of_investigation": {
+    "investigation_period": "Full transaction history analysis",
+    "data_sources": [
+      "Sentinel API",
+      "KoreLedger",
+      "Vault transaction logs"
+    ],
+    "rollback_event_context": {
+      "rollback_timestamp": "2025-07-09T00:00:00+00:00",
+      "pre_rollback_analysis": "Complete payment flow analysis before rollback trigger",
+      "post_rollback_analysis": "Analysis of activities after counterparty notification"
+    }
+  },
+  "compliance_escalation_plan": {
+    "primary_targets": [
+      "SARB",
+      "Federal Reserve"
+    ],
+    "secondary_targets": [
+      "FNB",
+      "Investec",
+      "Stanbic"
+    ],
+    "escalation_timeline": "Immediate regulatory notification required"
+  },
+  "segment_a_pre_rollback_findings": {
+    "comprehensive_payment_ledger": {
+      "total_transactions": 11,
+      "total_debits": 0,
+      "total_credits": 11
+    },
+    "mirror_creation_analysis": {
+      "mirrors_detected": 8,
+      "institution_attribution": {
+        "KoreNet Vault System": 8
+      }
+    },
+    "trading_diversion_activity": {
+      "trading_detected": 8,
+      "diversions_detected": 2
+    },
+    "flagging_actions": {
+      "compliance_flags": 0,
+      "sarb_oversight_flags": 0
+    }
+  },
+  "segment_b_post_rollback_findings": {
+    "payments_preserved_vs_dissolved": {
+      "preserved_transactions": 0,
+      "dissolved_transactions": 0
+    },
+    "notification_trail": {
+      "notifications_sent": 0,
+      "counterparties_notified": "Evidence of forensic review notification maintained"
+    },
+    "post_rollback_interference": {
+      "interference_attempts": 0,
+      "unauthorized_activities": 0
+    }
+  },
+  "attribution_matrix": {
+    "by_institution": {
+      "KoreNet Vault System": {
+        "transaction_count": 10,
+        "mirror_creation": 8,
+        "trading_activity": 8,
+        "diversion_detected": 2,
+        "compliance_flagged": 0
+      },
+      "FNB": {
+        "transaction_count": 1,
+        "mirror_creation": 0,
+        "trading_activity": 0,
+        "diversion_detected": 0,
+        "compliance_flagged": 0
+      },
+      "UNKNOWN": {
+        "transaction_count": 1,
+        "mirror_creation": 0,
+        "trading_activity": 1,
+        "diversion_detected": 0,
+        "compliance_flagged": 0
+      }
+    },
+    "by_person": {
+      "Luke Ly": {
+        "transaction_count": 1,
+        "institutions": [
+          "KoreNet Vault System"
+        ],
+        "forensic_indicators": 1
+      },
+      "Manny": {
+        "transaction_count": 1,
+        "institutions": [
+          "KoreNet Vault System"
+        ],
+        "forensic_indicators": 1
+      },
+      "Peter": {
+        "transaction_count": 1,
+        "institutions": [
+          "KoreNet Vault System"
+        ],
+        "forensic_indicators": 1
+      },
+      "Bryan/Zaheer/Buddy Collective": {
+        "transaction_count": 1,
+        "institutions": [
+          "KoreNet Vault System"
+        ],
+        "forensic_indicators": 1
+      },
+      "Mahendra": {
+        "transaction_count": 1,
+        "institutions": [
+          "KoreNet Vault System"
+        ],
+        "forensic_indicators": 1
+      },
+      "Bills": {
+        "transaction_count": 1,
+        "institutions": [
+          "KoreNet Vault System"
+        ],
+        "forensic_indicators": 1
+      }
+    },
+    "by_desk": {
+      "Vault Management Desk": {
+        "transaction_count": 5,
+        "forensic_indicators": 4
+      },
+      "Bunker Operations Desk": {
+        "transaction_count": 7,
+        "forensic_indicators": 7
+      }
+    }
+  },
+  "legal_analysis_and_recommendations": {
+    "breach_of_fiduciary_duty": {
+      "description": "Unauthorized mirroring and diversion of funds without client consent",
+      "evidence_count": 8,
+      "severity": "HIGH",
+      "legal_basis": "Fiduciary duty breach under South African financial services law"
+    },
+    "criminal_exposure": {
+      "misappropriation": {
+        "evidence_count": 2,
+        "severity": "HIGH"
+      },
+      "fraud": {
+        "evidence_count": 2,
+        "severity": "HIGH"
+      },
+      "aml_violations": {
+        "evidence_count": 0,
+        "severity": "MEDIUM"
+      }
+    },
+    "escalation_recommendations": [
+      {
+        "target": "SARB Enforcement Division",
+        "priority": "URGENT",
+        "basis": "Systemic risk to South African financial system"
+      },
+      {
+        "target": "U.S. Federal Reserve Criminal Compliance",
+        "priority": "HIGH",
+        "basis": "Cross-border financial crime involving USD transactions"
+      },
+      {
+        "target": "Local Banking Institutions",
+        "priority": "HIGH",
+        "basis": "Breach of correspondent banking agreements"
+      }
+    ]
+  },
+  "annexes": {
+    "rollback_manifest": "Available upon request",
+    "killchain_signature": "Forensic evidence chain maintained",
+    "ledger_reconciliation": "CSV export available",
+    "notification_trail": "Evidence of counterparty warnings documented"
+  }
+}

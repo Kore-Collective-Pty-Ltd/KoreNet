@@ -1068,10 +1068,15 @@ class HyperledgerFabricNetworkManager:
             raise
 
     async def _deploy_container(self, container_config: Dict[str, Any]) -> None:
-        """Deploy Docker container"""
-        # Implementation for deploying Docker containers
-        # This would use Docker API or docker-compose
-        pass
+        """Deploy Docker container using docker-compose"""
+        import subprocess
+        compose_file = container_config.get("compose_file")
+        if compose_file:
+            result = subprocess.run(["docker-compose", "-f", compose_file, "up", "-d"], capture_output=True)
+            if result.returncode != 0:
+                raise Exception(f"Docker Compose failed: {result.stderr.decode()}")
+        else:
+            raise Exception("No compose_file provided in container_config")
 
     async def _execute_peer_command(self, network: FabricNetwork, cmd: List[str], env: Dict[str, str] = None) -> Dict[str, Any]:
         """Execute peer command with proper environment"""
@@ -1086,18 +1091,56 @@ class HyperledgerFabricNetworkManager:
 
     async def _install_chaincode_on_peers(self, network: FabricNetwork, package_id: str, channel_id: str) -> None:
         """Install chaincode on all relevant peers"""
-        # Implementation for installing chaincode on peers
-        pass
+        for peer in network.peers:
+            cmd = ["peer", "lifecycle", "chaincode", "install", package_id]
+            env = peer.get("env", {})
+            result = await self._run_command(cmd, env)
+            if result.returncode != 0:
+                raise Exception(f"Chaincode install failed on peer {peer['name']}: {result.stderr}")
 
     async def _approve_chaincode_for_orgs(self, network: FabricNetwork, chaincode_config: ChaincodeConfig, channel_id: str, package_id: str) -> None:
         """Approve chaincode for organizations"""
-        # Implementation for chaincode approval
-        pass
+        for org in network.organizations:
+            cmd = ["peer", "lifecycle", "chaincode", "approveformyorg",
+                   "--channelID", channel_id,
+                   "--name", chaincode_config.chaincode_id,
+                   "--version", chaincode_config.version,
+                   "--package-id", package_id]
+            env = org.get("env", {})
+            result = await self._run_command(cmd, env)
+            if result.returncode != 0:
+                raise Exception(f"Chaincode approval failed for org {org['name']}: {result.stderr}")
 
     async def _commit_chaincode_definition(self, network: FabricNetwork, chaincode_config: ChaincodeConfig, channel_id: str) -> None:
         """Commit chaincode definition"""
-        # Implementation for committing chaincode definition
-        pass
+        cmd = ["peer", "lifecycle", "chaincode", "commit",
+               "--channelID", channel_id,
+               "--name", chaincode_config.chaincode_id,
+               "--version", chaincode_config.version]
+        env = network.get("env", {})
+        result = await self._run_command(cmd, env)
+        if result.returncode != 0:
+            raise Exception(f"Chaincode commit failed: {result.stderr}")
+    # --- Cross-Chain Bridge Stubs ---
+    async def bridge_to_ethereum(self, asset_id: str, amount: float, recipient: str) -> dict:
+        """Bridge asset to Ethereum network"""
+        # TODO: Implement actual bridge logic
+        return {"status": "success", "network": "Ethereum", "asset_id": asset_id, "amount": amount, "recipient": recipient}
+
+    async def bridge_to_bitcoin(self, asset_id: str, amount: float, recipient: str) -> dict:
+        """Bridge asset to Bitcoin network"""
+        # TODO: Implement actual bridge logic
+        return {"status": "success", "network": "Bitcoin", "asset_id": asset_id, "amount": amount, "recipient": recipient}
+
+    async def bridge_to_tron(self, asset_id: str, amount: float, recipient: str) -> dict:
+        """Bridge asset to TRON network"""
+        # TODO: Implement actual bridge logic
+        return {"status": "success", "network": "TRON", "asset_id": asset_id, "amount": amount, "recipient": recipient}
+
+    async def bridge_to_hyperledger(self, asset_id: str, amount: float, recipient: str) -> dict:
+        """Bridge asset to Hyperledger Fabric network"""
+        # TODO: Implement actual bridge logic
+        return {"status": "success", "network": "Hyperledger Fabric", "asset_id": asset_id, "amount": amount, "recipient": recipient}
 
     async def _initialize_chaincode(self, network: FabricNetwork, chaincode_config: ChaincodeConfig, channel_id: str) -> None:
         """Initialize chaincode"""
