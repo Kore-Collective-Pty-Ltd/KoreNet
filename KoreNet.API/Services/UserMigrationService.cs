@@ -31,6 +31,12 @@ namespace KoreNet.API.Services
         private readonly IWebhookService _webhookService;
         private readonly IVaultIntegrationService _vaultService;
         private readonly IMigrationMetricsService _metricsService;
+        private readonly IBiometricMigrationService _biometricService;
+        private readonly IMultiCurrencyWalletService _walletService;
+        private readonly IBankingIntegrationService _bankingService;
+        private readonly IBlockchainMigrationService _blockchainService;
+        private readonly IMigrationProgressService _progressService;
+        private readonly IFraudDetectionService _fraudService;
 
         public UserMigrationService(
             ILogger<UserMigrationService> logger,
@@ -43,7 +49,13 @@ namespace KoreNet.API.Services
             IEmailNotificationService emailService,
             IWebhookService webhookService,
             IVaultIntegrationService vaultService,
-            IMigrationMetricsService metricsService)
+            IMigrationMetricsService metricsService,
+            IBiometricMigrationService biometricService,
+            IMultiCurrencyWalletService walletService,
+            IBankingIntegrationService bankingService,
+            IBlockchainMigrationService blockchainService,
+            IMigrationProgressService progressService,
+            IFraudDetectionService fraudService)
         {
             _logger = logger;
             _complianceEngine = complianceEngine;
@@ -56,6 +68,12 @@ namespace KoreNet.API.Services
             _webhookService = webhookService;
             _vaultService = vaultService;
             _metricsService = metricsService;
+            _biometricService = biometricService;
+            _walletService = walletService;
+            _bankingService = bankingService;
+            _blockchainService = blockchainService;
+            _progressService = progressService;
+            _fraudService = fraudService;
         }
 
         public async Task<UserMigrationResult> MigrateSandboxUserToProductionAsync(SandboxUserMigrationRequest request, CancellationToken ct = default)
@@ -82,12 +100,36 @@ namespace KoreNet.API.Services
 
             try
             {
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.INITIALIZING, 0, "Starting migration", ct);
+                await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.MIGRATION_STARTED, new { email = request.Email }, ct);
+
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.VALIDATING_SANDBOX_USER, 5, "Running fraud detection", ct);
+                var fraudCheck = await _fraudService.AnalyzeMigrationRequestAsync(request.SandboxUserId, new MigrationContext
+                {
+                    IpAddress = request.IpAddress ?? "0.0.0.0",
+                    DeviceId = request.DeviceId ?? "",
+                    UserAgent = request.UserAgent ?? ""
+                }, ct);
+
+                if (fraudCheck.ShouldBlock)
+                {
+                    await _progressService.UpdateProgressAsync(migrationId, MigrationStage.FAILED, -1, "Blocked due to fraud risk", ct);
+                    return new UserMigrationResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"Migration blocked due to high fraud risk: {fraudCheck.RiskLevel}",
+                        Stage = "FRAUD_DETECTION"
+                    };
+                }
+
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.KYC_AML_CHECK, 20, "Performing KYC/AML validation", ct);
                 var kycAmlValidation = await ValidateSandboxUserAsync(request.SandboxUserId, ct);
                 
                 _metricsService.RecordKycAmlValidation(kycAmlValidation.IsValid);
                 _metricsService.RecordOfacScreening(kycAmlValidation.OfacResult?.IsCompliant ?? false);
 
                 await _emailService.SendKycAmlValidationEmailAsync(request.Email, kycAmlValidation.IsValid, kycAmlValidation.Certificate, ct);
+                await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.KYC_AML_VALIDATED, kycAmlValidation, ct);
 
                 if (!kycAmlValidation.IsValid)
                 {
@@ -123,6 +165,25 @@ namespace KoreNet.API.Services
                     KycAmlProof = kycAmlValidation.ProofDocument
                 };
 
+                BiometricVerificationResult? biometricVerification = null;
+                if (request.RequireBiometric && request.BiometricData != null)
+                {
+                    await _progressService.UpdateProgressAsync(migrationId, MigrationStage.BIOMETRIC_VERIFICATION, 30, "Verifying biometric identity", ct);
+                    biometricVerification = await _biometricService.VerifyBiometricIdentityAsync(request.SandboxUserId, request.BiometricData, ct);
+                    
+                    if (!biometricVerification.Success)
+                    {
+                        return new UserMigrationResult
+                        {
+                            Success = false,
+                            ErrorMessage = "Biometric verification failed",
+                            Stage = "BIOMETRIC_VERIFICATION"
+                        };
+                    }
+                    await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.BIOMETRIC_VERIFIED, biometricVerification, ct);
+                }
+
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.CREATING_PRODUCTION_USER, 50, "Creating production user account", ct);
                 var productionUser = await CreateProductionUserAsync(productionUserRequest, ct);
 
                 if (!productionUser.Success)
@@ -134,44 +195,65 @@ namespace KoreNet.API.Services
                         Stage = "PRODUCTION_USER_CREATION"
                     };
                 }
+                await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.PRODUCTION_USER_CREATED, productionUser, ct);
 
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.GENERATING_TOKENS, 60, "Generating authentication tokens", ct);
                 var tokens = await _tokenGenerator.GenerateProductionTokensAsync(productionUser.ProductionUserId, ct);
+                await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.TOKENS_GENERATED, new { tokenCount = 3 }, ct);
 
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.ASSIGNING_ROLES, 70, "Assigning user roles and permissions", ct);
                 var rolesAssigned = await _roleAssignment.AssignRolesAsync(
                     productionUser.ProductionUserId, 
                     request.RequestedPermissions, 
                     ct);
+                await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.ROLES_ASSIGNED, new { roles = rolesAssigned }, ct);
 
-                var vaultCreation = await _vaultService.CreateProductionVaultForUserAsync(
-                    productionUser.ProductionUserId,
-                    "production_user",
-                    1000.00m,
-                    ct);
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.CREATING_VAULT, 80, "Creating multi-currency wallet", ct);
+                var supportedCurrencies = request.Currencies ?? new List<string> { "EUR", "USD", "ZAR" };
+                var walletCreation = await _walletService.CreateMultiCurrencyWalletAsync(productionUser.ProductionUserId, supportedCurrencies, ct);
+                
+                _metricsService.RecordVaultCreation(walletCreation.Success);
+                await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.VAULT_CREATED, walletCreation, ct);
 
-                _metricsService.RecordVaultCreation(vaultCreation.Success);
-
-                if (vaultCreation.Success)
+                BankAccountLinkingResult? bankLinking = null;
+                if (request.LinkBankAccounts && request.BanksToLink != null && request.BanksToLink.Count > 0)
                 {
-                    await _vaultService.AssociateVaultWithUserAsync(productionUser.ProductionUserId, vaultCreation.VaultId, ct);
+                    await _progressService.UpdateProgressAsync(migrationId, MigrationStage.LINKING_BANK_ACCOUNTS, 85, "Linking production bank accounts", ct);
+                    bankLinking = await _bankingService.LinkProductionBankAccountsAsync(productionUser.ProductionUserId, request.BanksToLink, ct);
+                    await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.BANK_ACCOUNTS_LINKED, bankLinking, ct);
                 }
 
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.ANCHORING_BLOCKCHAIN, 90, "Anchoring migration to blockchain", ct);
+                
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.FINALIZING, 95, "Finalizing migration", ct);
+                
                 var duration = (DateTime.UtcNow - startTime).TotalSeconds;
                 _metricsService.RecordMigrationCompleted(migrationId, true, duration);
+
+                await _progressService.UpdateProgressAsync(migrationId, MigrationStage.COMPLETED, 100, "Migration completed successfully", ct);
 
                 await _auditTrail.LogAsync("SANDBOX_MIGRATION_COMPLETED", new
                 {
                     migrationId,
                     sandboxUserId = request.SandboxUserId,
                     productionUserId = productionUser.ProductionUserId,
-                    vaultId = vaultCreation.VaultId,
+                    walletId = walletCreation.WalletId,
                     kycAmlValid = true,
                     tokensGenerated = true,
                     rolesAssigned = rolesAssigned.Count,
-                    vaultCreated = vaultCreation.Success,
+                    walletCreated = walletCreation.Success,
                     timestamp = DateTime.UtcNow
                 });
 
                 await _emailService.SendMigrationCompletedEmailAsync(request.Email, migrationId, productionUser.ProductionUserId, tokens.AccessToken, ct);
+
+                await _blockchainService.AnchorMigrationEventAsync(request.SandboxUserId, migrationId, MigrationEventType.MIGRATION_COMPLETED, new
+                {
+                    productionUserId = productionUser.ProductionUserId,
+                    walletsCreated = walletCreation.CurrencyVaults.Count,
+                    banksLinked = bankLinking?.LinkedAccounts.Count ?? 0,
+                    duration
+                }, ct);
 
                 await _webhookService.SendMigrationWebhookAsync(new WebhookEvent
                 {
@@ -182,7 +264,10 @@ namespace KoreNet.API.Services
                         ["migrationId"] = migrationId,
                         ["sandboxUserId"] = request.SandboxUserId,
                         ["productionUserId"] = productionUser.ProductionUserId,
-                        ["vaultId"] = vaultCreation.VaultId ?? "",
+                        ["walletId"] = walletCreation.WalletId,
+                        ["currenciesSupported"] = walletCreation.SupportedCurrencies.Count,
+                        ["banksLinked"] = bankLinking?.LinkedAccounts.Count ?? 0,
+                        ["biometricVerified"] = biometricVerification?.Success ?? false,
                         ["success"] = true
                     }
                 }, ct);
@@ -197,6 +282,10 @@ namespace KoreNet.API.Services
                     ApiKey = tokens.ApiKey,
                     AssignedRoles = rolesAssigned,
                     KycAmlCertificate = kycAmlValidation.Certificate,
+                    WalletId = walletCreation.WalletId,
+                    SupportedCurrencies = walletCreation.SupportedCurrencies,
+                    LinkedBankAccounts = bankLinking?.LinkedAccounts.Count ?? 0,
+                    BiometricVerified = biometricVerification?.Success ?? false,
                     Stage = "COMPLETED"
                 };
             }
@@ -435,6 +524,14 @@ DIGITAL SIGNATURE:
         public string FullName { get; set; } = string.Empty;
         public string UserType { get; set; } = "standard";
         public List<string> RequestedPermissions { get; set; } = new();
+        public bool RequireBiometric { get; set; } = false;
+        public BiometricVerificationRequest? BiometricData { get; set; }
+        public List<string>? Currencies { get; set; }
+        public bool LinkBankAccounts { get; set; } = false;
+        public List<string>? BanksToLink { get; set; }
+        public string? IpAddress { get; set; }
+        public string? DeviceId { get; set; }
+        public string? UserAgent { get; set; }
     }
 
     public class ProductionUserRequest
@@ -457,6 +554,10 @@ DIGITAL SIGNATURE:
         public string ApiKey { get; set; } = string.Empty;
         public List<string> AssignedRoles { get; set; } = new();
         public string KycAmlCertificate { get; set; } = string.Empty;
+        public string WalletId { get; set; } = string.Empty;
+        public List<string> SupportedCurrencies { get; set; } = new();
+        public int LinkedBankAccounts { get; set; }
+        public bool BiometricVerified { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
         public List<string> ValidationErrors { get; set; } = new();
         public string Stage { get; set; } = string.Empty;
