@@ -61,6 +61,8 @@ spec:
         - "isdo.korenet.cloud"
         - "flashloan.korenet.cloud"
         - "flashmint.korenet.cloud"
+        - "koredex.korenet.cloud"
+        - "exchange.korenet.cloud"
       secretName: korenet-api-tls
   rules:
     - host: "api.korenet.cloud"
