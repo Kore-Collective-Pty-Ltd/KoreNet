@@ -1,0 +1,47 @@
+{
+  "timestamp": "2025-10-10T13:29:22.536004",
+  "amount": 500000.0,
+  "currency": "ZAR",
+  "execution_attempts": [
+    {
+      "method": "vault_to_vault",
+      "result": {
+        "success": false,
+        "error": "All endpoints failed"
+      }
+    },
+    {
+      "method": "fnb_direct",
+      "result": {
+        "success": false,
+        "error": "FNB endpoints failed"
+      }
+    },
+    {
+      "method": "nostro_withdrawal",
+      "result": {
+        "success": true,
+        "instruction": {
+          "account": "50023258486",
+          "swift": "IVESZAJJXXX",
+          "amount": 500000.0,
+          "currency": "ZAR",
+          "beneficiary": {
+            "name": "BW MAIDEN",
+            "account": "63143136273",
+            "bank": "FIRST NATIONAL BANK",
+            "branch": "250655",
+            "swift": "FIRNZAJJ"
+          },
+          "instruction_type": "IMMEDIATE_PAYMENT",
+          "settlement": "RTGS",
+          "reference": "EMERGENCY-FUNERAL-500K"
+        },
+        "status": "INSTRUCTION_CREATED",
+        "message": "Direct banking instruction created - requires bank processing"
+      }
+    }
+  ],
+  "status": "INSTRUCTION_CREATED",
+  "method": "nostro_withdrawal"
+}
