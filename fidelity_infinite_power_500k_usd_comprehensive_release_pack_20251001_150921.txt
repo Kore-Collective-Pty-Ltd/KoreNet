@@ -8,11 +8,13 @@ Registration: 2020/118214/07
 Generated: 2025-10-01 15:09:21 UTC
 
 EXECUTIVE SUMMARY
+=================
 This comprehensive release pack contains all documentation required for the
 USD 500,000.00 transfer to INFINITE POWER SYSTEMS LLC via Fidelity (Chase Bank USA).
 
 Transfer Details:
-- Transfer ID: FIDELITY-INFINITE-POWER-500K-USD-RELEASE-1759331361
+- Transfer ID: FIDELITY-INFINITE-POWER-500K-US
+D-RELEASE-1759331361
 - KoreID: KORE-TXN-500K-FIDELITY-5D5BD849
 - UETR: d7d57fa2-16c3-4564-a233-2500c0953611
 - Amount: USD 500,000.00
