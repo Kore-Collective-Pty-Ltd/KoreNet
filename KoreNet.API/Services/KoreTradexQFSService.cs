@@ -163,7 +163,11 @@ namespace KoreNet.API.Services
                 Amount = request.Amount,
                 SettlementRail = "BLOCKCHAIN",
                 Priority = "HIGH",
-                ComplianceChecks = { "CBDC_BRIDGE", "QUANTUM_SECURITY", "CROSS_BORDER" }
+                ComplianceChecks = { 
+                    new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "CBDC_BRIDGE", Status = "PASSED" },
+                    new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "QUANTUM_SECURITY", Status = "PASSED" },
+                    new KoreSettlement.Module.Protos.ComplianceCheck { CheckType = "CROSS_BORDER", Status = "PASSED" }
+                }
             };
 
             var settlementResult = await _settlementService.ProcessSettlementAsync(settlementRequest);
@@ -171,7 +175,7 @@ namespace KoreNet.API.Services
             var result = new CBDCBridgeResult
             {
                 BridgeKoreId = bridgeId,
-                Status = settlementResult.Status,
+                Status = settlementResult.Status.ToString(),
                 SourceCurrency = request.SourceCurrency,
                 TargetCurrency = request.TargetCurrency,
                 ExchangeRate = await GetQuantumOptimizedExchangeRateAsync(request.SourceCurrency, request.TargetCurrency),
