@@ -10,52 +10,6 @@ metadata:
     app.kubernetes.io/component: settlement
     app.kubernetes.io/part-of: korenet-financial-platform
 ---
-# Azure Key Vault SecretProviderClass for BYOK secrets
-apiVersion: secrets-store.csi.x-k8s.io/v1
-kind: SecretProviderClass
-metadata:
-  name: korenet-ledger-secrets
-  namespace: korenet-ledger-watcher
-spec:
-  provider: azure
-  parameters:
-    usePodIdentity: "false"
-    useVMManagedIdentity: "true"
-    userAssignedIdentityID: ""
-    keyvaultName: "koreconfigsa"
-    cloudName: ""
-    objects: |
-      array:
-        - |
-          objectName: korenet-api-key
-          objectType: secret
-          objectVersion: ""
-        - |
-          objectName: bryan-signature-key
-          objectType: secret
-          objectVersion: ""
-        - |
-          objectName: benjii-signature-key
-          objectType: secret
-          objectVersion: ""
-        - |
-          objectName: slack-webhook-url
-          objectType: secret
-          objectVersion: ""
-    tenantId: "89f2c5b8-e4a4-4c3b-9c5e-7e8b8e8d8e8e"
-  secretObjects:
-    - secretName: korenet-ledger-secrets
-      type: Opaque
-      data:
-        - objectName: korenet-api-key
-          key: KORENET_API_KEY
-        - objectName: bryan-signature-key
-          key: BRYAN_SIGNATURE_KEY
-        - objectName: benjii-signature-key
-          key: BENJII_SIGNATURE_KEY
-        - objectName: slack-webhook-url
-          key: SLACK_WEBHOOK
----
 # ConfigMap for non-sensitive configuration
 apiVersion: v1
 kind: ConfigMap
@@ -131,12 +85,6 @@ spec:
       terminationGracePeriodSeconds: 60
       
       volumes:
-        - name: secrets-store
-          csi:
-            driver: secrets-store.csi.k8s.io
-            readOnly: true
-            volumeAttributes:
-              secretProviderClass: "korenet-ledger-secrets"
         - name: audit-logs
           emptyDir: {}
         - name: tmp
@@ -144,7 +92,7 @@ spec:
       
       containers:
         - name: ledger-watcher
-          image: korenet/ledger-watcher:v7.7.7
+          image: korenetsacr.azurecr.io/korenet/ledger-watcher:v7.7.7
           imagePullPolicy: Always
           
           ports:
@@ -159,9 +107,6 @@ spec:
                 name: korenet-ledger-secrets
           
           volumeMounts:
-            - name: secrets-store
-              mountPath: "/mnt/secrets-store"
-              readOnly: true
             - name: audit-logs
               mountPath: "/var/log/korenet"
             - name: tmp
@@ -412,6 +357,14 @@ spec:
         - namespaceSelector:
             matchLabels:
               name: kube-system
+      ports:
+        - protocol: TCP
+          port: 9100
+    
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: ingress-nginx
       ports:
         - protocol: TCP
           port: 9100

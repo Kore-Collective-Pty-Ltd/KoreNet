@@ -12,16 +12,14 @@ from datetime import datetime
 import socket
 import urllib3
 from urllib3.exceptions import InsecureRequestWarning
-import os
 
 # Suppress SSL warnings for diagnostic purposes
 urllib3.disable_warnings(InsecureRequestWarning)
 
-# KoreNet API Endpoints - prefer user-configured endpoint variable(s)
-primary_api = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud"
+# KoreNet API Endpoints
 API_ENDPOINTS = [
-    primary_api,
-    "https://api.korenet.vip",
+    "https://api.korenet.cloud",
+    "https://api.korenet.vip", 
     "https://api.kore.vet",
     "https://korenet-api.azurewebsites.net",
     "http://localhost:8081",

@@ -35,7 +35,8 @@ def score_entry(entry):
             break
 
     # boost for infra/secrets files
-    if any(p in fname.lower() for p in ('k8s\\', 'k8s/', 'secrets.yaml', 'k8s\secrets.yaml', 'k8s\\secrets.yaml', 'k8s')):
+    # Use only forward-slash and generic tokens to avoid backslash escape warnings on Windows
+    if any(p in fname.lower() for p in ('k8s\\', 'k8s/', 'secrets.yaml', 'k8s')):
         score += 2
 
     return score
