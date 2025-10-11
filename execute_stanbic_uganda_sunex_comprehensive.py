@@ -7,14 +7,20 @@ Generates 33+ PDF documents (11 per transfer) with LICK authentication
 
 import os
 import sys
+<<<<<<< HEAD
 import base64
+=======
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 import json
 import logging
 import hashlib
 import hmac
 import uuid
 import datetime
+<<<<<<< HEAD
 import requests
+=======
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 from datetime import datetime as dt, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from reportlab.lib.pagesizes import A4
@@ -24,6 +30,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 
+<<<<<<< HEAD
 try:
     from azure.identity import DefaultAzureCredential, ClientSecretCredential
     from azure.keyvault.secrets import SecretClient
@@ -31,6 +38,8 @@ try:
 except ImportError:
     AZURE_AVAILABLE = False
 
+=======
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
@@ -50,7 +59,12 @@ class StanbicUgandaSunexTransfer:
         self.uetr = str(uuid.uuid4()).upper()
         self.trn = f"STANBIC-SUNEX-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
         
+<<<<<<< HEAD
         self.setup_authentication()
+=======
+        self.jwt_token = os.getenv("JWT_BEARER")
+        self.lick_key = os.getenv("JWT_SECRET")
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
         
         self.currency = "USD"
         
@@ -70,7 +84,11 @@ class StanbicUgandaSunexTransfer:
             "country": "US"
         }
         
+<<<<<<< HEAD
         self.lick_timestamp = int(dt.utcnow().timestamp() * 1000)
+=======
+        self.lick_timestamp = int(dt.utcnow().timestamp())
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
         self.lick_signature = self.generate_lick_signature()
     
     def generate_kore_id(self):
@@ -80,6 +98,7 @@ class StanbicUgandaSunexTransfer:
         hash_part = uuid.uuid4().hex[:4].upper()
         return f"KORE-TXN-{date_part}/{random_part}-{hash_part}"
     
+<<<<<<< HEAD
     def setup_authentication(self):
         """Fetch JWT and LICK HMAC key from Azure Key Vault"""
         logger.info("🔐 Setting up authentication credentials...")
@@ -143,6 +162,8 @@ class StanbicUgandaSunexTransfer:
         obj = json.loads(json_str)
         return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
     
+=======
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
     def generate_lick_signature(self):
         """Generate LICK HMAC-SHA256 signature for authentication"""
         if not self.lick_key:
@@ -155,6 +176,7 @@ class StanbicUgandaSunexTransfer:
             canonical_string.encode('utf-8'),
             hashlib.sha256
         ).hexdigest()
+<<<<<<< HEAD
         return signature
     
     def make_api_call(self, endpoint, payload, description):
@@ -312,6 +334,11 @@ class StanbicUgandaSunexTransfer:
             logger.warning(f"   ⚠ Vault rebind simulated (API unavailable)")
             return False
     
+=======
+        
+        return signature
+    
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
     def setup_pdf_styles(self):
         """Setup PDF styles for documents"""
         styles = getSampleStyleSheet()
@@ -401,6 +428,7 @@ class StanbicUgandaSunexTransfer:
         logger.info("   ✓ ULL broadcast completed")
         
         logger.info(f"\n✅ KIP resync workflow completed for {self.amount_label} USD\n")
+<<<<<<< HEAD
     def execute_ledger_merge_reconciliation(self):
         """Execute ledger merge with account reconciliation"""
         logger.info(f"={'=' * 80}")
@@ -481,6 +509,8 @@ class StanbicUgandaSunexTransfer:
         logger.info(f"\n✅ Dual workflow posting completed for {self.amount_label} USD\n")
     
 
+=======
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
     
     def generate_mt103_pacs008_confirmation(self):
         """Generate MT103/PACS008 Official Confirmation PDF"""
@@ -1136,6 +1166,7 @@ class StanbicUgandaSunexTransfer:
         self.execute_release_workflow()
         self.execute_kip_resync()
         
+<<<<<<< HEAD
         self.execute_ledger_merge_reconciliation()
         self.execute_system_sync_initialize()
         self.execute_bank_reregistration()
@@ -1155,6 +1186,8 @@ class StanbicUgandaSunexTransfer:
         else:
             logger.warning(f"\n⚠ Production settlement simulated for {self.amount_label} USD (API unavailable)")
         
+=======
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
         logger.info(f"\n{'=' * 80}")
         logger.info(f"GENERATING COMPREHENSIVE DOCUMENTATION - {self.amount_label} USD")
         logger.info(f"{'=' * 80}\n")
