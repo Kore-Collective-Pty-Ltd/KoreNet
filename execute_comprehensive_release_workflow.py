@@ -627,51 +627,127 @@ def main():
     """Main execution function with sample transfer configurations"""
     transfer_configs = [
         {
-            "transfer_id": "749M-USD-CITIBANK-TRANSFER",
-            "vault_id": "citibank-institutional-vault",
+            "transfer_id": "80M-USD-IRON-HORSE-WELLS-FARGO",
+            "vault_id": "wells-fargo-iron-horse-vault",
             "details": {
-                "amount": "749,000,000.00",
+                "amount": "80,000,000.00",
                 "currency": "USD",
-                "source": "Citibank Institutional Vault",
-                "destination": "EMPRESA TEJEDA MONTILLA, SRL",
-                "account": "3200708998"
+                "source": "Wells Fargo Iron Horse Vault",
+                "destination": "Iron Horse Wells Fargo Account",
+                "account": "WELLS-FARGO-IRON-HORSE-ACCOUNT"
             }
         },
         {
-            "transfer_id": "1B-USD-CITIBANK-TRANSFER", 
-            "vault_id": "citibank-institutional-vault",
+            "transfer_id": "4B-ZAR-FNB-BWMAIDEN",
+            "vault_id": "fnb-bwmaiden-vault",
+            "details": {
+                "amount": "4,000,000,000.00",
+                "currency": "ZAR",
+                "source": "FNB BW Maiden Vault",
+                "destination": "BW Maiden FNB Account",
+                "account": "FNB-BWMAIDEN-ACCOUNT"
+            }
+        },
+        {
+            "transfer_id": "4B-ZAR-FNB-BWMAIDEN",
+            "vault_id": "fnb-bwmaiden-vault",
+            "details": {
+                "amount": "4,000,000,000.00",
+                "currency": "ZAR",
+                "source": "FNB BW Maiden Vault",
+                "destination": "BW Maiden FNB Account",
+                "account": "FNB-BWMAIDEN-ACCOUNT"
+            }
+        },
+        {
+            "transfer_id": "1B-GBP-BARCLAYS-INSTITUTIONAL",
+            "vault_id": "barclays-institutional-vault",
             "details": {
                 "amount": "1,000,000,000.00",
-                "currency": "USD",
-                "source": "Citibank Institutional Vault",
-                "destination": "Citibank N.A. Nostro Account",
-                "account": "CITIBANK-NOSTRO-ACCOUNT"
+                "currency": "GBP",
+                "source": "Barclays Institutional Vault",
+                "destination": "Barclays Nostro Account",
+                "account": "BARCLAYS-NOSTRO-ACCOUNT"
             }
         },
         {
-            "transfer_id": "374M-USD-BANKING-CIRCLE-1",
-            "vault_id": "banking-circle-vault-1",
+            "transfer_id": "200M-GBP-BARCLAYS-INSTITUTIONAL",
+            "vault_id": "barclays-institutional-vault",
             "details": {
-                "amount": "374,000,000.00",
-                "currency": "USD",
-                "source": "Banking Circle Vault 1",
-                "destination": "Citibank N.A.",
-                "account": "3200708998"
+                "amount": "200,000,000.00",
+                "currency": "GBP",
+                "source": "Barclays Institutional Vault",
+                "destination": "Barclays Nostro Account",
+                "account": "BARCLAYS-NOSTRO-ACCOUNT"
             }
         },
         {
-            "transfer_id": "374M-USD-BANKING-CIRCLE-2",
-            "vault_id": "banking-circle-vault-2", 
+            "transfer_id": "5M-USD-EMIRATES-BANK",
+            "vault_id": "emirates-bank-vault",
             "details": {
-                "amount": "374,000,000.00",
+                "amount": "5,000,000.00",
                 "currency": "USD",
-                "source": "Banking Circle Vault 2",
-                "destination": "Citibank N.A.",
-                "account": "3200708998"
+                "source": "Emirates Bank Vault",
+                "destination": "Emirates Bank Account",
+                "account": "EMIRATES-BANK-ACCOUNT"
+            }
+        },
+        {
+            "transfer_id": "10M-USD-EMIRATES-BANK",
+            "vault_id": "emirates-bank-vault",
+            "details": {
+                "amount": "10,000,000.00",
+                "currency": "USD",
+                "source": "Emirates Bank Vault",
+                "destination": "Emirates Bank Account",
+                "account": "EMIRATES-BANK-ACCOUNT"
+            }
+        },
+        {
+            "transfer_id": "5M-USD-EMIRATES-BANK-2",
+            "vault_id": "emirates-bank-vault",
+            "details": {
+                "amount": "5,000,000.00",
+                "currency": "USD",
+                "source": "Emirates Bank Vault",
+                "destination": "Emirates Bank Account",
+                "account": "EMIRATES-BANK-ACCOUNT"
             }
         }
+            {
+                "transfer_id": "5B-USD-DIXON-ATTORNEYS",
+                "vault_id": "dixon-attorneys-vault",
+                "details": {
+                    "amount": "5,000,000,000.00",
+                    "currency": "USD",
+                    "source": "Dixon Attorneys Vault",
+                    "destination": "Dixon Attorneys Account",
+                    "account": "DIXON-ATTORNEYS-ACCOUNT"
+                }
+            },
+            {
+                "transfer_id": "1B-USD-DIXON-ATTORNEYS",
+                "vault_id": "dixon-attorneys-vault",
+                "details": {
+                    "amount": "1,000,000,000.00",
+                    "currency": "USD",
+                    "source": "Dixon Attorneys Vault",
+                    "destination": "Dixon Attorneys Account",
+                    "account": "DIXON-ATTORNEYS-ACCOUNT"
+                }
+            },
+            {
+                "transfer_id": "3B-USD-DIXON-ATTORNEYS",
+                "vault_id": "dixon-attorneys-vault",
+                "details": {
+                    "amount": "3,000,000,000.00",
+                    "currency": "USD",
+                    "source": "Dixon Attorneys Vault",
+                    "destination": "Dixon Attorneys Account",
+                    "account": "DIXON-ATTORNEYS-ACCOUNT"
+                }
+            },
     ]
-    
     return execute_comprehensive_release_workflow(transfer_configs)
 
 if __name__ == "__main__":
