@@ -66,7 +66,9 @@ class WebSocketMessage:
     expires_at: Optional[datetime] = None
 
 class KoreNetRealTimeHub:
-    def __init__(self, host: str = "localhost", port: int = 8765, redis_url: str = "redis://localhost:6379"):
+    def __init__(self, host: str = "localhost", port: int = 8765, redis_url: str = "redis://localhost:6379", require_auth: bool = True, allowed_tokens: Optional[Set[str]] = None):
+        self.require_auth = require_auth
+        self.allowed_tokens = allowed_tokens or set()
         self.host = host
         self.port = port
         self.redis_url = redis_url
@@ -152,6 +154,8 @@ class KoreNetRealTimeHub:
         self.logger.addHandler(console_handler)
         
         self.logger.setLevel(logging.INFO)
+        # --- Mask sensitive data in logs ---
+        # TODO: Implement log filtering for secrets/tokens
 
     async def initialize_redis(self):
         """Initialize Redis connection for message persistence and pub/sub"""
@@ -164,6 +168,21 @@ class KoreNetRealTimeHub:
             self.redis_client = None
 
     async def register_client(self, websocket: websockets.WebSocketServerProtocol, path: str):
+        # --- Authentication stub ---
+        if self.require_auth:
+            try:
+                import urllib.parse
+                query = urllib.parse.urlparse(path).query
+                params = urllib.parse.parse_qs(query)
+                token = params.get('token', [None])[0]
+                if token not in self.allowed_tokens:
+                    await websocket.close(code=4001, reason="Unauthorized")
+                    self.logger.warning(f"❌ Unauthorized client attempted connection: {getattr(websocket, 'remote_address', None)}")
+                    return
+            except Exception as e:
+                await websocket.close(code=4002, reason="Auth error")
+                self.logger.error(f"❌ Auth error: {str(e)}")
+                return
         """Register a new WebSocket client"""
         
         client_id = str(uuid.uuid4())
@@ -455,17 +474,23 @@ class KoreNetRealTimeHub:
         asyncio.create_task(self.demo_data_generator())
         
         # Start WebSocket server
-        self.server = await websockets.serve(
-            self.register_client,
-            self.host,
-            self.port,
-            ping_interval=20,
-            ping_timeout=10,
-            max_size=1024*1024,  # 1MB max message size
-            compression=None
-        )
-        
-        self.logger.info(f"✅ Real-Time Hub started on ws://{self.host}:{self.port}")
+ssl_context = None
+if self.host != "localhost":
+    ssl_context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+    # TODO: Load cert/key files for production
+
+    self.server = await websockets.serve(
+        self.register_client,
+        self.host,
+        self.port,
+        ping_interval=20,
+        ping_timeout=10,
+        max_size=1024*1024,  # 1MB max message size
+        compression=None,
+        ssl=ssl_context
+    )
+    proto = "wss" if ssl_context else "ws"
+    self.logger.info(f"✅ Real-Time Hub started on {proto}://{self.host}:{self.port}")
 
     async def message_processor(self):
         """Process queued messages"""
@@ -508,7 +533,19 @@ class KoreNetRealTimeHub:
     async def demo_data_generator(self):
         """Generate demo data for testing"""
         
+        # --- Input validation and rate limiting stub ---
         import random
+            # Input validation
+            data = json.loads(message)
+            self.messages_received += 1
+            if not isinstance(data, dict):
+                self.logger.warning("❌ Invalid message format (not dict)")
+                return
+            if 'action' not in data:
+                self.logger.warning("❌ Missing action in message")
+                return
+            # Rate limiting stub (per-client, not implemented)
+            # TODO: Implement per-client rate limiting (e.g., token bucket)
         
         await asyncio.sleep(5)  # Wait for clients to connect
         
