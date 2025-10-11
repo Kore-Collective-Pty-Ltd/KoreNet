@@ -56,6 +56,27 @@ class Emirates400MKIPResyncWorkflow:
             'available', 'usable', 'spendable'
         ]
         
+    def mask_sensitive_data(self, data_type, value):
+        if not value:
+            return value
+            
+        if data_type == "account_number":
+            if len(value) > 4:
+                return "****" + value[-4:]
+            return "****"
+        elif data_type == "iban":
+            if len(value) > 8:
+                return value[:4] + "****" + value[-4:]
+            return "****"
+        elif data_type == "beneficiary_name":
+            parts = value.split()
+            if len(parts) > 2:
+                return f"{parts[0]} ****** {parts[-1]}"
+            elif len(parts) == 2:
+                return f"{parts[0]} ****** {parts[-1]}"
+            return value
+        return value
+    
     def get_lick_auth_headers(self):
         timestamp = str(int(time.time()))
         secret_key = os.environ.get("JWT_SECRET", "korenet-production-secret-key")
@@ -205,9 +226,9 @@ class Emirates400MKIPResyncWorkflow:
                 },
                 "payment_details": {
                     "amount": f"{self.transfer_config['amount']:,.2f} {self.transfer_config['currency']}",
-                    "beneficiary": self.transfer_config["beneficiary_name"],
-                    "account_number": self.transfer_config["account_number"],
-                    "iban": self.transfer_config["iban"],
+                    "beneficiary": self.mask_sensitive_data("beneficiary_name", self.transfer_config["beneficiary_name"]),
+                    "account_number": self.mask_sensitive_data("account_number", self.transfer_config["account_number"]),
+                    "iban": self.mask_sensitive_data("iban", self.transfer_config["iban"]),
                     "bank": self.transfer_config["bank_name"],
                     "swift_code": self.transfer_config["swift_code"],
                     "country": self.transfer_config["country"],
@@ -316,8 +337,8 @@ class Emirates400MKIPResyncWorkflow:
                 f.write(f"- **UETR:** {self.transfer_config['uetr']}\n")
                 f.write(f"- **Transfer ID:** {self.transfer_config['transfer_id']}\n")
                 f.write(f"- **Amount:** {self.transfer_config['amount']:,.2f} {self.transfer_config['currency']}\n")
-                f.write(f"- **Beneficiary:** {self.transfer_config['beneficiary_name']}\n")
-                f.write(f"- **Account:** {self.transfer_config['account_number']} ({self.transfer_config['iban']})\n")
+                f.write(f"- **Beneficiary:** {self.mask_sensitive_data('beneficiary_name', self.transfer_config['beneficiary_name'])}\n")
+                f.write(f"- **Account:** {self.mask_sensitive_data('account_number', self.transfer_config['account_number'])} ({self.mask_sensitive_data('iban', self.transfer_config['iban'])})\n")
                 f.write(f"- **Bank:** {self.transfer_config['bank_name']}\n\n")
                 
                 f.write(f"## KIP Pipeline Status\n")
@@ -357,7 +378,7 @@ class Emirates400MKIPResyncWorkflow:
         logger.info(f"   UETR: {self.transfer_config['uetr']}")
         logger.info(f"   Transfer ID: {self.transfer_config['transfer_id']}")
         logger.info(f"   Amount: ${self.transfer_config['amount']:,.2f} USD")
-        logger.info(f"   Beneficiary: {self.transfer_config['beneficiary_name']}")
+        logger.info(f"   Beneficiary: {self.mask_sensitive_data('beneficiary_name', self.transfer_config['beneficiary_name'])}")
         
         validation_data = self.execute_kip_pre_resync_validation()
         if not validation_data:
