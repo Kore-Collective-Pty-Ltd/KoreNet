@@ -1,25 +1,62 @@
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  creationTimestamp: null
-  labels:
-    app: korenet-api
-  name: korenet-api
-  namespace: korenet
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: korenet-api
-  strategy: {}
-  template:
-    metadata:
-      creationTimestamp: null
-      labels:
-        app: korenet-api
-    spec:
-      containers:
-      - image: korenetsacr.azurecr.io/korenet/api:7.7.7
-        name: api
-        resources: {}
-status: {}
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+
+  creationTimestamp: null
+
+  labels:
+
+    app: korenet-api
+
+  name: korenet-api
+
+  namespace: korenet
+
+spec:
+  
+  replicas: 1
+
+  selector:
+
+    matchLabels:
+
+      app: korenet-api
+
+  strategy: {}
+
+  template:
+
+    metadata:
+
+      creationTimestamp: null
+
+      labels:
+
+        app: korenet-api
+
+    spec:
+
+      imagePullSecrets:
+      - name: korenetsacr
+  
+      containers:
+      - name: api
+        image: korenetsacr.azurecr.io/korenet/api:7.7.7
+        ports:
+          - containerPort: 443
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            add:
+              - NET_BIND_SERVICE
+            drop:
+              - ALL
+        env:
+          - name: ASPNETCORE_ENVIRONMENT
+            value: "Production"
+        resources: {}
+
+status: {}
+

@@ -553,6 +553,10 @@ Registration: 2020/118214/07
 Generated: {self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")}
 
 EXECUTIVE SUMMARY
+<<<<<<< HEAD
+=======
+=================
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 This comprehensive release pack contains all documentation required for the
 USD 500,000.00 transfer to INFINITE POWER SYSTEMS LLC via Fidelity (Chase Bank USA).
 
