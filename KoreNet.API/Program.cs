@@ -634,26 +634,48 @@ app.Use(async (context, next) =>
             }
 
             var canonical = Common.Fabric.Security.LickHmac.Canonicalize(body);
+            
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogInformation("=== LICK DEBUG START ===");
+            logger.LogInformation($"Raw body length: {body.Length} bytes");
+            logger.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
+            logger.LogInformation($"Canonical: {canonical}");
+            logger.LogInformation($"Canonical bytes (hex): {BitConverter.ToString(Encoding.UTF8.GetBytes(canonical)).Replace("-", "")}");
+            logger.LogInformation($"Timestamp: {lickTs}");
+            logger.LogInformation($"Client signature: {lickSig}");
+            
             var secret = context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"]
                          ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
             if (string.IsNullOrWhiteSpace(secret))
             {
+                logger.LogError("LICK secret not configured");
                 context.Response.StatusCode = 500;
                 await context.Response.WriteAsync("LICK authentication error");
                 return;
             }
+            
+            logger.LogInformation($"Secret length: {secret.Length} chars");
+            logger.LogInformation($"Secret starts: {secret.Substring(0, Math.Min(10, secret.Length))}...");
+            logger.LogInformation($"Secret ends: ...{secret.Substring(Math.Max(0, secret.Length - 10))}");
 
             byte[] keyBytes;
+            bool usedBase64 = false;
             try
             {
                 keyBytes = Convert.FromBase64String(secret);
+                usedBase64 = true;
+                logger.LogInformation("Key decoded as Base64");
             }
             catch
             {
                 keyBytes = Encoding.UTF8.GetBytes(secret);
+                logger.LogInformation("Key used as UTF-8");
             }
 
             var expectedHex = Common.Fabric.Security.LickHmac.ComputeHexHmac(canonical, lickTs, keyBytes);
+            logger.LogInformation($"Expected signature: {expectedHex}");
+            logger.LogInformation($"Signatures match: {Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig)}");
+            logger.LogInformation("=== LICK DEBUG END ===");
 
             if (Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig))
             {
