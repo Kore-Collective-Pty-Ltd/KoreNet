@@ -1,0 +1,31 @@
+    1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       {
+  "summary": "KoreNet production API unreachable from operator host (connect timeouts to api.korenet.cloud:443)",
+  "impact": "High - blocks ULL broadcast and master vault sync from operator host",
+  "observed_at": "2025-09-26T04:49:35Z",
+  "attachments": [
+    "reports/final_settlement_bundle_ABSA-1B-DIXON.json",
+    "compliance_audit_report_20250926_044935.json"
+  ],
+  "diagnostics": {
+    "dns_resolution": "api.korenet.cloud -> 4.236.240.87",
+    "tcp_test": "Test-NetConnection to 4.236.240.87:443 => TcpTestSucceeded=False from host; other hosts (e.g., www.google.com) succeed",
+    "traceroute_summary": "Reached multiple backbone hops then timed out after ~16-20 hops",
+    "key_vault": "Key Vault koreconfigsa accessible; secret 'JWT-API-KEY' exists (no secret values attached)"
+  },
+  "public_ip_file": "deliverables/ops_tickets/public_ip.txt",
+  "dns_file": "deliverables/ops_tickets/dns_resolution.txt",
+  "tcp_file": "deliverables/ops_tickets/tcp_check.txt",
+  "traceroute_file": "deliverables/ops_tickets/tracert.txt",
+  "http_check_file": "deliverables/ops_tickets/http_check_error.txt",
+  "recommended_next_steps": [
+    "Confirm server-side listener and health for api.korenet.cloud",
+    "Check firewall/WAF/access-control lists and whether operator host public IP is blocked",
+    "Compare traces from a different network to identify if issue is local/ISP vs server-side",
+    "If API is down globally, escalate to KoreNet infra with backend logs and recent deployment history"
+  ],
+  "contact": {
+    "requested_by": "Automated repo diagnostics",
+    "run_by": "Local operator",
+    "notes": "Do not include secret values in the ticket. Attach the generated diagnostic files instead."
+  }
+}

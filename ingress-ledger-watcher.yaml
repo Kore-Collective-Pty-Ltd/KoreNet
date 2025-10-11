@@ -5,13 +5,18 @@ metadata:
   namespace: korenet-ledger-watcher
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /
-    nginx.ingress.kubernetes.io/ssl-redirect: "false"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   ingressClassName: nginx
+  tls:
+  - hosts:
+    - ledger-watcher.korenet.cloud
+    secretName: ledger-watcher-tls
   rules:
-  - host: ledger-watcher.bank.korenet.cloud
+  - host: ledger-watcher.korenet.cloud
     http:
       paths:
       - path: /

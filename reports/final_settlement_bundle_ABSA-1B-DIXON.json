@@ -2,13 +2,13 @@
   "metadata": {
     "transaction_id": "ABSA-1B-DIXON-20250919-0001",
     "transfer_id": "ABSA-20250919-ABCD1234",
-    "generated_at": "2025-09-25T18:18:10.073836Z",
+    "generated_at": "2025-09-26T03:42:09.040674Z",
     "final_pdf": "reports\\Final_Settlement_Advice_ABSA-1B-DIXON-20250919-0001.pdf"
   },
   "ull_broadcast": {
-    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast-transaction (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x0000017A39D96490>, 'Connection to api.korenet.cloud timed out. (connect timeout=120)'))"
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/ull/broadcast-transaction (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x0000025BBDAF5D10>, 'Connection to api.korenet.cloud timed out. (connect timeout=120)'))"
   },
   "master_sync": {
-    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/sync-master (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x0000017A39D96990>, 'Connection to api.korenet.cloud timed out. (connect timeout=180)'))"
+    "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/sync-master (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x0000025BBDAF6210>, 'Connection to api.korenet.cloud timed out. (connect timeout=180)'))"
   }
 }
