@@ -71,6 +71,18 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: rabbitmq-connection-string
+            - name: Events__RabbitMq__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: rabbitmq-connection-string
+            - name: Events__RabbitMq__Exchange
+              value: "korenet.events"
+            - name: Events__Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: redis-connection-string
             - name: WiseBusiness__ApiToken
               valueFrom:
                 secretKeyRef:
