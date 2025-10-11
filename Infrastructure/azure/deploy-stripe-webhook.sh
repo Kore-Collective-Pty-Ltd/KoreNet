@@ -195,9 +195,9 @@ main() {
     
     echo ""
     echo "Next steps:"
-    echo "1. Configure Stripe webhook endpoint: https://stripe.korenet.cloud/api/v1/webhooks/stripe-vault"
+    echo "1. Configure Stripe webhook endpoint: https://stripe.korenet.cloud/api/v1/webhooks/stripe-payment-webhook"
     echo "2. Update Stripe dashboard with webhook URL"
-    echo "3. Test webhook with Stripe CLI: stripe listen --forward-to https://stripe.korenet.cloud/api/v1/webhooks/stripe-vault"
+    echo "3. Test webhook with Stripe CLI: stripe listen --forward-to https://stripe.korenet.cloud/api/v1/webhooks/stripe-payment-webhook"
     echo "4. Monitor logs: kubectl logs -f deployment/stripehook -n $NAMESPACE"
 }
 
