@@ -1,0 +1,419 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iot-rfid-tracking-config
+  namespace: default
+  labels:
+    app: iot-rfid-tracking
+    version: "7.7.7"
+data:
+  config.yaml: |
+    
+    service:
+      name: "IoT/RFID Commodity Tracking System"
+      version: "7.7.7"
+      description: "Real-time tracking and authentication for commodities and metals"
+      
+    rfid_infrastructure:
+      tag_types:
+        - type: "UHF RFID"
+          frequency_mhz: 865-868
+          read_range_meters: 10
+          use_cases:
+            - bulk_commodity_tracking
+            - warehouse_inventory
+            - shipping_container_monitoring
+            
+        - type: "NFC Tag"
+          frequency_mhz: 13.56
+          read_range_meters: 0.1
+          use_cases:
+            - individual_bar_authentication
+            - retail_customer_verification
+            - mobile_phone_scanning
+            
+        - type: "Active RFID"
+          frequency_mhz: 433
+          read_range_meters: 100
+          battery_life_years: 5
+          use_cases:
+            - long_range_tracking
+            - outdoor_monitoring
+            - vehicle_tracking
+            
+      reader_network:
+        fixed_readers:
+          locations:
+            - mining_facility_entrance
+            - processing_plant_checkpoints
+            - vault_entry_exit
+            - shipping_dock
+            - airport_cargo_terminal
+            - customs_clearance_points
+          read_interval_seconds: 1
+          data_transmission: "Real-time to blockchain"
+          
+        handheld_readers:
+          model: "Zebra MC3300"
+          capabilities:
+            - rfid_reading
+            - barcode_scanning
+            - gps_tracking
+            - 4g_connectivity
+          battery_life_hours: 12
+          
+        mobile_apps:
+          platforms:
+            - ios
+            - android
+          features:
+            - nfc_scanning
+            - qr_code_reading
+            - blockchain_verification
+            - ownership_transfer
+            
+    metal_specific_tracking:
+      gold:
+        tag_embedding:
+          method: "Embedded at minting"
+          location: "Center of bar"
+          tamper_evident: true
+          
+        data_stored:
+          - unique_id: "UUID v4"
+          - mint_facility: "GPS coordinates"
+          - mint_date: "ISO 8601"
+          - weight_grams: "Precision to 0.001g"
+          - purity_fineness: "Parts per thousand"
+          - assay_certificate_hash: "SHA-256"
+          - blockchain_anchor: "Transaction hash"
+          
+        serial_number_format: "AU-{YEAR}-{MINT}-{SEQUENCE}-{CHECKSUM}"
+        example: "AU-2024-RAND-000123-A7F"
+        
+      silver:
+        batch_tracking: true
+        batch_size_kg: 1000
+        tag_per_container: true
+        storage_conditions:
+          temperature_celsius: 20
+          humidity_percent: 50
+          oxidation_monitoring: true
+          
+      platinum:
+        individual_tracking: true
+        security_level: "High"
+        real_time_location: true
+        geofencing:
+          enabled: true
+          alert_on_unauthorized_movement: true
+          
+      diamonds:
+        nfc_tag_on_packaging: true
+        kimberley_process_certificate: true
+        4cs_data:
+          - carat_weight
+          - color_grade
+          - clarity_grade
+          - cut_grade
+        laser_inscription_id: true
+        
+    sensor_integration:
+      environmental_sensors:
+        - type: "Temperature"
+          range_celsius: "-40 to 85"
+          accuracy: "±0.5°C"
+          sampling_interval_seconds: 60
+          
+        - type: "Humidity"
+          range_percent: "0 to 100"
+          accuracy: "±3%"
+          sampling_interval_seconds: 60
+          
+        - type: "Shock/Vibration"
+          threshold_g: 2.0
+          event_logging: true
+          
+        - type: "Light Exposure"
+          uv_detection: true
+          tamper_indicator: true
+          
+      security_sensors:
+        - type: "Tamper Detection"
+          mechanism: "Breakable seal"
+          blockchain_alert: true
+          
+        - type: "GPS Tracker"
+          update_interval_seconds: 300
+          battery_life_days: 30
+          geofencing: true
+          
+        - type: "Weight Sensor"
+          precision_grams: 0.01
+          continuous_monitoring: true
+          theft_alert_threshold: 0.1
+          
+    blockchain_integration:
+      chain: "KoreChain"
+      contract_address: "0xRFID_TRACKING_CONTRACT"
+      
+      events:
+        - event: "TagRegistered"
+          parameters:
+            - rfid_id
+            - commodity_type
+            - weight
+            - purity
+            - mint_date
+            - gps_location
+            
+        - event: "LocationUpdated"
+          parameters:
+            - rfid_id
+            - timestamp
+            - gps_coordinates
+            - facility_id
+            
+        - event: "OwnershipTransferred"
+          parameters:
+            - rfid_id
+            - from_address
+            - to_address
+            - transaction_value
+            - signature
+            
+        - event: "TamperDetected"
+          parameters:
+            - rfid_id
+            - timestamp
+            - sensor_type
+            - alert_level
+            
+        - event: "QualityVerified"
+          parameters:
+            - rfid_id
+            - assayer_id
+            - purity_result
+            - weight_result
+            - certificate_hash
+            
+      smart_contract_functions:
+        - function: "registerTag"
+          access: "Minter role"
+          
+        - function: "updateLocation"
+          access: "Reader network"
+          
+        - function: "transferOwnership"
+          access: "Owner + signatures"
+          
+        - function: "reportTamper"
+          access: "Public"
+          
+        - function: "verifyAuthenticity"
+          access: "Public view"
+          
+    supply_chain_tracking:
+      stages:
+        - stage: "Mining/Extraction"
+          checkpoints:
+            - ore_extraction
+            - ore_processing
+            - concentrate_production
+          data_captured:
+            - extraction_date
+            - mine_location
+            - ore_grade
+            - extraction_method
+            
+        - stage: "Processing"
+          checkpoints:
+            - refinery_intake
+            - smelting
+            - refining
+            - casting
+          data_captured:
+            - refinery_id
+            - processing_date
+            - purity_achieved
+            - yield_percentage
+            
+        - stage: "Certification"
+          checkpoints:
+            - assay_lab
+            - certification_authority
+            - serial_number_assignment
+          data_captured:
+            - assay_certificate_number
+            - certification_date
+            - certifying_authority
+            - hallmark_applied
+            
+        - stage: "Vaulting"
+          checkpoints:
+            - vault_intake
+            - allocated_storage
+            - periodic_audit
+          data_captured:
+            - vault_id
+            - storage_location
+            - insurance_policy_number
+            - custody_chain
+            
+        - stage: "Transport"
+          checkpoints:
+            - loading
+            - in_transit
+            - customs
+            - unloading
+          data_captured:
+            - transport_company
+            - vehicle_id
+            - route_taken
+            - customs_declaration
+            
+        - stage: "Delivery"
+          checkpoints:
+            - destination_arrival
+            - quality_verification
+            - ownership_transfer
+          data_captured:
+            - delivery_date
+            - recipient_id
+            - final_verification
+            - transfer_signature
+            
+    automation:
+      inventory_management:
+        automatic_stock_updates: true
+        real_time_reconciliation: true
+        variance_alerts: true
+        threshold_percent: 0.1
+        
+      quality_control:
+        automated_weight_verification: true
+        purity_spot_checks: true
+        anomaly_detection: true
+        ml_fraud_detection: true
+        
+      compliance:
+        automatic_documentation: true
+        regulatory_reporting: true
+        audit_trail_generation: true
+        compliance_frameworks:
+          - kimberley_process
+          - lbma_good_delivery
+          - responsible_jewellery_council
+          - extractive_industries_transparency_initiative
+          
+    apis:
+      rest_endpoints:
+        base_url: "https://iot-rfid.korenet.cloud"
+        endpoints:
+          - path: "/api/v1/tags/register"
+            method: "POST"
+            auth: "API Key + Signature"
+            
+          - path: "/api/v1/tags/{id}/location"
+            method: "GET"
+            auth: "API Key"
+            
+          - path: "/api/v1/tags/{id}/history"
+            method: "GET"
+            auth: "API Key"
+            
+          - path: "/api/v1/tags/{id}/verify"
+            method: "GET"
+            auth: "Public"
+            
+          - path: "/api/v1/inventory/reconcile"
+            method: "POST"
+            auth: "Admin API Key"
+            
+      websocket:
+        endpoint: "wss://iot-rfid.korenet.cloud/ws"
+        events:
+          - location_update
+          - tamper_alert
+          - ownership_transfer
+          - quality_verification
+          
+      grpc:
+        endpoint: "grpc://iot-rfid.korenet.cloud:50051"
+        services:
+          - TagManagement
+          - LocationTracking
+          - InventoryService
+          - ComplianceReporting
+          
+    integration:
+      skr_system:
+        automatic_skr_generation: true
+        satellite_verification: true
+        blockchain_linkage: true
+        
+      physical_storage_network:
+        vault_entry_exit_scanning: true
+        automated_custody_updates: true
+        shadow_balancing_integration: true
+        
+      diamond_blockchain:
+        4cs_data_linked: true
+        provenance_tracking: true
+        certification_verification: true
+        
+      carbon_credits:
+        extraction_monitoring: true
+        carbon_bundling: true
+        offset_verification: true
+        
+    security:
+      encryption:
+        data_at_rest: "AES-256"
+        data_in_transit: "TLS 1.3"
+        
+      access_control:
+        role_based: true
+        multi_signature_for_transfers: true
+        audit_logging: true
+        
+      anti_counterfeiting:
+        unique_cryptographic_keys: true
+        challenge_response_protocol: true
+        blockchain_verification: true
+        
+    monitoring:
+      dashboards:
+        - name: "Real-time Tracking"
+          url: "https://iot-rfid.korenet.cloud/dashboard"
+          features:
+            - live_map
+            - asset_inventory
+            - alert_panel
+            - analytics
+            
+      alerts:
+        channels:
+          - email
+          - sms
+          - push_notification
+          - webhook
+        conditions:
+          - unauthorized_movement
+          - tamper_detection
+          - environmental_threshold_breach
+          - location_geofence_violation
+          - weight_discrepancy
+          
+      reporting:
+        frequency:
+          - real_time
+          - daily
+          - weekly
+          - monthly
+          - quarterly
+        formats:
+          - pdf
+          - excel
+          - json
+          - blockchain_export
