@@ -169,7 +169,8 @@ Contact Information:
 SSI CERTIFICATION
 ═══════════════════════════════════════════════════════════════
 
-This SSI document is certified for use with 4B ZAR transfers to
+This SSI document is certified for use with 4B ZAR transfers to.quarantine
+ # QUARANTINED: Security breach evidence. File renamed for review.
 BW Maiden and contains all necessary settlement instructions
 for successful payment processing.
 
