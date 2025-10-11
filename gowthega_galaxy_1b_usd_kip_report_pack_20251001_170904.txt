@@ -57,6 +57,7 @@ SECTION 2: MESSAGING EVIDENCE
 ════════════════════════════════════════════════════════════════════════════════
 
 MT103 SWIFT CONFIRMATION
+================================================================================
 Sender:                 INVESTEC MARJORIE NOSTRO
 Receiver:               IDFC FIRST BANK
 SWIFT:                  IDFBINBBMUM
@@ -114,6 +115,7 @@ MT103 COMPLETED - AWAITING ACKNOWLEDGMENT
 
 
 PACS.008 ISO 20022 PAYMENT MESSAGE
+================================================================================
 Message ID:             GOWTHEGA-1B-USD-ALCHEMY-1759338540
 Creation DateTime:      2025-10-01T17:09:00.566853+00:00
 Number of Transactions: 1

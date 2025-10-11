@@ -1,0 +1,13 @@
+---
+name: Access Review
+on:
+  schedule:
+    - cron: '0 0 1 * *' # monthly
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List GitHub repo collaborators
+        run: gh repo list-collaborators Kore-Collective-Pty-Ltd/KoreNet
+      - name: List Kubernetes RBAC users
+        run: kubectl get clusterrolebinding -o yaml
