@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: externaldns
+  namespace: korenet-prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: externaldns
+  template:
+    metadata:
+      labels:
+        app: externaldns
+    spec:
+      serviceAccountName: externaldns
+      containers:
+      - name: externaldns
+        image: k8s.gcr.io/external-dns/external-dns:v0.13.5
+        args:
+        - --source=ingress
+        - --domain-filter=korenet.cloud
+        - --domain-filter=korenet.vip
+        - --provider=azure-private-dns
+        - --azure-resource-group=YOUR_RESOURCE_GROUP
+        - --azure-subscription-id=YOUR_SUBSCRIPTION_ID
+        - --azure-tenant-id=YOUR_TENANT_ID
+        - --azure-client-id=YOUR_CLIENT_ID
+        - --azure-client-secret=YOUR_CLIENT_SECRET
+        - --txt-owner-id=korenet-externaldns
+        - --log-level=info
+        env:
+        - name: AZURE_USE_MANAGED_IDENTITY
+          value: "false"

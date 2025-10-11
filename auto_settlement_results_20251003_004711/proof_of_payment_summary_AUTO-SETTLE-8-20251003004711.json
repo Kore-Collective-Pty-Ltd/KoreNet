@@ -29,7 +29,12 @@
           "swift_code": "REVOITM2",
           "beneficiary_name": "Stefano Ravera",
           "beneficiary_account": "IT94J0366901600659444437565",
-          "jurisdiction": "IT"
+          "jurisdiction": "IT",
+          "client_eta": {
+            "visible_eta_message": "Funds processed and confirmed by KoreNet. Final reflection in REVOLUT account expected: Immediate (subject to REVOLUT release policy).",
+            "expected_client_visible_date": "2025-10-03",
+            "reason": "REVOLUT typically reflects funds immediately unless flagged for compliance."
+          }
         },
         "phases": [
           {
@@ -225,7 +230,12 @@
           "beneficiary_account": "1560706448",
           "status": "kip_settlement_completed",
           "jurisdiction": "US",
-          "vault_id": "WELLS-FARGO-INSTITUTIONAL-VAULT-10B-USD"
+          "vault_id": "WELLS-FARGO-INSTITUTIONAL-VAULT-10B-USD",
+          "client_eta": {
+            "visible_eta_message": "Funds processed and confirmed by KoreNet. Final reflection in Wells Fargo account expected: Immediate (subject to Wells Fargo release policy).",
+            "expected_client_visible_date": "2025-10-03",
+            "reason": "Wells Fargo typically reflects funds immediately unless flagged for compliance."
+          }
         },
         "phases": [
           {
@@ -420,7 +430,12 @@
           "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
           "beneficiary_account": "4073903162",
           "status": "kip_settlement_completed",
-          "jurisdiction": "ZA"
+          "jurisdiction": "ZA",
+          "client_eta": {
+            "visible_eta_message": "Funds processed and confirmed by KoreNet. Final reflection in ABSA account expected: Next business day (subject to ABSA release policy).",
+            "expected_client_visible_date": "2025-10-13",
+            "reason": "ABSA may withhold large transfers for compliance and reflect on the next business day."
+          }
         },
         "phases": [
           {
@@ -613,7 +628,12 @@
           "swift_code": "BPMOIT22XXX",
           "beneficiary_name": "RAVERA STEFANO",
           "beneficiary_account": "IT17K0538710703000047263666",
-          "jurisdiction": "IT"
+          "jurisdiction": "IT",
+          "client_eta": {
+            "visible_eta_message": "Funds processed and confirmed by KoreNet. Final reflection in BPER account expected: Immediate (subject to BPER release policy).",
+            "expected_client_visible_date": "2025-10-03",
+            "reason": "BPER typically reflects funds immediately unless flagged for compliance."
+          }
         },
         "phases": [
           {
@@ -808,7 +828,12 @@
           "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
           "beneficiary_account": "4073903162",
           "status": "kip_settlement_completed",
-          "jurisdiction": "ZA"
+          "jurisdiction": "ZA",
+          "client_eta": {
+            "visible_eta_message": "Funds processed and confirmed by KoreNet. Final reflection in ABSA account expected: Next business day (subject to ABSA release policy).",
+            "expected_client_visible_date": "2025-10-13",
+            "reason": "ABSA may withhold large transfers for compliance and reflect on the next business day."
+          }
         },
         "phases": [
           {
@@ -1003,7 +1028,12 @@
           "beneficiary_name": "DR LI STRYDOM",
           "beneficiary_account": "4051895797",
           "status": "release_workflow_completed",
-          "jurisdiction": "ZA"
+          "jurisdiction": "ZA",
+          "client_eta": {
+            "visible_eta_message": "Funds processed and confirmed by KoreNet. Final reflection in ABSA account expected: Next business day (subject to ABSA release policy).",
+            "expected_client_visible_date": "2025-10-13",
+            "reason": "ABSA may withhold large transfers for compliance and reflect on the next business day."
+          }
         },
         "phases": [
           {
@@ -1196,7 +1226,12 @@
           "swift_code": "ABNANL2A",
           "beneficiary_name": "EM SWART",
           "beneficiary_account": "NL71ABNA0136213278",
-          "jurisdiction": "NL"
+          "jurisdiction": "NL",
+          "client_eta": {
+            "visible_eta_message": "Funds processed and confirmed by KoreNet. Final reflection in ABN AMRO account expected: Immediate (subject to ABN AMRO release policy).",
+            "expected_client_visible_date": "2025-10-03",
+            "reason": "ABN AMRO typically reflects funds immediately unless flagged for compliance."
+          }
         },
         "phases": [
           {
@@ -1390,6 +1425,11 @@
           "beneficiary_name": "BW MAIDEN",
           "beneficiary_account": "63143136273",
           "jurisdiction": "ZA"
+          ,"client_eta": {
+            "visible_eta_message": "Funds processed and confirmed by KoreNet. Final reflection in FNB account expected: Monday, October 13, 2025 (subject to FNB release policy).",
+            "expected_client_visible_date": "2025-10-13",
+            "reason": "FNB has notified that large transfers may be withheld for compliance and will reflect on the next business day."
+          }
         },
         "phases": [
           {
