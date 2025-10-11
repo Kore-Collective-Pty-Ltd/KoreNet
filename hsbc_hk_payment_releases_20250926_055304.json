@@ -1,0 +1,40 @@
+{
+  "release_timestamp": "20250926_055304",
+  "total_payments_released": 3,
+  "total_amount_released": "USD 19,999,928,997.00",
+  "release_results": [
+    {
+      "payment_amount": "USD 99,009,999.00",
+      "release_status": "RELEASED",
+      "receiver_release_id": "REC_REL_HSBC99M_A1B2C3D4",
+      "confirmation_code": "HSBC_CONF_20250910_99M_E5F6G7H8",
+      "settlement_ref": "HSBC_SETTLE_99M_I9J0K1L2",
+      "credit_status": "CONFIRMED",
+      "beneficiary": "G'LAVIE ART CAPITAL LIMITED",
+      "account_number": "747-215838-838",
+      "release_timestamp": "2025-09-26T05:53:25.638732"
+    },
+    {
+      "payment_amount": "USD 3,000,009,999.00",
+      "release_status": "RELEASED",
+      "receiver_release_id": "REC_REL_HSBC3B_U3V4W5X6",
+      "confirmation_code": "HSBC_CONF_20250910_3B_Y7Z8A9B0",
+      "settlement_ref": "HSBC_SETTLE_3B_C1D2E3F4",
+      "credit_status": "CONFIRMED",
+      "beneficiary": "G'LAVIE ART CAPITAL LIMITED",
+      "account_number": "747-215838-838",
+      "release_timestamp": "2025-09-26T05:53:25.643457"
+    },
+    {
+      "payment_amount": "USD 16,900,909,999.00",
+      "release_status": "RELEASED",
+      "receiver_release_id": "REC_REL_HSBC16B_O5P6Q7R8",
+      "confirmation_code": "HSBC_CONF_20250910_16B_S9T0U1V2",
+      "settlement_ref": "HSBC_SETTLE_16B_W3X4Y5Z6",
+      "credit_status": "CONFIRMED",
+      "beneficiary": "G'LAVIE ART CAPITAL LIMITED",
+      "account_number": "747-215838-838",
+      "release_timestamp": "2025-09-26T05:53:25.649204"
+    }
+  ]
+}

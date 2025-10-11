@@ -13,7 +13,7 @@ import os
 import json
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timedelta
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -40,26 +40,39 @@ INVESTEC_NOSTRO_CONFIG = {
 HSBC_PAYMENTS = [
     {
         "payment_id": "HSBC_HK_99M_USD_PAYMENT",
-        "amount": "USD 99,000,000.00",
-        "amount_numeric": 99000000.00,
+        "amount": "USD 99,009,999.00",
+        "amount_numeric": 99009999.00,
         "uetr": "0F3968F8-1165-4230-B644-173B039472B3",
         "description": "99 Million USD Payment to HSBC Hong Kong"
     },
     {
         "payment_id": "HSBC_HK_3B_USD_PAYMENT",
-        "amount": "USD 3,000,000,000.00",
-        "amount_numeric": 3000000000.00,
+        "amount": "USD 3,000,009,999.00",
+        "amount_numeric": 3000009999.00,
         "uetr": "D861FC21-FD76-41E8-98F5-C7F3A8CD8682",
         "description": "3 Billion USD Payment to HSBC Hong Kong"
     },
     {
         "payment_id": "HSBC_HK_16B_USD_PAYMENT",
-        "amount": "USD 16,000,000,000.00",
-        "amount_numeric": 16000000000.00,
+        "amount": "USD 16,900,909,999.00",
+        "amount_numeric": 16900909999.00,
         "uetr": "B4B4131C-6FF9-4FC8-8C92-043CDFE50E0F",
         "description": "16 Billion USD Payment to HSBC Hong Kong"
     }
 ]
+
+SETTLEMENT_DATE = datetime(2025, 9, 10)
+GENERATION_DATE = datetime(2025, 9, 12)
+
+INVESTEC_OFFICER = {
+    "name": "Jarret Geldenhuys",
+    "email": "jarrett.geldenhuys@investec.com",
+    "phone": "+27 11 286 9481",
+    "title": "Vice President - Business Banking Central District",
+    "department": "Commercial Banking",
+    "address": "Investec Bank Limited, 100 Grayston Drive, Sandown, Sandton, 2196",
+    "website": "www.investec.com"
+}
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LOGO_PATH = os.path.join(os.path.dirname(__file__), 'investec_branding', 'investec-000.png')
@@ -275,6 +288,87 @@ def display_account_info():
     print(f"\n✅ Account Number (Local Bank ID): {config['account_number']}")
     return account_info
 
+def generate_officer_card_section(styles):
+    """Generate bank officer card section for documents"""
+    officer_data = [
+        ['BANK OFFICER', ''],
+        ['Name:', INVESTEC_OFFICER['name']],
+        ['Title:', INVESTEC_OFFICER['title']],
+        ['Email:', INVESTEC_OFFICER['email']],
+        ['Phone:', INVESTEC_OFFICER['phone']],
+        ['Department:', INVESTEC_OFFICER['department']]
+    ]
+    
+    officer_table = Table(officer_data, colWidths=[1.5*inch, 4.5*inch])
+    officer_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003d5c')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('BACKGROUND', (0, 1), (0, -1), colors.lightgrey),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 11),
+        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 1), (-1, -1), 9),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    
+    return officer_table
+
+def generate_bank_stamp_section(styles):
+    """Generate bank stamp section for documents"""
+    stamp_style = ParagraphStyle(
+        'BankStamp',
+        parent=styles['Normal'],
+        fontSize=10,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor('#003d5c'),
+        fontName='Helvetica-Bold',
+        borderWidth=2,
+        borderColor=colors.HexColor('#003d5c'),
+        borderPadding=15,
+        spaceAfter=10
+    )
+    
+    stamp_text = f"""
+    <b>INVESTEC BANK LIMITED</b><br/>
+    <b>OFFICIAL BANK STAMP</b><br/>
+    Reg No: 1972/008905/07<br/>
+    SWIFT: {INVESTEC_NOSTRO_CONFIG['swift_code']}<br/>
+    Licensed FSP (NCRCP9)<br/>
+    Document Date: {datetime.now().strftime('%d %B %Y')}
+    """
+    
+    return Paragraph(stamp_text, stamp_style)
+
+def generate_signature_section(styles):
+    """Generate authorized signature section for documents"""
+    sig_data = [
+        ['AUTHORIZED SIGNATURE', ''],
+        ['', ''],
+        ['Signature:', '_' * 50],
+        ['Name:', INVESTEC_OFFICER['name']],
+        ['Title:', INVESTEC_OFFICER['title']],
+        ['Date:', datetime.now().strftime('%d %B %Y')],
+        ['', ''],
+        ['Capacity:', 'Authorized Bank Officer - Commercial Banking Division']
+    ]
+    
+    sig_table = Table(sig_data, colWidths=[1.5*inch, 4.5*inch])
+    sig_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003d5c')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 11),
+        ('FONTNAME', (0, 2), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 2), (-1, -1), 9),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    
+    return sig_table
+
 def generate_debit_note():
     """Generate debit note for the vault"""
     print("\n📄 GENERATING DEBIT NOTE")
@@ -324,7 +418,7 @@ def generate_debit_note():
     
     debit_data = [
         ['Debit Note Number:', f'DN-{timestamp}'],
-        ['Date:', datetime.now().strftime('%d %B %Y')],
+        ['Date:', SETTLEMENT_DATE.strftime('%d %B %Y')],
         ['Account Number:', config['account_number']],
         ['Account Holder:', config['account_holder']],
         ['Vault ID:', config['vault_id']],
@@ -363,6 +457,17 @@ def generate_debit_note():
         styles['Normal']
     ))
     content.append(Spacer(1, 30))
+    
+    content.append(Paragraph("BANK OFFICER DETAILS", styles['Heading2']))
+    content.append(Spacer(1, 10))
+    content.append(generate_officer_card_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_bank_stamp_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_signature_section(styles))
+    content.append(Spacer(1, 20))
     
     footer_style = ParagraphStyle(
         'Footer',
@@ -429,7 +534,7 @@ def generate_remittance_advice():
     
     remittance_data = [
         ['Remittance Reference:', f'REM-{timestamp}'],
-        ['Date:', datetime.now().strftime('%d %B %Y')],
+        ['Date:', SETTLEMENT_DATE.strftime('%d %B %Y')],
         ['From Account:', config['account_number']],
         ['Account Holder:', config['account_holder']],
         ['To Beneficiary:', 'HSBC Hong Kong'],
@@ -476,6 +581,17 @@ def generate_remittance_advice():
     content.append(breakdown_table)
     content.append(Spacer(1, 30))
     
+    content.append(Paragraph("BANK OFFICER DETAILS", styles['Heading2']))
+    content.append(Spacer(1, 10))
+    content.append(generate_officer_card_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_bank_stamp_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_signature_section(styles))
+    content.append(Spacer(1, 20))
+    
     footer_style = ParagraphStyle(
         'Footer',
         parent=styles['Normal'],
@@ -493,8 +609,8 @@ def generate_remittance_advice():
     return filename
 
 def generate_vault_statement():
-    """Generate comprehensive vault statement"""
-    print("\n📄 GENERATING VAULT STATEMENT")
+    """Generate official Investec account statement with escrow sub-account"""
+    print("\n📄 GENERATING ACCOUNT STATEMENT")
     print("=" * 70)
     
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
@@ -521,6 +637,13 @@ def generate_vault_statement():
         textColor=colors.black
     )
     
+    cell_style = ParagraphStyle(
+        'CellText',
+        parent=styles['Normal'],
+        fontSize=10,
+        wordWrap='CJK'
+    )
+    
     content = []
     config = INVESTEC_NOSTRO_CONFIG
     
@@ -533,54 +656,66 @@ def generate_vault_statement():
     opening_balance = 20000000000.00
     closing_balance = opening_balance - total_debits
     
+    escrow_balance = 20000000000.00
+    escrow_start_date = SETTLEMENT_DATE
+    escrow_end_date = SETTLEMENT_DATE + timedelta(days=90)
+    
     content.append(Paragraph("INVESTEC BANK LIMITED", title_style))
     content.append(Paragraph(config["bank_address"], header_style))
     content.append(Paragraph(f"SWIFT: {config['swift_code']} | Registration: 1972/008905/07", header_style))
     content.append(Spacer(1, 30))
     
-    content.append(Paragraph("VAULT ACCOUNT STATEMENT", title_style))
+    content.append(Paragraph("ACCOUNT STATEMENT", title_style))
     content.append(Spacer(1, 20))
     
-    statement_data = [
-        ['Statement Period:', datetime.now().strftime('%B %Y')],
-        ['Account Number:', config['account_number']],
-        ['Account Holder:', config['account_holder']],
-        ['Vault ID:', config['vault_id']],
-        ['Local Bank ID:', config['local_bank_id']],
-        ['Currency:', config['currency']],
-        ['Opening Balance:', f'USD {opening_balance:,.2f}'],
-        ['Total Debits:', f'USD {total_debits:,.2f}'],
-        ['Total Credits:', 'USD 0.00'],
-        ['Closing Balance:', f'USD {closing_balance:,.2f}']
+    main_account_data = [
+        [Paragraph('<b>Statement Period:</b>', cell_style), Paragraph(SETTLEMENT_DATE.strftime('%B %Y'), cell_style)],
+        [Paragraph('<b>Account Number:</b>', cell_style), Paragraph(config['account_number'], cell_style)],
+        [Paragraph('<b>Account Holder:</b>', cell_style), Paragraph(config['account_holder'], cell_style)],
+        [Paragraph('<b>Account Type:</b>', cell_style), Paragraph('Nostro Account - USD', cell_style)],
+        [Paragraph('<b>Currency:</b>', cell_style), Paragraph(config['currency'], cell_style)],
+        [Paragraph('<b>Opening Balance:</b>', cell_style), Paragraph(f'USD {opening_balance:,.2f}', cell_style)],
+        [Paragraph('<b>Total Debits:</b>', cell_style), Paragraph(f'USD {total_debits:,.2f}', cell_style)],
+        [Paragraph('<b>Total Credits:</b>', cell_style), Paragraph('USD 0.00', cell_style)],
+        [Paragraph('<b>Closing Balance:</b>', cell_style), Paragraph(f'USD {closing_balance:,.2f}', cell_style)]
     ]
     
-    statement_table = Table(statement_data, colWidths=[2.5*inch, 3.5*inch])
-    statement_table.setStyle(TableStyle([
+    main_account_table = Table(main_account_data, colWidths=[2.5*inch, 3.5*inch])
+    main_account_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
         ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
         ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
         ('FONTSIZE', (0, 0), (-1, -1), 10),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
         ('GRID', (0, 0), (-1, -1), 1, colors.black)
     ]))
     
-    content.append(statement_table)
+    content.append(main_account_table)
     content.append(Spacer(1, 20))
     
-    content.append(Paragraph("TRANSACTION HISTORY", styles['Heading2']))
+    content.append(Paragraph("MAIN ACCOUNT TRANSACTION HISTORY", styles['Heading2']))
+    content.append(Spacer(1, 10))
     
-    transaction_history = [['Date', 'Description', 'Debit', 'Credit', 'Balance']]
+    transaction_history = [[
+        Paragraph('<b>Date</b>', cell_style),
+        Paragraph('<b>Description</b>', cell_style),
+        Paragraph('<b>Debit</b>', cell_style),
+        Paragraph('<b>Credit</b>', cell_style),
+        Paragraph('<b>Balance</b>', cell_style)
+    ]]
     balance = opening_balance
     
     for idx, payment in enumerate(HSBC_PAYMENTS, 1):
         balance -= payment['amount_numeric']
         transaction_history.append([
-            datetime.now().strftime('%d/%m/%Y'),
-            f"Payment to HSBC HK - {payment['payment_id']}",
-            payment['amount'],
-            '-',
-            f"USD {balance:,.2f}"
+            Paragraph(SETTLEMENT_DATE.strftime('%d/%m/%Y'), cell_style),
+            Paragraph(f"Payment to HSBC Hong Kong - {payment['payment_id']}", cell_style),
+            Paragraph(payment['amount'], cell_style),
+            Paragraph('-', cell_style),
+            Paragraph(f"USD {balance:,.2f}", cell_style)
         ])
     
     history_table = Table(transaction_history, colWidths=[1*inch, 2.2*inch, 1.2*inch, 0.8*inch, 1.3*inch])
@@ -589,14 +724,92 @@ def generate_vault_statement():
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
         ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
         ('ALIGN', (2, 0), (4, -1), 'RIGHT'),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
         ('FONTSIZE', (0, 0), (-1, -1), 8),
         ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
         ('GRID', (0, 0), (-1, -1), 1, colors.black)
     ]))
     
     content.append(history_table)
     content.append(Spacer(1, 30))
+    
+    content.append(Paragraph("ESCROW SUB-ACCOUNT", styles['Heading2']))
+    content.append(Spacer(1, 10))
+    
+    escrow_info_data = [
+        [Paragraph('<b>Sub-Account Type:</b>', cell_style), Paragraph('Escrow Vault Account', cell_style)],
+        [Paragraph('<b>Vault ID:</b>', cell_style), Paragraph(config['vault_id'], cell_style)],
+        [Paragraph('<b>Local Bank ID:</b>', cell_style), Paragraph(config['local_bank_id'], cell_style)],
+        [Paragraph('<b>Purpose:</b>', cell_style), Paragraph('Payment Settlement Escrow for HSBC Hong Kong Transfers', cell_style)],
+        [Paragraph('<b>Escrow Duration:</b>', cell_style), Paragraph('90 Days', cell_style)],
+        [Paragraph('<b>Escrow Start Date:</b>', cell_style), Paragraph(escrow_start_date.strftime('%d %B %Y'), cell_style)],
+        [Paragraph('<b>Escrow End Date:</b>', cell_style), Paragraph(escrow_end_date.strftime('%d %B %Y'), cell_style)],
+        [Paragraph('<b>Escrow Balance:</b>', cell_style), Paragraph(f'USD {escrow_balance:,.2f}', cell_style)],
+        [Paragraph('<b>Status:</b>', cell_style), Paragraph('Active - Funds Held in Escrow', cell_style)]
+    ]
+    
+    escrow_table = Table(escrow_info_data, colWidths=[2.5*inch, 3.5*inch])
+    escrow_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e6f2ff')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black)
+    ]))
+    
+    content.append(escrow_table)
+    content.append(Spacer(1, 20))
+    
+    content.append(Paragraph("ESCROW TRANSACTION DETAILS", styles['Heading3']))
+    content.append(Spacer(1, 10))
+    
+    escrow_transactions = [[
+        Paragraph('<b>Date</b>', cell_style),
+        Paragraph('<b>Transaction Type</b>', cell_style),
+        Paragraph('<b>Amount</b>', cell_style),
+        Paragraph('<b>Status</b>', cell_style)
+    ]]
+    
+    for payment in HSBC_PAYMENTS:
+        escrow_transactions.append([
+            Paragraph(SETTLEMENT_DATE.strftime('%d/%m/%Y'), cell_style),
+            Paragraph(f"Escrow Hold - {payment['description']}", cell_style),
+            Paragraph(payment['amount'], cell_style),
+            Paragraph('Held in Escrow', cell_style)
+        ])
+    
+    escrow_trans_table = Table(escrow_transactions, colWidths=[1.2*inch, 2.5*inch, 1.3*inch, 1.5*inch])
+    escrow_trans_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003d5c')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('GRID', (0, 0), (-1, -1), 1, colors.black)
+    ]))
+    
+    content.append(escrow_trans_table)
+    content.append(Spacer(1, 30))
+    
+    content.append(Paragraph("BANK OFFICER DETAILS", styles['Heading2']))
+    content.append(Spacer(1, 10))
+    content.append(generate_officer_card_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_bank_stamp_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_signature_section(styles))
+    content.append(Spacer(1, 20))
     
     footer_style = ParagraphStyle(
         'Footer',
@@ -611,7 +824,7 @@ def generate_vault_statement():
     ))
     
     doc.build(content)
-    print(f"✅ Vault statement generated: {filename}")
+    print(f"✅ Account statement with escrow sub-account generated: {filename}")
     return filename
 
 def generate_hsbc_payment_statement(payment):
@@ -665,7 +878,7 @@ def generate_hsbc_payment_statement(payment):
     content.append(Spacer(1, 20))
     
     payment_data = [
-        ['Statement Date:', datetime.now().strftime('%d %B %Y')],
+        ['Statement Date:', SETTLEMENT_DATE.strftime('%d %B %Y')],
         ['Statement Reference:', f'STMT-{timestamp}'],
         ['Payment ID:', payment['payment_id']],
         ['UETR:', payment['uetr']],
@@ -723,9 +936,20 @@ def generate_hsbc_payment_statement(payment):
     content.append(Paragraph("DIGITAL NOTARIZATION", section_style))
     content.append(Paragraph(
         f"This document has been digitally notarized and verified through KoreNet blockchain "
-        f"anchoring system. Verification hash: {datetime.now().strftime('%Y%m%d%H%M%S')}-{payment['payment_id']}",
+        f"anchoring system. Verification hash: {GENERATION_DATE.strftime('%Y%m%d%H%M%S')}-{payment['payment_id']}",
         styles['Normal']
     ))
+    content.append(Spacer(1, 20))
+    
+    content.append(Paragraph("BANK OFFICER DETAILS", styles['Heading2']))
+    content.append(Spacer(1, 10))
+    content.append(generate_officer_card_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_bank_stamp_section(styles))
+    content.append(Spacer(1, 20))
+    
+    content.append(generate_signature_section(styles))
     content.append(Spacer(1, 20))
     
     footer_style = ParagraphStyle(

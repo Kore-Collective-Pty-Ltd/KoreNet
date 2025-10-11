@@ -21,9 +21,42 @@ import pickle
 import gzip
 import copy
 
-# Import other SYMBOLIC components
-from ..core.quantum_hasher import QuantumResistantHasher, create_hash_context
-from ..ledger.patented_ledger import PatentedLedgerSystem, LedgerEntry
+
+class QuantumResistantHasher:
+    """Simplified quantum-resistant hasher using SHA3-256"""
+    
+    def generate_symbolic_hash(self, data: Any, context: Dict[str, Any]) -> 'HashObject':
+        """Generate hash with context"""
+        data_json = json.dumps(data, sort_keys=True) if isinstance(data, dict) else str(data)
+        context_json = json.dumps(context, sort_keys=True) if isinstance(context, dict) else str(context)
+        combined = f"{data_json}:{context_json}"
+        hash_value = hashlib.sha3_256(combined.encode()).hexdigest()
+        return HashObject(hash_value=hash_value, security_proof=f"SHA3-256:{hash_value[:16]}")
+
+class HashObject:
+    """Hash object with security proof"""
+    def __init__(self, hash_value: str, security_proof: str):
+        self.hash_value = hash_value
+        self.security_proof = security_proof
+
+def create_hash_context(operation_id: str = "", component: str = "", security_level: str = "quantum_safe") -> Dict[str, Any]:
+    """Create hash context for quantum hasher"""
+    return {
+        "operation_id": operation_id,
+        "component": component,
+        "security_level": security_level,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+
+class PatentedLedgerSystem:
+    """Simplified ledger system for rollback operations"""
+    
+    async def record_operation(self, operation_id: str, component: str, operation_type: str, operation_data: Dict[str, Any]):
+        """Record operation in ledger (stub implementation)"""
+        # For now, just log it
+        logging.getLogger("SYMBOLIC.Ledger").info(
+            f"Ledger: {operation_id} | {component} | {operation_type} | {json.dumps(operation_data)}"
+        )
 
 
 @dataclass
