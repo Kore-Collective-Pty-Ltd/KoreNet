@@ -15,7 +15,10 @@ namespace KoreNet.API.Tests
         public OrchestrationIntegrationTests(TestWebApplicationFactory factory)
         {
             _factory = factory;
-            _client = factory.CreateClient();
+            _client = factory.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false
+            });
         }
 
         [Fact]
