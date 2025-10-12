@@ -27,4 +27,4 @@ spec:
               service:
                 name: flashloan
                 port:
-                  number: 80
+                  number: 5008
