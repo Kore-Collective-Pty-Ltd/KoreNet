@@ -70,7 +70,7 @@ class StanbicUgandaSunexTransfer:
             "country": "US"
         }
         
-        self.lick_timestamp = int(dt.utcnow().timestamp())
+        self.lick_timestamp = int(dt.utcnow().timestamp() * 1000)
         self.lick_signature = self.generate_lick_signature()
     
     def generate_kore_id(self):
@@ -135,7 +135,7 @@ class StanbicUgandaSunexTransfer:
         if not self.lick_key:
             logger.warning("⚠️ No LICK HMAC key available")
         
-        self.lick_timestamp = int(dt.utcnow().timestamp())
+        self.lick_timestamp = int(dt.utcnow().timestamp() * 1000)
         self.lick_signature = self.generate_lick_signature()
     
     def canonicalize_json(self, json_str: str) -> str:
@@ -160,14 +160,13 @@ class StanbicUgandaSunexTransfer:
     def make_api_call(self, endpoint, payload, description):
         """Make actual API call with LICK authentication"""
         timestamp = str(int(dt.utcnow().timestamp() * 1000))
-        body = json.dumps(payload, separators=(',', ':'))
+        body = json.dumps(payload, separators=(',', ':'), ensure_ascii=False)
         
         # Generate LICK signature for API authentication
         if not self.lick_key:
             signature = "FALLBACK_LICK_SIGNATURE"
         else:
-            canonical_body = self.canonicalize_json(body)
-            canonical_string = f"{canonical_body}\n{timestamp}"
+            canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode('utf-8'),
                 canonical_string.encode('utf-8'),

@@ -27,6 +27,8 @@ using System.Net;
 using System.Net.Http;
 using System.Linq;
 using Common.Fabric.KoreChain;
+using Prometheus;
+
 using System;
 
 
@@ -70,6 +72,13 @@ builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabri
 builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
 builder.Services.AddScoped<Common.Fabric.Services.IConfigMapVaultService, Common.Fabric.Services.ConfigMapVaultService>();
 builder.Services.AddScoped<Common.Fabric.Services.IConfigMapUpdateService, Common.Fabric.Services.ConfigMapUpdateService>();
+
+builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
+builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
+builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
+builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
@@ -258,6 +267,15 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
+
+builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
+builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
+builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
+builder.Services.AddScoped<IBlockchainOrchestrationService, BlockchainOrchestrationService>();
+
+builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrchestrationService>();
+builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
+builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
@@ -649,26 +667,48 @@ app.Use(async (context, next) =>
             }
 
             var canonical = Common.Fabric.Security.LickHmac.Canonicalize(body);
+            
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogInformation("=== LICK DEBUG START ===");
+            logger.LogInformation($"Raw body length: {body.Length} bytes");
+            logger.LogInformation($"Raw body (first 200 chars): {(body.Length > 200 ? body.Substring(0, 200) : body)}");
+            logger.LogInformation($"Canonical: {canonical}");
+            logger.LogInformation($"Canonical bytes (hex): {BitConverter.ToString(Encoding.UTF8.GetBytes(canonical)).Replace("-", "")}");
+            logger.LogInformation($"Timestamp: {lickTs}");
+            logger.LogInformation($"Client signature: {lickSig}");
+            
             var secret = context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"]
                          ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
             if (string.IsNullOrWhiteSpace(secret))
             {
+                logger.LogError("LICK secret not configured");
                 context.Response.StatusCode = 500;
                 await context.Response.WriteAsync("LICK authentication error");
                 return;
             }
+            
+            logger.LogInformation($"Secret length: {secret.Length} chars");
+            logger.LogInformation($"Secret starts: {secret.Substring(0, Math.Min(10, secret.Length))}...");
+            logger.LogInformation($"Secret ends: ...{secret.Substring(Math.Max(0, secret.Length - 10))}");
 
             byte[] keyBytes;
+            bool usedBase64 = false;
             try
             {
                 keyBytes = Convert.FromBase64String(secret);
+                usedBase64 = true;
+                logger.LogInformation("Key decoded as Base64");
             }
             catch
             {
                 keyBytes = Encoding.UTF8.GetBytes(secret);
+                logger.LogInformation("Key used as UTF-8");
             }
 
             var expectedHex = Common.Fabric.Security.LickHmac.ComputeHexHmac(canonical, lickTs, keyBytes);
+            logger.LogInformation($"Expected signature: {expectedHex}");
+            logger.LogInformation($"Signatures match: {Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig)}");
+            logger.LogInformation("=== LICK DEBUG END ===");
 
             if (Common.Fabric.Security.LickHmac.EqualsSig(expectedHex, lickSig))
             {
@@ -696,7 +736,9 @@ app.Use(async (context, next) =>
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseHttpMetrics();
 app.MapControllers().RequireRateLimiting("ApiPolicy");
+app.MapMetrics();
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
@@ -704,7 +746,7 @@ app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context)
     await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 
-app.MapPost("/api/v1/webhooks/stripe-vault", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
+app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
 {
     context.Items["SkipAuth"] = true;
 
