@@ -1,0 +1,89 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using KoreNet.API.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/migration/deployment")]
+    public class MigrationDeploymentController : ControllerBase
+    {
+        private readonly IMigrationDeploymentService _deploymentService;
+        private readonly ILogger<MigrationDeploymentController> _logger;
+
+        public MigrationDeploymentController(
+            IMigrationDeploymentService deploymentService,
+            ILogger<MigrationDeploymentController> logger)
+        {
+            _deploymentService = deploymentService;
+            _logger = logger;
+        }
+
+        [HttpPost("deploy")]
+        public async Task<IActionResult> DeployConfiguration(
+            [FromBody] DeploymentConfiguration config,
+            CancellationToken ct)
+        {
+            try
+            {
+                var result = await _deploymentService.DeployMigrationConfigurationAsync(config, ct);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Deployment failed");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("status/{deploymentId}")]
+        public async Task<IActionResult> GetDeploymentStatus(string deploymentId, CancellationToken ct)
+        {
+            try
+            {
+                var status = await _deploymentService.GetDeploymentStatusAsync(deploymentId, ct);
+                return Ok(status);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get deployment status");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("rollback/{deploymentId}")]
+        public async Task<IActionResult> RollbackDeployment(string deploymentId, CancellationToken ct)
+        {
+            try
+            {
+                var success = await _deploymentService.RollbackDeploymentAsync(deploymentId, ct);
+                return Ok(new { success });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Rollback failed");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("history")]
+        public async Task<IActionResult> GetDeploymentHistory(
+            [FromQuery] int limit = 10,
+            CancellationToken ct = default)
+        {
+            try
+            {
+                var history = await _deploymentService.GetDeploymentHistoryAsync(limit, ct);
+                return Ok(history);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get deployment history");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+    }
+}
