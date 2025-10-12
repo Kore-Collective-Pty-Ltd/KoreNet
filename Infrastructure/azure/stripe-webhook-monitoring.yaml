@@ -20,7 +20,7 @@ data:
             "type": "graph",
             "targets": [
               {
-                "expr": "rate(http_requests_total{job=\"stripehook\", path=\"/api/v1/webhooks/stripe-vault\"}[1m])",
+                "expr": "rate(http_requests_total{job=\"stripehook\", path=\"/api/v1/webhooks/stripe-payment-webhook\"}[1m])",
                 "legendFormat": "{{status_code}}"
               }
             ],

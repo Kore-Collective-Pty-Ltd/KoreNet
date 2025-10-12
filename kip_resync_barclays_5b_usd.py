@@ -55,6 +55,27 @@ class Barclays5BKIPResyncWorkflow:
             'available', 'usable', 'spendable'
         ]
         
+    def mask_sensitive_data(self, data_type, value):
+        if not value:
+            return value
+            
+        if data_type == "account_number":
+            if len(value) > 4:
+                return "****" + value[-4:]
+            return "****"
+        elif data_type == "iban":
+            if len(value) > 8:
+                return value[:4] + "****" + value[-4:]
+            return "****"
+        elif data_type == "beneficiary_name":
+            parts = value.split()
+            if len(parts) > 2:
+                return f"{parts[0]} ****** {parts[-1]}"
+            elif len(parts) == 2:
+                return f"{parts[0]} ****** {parts[-1]}"
+            return value
+        return value
+    
     def get_lick_auth_headers(self):
         timestamp = str(int(time.time()))
         secret_key = os.environ.get("JWT_SECRET", "korenet-production-secret-key")
@@ -206,8 +227,8 @@ class Barclays5BKIPResyncWorkflow:
                 },
                 "payment_details": {
                     "amount": f"{self.transfer_config['amount']:,.2f} {self.transfer_config['currency']}",
-                    "original_beneficiary": self.transfer_config["original_beneficiary"],
-                    "redirected_beneficiary": self.transfer_config["redirected_beneficiary"],
+                    "original_beneficiary": self.mask_sensitive_data("beneficiary_name", self.transfer_config["original_beneficiary"]),
+                    "redirected_beneficiary": self.mask_sensitive_data("beneficiary_name", self.transfer_config["redirected_beneficiary"]),
                     "bank": self.transfer_config["bank_name"],
                     "swift_code": self.transfer_config["swift_code"],
                     "country": self.transfer_config["country"],
@@ -317,8 +338,8 @@ class Barclays5BKIPResyncWorkflow:
                 f.write(f"- **UETR:** {self.transfer_config['uetr']}\n")
                 f.write(f"- **Transfer ID:** {self.transfer_config['transfer_id']}\n")
                 f.write(f"- **Amount:** {self.transfer_config['amount']:,.2f} {self.transfer_config['currency']}\n")
-                f.write(f"- **Original Destination:** {self.transfer_config['original_beneficiary']}\n")
-                f.write(f"- **Redirected To:** {self.transfer_config['redirected_beneficiary']}\n")
+                f.write(f"- **Original Destination:** {self.mask_sensitive_data('beneficiary_name', self.transfer_config['original_beneficiary'])}\n")
+                f.write(f"- **Redirected To:** {self.mask_sensitive_data('beneficiary_name', self.transfer_config['redirected_beneficiary'])}\n")
                 f.write(f"- **Bank:** {self.transfer_config['bank_name']}\n")
                 f.write(f"- **SWIFT:** {self.transfer_config['swift_code']}\n\n")
                 
@@ -359,8 +380,8 @@ class Barclays5BKIPResyncWorkflow:
         logger.info(f"   UETR: {self.transfer_config['uetr']}")
         logger.info(f"   Transfer ID: {self.transfer_config['transfer_id']}")
         logger.info(f"   Amount: ${self.transfer_config['amount']:,.2f} USD")
-        logger.info(f"   Original Destination: {self.transfer_config['original_beneficiary']}")
-        logger.info(f"   Redirected To: {self.transfer_config['redirected_beneficiary']}")
+        logger.info(f"   Original Destination: {self.mask_sensitive_data('beneficiary_name', self.transfer_config['original_beneficiary'])}")
+        logger.info(f"   Redirected To: {self.mask_sensitive_data('beneficiary_name', self.transfer_config['redirected_beneficiary'])}")
         
         validation_data = self.execute_kip_pre_resync_validation()
         if not validation_data:
