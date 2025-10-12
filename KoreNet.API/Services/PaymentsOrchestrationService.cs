@@ -53,8 +53,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                _logger.LogInformation("Orchestrating payment: {SourceVaultId} -> {TargetAccountId}, {Amount} {Currency}", 
-                    sourceVaultId, targetAccountId, amount, currency);
+                _logger.LogInformation("Orchestrating payment: {SourceVaultId} -> [REDACTED], {Amount} {Currency}", 
+                    sourceVaultId, amount, currency);
 
                 var paymentKoreId = _koreIdService.GenerateTransactionKoreId();
 
