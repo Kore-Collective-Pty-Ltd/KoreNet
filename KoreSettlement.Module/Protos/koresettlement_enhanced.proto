@@ -1,20 +1,33 @@
 syntax = "proto3";
 package kore.settlement;
 
+option csharp_namespace = "KoreSettlement.Module.Protos";
 option java_package = "com.kore.settlement";
 option go_package = "github.com/kore/settlement;settlement";
 
 import "google/protobuf/timestamp.proto";
-import "google/type/money.proto";
-import "Protos/korevaultdao.proto";
+import "google/protobuf/empty.proto";
+import "korevaultdao.proto";
+
+// Local Money message definition (matches google.type.Money structure)
+message Money {
+  string currency_code = 1;
+  int64 units = 2;
+  int32 nanos = 3;
+}
 
 // Enhanced settlement status enum
 enum SettlementStatus {
-  SETTLEMENT_PENDING = 0;
-  SETTLEMENT_INITIATED = 1;
-  SETTLEMENT_COMPLETED = 2;
-  SETTLEMENT_FAILED = 3;
-  SETTLEMENT_REVERSED = 4;
+  UNSPECIFIED = 0;
+  PENDING = 1;
+  PROCESSING = 2;
+  INITIATED = 3;
+  COMPLETED = 4;
+  SETTLED = 5;
+  FAILED = 6;
+  REVERSED = 7;
+  DISPUTED = 8;
+  NOT_FOUND = 9;
 }
 
 // Payment method types
@@ -32,7 +45,7 @@ message MT910 {
   string receiver_bic = 2;
   string ordering_institution = 3;
   string account_number = 4;
-  google.type.Money amount = 5;  // Fixed: using proper money type
+  Money amount = 5;
   string currency = 6;
   string reference = 7;
   kore.vault.Transaction linked_tx = 8;
@@ -48,7 +61,7 @@ message MT910 {
 // Payment initiation request
 message PaymentInitiationRequest {
   string payment_id = 1;
-  google.type.Money amount = 2;
+  Money amount = 2;
   string source_account = 3;
   string destination_account = 4;
   PaymentMethod payment_method = 5;
@@ -116,6 +129,7 @@ message MT910Response {
 
 message SettlementStatusRequest {
   string payment_id = 1;
+  string settlement_kore_id = 2;
 }
 
 message SettlementStatusResponse {
@@ -123,6 +137,91 @@ message SettlementStatusResponse {
   SettlementStatus status = 2;
   google.protobuf.Timestamp last_updated = 3;
   string details = 4;
+  string settlement_kore_id = 5;
+  string current_step = 6;
+  double progress_percentage = 7;
+}
+
+message FinalityRequest {
+  string transaction_id = 1;
+  string blockchain = 2;
+  double transaction_value = 3;
+  double compliance_cost_factor = 4;
+  int32 network_redundancy_nodes = 5;
+  double cryptographic_proof_time = 6;
+}
+
+message FinalityResponse {
+  bool is_final = 1;
+  int32 confirmations = 2;
+  string status = 3;
+  double finality_time_seconds = 4;
+  string calculation_formula = 5;
+  repeated string factors = 6;
+}
+
+message ValidationRequest {
+  string transaction_id = 1;
+  string validation_type = 2;
+  map<string, string> parameters = 3;
+  string settlement_rail = 4;
+  double amount = 5;
+  string source_currency = 6;
+  string target_currency = 7;
+}
+
+message ValidationResponse {
+  bool is_valid = 1;
+  string message = 2;
+  repeated string errors = 3;
+  string validation_message = 4;
+  repeated string requirements = 5;
+  double estimated_time_seconds = 6;
+  double estimated_cost = 7;
+}
+
+message ComplianceCheck {
+  string check_type = 1;
+  string status = 2;
+  string details = 3;
+}
+
+message SettlementRequest {
+  string request_id = 1;
+  double amount = 2;
+  string source_account = 3;
+  string destination_account = 4;
+  string reference = 5;
+  map<string, string> metadata = 6;
+  string transaction_kore_id = 7;
+  string settlement_rail = 8;
+  string priority = 9;
+  repeated ComplianceCheck compliance_checks = 10;
+}
+
+message SettlementResponse {
+  bool success = 1;
+  string settlement_id = 2;
+  SettlementStatus status = 3;
+  string message = 4;
+  google.protobuf.Timestamp completed_at = 5;
+  string transaction_hash = 6;
+  string settlement_kore_id = 7;
+  string transaction_kore_id = 8;
+  double finality_time_seconds = 9;
+  string blockchain_tx_hash = 10;
+  string swift_reference = 11;
+  string fedwire_reference = 12;
+  double actual_cost = 13;
+  string settlement_timestamp = 14;
+}
+
+message SettlementStep {
+  string step_kore_id = 1;
+  string description = 2;
+  string status = 3;
+  string timestamp = 4;
+  double duration_seconds = 5;
 }
 
 service KoreSettlementService {
