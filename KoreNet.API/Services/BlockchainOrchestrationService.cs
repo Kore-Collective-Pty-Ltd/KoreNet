@@ -2,7 +2,9 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Prometheus;
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Services
@@ -16,6 +18,16 @@ namespace KoreNet.API.Services
 
     public class BlockchainOrchestrationService : IBlockchainOrchestrationService
     {
+        private static readonly Counter OperationsTotal = Metrics
+            .CreateCounter("korenet_orchestration_blockchain_operations_total", 
+                "Total number of blockchain orchestration operations",
+                new CounterConfiguration { LabelNames = new[] { "operation", "status" } });
+        
+        private static readonly Histogram OperationDuration = Metrics
+            .CreateHistogram("korenet_orchestration_blockchain_duration_seconds", 
+                "Duration of blockchain orchestration operations in seconds",
+                new HistogramConfiguration { LabelNames = new[] { "operation" } });
+
         private readonly ILogger<BlockchainOrchestrationService> _logger;
         private readonly IMessageBus _messageBus;
         private readonly IAuditTrail _auditTrail;
@@ -44,53 +56,65 @@ namespace KoreNet.API.Services
 
         public async Task RecordPaymentOnBlockchainAsync(string paymentId, string sourceId, string targetId, decimal amount, string currency)
         {
-            try
+            using (OperationDuration.WithLabels("payment_recording").NewTimer())
             {
-                _logger.LogInformation("Recording payment on blockchain: {PaymentId}", paymentId);
+                try
+                {
+                    _logger.LogInformation("Recording payment on blockchain: {PaymentId}", paymentId);
 
-                await BroadcastBlockchainEventAsync("BLOCKCHAIN_PAYMENT_RECORDED", new { 
-                    paymentId, 
-                    sourceId, 
-                    targetId, 
-                    amount, 
-                    currency,
-                    blockchainTimestamp = DateTime.UtcNow
-                });
+                    await BroadcastBlockchainEventAsync("BLOCKCHAIN_PAYMENT_RECORDED", new { 
+                        paymentId, 
+                        sourceId, 
+                        targetId, 
+                        amount, 
+                        currency,
+                        blockchainTimestamp = DateTime.UtcNow
+                    });
 
-                await _notificationService.NotifyBlockchainRecordingAsync(paymentId, "PAYMENT");
+                    await _notificationService.NotifyBlockchainRecordingAsync(paymentId, "PAYMENT");
 
-                await _monitoringService.RecordBlockchainMetricAsync("blockchain_payment_recorded", 1, new { currency });
+                    await _monitoringService.RecordBlockchainMetricAsync("blockchain_payment_recorded", 1, new { currency });
 
-                await _auditTrail.LogAsync("PaymentRecordedOnBlockchain", new { paymentId, sourceId, targetId, amount, currency });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to record payment on blockchain: {PaymentId}", paymentId);
-                throw;
+                    await _auditTrail.LogAsync("PaymentRecordedOnBlockchain", new { paymentId, sourceId, targetId, amount, currency });
+
+                    OperationsTotal.WithLabels("payment_recording", "success").Inc();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to record payment on blockchain: {PaymentId}", paymentId);
+                    OperationsTotal.WithLabels("payment_recording", "failure").Inc();
+                    throw;
+                }
             }
         }
 
         public async Task RecordVaultOperationOnBlockchainAsync(string vaultId, string operationType, object operationData)
         {
-            try
+            using (OperationDuration.WithLabels("vault_operation_recording").NewTimer())
             {
-                _logger.LogInformation("Recording vault operation on blockchain: {VaultId}, type {OperationType}", vaultId, operationType);
+                try
+                {
+                    _logger.LogInformation("Recording vault operation on blockchain: {VaultId}, type {OperationType}", vaultId, operationType);
 
-                await BroadcastBlockchainEventAsync("BLOCKCHAIN_VAULT_OPERATION_RECORDED", new { 
-                    vaultId, 
-                    operationType, 
-                    operationData,
-                    blockchainTimestamp = DateTime.UtcNow
-                });
+                    await BroadcastBlockchainEventAsync("BLOCKCHAIN_VAULT_OPERATION_RECORDED", new { 
+                        vaultId, 
+                        operationType, 
+                        operationData,
+                        blockchainTimestamp = DateTime.UtcNow
+                    });
 
-                await _monitoringService.RecordBlockchainMetricAsync("blockchain_vault_operation_recorded", 1, new { operationType });
+                    await _monitoringService.RecordBlockchainMetricAsync("blockchain_vault_operation_recorded", 1, new { operationType });
 
-                await _auditTrail.LogAsync("VaultOperationRecordedOnBlockchain", new { vaultId, operationType });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to record vault operation on blockchain: {VaultId}", vaultId);
-                throw;
+                    await _auditTrail.LogAsync("VaultOperationRecordedOnBlockchain", new { vaultId, operationType });
+
+                    OperationsTotal.WithLabels("vault_operation_recording", "success").Inc();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to record vault operation on blockchain: {VaultId}", vaultId);
+                    OperationsTotal.WithLabels("vault_operation_recording", "failure").Inc();
+                    throw;
+                }
             }
         }
 
