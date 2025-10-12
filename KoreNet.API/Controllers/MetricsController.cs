@@ -1,11 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("metrics")]
+    [Route("api/[controller]")]
     public class MetricsController : ControllerBase
     {
         private readonly ILogger<MetricsController> _logger;
@@ -16,11 +14,11 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetMetrics()
+        public IActionResult GetMetrics()
         {
-            await Task.CompletedTask;
+            _logger.LogInformation("Metrics endpoint called - redirecting to prometheus-net /metrics");
             
-            return Ok("# Prometheus metrics endpoint\n# Metrics will be exposed here");
+            return Redirect("/metrics");
         }
     }
 }
