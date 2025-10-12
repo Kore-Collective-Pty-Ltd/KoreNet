@@ -9,14 +9,17 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements file
-COPY requirements.stripe-webhook-injector.txt /app/requirements.txt
+COPY stripe_webhook_injector_production.py /app/
+COPY stripe_webhook_orchestrator.py /app/
+COPY stripe_webhook_validator.py /app/
+COPY stripe_webhook_monitor.py /app/
+COPY stripe_korevault_integration.json /app/
 
-# Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy the Stripe webhook injector script
-COPY scripts/stripe_webhook_injector_production.py /app/stripe_webhook_injector_production.py
-COPY stripe_korevault_integration.json /app/stripe_korevault_integration.json
+# Install Python dependencies directly
+RUN pip install --no-cache-dir \
+    requests \
+    azure-identity \
+    azure-keyvault-secrets
 
 # Create reports directory
 RUN mkdir -p /app/reports && chmod 777 /app/reports
