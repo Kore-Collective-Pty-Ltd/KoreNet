@@ -258,6 +258,15 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
+
+builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
+builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
+builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
+builder.Services.AddScoped<IBlockchainOrchestrationService, BlockchainOrchestrationService>();
+
+builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrchestrationService>();
+builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
+builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
