@@ -55,4 +55,12 @@
     <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
     <PackageReference Include="StackExchange.Redis" Version="2.7.33" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Services/BlockchainOrchestrationService.cs" />
+    <Compile Remove="Services/CardsOrchestrationService.cs" />
+    <Compile Remove="Services/NotificationOrchestrationService.cs" />
+    <Compile Remove="Services/PaymentsOrchestrationService.cs" />
+    <Compile Remove="Services/VaultsOrchestrationService.cs" />
+    <Compile Remove="Services/VaultToCardFundingService.cs" />
+  </ItemGroup>
 </Project>
