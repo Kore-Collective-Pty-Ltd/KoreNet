@@ -28,7 +28,7 @@ class MediaLawGroupStripeTransactionProcessor:
         self.media_law_group_merchant = {
             "merchant_name": "Media Law Group",
             "merchant_id": "acct_1MediaLawGroup",
-            "webhook_endpoint": "/api/v1/webhooks/stripe-vault",
+            "webhook_endpoint": "/api/v1/webhooks/stripe-payment-webhook",
             "settlement_account": "MEDIA_LAW_GROUP_SETTLEMENT"
         }
         
