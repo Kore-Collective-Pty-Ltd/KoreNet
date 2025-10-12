@@ -2,7 +2,7 @@
 set -euo pipefail
 
 NS="${NS:-korenet-prod}"
-DEP="${DEP:-korenet-v777-production-korenet-api}"
+DEP="${DEP:-korenet-api}"
 LABEL="${LABEL:-app.kubernetes.io/name=korenet-api}"
 
 echo "[1] Scale cycle and rollout status"
