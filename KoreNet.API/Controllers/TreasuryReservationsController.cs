@@ -1,0 +1,92 @@
+using KoreNet.API.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/reservations")]
+    [Authorize]
+    public class TreasuryReservationsController : ControllerBase
+    {
+        private readonly ITreasuryReservationService _reservationService;
+
+        public TreasuryReservationsController(ITreasuryReservationService reservationService)
+        {
+            _reservationService = reservationService;
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateReservation([FromBody] CreateReservationRequest request)
+        {
+            try
+            {
+                var initiatedBy = User.Identity?.Name ?? "system";
+                var reservation = await _reservationService.CreateReservationAsync(
+                    request.VaultId,
+                    request.Amount,
+                    request.Currency,
+                    request.Purpose,
+                    request.Reference,
+                    request.Metadata ?? "{}",
+                    initiatedBy
+                );
+
+                return Ok(reservation);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("{reservationId}")]
+        public async Task<IActionResult> GetReservation(string reservationId)
+        {
+            var reservation = await _reservationService.GetReservationAsync(reservationId);
+            if (reservation == null)
+                return NotFound(new { error = "Reservation not found" });
+
+            return Ok(reservation);
+        }
+
+        [HttpPost("{reservationId}/commit")]
+        public async Task<IActionResult> CommitReservation(string reservationId)
+        {
+            try
+            {
+                var reservation = await _reservationService.CommitReservationAsync(reservationId);
+                return Ok(reservation);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("{reservationId}/rollback")]
+        public async Task<IActionResult> RollbackReservation(string reservationId)
+        {
+            try
+            {
+                var reservation = await _reservationService.RollbackReservationAsync(reservationId);
+                return Ok(reservation);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+    }
+
+    public class CreateReservationRequest
+    {
+        public string VaultId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Purpose { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+        public string? Metadata { get; set; }
+    }
+}

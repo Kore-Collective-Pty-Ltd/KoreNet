@@ -1,7 +1,7 @@
 # KIP Resync Report - Emirates Islamic 400M USD
 
-**Generated:** 2025-10-10 13:39:02 UTC
-**Report ID:** KIP-REPORT-20251010133855-70D724B3
+**Generated:** 2025-10-10 21:00:18 UTC
+**Report ID:** KIP-REPORT-20251010210011-02B994D6
 **Final Status:** SPENDABLE ✅
 
 ## Original Transfer Details
@@ -9,8 +9,8 @@
 - **UETR:** 9f89d096-cb82-46c8-aff5-9696106115ed
 - **Transfer ID:** PAY-20251010-4B571379
 - **Amount:** 400,000,000.00 USD
-- **Beneficiary:** KHADIJA ISLAM PERFUME TRADING L.L.C
-- **Account:** 3708501517102 (AE100340003708501517102)
+- **Beneficiary:** KHADIJA ****** L.L.C
+- **Account:** ****7102 (AE10****7102)
 - **Bank:** EMIRATES ISLAMIC BANK (P.J.S.C)
 
 ## KIP Pipeline Status
