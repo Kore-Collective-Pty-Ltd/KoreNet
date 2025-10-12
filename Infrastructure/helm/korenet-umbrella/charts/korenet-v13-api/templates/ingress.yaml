@@ -40,7 +40,7 @@ spec:
               service:
                 name: {{ include "korenet-v13-api.fullname" $ }}
                 port:
-                  number: {{ $.Values.service.port }}
+                  number: {{ $.Values.service.targetPort }}
           {{- end }}
     {{- end }}
 {{- end }}
