@@ -9,8 +9,9 @@ WorkingDirectory=/home/ubuntu/repos/KoreNet/ops
 ExecStart=/usr/bin/python3 /home/ubuntu/repos/KoreNet/ops/scripts/prometheus-exporter.py
 Restart=always
 RestartSec=10
-StandardOutput=append:/var/log/korenet/prometheus-exporter.log
-StandardError=append:/var/log/korenet/prometheus-exporter-error.log
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=korenet-prometheus-exporter
 
 [Install]
 WantedBy=multi-user.target
