@@ -106,7 +106,7 @@ postgresql:
   image:
     registry: korenetsacr.azurecr.io
     repository: bitnami/postgresql
-    tag: "15"
+    tag: "7.7.7"
     pullPolicy: IfNotPresent
   auth:
     username: korenet
