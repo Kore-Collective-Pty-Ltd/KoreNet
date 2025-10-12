@@ -376,10 +376,10 @@ namespace KoreNet.API.Services
 
                     await _auditTrail.LogAsync("beneficiary_lookup_success", new
                     {
-                        customerEmail,
-                        vaultId = beneficiary.VaultId,
-                        accountNumber = beneficiary.AccountNumber,
-                        paymentId = webhookRequest.PaymentId
+                        customerEmail = LogSanitizer.MaskEmail(customerEmail),
+                        vaultId = LogSanitizer.MaskVaultId(beneficiary.VaultId),
+                        accountNumber = LogSanitizer.MaskAccountNumber(beneficiary.AccountNumber),
+                        paymentId = LogSanitizer.SanitizeForLog(webhookRequest.PaymentId)
                     });
                 }
             }
