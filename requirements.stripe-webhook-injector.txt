@@ -12,13 +12,5 @@ azure-keyvault-secrets==4.9.0
 # HTTP and API
 urllib3==2.2.3
 
-# CLI
-argparse
-
-# Standard library (included for clarity)
-json
-datetime
-typing
-sys
-os
-time
+# Standard library modules (built-in, no installation needed)
+# json, datetime, typing, sys, os, time, argparse
