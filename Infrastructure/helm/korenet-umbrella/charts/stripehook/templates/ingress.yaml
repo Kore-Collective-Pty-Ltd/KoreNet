@@ -33,7 +33,7 @@ spec:
               service:
                 name: stripehook
                 port:
-                  number: {{ $.Values.service.port }}
+                  number: {{ $.Values.service.targetPort }}
           {{- end }}
     {{- end }}
 {{- end }}
