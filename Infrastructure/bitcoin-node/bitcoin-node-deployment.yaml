@@ -23,20 +23,22 @@ spec:
       - name: bitcoin-node
         image: korenetsacr.azurecr.io/bitcoin:7.7.7
         imagePullPolicy: Always
+        command:
+          - bitcoind
         args:
-          - -server=1
-          - -rpcallowip=0.0.0.0/0
-          - -rpcbind=0.0.0.0:8332
-          - -rpcuser=bryanadmin
-          - -rpcpassword=S!exy123!@#
-          - -wallet=kcsa-vault
-          - -deprecatedrpc=create_bdb
-          - -txindex=1
-          - -daemon=0
-          - -printtoconsole=1
-          - -dbcache=8192
-          - -maxmempool=4096
-          - -maxconnections=250
+          - "-server=1"
+          - "-rpcallowip=0.0.0.0/0"
+          - "-rpcbind=0.0.0.0:8332"
+          - "-rpcuser=bryanadmin"
+          - "-rpcpassword=S!exy123!@#"
+          - "-wallet=kcsa-vault"
+          - "-deprecatedrpc=create_bdb"
+          - "-txindex=1"
+          - "-daemon=0"
+          - "-printtoconsole=1"
+          - "-dbcache=8192"
+          - "-maxmempool=4096"
+          - "-maxconnections=250"
         ports:
         - containerPort: 8332
           name: rpc
