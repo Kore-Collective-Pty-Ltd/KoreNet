@@ -7,9 +7,10 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
+  storageClassName: managed-premium
   resources:
     requests:
-      storage: 1Gi
+      storage: {{ .Values.sentinel.storageSize | default "1Gi" }}
 ---
 apiVersion: batch/v1
 kind: Job
