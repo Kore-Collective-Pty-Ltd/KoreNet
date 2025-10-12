@@ -2,7 +2,9 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
+using Prometheus;
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Services
@@ -17,6 +19,16 @@ namespace KoreNet.API.Services
 
     public class VaultsOrchestrationService : IVaultsOrchestrationService
     {
+        private static readonly Counter OperationsTotal = Metrics
+            .CreateCounter("korenet_orchestration_vaults_operations_total", 
+                "Total number of vault orchestration operations",
+                new CounterConfiguration { LabelNames = new[] { "operation", "status" } });
+        
+        private static readonly Histogram OperationDuration = Metrics
+            .CreateHistogram("korenet_orchestration_vaults_duration_seconds", 
+                "Duration of vault orchestration operations in seconds",
+                new HistogramConfiguration { LabelNames = new[] { "operation" } });
+
         private readonly ILogger<VaultsOrchestrationService> _logger;
         private readonly IMessageBus _messageBus;
         private readonly IAuditTrail _auditTrail;
@@ -48,85 +60,100 @@ namespace KoreNet.API.Services
 
         public async Task<VaultOperationResult> OrchestrateVaultCreationAsync(string ownerKoreId, string vaultType, decimal initialBalance, string currency)
         {
-            try
+            using (OperationDuration.WithLabels("vault_creation").NewTimer())
             {
-                var vaultKoreId = _koreIdService.GenerateVaultKoreId();
-                
-                _logger.LogInformation("Orchestrating vault creation: {VaultKoreId} for owner {OwnerKoreId}", vaultKoreId, ownerKoreId);
-
-                await _validationService.ValidateVaultCreationAsync(ownerKoreId, vaultType, initialBalance, currency);
-
-                _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:VAULT_CREATION", new { vaultId = vaultKoreId, checkType = "VAULT_CREATION", timestamp = DateTime.UtcNow }));
-
-                await _vaultBroadcastService.BroadcastVaultInitialization(vaultKoreId, new VaultInitializationData
+                try
                 {
-                    VaultKoreId = vaultKoreId,
-                    OwnerKoreId = ownerKoreId,
-                    VaultType = vaultType,
-                    InitialBalance = initialBalance,
-                    Currency = currency,
-                    CreatedAt = DateTime.UtcNow
-                });
+                    var vaultKoreId = _koreIdService.GenerateVaultKoreId();
+                    
+                    _logger.LogInformation("Orchestrating vault creation: {VaultKoreId} for owner {OwnerKoreId}", vaultKoreId, ownerKoreId);
 
-                await BroadcastVaultEventAsync("VAULT_CREATED", new { vaultKoreId, ownerKoreId, vaultType, initialBalance, currency });
+                    await _validationService.ValidateVaultCreationAsync(ownerKoreId, vaultType, initialBalance, currency);
 
-                await _notificationService.NotifyVaultCreatedAsync(vaultKoreId, ownerKoreId);
+                    _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:VAULT_CREATION", new { vaultId = vaultKoreId, checkType = "VAULT_CREATION", timestamp = DateTime.UtcNow }));
 
-                await _monitoringService.RecordVaultMetricAsync("vault_created", 1, new { vaultType, currency });
+                    await _vaultBroadcastService.BroadcastVaultInitialization(vaultKoreId, new VaultInitializationData
+                    {
+                        VaultKoreId = vaultKoreId,
+                        OwnerKoreId = ownerKoreId,
+                        VaultType = vaultType,
+                        InitialBalance = initialBalance,
+                        Currency = currency,
+                        CreatedAt = DateTime.UtcNow
+                    });
 
-                await _auditTrail.LogAsync("VaultCreationOrchestrated", new { vaultKoreId, ownerKoreId, vaultType, initialBalance, currency });
+                    await BroadcastVaultEventAsync("VAULT_CREATED", new { vaultKoreId, ownerKoreId, vaultType, initialBalance, currency });
 
-                return new VaultOperationResult { Success = true, VaultId = vaultKoreId };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Vault creation orchestration failed");
-                throw;
+                    await _notificationService.NotifyVaultCreatedAsync(vaultKoreId, ownerKoreId);
+
+                    await _monitoringService.RecordVaultMetricAsync("vault_created", 1, new { vaultType, currency });
+
+                    await _auditTrail.LogAsync("VaultCreationOrchestrated", new { vaultKoreId, ownerKoreId, vaultType, initialBalance, currency });
+
+                    OperationsTotal.WithLabels("vault_creation", "success").Inc();
+                    return new VaultOperationResult { Success = true, VaultId = vaultKoreId };
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Vault creation orchestration failed");
+                    OperationsTotal.WithLabels("vault_creation", "failure").Inc();
+                    throw;
+                }
             }
         }
 
         public async Task<VaultOperationResult> OrchestrateVaultTransferAsync(string sourceVaultId, string targetVaultId, decimal amount)
         {
-            try
+            using (OperationDuration.WithLabels("vault_transfer").NewTimer())
             {
-                _logger.LogInformation("Orchestrating vault transfer: {SourceVaultId} -> {TargetVaultId}, amount {Amount}", 
-                    sourceVaultId, targetVaultId, amount);
+                try
+                {
+                    _logger.LogInformation("Orchestrating vault transfer: {SourceVaultId} -> {TargetVaultId}, amount {Amount}", 
+                        sourceVaultId, targetVaultId, amount);
 
-                var transferKoreId = _koreIdService.GenerateTransactionKoreId();
+                    var transferKoreId = _koreIdService.GenerateTransactionKoreId();
 
-                await _validationService.ValidateVaultTransferAsync(sourceVaultId, targetVaultId, amount);
+                    await _validationService.ValidateVaultTransferAsync(sourceVaultId, targetVaultId, amount);
 
-                await BroadcastVaultEventAsync("VAULT_TRANSFER", new { transferKoreId, sourceVaultId, targetVaultId, amount });
+                    await BroadcastVaultEventAsync("VAULT_TRANSFER", new { transferKoreId, sourceVaultId, targetVaultId, amount });
 
-                await _notificationService.NotifyVaultTransferAsync(transferKoreId, sourceVaultId, targetVaultId, amount);
+                    await _notificationService.NotifyVaultTransferAsync(transferKoreId, sourceVaultId, targetVaultId, amount);
 
-                _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:VAULT_TRANSFER", new { transactionId = transferKoreId, checkType = "VAULT_TRANSFER", timestamp = DateTime.UtcNow }));
+                    _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:VAULT_TRANSFER", new { transactionId = transferKoreId, checkType = "VAULT_TRANSFER", timestamp = DateTime.UtcNow }));
 
-                await _monitoringService.RecordVaultMetricAsync("vault_transfer", amount, new { sourceVaultId, targetVaultId });
+                    await _monitoringService.RecordVaultMetricAsync("vault_transfer", amount, new { sourceVaultId, targetVaultId });
 
-                return new VaultOperationResult { Success = true, VaultId = sourceVaultId, TransactionId = transferKoreId };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Vault transfer orchestration failed");
-                throw;
+                    OperationsTotal.WithLabels("vault_transfer", "success").Inc();
+                    return new VaultOperationResult { Success = true, VaultId = sourceVaultId, TransactionId = transferKoreId };
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Vault transfer orchestration failed");
+                    OperationsTotal.WithLabels("vault_transfer", "failure").Inc();
+                    throw;
+                }
             }
         }
 
         public async Task<VaultOperationResult> OrchestrateVaultSyncAsync(string vaultId)
         {
-            try
+            using (OperationDuration.WithLabels("vault_sync").NewTimer())
             {
-                _logger.LogInformation("Orchestrating vault sync for {VaultId}", vaultId);
+                try
+                {
+                    _logger.LogInformation("Orchestrating vault sync for {VaultId}", vaultId);
 
-                await BroadcastVaultEventAsync("VAULT_SYNC", new { vaultId, timestamp = DateTime.UtcNow });
+                    await BroadcastVaultEventAsync("VAULT_SYNC", new { vaultId, timestamp = DateTime.UtcNow });
 
-                return new VaultOperationResult { Success = true, VaultId = vaultId };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Vault sync orchestration failed for {VaultId}", vaultId);
-                throw;
+                    OperationsTotal.WithLabels("vault_sync", "success").Inc();
+                    return new VaultOperationResult { Success = true, VaultId = vaultId };
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Vault sync orchestration failed for {VaultId}", vaultId);
+                    OperationsTotal.WithLabels("vault_sync", "failure").Inc();
+                    throw;
+                }
             }
         }
 
