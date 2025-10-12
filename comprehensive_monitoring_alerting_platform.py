@@ -565,18 +565,52 @@ class KoreNetMonitoringPlatform:
         # This would implement actual notification delivery
         # For demo purposes, we'll create a notification log
         
+
         notification = {
             "timestamp": datetime.now().isoformat(),
             "alert_id": alert.alert_id,
             "severity": alert.severity.value,
             "system": alert.system_name,
             "message": f"{alert.title}: {alert.description}",
-            "channels": ["email", "dashboard", "log"]
+            "channels": ["email", "dashboard", "log", "whatsapp"]
         }
-        
+
+
+        # WhatsApp notification logic (demo: logs only, real: integrate with Twilio or WhatsApp API)
+        whatsapp_number = "+27738555959"  # Test number
+        whatsapp_message = f"[KoreNet ETA Notification]\n{alert.title}: {alert.description}\nSeverity: {alert.severity.value}\nSystem: {alert.system_name}"
+        try:
+            # Replace this with actual WhatsApp API integration (e.g., Twilio)
+            with open('whatsapp_notifications.log', 'a') as f:
+                f.write(json.dumps({
+                    "timestamp": datetime.now().isoformat(),
+                    "to": whatsapp_number,
+                    "message": whatsapp_message,
+                    "alert_id": alert.alert_id
+                }) + '\n')
+            self.logger.info(f"WHATSAPP NOTIFICATION SENT to {whatsapp_number}: {whatsapp_message}")
+        except Exception as e:
+            self.logger.error(f"Error logging WhatsApp notification: {str(e)}")
+
+        # Teams notification logic (demo: logs only, real: integrate with Teams webhook/API)
+        teams_webhook_url = "https://teams.example.com/webhook/test"  # Replace with actual webhook URL
+        teams_message = {
+            "title": f"KoreNet ETA Notification: {alert.title}",
+            "text": f"{alert.description}\nSeverity: {alert.severity.value}\nSystem: {alert.system_name}",
+            "alert_id": alert.alert_id,
+            "timestamp": datetime.now().isoformat()
+        }
+        try:
+            # Replace this with actual Teams webhook/API integration
+            with open('teams_notifications.log', 'a') as f:
+                f.write(json.dumps(teams_message) + '\n')
+            self.logger.info(f"TEAMS NOTIFICATION SENT: {teams_message}")
+        except Exception as e:
+            self.logger.error(f"Error logging Teams notification: {str(e)}")
+
         # Log notification
         self.logger.info(f"NOTIFICATION SENT: {notification}")
-        
+
         # Store notification record
         try:
             with open('alert_notifications.log', 'a') as f:
@@ -616,8 +650,14 @@ class KoreNetMonitoringPlatform:
             dashboard["overall_status"] = "warning"
         
         # Recent alerts (last 10)
+        def serialize_alert(alert_dict):
+            # Convert AlertSeverity enum to string
+            if isinstance(alert_dict.get("severity"), Enum):
+                alert_dict["severity"] = alert_dict["severity"].value
+            return alert_dict
+
         recent_alerts = sorted(
-            [asdict(alert) for alert in self.active_alerts.values()],
+            [serialize_alert(asdict(alert)) for alert in self.active_alerts.values()],
             key=lambda x: x["timestamp"],
             reverse=True
         )[:10]
