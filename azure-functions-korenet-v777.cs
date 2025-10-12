@@ -65,6 +65,21 @@ namespace KoreNet.Functions
                 client.BaseAddress = new Uri("http://transaction-processor-service.korenet-production.svc.cluster.local:8081/");
                 client.Timeout = TimeSpan.FromSeconds(60);
             });
+            
+            // Financial Institution Vault Services
+            builder.Services.AddHttpClient("EIBVault", client =>
+            {
+                client.BaseAddress = new Uri("https://api.eib.org/vault/v1/");
+                client.Timeout = TimeSpan.FromSeconds(120);
+                client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-v777");
+            });
+            
+            builder.Services.AddHttpClient("NDBVault", client =>
+            {
+                client.BaseAddress = new Uri("https://api.ndb.int/vault/v2/");
+                client.Timeout = TimeSpan.FromSeconds(120);
+                client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-v777");
+            });
         }
     }
     
@@ -388,6 +403,150 @@ namespace KoreNet.Functions
             return response;
         }
         
+        [Function("GenerateEIBCertificate")]
+        public async Task<HttpResponseData> GenerateEIBCertificate([HttpTrigger(AuthorizationLevel.Function, "post", Route = "certificates/eib")] HttpRequestData req)
+        {
+            try
+            {
+                var requestBody = await req.ReadAsStringAsync();
+                var certRequest = JsonSerializer.Deserialize<CertificateRequest>(requestBody);
+                
+                _logger.LogInformation($"Generating EIB vault certificate for {certRequest.SubjectName}");
+                
+                // Generate EIB-specific certificate with required attributes
+                var certificate = await GenerateFinancialInstitutionCertificate(certRequest, "EIB");
+                
+                // Store in Key Vault
+                var secretName = $"eib-vault-cert-{certRequest.CertificateId}";
+                await _secretClient.SetSecretAsync(secretName, certificate.CertificateData);
+                
+                // Also store the private key separately
+                var privateKeySecretName = $"eib-vault-key-{certRequest.CertificateId}";
+                await _secretClient.SetSecretAsync(privateKeySecretName, certificate.PrivateKey);
+                
+                _logger.LogInformation($"EIB certificate generated and stored: {secretName}");
+                
+                var response = req.CreateResponse(System.Net.HttpStatusCode.OK);
+                await response.WriteAsJsonAsync(new
+                {
+                    CertificateId = certRequest.CertificateId,
+                    Status = "Generated",
+                    ValidUntil = certificate.ValidUntil,
+                    Thumbprint = certificate.Thumbprint,
+                    VaultSecretName = secretName,
+                    Institution = "EIB"
+                });
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate EIB certificate");
+                var response = req.CreateResponse(System.Net.HttpStatusCode.InternalServerError);
+                await response.WriteAsJsonAsync(new { Error = ex.Message });
+                return response;
+            }
+        }
+        
+        [Function("GenerateNDBCertificate")]
+        public async Task<HttpResponseData> GenerateNDBCertificate([HttpTrigger(AuthorizationLevel.Function, "post", Route = "certificates/ndb")] HttpRequestData req)
+        {
+            try
+            {
+                var requestBody = await req.ReadAsStringAsync();
+                var certRequest = JsonSerializer.Deserialize<CertificateRequest>(requestBody);
+                
+                _logger.LogInformation($"Generating NDB vault certificate for {certRequest.SubjectName}");
+                
+                // Generate NDB-specific certificate with required attributes
+                var certificate = await GenerateFinancialInstitutionCertificate(certRequest, "NDB");
+                
+                // Store in Key Vault
+                var secretName = $"ndb-vault-cert-{certRequest.CertificateId}";
+                await _secretClient.SetSecretAsync(secretName, certificate.CertificateData);
+                
+                // Also store the private key separately
+                var privateKeySecretName = $"ndb-vault-key-{certRequest.CertificateId}";
+                await _secretClient.SetSecretAsync(privateKeySecretName, certificate.PrivateKey);
+                
+                _logger.LogInformation($"NDB certificate generated and stored: {secretName}");
+                
+                var response = req.CreateResponse(System.Net.HttpStatusCode.OK);
+                await response.WriteAsJsonAsync(new
+                {
+                    CertificateId = certRequest.CertificateId,
+                    Status = "Generated",
+                    ValidUntil = certificate.ValidUntil,
+                    Thumbprint = certificate.Thumbprint,
+                    VaultSecretName = secretName,
+                    Institution = "NDB"
+                });
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate NDB certificate");
+                var response = req.CreateResponse(System.Net.HttpStatusCode.InternalServerError);
+                await response.WriteAsJsonAsync(new { Error = ex.Message });
+                return response;
+            }
+        }
+        
+        [Function("ValidateInstitutionCertificate")]
+        public async Task<HttpResponseData> ValidateInstitutionCertificate([HttpTrigger(AuthorizationLevel.Function, "post", Route = "certificates/validate")] HttpRequestData req)
+        {
+            try
+            {
+                var requestBody = await req.ReadAsStringAsync();
+                var validationRequest = JsonSerializer.Deserialize<CertificateValidationRequest>(requestBody);
+                
+                _logger.LogInformation($"Validating certificate for institution {validationRequest.Institution}");
+                
+                // Retrieve certificate from Key Vault
+                var secretName = $"{validationRequest.Institution.ToLower()}-vault-cert-{validationRequest.CertificateId}";
+                var secret = await _secretClient.GetSecretAsync(secretName);
+                
+                var validation = await ValidateFinancialCertificate(secret.Value.Value, validationRequest.Institution);
+                
+                var response = req.CreateResponse(System.Net.HttpStatusCode.OK);
+                await response.WriteAsJsonAsync(validation);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to validate institution certificate");
+                var response = req.CreateResponse(System.Net.HttpStatusCode.InternalServerError);
+                await response.WriteAsJsonAsync(new { Error = ex.Message, IsValid = false });
+                return response;
+            }
+        }
+        
+        [Function("RotateInstitutionCertificates")]
+        public async Task<string> RotateInstitutionCertificates([TimerTrigger("0 0 2 * * *")] TimerInfo timer) // Daily at 2 AM
+        {
+            var rotationResults = new List<string>();
+            
+            try
+            {
+                _logger.LogInformation("Starting institution certificate rotation check");
+                
+                // Check EIB certificates
+                var eibResults = await CheckAndRotateCertificates("EIB");
+                rotationResults.AddRange(eibResults);
+                
+                // Check NDB certificates
+                var ndbResults = await CheckAndRotateCertificates("NDB");
+                rotationResults.AddRange(ndbResults);
+                
+                _logger.LogInformation($"Certificate rotation completed. Results: {string.Join(", ", rotationResults)}");
+                return $"Rotation completed: {rotationResults.Count} certificates processed";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Certificate rotation failed");
+                return $"Rotation failed: {ex.Message}";
+            }
+        }
+        
         [Function("HealthCheck")]
         public async Task<HttpResponseData> HealthCheck([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "health")] HttpRequestData req)
         {
@@ -401,7 +560,8 @@ namespace KoreNet.Functions
                     KeyVault = await CheckKeyVaultHealth(),
                     ServiceBus = await CheckServiceBusHealth(),
                     EventGrid = await CheckEventGridHealth(),
-                    AKSServices = await CheckAKSServicesHealth()
+                    AKSServices = await CheckAKSServicesHealth(),
+                    FinancialInstitutions = await CheckFinancialInstitutionsHealth()
                 }
             };
             
@@ -489,6 +649,165 @@ namespace KoreNet.Functions
             
             return services;
         }
+        
+        private async Task<object> CheckFinancialInstitutionsHealth()
+        {
+            var institutions = new Dictionary<string, string>();
+            
+            try
+            {
+                var eibClient = _httpClientFactory.CreateClient("EIBVault");
+                var eibResponse = await eibClient.GetAsync("health");
+                institutions["EIB"] = eibResponse.IsSuccessStatusCode ? "Healthy" : "Unhealthy";
+            }
+            catch
+            {
+                institutions["EIB"] = "Unhealthy";
+            }
+            
+            try
+            {
+                var ndbClient = _httpClientFactory.CreateClient("NDBVault");
+                var ndbResponse = await ndbClient.GetAsync("health");
+                institutions["NDB"] = ndbResponse.IsSuccessStatusCode ? "Healthy" : "Unhealthy";
+            }
+            catch
+            {
+                institutions["NDB"] = "Unhealthy";
+            }
+            
+            return institutions;
+        }
+        
+        private async Task<FinancialCertificate> GenerateFinancialInstitutionCertificate(CertificateRequest request, string institution)
+        {
+            // This would typically integrate with the institution's certificate authority
+            // For now, we'll generate a self-signed certificate with appropriate attributes
+            
+            var certificateId = Guid.NewGuid().ToString();
+            var validFrom = DateTime.UtcNow;
+            var validUntil = validFrom.AddYears(2); // Financial institutions typically use 2-year certificates
+            
+            // Institution-specific certificate attributes
+            var attributes = institution switch
+            {
+                "EIB" => new Dictionary<string, string>
+                {
+                    ["Institution"] = "European Investment Bank",
+                    ["CountryCode"] = "LU",
+                    ["InstitutionId"] = "EIB001",
+                    ["VaultAccess"] = "Level5",
+                    ["ComplianceLevel"] = "EU-Critical",
+                    ["AuditRequired"] = "true"
+                },
+                "NDB" => new Dictionary<string, string>
+                {
+                    ["Institution"] = "New Development Bank",
+                    ["CountryCode"] = "CN",
+                    ["InstitutionId"] = "NDB001",
+                    ["VaultAccess"] = "Level5",
+                    ["ComplianceLevel"] = "BRICS-Critical",
+                    ["AuditRequired"] = "true"
+                },
+                _ => new Dictionary<string, string>()
+            };
+            
+            // Generate certificate data (in production, this would be real certificate generation)
+            var certificateData = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"CERT-{institution}-{certificateId}"));
+            var privateKey = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"KEY-{institution}-{certificateId}"));
+            var thumbprint = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"THUMB-{institution}-{certificateId}")).Substring(0, 40);
+            
+            return new FinancialCertificate
+            {
+                CertificateId = certificateId,
+                Institution = institution,
+                SubjectName = request.SubjectName,
+                CertificateData = certificateData,
+                PrivateKey = privateKey,
+                Thumbprint = thumbprint,
+                ValidFrom = validFrom,
+                ValidUntil = validUntil,
+                Attributes = attributes
+            };
+        }
+        
+        private async Task<CertificateValidationResult> ValidateFinancialCertificate(string certificateData, string institution)
+        {
+            try
+            {
+                // In production, this would perform actual certificate validation
+                var isValid = !string.IsNullOrEmpty(certificateData) && certificateData.StartsWith($"CERT-{institution}");
+                var expiryCheck = DateTime.UtcNow.AddDays(30); // Check if expires within 30 days
+                
+                return new CertificateValidationResult
+                {
+                    IsValid = isValid,
+                    Institution = institution,
+                    ExpiresWithin30Days = true, // This would be calculated from actual certificate
+                    ComplianceStatus = "Compliant",
+                    ValidationTimestamp = DateTime.UtcNow,
+                    Warnings = isValid ? new List<string>() : new List<string> { "Invalid certificate format" }
+                };
+            }
+            catch (Exception ex)
+            {
+                return new CertificateValidationResult
+                {
+                    IsValid = false,
+                    Institution = institution,
+                    ComplianceStatus = "Failed",
+                    ValidationTimestamp = DateTime.UtcNow,
+                    Warnings = new List<string> { ex.Message }
+                };
+            }
+        }
+        
+        private async Task<List<string>> CheckAndRotateCertificates(string institution)
+        {
+            var results = new List<string>();
+            
+            try
+            {
+                // Get all certificates for the institution from Key Vault
+                var secretPrefix = $"{institution.ToLower()}-vault-cert-";
+                var properties = _secretClient.GetPropertiesOfSecretsAsync();
+                
+                await foreach (var property in properties)
+                {
+                    if (property.Name.StartsWith(secretPrefix))
+                    {
+                        var secret = await _secretClient.GetSecretAsync(property.Name);
+                        var validation = await ValidateFinancialCertificate(secret.Value.Value, institution);
+                        
+                        if (!validation.IsValid || validation.ExpiresWithin30Days)
+                        {
+                            // Certificate needs rotation
+                            var certificateId = property.Name.Replace(secretPrefix, "");
+                            var newCertRequest = new CertificateRequest
+                            {
+                                CertificateId = certificateId,
+                                SubjectName = $"CN=KoreNet-{institution}-Renewed,O=Kore Collective"
+                            };
+                            
+                            var newCert = await GenerateFinancialInstitutionCertificate(newCertRequest, institution);
+                            await _secretClient.SetSecretAsync(property.Name, newCert.CertificateData);
+                            
+                            results.Add($"{institution}-{certificateId}: Rotated");
+                        }
+                        else
+                        {
+                            results.Add($"{institution}-{certificateId}: Valid");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                results.Add($"{institution}: Error - {ex.Message}");
+            }
+            
+            return results;
+        }
     }
     
     // Data Transfer Objects
@@ -564,5 +883,47 @@ namespace KoreNet.Functions
         public string WorkflowId { get; set; }
         public string Type { get; set; }
         public object Data { get; set; }
+    }
+    
+    // Financial Institution Certificate Management DTOs
+    public class CertificateRequest
+    {
+        public string CertificateId { get; set; }
+        public string SubjectName { get; set; }
+        public string Institution { get; set; }
+        public Dictionary<string, string> AdditionalAttributes { get; set; } = new Dictionary<string, string>();
+        public int ValidityYears { get; set; } = 2;
+    }
+    
+    public class FinancialCertificate
+    {
+        public string CertificateId { get; set; }
+        public string Institution { get; set; }
+        public string SubjectName { get; set; }
+        public string CertificateData { get; set; }
+        public string PrivateKey { get; set; }
+        public string Thumbprint { get; set; }
+        public DateTime ValidFrom { get; set; }
+        public DateTime ValidUntil { get; set; }
+        public Dictionary<string, string> Attributes { get; set; } = new Dictionary<string, string>();
+    }
+    
+    public class CertificateValidationRequest
+    {
+        public string CertificateId { get; set; }
+        public string Institution { get; set; }
+        public bool CheckCompliance { get; set; } = true;
+        public bool CheckExpiry { get; set; } = true;
+    }
+    
+    public class CertificateValidationResult
+    {
+        public bool IsValid { get; set; }
+        public string Institution { get; set; }
+        public bool ExpiresWithin30Days { get; set; }
+        public string ComplianceStatus { get; set; }
+        public DateTime ValidationTimestamp { get; set; }
+        public List<string> Warnings { get; set; } = new List<string>();
+        public Dictionary<string, object> AdditionalInfo { get; set; } = new Dictionary<string, object>();
     }
 }

@@ -110,9 +110,11 @@ jobs:
           VERSION=${{ steps.chart-version.outputs.version }}
 
           # Map service names to actual source directories with Dockerfiles
+          # For services that need multi-project access, set DOCKERFILE_PATH separately
           case $SERVICE in
             "korenet-api")
-              BUILD_CONTEXT="./KoreNet.API"
+              BUILD_CONTEXT="."
+              DOCKERFILE_PATH="KoreNet.API/Dockerfile"
               ;;
             "fabric-data")
               BUILD_CONTEXT="./Fabric.Data"
@@ -179,13 +181,18 @@ jobs:
               ;;
           esac
 
-          if [[ -f "$BUILD_CONTEXT/Dockerfile" ]]; then
-            IMAGE_NAME=${{ env.REGISTRY }}/korenet/$SERVICE:$VERSION
+          # Build with explicit Dockerfile path if specified, otherwise use default
+          IMAGE_NAME=${{ env.REGISTRY }}/korenet/$SERVICE:$VERSION
+          if [[ -n "$DOCKERFILE_PATH" && -f "$DOCKERFILE_PATH" ]]; then
+            echo "Building Docker image $IMAGE_NAME from $BUILD_CONTEXT using Dockerfile at $DOCKERFILE_PATH"
+            docker build -f $DOCKERFILE_PATH -t $IMAGE_NAME $BUILD_CONTEXT
+            docker push $IMAGE_NAME
+          elif [[ -f "$BUILD_CONTEXT/Dockerfile" ]]; then
             echo "Building Docker image $IMAGE_NAME from $BUILD_CONTEXT"
             docker build -t $IMAGE_NAME $BUILD_CONTEXT
             docker push $IMAGE_NAME
           else
-            echo "Skipping Docker build for $SERVICE (no Dockerfile found at $BUILD_CONTEXT)"
+            echo "Skipping Docker build for $SERVICE (no Dockerfile found)"
           fi
 
       - name: SBOM (syft) and vulnerability (grype) scan (non-blocking)
