@@ -24,6 +24,7 @@ namespace KoreNet.API.Services
         private readonly IMessageBus _messageBus;
         private readonly ILogger<StripeWebhookService> _logger;
         private readonly IConfiguration _configuration;
+        private readonly IBeneficiaryLookupService _beneficiaryLookup;
         private readonly string _webhookSecret;
 
         public StripeWebhookService(
@@ -32,7 +33,8 @@ namespace KoreNet.API.Services
             IEncryptionService encryptionService,
             IMessageBus messageBus,
             ILogger<StripeWebhookService> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IBeneficiaryLookupService beneficiaryLookup)
         {
             _settlementRelay = settlementRelay;
             _auditTrail = auditTrail;
@@ -40,6 +42,7 @@ namespace KoreNet.API.Services
             _messageBus = messageBus;
             _logger = logger;
             _configuration = configuration;
+            _beneficiaryLookup = beneficiaryLookup;
             _webhookSecret = configuration["Stripe:WebhookSecret"] ??
                            Environment.GetEnvironmentVariable("STRIPE_WEBHOOK_SECRET") ??
                            throw new InvalidOperationException("Stripe webhook secret not configured");
@@ -353,6 +356,34 @@ namespace KoreNet.API.Services
                 Data = stripeEvent.Data.Object as dynamic
             };
 
+            var customerEmail = ExtractCustomerEmailFromEvent(stripeEvent);
+            if (!string.IsNullOrEmpty(customerEmail))
+            {
+                var beneficiary = await _beneficiaryLookup.GetBeneficiaryDetailsAsync(customerEmail);
+                if (beneficiary != null)
+                {
+                    webhookRequest.Metadata = new Dictionary<string, string>
+                    {
+                        ["beneficiary_vault_id"] = beneficiary.VaultId,
+                        ["beneficiary_account"] = beneficiary.AccountNumber,
+                        ["beneficiary_name"] = beneficiary.AccountHolderName,
+                        ["beneficiary_bank"] = beneficiary.BankName,
+                        ["beneficiary_branch"] = beneficiary.BranchCode,
+                        ["beneficiary_swift"] = beneficiary.SwiftCode,
+                        ["beneficiary_currency"] = beneficiary.Currency,
+                        ["customer_email"] = customerEmail
+                    };
+
+                    await _auditTrail.LogAsync("beneficiary_lookup_success", new
+                    {
+                        customerEmail = LogSanitizer.MaskEmail(customerEmail),
+                        vaultId = LogSanitizer.MaskVaultId(beneficiary.VaultId),
+                        accountNumber = LogSanitizer.MaskAccountNumber(beneficiary.AccountNumber),
+                        paymentId = LogSanitizer.SanitizeForLog(webhookRequest.PaymentId)
+                    });
+                }
+            }
+
             await _settlementRelay.ProcessIncomingSettlementAsync(webhookRequest);
         }
 
@@ -433,6 +464,35 @@ namespace KoreNet.API.Services
                 System.Text.Encoding.UTF8.GetBytes(_webhookSecret));
             var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(hash);
+        }
+
+        private string ExtractCustomerEmailFromEvent(Event stripeEvent)
+        {
+            return stripeEvent.Data.Object switch
+            {
+                PaymentIntent pi => GetCustomerEmail(pi.CustomerId),
+                Charge charge => GetCustomerEmail(charge.CustomerId),
+                Invoice invoice => invoice.CustomerEmail ?? GetCustomerEmail(invoice.CustomerId),
+                _ => string.Empty
+            };
+        }
+
+        private string GetCustomerEmail(string? customerId)
+        {
+            if (string.IsNullOrEmpty(customerId))
+                return string.Empty;
+
+            try
+            {
+                var customerService = new CustomerService();
+                var customer = customerService.Get(customerId);
+                return customer?.Email ?? customerId;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not retrieve customer email for CustomerId: {CustomerId}", customerId);
+                return customerId;
+            }
         }
     }
 

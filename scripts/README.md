@@ -51,3 +51,32 @@ Apply after updating placeholders:
 kubectl apply -f Infrastructure/k8s/cert-manager/clusterissuer-dns01-mi.yaml
 # or
 kubectl apply -f Infrastructure/k8s/cert-manager/clusterissuer-dns01-sp.yaml
+
+
+## MT199 sender: Key Vault & TLS client cert usage
+
+The `mt199_sender` script in this directory can optionally fetch a PFX and its password from Azure Key Vault and extract a client certificate for TLS client authentication when calling your bank's SWIFT API.
+
+Secret format expectations:
+- PFX secret: store the PFX binary base64-encoded as the secret value (no surrounding JSON).
+- Password secret: store the PFX password as a plain string secret.
+
+Example (run locally with Key Vault):
+
+  python -m scripts.mt199_sender \
+    --keyvault-name myvault \
+    --pfx-secret-name myPfxSecret \
+    --pfx-password-secret myPfxPwdSecret \
+    --use-client-cert \
+    --swift-api-url https://api.hsbc.com/swift/send_mt199
+
+If you run inside Azure (VM, App Service, Container Apps, Function, AKS) enable a Managed Identity with access to the Key Vault and the script will automatically use DefaultAzureCredential.
+
+Install optional deps for Key Vault support:
+
+  python -m pip install azure-identity azure-keyvault-secrets
+
+Security notes:
+- The script writes temporary PEM/PFX files only when required and attempts to remove them at the end of the run. Still prefer executing this script in a secure environment and grant minimal access to Key Vault (least privilege).
+- Do not commit PFX or secret values into source control.
+
