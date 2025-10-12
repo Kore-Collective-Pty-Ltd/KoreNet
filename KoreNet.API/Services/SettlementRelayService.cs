@@ -16,19 +16,22 @@ namespace KoreNet.API.Services
         private readonly ILogger<SettlementRelayService> _logger;
         private readonly Dictionary<string, SettlementEndpoint> _settlementEndpoints;
         private readonly HttpClient _httpClient;
+        private readonly IVaultWithdrawalService _vaultWithdrawal;
 
         public SettlementRelayService(
             IMessageBus messageBus,
             IAuditTrail auditTrail,
             IEncryptionService encryptionService,
             ILogger<SettlementRelayService> logger,
-            HttpClient httpClient)
+            HttpClient httpClient,
+            IVaultWithdrawalService vaultWithdrawal)
         {
             _messageBus = messageBus;
             _auditTrail = auditTrail;
             _encryptionService = encryptionService;
             _logger = logger;
             _httpClient = httpClient;
+            _vaultWithdrawal = vaultWithdrawal;
             _settlementEndpoints = InitializeSettlementEndpoints();
         }
 
@@ -113,8 +116,98 @@ namespace KoreNet.API.Services
                 {
                     request.EventType,
                     request.PaymentId,
-                    request.Status
+                    request.Status,
+                    hasBeneficiaryMetadata = request.Metadata?.ContainsKey("beneficiary_vault_id") == true
                 });
+
+                if (request.Metadata != null && 
+                    request.Metadata.ContainsKey("beneficiary_vault_id") &&
+                    request.Status == "completed" &&
+                    request.Data != null)
+                {
+                    var vaultId = request.Metadata["beneficiary_vault_id"];
+                    var beneficiaryAccount = request.Metadata.GetValueOrDefault("beneficiary_account", "");
+                    var beneficiaryName = request.Metadata.GetValueOrDefault("beneficiary_name", "");
+                    var currency = request.Metadata.GetValueOrDefault("beneficiary_currency", "USD");
+
+                    decimal amount = 0;
+                    if (request.Data is IDictionary<string, object> dataDict)
+                    {
+                        if (dataDict.ContainsKey("Amount"))
+                        {
+                            var amountValue = dataDict["Amount"];
+                            if (amountValue is long amountLong)
+                            {
+                                amount = amountLong / 100m;
+                            }
+                            else if (amountValue is decimal amountDecimal)
+                            {
+                                amount = amountDecimal;
+                            }
+                        }
+                        else if (dataDict.ContainsKey("amount"))
+                        {
+                            var amountValue = dataDict["amount"];
+                            if (amountValue is long amountLong)
+                            {
+                                amount = amountLong / 100m;
+                            }
+                            else if (amountValue is decimal amountDecimal)
+                            {
+                                amount = amountDecimal;
+                            }
+                        }
+                    }
+
+                    if (amount > 0)
+                    {
+                        await _auditTrail.LogAsync("vault_withdrawal_triggered", new
+                        {
+                            vaultId = LogSanitizer.MaskVaultId(vaultId),
+                            amount,
+                            currency,
+                            beneficiaryAccount = LogSanitizer.MaskAccountNumber(beneficiaryAccount),
+                            beneficiaryName = LogSanitizer.MaskBeneficiaryName(beneficiaryName),
+                            paymentId = LogSanitizer.SanitizeForLog(request.PaymentId)
+                        });
+
+                        var withdrawalResult = await _vaultWithdrawal.ExecuteWithdrawalAsync(
+                            vaultId,
+                            amount,
+                            currency,
+                            beneficiaryAccount,
+                            beneficiaryName,
+                            request.SettlementReference ?? request.PaymentId
+                        );
+
+                        if (withdrawalResult.Success)
+                        {
+                            await _auditTrail.LogAsync("vault_withdrawal_completed", new
+                            {
+                                transactionId = withdrawalResult.TransactionId,
+                                vaultId = LogSanitizer.MaskVaultId(withdrawalResult.VaultId),
+                                amount = withdrawalResult.Amount,
+                                pdfPath = "[REDACTED]"
+                            });
+
+                            _logger.LogInformation(
+                                "Vault withdrawal completed: {TransactionId} - {Amount} {Currency} from vault {MaskedVaultId}",
+                                withdrawalResult.TransactionId,
+                                withdrawalResult.Amount,
+                                withdrawalResult.Currency,
+                                LogSanitizer.MaskVaultId(withdrawalResult.VaultId)
+                            );
+                        }
+                        else
+                        {
+                            _logger.LogError(
+                                "Vault withdrawal failed: {SanitizedError} for vault {MaskedVaultId}",
+                                LogSanitizer.SanitizeForLog(withdrawalResult.Error ?? "Unknown error"),
+                                LogSanitizer.MaskVaultId(vaultId)
+                            );
+                        }
+                    }
+                }
 
                 var settlementMessage = new SettlementMessage
                 {
