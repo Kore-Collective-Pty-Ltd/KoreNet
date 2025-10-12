@@ -2,7 +2,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
+using Prometheus;
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Services
@@ -21,6 +23,16 @@ namespace KoreNet.API.Services
 
     public class NotificationOrchestrationService : INotificationOrchestrationService
     {
+        private static readonly Counter NotificationsSent = Metrics
+            .CreateCounter("korenet_orchestration_notifications_total", 
+                "Total number of notifications sent",
+                new CounterConfiguration { LabelNames = new[] { "notification_type", "channel", "status" } });
+        
+        private static readonly Histogram NotificationDuration = Metrics
+            .CreateHistogram("korenet_orchestration_notifications_duration_seconds", 
+                "Duration of notification delivery in seconds",
+                new HistogramConfiguration { LabelNames = new[] { "notification_type" } });
+
         private readonly ILogger<NotificationOrchestrationService> _logger;
         private readonly IMessageBus _messageBus;
         private readonly IAuditTrail _auditTrail;
@@ -86,40 +98,29 @@ namespace KoreNet.API.Services
 
         private async Task SendNotificationWithFailoverAsync(string notificationType, object notificationData, string topic)
         {
-            try
+            using (NotificationDuration.WithLabels(notificationType).NewTimer())
             {
-                _logger.LogInformation("Sending notification: {NotificationType}", notificationType);
-
-                bool success = false;
-
                 try
                 {
-                    await _messageBus.PublishAsync($"korenet.notifications.{topic}", new { 
-                        Type = notificationType, 
-                        Data = notificationData, 
-                        Timestamp = DateTime.UtcNow 
-                    });
-                    success = true;
-                    _logger.LogDebug("Notification sent via RabbitMQ: {NotificationType}", notificationType);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "RabbitMQ notification failed, trying Redis fallback");
+                    _logger.LogInformation("Sending notification: {NotificationType}", notificationType);
+
+                    bool success = false;
+                    string channel = "none";
 
                     try
                     {
                         await _messageBus.PublishAsync($"korenet.notifications.{topic}", new { 
                             Type = notificationType, 
                             Data = notificationData, 
-                            Timestamp = DateTime.UtcNow,
-                            Failover = "Redis"
+                            Timestamp = DateTime.UtcNow 
                         });
                         success = true;
-                        _logger.LogDebug("Notification sent via Redis: {NotificationType}", notificationType);
+                        channel = "rabbitmq";
+                        _logger.LogDebug("Notification sent via RabbitMQ: {NotificationType}", notificationType);
                     }
-                    catch (Exception redisEx)
+                    catch (Exception ex)
                     {
-                        _logger.LogWarning(redisEx, "Redis notification failed, trying gRPC fallback");
+                        _logger.LogWarning(ex, "RabbitMQ notification failed, trying Redis fallback");
 
                         try
                         {
@@ -127,46 +128,67 @@ namespace KoreNet.API.Services
                                 Type = notificationType, 
                                 Data = notificationData, 
                                 Timestamp = DateTime.UtcNow,
-                                Failover = "gRPC"
+                                Failover = "Redis"
                             });
                             success = true;
-                            _logger.LogDebug("Notification sent via gRPC: {NotificationType}", notificationType);
+                            channel = "redis";
+                            _logger.LogDebug("Notification sent via Redis: {NotificationType}", notificationType);
                         }
-                        catch (Exception grpcEx)
+                        catch (Exception redisEx)
                         {
-                            _logger.LogError(grpcEx, "All notification channels failed for {NotificationType}", notificationType);
-                        }
-                    }
-                }
+                            _logger.LogWarning(redisEx, "Redis notification failed, trying gRPC fallback");
 
-                _ = Task.Run(async () =>
-                {
-                    try
-                    {
-                        var webhookEvent = new WebhookEvent
-                        {
-                            EventType = notificationType,
-                            Timestamp = DateTime.UtcNow,
-                            Data = new System.Collections.Generic.Dictionary<string, object>
+                            try
                             {
-                                { "notificationType", notificationType },
-                                { "notificationData", notificationData },
-                                { "topic", topic }
+                                await _messageBus.PublishAsync($"korenet.notifications.{topic}", new { 
+                                    Type = notificationType, 
+                                    Data = notificationData, 
+                                    Timestamp = DateTime.UtcNow,
+                                    Failover = "gRPC"
+                                });
+                                success = true;
+                                channel = "grpc";
+                                _logger.LogDebug("Notification sent via gRPC: {NotificationType}", notificationType);
                             }
-                        };
-                        await _webhookService.SendMigrationWebhookAsync(webhookEvent);
+                            catch (Exception grpcEx)
+                            {
+                                _logger.LogError(grpcEx, "All notification channels failed for {NotificationType}", notificationType);
+                            }
+                        }
                     }
-                    catch (Exception ex)
-                    {
-                        _logger.LogWarning(ex, "Webhook notification failed");
-                    }
-                });
 
-                await _auditTrail.LogAsync("NotificationSent", new { notificationType, success, topic });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Notification orchestration failed for {NotificationType}", notificationType);
+                    NotificationsSent.WithLabels(notificationType, channel, success ? "success" : "failure").Inc();
+
+                    _ = Task.Run(async () =>
+                    {
+                        try
+                        {
+                            var webhookEvent = new WebhookEvent
+                            {
+                                EventType = notificationType,
+                                Timestamp = DateTime.UtcNow,
+                                Data = new System.Collections.Generic.Dictionary<string, object>
+                                {
+                                    { "notificationType", notificationType },
+                                    { "notificationData", notificationData },
+                                    { "topic", topic }
+                                }
+                            };
+                            await _webhookService.SendMigrationWebhookAsync(webhookEvent);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogWarning(ex, "Webhook notification failed");
+                        }
+                    });
+
+                    await _auditTrail.LogAsync("NotificationSent", new { notificationType, success, topic });
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Notification orchestration failed for {NotificationType}", notificationType);
+                    NotificationsSent.WithLabels(notificationType, "none", "failure").Inc();
+                }
             }
         }
     }
