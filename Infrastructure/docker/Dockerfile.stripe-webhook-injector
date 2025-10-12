@@ -8,11 +8,12 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements file
+# Copy all scripts
 COPY stripe_webhook_injector_production.py /app/
 COPY stripe_webhook_orchestrator.py /app/
 COPY stripe_webhook_validator.py /app/
 COPY stripe_webhook_monitor.py /app/
+COPY stripe_webhook_integration.py /app/
 COPY stripe_korevault_integration.json /app/
 
 # Install Python dependencies directly
