@@ -9,8 +9,9 @@ WorkingDirectory=/home/ubuntu/repos/KoreNet/ops
 ExecStart=/usr/bin/python3 /home/ubuntu/repos/KoreNet/ops/scripts/monitoring-dashboard.py
 Restart=always
 RestartSec=10
-StandardOutput=append:/var/log/korenet/dashboard.log
-StandardError=append:/var/log/korenet/dashboard-error.log
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=korenet-dashboard
 
 [Install]
 WantedBy=multi-user.target
