@@ -40,7 +40,7 @@ spec:
               - --config
               - {{ .Values.config.configPath }}
               - --vault
-              - {{ .Values.env | selectattr("name", "equalto", "AZURE_KEY_VAULT_NAME") | map(attribute="value") | first | default "koreconfigsa" }}
+              - koreconfigsa
               {{- if .Values.config.environments }}
               - --environments
               {{- range .Values.config.environments }}
