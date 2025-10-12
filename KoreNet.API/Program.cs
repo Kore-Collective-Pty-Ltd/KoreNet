@@ -399,6 +399,11 @@ builder.Services.AddScoped<KoreNet.API.Services.IMigrationAnalyticsService, Kore
 builder.Services.AddScoped<KoreNet.API.Services.IWebhookManagementService, KoreNet.API.Services.WebhookManagementService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.WebhookManagementService>();
 builder.Services.AddScoped<KoreNet.API.Services.IMigrationSessionService, KoreNet.API.Services.MigrationSessionService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationOrchestrationService, KoreNet.API.Services.MigrationOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationMonitoringService, KoreNet.API.Services.MigrationMonitoringService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationValidationService, KoreNet.API.Services.MigrationValidationService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICrossModuleIntegrationService, KoreNet.API.Services.CrossModuleIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationDeploymentService, KoreNet.API.Services.MigrationDeploymentService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultIntegrationService, KoreNet.API.Services.VaultIntegrationService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IMigrationMetricsService, KoreNet.API.Services.MigrationMetricsService>();
 
