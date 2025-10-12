@@ -27,8 +27,6 @@ using System.Net;
 using System.Net.Http;
 using System.Linq;
 using Common.Fabric.KoreChain;
-using Prometheus;
-
 using System;
 
 
@@ -79,6 +77,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
+builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
@@ -266,16 +266,6 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
-builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
-
-builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
-builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
-builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
-builder.Services.AddScoped<IBlockchainOrchestrationService, BlockchainOrchestrationService>();
-
-builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrchestrationService>();
-builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
-builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
@@ -721,9 +711,7 @@ app.Use(async (context, next) =>
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseHttpMetrics();
 app.MapControllers().RequireRateLimiting("ApiPolicy");
-app.MapMetrics();
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
