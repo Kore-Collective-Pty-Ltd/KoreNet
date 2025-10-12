@@ -158,7 +158,7 @@ env:
   - name: Validation__CrossModule__ValidateCompliance
     value: "true"
   - name: ASPNETCORE_URLS
-    value: "http://0.0.0.0:8081"
+    value: "http://0.0.0.0:8080"
   - name: JWT__Issuer
     value: "korenet.cloud"
   - name: JWT__Audience
@@ -220,7 +220,7 @@ secretRefs:
 livenessProbe:
   httpGet:
     path: /health/live
-    port: 8081
+    port: 8080
   initialDelaySeconds: 15
   periodSeconds: 10
   timeoutSeconds: 5
@@ -229,7 +229,7 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /health/ready
-    port: 8081
+    port: 8080
   initialDelaySeconds: 3
   periodSeconds: 5
   timeoutSeconds: 3
