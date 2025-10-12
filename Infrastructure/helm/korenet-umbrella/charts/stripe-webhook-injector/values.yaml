@@ -13,7 +13,7 @@ fullnameOverride: ""
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 podAnnotations:
   prometheus.io/scrape: "true"
