@@ -32,6 +32,10 @@ namespace Fabric.Data.Data
         public DbSet<UserMigrationHistoryRecord> UserMigrationHistory { get; set; }
         public DbSet<MigrationNotificationRecord> MigrationNotifications { get; set; }
 
+        public DbSet<TreasuryRecipient> TreasuryRecipients { get; set; }
+        public DbSet<TreasuryReservation> TreasuryReservations { get; set; }
+        public DbSet<TreasuryTransfer> TreasuryTransfers { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
