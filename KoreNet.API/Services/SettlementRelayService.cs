@@ -163,12 +163,12 @@ namespace KoreNet.API.Services
                     {
                         await _auditTrail.LogAsync("vault_withdrawal_triggered", new
                         {
-                            vaultId,
+                            vaultId = LogSanitizer.MaskVaultId(vaultId),
                             amount,
                             currency,
-                            beneficiaryAccount,
-                            beneficiaryName,
-                            paymentId = request.PaymentId
+                            beneficiaryAccount = LogSanitizer.MaskAccountNumber(beneficiaryAccount),
+                            beneficiaryName = LogSanitizer.MaskBeneficiaryName(beneficiaryName),
+                            paymentId = LogSanitizer.SanitizeForLog(request.PaymentId)
                         });
 
                         var withdrawalResult = await _vaultWithdrawal.ExecuteWithdrawalAsync(
@@ -185,25 +185,25 @@ namespace KoreNet.API.Services
                             await _auditTrail.LogAsync("vault_withdrawal_completed", new
                             {
                                 transactionId = withdrawalResult.TransactionId,
-                                vaultId = withdrawalResult.VaultId,
+                                vaultId = LogSanitizer.MaskVaultId(withdrawalResult.VaultId),
                                 amount = withdrawalResult.Amount,
-                                pdfPath = withdrawalResult.PdfPath
+                                pdfPath = "[REDACTED]"
                             });
 
                             _logger.LogInformation(
-                                "Vault withdrawal completed: {TransactionId} - {Amount} {Currency} from vault {VaultId}",
+                                "Vault withdrawal completed: {TransactionId} - {Amount} {Currency} from vault {MaskedVaultId}",
                                 withdrawalResult.TransactionId,
                                 withdrawalResult.Amount,
                                 withdrawalResult.Currency,
-                                withdrawalResult.VaultId
+                                LogSanitizer.MaskVaultId(withdrawalResult.VaultId)
                             );
                         }
                         else
                         {
                             _logger.LogError(
-                                "Vault withdrawal failed: {Error} for vault {VaultId}",
-                                withdrawalResult.Error,
-                                vaultId
+                                "Vault withdrawal failed: {SanitizedError} for vault {MaskedVaultId}",
+                                LogSanitizer.SanitizeForLog(withdrawalResult.Error ?? "Unknown error"),
+                                LogSanitizer.MaskVaultId(vaultId)
                             );
                         }
                     }
