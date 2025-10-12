@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: koreops-config
+data:
+  OAUTH_JWKSET_URL: https://koreid.internal/.well-known/jwks.json
+  LIVINCI_CODEx_URL: https://livinci.internal/validate
+  BENJII_ADMIN_ID: benjii@kore
+  ENABLE_DEBUG: "false"
