@@ -27,4 +27,4 @@ spec:
               service:
                 name: flashmint
                 port:
-                  number: 80
+                  number: 5008
