@@ -27,6 +27,8 @@ using System.Net;
 using System.Net.Http;
 using System.Linq;
 using Common.Fabric.KoreChain;
+using Prometheus;
+
 using System;
 
 
@@ -719,7 +721,9 @@ app.Use(async (context, next) =>
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.UseHttpMetrics();
 app.MapControllers().RequireRateLimiting("ApiPolicy");
+app.MapMetrics();
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
