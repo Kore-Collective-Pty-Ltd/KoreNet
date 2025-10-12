@@ -27,7 +27,7 @@ namespace KoreSettlement.Module.Services
         private readonly ILogger<RealTimeSettlementService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
-        private readonly Dictionary<string, SettlementStatus> _settlementStatuses;
+        private readonly Dictionary<string, SettlementStatusInfo> _settlementStatuses;
 
         public RealTimeSettlementService(
             ILogger<RealTimeSettlementService> logger,
@@ -37,7 +37,7 @@ namespace KoreSettlement.Module.Services
             _logger = logger;
             _auditTrail = auditTrail;
             _encryption = encryption;
-            _settlementStatuses = new Dictionary<string, SettlementStatus>();
+            _settlementStatuses = new Dictionary<string, SettlementStatusInfo>();
         }
 
         public async Task<SettlementResponse> ProcessSettlementAsync(SettlementRequest request)
@@ -71,6 +71,7 @@ namespace KoreSettlement.Module.Services
                     SettlementKoreId = settlementId,
                     TransactionKoreId = request.TransactionKoreId,
                     Status = settlementResult.Status,
+                    Success = settlementResult.Status == Protos.SettlementStatus.Settled,
                     FinalityTimeSeconds = finalityTime,
                     BlockchainTxHash = settlementResult.BlockchainTxHash,
                     SwiftReference = settlementResult.SwiftReference,
@@ -105,7 +106,8 @@ namespace KoreSettlement.Module.Services
                 {
                     SettlementKoreId = settlementId,
                     TransactionKoreId = request.TransactionKoreId,
-                    Status = "FAILED",
+                    Status = Protos.SettlementStatus.Failed,
+                    Success = false,
                     SettlementTimestamp = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
                 };
             }
@@ -115,8 +117,7 @@ namespace KoreSettlement.Module.Services
         {
             await _auditTrail.LogAsync("SettlementStatusQuery", new
             {
-                settlementId = request.SettlementKoreId,
-                transactionId = request.TransactionKoreId
+                settlementId = request.SettlementKoreId
             });
 
             if (_settlementStatuses.TryGetValue(request.SettlementKoreId, out var status))
@@ -124,22 +125,34 @@ namespace KoreSettlement.Module.Services
                 var response = new SettlementStatusResponse
                 {
                     SettlementKoreId = request.SettlementKoreId,
-                    Status = status.CurrentStatus,
+                    Status = ParseSettlementStatus(status.CurrentStatus),
                     ProgressPercentage = status.ProgressPercentage,
-                    CurrentStep = status.CurrentStep,
-                    EstimatedCompletion = status.EstimatedCompletion
+                    CurrentStep = status.CurrentStep
                 };
 
-                response.Steps.AddRange(status.Steps);
                 return response;
             }
 
             return new SettlementStatusResponse
             {
                 SettlementKoreId = request.SettlementKoreId,
-                Status = "NOT_FOUND",
+                Status = Protos.SettlementStatus.NotFound,
                 ProgressPercentage = 0,
                 CurrentStep = "Unknown"
+            };
+        }
+
+        private Protos.SettlementStatus ParseSettlementStatus(string status)
+        {
+            return status.ToUpper() switch
+            {
+                "PENDING" => Protos.SettlementStatus.Pending,
+                "PROCESSING" => Protos.SettlementStatus.Processing,
+                "SETTLED" => Protos.SettlementStatus.Settled,
+                "FAILED" => Protos.SettlementStatus.Failed,
+                "REVERSED" => Protos.SettlementStatus.Reversed,
+                "DISPUTED" => Protos.SettlementStatus.Disputed,
+                _ => Protos.SettlementStatus.Unspecified
             };
         }
 
@@ -218,7 +231,7 @@ namespace KoreSettlement.Module.Services
             var steps = new List<SettlementStep>();
             var startTime = DateTime.UtcNow;
 
-            _settlementStatuses[settlementId] = new SettlementStatus
+            _settlementStatuses[settlementId] = new SettlementStatusInfo
             {
                 CurrentStatus = "PROCESSING",
                 ProgressPercentage = 0,
@@ -280,7 +293,7 @@ namespace KoreSettlement.Module.Services
 
             return new SettlementResult
             {
-                Status = "SETTLED",
+                Status = Protos.SettlementStatus.Settled,
                 BlockchainTxHash = txHash,
                 ActualCost = CalculateBlockchainCost(request.Amount)
             };
@@ -320,7 +333,7 @@ namespace KoreSettlement.Module.Services
 
             return new SettlementResult
             {
-                Status = "SETTLED",
+                Status = Protos.SettlementStatus.Settled,
                 FedwireReference = fedwireRef,
                 ActualCost = CalculateFedwireCost(request.Amount)
             };
@@ -360,7 +373,7 @@ namespace KoreSettlement.Module.Services
 
             return new SettlementResult
             {
-                Status = "SETTLED",
+                Status = Protos.SettlementStatus.Settled,
                 SwiftReference = swiftRef,
                 ActualCost = CalculateSwiftCost(request.Amount)
             };
@@ -390,7 +403,7 @@ namespace KoreSettlement.Module.Services
 
             return new SettlementResult
             {
-                Status = "SETTLED",
+                Status = Protos.SettlementStatus.Settled,
                 SwiftReference = sepaRef,
                 ActualCost = CalculateSepaCost(request.Amount)
             };
@@ -530,14 +543,14 @@ namespace KoreSettlement.Module.Services
 
         private class SettlementResult
         {
-            public string Status { get; set; } = string.Empty;
+            public Protos.SettlementStatus Status { get; set; }
             public string BlockchainTxHash { get; set; } = string.Empty;
             public string SwiftReference { get; set; } = string.Empty;
             public string FedwireReference { get; set; } = string.Empty;
             public double ActualCost { get; set; }
         }
 
-        private class SettlementStatus
+        private class SettlementStatusInfo
         {
             public string CurrentStatus { get; set; } = string.Empty;
             public double ProgressPercentage { get; set; }
