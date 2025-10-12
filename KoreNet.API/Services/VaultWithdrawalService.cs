@@ -42,12 +42,12 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("VaultWithdrawalInitiated", new
                 {
                     transactionId,
-                    vaultId,
+                    vaultId = LogSanitizer.MaskVaultId(vaultId),
                     amount,
                     currency,
-                    beneficiaryAccount,
-                    beneficiaryName,
-                    reference,
+                    beneficiaryAccount = LogSanitizer.MaskAccountNumber(beneficiaryAccount),
+                    beneficiaryName = LogSanitizer.MaskBeneficiaryName(beneficiaryName),
+                    reference = LogSanitizer.SanitizeForLog(reference),
                     timestamp
                 });
 
@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
                     await _auditTrail.LogAsync("VaultWithdrawalFailed", new
                     {
                         transactionId,
-                        vaultId,
+                        vaultId = LogSanitizer.MaskVaultId(vaultId),
                         amount,
                         currentBalance,
                         reason = "Insufficient balance"
@@ -81,11 +81,11 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("VaultWithdrawalExecuted", new
                 {
                     transactionId,
-                    vaultId,
+                    vaultId = LogSanitizer.MaskVaultId(vaultId),
                     amount,
                     currency,
-                    beneficiaryAccount,
-                    beneficiaryName,
+                    beneficiaryAccount = LogSanitizer.MaskAccountNumber(beneficiaryAccount),
+                    beneficiaryName = LogSanitizer.MaskBeneficiaryName(beneficiaryName),
                     previousBalance = currentBalance,
                     newBalance = currentBalance - (double)amount
                 });
@@ -114,10 +114,10 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("VaultWithdrawalCompleted", new
                 {
                     transactionId,
-                    vaultId,
+                    vaultId = LogSanitizer.MaskVaultId(vaultId),
                     amount,
                     currency,
-                    pdfPath,
+                    pdfPath = "[REDACTED]",
                     timestamp
                 });
 
@@ -137,10 +137,10 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("VaultWithdrawalError", new
                 {
                     transactionId,
-                    vaultId,
+                    vaultId = LogSanitizer.MaskVaultId(vaultId),
                     amount,
-                    error = ex.Message,
-                    stackTrace = ex.StackTrace
+                    error = LogSanitizer.SanitizeForLog(ex.Message),
+                    stackTrace = "[REDACTED]"
                 });
 
                 return new VaultWithdrawalResult
