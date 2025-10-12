@@ -131,6 +131,52 @@ global:
   controlcenter:
     authToken: ""
 
+postgresql:
+  enabled: true
+  image:
+    registry: korenetsacr.azurecr.io
+    repository: bitnami/postgresql
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  auth:
+    username: korenet
+    database: korenet_fabric
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: managed-premium
+
+rabbitmq:
+  enabled: true
+  image:
+    registry: korenetsacr.azurecr.io
+    repository: rabbitmq
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  auth:
+    username: korenet
+    password: korenet-prod-rabbitmq
+  persistence:
+    enabled: true
+    size: 8Gi
+    storageClass: managed-premium
+
+redis:
+  enabled: true
+  image:
+    registry: korenetsacr.azurecr.io
+    repository: redis
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  auth:
+    password: redis-password
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+      storageClass: managed-premium
+
 korenet-api:
   enabled: true
   replicaCount: 1
