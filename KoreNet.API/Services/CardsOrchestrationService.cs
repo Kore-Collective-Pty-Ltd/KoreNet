@@ -4,7 +4,9 @@ using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
+using Prometheus;
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Services
@@ -19,6 +21,16 @@ namespace KoreNet.API.Services
 
     public class CardsOrchestrationService : ICardsOrchestrationService
     {
+        private static readonly Counter OperationsTotal = Metrics
+            .CreateCounter("korenet_orchestration_cards_operations_total", 
+                "Total number of card orchestration operations",
+                new CounterConfiguration { LabelNames = new[] { "operation", "status" } });
+        
+        private static readonly Histogram OperationDuration = Metrics
+            .CreateHistogram("korenet_orchestration_cards_duration_seconds", 
+                "Duration of card orchestration operations in seconds",
+                new HistogramConfiguration { LabelNames = new[] { "operation" } });
+
         private readonly ILogger<CardsOrchestrationService> _logger;
         private readonly IMessageBus _messageBus;
         private readonly IAuditTrail _auditTrail;
@@ -50,76 +62,91 @@ namespace KoreNet.API.Services
 
         public async Task<CardOperationResult> OrchestrateCardActivationAsync(string cardId, string vaultId)
         {
-            try
+            using (OperationDuration.WithLabels("card_activation").NewTimer())
             {
-                _logger.LogInformation("Orchestrating card activation: {CardId} with vault {VaultId}", cardId, vaultId);
+                try
+                {
+                    _logger.LogInformation("Orchestrating card activation: {CardId} with vault {VaultId}", cardId, vaultId);
 
-                await _validationService.ValidateCardVaultLinkageAsync(cardId, vaultId);
+                    await _validationService.ValidateCardVaultLinkageAsync(cardId, vaultId);
 
-                _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:CARD_ACTIVATION", new { cardId, checkType = "CARD_ACTIVATION", timestamp = DateTime.UtcNow }));
+                    _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:CARD_ACTIVATION", new { cardId, checkType = "CARD_ACTIVATION", timestamp = DateTime.UtcNow }));
 
-                await BroadcastCardEventAsync("CARD_ACTIVATED", new { cardId, vaultId, timestamp = DateTime.UtcNow });
+                    await BroadcastCardEventAsync("CARD_ACTIVATED", new { cardId, vaultId, timestamp = DateTime.UtcNow });
 
-                await _notificationService.NotifyCardActivationAsync(cardId, vaultId);
+                    await _notificationService.NotifyCardActivationAsync(cardId, vaultId);
 
-                await _auditTrail.LogAsync("CardActivationOrchestrated", new { cardId, vaultId });
+                    await _auditTrail.LogAsync("CardActivationOrchestrated", new { cardId, vaultId });
 
-                return new CardOperationResult { Success = true, CardId = cardId, Message = "Card activated successfully" };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Card activation orchestration failed for {CardId}", cardId);
-                throw;
+                    OperationsTotal.WithLabels("card_activation", "success").Inc();
+                    return new CardOperationResult { Success = true, CardId = cardId, Message = "Card activated successfully" };
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Card activation orchestration failed for {CardId}", cardId);
+                    OperationsTotal.WithLabels("card_activation", "failure").Inc();
+                    throw;
+                }
             }
         }
 
         public async Task<CardOperationResult> OrchestrateCardFundingAsync(string cardId, string vaultId, decimal amount)
         {
-            try
+            using (OperationDuration.WithLabels("card_funding").NewTimer())
             {
-                _logger.LogInformation("Orchestrating card funding: {CardId} from vault {VaultId}, amount {Amount}", cardId, vaultId, amount);
-
-                await _validationService.ValidateCardFundingAsync(cardId, vaultId, amount);
-
-                var fundingResult = await _vaultToCardFundingService.ProcessVaultToCardTransactionAsync(new VaultToCardTransactionRequest
+                try
                 {
-                    VaultKoreId = vaultId,
-                    CardId = cardId,
-                    Amount = amount,
-                    TransactionType = "funding"
-                });
+                    _logger.LogInformation("Orchestrating card funding: {CardId} from vault {VaultId}, amount {Amount}", cardId, vaultId, amount);
 
-                await BroadcastCardEventAsync("CARD_FUNDED", new { cardId, vaultId, amount, transactionId = fundingResult.TransactionId });
+                    await _validationService.ValidateCardFundingAsync(cardId, vaultId, amount);
 
-                await _notificationService.NotifyCardFundingAsync(cardId, amount);
+                    var fundingResult = await _vaultToCardFundingService.ProcessVaultToCardTransactionAsync(new VaultToCardTransactionRequest
+                    {
+                        VaultKoreId = vaultId,
+                        CardId = cardId,
+                        Amount = amount,
+                        TransactionType = "funding"
+                    });
 
-                _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:CARD_FUNDING", new { transactionId = fundingResult.TransactionId, checkType = "CARD_FUNDING", timestamp = DateTime.UtcNow }));
+                    await BroadcastCardEventAsync("CARD_FUNDED", new { cardId, vaultId, amount, transactionId = fundingResult.TransactionId });
 
-                return new CardOperationResult { Success = true, CardId = cardId, TransactionId = fundingResult.TransactionId };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Card funding orchestration failed for {CardId}", cardId);
-                throw;
+                    await _notificationService.NotifyCardFundingAsync(cardId, amount);
+
+                    _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:CARD_FUNDING", new { transactionId = fundingResult.TransactionId, checkType = "CARD_FUNDING", timestamp = DateTime.UtcNow }));
+
+                    OperationsTotal.WithLabels("card_funding", "success").Inc();
+                    return new CardOperationResult { Success = true, CardId = cardId, TransactionId = fundingResult.TransactionId };
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Card funding orchestration failed for {CardId}", cardId);
+                    OperationsTotal.WithLabels("card_funding", "failure").Inc();
+                    throw;
+                }
             }
         }
 
         public async Task<CardOperationResult> OrchestrateCardTransactionAsync(string cardId, decimal amount, string merchantName)
         {
-            try
+            using (OperationDuration.WithLabels("card_transaction").NewTimer())
             {
-                await _validationService.ValidateCardTransactionAsync(cardId, amount);
+                try
+                {
+                    await _validationService.ValidateCardTransactionAsync(cardId, amount);
 
-                await BroadcastCardEventAsync("CARD_TRANSACTION", new { cardId, amount, merchantName });
+                    await BroadcastCardEventAsync("CARD_TRANSACTION", new { cardId, amount, merchantName });
 
-                _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:CARD_TRANSACTION", new { cardId, checkType = "CARD_TRANSACTION", timestamp = DateTime.UtcNow }));
+                    _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:CARD_TRANSACTION", new { cardId, checkType = "CARD_TRANSACTION", timestamp = DateTime.UtcNow }));
 
-                return new CardOperationResult { Success = true, CardId = cardId };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Card transaction orchestration failed for {CardId}", cardId);
-                throw;
+                    OperationsTotal.WithLabels("card_transaction", "success").Inc();
+                    return new CardOperationResult { Success = true, CardId = cardId };
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Card transaction orchestration failed for {CardId}", cardId);
+                    OperationsTotal.WithLabels("card_transaction", "failure").Inc();
+                    throw;
+                }
             }
         }
 
