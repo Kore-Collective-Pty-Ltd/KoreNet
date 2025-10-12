@@ -101,22 +101,6 @@ global:
     host: "redis-master"
     port: 6379
 
-postgresql:
-  enabled: true
-  image:
-    registry: korenetsacr.azurecr.io
-    repository: bitnami/postgresql
-    tag: "7.7.7"
-    pullPolicy: IfNotPresent
-  auth:
-    username: korenet
-    database: korenet_fabric
-  primary:
-    persistence:
-      enabled: true
-      size: 10Gi
-      storageClass: managed-premium
-
   security:
     jwtSecret: ""
     encryptionKey: ""
@@ -146,6 +130,22 @@ postgresql:
 
   controlcenter:
     authToken: ""
+
+postgresql:
+  enabled: true
+  image:
+    registry: korenetsacr.azurecr.io
+    repository: bitnami/postgresql
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  auth:
+    username: korenet
+    database: korenet_fabric
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: managed-premium
 
 korenet-api:
   enabled: true
