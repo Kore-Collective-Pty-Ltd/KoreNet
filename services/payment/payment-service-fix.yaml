@@ -6,6 +6,7 @@ metadata:
   labels:
     app: korenet
     component: payment
+    version: "2024.1"
 spec:
   replicas: 5
   selector:
@@ -36,7 +37,7 @@ spec:
         fsGroup: 1001
       containers:
         - name: payment
-          image: korenetsacr.azurecr.io/korenet/payment-service:v7.7.7
+          image: korenetsacr.azurecr.io/korenet/payment-service:2024.1
           imagePullPolicy: Always
           ports:
             - name: http
@@ -52,7 +53,7 @@ spec:
             - name: SERVICE_NAME
               value: payment
             - name: SERVICE_VERSION
-              value: "v7.7.7"
+              value: "2024.1"
             - name: NAMESPACE
               valueFrom:
                 fieldRef:
@@ -187,7 +188,7 @@ data:
     service:
       name: payment
       port: 8082
-      version: "v7.7.7"
+      version: "2024.1"
       environment: production
       grpcPort: 9000
     logging:

@@ -4,8 +4,8 @@ EXPOSE 5006
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["Stablecoin.Module.csproj", "./"]
-COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Stablecoin.Module/Stablecoin.Module.csproj", "Stablecoin.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 RUN dotnet restore "Stablecoin.Module/Stablecoin.Module.csproj"
 COPY . .
 WORKDIR "/src/Stablecoin.Module"

@@ -1,0 +1,117 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using KoreNet.API.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/migration/orchestration")]
+    public class MigrationOrchestrationController : ControllerBase
+    {
+        private readonly IMigrationOrchestrationService _orchestrationService;
+        private readonly ILogger<MigrationOrchestrationController> _logger;
+
+        public MigrationOrchestrationController(
+            IMigrationOrchestrationService orchestrationService,
+            ILogger<MigrationOrchestrationController> logger)
+        {
+            _orchestrationService = orchestrationService;
+            _logger = logger;
+        }
+
+        [HttpPost("execute")]
+        public async Task<IActionResult> ExecuteWorkflow(
+            [FromBody] ExecuteWorkflowRequest request,
+            CancellationToken ct)
+        {
+            try
+            {
+                var workflow = new MigrationWorkflow
+                {
+                    Name = request.WorkflowName,
+                    Steps = request.Steps
+                };
+
+                var result = await _orchestrationService.ExecuteMigrationWorkflowAsync(
+                    request.MigrationId,
+                    workflow,
+                    ct);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to execute workflow");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("status/{orchestrationId}")]
+        public async Task<IActionResult> GetWorkflowStatus(string orchestrationId, CancellationToken ct)
+        {
+            try
+            {
+                var status = await _orchestrationService.GetWorkflowStatusAsync(orchestrationId, ct);
+                return Ok(status);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get workflow status");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("pause/{orchestrationId}")]
+        public async Task<IActionResult> PauseWorkflow(string orchestrationId, CancellationToken ct)
+        {
+            try
+            {
+                var success = await _orchestrationService.PauseWorkflowAsync(orchestrationId, ct);
+                return Ok(new { success });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to pause workflow");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("resume/{orchestrationId}")]
+        public async Task<IActionResult> ResumeWorkflow(string orchestrationId, CancellationToken ct)
+        {
+            try
+            {
+                var success = await _orchestrationService.ResumeWorkflowAsync(orchestrationId, ct);
+                return Ok(new { success });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to resume workflow");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("cancel/{orchestrationId}")]
+        public async Task<IActionResult> CancelWorkflow(string orchestrationId, CancellationToken ct)
+        {
+            try
+            {
+                var success = await _orchestrationService.CancelWorkflowAsync(orchestrationId, ct);
+                return Ok(new { success });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to cancel workflow");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        public record ExecuteWorkflowRequest(
+            string MigrationId,
+            string WorkflowName,
+            System.Collections.Generic.List<WorkflowStep> Steps);
+    }
+}
