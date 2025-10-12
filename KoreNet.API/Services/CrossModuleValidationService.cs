@@ -80,8 +80,8 @@ namespace KoreNet.API.Services
 
         public async Task ValidatePaymentAsync(string sourceVaultId, string targetAccountId, decimal amount, string currency)
         {
-            _logger.LogInformation("Validating payment: {SourceVaultId} -> {TargetAccountId}, {Amount} {Currency}", 
-                sourceVaultId, targetAccountId, amount, currency);
+            _logger.LogInformation("Validating payment: {SourceVaultId} -> [REDACTED], {Amount} {Currency}", 
+                sourceVaultId, amount, currency);
 
             if (!_koreIdService.ValidateKoreId(sourceVaultId))
             {
