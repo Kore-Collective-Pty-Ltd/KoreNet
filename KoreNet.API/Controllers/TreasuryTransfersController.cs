@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/v1/transfers")]
+    [Route("api/v1/treasury/transfers")]
     [Authorize]
     public class TreasuryTransfersController : ControllerBase
     {
