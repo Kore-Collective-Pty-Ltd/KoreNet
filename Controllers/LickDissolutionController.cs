@@ -1,0 +1,178 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using KoreNet.Services;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+
+namespace KoreNet.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class LickDissolutionController : ControllerBase
+    {
+        private readonly LickFundDissolutionService _dissolutionService;
+        private readonly ILickSignatureService _signatureService;
+        private readonly ILogger<LickDissolutionController> _logger;
+
+        public LickDissolutionController(
+            LickFundDissolutionService dissolutionService,
+            ILickSignatureService signatureService,
+            ILogger<LickDissolutionController> logger)
+        {
+            _dissolutionService = dissolutionService;
+            _signatureService = signatureService;
+            _logger = logger;
+        }
+
+        [HttpPost("execute-dissolution")]
+        public async Task<IActionResult> ExecuteLickDissolution([FromBody] LickDissolutionRequest request)
+        {
+            try
+            {
+                _logger.LogInformation($"LICK dissolution request received for transactions: {string.Join(", ", request.TransactionIds)}");
+
+                var command = new LickDissolutionCommand
+                {
+                    TransactionIds = request.TransactionIds,
+                    AuthorizedBy = request.AuthorizedBy,
+                    LickSignature = request.LickSignature,
+                    Reason = request.Reason
+                };
+
+                var result = await _dissolutionService.ExecuteLickDissolution(command);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "LICK fund dissolution completed successfully",
+                    data = result
+                });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.LogWarning($"Unauthorized LICK dissolution attempt: {ex.Message}");
+                return Unauthorized(new { success = false, message = ex.Message });
+            }
+            catch (System.Exception ex)
+            {
+                _logger.LogError(ex, "Error processing LICK fund dissolution");
+                return StatusCode(500, new { success = false, message = "Internal server error", details = ex.Message });
+            }
+        }
+
+        [HttpPost("dissolve-specified-transactions")]
+        public async Task<IActionResult> DissolveSpecifiedTransactions([FromBody] SpecificDissolutionRequest request)
+        {
+            try
+            {
+                // Your specific transactions: DE87834784312171 and DEB7834785811204
+                var transactionIds = new List<string> 
+                { 
+                    "DE87834784312171", 
+                    "DEB7834785811204" 
+                };
+
+                // Generate LICK signature if not provided
+                string lickSignature = request.LickSignature;
+                if (string.IsNullOrEmpty(lickSignature))
+                {
+                    var signatureData = $"DISSOLVE_FUNDS_{string.Join("_", transactionIds)}_{request.AuthorizedBy}";
+                    lickSignature = await _signatureService.GenerateLickSignature(signatureData, request.AuthorizedBy);
+                }
+
+                var command = new LickDissolutionCommand
+                {
+                    TransactionIds = transactionIds,
+                    AuthorizedBy = request.AuthorizedBy ?? "General Benjii",
+                    LickSignature = lickSignature,
+                    Reason = "LICK dissolution with rollback from DB Common Account to BofA Treasury Account"
+                };
+
+                var result = await _dissolutionService.ExecuteLickDissolution(command);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = $"Successfully dissolved funds for transactions {string.Join(", ", transactionIds)} and reconstituted in BofA Treasury Account",
+                    data = result,
+                    lickSignature = lickSignature
+                });
+            }
+            catch (System.Exception ex)
+            {
+                _logger.LogError(ex, "Error processing specific transaction dissolution");
+                return StatusCode(500, new { success = false, message = "Internal server error", details = ex.Message });
+            }
+        }
+
+        [HttpPost("generate-lick-signature")]
+        public async Task<IActionResult> GenerateLickSignature([FromBody] SignatureRequest request)
+        {
+            try
+            {
+                var signature = await _signatureService.GenerateLickSignature(request.Data, request.AuthorizedBy);
+                
+                return Ok(new
+                {
+                    success = true,
+                    signature = signature,
+                    authorizedBy = request.AuthorizedBy,
+                    timestamp = System.DateTime.UtcNow
+                });
+            }
+            catch (System.Exception ex)
+            {
+                _logger.LogError(ex, "Error generating LICK signature");
+                return StatusCode(500, new { success = false, message = "Error generating signature" });
+            }
+        }
+
+        [HttpPost("verify-lick-signature")]
+        public async Task<IActionResult> VerifyLickSignature([FromBody] VerificationRequest request)
+        {
+            try
+            {
+                var isValid = await _signatureService.VerifyLickSignature(request.Signature, request.AuthorizedBy);
+                
+                return Ok(new
+                {
+                    success = true,
+                    isValid = isValid,
+                    signature = request.Signature,
+                    authorizedBy = request.AuthorizedBy
+                });
+            }
+            catch (System.Exception ex)
+            {
+                _logger.LogError(ex, "Error verifying LICK signature");
+                return StatusCode(500, new { success = false, message = "Error verifying signature" });
+            }
+        }
+    }
+
+    public class LickDissolutionRequest
+    {
+        public List<string> TransactionIds { get; set; } = new List<string>();
+        public string AuthorizedBy { get; set; } = "General Benjii";
+        public string LickSignature { get; set; }
+        public string Reason { get; set; }
+    }
+
+    public class SpecificDissolutionRequest
+    {
+        public string AuthorizedBy { get; set; } = "General Benjii";
+        public string LickSignature { get; set; }
+    }
+
+    public class SignatureRequest
+    {
+        public string Data { get; set; }
+        public string AuthorizedBy { get; set; } = "General Benjii";
+    }
+
+    public class VerificationRequest
+    {
+        public string Signature { get; set; }
+        public string AuthorizedBy { get; set; } = "General Benjii";
+    }
+}

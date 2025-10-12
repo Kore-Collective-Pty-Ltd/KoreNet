@@ -62,6 +62,7 @@ namespace KoreNet.API.Models
         public DateTime Timestamp { get; set; }
         public string? Signature { get; set; }
         public Dictionary<string, object>? Data { get; set; }
+        public Dictionary<string, string>? Metadata { get; set; }
     }
 
     public class BankAccount
