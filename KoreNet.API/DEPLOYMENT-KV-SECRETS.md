@@ -34,7 +34,7 @@ Core connection strings (Referenced)
 Stripe (Referenced)
 - KV Secrets: STRIPE_WEBHOOK_SECRET, STRIPE_API_KEY
 - AppSettings: Stripe__WebhookSecret, Stripe__ApiKey (or env STRIPE_WEBHOOK_SECRET, STRIPE_API_KEY)
-- Webhook: /api/v1/webhooks/stripe-vault
+- Webhook: /api/v1/webhooks/stripe-payment-webhook
 - Sign: Stripe-Signature
 - Placeholders: whsec_xxx, sk_live_xxx
 
