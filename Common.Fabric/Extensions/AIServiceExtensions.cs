@@ -109,6 +109,13 @@ namespace Common.Fabric.Extensions
             services.AddSingleton<ITelemetryCollector, ComprehensiveTelemetryCollector>();
             services.AddSingleton<IAuditTrailRecorder, ComprehensiveAuditTrailRecorder>();
 
+            services.AddScoped<IPersonaEngagementService, PersonaEngagementService>();
+            services.AddScoped<IAzureEventGridService, AzureEventGridService>();
+            services.AddHttpClient<IMicrosoftFabricService, MicrosoftFabricService>();
+            services.AddHttpClient<INvidiaRTHFoundryService, NvidiaRTHFoundryService>();
+            services.AddScoped<IAzureAIFoundryService, AzureAIFoundryService>();
+            services.AddHttpClient<IAzureMachineLearningService, AzureMachineLearningService>();
+
             return services;
         }
 
