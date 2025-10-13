@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -246,14 +247,6 @@ namespace KoreNet.API.Services
         public string ImpactLevel { get; set; }
     }
 
-    public class EnhancementResult
-    {
-        public string EnhancementId { get; set; }
-        public DateTime Timestamp { get; set; }
-        public bool Success { get; set; }
-        public int TotalEnhancements { get; set; }
-        public List<string> AppliedFeatures { get; set; }
-    }
 
     public class FeatureToggleResult
     {

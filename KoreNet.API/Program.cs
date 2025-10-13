@@ -354,6 +354,7 @@ builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
 builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdDisplayService>();
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IEmailSendingService, KoreNet.API.Services.EmailSendingService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
@@ -862,6 +863,74 @@ app.MapGet("/api/test-auth", () => Results.Ok(new
         secretKeyLength = "KoreNet-Default-Secret-Key-2024-Enterprise".Length
     }
 }));
+
+app.MapPost("/api/v1/email/send", async (HttpContext context, KoreNet.API.Services.IEmailSendingService emailService, ILogger<Program> logger) =>
+{
+    try
+    {
+        var request = await context.Request.ReadFromJsonAsync<KoreNet.API.Services.EmailRequest>();
+        if (request == null)
+        {
+            return Results.BadRequest(new { error = "Invalid request body" });
+        }
+
+        logger.LogInformation("Email send request received from {From} to {To}", request.From, string.Join(", ", request.To));
+
+        var success = await emailService.SendEmailAsync(request);
+        if (success)
+        {
+            return Results.Ok(new
+            {
+                status = "sent",
+                message = "Email sent successfully",
+                timestamp = DateTime.UtcNow
+            });
+        }
+        else
+        {
+            return Results.Problem("Failed to send email", statusCode: 500);
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Error processing email send request");
+        return Results.Problem($"Error: {ex.Message}", statusCode: 500);
+    }
+}).RequireAuthorization();
+
+app.MapPost("/api/email/send", async (HttpContext context, KoreNet.API.Services.IEmailSendingService emailService, ILogger<Program> logger) =>
+{
+    try
+    {
+        var request = await context.Request.ReadFromJsonAsync<KoreNet.API.Services.EmailRequest>();
+        if (request == null)
+        {
+            return Results.BadRequest(new { error = "Invalid request body" });
+        }
+
+        logger.LogInformation("Email send request received from {From} to {To}", request.From, string.Join(", ", request.To));
+
+        var success = await emailService.SendEmailAsync(request);
+        if (success)
+        {
+            return Results.Ok(new
+            {
+                status = "sent",
+                message = "Email sent successfully",
+                timestamp = DateTime.UtcNow
+            });
+        }
+        else
+        {
+            return Results.Problem("Failed to send email", statusCode: 500);
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Error processing email send request");
+        return Results.Problem($"Error: {ex.Message}", statusCode: 500);
+    }
+}).RequireAuthorization();
 
 app.MapGet("/docs/openapi", () => Results.Redirect("/docs/openapi/index.html"));
 app.MapGet("/docs31", () => Results.Redirect("/docs/openapi/index.html"));

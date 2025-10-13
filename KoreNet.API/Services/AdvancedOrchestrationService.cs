@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -193,36 +194,8 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class WorkflowDefinition
-    {
-        public string WorkflowId { get; set; }
-        public string WorkflowName { get; set; }
-        public List<WorkflowStep> Steps { get; set; }
-        public Dictionary<string, object> GlobalParameters { get; set; }
-    }
 
-    public class WorkflowStep
-    {
-        public string StepId { get; set; }
-        public string StepName { get; set; }
-        public string StepType { get; set; } // validation, integration, orchestration, monitoring
-        public Dictionary<string, object> Parameters { get; set; }
-        public bool ContinueOnError { get; set; }
-        public int RetryCount { get; set; }
-        public TimeSpan Timeout { get; set; }
-    }
 
-    public class WorkflowExecution
-    {
-        public string ExecutionId { get; set; }
-        public string WorkflowId { get; set; }
-        public DateTime StartTime { get; set; }
-        public DateTime? EndTime { get; set; }
-        public string Status { get; set; }
-        public string Error { get; set; }
-        public double Duration { get; set; }
-        public List<StepExecution> Steps { get; set; }
-    }
 
     public class StepExecution
     {
@@ -246,13 +219,4 @@ namespace KoreNet.API.Services
         public double Duration { get; set; }
     }
 
-    public class WorkflowStatus
-    {
-        public bool Found { get; set; }
-        public string ExecutionId { get; set; }
-        public string Status { get; set; }
-        public int CompletedSteps { get; set; }
-        public int TotalSteps { get; set; }
-        public double Duration { get; set; }
-    }
 }
