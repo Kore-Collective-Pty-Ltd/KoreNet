@@ -7,7 +7,7 @@ namespace Common.Fabric.Services
 {
     public interface IKoreIdDisplayService
     {
-        Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string parentKoreId = null, string currency = "EUR");
+        Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string? parentKoreId = null, string currency = "EUR");
         Task<bool> ValidateKoreIdDisplayAsync(string displayId);
         Task<Guid?> GetFullGuidAsync(string displayId);
         Task InitializeLookupsAsync();
@@ -22,7 +22,7 @@ namespace Common.Fabric.Services
             _logger = logger;
         }
 
-        public async Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string parentKoreId = null, string currency = "EUR")
+        public async Task<string> GenerateKoreIdDisplayAsync(string currentIdType, string? parentKoreId = null, string currency = "EUR")
         {
             try
             {
