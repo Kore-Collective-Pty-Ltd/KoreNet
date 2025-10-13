@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
@@ -255,35 +256,6 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class WorkflowDefinition
-    {
-        public string WorkflowType { get; set; }
-        public string Name { get; set; }
-        public List<WorkflowStepDefinition> Steps { get; set; }
-        public Dictionary<string, object> Configuration { get; set; }
-    }
 
-    public class WorkflowStepDefinition
-    {
-        public string StepId { get; set; }
-        public string StepName { get; set; }
-        public string StepType { get; set; }
-        public int EstimatedDurationSeconds { get; set; }
-        public Dictionary<string, object> Parameters { get; set; }
-        public List<string> Dependencies { get; set; }
-    }
 
-    public class WorkflowExecution
-    {
-        public string WorkflowId { get; set; }
-        public string WorkflowType { get; set; }
-        public WorkflowDefinition Definition { get; set; }
-        public string Status { get; set; }
-        public DateTime StartedAt { get; set; }
-        public DateTime? CompletedAt { get; set; }
-        public string CurrentStep { get; set; }
-        public List<string> CompletedSteps { get; set; }
-        public Dictionary<string, object> Context { get; set; }
-        public string ErrorMessage { get; set; }
-    }
 }

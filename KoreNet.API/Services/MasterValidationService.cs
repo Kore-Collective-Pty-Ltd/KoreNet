@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -258,14 +259,6 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class ComplianceValidationResult
-    {
-        public string ValidationId { get; set; }
-        public string Jurisdiction { get; set; }
-        public DateTime Timestamp { get; set; }
-        public bool IsCompliant { get; set; }
-        public List<ComplianceCheck> Checks { get; set; }
-    }
 
     public class ComplianceCheck
     {

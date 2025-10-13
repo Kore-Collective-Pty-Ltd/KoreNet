@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -471,11 +472,6 @@ namespace KoreNet.API.Services
         public DateTime LastProcessed { get; set; }
     }
 
-    public class ValidationResult
-    {
-        public bool IsValid { get; set; }
-        public string Error { get; set; } = string.Empty;
-    }
 
     public class TokenGenerationResult
     {
