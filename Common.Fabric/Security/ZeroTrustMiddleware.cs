@@ -1,0 +1,165 @@
+using System;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+
+namespace Common.Fabric.Security
+{
+    public class ZeroTrustMiddleware
+    {
+        private readonly RequestDelegate _next;
+        private readonly ILogger<ZeroTrustMiddleware> _logger;
+        private readonly IMilitaryGradeSecurity _security;
+
+        public ZeroTrustMiddleware(
+            RequestDelegate next,
+            ILogger<ZeroTrustMiddleware> logger,
+            IMilitaryGradeSecurity security)
+        {
+            _next = next;
+            _logger = logger;
+            _security = security;
+        }
+
+        public async Task InvokeAsync(HttpContext context)
+        {
+            var requestId = Guid.NewGuid().ToString();
+            var clientIp = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var userAgent = context.Request.Headers["User-Agent"].ToString();
+            var endpoint = $"{context.Request.Method} {context.Request.Path}";
+
+            await _security.LogSecurityEventAsync(
+                "ZeroTrust_Request",
+                $"RequestId: {requestId}, IP: {clientIp}, Endpoint: {endpoint}",
+                SecurityLevel.Info
+            );
+
+            if (!await ValidateRequestAsync(context, requestId))
+            {
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_Blocked",
+                    $"RequestId: {requestId}, IP: {clientIp}, Endpoint: {endpoint}",
+                    SecurityLevel.High
+                );
+                
+                context.Response.StatusCode = 403;
+                await context.Response.WriteAsync("Access denied by Zero-Trust policy");
+                return;
+            }
+
+            if (!await ValidateContinuousAuthenticationAsync(context, requestId))
+            {
+                await _security.LogSecurityEventAsync(
+                    "ContinuousAuth_Failed",
+                    $"RequestId: {requestId}, IP: {clientIp}",
+                    SecurityLevel.High
+                );
+                
+                context.Response.StatusCode = 401;
+                await context.Response.WriteAsync("Continuous authentication failed");
+                return;
+            }
+
+            await _next(context);
+
+            await _security.LogSecurityEventAsync(
+                "ZeroTrust_Completed",
+                $"RequestId: {requestId}, Status: {context.Response.StatusCode}",
+                SecurityLevel.Info
+            );
+        }
+
+        private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
+        {
+            if (context.Request.Path.StartsWithSegments("/health") ||
+                context.Request.Path.StartsWithSegments("/metrics"))
+            {
+                return true;
+            }
+
+            var hasValidAuth = context.User?.Identity?.IsAuthenticated ?? false;
+            if (!hasValidAuth)
+            {
+                return false;
+            }
+
+            var deviceFingerprint = context.Request.Headers["X-Device-Fingerprint"].ToString();
+            if (string.IsNullOrEmpty(deviceFingerprint))
+            {
+                await _security.LogSecurityEventAsync(
+                    "MissingDeviceFingerprint",
+                    $"RequestId: {requestId}",
+                    SecurityLevel.Medium
+                );
+            }
+
+            var hasMFA = context.User.Claims.Any(c => c.Type == "mfa_verified" && c.Value == "true");
+            if (!hasMFA && IsHighRiskOperation(context))
+            {
+                await _security.LogSecurityEventAsync(
+                    "MFA_Required",
+                    $"RequestId: {requestId}, Operation: {context.Request.Path}",
+                    SecurityLevel.High
+                );
+                return false;
+            }
+
+            return true;
+        }
+
+        private async Task<bool> ValidateContinuousAuthenticationAsync(HttpContext context, string requestId)
+        {
+            var lastAuthTime = context.User.Claims
+                .FirstOrDefault(c => c.Type == "auth_time")
+                ?.Value;
+
+            if (string.IsNullOrEmpty(lastAuthTime))
+            {
+                return false;
+            }
+
+            if (!long.TryParse(lastAuthTime, out var authTimestamp))
+            {
+                return false;
+            }
+
+            var authTime = DateTimeOffset.FromUnixTimeSeconds(authTimestamp);
+            var timeSinceAuth = DateTimeOffset.UtcNow - authTime;
+
+            var maxSessionTime = IsHighRiskOperation(context)
+                ? TimeSpan.FromMinutes(15)
+                : TimeSpan.FromHours(1);
+
+            if (timeSinceAuth > maxSessionTime)
+            {
+                await _security.LogSecurityEventAsync(
+                    "Session_Expired",
+                    $"RequestId: {requestId}, TimeSinceAuth: {timeSinceAuth.TotalMinutes:F2}min",
+                    SecurityLevel.Medium
+                );
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool IsHighRiskOperation(HttpContext context)
+        {
+            var path = context.Request.Path.ToString().ToLower();
+            var highRiskPaths = new[]
+            {
+                "/transfer",
+                "/payment",
+                "/vault",
+                "/withdraw",
+                "/settlement",
+                "/blockchain",
+                "/admin"
+            };
+
+            return highRiskPaths.Any(p => path.Contains(p));
+        }
+    }
+}
