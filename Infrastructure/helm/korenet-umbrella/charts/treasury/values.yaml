@@ -33,7 +33,7 @@ securityContext:
 
 service:
   type: ClusterIP
-  port: 80
+  port: 8080
 
 ingress:
   enabled: true
@@ -77,12 +77,64 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://0.0.0.0:80"
+    value: "http://0.0.0.0:8080"
+  - name: GrpcServices__FabricData
+    value: "http://fabric-data.korenet.svc.cluster.local:50051"
+  - name: MessageBus__Host
+    value: "rabbitmq.korenet.svc.cluster.local"
+  - name: MessageBus__Port
+    value: "5672"
+  - name: MessageBus__Username
+    value: "korenet"
+  - name: Redis__Host
+    value: "redis-master.korenet.svc.cluster.local"
+  - name: Redis__Port
+    value: "6379"
+  - name: PolicyEngine__Enabled
+    value: "true"
+  - name: ComplianceCheck__Enabled
+    value: "true"
+  - name: AuditTrail__Enabled
+    value: "true"
+  - name: AuditTrail__LogLevel
+    value: "INFO"
+  - name: Orchestration__WorkflowEnabled
+    value: "true"
+  - name: Orchestration__MaxConcurrent
+    value: "10"
+  - name: Orchestration__TimeoutSeconds
+  - name: Monitoring__PrometheusEnabled
+    value: "true"
+  - name: Monitoring__MetricsPath
+    value: "/metrics"
+  - name: Monitoring__ScrapeIntervalSeconds
+    value: "15"
+  - name: Validation__CrossModuleEnabled
+    value: "true"
+  - name: Validation__CheckKoreIdConsistency
+    value: "true"
+  - name: Validation__CheckBalanceLimits
+    value: "true"
+  - name: Validation__CheckComplianceRules
+    value: "true"
+  - name: Notifications__EnableThreeTierFailover
+    value: "true"
+  - name: Notifications__RabbitMQEnabled
+    value: "true"
+  - name: Notifications__RedisEnabled
+    value: "true"
+  - name: Notifications__GrpcEnabled
+    value: "true"
+  - name: Notifications__MaxRetryAttempts
+    value: "3"
+
+    value: "300"
+
 
 livenessProbe:
   httpGet:
     path: /health
-    port: 80
+    port: 8080
   initialDelaySeconds: 60
   periodSeconds: 30
   failureThreshold: 5
@@ -90,7 +142,11 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /health
-    port: 80
+    port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
   failureThreshold: 3
+metrics:
+  enabled: true
+  path: "/metrics"
+  port: 9090

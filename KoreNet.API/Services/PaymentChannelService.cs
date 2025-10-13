@@ -316,38 +316,38 @@ namespace KoreNet.API.Services
             };
         }
 
-        private async Task<ValidationResult> ValidateSwiftMessageAsync(string swiftMessage)
+        private async Task<PaymentChannelValidationResult> ValidateSwiftMessageAsync(string swiftMessage)
         {
             await Task.Delay(50);
             var isValid = !string.IsNullOrEmpty(swiftMessage) &&
                          (swiftMessage.Contains("MT103") || swiftMessage.Contains("PACS.008"));
-            return new ValidationResult
+            return new PaymentChannelValidationResult
             {
                 IsValid = isValid,
                 Error = isValid ? null : "Invalid SWIFT message format - must be MT103 or PACS.008"
             };
         }
 
-        private async Task<ValidationResult> ValidateUsdcContractAsync(UsdcToFedNowRequest request)
+        private async Task<PaymentChannelValidationResult> ValidateUsdcContractAsync(UsdcToFedNowRequest request)
         {
             await Task.Delay(30);
             var isValid = !string.IsNullOrEmpty(request.UsdcContractAddress) &&
                          request.UsdcAmount > 0 &&
                          request.UsdcContractAddress.StartsWith("0x");
-            return new ValidationResult
+            return new PaymentChannelValidationResult
             {
                 IsValid = isValid,
                 Error = isValid ? null : "Invalid USDC contract address or amount"
             };
         }
 
-        private async Task<ValidationResult> ValidateVisaCardAsync(VisaToSkrXRequest request)
+        private async Task<PaymentChannelValidationResult> ValidateVisaCardAsync(VisaToSkrXRequest request)
         {
             await Task.Delay(40);
             var isValid = !string.IsNullOrEmpty(request.VisaCardNumber) &&
                          request.Amount > 0 &&
                          request.VisaCardNumber.Length >= 16;
-            return new ValidationResult
+            return new PaymentChannelValidationResult
             {
                 IsValid = isValid,
                 Error = isValid ? null : "Invalid Visa card number or amount"
@@ -471,7 +471,7 @@ namespace KoreNet.API.Services
         public DateTime LastProcessed { get; set; }
     }
 
-    public class ValidationResult
+    public class PaymentChannelValidationResult
     {
         public bool IsValid { get; set; }
         public string Error { get; set; } = string.Empty;
