@@ -114,4 +114,8 @@ env:
   - name: AuditTrail__Enabled
     value: "true"
   - name: AuditTrail__LogLevel
-    value: "INFO"
+    value: "INFO"
+metrics:
+  enabled: true
+  port: 9090
+  path: /metrics
