@@ -89,13 +89,7 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                await _auditTrail.RecordAsync(
-                    operation: $"SSO_{eventType}",
-                    entityType: "AzureAdAuthentication",
-                    entityId: email,
-                    actor: email,
-                    data: auditData
-                );
+                await _auditTrail.LogAsync($"SSO_{eventType}", auditData);
 
                 var statusEmoji = success ? "✅" : "❌";
                 _logger.LogInformation(
@@ -167,13 +161,7 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                await _auditTrail.RecordAsync(
-                    operation: $"SSO_{transactionType}",
-                    entityType: "Transaction",
-                    entityId: transactionId,
-                    actor: email,
-                    data: auditData
-                );
+                await _auditTrail.LogAsync($"SSO_{transactionType}", auditData);
 
                 _logger.LogInformation(
                     "💰 SSO Transaction Audit: {TransactionType} {TransactionId} by {Email} - Amount: {Amount} {Currency}",
