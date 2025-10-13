@@ -98,6 +98,16 @@ spec:
                 secretKeyRef:
                   name: wise-business-secrets
                   key: wise-profile-id
+            - name: Storage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: storage-connection-string
+            - name: Idempotency__Blob__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: storage-connection-string
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
