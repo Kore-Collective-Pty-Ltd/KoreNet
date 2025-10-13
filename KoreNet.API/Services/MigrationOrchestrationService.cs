@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -274,16 +275,6 @@ namespace KoreNet.API.Services
         public int MaxParallelSteps { get; set; } = 3;
     }
 
-    public class WorkflowStep
-    {
-        public string Name { get; set; } = string.Empty;
-        public int Order { get; set; }
-        public string StepType { get; set; } = string.Empty;
-        public Dictionary<string, object> Parameters { get; set; } = new();
-        public bool ContinueOnFailure { get; set; }
-        public int EstimatedDurationSeconds { get; set; } = 30;
-        public List<string> Dependencies { get; set; } = new();
-    }
 
     public class MigrationOrchestrationResult
     {
@@ -297,25 +288,5 @@ namespace KoreNet.API.Services
         public DateTime CompletedAt { get; set; }
     }
 
-    public class WorkflowStepResult
-    {
-        public string StepName { get; set; } = string.Empty;
-        public bool Success { get; set; }
-        public Dictionary<string, object> Output { get; set; } = new();
-        public string? ErrorMessage { get; set; }
-        public DateTime StartedAt { get; set; }
-        public DateTime CompletedAt { get; set; }
-    }
 
-    public class WorkflowStatus
-    {
-        public string OrchestrationId { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public string? CurrentStep { get; set; }
-        public int StepsCompleted { get; set; }
-        public int TotalSteps { get; set; }
-        public double Progress { get; set; }
-        public DateTime StartedAt { get; set; }
-        public DateTime? EstimatedCompletionAt { get; set; }
-    }
 }

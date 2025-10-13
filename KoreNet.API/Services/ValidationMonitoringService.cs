@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -370,14 +371,6 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class ValidationResult
-    {
-        public bool IsValid { get; set; }
-        public string ValidationId { get; set; }
-        public DateTime Timestamp { get; set; }
-        public List<ValidationError> Errors { get; set; }
-        public List<ValidationWarning> Warnings { get; set; }
-    }
 
     public class ValidationError
     {
@@ -395,13 +388,6 @@ namespace KoreNet.API.Services
         public string Severity { get; set; }
     }
 
-    public class MonitoringMetrics
-    {
-        public DateTime Timestamp { get; set; }
-        public string SystemHealth { get; set; }
-        public Dictionary<string, MetricValue> Metrics { get; set; }
-        public int ActiveAlertCount { get; set; }
-    }
 
     public class MetricValue
     {
@@ -419,13 +405,6 @@ namespace KoreNet.API.Services
         public Dictionary<string, string> Tags { get; set; }
     }
 
-    public class HealthCheckResult
-    {
-        public string Component { get; set; }
-        public DateTime Timestamp { get; set; }
-        public string Status { get; set; }
-        public List<ComponentCheck> Checks { get; set; }
-    }
 
     public class ComponentCheck
     {
