@@ -31,12 +31,12 @@ if (!string.IsNullOrEmpty(keyVaultUri))
         new Uri(keyVaultUri),
         new DefaultAzureCredential()
     );
-    
+
     var lickSecretKey = await secretClient.GetSecretAsync("LICK-SECRET-KEY");
     var jwtSecretKey = await secretClient.GetSecretAsync("JWT-SECRET-KEY");
     var rabbitmqPassword = await secretClient.GetSecretAsync("RABBITMQ-PASSWORD");
     var bitcoinRpcPassword = await secretClient.GetSecretAsync("BITCOIN-RPC-PASSWORD");
-    
+
     builder.Configuration["LICK:SecretKey"] = lickSecretKey.Value.Value;
     builder.Configuration["JWT:SecretKey"] = jwtSecretKey.Value.Value;
     builder.Configuration["RabbitMQ:Password"] = rabbitmqPassword.Value.Value;
@@ -94,7 +94,7 @@ builder.Services.AddAuthentication("Bearer")
 builder.Services.AddHttpClient("KoreNetAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["KoreNet:API:BaseUrl"] ?? "https://api.korenet.cloud");
-    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-WCF/7.7.77.7.7");
+    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-WCF/7.7.7");
 });
 
 builder.Services.AddScoped<IVaultOrchestrationService, VaultOrchestrationService>();
@@ -115,25 +115,25 @@ app.UseServiceModel(serviceBuilder =>
         new BasicHttpBinding(),
         "/KoreOps.svc"
     );
-    
+
     serviceBuilder.AddService<VaultService>();
     serviceBuilder.AddServiceEndpoint<VaultService, IVaultService>(
         new BasicHttpBinding(),
         "/Vault.svc"
     );
-    
+
     serviceBuilder.AddService<BlockchainService>();
     serviceBuilder.AddServiceEndpoint<BlockchainService, IBlockchainService>(
         new BasicHttpBinding(),
         "/Blockchain.svc"
     );
-    
+
     serviceBuilder.AddService<PaymentService>();
     serviceBuilder.AddServiceEndpoint<PaymentService, IPaymentService>(
         new BasicHttpBinding(),
         "/Payment.svc"
     );
-    
+
     var serviceMetadataBehavior = app.Services.GetRequiredService<ServiceMetadataBehavior>();
     serviceMetadataBehavior.HttpGetEnabled = true;
 });
@@ -147,7 +147,7 @@ app.MapHealthChecks("/health");
 app.Lifetime.ApplicationStarted.Register(() =>
 {
     Log.Information("KoreNet WCF Services started successfully");
-    Log.Information("Version: 7.7.77.7.7");
+    Log.Information("Version: 7.7.7");
     Log.Information("Environment: {Environment}", app.Environment.EnvironmentName);
     Log.Information("Fabric Endpoint: {Endpoint}", builder.Configuration["KoreNet:Fabric:GrpcEndpoint"]);
     Log.Information("Application Insights Enabled: {Enabled}", !string.IsNullOrEmpty(builder.Configuration["ApplicationInsights:ConnectionString"]));
