@@ -154,6 +154,79 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = $"Failed to train persona {name}", details = ex.Message });
             }
         }
+
+        [HttpPost("{name}/chat")]
+        [AllowAnonymous] // Allow direct engagement
+        public async Task<IActionResult> ChatWithPersona(string name, [FromBody] PersonaChatRequest request)
+        {
+            try
+            {
+                var chatResponse = await _sentinelService.PostAsync<PersonaChatResponse>(
+                    $"api/persona/{name}/chat",
+                    request
+                );
+                return Ok(chatResponse);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error chatting with persona {PersonaName}", name);
+                return StatusCode(500, new { error = $"Failed to chat with persona {name}", details = ex.Message });
+            }
+        }
+
+        [HttpPost("{name}/execute")]
+        [AllowAnonymous] // Allow direct engagement
+        public async Task<IActionResult> ExecutePersonaAction(string name, [FromBody] PersonaActionRequest request)
+        {
+            try
+            {
+                var executionResult = await _sentinelService.PostAsync<PersonaExecutionResult>(
+                    $"api/persona/{name}/execute",
+                    request
+                );
+                return Ok(executionResult);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error executing persona action for {PersonaName}", name);
+                return StatusCode(500, new { error = $"Failed to execute action for persona {name}", details = ex.Message });
+            }
+        }
+
+        [HttpPost("broadcast")]
+        [AllowAnonymous] // Allow direct engagement
+        public async Task<IActionResult> BroadcastToAllPersonas([FromBody] PersonaBroadcastRequest request)
+        {
+            try
+            {
+                var broadcastResponse = await _sentinelService.PostAsync<PersonaBroadcastResponse>(
+                    "api/persona/broadcast",
+                    request
+                );
+                return Ok(broadcastResponse);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error broadcasting to all personas");
+                return StatusCode(500, new { error = "Failed to broadcast to personas", details = ex.Message });
+            }
+        }
+
+        [HttpGet("{name}/status")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetPersonaStatus(string name)
+        {
+            try
+            {
+                var status = await _sentinelService.GetAsync<PersonaStatusResponse>($"api/persona/{name}/status");
+                return Ok(status);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving status for persona {PersonaName}", name);
+                return StatusCode(500, new { error = $"Failed to retrieve status for persona {name}", details = ex.Message });
+            }
+        }
     }
 
     public class PersonaListResponse
@@ -232,5 +305,62 @@ namespace KoreNet.API.Controllers
         public string TrainingId { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
+    }
+
+    public class PersonaChatRequest
+    {
+        public string Message { get; set; } = string.Empty;
+        public Dictionary<string, object>? Context { get; set; }
+    }
+
+    public class PersonaChatResponse
+    {
+        public string Persona { get; set; } = string.Empty;
+        public string Response { get; set; } = string.Empty;
+        public double Confidence { get; set; }
+        public string Recommendation { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
+    }
+
+    public class PersonaActionRequest
+    {
+        public string Action { get; set; } = string.Empty;
+        public Dictionary<string, object>? Parameters { get; set; }
+    }
+
+    public class PersonaExecutionResult
+    {
+        public string Persona { get; set; } = string.Empty;
+        public string Action { get; set; } = string.Empty;
+        public bool Success { get; set; }
+        public List<string> Results { get; set; } = new();
+        public double Confidence { get; set; }
+        public DateTime Timestamp { get; set; }
+    }
+
+    public class PersonaBroadcastRequest
+    {
+        public string Message { get; set; } = string.Empty;
+        public Dictionary<string, object>? Context { get; set; }
+    }
+
+    public class PersonaBroadcastResponse
+    {
+        public string RequestId { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public Dictionary<string, object>? PersonaResponses { get; set; }
+        public bool ConsensusReached { get; set; }
+        public string RecommendedAction { get; set; } = string.Empty;
+        public DateTime Timestamp { get; set; }
+    }
+
+    public class PersonaStatusResponse
+    {
+        public string Persona { get; set; } = string.Empty;
+        public bool Available { get; set; }
+        public int ActiveSessions { get; set; }
+        public int QueuedRequests { get; set; }
+        public DateTime LastActivity { get; set; }
+        public Dictionary<string, bool> Interfaces { get; set; } = new();
     }
 }
