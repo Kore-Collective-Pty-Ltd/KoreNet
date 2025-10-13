@@ -112,6 +112,6 @@ namespace KoreNet.API.Controllers
         public record ExecuteWorkflowRequest(
             string MigrationId,
             string WorkflowName,
-            System.Collections.Generic.List<WorkflowStep> Steps);
+            System.Collections.Generic.List<KoreNet.API.Services.MigrationWorkflowStep> Steps);
     }
 }
