@@ -4,8 +4,8 @@ EXPOSE 5002
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY ["KoreID.Module.csproj", "./"]
-COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["KoreID.Module/KoreID.Module.csproj", "KoreID.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 RUN dotnet restore "KoreID.Module/KoreID.Module.csproj"
 COPY . .
 WORKDIR "/src/KoreID.Module"
