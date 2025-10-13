@@ -14,6 +14,7 @@
     <PackageReference Include="Grpc.AspNetCore" Version="2.60.0" />
     <PackageReference Include="Grpc.Tools" Version="2.60.0" />
     <PackageReference Include="Google.Protobuf" Version="3.25.1" />
+    <PackageReference Include="Google.Api.CommonProtos" Version="2.15.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Nethereum.Web3" Version="4.29.0" />
     <PackageReference Include="Nethereum.Accounts" Version="4.29.0" />
@@ -26,10 +27,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Protobuf Include="Protos/koresettlement.proto" GrpcServices="Server" />
-    <Protobuf Include="Protos/koresettlement_enhanced.proto" GrpcServices="Server" />
-    <Protobuf Include="Protos/korevaultdao.proto" GrpcServices="None" />
-    <Protobuf Include="Protos/postpaymentreport.proto" GrpcServices="Server" />
+    <Protobuf Include="Protos/koresettlement_enhanced.proto" GrpcServices="Server" ProtoRoot="Protos" />
+    <Protobuf Include="Protos/korevaultdao.proto" GrpcServices="None" ProtoRoot="Protos" />
+    <Protobuf Include="Protos/postpaymentreport.proto" GrpcServices="Server" ProtoRoot="Protos" />
   </ItemGroup>
 
 

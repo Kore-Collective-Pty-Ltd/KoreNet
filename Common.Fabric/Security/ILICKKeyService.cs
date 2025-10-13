@@ -11,5 +11,6 @@ namespace Common.Fabric.Security
         Task<bool> RotateLICKKeyAsync(string keyId);
         Task<List<string>> ListLICKKeysAsync();
         Task<string> GenerateSignature(string data, string keyId);
+        Task<bool> ValidateKeyIntegrity(string keyId);
     }
 }
