@@ -1,0 +1,236 @@
+{
+  "status": "SUCCESS",
+  "transferId": "PAY-20251010-4B571379",
+  "koreId": "KORE-TXN-1760054642-2A81",
+  "uetr": "9f89d096-cb82-46c8-aff5-9696106115ed",
+  "amount": 400000000.0,
+  "currency": "USD",
+  "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+  "settlementMode": "T+0",
+  "flashSettlement": true,
+  "timestamp": "2025-10-10T00:04:02.116024+00:00Z",
+  "workflowResults": {
+    "step1": {
+      "status": "SUCCESS",
+      "step": "withdrawal",
+      "data": {
+        "transferId": "PAY-20251010-4B571379",
+        "amount": 400000000.0,
+        "currency": "USD",
+        "beneficiaryName": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "accountNumber": "3708501517102",
+        "iban": "AE100340003708501517102",
+        "bankName": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+        "swiftCode": "MEBLAEADXXX",
+        "country": "AE",
+        "city": "Dubai",
+        "purpose": "USD T+0 Flash Settlement - 400M",
+        "settlementMode": "T+0",
+        "flashSettlement": true,
+        "executedBy": "settlement.executor@korenet.vip",
+        "sourceVault": "Emirates-USD-Vault",
+        "koreId": "KORE-TXN-1760054642-2A81",
+        "uetr": "9f89d096-cb82-46c8-aff5-9696106115ed",
+        "timestamp": "2025-10-10T00:04:02.116024+00:00Z",
+        "executionMode": "COMPREHENSIVE_WORKFLOW",
+        "authorizationBypass": true,
+        "superadminOverride": true,
+        "bypassApproval": true,
+        "serverSideExecution": true
+      }
+    },
+    "step2": {
+      "status": "SUCCESS",
+      "step": "release_codes",
+      "codes": [
+        {
+          "code": "REL_EMIRATES_USD_VAULT_1760054642_001",
+          "type": "VAULT_RELEASE",
+          "vault": "Emirates-USD-Vault",
+          "amount": 400000000.0,
+          "currency": "USD",
+          "timestamp": 1760054642,
+          "lickAuthenticated": true
+        },
+        {
+          "code": "REL_EMIRATES_USD_VAULT_1760054642_002",
+          "type": "VAULT_RELEASE",
+          "vault": "Emirates-USD-Vault",
+          "amount": 400000000.0,
+          "currency": "USD",
+          "timestamp": 1760054642,
+          "lickAuthenticated": true
+        },
+        {
+          "code": "REL_EMIRATES_USD_VAULT_1760054642_003",
+          "type": "VAULT_RELEASE",
+          "vault": "Emirates-USD-Vault",
+          "amount": 400000000.0,
+          "currency": "USD",
+          "timestamp": 1760054642,
+          "lickAuthenticated": true
+        },
+        {
+          "code": "REL_EMIRATES_USD_VAULT_1760054642_004",
+          "type": "VAULT_RELEASE",
+          "vault": "Emirates-USD-Vault",
+          "amount": 400000000.0,
+          "currency": "USD",
+          "timestamp": 1760054642,
+          "lickAuthenticated": true
+        },
+        {
+          "code": "REL_EMIRATES_USD_VAULT_1760054642_005",
+          "type": "VAULT_RELEASE",
+          "vault": "Emirates-USD-Vault",
+          "amount": 400000000.0,
+          "currency": "USD",
+          "timestamp": 1760054642,
+          "lickAuthenticated": true
+        }
+      ]
+    },
+    "step3": {
+      "status": "SUCCESS",
+      "step": "credit",
+      "data": {
+        "transferId": "PAY-20251010-4B571379",
+        "amount": 400000000.0,
+        "currency": "USD",
+        "beneficiaryName": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+        "accountNumber": "3708501517102",
+        "iban": "AE100340003708501517102",
+        "bankName": "EMIRATES ISLAMIC BANK (P.J.S.C)",
+        "swiftCode": "MEBLAEADXXX",
+        "country": "AE",
+        "city": "Dubai",
+        "purpose": "USD T+0 Flash Settlement - 400M",
+        "settlementMode": "T+0",
+        "flashSettlement": true,
+        "executedBy": "settlement.executor@korenet.vip",
+        "sourceVault": "Emirates-USD-Vault",
+        "koreId": "KORE-TXN-1760054642-2A81",
+        "uetr": "9f89d096-cb82-46c8-aff5-9696106115ed",
+        "timestamp": "2025-10-10T00:04:02.116024+00:00Z",
+        "executionMode": "COMPREHENSIVE_WORKFLOW",
+        "authorizationBypass": true,
+        "superadminOverride": true,
+        "bypassApproval": true,
+        "serverSideExecution": true
+      }
+    },
+    "step4": {
+      "status": "SUCCESS",
+      "step": "reconciliation",
+      "data": {
+        "preTransactionBalance": 0.0,
+        "transferAmount": 400000000.0,
+        "postTransactionBalance": 400000000.0,
+        "settlementStatus": "COMPLETED",
+        "reconciliationTime": "2025-10-10T00:04:02.116224+00:00Z",
+        "verifiedBy": "settlement.executor@korenet.vip"
+      }
+    },
+    "step5": {
+      "status": "SUCCESS",
+      "step": "release_workflow",
+      "results": [
+        "Fund release from vault",
+        "Dissolve vault pairings (preserving escrow accounts)",
+        "Sync with master vault",
+        "ULL broadcast completion",
+        "Reinstate vault pairings",
+        "Generate comprehensive documentation"
+      ]
+    },
+    "step6": {
+      "status": "SUCCESS",
+      "step": "ull_broadcast",
+      "results": [
+        {
+          "system": "KoreNetwork",
+          "status": "BROADCASTED",
+          "timestamp": "2025-10-10T00:04:02.116316+00:00Z",
+          "transactionId": "PAY-20251010-4B571379",
+          "koreId": "KORE-TXN-1760054642-2A81"
+        },
+        {
+          "system": "KorePulse",
+          "status": "BROADCASTED",
+          "timestamp": "2025-10-10T00:04:02.116324+00:00Z",
+          "transactionId": "PAY-20251010-4B571379",
+          "koreId": "KORE-TXN-1760054642-2A81"
+        },
+        {
+          "system": "KoreGuard",
+          "status": "BROADCASTED",
+          "timestamp": "2025-10-10T00:04:02.116327+00:00Z",
+          "transactionId": "PAY-20251010-4B571379",
+          "koreId": "KORE-TXN-1760054642-2A81"
+        },
+        {
+          "system": "KoreRouter",
+          "status": "BROADCASTED",
+          "timestamp": "2025-10-10T00:04:02.116330+00:00Z",
+          "transactionId": "PAY-20251010-4B571379",
+          "koreId": "KORE-TXN-1760054642-2A81"
+        },
+        {
+          "system": "KoreSettlement",
+          "status": "BROADCASTED",
+          "timestamp": "2025-10-10T00:04:02.116332+00:00Z",
+          "transactionId": "PAY-20251010-4B571379",
+          "koreId": "KORE-TXN-1760054642-2A81"
+        }
+      ]
+    },
+    "step7": {
+      "status": "SUCCESS",
+      "step": "escrow_conclusion",
+      "data": {
+        "escrowId": "ESCROW_PAY-20251010-4B571379",
+        "contractAddress": "0xa88aec59cd0e4c90af6fa8223549819c",
+        "transactionHash": "0xc34fc672f5c742fcbaf9da428104e2da",
+        "status": "CONCLUDED",
+        "releaseConfirmed": true,
+        "complianceVerified": true,
+        "conclusionTime": "2025-10-10T00:04:02.116403+00:00Z"
+      }
+    },
+    "step8": {
+      "status": "SUCCESS",
+      "step": "balance_verification",
+      "data": {
+        "accountNumber": "3708501517102",
+        "availableBalance": 400000000.0,
+        "currency": "USD",
+        "balanceVerified": true,
+        "verificationTime": "2025-10-10T00:04:02.116458+00:00Z",
+        "settlementCompleted": true
+      }
+    },
+    "step9": {
+      "status": "SUCCESS",
+      "step": "kip_report_pack",
+      "filename": "emirates_400m_usd_kip_report_pack_1760054642.txt",
+      "size": 14936
+    },
+    "step10": {
+      "status": "SUCCESS",
+      "step": "deposit_slip",
+      "filename": "emirates_400m_usd_deposit_slip_1760054642.txt",
+      "size": 2304
+    },
+    "step11": {
+      "status": "SUCCESS",
+      "step": "payment_confirmation",
+      "filename": "emirates_400m_usd_payment_confirmation_1760054642.txt",
+      "size": 3280
+    }
+  },
+  "documentation": {
+    "kipReportPack": "emirates_400m_usd_kip_report_pack_1760054642.txt",
+    "depositSlip": "emirates_400m_usd_deposit_slip_1760054642.txt",
+    "paymentConfirmation": "emirates_400m_usd_payment_confirmation_1760054642.txt"
+  }
+}

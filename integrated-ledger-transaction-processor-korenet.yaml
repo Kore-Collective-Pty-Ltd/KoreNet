@@ -75,11 +75,13 @@ spec:
         - name: HIGH_VALUE_THRESHOLD_USD
           value: "10000"
         - name: ENABLE_REAL_TIME_PROCESSING
-          value: "false"
+          value: "true"
         - name: ENABLE_BATCH_OPTIMIZATION
           value: "true"
         - name: ENABLE_PREDICTIVE_QUEUING
           value: "true"
+        - name: WEBSOCKET_ENDPOINT
+          value: "ws://korenet-realtime-service.korenet-prod.svc.cluster.local:8765"
         - name: KORENET_API_KEY
           valueFrom:
             secretKeyRef:
@@ -203,7 +205,7 @@ data:
     
     HIGH_VALUE_THRESHOLD_USD=10000
     
-    ENABLE_REAL_TIME_PROCESSING=false
+    ENABLE_REAL_TIME_PROCESSING=true
     ENABLE_BATCH_OPTIMIZATION=true
     ENABLE_PREDICTIVE_QUEUING=true
     
