@@ -1,0 +1,80 @@
+{
+  "execution_timestamp": "2025-09-28T00:24:57.661951",
+  "total_transfers": 6,
+  "successful_workflows": 0,
+  "failed_workflows": 6,
+  "workflow_results": [
+    {
+      "transfer_id": "1B-GBP-BARCLAYS-INSTITUTIONAL",
+      "vault_id": "barclays-institutional-vault",
+      "start_time": "2025-09-28T00:24:10.008032",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/barclays-institutional-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x000001A377326BA0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "transfer_id": "200M-GBP-BARCLAYS-INSTITUTIONAL",
+      "vault_id": "barclays-institutional-vault",
+      "start_time": "2025-09-28T00:24:10.086713",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/barclays-institutional-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x000001A377B525D0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "transfer_id": "4B-ZAR-FNB-BWMAIDEN",
+      "vault_id": "fnb-bwmaiden-vault",
+      "start_time": "2025-09-28T00:24:10.000543",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-bwmaiden-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x000001A377B51E50>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "transfer_id": "5M-USD-EMIRATES-BANK",
+      "vault_id": "emirates-bank-vault",
+      "start_time": "2025-09-28T00:24:10.083142",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/emirates-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x000001A377B52710>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "transfer_id": "5M-USD-EMIRATES-BANK-2",
+      "vault_id": "emirates-bank-vault",
+      "start_time": "2025-09-28T00:24:35.019847",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/emirates-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x000001A377B52D50>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "transfer_id": "10M-USD-EMIRATES-BANK",
+      "vault_id": "emirates-bank-vault",
+      "start_time": "2025-09-28T00:24:34.962347",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/emirates-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x000001A377B52FD0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    }
+  ]
+}

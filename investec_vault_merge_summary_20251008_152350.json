@@ -1,0 +1,31 @@
+{
+  "execution_timestamp": "2025-10-08T15:23:50.787194",
+  "execution_time_seconds": 0.831052,
+  "vault_config": {
+    "vault_id": "investec-nostro-marjorie-20b",
+    "vault_name": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "account_number": "50023258486",
+    "account_holder": "Marjorie Bingham",
+    "swift_code": "IVESZAJJXXX",
+    "branch_code": "580105",
+    "bank_name": "Investec Bank Limited",
+    "bank_address": "100 Grayston Drive, Sandton, 2196, South Africa",
+    "local_bank_id": "50023258486",
+    "currency": "USD"
+  },
+  "pairing_id": "PAIR-INVESTEC-NOSTRO-8b9d0288",
+  "sync_id": "SYNC-INVESTEC-42a0e2ac",
+  "init_id": "INIT-ddbaaf72",
+  "documents_generated": {
+    "debit_note": "investec_nostro_debit_note_20251008_152350.pdf",
+    "remittance_advice": "investec_nostro_remittance_advice_20251008_152350.pdf",
+    "vault_statement": "investec_nostro_vault_statement_20251008_152350.pdf",
+    "hsbc_statements": [
+      "investec_statement_HSBC_HK_99M_USD_PAYMENT_20251008_152350.pdf",
+      "investec_statement_HSBC_HK_3B_USD_PAYMENT_20251008_152350.pdf",
+      "investec_statement_HSBC_HK_16B_USD_PAYMENT_20251008_152350.pdf"
+    ]
+  },
+  "hsbc_payments_count": 3,
+  "total_hsbc_amount_usd": 19099929997.0
+}

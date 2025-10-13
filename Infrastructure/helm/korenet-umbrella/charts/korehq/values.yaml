@@ -70,6 +70,32 @@ env:
     value: "http://+:8081"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
+  - name: GrpcServices__FabricData
+    value: "http://fabric-data.korenet.svc.cluster.local:50051"
+  - name: MessageBus__Host
+    value: "rabbitmq.korenet.svc.cluster.local"
+  - name: MessageBus__Port
+    value: "5672"
+  - name: MessageBus__Username
+    value: "korenet"
+  - name: Redis__Host
+    value: "redis-master.korenet.svc.cluster.local"
+  - name: Redis__Port
+    value: "6379"
+  - name: PolicyEngine__Enabled
+    value: "true"
+  - name: ComplianceCheck__Enabled
+    value: "true"
+  - name: AuditTrail__Enabled
+    value: "true"
+  - name: AuditTrail__LogLevel
+    value: "INFO"
+  - name: Orchestration__WorkflowEnabled
+    value: "true"
+  - name: Orchestration__MaxConcurrent
+    value: "10"
+  - name: Orchestration__TimeoutSeconds
+    value: "300"
 
 livenessProbe:
   httpGet:
@@ -84,3 +110,7 @@ readinessProbe:
     port: 8081
   initialDelaySeconds: 3
   periodSeconds: 5
+metrics:
+  enabled: true
+  path: "/metrics"
+  port: 9090
