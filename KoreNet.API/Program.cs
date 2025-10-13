@@ -44,7 +44,7 @@ builder.Services.AddOpenTelemetry()
         tracerProviderBuilder
             .AddSource("KoreNet.Orchestration")
             .AddAspNetCoreInstrumentation()
-            .AddHttpClientInstrumentation()
+            // .AddHttpClientInstrumentation() // Commented out - missing OpenTelemetry.Instrumentation.Http package
             .AddJaegerExporter(options =>
             {
                 options.AgentHost = builder.Configuration["OpenTelemetry:JaegerHost"] ?? "localhost";
