@@ -18,9 +18,11 @@ from enum import Enum
 try:
     from .stripe_diagnostic import StripeEnvironmentDiagnostic
     from .payment_processor_diagnostics import PaymentProcessorDiagnostics
+    from .military_security import MilitarySecurityModule
 except ImportError:
     from stripe_diagnostic import StripeEnvironmentDiagnostic
     from payment_processor_diagnostics import PaymentProcessorDiagnostics
+    from military_security import MilitarySecurityModule
 
 
 class ExpertiseLevel(Enum):
