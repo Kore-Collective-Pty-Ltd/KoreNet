@@ -152,5 +152,32 @@ namespace Common.Fabric.Security
         {
             return await SignWithLICKKeyAsync(keyId, data);
         }
+
+        public async Task<bool> ValidateKeyIntegrity(string keyId)
+        {
+            try
+            {
+                var key = await GetLICKKeyAsync(keyId);
+                if (key == null)
+                {
+                    _logger.LogWarning($"Key {keyId} not found");
+                    return false;
+                }
+
+                if (key.KeyType != KeyType.Rsa || key.Key.N.Length < 256)
+                {
+                    _logger.LogWarning($"Key {keyId} has insufficient size or wrong type");
+                    return false;
+                }
+
+                _logger.LogInformation($"Key {keyId} integrity validated successfully");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Error validating key integrity for {keyId}");
+                return false;
+            }
+        }
     }
 }

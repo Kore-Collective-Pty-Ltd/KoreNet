@@ -1,0 +1,56 @@
+{
+  "execution_timestamp": "2025-10-10T04:58:32.911889",
+  "total_transfers": 4,
+  "successful_workflows": 0,
+  "failed_workflows": 4,
+  "workflow_results": [
+    {
+      "transfer_id": "1B-USD-CITIBANK-TRANSFER",
+      "vault_id": "citibank-institutional-vault",
+      "start_time": "2025-10-10T04:58:26.689372",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "All API endpoints returned 404 for vault citibank-institutional-vault"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "transfer_id": "374M-USD-BANKING-CIRCLE-1",
+      "vault_id": "banking-circle-vault-1",
+      "start_time": "2025-10-10T04:58:26.712317",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "All API endpoints returned 404 for vault banking-circle-vault-1"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "transfer_id": "374M-USD-BANKING-CIRCLE-2",
+      "vault_id": "banking-circle-vault-2",
+      "start_time": "2025-10-10T04:58:26.737500",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "All API endpoints returned 404 for vault banking-circle-vault-2"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "transfer_id": "749M-USD-CITIBANK-TRANSFER",
+      "vault_id": "citibank-institutional-vault",
+      "start_time": "2025-10-10T04:58:26.676545",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "All API endpoints returned 404 for vault citibank-institutional-vault"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    }
+  ]
+}
