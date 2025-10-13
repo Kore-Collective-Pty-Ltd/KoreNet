@@ -27,9 +27,8 @@ using System.Net;
 using System.Net.Http;
 using System.Linq;
 using Common.Fabric.KoreChain;
-using Prometheus;
-
 using System;
+using Prometheus;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -80,6 +79,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
+builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
@@ -742,12 +743,13 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseHttpMetrics();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseHttpMetrics();
 app.MapControllers().RequireRateLimiting("ApiPolicy");
-app.MapMetrics();
+app.MapMetrics("/metrics");
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
