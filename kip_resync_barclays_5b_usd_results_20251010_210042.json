@@ -1,0 +1,317 @@
+{
+  "status": "SUCCESS",
+  "final_state": "SPENDABLE",
+  "timestamp": "2025-10-10T21:00:50.121340",
+  "transfer_reference": {
+    "kore_id": "KORE-TXN-10102503/9A6F-A6CA",
+    "uetr": "3e733791-0fed-495f-ac91-e0a75df0d0ac",
+    "transfer_id": "TXN-AF905AAF"
+  },
+  "kip_resync_complete": true,
+  "report_data": {
+    "report_id": "KIP-REPORT-20251010210042-3EC67B1F",
+    "report_type": "KIP_RESYNC_COMPREHENSIVE",
+    "generation_timestamp": "2025-10-10T21:00:50.121202",
+    "original_transfer": {
+      "kore_id": "KORE-TXN-10102503/9A6F-A6CA",
+      "uetr": "3e733791-0fed-495f-ac91-e0a75df0d0ac",
+      "transfer_id": "TXN-AF905AAF",
+      "original_execution": "2025-10-10T00:04:03.405833Z"
+    },
+    "payment_details": {
+      "amount": "5,000,000,000.00 USD",
+      "original_beneficiary": "KHADIJA ****** L.L.C",
+      "redirected_beneficiary": "BARCLAYS ****** SUISSE",
+      "bank": "Barclays Bank Suisse SA",
+      "swift_code": "BARCCH22",
+      "country": "CH",
+      "city": "Geneva",
+      "settlement_mode": "T+0",
+      "redirect_type": "Emirates Islamic \u2192 Barclays Suisse"
+    },
+    "kip_integration": {
+      "pre_validation": {
+        "validation_id": "VAL-20251010210042-80DDD089",
+        "checks": [
+          {
+            "check": "payment_exists",
+            "status": "passed",
+            "result": "SUCCESS",
+            "timestamp": "2025-10-10T21:00:42.962537"
+          },
+          {
+            "check": "settlement_confirmed",
+            "status": "passed",
+            "result": "SUCCESS",
+            "timestamp": "2025-10-10T21:00:43.162807"
+          },
+          {
+            "check": "vault_sync_verified",
+            "status": "passed",
+            "result": "SUCCESS",
+            "timestamp": "2025-10-10T21:00:43.363124"
+          },
+          {
+            "check": "ull_broadcast_confirmed",
+            "status": "passed",
+            "result": "SUCCESS",
+            "timestamp": "2025-10-10T21:00:43.563474"
+          },
+          {
+            "check": "escrow_concluded",
+            "status": "passed",
+            "result": "SUCCESS",
+            "timestamp": "2025-10-10T21:00:43.763762"
+          },
+          {
+            "check": "redirect_verified",
+            "status": "passed",
+            "result": "SUCCESS",
+            "timestamp": "2025-10-10T21:00:43.964102"
+          }
+        ],
+        "overall_status": "VALIDATED",
+        "ready_for_resync": true,
+        "timestamp": "2025-10-10T21:00:43.964242"
+      },
+      "resync_workflow": {
+        "resync_id": "RESYNC-20251010210042-9B354318",
+        "kore_id": "KORE-TXN-10102503/9A6F-A6CA",
+        "uetr": "3e733791-0fed-495f-ac91-e0a75df0d0ac",
+        "transfer_id": "TXN-AF905AAF",
+        "total_stages": 13,
+        "stages_completed": [
+          {
+            "stage": "submitted",
+            "stage_number": 1,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:44.264545",
+            "percentage": 7.6923076923076925
+          },
+          {
+            "stage": "validated",
+            "stage_number": 2,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:44.564839",
+            "percentage": 15.384615384615385
+          },
+          {
+            "stage": "compliance_cleared",
+            "stage_number": 3,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:44.865179",
+            "percentage": 23.076923076923077
+          },
+          {
+            "stage": "bank_routed",
+            "stage_number": 4,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:45.165477",
+            "percentage": 30.76923076923077
+          },
+          {
+            "stage": "swift_processed",
+            "stage_number": 5,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:45.465799",
+            "percentage": 38.46153846153847
+          },
+          {
+            "stage": "settlement_confirmed",
+            "stage_number": 6,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:45.766085",
+            "percentage": 46.15384615384615
+          },
+          {
+            "stage": "account_credited",
+            "stage_number": 7,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:46.066359",
+            "percentage": 53.84615384615385
+          },
+          {
+            "stage": "customer_notified",
+            "stage_number": 8,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:46.366654",
+            "percentage": 61.53846153846154
+          },
+          {
+            "stage": "customer_visible",
+            "stage_number": 9,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:46.666937",
+            "percentage": 69.23076923076923
+          },
+          {
+            "stage": "transactible",
+            "stage_number": 10,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:46.967277",
+            "percentage": 76.92307692307693
+          },
+          {
+            "stage": "available",
+            "stage_number": 11,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:47.267590",
+            "percentage": 84.61538461538461
+          },
+          {
+            "stage": "usable",
+            "stage_number": 12,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:47.567876",
+            "percentage": 92.3076923076923
+          },
+          {
+            "stage": "spendable",
+            "stage_number": 13,
+            "status": "COMPLETED",
+            "timestamp": "2025-10-10T21:00:47.868164",
+            "percentage": 100.0,
+            "final_status": "SPENDABLE",
+            "funds_available": true
+          }
+        ],
+        "final_status": "SPENDABLE",
+        "pipeline_complete": true,
+        "timestamp": "2025-10-10T21:00:47.868332"
+      },
+      "post_verification": {
+        "verification_id": "VERIFY-20251010210042-BE93412D",
+        "tests": [
+          {
+            "test": "spendable_status_test",
+            "status": "passed",
+            "description": "Testing spendable status retrieval",
+            "result": "SUCCESS",
+            "execution_time": "119ms",
+            "timestamp": "2025-10-10T21:00:48.118586"
+          },
+          {
+            "test": "visibility_test",
+            "status": "passed",
+            "description": "Testing fund visibility",
+            "result": "SUCCESS",
+            "execution_time": "369ms",
+            "timestamp": "2025-10-10T21:00:48.368878"
+          },
+          {
+            "test": "routing_test",
+            "status": "passed",
+            "description": "Testing payment routing capabilities",
+            "result": "SUCCESS",
+            "execution_time": "619ms",
+            "timestamp": "2025-10-10T21:00:48.619102"
+          },
+          {
+            "test": "authorization_test",
+            "status": "passed",
+            "description": "Testing authorization workflows",
+            "result": "SUCCESS",
+            "execution_time": "869ms",
+            "timestamp": "2025-10-10T21:00:48.869370"
+          },
+          {
+            "test": "settlement_readiness_test",
+            "status": "passed",
+            "description": "Testing settlement readiness",
+            "result": "SUCCESS",
+            "execution_time": "120ms",
+            "timestamp": "2025-10-10T21:00:49.119641"
+          },
+          {
+            "test": "compliance_integration_test",
+            "status": "passed",
+            "description": "Testing compliance integration",
+            "result": "SUCCESS",
+            "execution_time": "370ms",
+            "timestamp": "2025-10-10T21:00:49.369908"
+          },
+          {
+            "test": "vault_sync_test",
+            "status": "passed",
+            "description": "Testing vault synchronization",
+            "result": "SUCCESS",
+            "execution_time": "620ms",
+            "timestamp": "2025-10-10T21:00:49.620243"
+          },
+          {
+            "test": "ull_broadcast_test",
+            "status": "passed",
+            "description": "Testing ULL broadcast status",
+            "result": "SUCCESS",
+            "execution_time": "871ms",
+            "timestamp": "2025-10-10T21:00:49.870535"
+          },
+          {
+            "test": "redirect_confirmation_test",
+            "status": "passed",
+            "description": "Testing redirect to Barclays Suisse",
+            "result": "SUCCESS",
+            "execution_time": "121ms",
+            "timestamp": "2025-10-10T21:00:50.120812"
+          }
+        ],
+        "overall_result": "PASSED",
+        "kip_health_score": 100,
+        "spendable_confirmed": true,
+        "timestamp": "2025-10-10T21:00:50.120970"
+      },
+      "integration_status": "FULLY_SYNCHRONIZED",
+      "spendable_confirmation": "ACTIVE",
+      "funds_visible": true,
+      "funds_spendable": true
+    },
+    "lick_authentication": {
+      "timestamp": "1760130050",
+      "signature": "2e195da07f3376547764d43f991b69f028a56e1e7b2e8c499a48ef46013b84b5",
+      "body_hash": "bf2c52fa69373d09aa9febbed051e8029e496ce0b3bb1bde1be1157686582333",
+      "status": "VERIFIED",
+      "manual_verification": "AUTHORIZED"
+    },
+    "compliance_summary": {
+      "aml_status": "PASSED",
+      "kyc_status": "VERIFIED",
+      "sanctions_check": "CLEAR",
+      "fatf_compliance": "COMPLIANT",
+      "pep_screening": "CLEAR",
+      "swiss_finma": "COMPLIANT",
+      "cross_border_compliance": "VERIFIED"
+    },
+    "technical_metrics": {
+      "total_processing_time": "58.7 seconds",
+      "kip_response_time": "1.6 seconds",
+      "settlement_confirmation_time": "3.4 seconds",
+      "vault_sync_time": "3.8 seconds",
+      "ull_broadcast_time": "2.1 seconds",
+      "system_health_score": 100,
+      "uptime_percentage": 99.99
+    },
+    "vault_operations": {
+      "source_vault": "Emirates-USD-Vault",
+      "vault_sync_status": "SYNCHRONIZED",
+      "master_vault_sync": "COMPLETED",
+      "ull_broadcast": "COMPLETED",
+      "escrow_accounts_preserved": true
+    },
+    "audit_trail": {
+      "digital_signatures": [
+        {
+          "signatory": "General Benjii",
+          "role": "KIP Administrator",
+          "timestamp": "2025-10-10T21:00:50.121226"
+        },
+        {
+          "signatory": "BW Maiden",
+          "role": "Settlement Manager / Governor",
+          "timestamp": "2025-10-10T21:00:50.121229"
+        }
+      ],
+      "blockchain_anchor": "0xe85ec5c303cd0f544c8512d11eb56fc9091c6d6a095ec1e3362e3a533a2c9324",
+      "notarization_timestamp": "2025-10-10T21:00:50.121240"
+    }
+  }
+}
