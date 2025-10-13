@@ -134,9 +134,9 @@ global:
 postgresql:
   enabled: true
   image:
-    registry: korenetsacr.azurecr.io
+    registry: docker.io
     repository: bitnami/postgresql
-    tag: "7.7.7"
+    tag: "15"
     pullPolicy: IfNotPresent
   auth:
     username: korenet
@@ -150,9 +150,9 @@ postgresql:
 rabbitmq:
   enabled: true
   image:
-    registry: korenetsacr.azurecr.io
-    repository: rabbitmq
-    tag: "7.7.7"
+    registry: docker.io
+    repository: bitnami/rabbitmq
+    tag: "3.13"
     pullPolicy: IfNotPresent
   auth:
     username: korenet
@@ -165,9 +165,9 @@ rabbitmq:
 redis:
   enabled: true
   image:
-    registry: korenetsacr.azurecr.io
-    repository: redis
-    tag: "7.7.7"
+    registry: docker.io
+    repository: bitnami/redis
+    tag: "7.2"
     pullPolicy: IfNotPresent
   auth:
     password: redis-password
