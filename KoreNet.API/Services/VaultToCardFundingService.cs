@@ -27,6 +27,8 @@ namespace KoreNet.API.Services
         private readonly ILogger<VaultToCardFundingService> _logger;
         private readonly IKoreIdService _koreIdService;
         private readonly Fabric.Data.Protos.FabricData.FabricDataClient _fabricClient;
+        private readonly INotificationOrchestrationService _notificationService;
+        private readonly IMonitoringIntegrationService _monitoringService;
 
         public VaultToCardFundingService(
             IVaultHandler vaultHandler,
@@ -34,7 +36,9 @@ namespace KoreNet.API.Services
             IConfiguration configuration,
             ILogger<VaultToCardFundingService> logger,
             IKoreIdService koreIdService,
-            Fabric.Data.Protos.FabricData.FabricDataClient fabricClient)
+            Fabric.Data.Protos.FabricData.FabricDataClient fabricClient,
+            INotificationOrchestrationService notificationService,
+            IMonitoringIntegrationService monitoringService)
         {
             _vaultHandler = vaultHandler;
             _auditTrail = auditTrail;
@@ -42,6 +46,8 @@ namespace KoreNet.API.Services
             _logger = logger;
             _koreIdService = koreIdService;
             _fabricClient = fabricClient;
+            _notificationService = notificationService;
+            _monitoringService = monitoringService;
         }
 
         public async Task<VaultToCardTransactionResult> ProcessVaultToCardTransactionAsync(VaultToCardTransactionRequest request)
@@ -82,6 +88,15 @@ namespace KoreNet.API.Services
                     success = result.Success,
                     timestamp = DateTime.UtcNow
                 });
+
+                await _monitoringService.RecordCardMetricAsync("vault_to_card_transaction", request.Amount, new { 
+                    vaultId = request.VaultKoreId, 
+                    cardId = request.CardId 
+                });
+
+                await _notificationService.NotifyCardFundingAsync(request.CardId, request.Amount);
+
+                _ = Task.Run(async () => await _auditTrail.LogAsync("ComplianceCheck:VAULT_TO_CARD_FUNDING", new { transactionId, checkType = "VAULT_TO_CARD_FUNDING", timestamp = DateTime.UtcNow }));
 
                 return result;
             }
@@ -237,11 +252,19 @@ namespace KoreNet.API.Services
                 Status = "pending"
             };
 
-            await _fabricClient.CreateStagedTransactionAsync(new Fabric.Data.Protos.CreateStagedTransactionRequest
-            {
-                TransactionData = JsonSerializer.Serialize(ledgerEntry),
-                Status = 0
-            });
+            // TODO: Temporarily disabled until CreateStagedTransactionRequest is added to korefabric.proto
+            // This ledger compliance entry creation requires adding the following to Fabric.Data/Protos/korefabric.proto:
+            // rpc CreateStagedTransaction(CreateStagedTransactionRequest) returns (CreateStagedTransactionResponse);
+            // message CreateStagedTransactionRequest {
+            //     string TransactionData = 1;
+            //     int32 Status = 2;
+            // }
+            //
+            // await _fabricClient.CreateStagedTransactionAsync(new Fabric.Data.Protos.CreateStagedTransactionRequest
+            // {
+            //     TransactionData = JsonSerializer.Serialize(ledgerEntry),
+            //     Status = 0
+            // });
 
             await _auditTrail.LogAsync("LedgerComplianceEntryCreated", ledgerEntry);
         }

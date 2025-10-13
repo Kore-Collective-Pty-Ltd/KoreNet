@@ -28,6 +28,14 @@ namespace Fabric.Data.Data
         public DbSet<KoreGuidRegistry> KoreGuidRegistry { get; set; }
         public DbSet<TreasuryPidCode> TreasuryPidCodes { get; set; }
 
+        public DbSet<ProductionUserRecord> ProductionUsers { get; set; }
+        public DbSet<UserMigrationHistoryRecord> UserMigrationHistory { get; set; }
+        public DbSet<MigrationNotificationRecord> MigrationNotifications { get; set; }
+
+        public DbSet<TreasuryRecipient> TreasuryRecipients { get; set; }
+        public DbSet<TreasuryReservation> TreasuryReservations { get; set; }
+        public DbSet<TreasuryTransfer> TreasuryTransfers { get; set; }
+
         protected override void OnModelCreating(ModelBuilder model)
         {
             model.Entity<SequenceRecord>()
@@ -136,6 +144,37 @@ namespace Fabric.Data.Data
             model.Entity<TreasuryPidCode>()
                 .Property(t => t.Id)
                 .HasMaxLength(34);
+
+            model.Entity<ProductionUserRecord>()
+                .HasKey(p => p.UserId);
+
+            model.Entity<ProductionUserRecord>()
+                .HasIndex(p => p.Username)
+                .IsUnique();
+
+            model.Entity<ProductionUserRecord>()
+                .HasIndex(p => p.SandboxUserId);
+
+            model.Entity<ProductionUserRecord>()
+                .HasIndex(p => p.AssociatedVaultId);
+
+            model.Entity<UserMigrationHistoryRecord>()
+                .HasKey(m => m.Id);
+
+            model.Entity<UserMigrationHistoryRecord>()
+                .HasIndex(m => m.MigrationId);
+
+            model.Entity<UserMigrationHistoryRecord>()
+                .HasIndex(m => new { m.SandboxUserId, m.ProductionUserId });
+
+            model.Entity<MigrationNotificationRecord>()
+                .HasKey(n => n.Id);
+
+            model.Entity<MigrationNotificationRecord>()
+                .HasIndex(n => n.MigrationId);
+
+            model.Entity<MigrationNotificationRecord>()
+                .HasIndex(n => new { n.Status, n.CreatedAt });
         }
     }
 }
