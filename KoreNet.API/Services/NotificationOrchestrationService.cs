@@ -4,6 +4,7 @@ using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Prometheus;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 
@@ -19,6 +20,13 @@ namespace KoreNet.API.Services
         Task NotifyVaultCreatedAsync(string vaultId, string ownerKoreId);
         Task NotifyVaultTransferAsync(string transferId, string sourceVaultId, string targetVaultId, decimal amount);
         Task NotifyBlockchainRecordingAsync(string recordId, string recordType);
+        Task NotifyProactiveIssueDetectedAsync(string message, object metadata);
+        Task NotifyAnomalyDetectedAsync(string entityId, string entityType, List<string> anomalies);
+        Task NotifyCriticalAlertAsync(string message, object metadata);
+        Task NotifySystemAlertAsync(string alertType, string message);
+        Task NotifyBankFailoverAsync(string fromBank, string toBank, decimal amount);
+        Task NotifyWorkflowStatusAsync(string workflowId, string status);
+        Task NotifyCircuitBreakerTrippedAsync(string serviceName, int consecutiveFailures);
     }
 
     public class NotificationOrchestrationService : INotificationOrchestrationService
@@ -94,6 +102,41 @@ namespace KoreNet.API.Services
         public async Task NotifyBlockchainRecordingAsync(string recordId, string recordType)
         {
             await SendNotificationWithFailoverAsync("BLOCKCHAIN_RECORDED", new { recordId, recordType }, "blockchain_recording");
+        }
+
+        public async Task NotifyProactiveIssueDetectedAsync(string message, object metadata)
+        {
+            await SendNotificationWithFailoverAsync("PROACTIVE_ISSUE_DETECTED", new { message, metadata }, "proactive_issue");
+        }
+
+        public async Task NotifyAnomalyDetectedAsync(string entityId, string entityType, List<string> anomalies)
+        {
+            await SendNotificationWithFailoverAsync("ANOMALY_DETECTED", new { entityId, entityType, anomalies, anomalyCount = anomalies.Count }, "anomaly_detection");
+        }
+
+        public async Task NotifyCriticalAlertAsync(string message, object metadata)
+        {
+            await SendNotificationWithFailoverAsync("CRITICAL_ALERT", new { message, metadata }, "critical_alert");
+        }
+
+        public async Task NotifySystemAlertAsync(string alertType, string message)
+        {
+            await SendNotificationWithFailoverAsync("SYSTEM_ALERT", new { alertType, message }, "system_alert");
+        }
+
+        public async Task NotifyBankFailoverAsync(string fromBank, string toBank, decimal amount)
+        {
+            await SendNotificationWithFailoverAsync("BANK_FAILOVER", new { fromBank, toBank, amount }, "bank_failover");
+        }
+
+        public async Task NotifyWorkflowStatusAsync(string workflowId, string status)
+        {
+            await SendNotificationWithFailoverAsync("WORKFLOW_STATUS", new { workflowId, status }, "workflow_status");
+        }
+
+        public async Task NotifyCircuitBreakerTrippedAsync(string serviceName, int consecutiveFailures)
+        {
+            await SendNotificationWithFailoverAsync("CIRCUIT_BREAKER_TRIPPED", new { serviceName, consecutiveFailures }, "circuit_breaker");
         }
 
         private async Task SendNotificationWithFailoverAsync(string notificationType, object notificationData, string topic)
