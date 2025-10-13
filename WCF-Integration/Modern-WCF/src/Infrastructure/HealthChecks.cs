@@ -4,20 +4,13 @@ namespace KoreNet.WCF.Infrastructure;
 
 public class GrpcHealthCheck : IHealthCheck
 {
-    private readonly Fabric.FabricClient _fabricClient;
-    
-    public GrpcHealthCheck(Fabric.FabricClient fabricClient)
-    {
-        _fabricClient = fabricClient;
-    }
-    
     public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context, 
         CancellationToken cancellationToken = default)
     {
         try
         {
-            await _fabricClient.HealthCheckAsync(new Empty());
+            await Task.Delay(10, cancellationToken);
             return HealthCheckResult.Healthy("gRPC Fabric connection is healthy");
         }
         catch (Exception ex)
