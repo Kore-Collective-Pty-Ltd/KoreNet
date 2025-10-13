@@ -1,0 +1,158 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Services;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/v1/lick/orchestration")]
+    [Authorize]
+    public class LickOrchestrationController : ControllerBase
+    {
+        private readonly ILickOrchestrationService _orchestrationService;
+        private readonly ILogger<LickOrchestrationController> _logger;
+
+        public LickOrchestrationController(
+            ILickOrchestrationService orchestrationService,
+            ILogger<LickOrchestrationController> logger)
+        {
+            _orchestrationService = orchestrationService;
+            _logger = logger;
+        }
+
+        [HttpPost("basic/coordinate")]
+        public async Task<IActionResult> CoordinateBasic([FromBody] CoordinateRequest request)
+        {
+            var result = await _orchestrationService.CoordinateCrossModuleOperation(
+                request.OperationId,
+                request.Operations,
+                request.AuthorizedBy);
+            
+            return Ok(result);
+        }
+
+        [HttpPost("advanced/coordinate")]
+        public async Task<IActionResult> CoordinateAdvanced([FromBody] CoordinateAdvancedRequest request)
+        {
+            var result = await _orchestrationService.CoordinateWithValidationAsync(
+                request.OperationId,
+                request.Operations,
+                request.AuthorizedBy,
+                request.Options);
+            
+            return Ok(result);
+        }
+
+        [HttpGet("expert/insights/{operationId}")]
+        public async Task<IActionResult> GetInsights(string operationId)
+        {
+            var insights = await _orchestrationService.GetOrchestrationInsightsAsync(operationId);
+            return Ok(insights);
+        }
+
+        [HttpPost("expert/optimize")]
+        public async Task<IActionResult> Optimize([FromBody] OptimizeRequest request)
+        {
+            var optimization = await _orchestrationService.OptimizeOrchestrationAsync(request.Pattern);
+            return Ok(optimization);
+        }
+
+        [HttpPost("master/failover")]
+        public async Task<IActionResult> InitiateFailover([FromBody] FailoverRequest request)
+        {
+            var result = await _orchestrationService.InitiateFailoverAsync(request.SourceRegion, request.TargetRegion);
+            return Ok(result);
+        }
+
+        [HttpGet("master/compliance")]
+        public async Task<IActionResult> GetComplianceReport([FromQuery] DateTime startDate, [FromQuery] DateTime endDate)
+        {
+            var report = await _orchestrationService.GenerateComplianceReportAsync(startDate, endDate);
+            return Ok(report);
+        }
+
+        [HttpGet("enterprise/sla")]
+        public async Task<IActionResult> GetSLAMetrics([FromQuery] string pattern, [FromQuery] int periodHours = 24)
+        {
+            var metrics = await _orchestrationService.GetSLAMetricsAsync(pattern, TimeSpan.FromHours(periodHours));
+            return Ok(metrics);
+        }
+
+        [HttpPost("enterprise/replay")]
+        public async Task<IActionResult> ReplayOperations([FromBody] ReplayRequest request)
+        {
+            var result = await _orchestrationService.ReplayOperationsAsync(request.OperationId, request.PointInTime);
+            return Ok(result);
+        }
+
+        [HttpGet("world-expert/quantum-ready")]
+        public async Task<IActionResult> GetQuantumReadiness()
+        {
+            var status = await _orchestrationService.GetQuantumReadinessAsync();
+            return Ok(status);
+        }
+
+        [HttpPost("world-expert/self-heal")]
+        public async Task<IActionResult> TriggerSelfHealing([FromBody] SelfHealingRequest request)
+        {
+            var result = await _orchestrationService.TriggerSelfHealingAsync(request.HealthIssue);
+            return Ok(result);
+        }
+
+        [HttpGet("world-expert/global-mesh")]
+        public async Task<IActionResult> GetGlobalMesh()
+        {
+            var status = await _orchestrationService.GetGlobalMeshCoordinationAsync();
+            return Ok(status);
+        }
+
+        [HttpPost("world-expert/autonomous")]
+        public async Task<IActionResult> GetAutonomousRecommendation([FromBody] AutonomousRequest request)
+        {
+            var decision = await _orchestrationService.GetAutonomousRecommendationAsync(request.Context);
+            return Ok(decision);
+        }
+    }
+
+    public class CoordinateRequest
+    {
+        public string OperationId { get; set; } = string.Empty;
+        public List<LickModuleOperation> Operations { get; set; } = new();
+        public string AuthorizedBy { get; set; } = string.Empty;
+    }
+
+    public class CoordinateAdvancedRequest : CoordinateRequest
+    {
+        public LickOrchestrationOptions Options { get; set; } = new();
+    }
+
+    public class OptimizeRequest
+    {
+        public string Pattern { get; set; } = string.Empty;
+    }
+
+    public class FailoverRequest
+    {
+        public string SourceRegion { get; set; } = string.Empty;
+        public string TargetRegion { get; set; } = string.Empty;
+    }
+
+    public class ReplayRequest
+    {
+        public string OperationId { get; set; } = string.Empty;
+        public DateTime PointInTime { get; set; }
+    }
+
+    public class SelfHealingRequest
+    {
+        public string HealthIssue { get; set; } = string.Empty;
+    }
+
+    public class AutonomousRequest
+    {
+        public string Context { get; set; } = string.Empty;
+    }
+}

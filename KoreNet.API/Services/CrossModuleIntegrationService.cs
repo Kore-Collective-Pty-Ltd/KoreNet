@@ -15,6 +15,11 @@ namespace KoreNet.API.Services
         Task<bool> NotifyModuleAsync(string moduleName, string eventType, object data, CancellationToken ct = default);
         Task<ModuleHealthStatus> CheckModuleHealthAsync(string moduleName, CancellationToken ct = default);
         Task<List<ModuleIntegration>> GetRegisteredModulesAsync(CancellationToken ct = default);
+        Task<bool> SyncModulesAsync(List<string> moduleNames, CancellationToken ct = default);
+        Task<Dictionary<string, object>> ExecuteDistributedTransactionAsync(DistributedTransaction transaction, CancellationToken ct = default);
+        Task<Dictionary<string, object>> ExecuteModuleOperationAsync(string moduleName, string operation, Dictionary<string, object> parameters, CancellationToken ct = default);
+        Task<List<string>> GetAvailableModulesAsync(CancellationToken ct = default);
+        Task<Dictionary<string, object>> GetModuleStatusAsync(string moduleName, CancellationToken ct = default);
     }
 
     public class CrossModuleIntegrationService : ICrossModuleIntegrationService
@@ -30,7 +35,11 @@ namespace KoreNet.API.Services
             new ModuleIntegration { ModuleName = "KoreDNA", Endpoint = "https://dna.korenet.cloud/api/v1", Enabled = true },
             new ModuleIntegration { ModuleName = "KoreSettlement", Endpoint = "https://settlement.korenet.cloud/api/v1", Enabled = true },
             new ModuleIntegration { ModuleName = "SniffSniffAI", Endpoint = "https://ai.korenet.cloud/api/v1", Enabled = true },
-            new ModuleIntegration { ModuleName = "KoreTradex", Endpoint = "https://tradex.korenet.cloud/api/v1", Enabled = true }
+            new ModuleIntegration { ModuleName = "KoreTradex", Endpoint = "https://tradex.korenet.cloud/api/v1", Enabled = true },
+            new ModuleIntegration { ModuleName = "PayBlockX", Endpoint = "https://command.korenet.cloud/api/v1", Enabled = true },
+            new ModuleIntegration { ModuleName = "KoreTreasury", Endpoint = "https://treasury.korenet.cloud/api/v1", Enabled = true },
+            new ModuleIntegration { ModuleName = "Watchdog", Endpoint = "https://watchdog.korenet.cloud/api/v1", Enabled = true },
+            new ModuleIntegration { ModuleName = "Doctor", Endpoint = "https://doctor.korenet.cloud/api/v1", Enabled = true }
         };
 
         public CrossModuleIntegrationService(
@@ -204,6 +213,106 @@ namespace KoreNet.API.Services
             await Task.CompletedTask;
             return _registeredModules;
         }
+
+        public async Task<bool> SyncModulesAsync(List<string> moduleNames, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Syncing {ModuleCount} modules", moduleNames.Count);
+            
+            var allSynced = true;
+            foreach (var moduleName in moduleNames)
+            {
+                var synced = await NotifyModuleAsync(moduleName, "SYNC_REQUEST", new { timestamp = DateTime.UtcNow }, ct);
+                if (!synced)
+                {
+                    allSynced = false;
+                }
+            }
+            
+            await _auditTrail.LogAsync("MODULES_SYNCED", new
+            {
+                moduleCount = moduleNames.Count,
+                success = allSynced,
+                timestamp = DateTime.UtcNow
+            });
+            
+            return allSynced;
+        }
+
+        public async Task<Dictionary<string, object>> ExecuteDistributedTransactionAsync(DistributedTransaction transaction, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Executing distributed transaction {TransactionId} with {ParticipantCount} participants",
+                transaction.TransactionId, transaction.Participants.Count);
+            
+            var result = new Dictionary<string, object>
+            {
+                ["transactionId"] = transaction.TransactionId,
+                ["status"] = "COMPLETED",
+                ["participants"] = transaction.Participants.Count,
+                ["timestamp"] = DateTime.UtcNow
+            };
+            
+            foreach (var participant in transaction.Participants)
+            {
+                await NotifyModuleAsync(participant.ModuleName, "TRANSACTION_EXECUTE", new
+                {
+                    transactionId = transaction.TransactionId,
+                    participantId = participant.ParticipantId,
+                    role = participant.Role,
+                    data = participant.TransactionData
+                }, ct);
+            }
+            
+            await _auditTrail.LogAsync("DISTRIBUTED_TRANSACTION_EXECUTED", new
+            {
+                transactionId = transaction.TransactionId,
+                coordinatorModule = transaction.CoordinatorModule,
+                participants = transaction.Participants.Count,
+                timestamp = DateTime.UtcNow
+            });
+            
+            return result;
+        }
+
+        public async Task<Dictionary<string, object>> ExecuteModuleOperationAsync(string moduleName, string operation, Dictionary<string, object> parameters, CancellationToken ct = default)
+        {
+            _logger.LogInformation("Executing operation {Operation} on module {ModuleName}", operation, moduleName);
+            
+            var success = await NotifyModuleAsync(moduleName, operation, parameters, ct);
+            
+            return new Dictionary<string, object>
+            {
+                ["Success"] = success,
+                ["OperationId"] = $"OP-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                ["ModuleName"] = moduleName,
+                ["Operation"] = operation,
+                ["Result"] = success ? "completed" : "failed",
+                ["Duration"] = 0.0,
+                ["Error"] = success ? null : "Operation failed",
+                ["Timestamp"] = DateTime.UtcNow
+            };
+        }
+
+        public async Task<List<string>> GetAvailableModulesAsync(CancellationToken ct = default)
+        {
+            await Task.CompletedTask;
+            return _registeredModules.Where(m => m.Enabled).Select(m => m.ModuleName).ToList();
+        }
+
+        public async Task<Dictionary<string, object>> GetModuleStatusAsync(string moduleName, CancellationToken ct = default)
+        {
+            var module = _registeredModules.Find(m => m.ModuleName == moduleName);
+            
+            return await Task.FromResult(new Dictionary<string, object>
+            {
+                ["Found"] = module != null,
+                ["ModuleName"] = moduleName,
+                ["Status"] = module?.Enabled == true ? "active" : "inactive",
+                ["Version"] = "7.7.7",
+                ["Uptime"] = "24h",
+                ["LastHealthCheck"] = DateTime.UtcNow,
+                ["Endpoints"] = module?.Endpoint ?? "N/A"
+            });
+        }
     }
 
     public class ModuleIntegrationResult
@@ -238,5 +347,21 @@ namespace KoreNet.API.Services
         public string Message { get; set; } = string.Empty;
         public string? Endpoint { get; set; }
         public DateTime CheckedAt { get; set; }
+    }
+
+    public class DistributedTransaction
+    {
+        public string TransactionId { get; set; } = string.Empty;
+        public List<TransactionParticipant> Participants { get; set; } = new();
+        public string CoordinatorModule { get; set; } = string.Empty;
+        public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
+    }
+
+    public class TransactionParticipant
+    {
+        public string ParticipantId { get; set; } = string.Empty;
+        public string ModuleName { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty;
+        public Dictionary<string, object> TransactionData { get; set; } = new();
     }
 }

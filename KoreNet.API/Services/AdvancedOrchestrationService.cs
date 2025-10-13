@@ -8,10 +8,10 @@ namespace KoreNet.API.Services
 {
     public interface IAdvancedOrchestrationService
     {
-        Task<OrchestrationResult> ExecuteComplexWorkflowAsync(WorkflowDefinition workflow);
-        Task<bool> ValidateWorkflowAsync(WorkflowDefinition workflow);
-        Task<WorkflowStatus> GetWorkflowStatusAsync(string workflowId);
-        Task<List<WorkflowExecution>> GetWorkflowHistoryAsync(string workflowId, int limit = 100);
+        Task<AdvancedOrchestrationResult> ExecuteComplexWorkflowAsync(AdvancedWorkflowDefinition workflow);
+        Task<bool> ValidateWorkflowAsync(AdvancedWorkflowDefinition workflow);
+        Task<AdvancedWorkflowStatus> GetWorkflowStatusAsync(string workflowId);
+        Task<List<AdvancedWorkflowExecution>> GetWorkflowHistoryAsync(string workflowId, int limit = 100);
     }
 
     public class AdvancedOrchestrationService : IAdvancedOrchestrationService
@@ -19,7 +19,7 @@ namespace KoreNet.API.Services
         private readonly ILogger<AdvancedOrchestrationService> _logger;
         private readonly IValidationMonitoringService _validationService;
         private readonly ICrossModuleIntegrationService _crossModuleService;
-        private readonly Dictionary<string, WorkflowExecution> _workflowExecutions = new();
+        private readonly Dictionary<string, AdvancedWorkflowExecution> _workflowExecutions = new();
 
         public AdvancedOrchestrationService(
             ILogger<AdvancedOrchestrationService> logger,
@@ -31,12 +31,12 @@ namespace KoreNet.API.Services
             _crossModuleService = crossModuleService;
         }
 
-        public async Task<OrchestrationResult> ExecuteComplexWorkflowAsync(WorkflowDefinition workflow)
+        public async Task<AdvancedOrchestrationResult> ExecuteComplexWorkflowAsync(AdvancedWorkflowDefinition workflow)
         {
             var executionId = $"EXEC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             _logger.LogInformation($"Starting workflow execution: {executionId}");
 
-            var execution = new WorkflowExecution
+            var execution = new AdvancedWorkflowExecution
             {
                 ExecutionId = executionId,
                 WorkflowId = workflow.WorkflowId,
@@ -54,7 +54,7 @@ namespace KoreNet.API.Services
                 {
                     execution.Status = "failed";
                     execution.Error = "Workflow validation failed";
-                    return new OrchestrationResult { Success = false, ExecutionId = executionId, Error = "Validation failed" };
+                    return new AdvancedOrchestrationResult { Success = false, ExecutionId = executionId, Error = "Validation failed" };
                 }
 
                 foreach (var step in workflow.Steps)
@@ -78,7 +78,7 @@ namespace KoreNet.API.Services
                 execution.EndTime = DateTime.UtcNow;
                 execution.Duration = (execution.EndTime.Value - execution.StartTime).TotalSeconds;
 
-                return new OrchestrationResult
+                return new AdvancedOrchestrationResult
                 {
                     Success = execution.Status == "completed",
                     ExecutionId = executionId,
@@ -92,11 +92,11 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, $"Workflow execution failed: {executionId}");
                 execution.Status = "failed";
                 execution.Error = ex.Message;
-                return new OrchestrationResult { Success = false, ExecutionId = executionId, Error = ex.Message };
+                return new AdvancedOrchestrationResult { Success = false, ExecutionId = executionId, Error = ex.Message };
             }
         }
 
-        private async Task<StepExecution> ExecuteWorkflowStepAsync(WorkflowStep step, WorkflowExecution execution)
+        private async Task<StepExecution> ExecuteWorkflowStepAsync(AdvancedWorkflowStep step, AdvancedWorkflowExecution execution)
         {
             var stepExecution = new StepExecution
             {
@@ -121,7 +121,7 @@ namespace KoreNet.API.Services
                             step.Parameters);
                         break;
                     case "orchestration":
-                        var nestedWorkflow = step.Parameters["workflow"] as WorkflowDefinition;
+                        var nestedWorkflow = step.Parameters["workflow"] as AdvancedWorkflowDefinition;
                         if (nestedWorkflow != null)
                         {
                             await ExecuteComplexWorkflowAsync(nestedWorkflow);
@@ -144,7 +144,7 @@ namespace KoreNet.API.Services
             return stepExecution;
         }
 
-        public async Task<bool> ValidateWorkflowAsync(WorkflowDefinition workflow)
+        public async Task<bool> ValidateWorkflowAsync(AdvancedWorkflowDefinition workflow)
         {
             if (string.IsNullOrEmpty(workflow.WorkflowId))
                 return false;
@@ -161,16 +161,16 @@ namespace KoreNet.API.Services
             return await Task.FromResult(true);
         }
 
-        public async Task<WorkflowStatus> GetWorkflowStatusAsync(string workflowId)
+        public async Task<AdvancedWorkflowStatus> GetWorkflowStatusAsync(string workflowId)
         {
             var execution = _workflowExecutions.Values.FirstOrDefault(e => e.WorkflowId == workflowId);
             
             if (execution == null)
             {
-                return new WorkflowStatus { Found = false };
+                return new AdvancedWorkflowStatus { Found = false };
             }
 
-            return await Task.FromResult(new WorkflowStatus
+            return await Task.FromResult(new AdvancedWorkflowStatus
             {
                 Found = true,
                 ExecutionId = execution.ExecutionId,
@@ -181,7 +181,7 @@ namespace KoreNet.API.Services
             });
         }
 
-        public async Task<List<WorkflowExecution>> GetWorkflowHistoryAsync(string workflowId, int limit = 100)
+        public async Task<List<AdvancedWorkflowExecution>> GetWorkflowHistoryAsync(string workflowId, int limit = 100)
         {
             var executions = _workflowExecutions.Values
                 .Where(e => e.WorkflowId == workflowId)
@@ -193,15 +193,15 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class WorkflowDefinition
+    public class AdvancedWorkflowDefinition
     {
         public string WorkflowId { get; set; }
         public string WorkflowName { get; set; }
-        public List<WorkflowStep> Steps { get; set; }
+        public List<AdvancedWorkflowStep> Steps { get; set; }
         public Dictionary<string, object> GlobalParameters { get; set; }
     }
 
-    public class WorkflowStep
+    public class AdvancedWorkflowStep
     {
         public string StepId { get; set; }
         public string StepName { get; set; }
@@ -210,9 +210,10 @@ namespace KoreNet.API.Services
         public bool ContinueOnError { get; set; }
         public int RetryCount { get; set; }
         public TimeSpan Timeout { get; set; }
+        public List<string> Dependencies { get; set; } = new();
     }
 
-    public class WorkflowExecution
+    public class AdvancedWorkflowExecution
     {
         public string ExecutionId { get; set; }
         public string WorkflowId { get; set; }
@@ -236,7 +237,7 @@ namespace KoreNet.API.Services
         public Dictionary<string, object> Output { get; set; }
     }
 
-    public class OrchestrationResult
+    public class AdvancedOrchestrationResult
     {
         public bool Success { get; set; }
         public string ExecutionId { get; set; }
@@ -246,7 +247,7 @@ namespace KoreNet.API.Services
         public double Duration { get; set; }
     }
 
-    public class WorkflowStatus
+    public class AdvancedWorkflowStatus
     {
         public bool Found { get; set; }
         public string ExecutionId { get; set; }
