@@ -4,6 +4,7 @@ using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Prometheus;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 
