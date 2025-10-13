@@ -54,6 +54,11 @@ try:
 except ImportError:
     from military_orchestrator import MilitaryOrchestrator
 
+try:
+    from .comprehensive_orchestrator import ComprehensiveOrchestrator
+except ImportError:
+    from comprehensive_orchestrator import ComprehensiveOrchestrator
+
 __version__ = "2.0.5"
 __all__ = [
     "StripeEnvironmentDiagnostic",
@@ -62,5 +67,6 @@ __all__ = [
     "EnterpriseOrchestrator",
     "ExpertiseLevel",
     "MilitarySecurityModule",
-    "MilitaryOrchestrator"
+    "MilitaryOrchestrator",
+    "ComprehensiveOrchestrator"
 ]
