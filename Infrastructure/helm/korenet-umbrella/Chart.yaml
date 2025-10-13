@@ -1,72 +1,97 @@
 apiVersion: v2
 name: korenet-umbrella
+description: KoreNet Production Platform - All Workloads v7.7.7
 version: 7.7.7
 appVersion: "7.7.7"
 dependencies:
-  - name: cardprocessor
+  - name: common.fabric
     version: 7.7.7
-    repository: "file://./charts/cardprocessor"
-    condition: cardprocessor.enabled
-  - name: cardtokenvault
-    version: 7.7.7
-    repository: "file://./charts/cardtokenvault"
-    condition: cardtokenvault.enabled
-  - name: escrow
-    version: 7.7.7
-    repository: "file://./charts/escrow"
-    condition: escrow.enabled
-  - name: fx
-    version: 7.7.7
-    repository: "file://./charts/fx"
-    condition: fx.enabled
+    repository: "file://./charts/common.fabric"
+    condition: common.fabric.enabled
   - name: kcsa
     version: 7.7.7
     repository: "file://./charts/kcsa"
     condition: kcsa.enabled
-  - name: korebridge
+  - name: cardprocessor
     version: 7.7.7
-    repository: "file://./charts/korebridge"
-    condition: korebridge.enabled
-  - name: koredoctor
-    version: 7.7.7
-    repository: "file://./charts/koredoctor"
-    condition: koredoctor.enabled
-  - name: koreguard
-    version: 7.7.7
-    repository: "file://./charts/koreguard"
-    condition: koreguard.enabled
-  - name: koreid
-    version: 7.7.7
-    repository: "file://./charts/koreid"
-    condition: koreid.enabled
+    repository: "file://./charts/cardprocessor"
+    condition: cardprocessor.enabled
   - name: koremesh
     version: 7.7.7
     repository: "file://./charts/koremesh"
     condition: koremesh.enabled
-  - name: korenet
+  - name: fx
     version: 7.7.7
-    repository: "file://./charts/korenet"
-    condition: korenet.enabled
+    repository: "file://./charts/fx"
+    condition: fx.enabled
+  - name: escrow
+    version: 7.7.7
+    repository: "file://./charts/escrow"
+    condition: escrow.enabled
+  - name: korechain.validators
+    version: 7.7.7
+    repository: "file://./charts/korechain.validators"
+    condition: korechain.validators.enabled
+  - name: korebridge
+    version: 7.7.7
+    repository: "file://./charts/korebridge"
+    condition: korebridge.enabled
+  - name: cardtokenvault
+    version: 7.7.7
+    repository: "file://./charts/cardtokenvault"
+    condition: cardtokenvault.enabled
+  - name: fabric.data
+    version: 7.7.7
+    repository: "file://./charts/fabric.data"
+    condition: fabric.data.enabled
+  - name: korenet.data
+    version: 7.7.7
+    repository: "file://./charts/korenet.data"
+    condition: korenet.data.enabled
+  - name: koreid
+    version: 7.7.7
+    repository: "file://./charts/koreid"
+    condition: koreid.enabled
+  - name: koredoctor
+    version: 7.7.7
+    repository: "file://./charts/koredoctor"
+    condition: koredoctor.enabled
   - name: koreoracle
     version: 7.7.7
     repository: "file://./charts/koreoracle"
     condition: koreoracle.enabled
-  - name: korepulse
-    version: 7.7.7
-    repository: "file://./charts/korepulse"
-    condition: korepulse.enabled
   - name: korerouter
     version: 7.7.7
     repository: "file://./charts/korerouter"
     condition: korerouter.enabled
-  - name: koresettlement
+  - name: koreguard
     version: 7.7.7
-    repository: "file://./charts/koresettlement"
-    condition: koresettlement.enabled
+    repository: "file://./charts/koreguard"
+    condition: koreguard.enabled
+  - name: korepulse
+    version: 7.7.7
+    repository: "file://./charts/korepulse"
+    condition: korepulse.enabled
   - name: koretunnel
     version: 7.7.7
     repository: "file://./charts/koretunnel"
     condition: koretunnel.enabled
+  - name: korevault.master
+    version: 7.7.7
+    repository: "file://./charts/korevault.master"
+    condition: korevault.master.enabled
+  - name: korenet
+    version: 7.7.7
+    repository: "file://./charts/korenet"
+    condition: korenet.enabled
+  - name: liquiditycard
+    version: 7.7.7
+    repository: "file://./charts/liquiditycard"
+    condition: liquiditycard.enabled
+  - name: koresettlement
+    version: 7.7.7
+    repository: "file://./charts/koresettlement"
+    condition: koresettlement.enabled
   - name: korevalues
     version: 7.7.7
     repository: "file://./charts/korevalues"
@@ -75,22 +100,18 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/korevaultdao"
     condition: korevaultdao.enabled
-  - name: lick
+  - name: sentinelcli
     version: 7.7.7
-    repository: "file://./charts/lick"
-    condition: lick.enabled
-  - name: liquiditycard
-    version: 7.7.7
-    repository: "file://./charts/liquiditycard"
-    condition: liquiditycard.enabled
+    repository: "file://./charts/sentinelcli"
+    condition: sentinelcli.enabled
   - name: morrison
     version: 7.7.7
     repository: "file://./charts/morrison"
     condition: morrison.enabled
-  - name: onofframp
+  - name: lick
     version: 7.7.7
-    repository: "file://./charts/onofframp"
-    condition: onofframp.enabled
+    repository: "file://./charts/lick"
+    condition: lick.enabled
   - name: stablecoin
     version: 7.7.7
     repository: "file://./charts/stablecoin"
@@ -99,15 +120,27 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/tokenization"
     condition: tokenization.enabled
+  - name: lickcli
+    version: 7.7.7
+    repository: "file://./charts/lickcli"
+    condition: lickcli.enabled
+  - name: onofframp
+    version: 7.7.7
+    repository: "file://./charts/onofframp"
+    condition: onofframp.enabled
   - name: ucc
     version: 7.7.7
     repository: "file://./charts/ucc"
     condition: ucc.enabled
-  - name: ufg
-    version: 7.7.7
-    repository: "file://./charts/ufg"
-    condition: ufg.enabled
   - name: ull
     version: 7.7.7
     repository: "file://./charts/ull"
     condition: ull.enabled
+  - name: ufg
+    version: 7.7.7
+    repository: "file://./charts/ufg"
+    condition: ufg.enabled
+  - name: cryptohostservice.module
+    version: 7.7.7
+    repository: "file://./charts/cryptohostservice.module"
+    condition: cryptohostservice.module.enabled

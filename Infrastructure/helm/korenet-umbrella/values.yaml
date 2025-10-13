@@ -1,57 +1,111 @@
 global:
   registry: korenetsacr.azurecr.io
   version: 7.7.7
-cardprocessor:
+  namespace: korenet
+  tlsSecret: korenetcloud
+  
+common.fabric:
   enabled: true
-cardtokenvault:
-  enabled: true
-escrow:
-  enabled: true
-fx:
-  enabled: true
+
 kcsa:
   enabled: true
-korebridge:
+
+cardprocessor:
   enabled: true
-koredoctor:
-  enabled: true
-koreguard:
-  enabled: true
-koreid:
-  enabled: true
+
 koremesh:
   enabled: true
-korenet:
+
+fx:
   enabled: true
+
+escrow:
+  enabled: true
+
+korechain.validators:
+  enabled: true
+
+korebridge:
+  enabled: true
+
+cardtokenvault:
+  enabled: true
+
+fabric.data:
+  enabled: true
+
+korenet.data:
+  enabled: true
+
+koreid:
+  enabled: true
+
+koredoctor:
+  enabled: true
+
 koreoracle:
   enabled: true
-korepulse:
-  enabled: true
+
 korerouter:
   enabled: true
-koresettlement:
+
+koreguard:
   enabled: true
+
+korepulse:
+  enabled: true
+
 koretunnel:
   enabled: true
-korevalues:
+
+korevault.master:
   enabled: true
-korevaultdao:
+
+korenet:
   enabled: true
-lick:
-  enabled: true
+
 liquiditycard:
   enabled: true
+
+koresettlement:
+  enabled: true
+
+korevalues:
+  enabled: true
+
+korevaultdao:
+  enabled: true
+
+sentinelcli:
+  enabled: true
+
 morrison:
   enabled: true
-onofframp:
+
+lick:
   enabled: true
+
 stablecoin:
   enabled: true
+
 tokenization:
   enabled: true
+
+lickcli:
+  enabled: true
+
+onofframp:
+  enabled: true
+
 ucc:
   enabled: true
-ufg:
-  enabled: true
+
 ull:
   enabled: true
+
+ufg:
+  enabled: true
+
+cryptohostservice.module:
+  enabled: true
+
