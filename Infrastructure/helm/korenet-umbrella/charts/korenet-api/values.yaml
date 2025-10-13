@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: Always
-  tag: "7.7.7"
+  tag: "7.7.8"
 
 imagePullSecrets: []
 nameOverride: ""
@@ -33,7 +33,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 8081
+  targetPort: 8080
 
 ingress:
   enabled: true
@@ -109,8 +109,56 @@ affinity: {}
 env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
+  - name: Orchestration__Cards__EnableValidation
+    value: "true"
+  - name: Orchestration__Cards__EnableCompliance
+    value: "true"
+  - name: Orchestration__Cards__EnableMonitoring
+    value: "true"
+  - name: Orchestration__Cards__EnableNotifications
+    value: "true"
+  - name: Orchestration__Payments__EnableValidation
+    value: "true"
+  - name: Orchestration__Payments__EnableCompliance
+    value: "true"
+  - name: Orchestration__Payments__EnableMonitoring
+    value: "true"
+  - name: Orchestration__Payments__EnableNotifications
+    value: "true"
+  - name: Orchestration__Payments__ApprovalWorkflowEnabled
+    value: "true"
+  - name: Orchestration__Vaults__EnableValidation
+    value: "true"
+  - name: Orchestration__Vaults__EnableCompliance
+    value: "true"
+  - name: Orchestration__Vaults__EnableMonitoring
+    value: "true"
+  - name: Orchestration__Vaults__EnableNotifications
+    value: "true"
+  - name: Orchestration__Blockchain__EnableMonitoring
+    value: "true"
+  - name: Orchestration__Blockchain__EnableNotifications
+    value: "true"
+  - name: Orchestration__Blockchain__RecordAllOperations
+    value: "true"
+  - name: Notifications__EnableThreeTierFailover
+    value: "true"
+  - name: Monitoring__Prometheus__Enabled
+    value: "true"
+  - name: Monitoring__Prometheus__MetricsEndpoint
+    value: "/metrics"
+  - name: Validation__CrossModule__Enabled
+    value: "true"
+  - name: Validation__CrossModule__ValidateKoreIds
+    value: "true"
+  - name: Validation__CrossModule__ValidateBalances
+    value: "true"
+  - name: Validation__CrossModule__ValidateLimits
+    value: "true"
+  - name: Validation__CrossModule__ValidateCompliance
+    value: "true"
   - name: ASPNETCORE_URLS
-    value: "http://0.0.0.0:8081"
+    value: "http://0.0.0.0:8080"
   - name: JWT__Issuer
     value: "korenet.cloud"
   - name: JWT__Audience
@@ -172,7 +220,7 @@ secretRefs:
 livenessProbe:
   httpGet:
     path: /health/live
-    port: 8081
+    port: 8080
   initialDelaySeconds: 15
   periodSeconds: 10
   timeoutSeconds: 5
@@ -181,7 +229,7 @@ livenessProbe:
 readinessProbe:
   httpGet:
     path: /health/ready
-    port: 8081
+    port: 8080
   initialDelaySeconds: 3
   periodSeconds: 5
   timeoutSeconds: 3
@@ -200,7 +248,7 @@ sentinel:
 metrics:
   enabled: true
   path: "/metrics"
-  port: 9090
+  port: 8080
 
 
 networkPolicy:
