@@ -106,6 +106,12 @@ env:
     value: "true"
   - name: AuditTrail__LogLevel
     value: "INFO"
+metrics:
+  enabled: true
+  port: 9090
+  path: /metrics
+
+
 
 
 livenessProbe:
