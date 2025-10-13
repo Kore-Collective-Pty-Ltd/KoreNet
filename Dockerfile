@@ -19,7 +19,10 @@ COPY README.md /app/README.md
 # Install Python dependencies
 RUN pip install --no-cache-dir \
     requests \
-    aiohttp
+    aiohttp \
+    fastapi \
+    uvicorn[standard] \
+    pydantic
 
 # Create necessary directories
 RUN mkdir -p /app/logs /app/metrics /app/state /app/deployments
@@ -39,5 +42,5 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
 # Expose port for API (if needed in future)
 EXPOSE 8080
 
-# Default command
-CMD ["python3", "/app/koreops", "test"]
+# Default command - Start API server
+CMD ["python3", "-m", "uvicorn", "core.koreops_api:app", "--host", "0.0.0.0", "--port", "8080"]
