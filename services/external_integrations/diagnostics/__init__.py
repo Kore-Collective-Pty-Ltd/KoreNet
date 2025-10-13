@@ -33,9 +33,22 @@ except ImportError:
         PaymentProcessorDiagnostics
     )
 
-__version__ = "1.0.0"
+try:
+    from .enterprise_orchestrator import (
+        EnterpriseOrchestrator,
+        ExpertiseLevel
+    )
+except ImportError:
+    from enterprise_orchestrator import (
+        EnterpriseOrchestrator,
+        ExpertiseLevel
+    )
+
+__version__ = "2.0.5"
 __all__ = [
     "StripeEnvironmentDiagnostic",
     "run_full_diagnostic_workflow",
-    "PaymentProcessorDiagnostics"
+    "PaymentProcessorDiagnostics",
+    "EnterpriseOrchestrator",
+    "ExpertiseLevel"
 ]
