@@ -355,6 +355,8 @@ builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, Kore
 builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdDisplayService>();
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IEmailSendingService, KoreNet.API.Services.EmailSendingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWorldExpertFeaturesService, KoreNet.API.Services.WorldExpertFeaturesService>();
+builder.Services.AddScoped<KoreNet.API.Services.IEnterpriseFeatureService, KoreNet.API.Services.EnterpriseFeatureService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
