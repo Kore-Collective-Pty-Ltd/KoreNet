@@ -156,7 +156,7 @@ namespace Common.Fabric.Services
             return KoreIdType.Unknown;
         }
 
-        private string GenerateKoreIdDisplay(string currentIdType, string parentKoreId = null, string currency = "USD")
+        private string GenerateKoreIdDisplay(string currentIdType, string? parentKoreId = null, string currency = "USD")
         {
             var utcNow = DateTime.UtcNow;
             var datePrefix = utcNow.ToString("ddMMyy");
