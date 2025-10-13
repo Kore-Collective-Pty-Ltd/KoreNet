@@ -28,6 +28,7 @@ using System.Net.Http;
 using System.Linq;
 using Common.Fabric.KoreChain;
 using System;
+using Prometheus;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -267,6 +268,24 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
+builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
+
+builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
+builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
+builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
+builder.Services.AddScoped<IBlockchainOrchestrationService, BlockchainOrchestrationService>();
+
+builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrchestrationService>();
+builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
+builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
+
+builder.Services.AddScoped<IAITransactionIntelligenceService, AITransactionIntelligenceService>();
+builder.Services.AddScoped<ISystemHealthMonitoringService, SystemHealthMonitoringService>();
+builder.Services.AddScoped<IWebSocketIntegrationService, WebSocketIntegrationService>();
+builder.Services.AddScoped<IMultiBankOrchestrationService, MultiBankOrchestrationService>();
+builder.Services.AddScoped<IWorkflowEngineService, WorkflowEngineService>();
+builder.Services.AddScoped<IServiceMeshService, ServiceMeshService>();
+
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
@@ -724,10 +743,13 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseHttpMetrics();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
+app.MapMetrics("/metrics");
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
@@ -839,3 +861,4 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 app.Run();
 
 public partial class Program { }
+// Trigger rebuild with all 7 new controllers included

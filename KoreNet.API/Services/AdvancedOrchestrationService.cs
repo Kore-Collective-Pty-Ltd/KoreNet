@@ -1,173 +1,258 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
 {
     public interface IAdvancedOrchestrationService
     {
-        Task<OrchestrationResult> OrchestrateCrossModuleOperationAsync(OrchestrationRequest request);
-        Task<List<ModuleStatus>> GetModuleHealthStatusAsync();
-        Task<bool> ValidateModuleCompatibilityAsync(string sourceModule, string targetModule);
+        Task<OrchestrationResult> ExecuteComplexWorkflowAsync(WorkflowDefinition workflow);
+        Task<bool> ValidateWorkflowAsync(WorkflowDefinition workflow);
+        Task<WorkflowStatus> GetWorkflowStatusAsync(string workflowId);
+        Task<List<WorkflowExecution>> GetWorkflowHistoryAsync(string workflowId, int limit = 100);
     }
 
     public class AdvancedOrchestrationService : IAdvancedOrchestrationService
     {
         private readonly ILogger<AdvancedOrchestrationService> _logger;
-        private readonly IEnhancementsService _enhancementsService;
-        private readonly IValidationService _validationService;
-        private readonly IMonitoringService _monitoringService;
+        private readonly IValidationMonitoringService _validationService;
         private readonly ICrossModuleIntegrationService _crossModuleService;
+        private readonly Dictionary<string, WorkflowExecution> _workflowExecutions = new();
 
         public AdvancedOrchestrationService(
             ILogger<AdvancedOrchestrationService> logger,
-            IEnhancementsService enhancementsService,
-            IValidationService validationService,
-            IMonitoringService monitoringService,
+            IValidationMonitoringService validationService,
             ICrossModuleIntegrationService crossModuleService)
         {
             _logger = logger;
-            _enhancementsService = enhancementsService;
             _validationService = validationService;
-            _monitoringService = monitoringService;
             _crossModuleService = crossModuleService;
         }
 
-        public async Task<OrchestrationResult> OrchestrateCrossModuleOperationAsync(OrchestrationRequest request)
+        public async Task<OrchestrationResult> ExecuteComplexWorkflowAsync(WorkflowDefinition workflow)
         {
-            _logger.LogInformation("Starting orchestration for operation: {OperationType}", request.OperationType);
+            var executionId = $"EXEC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+            _logger.LogInformation($"Starting workflow execution: {executionId}");
 
-            var result = new OrchestrationResult
+            var execution = new WorkflowExecution
             {
-                OperationId = Guid.NewGuid().ToString(),
+                ExecutionId = executionId,
+                WorkflowId = workflow.WorkflowId,
                 StartTime = DateTime.UtcNow,
-                Steps = new List<OrchestrationStep>()
+                Status = "running",
+                Steps = new List<StepExecution>()
+            };
+
+            _workflowExecutions[executionId] = execution;
+
+            try
+            {
+                var isValid = await ValidateWorkflowAsync(workflow);
+                if (!isValid)
+                {
+                    execution.Status = "failed";
+                    execution.Error = "Workflow validation failed";
+                    return new OrchestrationResult { Success = false, ExecutionId = executionId, Error = "Validation failed" };
+                }
+
+                foreach (var step in workflow.Steps)
+                {
+                    var stepExecution = await ExecuteWorkflowStepAsync(step, execution);
+                    execution.Steps.Add(stepExecution);
+
+                    if (!stepExecution.Success && !step.ContinueOnError)
+                    {
+                        execution.Status = "failed";
+                        execution.Error = $"Step {step.StepId} failed: {stepExecution.Error}";
+                        break;
+                    }
+                }
+
+                if (execution.Status != "failed")
+                {
+                    execution.Status = "completed";
+                }
+
+                execution.EndTime = DateTime.UtcNow;
+                execution.Duration = (execution.EndTime.Value - execution.StartTime).TotalSeconds;
+
+                return new OrchestrationResult
+                {
+                    Success = execution.Status == "completed",
+                    ExecutionId = executionId,
+                    CompletedSteps = execution.Steps.Count(s => s.Success),
+                    TotalSteps = workflow.Steps.Count,
+                    Duration = execution.Duration
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Workflow execution failed: {executionId}");
+                execution.Status = "failed";
+                execution.Error = ex.Message;
+                return new OrchestrationResult { Success = false, ExecutionId = executionId, Error = ex.Message };
+            }
+        }
+
+        private async Task<StepExecution> ExecuteWorkflowStepAsync(WorkflowStep step, WorkflowExecution execution)
+        {
+            var stepExecution = new StepExecution
+            {
+                StepId = step.StepId,
+                StepName = step.StepName,
+                StartTime = DateTime.UtcNow
             };
 
             try
             {
-                var validationResult = await _validationService.ValidateRequestAsync(request);
-                if (!validationResult.IsValid)
+                _logger.LogInformation($"Executing step: {step.StepName}");
+
+                switch (step.StepType)
                 {
-                    result.Status = "Failed";
-                    result.Errors = validationResult.Errors;
-                    return result;
+                    case "validation":
+                        await _validationService.ValidateEntityAsync(step.Parameters);
+                        break;
+                    case "integration":
+                        await _crossModuleService.ExecuteModuleOperationAsync(
+                            step.Parameters["module"]?.ToString(),
+                            step.Parameters["operation"]?.ToString(),
+                            step.Parameters);
+                        break;
+                    case "orchestration":
+                        var nestedWorkflow = step.Parameters["workflow"] as WorkflowDefinition;
+                        if (nestedWorkflow != null)
+                        {
+                            await ExecuteComplexWorkflowAsync(nestedWorkflow);
+                        }
+                        break;
                 }
 
-                await _monitoringService.RecordMetricAsync("orchestration.started", 1);
-
-                var enhancement = await _enhancementsService.ApplyEnhancementsAsync(request);
-                result.Steps.Add(new OrchestrationStep
-                {
-                    Name = "Enhancement",
-                    Status = "Completed",
-                    Duration = enhancement.Duration
-                });
-
-                var integrationResult = await _crossModuleService.ExecuteIntegrationAsync(request);
-                result.Steps.Add(new OrchestrationStep
-                {
-                    Name = "CrossModuleIntegration",
-                    Status = integrationResult.Success ? "Completed" : "Failed",
-                    Duration = integrationResult.Duration
-                });
-
-                await _monitoringService.RecordMetricAsync("orchestration.completed", 1);
-
-                result.Status = "Success";
-                result.EndTime = DateTime.UtcNow;
-                result.Data = integrationResult.Data;
-
-                _logger.LogInformation("Orchestration completed successfully: {OperationId}", result.OperationId);
+                stepExecution.Success = true;
+                stepExecution.EndTime = DateTime.UtcNow;
+                stepExecution.Duration = (stepExecution.EndTime.Value - stepExecution.StartTime).TotalSeconds;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Orchestration failed: {OperationId}", result.OperationId);
-                result.Status = "Failed";
-                result.Errors = new List<string> { ex.Message };
-                await _monitoringService.RecordMetricAsync("orchestration.failed", 1);
+                _logger.LogError(ex, $"Step execution failed: {step.StepName}");
+                stepExecution.Success = false;
+                stepExecution.Error = ex.Message;
+                stepExecution.EndTime = DateTime.UtcNow;
             }
 
-            return result;
+            return stepExecution;
         }
 
-        public async Task<List<ModuleStatus>> GetModuleHealthStatusAsync()
+        public async Task<bool> ValidateWorkflowAsync(WorkflowDefinition workflow)
         {
-            var modules = new List<string>
-            {
-                "KoreVault", "KoreID", "KorePulse", "KoreValues", "Fabric", 
-                "Settlement", "Treasury", "Payments", "Blockchain", "Monitoring"
-            };
+            if (string.IsNullOrEmpty(workflow.WorkflowId))
+                return false;
 
-            var statuses = new List<ModuleStatus>();
+            if (workflow.Steps == null || !workflow.Steps.Any())
+                return false;
 
-            foreach (var module in modules)
+            foreach (var step in workflow.Steps)
             {
-                var status = await _monitoringService.GetModuleHealthAsync(module);
-                statuses.Add(new ModuleStatus
-                {
-                    ModuleName = module,
-                    IsHealthy = status.IsHealthy,
-                    LastCheckTime = DateTime.UtcNow,
-                    Metrics = status.Metrics
-                });
+                if (string.IsNullOrEmpty(step.StepId) || string.IsNullOrEmpty(step.StepType))
+                    return false;
             }
 
-            return statuses;
+            return await Task.FromResult(true);
         }
 
-        public async Task<bool> ValidateModuleCompatibilityAsync(string sourceModule, string targetModule)
+        public async Task<WorkflowStatus> GetWorkflowStatusAsync(string workflowId)
         {
-            var compatibilityMatrix = new Dictionary<string, List<string>>
+            var execution = _workflowExecutions.Values.FirstOrDefault(e => e.WorkflowId == workflowId);
+            
+            if (execution == null)
             {
-                { "KoreVault", new List<string> { "Settlement", "Treasury", "Payments", "Blockchain" } },
-                { "Settlement", new List<string> { "Treasury", "KoreVault", "Payments" } },
-                { "Payments", new List<string> { "Settlement", "KoreVault", "Treasury", "Blockchain" } },
-                { "Blockchain", new List<string> { "Payments", "KoreVault", "Settlement" } }
-            };
-
-            if (compatibilityMatrix.ContainsKey(sourceModule))
-            {
-                return await Task.FromResult(compatibilityMatrix[sourceModule].Contains(targetModule));
+                return new WorkflowStatus { Found = false };
             }
 
-            return await Task.FromResult(false);
+            return await Task.FromResult(new WorkflowStatus
+            {
+                Found = true,
+                ExecutionId = execution.ExecutionId,
+                Status = execution.Status,
+                CompletedSteps = execution.Steps.Count(s => s.Success),
+                TotalSteps = execution.Steps.Count,
+                Duration = execution.Duration
+            });
+        }
+
+        public async Task<List<WorkflowExecution>> GetWorkflowHistoryAsync(string workflowId, int limit = 100)
+        {
+            var executions = _workflowExecutions.Values
+                .Where(e => e.WorkflowId == workflowId)
+                .OrderByDescending(e => e.StartTime)
+                .Take(limit)
+                .ToList();
+
+            return await Task.FromResult(executions);
         }
     }
 
-    public class OrchestrationRequest
+    public class WorkflowDefinition
     {
-        public string OperationType { get; set; }
+        public string WorkflowId { get; set; }
+        public string WorkflowName { get; set; }
+        public List<WorkflowStep> Steps { get; set; }
+        public Dictionary<string, object> GlobalParameters { get; set; }
+    }
+
+    public class WorkflowStep
+    {
+        public string StepId { get; set; }
+        public string StepName { get; set; }
+        public string StepType { get; set; } // validation, integration, orchestration, monitoring
         public Dictionary<string, object> Parameters { get; set; }
-        public List<string> TargetModules { get; set; }
-        public string Priority { get; set; }
+        public bool ContinueOnError { get; set; }
+        public int RetryCount { get; set; }
+        public TimeSpan Timeout { get; set; }
+    }
+
+    public class WorkflowExecution
+    {
+        public string ExecutionId { get; set; }
+        public string WorkflowId { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime? EndTime { get; set; }
+        public string Status { get; set; }
+        public string Error { get; set; }
+        public double Duration { get; set; }
+        public List<StepExecution> Steps { get; set; }
+    }
+
+    public class StepExecution
+    {
+        public string StepId { get; set; }
+        public string StepName { get; set; }
+        public DateTime StartTime { get; set; }
+        public DateTime? EndTime { get; set; }
+        public bool Success { get; set; }
+        public string Error { get; set; }
+        public double Duration { get; set; }
+        public Dictionary<string, object> Output { get; set; }
     }
 
     public class OrchestrationResult
     {
-        public string OperationId { get; set; }
-        public string Status { get; set; }
-        public DateTime StartTime { get; set; }
-        public DateTime? EndTime { get; set; }
-        public List<OrchestrationStep> Steps { get; set; }
-        public List<string> Errors { get; set; }
-        public Dictionary<string, object> Data { get; set; }
+        public bool Success { get; set; }
+        public string ExecutionId { get; set; }
+        public string Error { get; set; }
+        public int CompletedSteps { get; set; }
+        public int TotalSteps { get; set; }
+        public double Duration { get; set; }
     }
 
-    public class OrchestrationStep
+    public class WorkflowStatus
     {
-        public string Name { get; set; }
+        public bool Found { get; set; }
+        public string ExecutionId { get; set; }
         public string Status { get; set; }
-        public TimeSpan Duration { get; set; }
-    }
-
-    public class ModuleStatus
-    {
-        public string ModuleName { get; set; }
-        public bool IsHealthy { get; set; }
-        public DateTime LastCheckTime { get; set; }
-        public Dictionary<string, double> Metrics { get; set; }
+        public int CompletedSteps { get; set; }
+        public int TotalSteps { get; set; }
+        public double Duration { get; set; }
     }
 }
