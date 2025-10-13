@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Common.Fabric.Audit;
 using KoreNet.API.Models;
+using WiseBusinessTransferRequest = KoreNet.API.Models.WiseBusinessTransferRequest;
 
 namespace KoreNet.API.Services
 {
@@ -355,15 +356,6 @@ namespace KoreNet.API.Services
                 return new WiseBusinessTransferResult { Success = false, Error = ex.Message };
             }
         }
-    }
-
-    public class WiseBusinessTransferRequest
-    {
-        public string VaultId { get; set; } = string.Empty;
-        public decimal Amount { get; set; }
-        public string Currency { get; set; } = string.Empty;
-        public string TransactionId { get; set; } = string.Empty;
-        public string Reference { get; set; } = string.Empty;
     }
 
     public class WiseBusinessTransferResult
