@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/keymanager
+  repository: korenetsacr.azurecr.io/korenet/api
   pullPolicy: IfNotPresent
   tag: "7.7.7"
 
