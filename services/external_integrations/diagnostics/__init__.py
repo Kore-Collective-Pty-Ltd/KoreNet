@@ -44,11 +44,23 @@ except ImportError:
         ExpertiseLevel
     )
 
+try:
+    from .military_security import MilitarySecurityModule
+except ImportError:
+    from military_security import MilitarySecurityModule
+
+try:
+    from .military_orchestrator import MilitaryOrchestrator
+except ImportError:
+    from military_orchestrator import MilitaryOrchestrator
+
 __version__ = "2.0.5"
 __all__ = [
     "StripeEnvironmentDiagnostic",
     "run_full_diagnostic_workflow",
     "PaymentProcessorDiagnostics",
     "EnterpriseOrchestrator",
-    "ExpertiseLevel"
+    "ExpertiseLevel",
+    "MilitarySecurityModule",
+    "MilitaryOrchestrator"
 ]
