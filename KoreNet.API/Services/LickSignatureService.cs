@@ -1,30 +1,42 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
-namespace KoreNet.Services
+namespace KoreNet.API.Services
 {
     public interface ILickSignatureService
     {
         Task<bool> VerifyLickSignature(string signature, string authorizedBy);
         Task<string> GenerateLickSignature(string data, string authorizedBy);
         bool IsValidLickSignature(string signature);
+        Task<Dictionary<string, string>> GenerateBatchLickSignatures(Dictionary<string, string> dataItems, string authorizedBy);
+        Task<Dictionary<string, bool>> ValidateBatchLickSignatures(Dictionary<string, string> signatures, string authorizedBy);
+        Task<LickSignatureLifecycle> ManageSignatureLifecycle(string operationId, string data, string authorizedBy);
     }
 
     public class LickSignatureService : ILickSignatureService
     {
         private readonly ILogger<LickSignatureService> _logger;
+        private readonly ISentinelTracerService _tracerService;
+        private readonly HashSet<string> _usedSignatures = new HashSet<string>();
         private const string GENERAL_BENJII_KEY = "GENERAL_BENJII_LICK_AUTH_2025";
+        private const int MAX_SIGNATURE_AGE_HOURS = 24;
 
-        public LickSignatureService(ILogger<LickSignatureService> logger)
+        public LickSignatureService(
+            ILogger<LickSignatureService> logger,
+            ISentinelTracerService tracerService)
         {
             _logger = logger;
+            _tracerService = tracerService;
         }
 
         public async Task<bool> VerifyLickSignature(string signature, string authorizedBy)
         {
+            var operationId = Guid.NewGuid().ToString();
             try
             {
                 if (string.IsNullOrEmpty(signature) || string.IsNullOrEmpty(authorizedBy))
@@ -34,6 +46,7 @@ namespace KoreNet.Services
                 if (!authorizedBy.Equals("General Benjii", StringComparison.OrdinalIgnoreCase))
                 {
                     _logger.LogWarning($"LICK signature verification failed: Not authorized by General Benjii. Provided: {authorizedBy}");
+                    await _tracerService.TraceSignatureValidation(operationId, "LickSignatureService", false);
                     return false;
                 }
 
@@ -41,6 +54,14 @@ namespace KoreNet.Services
                 if (!IsValidLickSignature(signature))
                 {
                     _logger.LogWarning("LICK signature verification failed: Invalid signature format");
+                    await _tracerService.TraceSignatureValidation(operationId, "LickSignatureService", false);
+                    return false;
+                }
+
+                if (_usedSignatures.Contains(signature))
+                {
+                    _logger.LogWarning("LICK signature verification failed: Signature already used (replay attack detected)");
+                    await _tracerService.TraceSignatureValidation(operationId, "LickSignatureService", false);
                     return false;
                 }
 
@@ -48,21 +69,27 @@ namespace KoreNet.Services
                 if (!IsSignatureTimestampValid(signature))
                 {
                     _logger.LogWarning("LICK signature verification failed: Signature timestamp expired");
+                    await _tracerService.TraceSignatureValidation(operationId, "LickSignatureService", false);
                     return false;
                 }
 
+                _usedSignatures.Add(signature);
+
                 _logger.LogInformation($"LICK signature verified successfully for {authorizedBy}");
+                await _tracerService.TraceSignatureValidation(operationId, "LickSignatureService", true);
                 return true;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error verifying LICK signature");
+                await _tracerService.TraceSignatureValidation(operationId, "LickSignatureService", false);
                 return false;
             }
         }
 
         public async Task<string> GenerateLickSignature(string data, string authorizedBy)
         {
+            var operationId = Guid.NewGuid().ToString();
             try
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -74,6 +101,8 @@ namespace KoreNet.Services
                     var signature = $"LICK_{Convert.ToBase64String(hashBytes)}_{timestamp}";
                     
                     _logger.LogInformation($"Generated LICK signature for {authorizedBy}");
+                    await _tracerService.TraceSignatureGeneration(operationId, "LickSignatureService", authorizedBy);
+                    
                     return signature;
                 }
             }
@@ -125,14 +154,65 @@ namespace KoreNet.Services
                 var signatureTime = DateTimeOffset.FromUnixTimeSeconds(timestamp);
                 var currentTime = DateTimeOffset.UtcNow;
                 
-                // Allow signatures valid for 24 hours
                 var timeDifference = currentTime - signatureTime;
-                return timeDifference.TotalHours <= 24;
+                return timeDifference.TotalHours <= MAX_SIGNATURE_AGE_HOURS;
             }
             catch
             {
                 return false;
             }
         }
+
+        public async Task<Dictionary<string, string>> GenerateBatchLickSignatures(
+            Dictionary<string, string> dataItems, 
+            string authorizedBy)
+        {
+            var signatures = new Dictionary<string, string>();
+            foreach (var item in dataItems)
+            {
+                var signature = await GenerateLickSignature(item.Value, authorizedBy);
+                signatures[item.Key] = signature;
+            }
+            return signatures;
+        }
+
+        public async Task<Dictionary<string, bool>> ValidateBatchLickSignatures(
+            Dictionary<string, string> signatures, 
+            string authorizedBy)
+        {
+            var results = new Dictionary<string, bool>();
+            foreach (var sig in signatures)
+            {
+                var isValid = await VerifyLickSignature(sig.Value, authorizedBy);
+                results[sig.Key] = isValid;
+            }
+            return results;
+        }
+
+        public async Task<LickSignatureLifecycle> ManageSignatureLifecycle(
+            string operationId, 
+            string data, 
+            string authorizedBy)
+        {
+            var lifecycle = new LickSignatureLifecycle
+            {
+                OperationId = operationId,
+                GeneratedAt = DateTime.UtcNow,
+                Signature = await GenerateLickSignature(data, authorizedBy),
+                Status = "Active"
+            };
+            _logger.LogInformation($"LICK signature lifecycle created for operation {operationId}");
+            return lifecycle;
+        }
+    }
+
+    public class LickSignatureLifecycle
+    {
+        public string OperationId { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+        public string Signature { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime? ValidatedAt { get; set; }
+        public DateTime? ExpiredAt { get; set; }
     }
 }
