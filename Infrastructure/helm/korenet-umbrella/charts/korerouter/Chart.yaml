@@ -1,4 +1,5 @@
 apiVersion: v2
 name: korerouter
+description: KoreNet korerouter service
 version: 7.7.7
 appVersion: "7.7.7"
