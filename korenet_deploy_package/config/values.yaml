@@ -2474,7 +2474,7 @@ stripe-webhook:
 
         paths:
 
-          - path: /api/v1/webhooks/stripe-vault
+          - path: /api/v1/webhooks/stripe-payment-webhook
 
             pathType: Prefix
 
@@ -2482,7 +2482,7 @@ stripe-webhook:
 
         paths:
 
-          - path: /api/v1/webhooks/stripe-vault
+          - path: /api/v1/webhooks/stripe-payment-webhook
 
             pathType: Prefix
 
