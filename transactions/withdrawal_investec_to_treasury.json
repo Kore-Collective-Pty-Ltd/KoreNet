@@ -1,0 +1,16 @@
+{
+  "transaction": {
+    "koreId": "KORE-TXN-INVESTEC-TREASURY-20250926-001",
+    "uetR": "UETR-INVESTEC-TREASURY-20250926-001",
+  "amount": "7700000000000",
+    "currency": "USD",
+    "source": {
+      "account": "INFINITY-INVESTEC-ACCOUNT-NUMBER",
+      "bank": "Investec Bank Limited"
+    },
+    "destination": {
+      "vaultId": "TREASURY-VAULT-ID",
+      "pid": "TREASURY-VAULT-PID"
+    }
+  }
+}
