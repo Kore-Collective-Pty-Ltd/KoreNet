@@ -121,18 +121,61 @@ global:
     lickConfiguration:
       keySize: 4096
       hardwareProtected: true
-
-  korenetApi:
-    fipsCompliance: "140-3"
-
-  auditConfiguration:
-    enableBlockchainAnchoring: true
-    auditRetentionDays: 2555
-    merkleTreeDepth: 16
-    blockchainNetwork: "EthereumMainnet"
+      fipsCompliance: "140-3"
+    auditConfiguration:
+      enableBlockchainAnchoring: true
+      auditRetentionDays: 2555
+      merkleTreeDepth: 16
+      blockchainNetwork: "EthereumMainnet"
 
   controlcenter:
     authToken: ""
+
+postgresql:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/postgresql
+    tag: "15"
+    pullPolicy: IfNotPresent
+  auth:
+    username: korenet
+    database: korenet_fabric
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: managed-premium
+
+rabbitmq:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/rabbitmq
+    tag: "3.13"
+    pullPolicy: IfNotPresent
+  auth:
+    username: korenet
+    password: korenet-prod-rabbitmq
+  persistence:
+    enabled: true
+    size: 8Gi
+    storageClass: managed-premium
+
+redis:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/redis
+    tag: "7.2"
+    pullPolicy: IfNotPresent
+  auth:
+    password: redis-password
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+      storageClass: managed-premium
 
 korenet-api:
   enabled: true
@@ -1066,6 +1109,70 @@ stripehook:
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
 
+lick:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/lick
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  enterpriseFeatures:
+    enabled: true
+    configMap: lick-enterprise-features-config
+  monitoring:
+    prometheus: true
+    grafana: true
+    jaeger: true
+  service:
+    type: ClusterIP
+    port: 8081
+    targetPort: 8081
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    hosts:
+      - host: lick.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - lick.korenet.cloud
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:8081"
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8081
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 8081
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
 # UFG Gateway Patch v3 - All 11 Modules
 ufg:
   enabled: true
@@ -1132,3 +1239,51 @@ kcsa:
   image:
     tag: "7.7.7"
   replicaCount: 3
+
+charts:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+compliance:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+docs:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+flashloan:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+flashmint:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+governance:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+keymanager:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+korehq:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
