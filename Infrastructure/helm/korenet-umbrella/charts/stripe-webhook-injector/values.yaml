@@ -1,0 +1,135 @@
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/stripe-webhook-injector
+  pullPolicy: IfNotPresent
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: false
+  name: "korenet-deploy"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/metrics"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  annotations: {}
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: stripe-injector.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - stripe-injector.korenet.cloud
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  - name: AZURE_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: azure-sp-credentials
+        key: clientId
+        optional: true
+  - name: AZURE_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: azure-sp-credentials
+        key: clientSecret
+        optional: true
+  - name: AZURE_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: azure-sp-credentials
+        key: tenantId
+        optional: true
+  - name: AZURE_SUBSCRIPTION_ID
+    valueFrom:
+      secretKeyRef:
+        name: azure-sp-credentials
+        key: subscriptionId
+        optional: true
+  - name: AZURE_KEY_VAULT_NAME
+    value: "koreconfigsa"
+  - name: KORENET_API_URL
+    value: "https://api.korenet.cloud/api/v1"
+  - name: PYTHONUNBUFFERED
+    value: "1"
+
+config:
+  configPath: "/config/stripe_korevault_integration.json"
+  deploymentMode: "automatic"
+  environments:
+    - sandbox
+    - staging
+    - production
+
+cronJob:
+  enabled: true
+  schedule: "0 */6 * * *"  # Every 6 hours
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+
+monitoring:
+  enabled: true
+  slackWebhook: "https://hooks.slack.com/triggers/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"
+
+healthCheck:
+  enabled: true
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  successThreshold: 1
+  failureThreshold: 3
