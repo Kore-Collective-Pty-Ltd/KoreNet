@@ -95,6 +95,7 @@ env:
   - name: Orchestration__MaxConcurrent
     value: "10"
   - name: Orchestration__TimeoutSeconds
+    value: "300"
   - name: Monitoring__PrometheusEnabled
     value: "true"
   - name: Monitoring__MetricsPath
@@ -119,8 +120,6 @@ env:
     value: "true"
   - name: Notifications__MaxRetryAttempts
     value: "3"
-
-    value: "300"
 
 livenessProbe:
   httpGet:
