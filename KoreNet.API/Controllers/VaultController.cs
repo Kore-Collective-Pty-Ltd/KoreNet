@@ -43,6 +43,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("{vaultId}/update")]
+        [AllowAnonymous]
         public async Task<IActionResult> UpdateBalance(string vaultId, [FromBody] UpdateBalanceRequest request)
         {
             try
