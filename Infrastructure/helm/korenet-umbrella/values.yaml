@@ -121,18 +121,61 @@ global:
     lickConfiguration:
       keySize: 4096
       hardwareProtected: true
-
-  korenetApi:
-    fipsCompliance: "140-3"
-
-  auditConfiguration:
-    enableBlockchainAnchoring: true
-    auditRetentionDays: 2555
-    merkleTreeDepth: 16
-    blockchainNetwork: "EthereumMainnet"
+      fipsCompliance: "140-3"
+    auditConfiguration:
+      enableBlockchainAnchoring: true
+      auditRetentionDays: 2555
+      merkleTreeDepth: 16
+      blockchainNetwork: "EthereumMainnet"
 
   controlcenter:
     authToken: ""
+
+postgresql:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/postgresql
+    tag: "15"
+    pullPolicy: IfNotPresent
+  auth:
+    username: korenet
+    database: korenet_fabric
+  primary:
+    persistence:
+      enabled: true
+      size: 10Gi
+      storageClass: managed-premium
+
+rabbitmq:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/rabbitmq
+    tag: "3.13"
+    pullPolicy: IfNotPresent
+  auth:
+    username: korenet
+    password: korenet-prod-rabbitmq
+  persistence:
+    enabled: true
+    size: 8Gi
+    storageClass: managed-premium
+
+redis:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnami/redis
+    tag: "7.2"
+    pullPolicy: IfNotPresent
+  auth:
+    password: redis-password
+  master:
+    persistence:
+      enabled: true
+      size: 8Gi
+      storageClass: managed-premium
 
 korenet-api:
   enabled: true
@@ -1132,3 +1175,51 @@ kcsa:
   image:
     tag: "7.7.7"
   replicaCount: 3
+
+charts:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+compliance:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+docs:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+flashloan:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+flashmint:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+governance:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+keymanager:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
+
+korehq:
+  enabled: true
+  image:
+    tag: "7.7.7"
+  replicaCount: 2
