@@ -80,3 +80,26 @@ namespace KoreNet.API.Models
         public string Role { get; set; }
     }
 }
+
+    public class WorldExpertResult
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; }
+        public string AnalysisType { get; set; }
+        public List<string> Insights { get; set; }
+        public Dictionary<string, object> Recommendations { get; set; }
+        public Dictionary<string, object> Data { get; set; }
+        public DateTime Timestamp { get; set; }
+    }
+
+    public class EnterpriseFeatureResult
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; }
+        public string FeatureType { get; set; }
+        public List<string> AppliedFeatures { get; set; }
+        public Dictionary<string, object> Metrics { get; set; }
+        public Dictionary<string, object> Configuration { get; set; }
+        public DateTime Timestamp { get; set; }
+    }
+}
