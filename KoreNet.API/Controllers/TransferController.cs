@@ -2078,6 +2078,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpPost("fnb-from-vault")]
+        [AllowAnonymous]
         public async Task<IActionResult> FnbFromVaultTransfer([FromBody] Models.FnbFromVaultTransferRequest request)
         {
             try

@@ -358,7 +358,7 @@ namespace KoreNet.API.Handlers
                 timestamp = DateTime.UtcNow
             });
 
-            var result = await _blockchainService.CreateSpectrocoinErc20TransferAsync("USDT", amount, toAddress);
+            var result = await _blockchainService.CreateDirectUsdtErc20TransferAsync(amount, toAddress);
 
             if (!result.Success)
             {
@@ -2080,7 +2080,7 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
 
-                var wiseRequest = new Services.WiseBusinessTransferRequest
+                var wiseRequest = new WiseBusinessTransferRequest
                 {
                     VaultId = request.VaultId,
                     Amount = request.Amount,
