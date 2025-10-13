@@ -313,6 +313,26 @@ class KoreNetCLI:
         else:
             logger.error("❌ Final verification failed")
             return False
+    
+    def vault_create(self, vault_id: str, owner_id: str, initial_balance: float = 0, 
+                     currency: str = "EUR", vault_type: str = "standard") -> bool:
+        """Create a new vault"""
+        logger.info(f"[VAULT] Creating vault {vault_id}...")
+        
+        data = {
+            "ownerId": owner_id,
+            "initialBalance": initial_balance
+        }
+        
+        success, result = self._api_call("Vault/paylockx", data)
+        
+        if success:
+            created_vault_id = result.get('vaultId', 'CREATED') if result else 'CREATED'
+            logger.info(f"✅ Vault created: {created_vault_id} with balance {initial_balance}")
+            return True
+        else:
+            logger.error(f"❌ Failed to create vault")
+            return False
 
 
 def main():
@@ -363,6 +383,14 @@ def main():
     verify_parser.add_argument('all', help='Verify all systems')
     verify_parser.add_argument('--report', default='daily', help='Report type')
     
+    vault_parser = subparsers.add_parser('vault', help='Vault operations')
+    vault_parser.add_argument('create', help='Create vault')
+    vault_parser.add_argument('--vault-id', required=True, help='Vault ID')
+    vault_parser.add_argument('--owner-id', required=True, help='Owner ID')
+    vault_parser.add_argument('--balance', type=float, default=0, help='Initial balance')
+    vault_parser.add_argument('--currency', default='EUR', help='Currency (default: EUR)')
+    vault_parser.add_argument('--type', default='standard', help='Vault type')
+    
     workflow_parser = subparsers.add_parser('workflow', help='Run full workflow')
     workflow_parser.add_argument('--threshold', type=int, default=1000, help='Balance threshold')
     workflow_parser.add_argument('--invoice', default='FZX05TJI-0275', help='Invoice number')
@@ -407,6 +435,16 @@ def main():
             
         elif args.command == 'verify':
             success = cli.verify_all(args.report)
+            sys.exit(0 if success else 1)
+            
+        elif args.command == 'vault':
+            success = cli.vault_create(
+                vault_id=args.vault_id,
+                owner_id=args.owner_id,
+                initial_balance=args.balance,
+                currency=args.currency,
+                vault_type=args.type
+            )
             sys.exit(0 if success else 1)
             
         elif args.command == 'workflow':
