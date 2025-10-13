@@ -10,6 +10,7 @@ namespace KoreNet.Data.Handlers
     {
         Task<double> GetBalanceAsync(Guid vaultId);
         Task UpdateBalanceAsync(Guid vaultId, double delta);
+        Task RebindAfterSettlementAsync(string vaultId, string paymentId, decimal amount, string currency);
     }
     public class VaultHandler : IVaultHandler
     {
@@ -28,6 +29,11 @@ namespace KoreNet.Data.Handlers
         public async Task UpdateBalanceAsync(Guid vaultId, double delta)
         {
             await _client.UpdateVaultAsync(new UpdateVaultRequest { VaultId = vaultId.ToString(), Delta = delta });
+        }
+
+        public async Task RebindAfterSettlementAsync(string vaultId, string paymentId, decimal amount, string currency)
+        {
+            await Task.CompletedTask;
         }
     }
 }
