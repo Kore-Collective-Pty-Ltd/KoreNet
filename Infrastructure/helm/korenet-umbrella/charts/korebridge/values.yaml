@@ -1,83 +1,23 @@
-enabled: true
-
-replicaCount: 1
-
-image:
-  repository: korenetsacr.azurecr.io/korenet/korebridge
-  pullPolicy: Always
-  tag: "7.7.7"
-
-nameOverride: ""
-fullnameOverride: ""
-
-serviceAccount:
-  create: true
-  annotations: {}
-  name: ""
-
-podAnnotations: {}
-
-podSecurityContext:
-  fsGroup: 2000
-
-securityContext:
-  allowPrivilegeEscalation: false
-  capabilities:
-    drop:
-    - ALL
-  readOnlyRootFilesystem: true
-  runAsNonRoot: true
-  runAsUser: 1000
-  seccompProfile:
-    type: RuntimeDefault
-
-service:
-  type: ClusterIP
-  port: 80
-  targetPort: 5008
-
-ingress:
-  enabled: true
-  className: "nginx"
-  annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-  hosts:
-    - host: korebridge.korenet.cloud
-      paths:
-        - path: /
-          pathType: Prefix
-  tls:
-    - secretName: korenet-api-tls
-      hosts:
-        - korebridge.korenet.cloud
-
-resources:
-  limits:
-    cpu: 500m
-    memory: 512Mi
-  requests:
-    cpu: 250m
-    memory: 256Mi
-
-autoscaling:
-  enabled: true
-  minReplicas: 1
-  maxReplicas: 3
-  targetCPUUtilizationPercentage: 80
-
-nodeSelector: {}
-
-tolerations: []
-
-affinity: {}
-
-env:
-  - name: ASPNETCORE_ENVIRONMENT
-    value: "Production"
-  - name: ASPNETCORE_URLS
-    value: "http://+:5008"
-  - name: BLOCKCHAIN_MODE
-    value: "PRODUCTION"
+image:
+  repository: korenetsacr.azurecr.io/korebridge
+  tag: "7.7.7"
+replicaCount: 2
+service:
+  port: 80
+  grpcPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: korebridge.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - korebridge.korenet.cloud
