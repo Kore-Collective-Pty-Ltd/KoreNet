@@ -72,6 +72,30 @@ env:
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:8081"
+  - name: MessageBus__Host
+    value: "rabbitmq.korenet.svc.cluster.local"
+  - name: MessageBus__Port
+    value: "5672"
+  - name: MessageBus__Username
+    value: "korenet"
+  - name: Redis__Host
+    value: "redis-master.korenet.svc.cluster.local"
+  - name: Redis__Port
+    value: "6379"
+  - name: PolicyEngine__Enabled
+    value: "true"
+  - name: ComplianceCheck__Enabled
+    value: "true"
+  - name: AuditTrail__Enabled
+    value: "true"
+  - name: AuditTrail__LogLevel
+    value: "INFO"
+  - name: Orchestration__WorkflowEnabled
+    value: "true"
+  - name: Orchestration__MaxConcurrent
+    value: "10"
+  - name: Orchestration__TimeoutSeconds
+    value: "300"
 
 livenessProbe:
   httpGet:
@@ -90,3 +114,7 @@ readinessProbe:
   periodSeconds: 5
   timeoutSeconds: 3
   failureThreshold: 3
+metrics:
+  enabled: true
+  path: "/metrics"
+  port: 9090
