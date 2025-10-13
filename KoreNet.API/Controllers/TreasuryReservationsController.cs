@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
-    [Route("api/v1/reservations")]
+    [Route("api/v1/treasury/reservations")]
     [Authorize]
     public class TreasuryReservationsController : ControllerBase
     {
