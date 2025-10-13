@@ -79,3 +79,37 @@ env:
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:8081"
+  - name: Orchestration__WorkflowEnabled
+    value: "true"
+  - name: Orchestration__MaxConcurrent
+    value: "10"
+  - name: Orchestration__TimeoutSeconds
+    value: "300"
+  - name: Monitoring__PrometheusEnabled
+    value: "true"
+  - name: Monitoring__MetricsPath
+    value: "/metrics"
+  - name: Monitoring__ScrapeIntervalSeconds
+    value: "15"
+  - name: Validation__CrossModuleEnabled
+    value: "true"
+  - name: Validation__CheckKoreIdConsistency
+    value: "true"
+  - name: Validation__CheckBalanceLimits
+    value: "true"
+  - name: Validation__CheckComplianceRules
+    value: "true"
+  - name: Notifications__EnableThreeTierFailover
+    value: "true"
+  - name: Notifications__RabbitMQEnabled
+    value: "true"
+  - name: Notifications__RedisEnabled
+    value: "true"
+  - name: Notifications__GrpcEnabled
+    value: "true"
+  - name: Notifications__MaxRetryAttempts
+    value: "3"
+  - name: AuditTrail__Enabled
+    value: "true"
+  - name: AuditTrail__LogLevel
+    value: "INFO"
