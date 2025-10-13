@@ -28,7 +28,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
 LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "")
 
@@ -121,9 +121,9 @@ class KoreNetCLI:
         logger.info("[1/7] Checking current balance...")
         
         if vault_id:
-            success, result = self._api_call(f"vault/{vault_id}/balance", method='GET')
+            success, result = self._api_call(f"Vault/{vault_id}/balance", method='GET')
         else:
-            success, result = self._api_call("vault/balance", method='GET')
+            success, result = self._api_call("Vault/balance", method='GET')
         
         if success and result:
             balance = result.get('balance', 0)
