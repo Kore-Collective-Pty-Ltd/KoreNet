@@ -354,6 +354,13 @@ builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
 builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdDisplayService>();
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
+
+builder.Services.AddSingleton<KoreNet.API.Services.EnterpriseOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.AdvancedOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.ValidationMonitoringService>();
+builder.Services.AddScoped<KoreNet.API.Services.ExpertFeaturesService>();
+builder.Services.AddScoped<KoreNet.API.Services.EnhancementsService>();
+builder.Services.AddSingleton<KoreNet.API.Services.WorldExpertService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
