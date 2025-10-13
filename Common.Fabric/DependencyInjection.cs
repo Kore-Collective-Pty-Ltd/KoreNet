@@ -8,6 +8,7 @@ using Common.Fabric.Messaging;
 using Common.Fabric.Audit;
 using Common.Fabric.Services;
 using Common.Fabric.Compliance;
+using Common.Fabric.Extensions;
 using ConfigManager = Common.Fabric.Configuration;
 
 namespace Common.Fabric
@@ -35,6 +36,9 @@ namespace Common.Fabric
             services.AddScoped<IEscrowEngineService, EscrowEngineService>();
             services.AddScoped<IConfigMapVaultService, ConfigMapVaultService>();
             services.AddScoped<IConfigMapUpdateService, ConfigMapUpdateService>();
+
+            services.AddComprehensiveAIOrchestration(config);
+            services.AddProductionAIConfiguration(config);
 
             return services;
         }
