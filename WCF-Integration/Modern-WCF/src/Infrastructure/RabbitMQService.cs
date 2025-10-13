@@ -11,7 +11,7 @@ public class RabbitMQService : IRabbitMQService, IDisposable
     private readonly ILogger<RabbitMQService> _logger;
     private readonly IConfiguration _configuration;
     private IConnection? _connection;
-    private IChannel? _channel;
+    private IModel? _channel;
     private readonly object _lock = new();
     
     public RabbitMQService(
@@ -38,15 +38,14 @@ public class RabbitMQService : IRabbitMQService, IDisposable
                 NetworkRecoveryInterval = TimeSpan.FromSeconds(10)
             };
             
-            _connection = factory.CreateConnectionAsync().GetAwaiter().GetResult();
-            _channel = _connection.CreateChannelAsync().GetAwaiter().GetResult();
+            _connection = factory.CreateConnection();
+            _channel = _connection.CreateModel();
             
-            _channel.ExchangeDeclareAsync(
+            _channel.ExchangeDeclare(
                 exchange: "korenet.events",
                 type: ExchangeType.Topic,
                 durable: true,
-                autoDelete: false
-            ).GetAwaiter().GetResult();
+                autoDelete: false);
             
             _logger.LogInformation("RabbitMQ connection established");
         }
@@ -71,20 +70,20 @@ public class RabbitMQService : IRabbitMQService, IDisposable
                 var json = JsonSerializer.Serialize(message);
                 var body = Encoding.UTF8.GetBytes(json);
                 
-                var properties = new BasicProperties
-                {
-                    Persistent = true,
-                    ContentType = "application/json",
-                    Timestamp = new AmqpTimestamp(DateTimeOffset.UtcNow.ToUnixTimeSeconds())
-                };
+                var properties = _channel.CreateBasicProperties();
+                properties.Persistent = true;
+                properties.ContentType = "application/json";
+                properties.Timestamp = new AmqpTimestamp(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 
-                await _channel.BasicPublishAsync(
+                _channel.BasicPublish(
                     exchange: "korenet.events",
                     routingKey: routingKey,
                     mandatory: false,
                     basicProperties: properties,
                     body: body
                 );
+                
+                await Task.CompletedTask;
                 
                 _logger.LogDebug("Published message to {RoutingKey}", routingKey);
             }
@@ -110,8 +109,8 @@ public class RabbitMQService : IRabbitMQService, IDisposable
     {
         try
         {
-            _channel?.CloseAsync().GetAwaiter().GetResult();
-            _connection?.CloseAsync().GetAwaiter().GetResult();
+            _channel?.Close();
+            _connection?.Close();
             _channel?.Dispose();
             _connection?.Dispose();
         }
