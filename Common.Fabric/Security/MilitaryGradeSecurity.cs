@@ -46,12 +46,19 @@ namespace Common.Fabric.Security
                 using var aes = Aes.Create();
                 aes.KeySize = AES_KEY_SIZE;
                 aes.BlockSize = AES_BLOCK_SIZE;
-                aes.Mode = CipherMode.GCM;
-                aes.Padding = PaddingMode.None;
+                aes.Mode = CipherMode.CBC;
+                aes.Padding = PaddingMode.PKCS7;
                 aes.Key = key;
+                aes.GenerateIV();
 
                 using var encryptor = aes.CreateEncryptor();
-                return await Task.Run(() => encryptor.TransformFinalBlock(data, 0, data.Length));
+                var encrypted = await Task.Run(() => encryptor.TransformFinalBlock(data, 0, data.Length));
+                
+                var result = new byte[aes.IV.Length + encrypted.Length];
+                Buffer.BlockCopy(aes.IV, 0, result, 0, aes.IV.Length);
+                Buffer.BlockCopy(encrypted, 0, result, aes.IV.Length, encrypted.Length);
+                
+                return result;
             }
             catch (Exception ex)
             {
@@ -67,12 +74,20 @@ namespace Common.Fabric.Security
                 using var aes = Aes.Create();
                 aes.KeySize = AES_KEY_SIZE;
                 aes.BlockSize = AES_BLOCK_SIZE;
-                aes.Mode = CipherMode.GCM;
-                aes.Padding = PaddingMode.None;
+                aes.Mode = CipherMode.CBC;
+                aes.Padding = PaddingMode.PKCS7;
                 aes.Key = key;
 
+                var iv = new byte[aes.BlockSize / 8];
+                var cipherText = new byte[encryptedData.Length - iv.Length];
+                
+                Buffer.BlockCopy(encryptedData, 0, iv, 0, iv.Length);
+                Buffer.BlockCopy(encryptedData, iv.Length, cipherText, 0, cipherText.Length);
+                
+                aes.IV = iv;
+
                 using var decryptor = aes.CreateDecryptor();
-                return await Task.Run(() => decryptor.TransformFinalBlock(encryptedData, 0, encryptedData.Length));
+                return await Task.Run(() => decryptor.TransformFinalBlock(cipherText, 0, cipherText.Length));
             }
             catch (Exception ex)
             {
