@@ -96,7 +96,7 @@ namespace KoreNet.API.Services
             
             try
             {
-                _logger.LogInformation($"[BASIC] Coordinating cross-module operation {operationId} across {operations.Count} modules");
+                _logger.LogInformation("[BASIC] Coordinating cross-module operation {OperationId} across {ModuleCount} modules", operationId, operations.Count);
                 
                 var result = new LickOrchestrationResult
                 {
@@ -126,7 +126,7 @@ namespace KoreNet.API.Services
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError(ex, $"Failed to coordinate operation for module {operation.ModuleName}");
+                        _logger.LogError(ex, "Failed to coordinate operation for module {ModuleName}", operation.ModuleName);
                         result.ModuleResults[operation.ModuleName] = new LickModuleResult
                         {
                             ModuleName = operation.ModuleName,
@@ -159,7 +159,7 @@ namespace KoreNet.API.Services
                 var isValid = await _signatureService.VerifyLickSignature(sig.Value, authorizedBy);
                 if (!isValid)
                 {
-                    _logger.LogWarning($"Invalid LICK signature for module {sig.Key}");
+                    _logger.LogWarning("Invalid LICK signature for module {ModuleName}", sig.Key);
                     return false;
                 }
             }
@@ -177,7 +177,7 @@ namespace KoreNet.API.Services
             
             try
             {
-                _logger.LogInformation($"[ADVANCED] Coordinating operation {operationId} with validation, parallelism={options.EnableParallelProcessing}, retries={options.MaxRetries}");
+                _logger.LogInformation("[ADVANCED] Coordinating operation {OperationId} with validation, parallelism={Parallelism}, retries={Retries}", operationId, options.EnableParallelProcessing, options.MaxRetries);
                 
                 var validationTasks = operations.Select(op => 
                     _validationService.ValidateEntityAsync(new Dictionary<string, object>
@@ -193,7 +193,7 @@ namespace KoreNet.API.Services
                 
                 if (!allValid)
                 {
-                    _logger.LogWarning($"Pre-validation failed for operation {operationId}");
+                    _logger.LogWarning("Pre-validation failed for operation {OperationId}", operationId);
                     OperationsTotal.WithLabels("coordinate_validated", "advanced", "validation_failed").Inc();
                     return new LickOrchestrationResult
                     {
@@ -234,7 +234,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("ai_insights", "expert").NewTimer();
             
-            _logger.LogInformation($"[EXPERT] Generating AI insights for operation {operationId}");
+            _logger.LogInformation("[EXPERT] Generating AI insights for operation {OperationId}", operationId);
             
             var aiInsight = await _expertFeatures.GetAIInsightsAsync("orchestration");
             
@@ -263,7 +263,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("optimization", "expert").NewTimer();
             
-            _logger.LogInformation($"[EXPERT] Optimizing orchestration for pattern: {modulePattern}");
+            _logger.LogInformation("[EXPERT] Optimizing orchestration for pattern: {ModulePattern}", modulePattern);
             
             var optimization = await _expertFeatures.OptimizeRoutingAsync(new { pattern = modulePattern });
             
@@ -289,7 +289,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("failover", "master").NewTimer();
             
-            _logger.LogWarning($"[MASTER] Initiating disaster recovery failover from {region} to {targetRegion}");
+            _logger.LogWarning("[MASTER] Initiating disaster recovery failover from {Region} to {TargetRegion}", region, targetRegion);
             
             var result = new LickDisasterRecoveryResult
             {
@@ -310,7 +310,7 @@ namespace KoreNet.API.Services
             };
             
             await _healthMonitoring.TriggerAlertAsync("DISASTER_RECOVERY", "CRITICAL", 
-                $"Failover initiated from {region} to {targetRegion}", 
+                "Failover initiated from {Region} to {TargetRegion}", 
                 new { region, targetRegion });
             
             OperationsTotal.WithLabels("failover", "master", "success").Inc();
@@ -323,7 +323,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("compliance_report", "master").NewTimer();
             
-            _logger.LogInformation($"[MASTER] Generating compliance report from {startDate:yyyy-MM-dd} to {endDate:yyyy-MM-dd}");
+            _logger.LogInformation("[MASTER] Generating compliance report from {StartDate:yyyy-MM-dd} to {EndDate:yyyy-MM-dd}", startDate, endDate);
             
             var report = new LickComplianceReport
             {
@@ -356,7 +356,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("sla_metrics", "enterprise").NewTimer();
             
-            _logger.LogInformation($"[ENTERPRISE] Retrieving SLA metrics for pattern: {modulePattern}, period: {period}");
+            _logger.LogInformation("[ENTERPRISE] Retrieving SLA metrics for pattern: {ModulePattern}, period: {Period}", modulePattern, period);
             
             var trends = await _healthMonitoring.AnalyzePerformanceTrendsAsync("LickOrchestration", period);
             
@@ -383,7 +383,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("event_replay", "enterprise").NewTimer();
             
-            _logger.LogInformation($"[ENTERPRISE] Replaying operations for {operationId} to point-in-time: {pointInTime:yyyy-MM-dd HH:mm:ss}");
+            _logger.LogInformation("[ENTERPRISE] Replaying operations for {OperationId} to point-in-time: {PointInTime:yyyy-MM-dd HH:mm:ss}", operationId, pointInTime);
             
             var result = new LickEventSourcingResult
             {
@@ -406,7 +406,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("quantum_ready", "world_expert").NewTimer();
             
-            _logger.LogInformation($"[WORLD EXPERT] Assessing quantum readiness");
+            _logger.LogInformation("[WORLD EXPERT] Assessing quantum readiness");
             
             var status = new LickQuantumReadyStatus
             {
@@ -434,7 +434,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("self_healing", "world_expert").NewTimer();
             
-            _logger.LogWarning($"[WORLD EXPERT] Triggering self-healing for issue: {healthIssue}");
+            _logger.LogWarning("[WORLD EXPERT] Triggering self-healing for issue: {HealthIssue}", healthIssue);
             
             var result = new LickSelfHealingResult
             {
@@ -468,7 +468,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("global_mesh", "world_expert").NewTimer();
             
-            _logger.LogInformation($"[WORLD EXPERT] Retrieving global mesh coordination status");
+            _logger.LogInformation("[WORLD EXPERT] Retrieving global mesh coordination status");
             
             var registeredModules = await _crossModuleService.GetRegisteredModulesAsync();
             
@@ -500,7 +500,7 @@ namespace KoreNet.API.Services
         {
             using var _ = OperationDuration.WithLabels("autonomous_decision", "world_expert").NewTimer();
             
-            _logger.LogInformation($"[WORLD EXPERT] Generating autonomous recommendation for context: {context}");
+            _logger.LogInformation("[WORLD EXPERT] Generating autonomous recommendation for context: {Context}", context);
             
             var aiInsight = await _expertFeatures.GetAIInsightsAsync(context);
             
