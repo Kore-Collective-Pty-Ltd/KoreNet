@@ -25,7 +25,7 @@ namespace Common.Fabric.Configuration
 
             var value = _config[key];
             if (string.IsNullOrEmpty(value))
-                return default(T);
+                return default!;
 
             if (key.Contains("Secret") || key.Contains("Password") || key.Contains("Key"))
             {
@@ -43,7 +43,7 @@ namespace Common.Fabric.Configuration
 
             if (key.Contains("Secret") || key.Contains("Password") || key.Contains("Key"))
             {
-                stringValue = await _encryption.EncryptAsync(stringValue);
+                stringValue = stringValue != null ? await _encryption.EncryptAsync(stringValue) : null;
             }
 
             _config[key] = stringValue;
