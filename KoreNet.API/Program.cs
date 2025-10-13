@@ -277,6 +277,14 @@ builder.Services.AddScoped<IBlockchainOrchestrationService, BlockchainOrchestrat
 builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrchestrationService>();
 builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
 builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
+
+builder.Services.AddScoped<IAITransactionIntelligenceService, AITransactionIntelligenceService>();
+builder.Services.AddScoped<ISystemHealthMonitoringService, SystemHealthMonitoringService>();
+builder.Services.AddScoped<IWebSocketIntegrationService, WebSocketIntegrationService>();
+builder.Services.AddScoped<IMultiBankOrchestrationService, MultiBankOrchestrationService>();
+builder.Services.AddScoped<IWorkflowEngineService, WorkflowEngineService>();
+builder.Services.AddScoped<IServiceMeshService, ServiceMeshService>();
+
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
