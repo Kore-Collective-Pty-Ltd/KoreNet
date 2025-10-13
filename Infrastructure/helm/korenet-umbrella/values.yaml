@@ -1109,6 +1109,70 @@ stripehook:
     - name: SETTLEMENT_RELAY_URL
       value: "http://korenet-api:80/api/settlement/relay"
 
+lick:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/lick
+    tag: "7.7.7"
+    pullPolicy: IfNotPresent
+  replicaCount: 2
+  enterpriseFeatures:
+    enabled: true
+    configMap: lick-enterprise-features-config
+  monitoring:
+    prometheus: true
+    grafana: true
+    jaeger: true
+  service:
+    type: ClusterIP
+    port: 8081
+    targetPort: 8081
+  ingress:
+    enabled: true
+    className: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/enable-http2: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    hosts:
+      - host: lick.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: korenet-api-tls
+        hosts:
+          - lick.korenet.cloud
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    - name: ASPNETCORE_ENVIRONMENT
+      value: "Production"
+    - name: ASPNETCORE_URLS
+      value: "http://0.0.0.0:8081"
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8081
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: 8081
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
 # UFG Gateway Patch v3 - All 11 Modules
 ufg:
   enabled: true

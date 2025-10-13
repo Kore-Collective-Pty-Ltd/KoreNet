@@ -12,7 +12,7 @@ namespace KoreNet.API.Services
     public interface IMigrationOrchestrationService
     {
         Task<MigrationOrchestrationResult> ExecuteMigrationWorkflowAsync(string migrationId, MigrationWorkflow workflow, CancellationToken ct = default);
-        Task<WorkflowStatus> GetWorkflowStatusAsync(string orchestrationId, CancellationToken ct = default);
+        Task<MigrationWorkflowStatus> GetWorkflowStatusAsync(string orchestrationId, CancellationToken ct = default);
         Task<bool> PauseWorkflowAsync(string orchestrationId, CancellationToken ct = default);
         Task<bool> ResumeWorkflowAsync(string orchestrationId, CancellationToken ct = default);
         Task<bool> CancelWorkflowAsync(string orchestrationId, CancellationToken ct = default);
@@ -175,13 +175,13 @@ namespace KoreNet.API.Services
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
-        public async Task<WorkflowStatus> GetWorkflowStatusAsync(string orchestrationId, CancellationToken ct = default)
+        public async Task<MigrationWorkflowStatus> GetWorkflowStatusAsync(string orchestrationId, CancellationToken ct = default)
         {
             _logger.LogInformation("Retrieving workflow status for orchestration {OrchestrationId}", orchestrationId);
 
             await Task.Delay(50, ct);
 
-            return new WorkflowStatus
+            return new MigrationWorkflowStatus
             {
                 OrchestrationId = orchestrationId,
                 Status = "RUNNING",
@@ -238,7 +238,7 @@ namespace KoreNet.API.Services
 
         private async Task<WorkflowStepResult> ExecuteWorkflowStepAsync(
             string migrationId,
-            WorkflowStep step,
+            MigrationWorkflowStep step,
             CancellationToken ct)
         {
             var startTime = DateTime.UtcNow;
@@ -269,12 +269,12 @@ namespace KoreNet.API.Services
     {
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        public List<WorkflowStep> Steps { get; set; } = new();
+        public List<MigrationWorkflowStep> Steps { get; set; } = new();
         public bool AllowParallelExecution { get; set; }
         public int MaxParallelSteps { get; set; } = 3;
     }
 
-    public class WorkflowStep
+    public class MigrationWorkflowStep
     {
         public string Name { get; set; } = string.Empty;
         public int Order { get; set; }
@@ -307,7 +307,7 @@ namespace KoreNet.API.Services
         public DateTime CompletedAt { get; set; }
     }
 
-    public class WorkflowStatus
+    public class MigrationWorkflowStatus
     {
         public string OrchestrationId { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
