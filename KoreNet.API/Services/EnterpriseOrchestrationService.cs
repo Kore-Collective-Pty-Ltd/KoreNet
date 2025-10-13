@@ -9,13 +9,13 @@ namespace KoreNet.API.Services
     public class EnterpriseOrchestrationService
     {
         private readonly ILogger<EnterpriseOrchestrationService> _logger;
-        private readonly Dictionary<string, ModuleHealth> _moduleHealthStatus;
+        private readonly Dictionary<string, EnterpriseModuleHealth> _moduleHealthStatus;
         private readonly List<string> _enterpriseModules;
 
         public EnterpriseOrchestrationService(ILogger<EnterpriseOrchestrationService> logger)
         {
             _logger = logger;
-            _moduleHealthStatus = new Dictionary<string, ModuleHealth>();
+            _moduleHealthStatus = new Dictionary<string, EnterpriseModuleHealth>();
             _enterpriseModules = new List<string>
             {
                 "KoreNet.API", "Fabric.Data", "KoreID", "KoreValues", "KorePulse",
@@ -79,7 +79,7 @@ namespace KoreNet.API.Services
             {
                 PhaseName = "Pre-Validation",
                 StartTime = DateTime.UtcNow,
-                ValidationResults = new List<ValidationResult>()
+                ValidationResults = new List<EnterpriseValidationResult>()
             };
 
             foreach (var module in _enterpriseModules)
@@ -217,24 +217,24 @@ namespace KoreNet.API.Services
             {
                 PhaseName = "Post-Execution Validation",
                 StartTime = DateTime.UtcNow,
-                ValidationResults = new List<ValidationResult>()
+                ValidationResults = new List<EnterpriseValidationResult>()
             };
 
-            phase.ValidationResults.Add(new ValidationResult
+            phase.ValidationResults.Add(new EnterpriseValidationResult
             {
                 ValidationName = "CrossModuleDataConsistency",
                 IsValid = true,
                 Message = "All modules have consistent data state"
             });
 
-            phase.ValidationResults.Add(new ValidationResult
+            phase.ValidationResults.Add(new EnterpriseValidationResult
             {
                 ValidationName = "TransactionIntegrity",
                 IsValid = true,
                 Message = "All transactions maintain ACID properties"
             });
 
-            phase.ValidationResults.Add(new ValidationResult
+            phase.ValidationResults.Add(new EnterpriseValidationResult
             {
                 ValidationName = "ComplianceAdherence",
                 IsValid = true,
@@ -247,9 +247,9 @@ namespace KoreNet.API.Services
             return phase;
         }
 
-        private async Task<ValidationResult> ValidateModuleHealth(string moduleName)
+        private async Task<EnterpriseValidationResult> ValidateModuleHealth(string moduleName)
         {
-            return new ValidationResult
+            return new EnterpriseValidationResult
             {
                 ValidationName = $"{moduleName}HealthCheck",
                 IsValid = true,
@@ -307,13 +307,13 @@ namespace KoreNet.API.Services
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
         public bool Success { get; set; }
-        public List<ValidationResult>? ValidationResults { get; set; }
+        public List<EnterpriseValidationResult>? ValidationResults { get; set; }
         public List<CoordinationEvent>? CoordinationEvents { get; set; }
         public List<ExecutionStep>? ExecutionSteps { get; set; }
         public List<MonitoringMetric>? MonitoringMetrics { get; set; }
     }
 
-    public class ValidationResult
+    public class EnterpriseValidationResult
     {
         public string ValidationName { get; set; } = "";
         public bool IsValid { get; set; }
@@ -346,7 +346,7 @@ namespace KoreNet.API.Services
         public DateTime Timestamp { get; set; }
     }
 
-    public class ModuleHealth
+    public class EnterpriseModuleHealth
     {
         public string ModuleName { get; set; } = "";
         public bool IsHealthy { get; set; }

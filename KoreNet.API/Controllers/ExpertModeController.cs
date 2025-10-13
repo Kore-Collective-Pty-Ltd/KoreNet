@@ -31,11 +31,19 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                var workflow = new WorkflowDefinition
+                var workflow = new KoreNet.API.Services.AdvancedWorkflowDefinition
                 {
                     WorkflowId = request.WorkflowId ?? $"WF-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     WorkflowName = request.WorkflowName,
-                    Steps = request.Steps,
+                    Steps = request.Steps.Select(s => new KoreNet.API.Services.AdvancedWorkflowStep
+                    {
+                        StepId = s.StepId,
+                        StepName = s.StepName,
+                        StepType = s.StepType,
+                        Parameters = s.Parameters,
+                        ContinueOnError = s.ContinueOnError,
+                        Dependencies = s.Dependencies
+                    }).ToList(),
                     GlobalParameters = request.Parameters
                 };
 
@@ -167,14 +175,14 @@ namespace KoreNet.API.Controllers
 
                 return Ok(new
                 {
-                    success = result.Success,
-                    operationId = result.OperationId,
-                    moduleName = result.ModuleName,
-                    operation = result.Operation,
-                    result = result.Result,
-                    duration = result.Duration,
-                    error = result.Error,
-                    timestamp = result.Timestamp
+                    success = result["Success"],
+                    operationId = result["OperationId"],
+                    moduleName = result["ModuleName"],
+                    operation = result["Operation"],
+                    result = result["Result"],
+                    duration = result["Duration"],
+                    error = result["Error"],
+                    timestamp = result["Timestamp"]
                 });
             }
             catch (Exception ex)
@@ -211,7 +219,7 @@ namespace KoreNet.API.Controllers
             {
                 var status = await _integrationService.GetModuleStatusAsync(moduleName);
                 
-                if (!status.Found)
+                if (!(bool)status["Found"])
                 {
                     return NotFound(new { success = false, error = "Module not found" });
                 }
@@ -219,12 +227,12 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    moduleName = status.ModuleName,
-                    status = status.Status,
-                    version = status.Version,
-                    uptime = status.Uptime,
-                    lastHealthCheck = status.LastHealthCheck,
-                    endpoints = status.Endpoints
+                    moduleName = status["ModuleName"],
+                    status = status["Status"],
+                    version = status["Version"],
+                    uptime = status["Uptime"],
+                    lastHealthCheck = status["LastHealthCheck"],
+                    endpoints = status["Endpoints"]
                 });
             }
             catch (Exception ex)
@@ -333,13 +341,13 @@ namespace KoreNet.API.Controllers
             {
                 var workflowId = $"CW-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
-                var workflow = new WorkflowDefinition
+                var workflow = new KoreNet.API.Services.AdvancedWorkflowDefinition
                 {
                     WorkflowId = workflowId,
                     WorkflowName = request.WorkflowName,
-                    Steps = new List<WorkflowStep>
+                    Steps = new List<KoreNet.API.Services.AdvancedWorkflowStep>
                     {
-                        new WorkflowStep
+                        new KoreNet.API.Services.AdvancedWorkflowStep
                         {
                             StepId = "validation",
                             StepName = "Validate Inputs",
@@ -347,7 +355,7 @@ namespace KoreNet.API.Controllers
                             Parameters = request.InputData,
                             ContinueOnError = false
                         },
-                        new WorkflowStep
+                        new KoreNet.API.Services.AdvancedWorkflowStep
                         {
                             StepId = "pre-integration",
                             StepName = "Pre-Integration Setup",
@@ -360,7 +368,7 @@ namespace KoreNet.API.Controllers
                             },
                             ContinueOnError = false
                         },
-                        new WorkflowStep
+                        new KoreNet.API.Services.AdvancedWorkflowStep
                         {
                             StepId = "main-execution",
                             StepName = "Execute Main Operations",
@@ -368,7 +376,7 @@ namespace KoreNet.API.Controllers
                             Parameters = request.InputData,
                             ContinueOnError = false
                         },
-                        new WorkflowStep
+                        new KoreNet.API.Services.AdvancedWorkflowStep
                         {
                             StepId = "post-integration",
                             StepName = "Post-Integration Sync",
@@ -381,7 +389,7 @@ namespace KoreNet.API.Controllers
                             },
                             ContinueOnError = true
                         },
-                        new WorkflowStep
+                        new KoreNet.API.Services.AdvancedWorkflowStep
                         {
                             StepId = "finalization",
                             StepName = "Finalize and Broadcast",
@@ -422,7 +430,7 @@ namespace KoreNet.API.Controllers
     {
         public string WorkflowId { get; set; }
         public string WorkflowName { get; set; }
-        public List<WorkflowStep> Steps { get; set; }
+        public List<KoreNet.API.Services.AdvancedWorkflowStep> Steps { get; set; }
         public Dictionary<string, object> Parameters { get; set; }
     }
 
@@ -441,7 +449,7 @@ namespace KoreNet.API.Controllers
     public class DistributedTransactionRequest
     {
         public string TransactionId { get; set; }
-        public List<TransactionParticipant> Participants { get; set; }
+        public List<KoreNet.API.Services.TransactionParticipant> Participants { get; set; }
         public string CoordinatorModule { get; set; }
         public int TimeoutSeconds { get; set; } = 30;
     }
