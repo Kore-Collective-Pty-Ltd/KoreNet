@@ -10,7 +10,7 @@ imagePullSecrets:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 service:
   type: ClusterIP

@@ -18,6 +18,7 @@
     <PackageReference Include="AspNetCore.HealthChecks.Redis" Version="8.*" />
     <PackageReference Include="AspNetCore.HealthChecks.Rabbitmq" Version="8.*" />
     <PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="8.*" />
+    <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1" />
     <PackageReference Include="QuestPDF" Version="2024.*" />
     <PackageReference Include="Azure.Storage.Blobs" Version="12.*" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
@@ -35,6 +36,7 @@
   <ItemGroup>
     <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
+    <ProjectReference Include="../KoreNet.Data/KoreNet.Data.csproj" />
     <ProjectReference Include="../KoreSettlement.Module/KoreSettlement.Module.csproj" />
     <ProjectReference Include="../LICK.Module/LICK.Module.csproj" />
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
@@ -52,5 +54,13 @@
   <ItemGroup>
     <PackageReference Include="RabbitMQ.Client" Version="6.8.1" />
     <PackageReference Include="StackExchange.Redis" Version="2.7.33" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Services/BlockchainOrchestrationService.cs" />
+    <Compile Remove="Services/CardsOrchestrationService.cs" />
+    <Compile Remove="Services/NotificationOrchestrationService.cs" />
+    <Compile Remove="Services/PaymentsOrchestrationService.cs" />
+    <Compile Remove="Services/VaultsOrchestrationService.cs" />
+    <Compile Remove="Services/VaultToCardFundingService.cs" />
   </ItemGroup>
 </Project>
