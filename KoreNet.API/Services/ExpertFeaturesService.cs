@@ -61,12 +61,12 @@ namespace KoreNet.API.Services
                     insight.Insights.Add("System response time 12% faster than last month");
                     insight.Insights.Add("Peak load handling improved by 8%");
                     insight.Insights.Add("Identified 2 potential bottlenecks for optimization");
-                    insight.Recommendation = "OPTIMIZE identified bottlenecks");
+                    insight.Recommendation = "OPTIMIZE identified bottlenecks";
                     break;
 
                 default:
                     insight.Insights.Add("General system health is optimal");
-                    insight.Recommendation = "Continue monitoring");
+                    insight.Recommendation = "Continue monitoring";
                     break;
             }
 
