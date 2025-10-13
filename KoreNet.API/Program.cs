@@ -29,10 +29,28 @@ using System.Linq;
 using Common.Fabric.KoreChain;
 using System;
 using Prometheus;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource
+        .AddService("korenet-orchestration", serviceVersion: "7.7.7"))
+    .WithTracing(tracerProviderBuilder =>
+    {
+        tracerProviderBuilder
+            .AddSource("KoreNet.Orchestration")
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddJaegerExporter(options =>
+            {
+                options.AgentHost = builder.Configuration["OpenTelemetry:JaegerHost"] ?? "localhost";
+                options.AgentPort = int.Parse(builder.Configuration["OpenTelemetry:JaegerPort"] ?? "6831");
+            });
+    });
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
@@ -285,6 +303,15 @@ builder.Services.AddScoped<IWebSocketIntegrationService, WebSocketIntegrationSer
 builder.Services.AddScoped<IMultiBankOrchestrationService, MultiBankOrchestrationService>();
 builder.Services.AddScoped<IWorkflowEngineService, WorkflowEngineService>();
 builder.Services.AddScoped<IServiceMeshService, ServiceMeshService>();
+
+builder.Services.AddSingleton<IResiliencePolicyService, ResiliencePolicyService>();
+builder.Services.AddSingleton<IDistributedTracingService, DistributedTracingService>();
+builder.Services.AddScoped<IEventSourcingService, EventSourcingService>();
+builder.Services.AddScoped<ICqrsService, CqrsService>();
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+builder.Services.AddScoped<ISagaOrchestrationService, SagaOrchestrationService>();
+builder.Services.AddSingleton<IChaosEngineeringService, ChaosEngineeringService>();
+builder.Services.AddScoped<IDisasterResilienceOrchestrationService, DisasterResilienceOrchestrationService>();
 
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
