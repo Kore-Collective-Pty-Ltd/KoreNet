@@ -84,9 +84,6 @@ jobs:
       - name: Helm Security Validation
         run: |
           helm plugin install https://github.com/stackrox/kube-linter || true
-          cd ${{ env.CHART_DIR }}
-          helm dependency build
-          cd -
           helm template ${{ env.CHART_DIR }} > /tmp/rendered-manifests.yaml
           kube-linter lint /tmp/rendered-manifests.yaml || true
 
