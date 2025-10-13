@@ -54,7 +54,6 @@ namespace KoreNet.API.Services
                     .AcquireTokenByAuthorizationCode(
                         new[] { "openid", "profile", "email", "User.Read" },
                         authorizationCode)
-                    .WithRedirectUri(redirectUri)
                     .ExecuteAsync();
 
                 var azureUser = ExtractUserFromToken(result.IdToken);
