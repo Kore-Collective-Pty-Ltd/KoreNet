@@ -12,11 +12,11 @@ namespace KoreNet.API.Services
 {
     public interface IWorkflowEngineService
     {
-        Task<string> StartWorkflowAsync(WorkflowDefinition workflow);
-        Task<WorkflowExecution> GetWorkflowStatusAsync(string workflowId);
+        Task<string> StartWorkflowAsync(WorkflowEngineDefinition workflow);
+        Task<WorkflowEngineExecution> GetWorkflowStatusAsync(string workflowId);
         Task<bool> CancelWorkflowAsync(string workflowId);
         Task ExecuteWorkflowStepAsync(string workflowId, string stepId);
-        Task<List<WorkflowExecution>> GetActiveWorkflowsAsync();
+        Task<List<WorkflowEngineExecution>> GetActiveWorkflowsAsync();
     }
 
     public class WorkflowEngineService : IWorkflowEngineService
@@ -41,7 +41,7 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly INotificationOrchestrationService _notificationService;
 
-        private readonly ConcurrentDictionary<string, WorkflowExecution> _activeWorkflows = new();
+        private readonly ConcurrentDictionary<string, WorkflowEngineExecution> _activeWorkflows = new();
 
         public WorkflowEngineService(
             ILogger<WorkflowEngineService> logger,
@@ -55,14 +55,14 @@ namespace KoreNet.API.Services
             _notificationService = notificationService;
         }
 
-        public async Task<string> StartWorkflowAsync(WorkflowDefinition workflow)
+        public async Task<string> StartWorkflowAsync(WorkflowEngineDefinition workflow)
         {
             try
             {
                 _logger.LogInformation("Starting workflow: {WorkflowType}", workflow.WorkflowType);
 
                 var workflowId = Guid.NewGuid().ToString();
-                var execution = new WorkflowExecution
+                var execution = new WorkflowEngineExecution
                 {
                     WorkflowId = workflowId,
                     WorkflowType = workflow.WorkflowType,
@@ -103,7 +103,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        public async Task<WorkflowExecution> GetWorkflowStatusAsync(string workflowId)
+        public async Task<WorkflowEngineExecution> GetWorkflowStatusAsync(string workflowId)
         {
             _activeWorkflows.TryGetValue(workflowId, out var execution);
             return await Task.FromResult(execution);
@@ -182,7 +182,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        public async Task<List<WorkflowExecution>> GetActiveWorkflowsAsync()
+        public async Task<List<WorkflowEngineExecution>> GetActiveWorkflowsAsync()
         {
             var activeWorkflows = _activeWorkflows.Values
                 .Where(w => w.Status == "RUNNING")
@@ -242,7 +242,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        private string GetNextStep(WorkflowExecution execution, WorkflowStepDefinition currentStep)
+        private string GetNextStep(WorkflowEngineExecution execution, WorkflowStepDefinition currentStep)
         {
             var currentIndex = execution.Definition.Steps.FindIndex(s => s.StepId == currentStep.StepId);
 
@@ -255,12 +255,13 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class WorkflowDefinition
+    public class WorkflowEngineDefinition
     {
         public string WorkflowType { get; set; }
         public string Name { get; set; }
         public List<WorkflowStepDefinition> Steps { get; set; }
         public Dictionary<string, object> Configuration { get; set; }
+        public Dictionary<string, object> Parameters { get; set; }
     }
 
     public class WorkflowStepDefinition
@@ -271,13 +272,14 @@ namespace KoreNet.API.Services
         public int EstimatedDurationSeconds { get; set; }
         public Dictionary<string, object> Parameters { get; set; }
         public List<string> Dependencies { get; set; }
+        public bool ContinueOnError { get; set; }
     }
 
-    public class WorkflowExecution
+    public class WorkflowEngineExecution
     {
         public string WorkflowId { get; set; }
         public string WorkflowType { get; set; }
-        public WorkflowDefinition Definition { get; set; }
+        public WorkflowEngineDefinition Definition { get; set; }
         public string Status { get; set; }
         public DateTime StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
