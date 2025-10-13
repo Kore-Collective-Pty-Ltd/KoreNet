@@ -8,9 +8,9 @@ namespace KoreNet.API.Services
 {
     public interface IValidationMonitoringService
     {
-        Task<ValidationResult> ValidateEntityAsync(Dictionary<string, object> entity);
-        Task<MonitoringMetrics> GetSystemMetricsAsync();
-        Task<HealthCheckResult> PerformHealthCheckAsync(string component);
+        Task<ValidationMonitoringResult> ValidateEntityAsync(Dictionary<string, object> entity);
+        Task<ValidationMonitoringMetrics> GetSystemMetricsAsync();
+        Task<ValidationMonitoringHealthCheckResult> PerformHealthCheckAsync(string component);
         Task<List<AlertDefinition>> GetActiveAlertsAsync();
         Task<bool> RegisterMetricAsync(string metricName, double value, Dictionary<string, string> tags = null);
     }
@@ -46,15 +46,15 @@ namespace KoreNet.API.Services
             });
         }
 
-        public async Task<ValidationResult> ValidateEntityAsync(Dictionary<string, object> entity)
+        public async Task<ValidationMonitoringResult> ValidateEntityAsync(Dictionary<string, object> entity)
         {
-            var result = new ValidationResult
+            var result = new ValidationMonitoringResult
             {
                 IsValid = true,
                 ValidationId = $"VAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
                 Timestamp = DateTime.UtcNow,
-                Errors = new List<ValidationError>(),
-                Warnings = new List<ValidationWarning>()
+                Errors = new List<ValidationMonitoringError>(),
+                Warnings = new List<ValidationMonitoringWarning>()
             };
 
             try
@@ -62,7 +62,7 @@ namespace KoreNet.API.Services
                 if (entity == null || !entity.Any())
                 {
                     result.IsValid = false;
-                    result.Errors.Add(new ValidationError
+                    result.Errors.Add(new ValidationMonitoringError
                     {
                         Code = "EMPTY_ENTITY",
                         Message = "Entity cannot be empty",
@@ -77,7 +77,7 @@ namespace KoreNet.API.Services
                     if (!entity.ContainsKey(field) || entity[field] == null)
                     {
                         result.IsValid = false;
-                        result.Errors.Add(new ValidationError
+                        result.Errors.Add(new ValidationMonitoringError
                         {
                             Code = "MISSING_REQUIRED_FIELD",
                             Message = $"Required field '{field}' is missing",
@@ -113,7 +113,7 @@ namespace KoreNet.API.Services
             {
                 _logger.LogError(ex, "Validation failed");
                 result.IsValid = false;
-                result.Errors.Add(new ValidationError
+                result.Errors.Add(new ValidationMonitoringError
                 {
                     Code = "VALIDATION_EXCEPTION",
                     Message = ex.Message,
@@ -123,7 +123,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        private void ValidateVaultEntity(Dictionary<string, object> entity, ValidationResult result)
+        private void ValidateVaultEntity(Dictionary<string, object> entity, ValidationMonitoringResult result)
         {
             if (entity.ContainsKey("balance"))
             {
@@ -131,7 +131,7 @@ namespace KoreNet.API.Services
                 {
                     if (balance < 0)
                     {
-                        result.Errors.Add(new ValidationError
+                        result.Errors.Add(new ValidationMonitoringError
                         {
                             Code = "NEGATIVE_BALANCE",
                             Message = "Vault balance cannot be negative",
@@ -142,7 +142,7 @@ namespace KoreNet.API.Services
                     }
                     else if (balance < 1000)
                     {
-                        result.Warnings.Add(new ValidationWarning
+                        result.Warnings.Add(new ValidationMonitoringWarning
                         {
                             Code = "LOW_BALANCE",
                             Message = "Vault balance is below recommended threshold",
@@ -154,7 +154,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        private void ValidateTransferEntity(Dictionary<string, object> entity, ValidationResult result)
+        private void ValidateTransferEntity(Dictionary<string, object> entity, ValidationMonitoringResult result)
         {
             var requiredTransferFields = new[] { "fromVaultId", "toVaultId", "amount" };
             foreach (var field in requiredTransferFields)
@@ -162,7 +162,7 @@ namespace KoreNet.API.Services
                 if (!entity.ContainsKey(field))
                 {
                     result.IsValid = false;
-                    result.Errors.Add(new ValidationError
+                    result.Errors.Add(new ValidationMonitoringError
                     {
                         Code = "MISSING_TRANSFER_FIELD",
                         Message = $"Transfer requires field '{field}'",
@@ -177,7 +177,7 @@ namespace KoreNet.API.Services
                 if (amount <= 0)
                 {
                     result.IsValid = false;
-                    result.Errors.Add(new ValidationError
+                    result.Errors.Add(new ValidationMonitoringError
                     {
                         Code = "INVALID_AMOUNT",
                         Message = "Transfer amount must be greater than zero",
@@ -188,7 +188,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        private void ValidateComplianceEntity(Dictionary<string, object> entity, ValidationResult result)
+        private void ValidateComplianceEntity(Dictionary<string, object> entity, ValidationMonitoringResult result)
         {
             if (entity.ContainsKey("jurisdiction"))
             {
@@ -197,7 +197,7 @@ namespace KoreNet.API.Services
                 
                 if (!validJurisdictions.Contains(jurisdiction))
                 {
-                    result.Warnings.Add(new ValidationWarning
+                    result.Warnings.Add(new ValidationMonitoringWarning
                     {
                         Code = "UNKNOWN_JURISDICTION",
                         Message = $"Jurisdiction '{jurisdiction}' is not in the standard list",
@@ -208,18 +208,18 @@ namespace KoreNet.API.Services
             }
         }
 
-        private void ValidateBusinessRules(Dictionary<string, object> entity, ValidationResult result)
+        private void ValidateBusinessRules(Dictionary<string, object> entity, ValidationMonitoringResult result)
         {
             _logger.LogDebug("Business rules validation completed");
         }
 
-        public async Task<MonitoringMetrics> GetSystemMetricsAsync()
+        public async Task<ValidationMonitoringMetrics> GetSystemMetricsAsync()
         {
-            var metrics = new MonitoringMetrics
+            var metrics = new ValidationMonitoringMetrics
             {
                 Timestamp = DateTime.UtcNow,
                 SystemHealth = "healthy",
-                Metrics = new Dictionary<string, MetricValue>()
+                Metrics = new Dictionary<string, ValidationMonitoringMetricValue>()
             };
 
             foreach (var metricGroup in _metrics)
@@ -230,7 +230,7 @@ namespace KoreNet.API.Services
 
                 if (recentPoints.Any())
                 {
-                    metrics.Metrics[metricGroup.Key] = new MetricValue
+                    metrics.Metrics[metricGroup.Key] = new ValidationMonitoringMetricValue
                     {
                         Current = recentPoints.Last().Value,
                         Average = recentPoints.Average(p => p.Value),
@@ -256,14 +256,14 @@ namespace KoreNet.API.Services
             return await Task.FromResult(metrics);
         }
 
-        public async Task<HealthCheckResult> PerformHealthCheckAsync(string component)
+        public async Task<ValidationMonitoringHealthCheckResult> PerformHealthCheckAsync(string component)
         {
-            var result = new HealthCheckResult
+            var result = new ValidationMonitoringHealthCheckResult
             {
                 Component = component,
                 Timestamp = DateTime.UtcNow,
                 Status = "healthy",
-                Checks = new List<ComponentCheck>()
+                Checks = new List<ValidationMonitoringComponentCheck>()
             };
 
             try
@@ -271,7 +271,7 @@ namespace KoreNet.API.Services
                 switch (component.ToLower())
                 {
                     case "database":
-                        result.Checks.Add(new ComponentCheck
+                        result.Checks.Add(new ValidationMonitoringComponentCheck
                         {
                             Name = "DatabaseConnection",
                             Status = "pass",
@@ -281,7 +281,7 @@ namespace KoreNet.API.Services
                         break;
 
                     case "fabric":
-                        result.Checks.Add(new ComponentCheck
+                        result.Checks.Add(new ValidationMonitoringComponentCheck
                         {
                             Name = "FabricGrpcConnection",
                             Status = "pass",
@@ -291,7 +291,7 @@ namespace KoreNet.API.Services
                         break;
 
                     case "vault":
-                        result.Checks.Add(new ComponentCheck
+                        result.Checks.Add(new ValidationMonitoringComponentCheck
                         {
                             Name = "VaultService",
                             Status = "pass",
@@ -301,7 +301,7 @@ namespace KoreNet.API.Services
                         break;
 
                     default:
-                        result.Checks.Add(new ComponentCheck
+                        result.Checks.Add(new ValidationMonitoringComponentCheck
                         {
                             Name = "GenericCheck",
                             Status = "pass",
@@ -323,7 +323,7 @@ namespace KoreNet.API.Services
             {
                 _logger.LogError(ex, $"Health check failed for component: {component}");
                 result.Status = "unhealthy";
-                result.Checks.Add(new ComponentCheck
+                result.Checks.Add(new ValidationMonitoringComponentCheck
                 {
                     Name = "HealthCheckException",
                     Status = "fail",
@@ -370,16 +370,16 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class ValidationResult
+    public class ValidationMonitoringResult
     {
         public bool IsValid { get; set; }
         public string ValidationId { get; set; }
         public DateTime Timestamp { get; set; }
-        public List<ValidationError> Errors { get; set; }
-        public List<ValidationWarning> Warnings { get; set; }
+        public List<ValidationMonitoringError> Errors { get; set; }
+        public List<ValidationMonitoringWarning> Warnings { get; set; }
     }
 
-    public class ValidationError
+    public class ValidationMonitoringError
     {
         public string Code { get; set; }
         public string Message { get; set; }
@@ -387,7 +387,7 @@ namespace KoreNet.API.Services
         public string Severity { get; set; }
     }
 
-    public class ValidationWarning
+    public class ValidationMonitoringWarning
     {
         public string Code { get; set; }
         public string Message { get; set; }
@@ -395,15 +395,15 @@ namespace KoreNet.API.Services
         public string Severity { get; set; }
     }
 
-    public class MonitoringMetrics
+    public class ValidationMonitoringMetrics
     {
         public DateTime Timestamp { get; set; }
         public string SystemHealth { get; set; }
-        public Dictionary<string, MetricValue> Metrics { get; set; }
+        public Dictionary<string, ValidationMonitoringMetricValue> Metrics { get; set; }
         public int ActiveAlertCount { get; set; }
     }
 
-    public class MetricValue
+    public class ValidationMonitoringMetricValue
     {
         public double Current { get; set; }
         public double Average { get; set; }
@@ -419,15 +419,15 @@ namespace KoreNet.API.Services
         public Dictionary<string, string> Tags { get; set; }
     }
 
-    public class HealthCheckResult
+    public class ValidationMonitoringHealthCheckResult
     {
         public string Component { get; set; }
         public DateTime Timestamp { get; set; }
         public string Status { get; set; }
-        public List<ComponentCheck> Checks { get; set; }
+        public List<ValidationMonitoringComponentCheck> Checks { get; set; }
     }
 
-    public class ComponentCheck
+    public class ValidationMonitoringComponentCheck
     {
         public string Name { get; set; }
         public string Status { get; set; }
