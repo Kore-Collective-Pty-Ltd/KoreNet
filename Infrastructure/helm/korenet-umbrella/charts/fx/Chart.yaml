@@ -1,9 +1,5 @@
 apiVersion: v2
 name: fx
-description: FX Module for KoreNet UFG System
-type: application
+description: KoreNet fx service
 version: 7.7.7
 appVersion: "7.7.7"
-maintainers:
-  - name: Kore Collective
-    email: dev@korechain.cloud
