@@ -543,6 +543,366 @@
       "ingress": "rrr.korenet.cloud",
       "dockerfile": "Dockerfile.rrr",
       "current_version": "7.7.7"
+    },
+    {
+      "name": "azureeventgrid-integration",
+      "container_name": "azureeventgrid-integration-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "azureeventgrid-integration.korenet.cloud",
+      "dockerfile": "AzureEventGrid.Integration.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "bitcoinservice",
+      "container_name": "bitcoinservice-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "bitcoinservice.korenet.cloud",
+      "dockerfile": "Bitcoinservice.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "blockchainmonitor",
+      "container_name": "blockchainmonitor-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "blockchainmonitor.korenet.cloud",
+      "dockerfile": "Blockchainmonitor.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "cardprocessor",
+      "container_name": "cardprocessor-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "cardprocessor.korenet.cloud",
+      "dockerfile": "Cardprocessor.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "cardtokenvault",
+      "container_name": "cardtokenvault-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "cardtokenvault.korenet.cloud",
+      "dockerfile": "Cardtokenvault.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "cryptohostservice",
+      "container_name": "cryptohostservice-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "cryptohostservice.korenet.cloud",
+      "dockerfile": "Cryptohostservice.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "devinai-integration",
+      "container_name": "devinai-integration-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "devinai-integration.korenet.cloud",
+      "dockerfile": "DevinAI.Integration.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "enterprise-orchestration",
+      "container_name": "enterprise-orchestration-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "enterprise-orchestration.korenet.cloud",
+      "dockerfile": "Enterprise.Orchestration.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "escrow",
+      "container_name": "escrow-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "escrow.korenet.cloud",
+      "dockerfile": "Escrow.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "fx",
+      "container_name": "fx-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "fx.korenet.cloud",
+      "dockerfile": "Fx.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "hummingbird",
+      "container_name": "hummingbird-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "hummingbird.korenet.cloud",
+      "dockerfile": "Hummingbird.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "kcsa",
+      "container_name": "kcsa-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "kcsa.korenet.cloud",
+      "dockerfile": "Kcsa.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "koreai-integration",
+      "container_name": "koreai-integration-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "koreai-integration.korenet.cloud",
+      "dockerfile": "KoreAI.Integration.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "korebridge-module",
+      "container_name": "korebridge-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "korebridge-module.korenet.cloud",
+      "dockerfile": "Korebridgemodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "koredoctor-module",
+      "container_name": "koredoctor-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "koredoctor-module.korenet.cloud",
+      "dockerfile": "Koredoctormodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "koreguard",
+      "container_name": "koreguard-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "koreguard.korenet.cloud",
+      "dockerfile": "Koreguard.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "koreid-module",
+      "container_name": "koreid-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "koreid-module.korenet.cloud",
+      "dockerfile": "Koreidmodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "koreledger-module",
+      "container_name": "koreledger-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "koreledger-module.korenet.cloud",
+      "dockerfile": "Koreledgermodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "koremesh",
+      "container_name": "koremesh-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "koremesh.korenet.cloud",
+      "dockerfile": "Koremesh.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "korenation-module",
+      "container_name": "korenation-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "korenation-module.korenet.cloud",
+      "dockerfile": "Korenationmodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "koreoracle-module",
+      "container_name": "koreoracle-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "koreoracle-module.korenet.cloud",
+      "dockerfile": "Koreoraclemodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "korepay-module",
+      "container_name": "korepay-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "korepay-module.korenet.cloud",
+      "dockerfile": "Korepaymodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "korepulse-module",
+      "container_name": "korepulse-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "korepulse-module.korenet.cloud",
+      "dockerfile": "Korepulsemodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "korerouter-module",
+      "container_name": "korerouter-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "korerouter-module.korenet.cloud",
+      "dockerfile": "Koreroutermodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "koresettlement",
+      "container_name": "koresettlement-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "koresettlement.korenet.cloud",
+      "dockerfile": "Koresettlement.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "koretunnel-module",
+      "container_name": "koretunnel-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "koretunnel-module.korenet.cloud",
+      "dockerfile": "Koretunnelmodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "korevalues-module",
+      "container_name": "korevalues-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "korevalues-module.korenet.cloud",
+      "dockerfile": "Korevaluesmodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "korevault-module",
+      "container_name": "korevault-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "korevault-module.korenet.cloud",
+      "dockerfile": "Korevaultmodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "korevaultdao-module",
+      "container_name": "korevaultdao-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "korevaultdao-module.korenet.cloud",
+      "dockerfile": "Korevaultdaomodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "lick-module",
+      "container_name": "lick-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "lick-module.korenet.cloud",
+      "dockerfile": "Lickmodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "liquiditycard",
+      "container_name": "liquiditycard-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "liquiditycard.korenet.cloud",
+      "dockerfile": "Liquiditycard.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "microsoftfabric-integration",
+      "container_name": "microsoftfabric-integration-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "microsoftfabric-integration.korenet.cloud",
+      "dockerfile": "MicrosoftFabric.Integration.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "morrison",
+      "container_name": "morrison-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "morrison.korenet.cloud",
+      "dockerfile": "Morrison.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "nvidiaaifoundry-integration",
+      "container_name": "nvidiaaifoundry-integration-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "nvidiaaifoundry-integration.korenet.cloud",
+      "dockerfile": "NvidiaAIFoundry.Integration.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "onofframp",
+      "container_name": "onofframp-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "onofframp.korenet.cloud",
+      "dockerfile": "Onofframp.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "paymentreconciliation",
+      "container_name": "paymentreconciliation-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "paymentreconciliation.korenet.cloud",
+      "dockerfile": "Paymentreconciliation.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "sentinel-persona",
+      "container_name": "sentinel-persona-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "sentinel-persona.korenet.cloud",
+      "dockerfile": "Sentinel.Persona.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "signalr-integration",
+      "container_name": "signalr-integration-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "signalr-integration.korenet.cloud",
+      "dockerfile": "SignalR.Integration.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "sniffsniff",
+      "container_name": "sniffsniff-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "sniffsniff.korenet.cloud",
+      "dockerfile": "Sniffsniff.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "stablecoin-module",
+      "container_name": "stablecoin-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "stablecoin-module.korenet.cloud",
+      "dockerfile": "Stablecoinmodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "tokenization",
+      "container_name": "tokenization-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "tokenization.korenet.cloud",
+      "dockerfile": "Tokenization.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "treasury-module",
+      "container_name": "treasury-module-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "treasury-module.korenet.cloud",
+      "dockerfile": "Treasurymodule.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "ucc",
+      "container_name": "ucc-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "ucc.korenet.cloud",
+      "dockerfile": "Ucc.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "ufg",
+      "container_name": "ufg-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "ufg.korenet.cloud",
+      "dockerfile": "Ufg.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "ull",
+      "container_name": "ull-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "ull.korenet.cloud",
+      "dockerfile": "Ull.Module/Dockerfile",
+      "current_version": "7.7.7"
     }
   ]
 }

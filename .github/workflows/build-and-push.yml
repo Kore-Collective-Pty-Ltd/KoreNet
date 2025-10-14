@@ -119,52 +119,171 @@ jobs:
             "fabric-data")
               BUILD_CONTEXT="./Fabric.Data"
               ;;
+            # New *.Module services
+            "azureeventgrid-integration")
+              BUILD_CONTEXT="./AzureEventGrid.Integration.Module"
+              ;;
+            "bitcoinservice")
+              BUILD_CONTEXT="./BitcoinService.Module"
+              ;;
             "bitcoin-service")
               BUILD_CONTEXT="./BitcoinService.Module"
+              ;;
+            "blockchainmonitor")
+              BUILD_CONTEXT="./BlockchainMonitor.Module"
+              ;;
+            "cardprocessor")
+              BUILD_CONTEXT="./CardProcessor.Module"
+              ;;
+            "cardtokenvault")
+              BUILD_CONTEXT="./CardTokenVault.Module"
+              ;;
+            "cryptohostservice")
+              BUILD_CONTEXT="./CryptoHostService.Module"
               ;;
             "cryptohost-service")
               BUILD_CONTEXT="./CryptoHostService.Module"
               ;;
-            "korepulse")
-              BUILD_CONTEXT="./KorePulse.Module"
+            "devinai-integration")
+              BUILD_CONTEXT="./DevinAI.Integration.Module"
               ;;
-            "koreid")
-              BUILD_CONTEXT="./KoreID.Module"
+            "enterprise-orchestration")
+              BUILD_CONTEXT="./Enterprise.Orchestration.Module"
               ;;
-            "korevalues")
-              BUILD_CONTEXT="./KoreValues.Module"
+            "escrow")
+              BUILD_CONTEXT="./Escrow.Module"
               ;;
-            "stripehook")
-              BUILD_CONTEXT="./KoreNet.StripeWebhook"
+            "fx")
+              BUILD_CONTEXT="./FX.Module"
+              ;;
+            "hummingbird")
+              BUILD_CONTEXT="./Hummingbird.Module"
+              ;;
+            "kcsa")
+              BUILD_CONTEXT="./KCSA.Module"
+              ;;
+            "koreai-integration")
+              BUILD_CONTEXT="./KoreAI.Integration.Module"
+              ;;
+            "korebridge-module")
+              BUILD_CONTEXT="./KoreBridge.Module"
+              ;;
+            "koredoctor-module")
+              BUILD_CONTEXT="./KoreDoctor.Module"
               ;;
             "koredoctor")
               BUILD_CONTEXT="./KoreDoctor.Module"
               ;;
-            "stablecoin")
-              BUILD_CONTEXT="./Stablecoin.Module"
+            "koreguard")
+              BUILD_CONTEXT="./KoreGuard.Module"
+              ;;
+            "koreid-module")
+              BUILD_CONTEXT="./KoreID.Module"
+              ;;
+            "koreid")
+              BUILD_CONTEXT="./KoreID.Module"
+              ;;
+            "koreledger-module")
+              BUILD_CONTEXT="./KoreLedger.Module"
+              ;;
+            "koremesh")
+              BUILD_CONTEXT="./KoreMesh.Module"
+              ;;
+            "korenation-module")
+              BUILD_CONTEXT="./KoreNation.Module"
+              ;;
+            "koreoracle-module")
+              BUILD_CONTEXT="./KoreOracle.Module"
+              ;;
+            "korepay-module")
+              BUILD_CONTEXT="./KorePay.Module"
+              ;;
+            "korepulse-module")
+              BUILD_CONTEXT="./KorePulse.Module"
+              ;;
+            "korepulse")
+              BUILD_CONTEXT="./KorePulse.Module"
+              ;;
+            "korerouter-module")
+              BUILD_CONTEXT="./KoreRouter.Module"
+              ;;
+            "koresettlement")
+              BUILD_CONTEXT="./KoreSettlement.Module"
+              ;;
+            "koretunnel-module")
+              BUILD_CONTEXT="./KoreTunnel.Module"
+              ;;
+            "korevalues-module")
+              BUILD_CONTEXT="./KoreValues.Module"
+              ;;
+            "korevalues")
+              BUILD_CONTEXT="./KoreValues.Module"
+              ;;
+            "korevault-module")
+              BUILD_CONTEXT="./KoreVault.Module"
+              ;;
+            "korevaultdao-module")
+              BUILD_CONTEXT="./KoreVaultDAO.Module"
+              ;;
+            "lick-module")
+              BUILD_CONTEXT="./LICK.Module"
               ;;
             "lick")
               BUILD_CONTEXT="./LICK.Module"
               ;;
-            "mesh")
-              BUILD_CONTEXT="./GlobalMesh.Dashboard"
+            "liquiditycard")
+              BUILD_CONTEXT="./LiquidityCard.Module"
               ;;
-            # Additional services with Dockerfiles
-            "koresettlement")
-              if [[ -f "./KoreSettlement.Module/Dockerfile" ]]; then
-                BUILD_CONTEXT="./KoreSettlement.Module"
-              else
-                echo "Skipping Docker build for $SERVICE (no Dockerfile found)"
-                exit 0
-              fi
+            "microsoftfabric-integration")
+              BUILD_CONTEXT="./MicrosoftFabric.Integration.Module"
               ;;
             "morrison")
-              if [[ -f "./Morrison.Module/Dockerfile" ]]; then
-                BUILD_CONTEXT="./Morrison.Module"
-              else
-                echo "Skipping Docker build for $SERVICE (no Dockerfile found)"
-                exit 0
-              fi
+              BUILD_CONTEXT="./Morrison.Module"
+              ;;
+            "nvidiaaifoundry-integration")
+              BUILD_CONTEXT="./NvidiaAIFoundry.Integration.Module"
+              ;;
+            "onofframp")
+              BUILD_CONTEXT="./OnOffRamp.Module"
+              ;;
+            "paymentreconciliation")
+              BUILD_CONTEXT="./PaymentReconciliation.Module"
+              ;;
+            "sentinel-persona")
+              BUILD_CONTEXT="./Sentinel.Persona.Module"
+              ;;
+            "signalr-integration")
+              BUILD_CONTEXT="./SignalR.Integration.Module"
+              ;;
+            "sniffsniff")
+              BUILD_CONTEXT="./SniffSniff.Module"
+              ;;
+            "stablecoin-module")
+              BUILD_CONTEXT="./Stablecoin.Module"
+              ;;
+            "stablecoin")
+              BUILD_CONTEXT="./Stablecoin.Module"
+              ;;
+            "tokenization")
+              BUILD_CONTEXT="./Tokenization.Module"
+              ;;
+            "treasury-module")
+              BUILD_CONTEXT="./Treasury.Module"
+              ;;
+            "ucc")
+              BUILD_CONTEXT="./UCC.Module"
+              ;;
+            "ufg")
+              BUILD_CONTEXT="./UFG.Module"
+              ;;
+            "ull")
+              BUILD_CONTEXT="./ULL.Module"
+              ;;
+            "stripehook")
+              BUILD_CONTEXT="./KoreNet.StripeWebhook"
+              ;;
+            "mesh")
+              BUILD_CONTEXT="./GlobalMesh.Dashboard"
               ;;
             # Services with new Dockerfiles in charts/ directories
             "atomicswap"|"bitcoin-node"|"charts"|"common-fabric"|"compliance"|"controlcenter"|"docs"|"flashloan"|"flashmint"|"governance"|"isdo"|"keymanager"|"korebridge"|"korehq"|"koreledger"|"korenow"|"koreoracle"|"korerouter"|"koretunnel"|"korevault-master"|"paylockx-monitor"|"quest"|"security"|"smartcontract"|"treasury"|"unify")
