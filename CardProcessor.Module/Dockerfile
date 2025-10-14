@@ -7,20 +7,22 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
 # Copy project files
-COPY ["*.csproj", "./"]
-COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["CardProcessor.Module/CardProcessor.Module.csproj", "CardProcessor.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 
 # Restore dependencies
-RUN dotnet restore
+RUN dotnet restore "CardProcessor.Module/CardProcessor.Module.csproj"
 
 # Copy source files
 COPY . .
 
 # Build
-RUN dotnet build "*.csproj" -c Release -o /app/build
+WORKDIR "/src/CardProcessor.Module"
+RUN dotnet build "CardProcessor.Module.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "*.csproj" -c Release -o /app/publish /p:UseAppHost=false
+WORKDIR "/src/CardProcessor.Module"
+RUN dotnet publish "CardProcessor.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app

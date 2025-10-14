@@ -1,9 +1,5 @@
 apiVersion: v2
 name: koretunnel
-description: KoreTunnel Omniversal Integration Module
-type: application
+description: KoreNet koretunnel service
 version: 7.7.7
-appVersion: "20.4.1-omniversal"
-annotations:
-  dotnet.version: "9.0"
-dependencies: []
+appVersion: "7.7.7"

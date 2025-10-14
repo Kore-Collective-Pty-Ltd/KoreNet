@@ -12,8 +12,8 @@ namespace Common.Fabric.Messaging
 {
     public class MessageBus : IMessageBus
     {
-        private readonly IConnection _connection;
-        private readonly IModel _channel;
+        private readonly IConnection? _connection;
+        private readonly IModel? _channel;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly IRegulatoryComplianceService _complianceService;
