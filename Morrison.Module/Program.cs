@@ -1,44 +1,43 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using Common.Fabric;
 using Morrison.Module.Services;
+using Common.Fabric;
 
-namespace Morrison.Module
+var builder = WebApplication.CreateBuilder(args);
+
+// Add Common Fabric services
+builder.Services.AddCommonFabric(builder.Configuration);
+
+// Add gRPC
+builder.Services.AddGrpc();
+
+// Add controllers
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// Add module services
+builder.Services.AddScoped<IMorrisonService, MorrisonService>();
+
+// Add OpenTelemetry
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
+
+var app = builder.Build();
+
+// Configure HTTP pipeline
+if (app.Environment.IsDevelopment())
 {
-    public class Program
-    {
-        public static async Task Main(string[] args)
-        {
-            var host = CreateHostBuilder(args).Build();
-
-            var logger = host.Services.GetRequiredService<ILogger<Program>>();
-            logger.LogInformation("Morrison Module starting up...");
-
-            await host.RunAsync();
-        }
-
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .ConfigureServices((hostContext, services) =>
-                {
-                    services.AddCommonFabric(hostContext.Configuration);
-                    services.AddScoped<IMorrisonCardService, MorrisonCardService>();
-                    services.AddGrpc();
-
-                    services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
-                    {
-                        options.ListenAnyIP(5017, listenOptions =>
-                        {
-                            listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-                        });
-                    });
-
-                    services.AddLogging(builder =>
-                    {
-                        builder.AddConsole();
-                        builder.AddDebug();
-                    });
-                });
-    }
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
+
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+app.MapGrpcService<MorrisonGrpcService>();
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Morrison", version = "7.7.7" }));
+
+app.Run();

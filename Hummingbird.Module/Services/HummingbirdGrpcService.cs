@@ -1,0 +1,24 @@
+using Grpc.Core;
+
+namespace Hummingbird.Module.Services;
+
+public class HummingbirdGrpcService : HummingbirdService.HummingbirdServiceBase
+{
+    private readonly IHummingbirdService _service;
+
+    public HummingbirdGrpcService(IHummingbirdService service)
+    {
+        _service = service;
+    }
+
+    public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
+    {
+        var health = await _service.GetHealthAsync();
+        return new HealthResponse
+        {
+            IsHealthy = health.IsHealthy,
+            Version = health.Version,
+            Timestamp = health.Timestamp.ToString("O")
+        };
+    }
+}
