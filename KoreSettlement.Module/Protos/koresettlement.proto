@@ -1,49 +1,17 @@
 syntax = "proto3";
-package kore.settlement;
 
-option java_package = "com.kore.settlement";
-option go_package = "github.com/kore/settlement;settlement";
+option csharp_namespace = "KoreSettlement.Module";
 
-import "google/protobuf/timestamp.proto";
-import "korevaultdao.proto";
-
-enum SettlementStatus {
-  UNSPECIFIED = 0;
-  PENDING = 1;
-  PROCESSING = 2;
-  SETTLED = 3;
-  FAILED = 4;
-  REVERSED = 5;
-  DISPUTED = 6;
-  NOT_FOUND = 7;
-}
-
-// MT910 - Confirmation of Credit via LICK
-message MT910 {
-  uint64 message_id = 1;
-  string receiver_bic = 2;           // Beneficiary bank
-  string ordering_institution = 3;   // Originating bank
-  string account_number = 4;         // Beneficiary account
-  double amount = 5;
-  string currency = 6;
-  string reference = 7;              // Transaction reference
-  kore.vault.Transaction linked_tx = 8; // Link to Vault transaction
-  google.protobuf.Timestamp timestamp = 9;
-  string status = 10;                // SENT / CONFIRMED / FAILED
-}
-
-message MT910Request {
-  kore.vault.Transaction tx = 1;     // Vault transaction to confirm
-  string receiver_bic = 2;
-  string ordering_institution = 3;
-}
-
-message MT910Response {
-  bool success = 1;
-  string message = 2;
-  MT910 mt910 = 3;
-}
+package koresettlement;
 
 service KoreSettlementService {
-  rpc IssueMT910 (MT910Request) returns (MT910Response);
+  rpc GetHealth (HealthRequest) returns (HealthResponse);
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  bool is_healthy = 1;
+  string version = 2;
+  string timestamp = 3;
 }
