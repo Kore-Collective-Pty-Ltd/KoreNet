@@ -1,39 +1,19 @@
-{{- if .Values.api.enabled }}
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "korevault.api.fullname" . }}
+  name: {{ include "chart.fullname" . }}
   labels:
-    {{- include "korevault.labels" . | nindent 4 }}
-    app.kubernetes.io/component: api
+    {{- include "chart.labels" . | nindent 4 }}
 spec:
-  type: {{ .Values.api.service.type }}
+  type: {{ .Values.service.type }}
   ports:
-    - port: {{ .Values.api.service.port }}
-      targetPort: {{ .Values.api.service.targetPort }}
-      protocol: TCP
-      name: http
+  - port: {{ .Values.service.http.port }}
+    targetPort: http
+    protocol: TCP
+    name: http
+  - port: {{ .Values.service.grpc.port }}
+    targetPort: grpc
+    protocol: TCP
+    name: grpc
   selector:
-    {{- include "korevault.selectorLabels" . | nindent 4 }}
-    app.kubernetes.io/component: api
-{{- end }}
----
-{{- if .Values.worker.enabled }}
-apiVersion: v1
-kind: Service
-metadata:
-  name: {{ include "korevault.worker.fullname" . }}
-  labels:
-    {{- include "korevault.labels" . | nindent 4 }}
-    app.kubernetes.io/component: worker
-spec:
-  type: {{ .Values.worker.service.type }}
-  ports:
-    - port: {{ .Values.worker.service.port }}
-      targetPort: {{ .Values.worker.service.targetPort }}
-      protocol: TCP
-      name: http
-  selector:
-    {{- include "korevault.selectorLabels" . | nindent 4 }}
-    app.kubernetes.io/component: worker
-{{- end }}
+    {{- include "chart.selectorLabels" . | nindent 4 }}

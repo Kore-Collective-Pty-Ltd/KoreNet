@@ -1,39 +1,43 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using KoreOracle.Module.Services;
-using Common.Fabric.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Common.Fabric.Security;
+using Common.Fabric;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
-builder.Services.AddGrpc();
-builder.Services.AddScoped<IKoreIdService, KoreIdService>();
-builder.Services.AddLogging();
-builder.Services.AddSingleton<LickSigner>();
 
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        var jwtSection = builder.Configuration.GetSection("JwtValidation");
-        var jwtOpts = jwtSection.Get<Common.Fabric.Auth.JwtValidationOptions>() ?? new Common.Fabric.Auth.JwtValidationOptions();
-        options.RequireHttpsMetadata = true;
-        options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
-    });
-builder.Services.AddAuthorization();
+// Add Common Fabric services
+builder.Services.AddCommonFabric(builder.Configuration);
+
+// Add gRPC
+builder.Services.AddGrpc();
+
+// Add controllers
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// Add module services
+builder.Services.AddScoped<IKoreOracleService, KoreOracleService>();
+
+// Add OpenTelemetry
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
 
 var app = builder.Build();
 
-var logger = app.Services.GetRequiredService<ILogger<Program>>();
-logger.LogInformation("KoreOracle Module starting...");
+// Configure HTTP pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
-app.UseRouting();
-app.UseAuthentication();
+app.UseHttpsRedirection();
 app.UseAuthorization();
+app.MapControllers();
+app.MapGrpcService<KoreOracleGrpcService>();
 
-app.MapGrpcService<OracleDataService>();
-app.MapGet("/health", () => "Healthy");
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreOracle", version = "7.7.7" }));
 
-await app.RunAsync();
+app.Run();
