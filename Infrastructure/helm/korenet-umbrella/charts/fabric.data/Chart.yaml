@@ -1,0 +1,5 @@
+apiVersion: v2
+name: fabric.data
+description: KoreNet fabric.data service
+version: 7.7.7
+appVersion: "7.7.7"

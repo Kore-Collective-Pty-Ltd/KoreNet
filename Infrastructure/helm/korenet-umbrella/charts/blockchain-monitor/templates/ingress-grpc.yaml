@@ -1,0 +1,30 @@
+{{- if and .Values.enabled .Values.ingressGrpc.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: blockchain-monitor-grpc
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    {{- toYaml .Values.ingressGrpc.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingressGrpc.className }}
+  {{- if .Values.ingressGrpc.tls }}
+  tls:
+    {{- toYaml .Values.ingressGrpc.tls | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range .Values.ingressGrpc.hosts }}
+    - host: {{ .host }}
+      http:
+        paths:
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: blockchain-monitor
+                port:
+                  number: {{ $.Values.service.grpc.port }}
+          {{- end }}
+    {{- end }}
+{{- end }}
