@@ -10,13 +10,13 @@ imagePullSecrets:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 service:
   type: ClusterIP
   port: 80
   grpcPort: 50051
-  targetPort: 80
+  targetPort: 8080
   grpcTargetPort: 50051
 
 ingress:
