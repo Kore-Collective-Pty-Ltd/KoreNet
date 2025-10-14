@@ -4,9 +4,12 @@ from typing import List, Optional, Dict
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from email.mime.base import MIMEBase
+from email import encoders
 import logging
 import os
 from datetime import datetime
+import base64
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -17,6 +20,11 @@ class EmailHeaders(BaseModel):
     message_id: Optional[str] = None
     date: Optional[str] = None
 
+class EmailAttachment(BaseModel):
+    filename: str
+    content: str
+    encoding: str = "base64"
+
 class EmailRequest(BaseModel):
     from_address: str
     to: List[str]
@@ -24,6 +32,7 @@ class EmailRequest(BaseModel):
     subject: str
     html_body: str
     headers: Optional[EmailHeaders] = None
+    attachments: Optional[List[EmailAttachment]] = None
 
 @app.get("/health")
 async def health():
@@ -68,10 +77,28 @@ async def send_email(request: EmailRequest):
 
         html_part = MIMEText(request.html_body, 'html')
         msg.attach(html_part)
+        
+        if request.attachments:
+            logger.info(f"Adding {len(request.attachments)} attachments")
+            for attachment in request.attachments:
+                try:
+                    part = MIMEBase('application', 'octet-stream')
+                    if attachment.encoding == "base64":
+                        content = base64.b64decode(attachment.content)
+                    else:
+                        content = attachment.content.encode()
+                    part.set_payload(content)
+                    encoders.encode_base64(part)
+                    part.add_header('Content-Disposition', f'attachment; filename="{attachment.filename}"')
+                    msg.attach(part)
+                    logger.info(f"Attached: {attachment.filename}")
+                except Exception as e:
+                    logger.error(f"Failed to attach {attachment.filename}: {e}")
 
-        with smtplib.SMTP(smtp_host, smtp_port) as server:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=300) as server:
             server.starttls()
-            server.login(smtp_user, smtp_password)
+            if smtp_user and smtp_password:
+                server.login(smtp_user, smtp_password)
             recipients = request.to + (request.cc or [])
             server.sendmail(request.from_address, recipients, msg.as_string())
 
