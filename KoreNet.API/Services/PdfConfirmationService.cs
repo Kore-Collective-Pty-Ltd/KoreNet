@@ -37,6 +37,8 @@ namespace KoreNet.API.Services
             var amountStr = doc.Amount.ToString("N2", CultureInfo.InvariantCulture);
             var classification = doc.IsDomestic ? "DOMESTIC" : "INTERNATIONAL";
             var certificates = _complianceService.GetRegulatoryComplianceCertificates();
+            var linkedCertificates = _complianceService.GetLinkedFundCertificates();
+            var linkedSSIReports = _complianceService.GetLinkedSSIReports();
 
             var document = Document.Create(container =>
             {
@@ -79,6 +81,40 @@ namespace KoreNet.API.Services
                         col.Item().Text($"FIC Officer: {certificates.FicOfficer}");
                         col.Item().Text($"Treasury Officer: {certificates.TreasuryOfficer}");
                         col.Item().Text($"Status: {certificates.Status}");
+                        
+                        col.Item().PaddingTop(20).Text("LINKED FUND CERTIFICATIONS").SemiBold().FontSize(14).FontColor(Colors.Green.Darken2);
+                        col.Item().Text("Kore Collective Pty Ltd (Registration: 2020/118214/07)").FontSize(10).Italic();
+                        col.Item().PaddingTop(5);
+                        foreach (var cert in linkedCertificates.AllCertifications)
+                        {
+                            col.Item().PaddingTop(8).Border(1).BorderColor(Colors.Grey.Lighten2).Padding(8).Column(certCol =>
+                            {
+                                certCol.Item().Text(cert.CertificateType).Bold().FontSize(11);
+                                certCol.Item().Text($"Reference: {cert.ReferenceNumber}").FontSize(9);
+                                certCol.Item().Text($"Authority: {cert.IssuingAuthority}").FontSize(9);
+                                certCol.Item().Text($"Officer: {cert.CertificationOfficer}").FontSize(9);
+                                certCol.Item().Text($"Valid: {cert.IssuedDate} to {cert.ExpiryDate}").FontSize(9);
+                                certCol.Item().Text($"Status: {cert.Status}").FontSize(9).FontColor(Colors.Green.Darken1);
+                            });
+                        }
+                        
+                        col.Item().PaddingTop(20).Text("LINKED SSI REPORTS").SemiBold().FontSize(14).FontColor(Colors.Blue.Darken2);
+                        col.Item().Text($"Total Authorized Transfers: {linkedSSIReports.AllSSIReports.Count}").FontSize(10);
+                        col.Item().Text($"Combined Value: {linkedSSIReports.AllSSIReports.Sum(s => s.TransferAmount):N0} ZAR").FontSize(10).Bold();
+                        col.Item().PaddingTop(5);
+                        foreach (var ssi in linkedSSIReports.AllSSIReports)
+                        {
+                            col.Item().PaddingTop(8).Border(1).BorderColor(Colors.Blue.Lighten3).Padding(8).Column(ssiCol =>
+                            {
+                                ssiCol.Item().Text($"SSI Reference: {ssi.SSIReferenceNumber}").Bold().FontSize(10);
+                                ssiCol.Item().Text($"Beneficiary: {ssi.BeneficiaryName}").FontSize(9);
+                                ssiCol.Item().Text($"Bank: {ssi.BankName} ({ssi.SwiftCode})").FontSize(9);
+                                ssiCol.Item().Text($"Account: {ssi.AccountNumber} | Branch: {ssi.BranchCode}").FontSize(9);
+                                ssiCol.Item().Text($"Amount: {ssi.TransferAmount:N0} {ssi.Currency}").FontSize(9).Bold();
+                                ssiCol.Item().Text($"Authorization: {ssi.AuthorizationLevel}").FontSize(8).FontColor(Colors.Red.Medium);
+                                ssiCol.Item().Text($"Certification ID: {ssi.CertificationId}").FontSize(8);
+                            });
+                        }
 
                         var signers = _signaturePolicy.GetSigners(out var overrideApplied);
                         col.Item().PaddingTop(12).Text("SIGNATORIES").SemiBold().FontSize(12).FontColor(Colors.Blue.Medium);
