@@ -1,0 +1,338 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class UserMigrationController : ControllerBase
+    {
+        private readonly IUserMigrationService _migrationService;
+        private readonly IPromptExecutionQueueService _queueService;
+        private readonly IBatchMigrationService _batchMigrationService;
+        private readonly IWebhookService _webhookService;
+        private readonly IMigrationMetricsService _metricsService;
+        private readonly ILogger<UserMigrationController> _logger;
+
+        public UserMigrationController(
+            IUserMigrationService migrationService,
+            IPromptExecutionQueueService queueService,
+            IBatchMigrationService batchMigrationService,
+            IWebhookService webhookService,
+            IMigrationMetricsService metricsService,
+            ILogger<UserMigrationController> logger)
+        {
+            _migrationService = migrationService;
+            _queueService = queueService;
+            _batchMigrationService = batchMigrationService;
+            _webhookService = webhookService;
+            _metricsService = metricsService;
+            _logger = logger;
+        }
+
+        [HttpPost("migrate-sandbox-user")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> MigrateSandboxUser([FromBody] SandboxUserMigrationRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Received sandbox migration request for user {UserId}", request.SandboxUserId);
+
+                var result = await _migrationService.MigrateSandboxUserToProductionAsync(request, ct);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        stage = result.Stage,
+                        error = result.ErrorMessage,
+                        validationErrors = result.ValidationErrors
+                    });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    productionUserId = result.ProductionUserId,
+                    username = result.Username,
+                    accessToken = result.AccessToken,
+                    refreshToken = result.RefreshToken,
+                    apiKey = result.ApiKey,
+                    assignedRoles = result.AssignedRoles,
+                    kycAmlCertificate = result.KycAmlCertificate,
+                    message = "User successfully migrated to production environment"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error migrating sandbox user {UserId}", request.SandboxUserId);
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("validate-sandbox-user")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> ValidateSandboxUser([FromBody] ValidateSandboxUserRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                var result = await _migrationService.ValidateSandboxUserAsync(request.UserId, ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    isValid = result.IsValid,
+                    validationErrors = result.ValidationErrors,
+                    ofacCompliant = result.OfacResult?.IsCompliant,
+                    certificate = result.Certificate,
+                    proofDocument = result.ProofDocument
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error validating sandbox user {UserId}", request.UserId);
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("create-production-user")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> CreateProductionUser([FromBody] ProductionUserRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                var result = await _migrationService.CreateProductionUserAsync(request, ct);
+
+                if (!result.Success)
+                {
+                    return BadRequest(new { success = false, error = result.ErrorMessage });
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    productionUserId = result.ProductionUserId,
+                    username = result.Username,
+                    message = "Production user created successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating production user");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("queue/execute-prompt")]
+        [Authorize]
+        public async Task<IActionResult> ExecutePrompt([FromBody] PromptExecutionRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                var executionId = await _queueService.EnqueuePromptAsync(request, ct);
+
+                return Accepted(new
+                {
+                    success = true,
+                    executionId,
+                    status = "QUEUED",
+                    message = "Prompt queued for execution",
+                    statusEndpoint = $"/api/UserMigration/queue/status/{executionId}"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error enqueueing prompt");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("queue/status/{executionId}")]
+        [Authorize]
+        public async Task<IActionResult> GetExecutionStatus(string executionId, CancellationToken ct = default)
+        {
+            try
+            {
+                var result = await _queueService.GetExecutionResultAsync(executionId, ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    executionId = result.ExecutionId,
+                    status = result.Status,
+                    result = result.Result,
+                    errorMessage = result.ErrorMessage,
+                    enqueuedAt = result.EnqueuedAt,
+                    startedAt = result.StartedAt,
+                    completedAt = result.CompletedAt,
+                    autoCorrectionApplied = result.AutoCorrectionApplied,
+                    correctionDetails = result.CorrectionDetails
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving execution status for {ExecutionId}", executionId);
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("queue/status")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> GetQueueStatus(CancellationToken ct = default)
+        {
+            try
+            {
+                var statuses = await _queueService.GetQueueStatusAsync(ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    queueSize = statuses.Count,
+                    statuses
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving queue status");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("batch/migrate")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> MigrateBatch([FromBody] BatchMigrationRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Starting batch migration with {Count} users", request.Users.Count);
+
+                var result = await _batchMigrationService.MigrateBatchAsync(request, ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    batchId = result.BatchId,
+                    totalUsers = result.TotalUsers,
+                    successfulMigrations = result.SuccessfulMigrations,
+                    failedMigrations = result.FailedMigrations,
+                    startedAt = result.StartedAt,
+                    completedAt = result.CompletedAt,
+                    duration = (result.CompletedAt - result.StartedAt).TotalSeconds,
+                    results = result.IndividualResults
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in batch migration");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("batch/status/{batchId}")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> GetBatchStatus(string batchId, CancellationToken ct = default)
+        {
+            try
+            {
+                var status = await _batchMigrationService.GetBatchStatusAsync(batchId, ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    batchId = status.BatchId,
+                    status = status.Status,
+                    totalUsers = status.TotalUsers,
+                    processedUsers = status.ProcessedUsers,
+                    successfulMigrations = status.SuccessfulMigrations,
+                    failedMigrations = status.FailedMigrations,
+                    progress = status.Progress
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving batch status for {BatchId}", batchId);
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpPost("webhooks/register")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> RegisterWebhook([FromBody] WebhookRegistrationRequest request, CancellationToken ct = default)
+        {
+            try
+            {
+                await _webhookService.RegisterWebhookEndpointAsync(request.Url, request.Events, request.Secret, ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Webhook endpoint registered successfully",
+                    url = request.Url,
+                    events = request.Events
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error registering webhook");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("metrics")]
+        [Authorize(Roles = "admin,vault_admin")]
+        public async Task<IActionResult> GetMetrics(CancellationToken ct = default)
+        {
+            try
+            {
+                var metrics = await _metricsService.GetMetricsAsync(ct);
+
+                return Ok(new
+                {
+                    success = true,
+                    metrics = new
+                    {
+                        totalMigrationsStarted = metrics.TotalMigrationsStarted,
+                        totalMigrationsCompleted = metrics.TotalMigrationsCompleted,
+                        totalMigrationsFailed = metrics.TotalMigrationsFailed,
+                        successRate = metrics.SuccessRate,
+                        kycAmlMetrics = new
+                        {
+                            totalPassed = metrics.TotalKycAmlPassed,
+                            totalFailed = metrics.TotalKycAmlFailed,
+                            passRate = metrics.KycAmlPassRate
+                        },
+                        ofacMetrics = new
+                        {
+                            totalPassed = metrics.TotalOfacPassed,
+                            totalFailed = metrics.TotalOfacFailed,
+                            passRate = metrics.OfacPassRate
+                        },
+                        timestamp = metrics.Timestamp
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving migration metrics");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+    }
+
+    public class ValidateSandboxUserRequest
+    {
+        public string UserId { get; set; } = string.Empty;
+    }
+
+    public class WebhookRegistrationRequest
+    {
+        public string Url { get; set; } = string.Empty;
+        public string[] Events { get; set; } = Array.Empty<string>();
+        public string Secret { get; set; } = string.Empty;
+    }
+}
