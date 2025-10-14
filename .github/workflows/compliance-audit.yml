@@ -1,0 +1,36 @@
+name: Compliance Audit
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  run-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; else pip install reportlab cryptography; fi
+      - name: Run compliance audit
+        run: |
+          python production_compliance_audit.py
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-audit-report
+          path: |
+            compliance_audit_report_*.json
+            compliance_audit_*.log
+      - name: Commit report back to repo (optional)
+        if: env.COMMIT_REPORTS == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add compliance_audit_report_*.json || true
+          git commit -m "chore: add compliance audit report from CI" || true
+          git push
