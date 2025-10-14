@@ -1,0 +1,168 @@
+{
+  "kip_report_id": "KIP-20250926-1E64DB84",
+  "workflow_id": "SETTLEMENT-20250926035401-539F1413",
+  "generation_timestamp": "2025-09-26T03:54:01.478373",
+  "report_sections": {
+    "transaction_core": {
+      "summary": {
+        "transaction_id": "WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+        "amount": 2700000000.0,
+        "currency": "USD",
+        "transaction_type": "VAULT_WITHDRAWAL_SETTLEMENT",
+        "status": "COMPLETED",
+        "completion_timestamp": "2025-09-26T03:54:01.478655"
+      },
+      "ssi_details": {
+        "source": "wells-fargo-institutional-vault-10b",
+        "destination": "CZ GLOBAL INC - 570179302",
+        "swift_code": "CHASUS33",
+        "routing_number": "021000021"
+      }
+    },
+    "messaging_evidence": {
+      "mt103_reference": "MT103-WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+      "pacs008_reference": "PACS008-WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+      "pacs002_reference": "PACS002-WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+      "mt910_reference": "MT910-WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3"
+    },
+    "vault_evidence": {
+      "vault_certificates": [
+        {
+          "certificate_id": "VC-F4D6EDF4",
+          "vault_id": "wells-fargo-institutional-vault-10b",
+          "certificate_type": "WITHDRAWAL_AUTHORIZATION",
+          "issued_timestamp": "2025-09-26T03:54:01.478976"
+        }
+      ],
+      "local_ids": {
+        "vault_local_id": "VLI-7EE51F47",
+        "bank_local_id": "BLI-1CB8CC7E"
+      }
+    },
+    "compliance_approvals": {
+      "aml_kyc_results": {
+        "aml_status": "CLEARED",
+        "kyc_status": "VERIFIED",
+        "sanctions_check": "PASSED",
+        "compliance_score": 100
+      },
+      "certificates": [
+        {
+          "certificate_type": "COMPLIANCE_CERTIFICATE",
+          "certificate_number": "CC-20250926-BD41E2CC",
+          "issued_by": "KoreNet Compliance Authority",
+          "valid_until": "2026-09-26T03:54:01.479705"
+        }
+      ],
+      "approvals_log": [
+        {
+          "approval_id": "APP-AB3FC3B0",
+          "approver": "Bryan Maiden",
+          "approval_type": "SETTLEMENT_AUTHORIZATION",
+          "timestamp": "2025-09-26T03:54:01.480082"
+        },
+        {
+          "approval_id": "APP-4B91235B",
+          "approver": "General Benjii",
+          "approval_type": "DUAL_SIGNATURE_CONFIRMATION",
+          "timestamp": "2025-09-26T03:54:01.480400"
+        }
+      ]
+    },
+    "ledger_notifications": {
+      "originator_gl": {
+        "account": "wells-fargo-institutional-vault-10b",
+        "debit_amount": 2700000000.0,
+        "balance_after": 0.0,
+        "timestamp": "2025-09-26T03:54:01.480773"
+      },
+      "receiver_gl": {
+        "account": "CHASE-570179302",
+        "credit_amount": 2700000000.0,
+        "balance_after": 2700000000.0,
+        "timestamp": "2025-09-26T03:54:01.481104"
+      },
+      "system_notifications": [
+        {
+          "notification_id": "SN-1C1EF3C4",
+          "system": "ULL",
+          "message": "Settlement broadcast completed",
+          "timestamp": "2025-09-26T03:54:01.481404"
+        }
+      ],
+      "release_codes": {
+        "certificate_hash": "605135A29BCBB53A",
+        "settlement_transaction_id": "WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+        "release_id": "REL-C681E9AD",
+        "compliance_certificate_number": "CC-20250926-AD61F911",
+        "pid_codes": {
+          "primary": "PID-CB8898E5",
+          "secondary": "PID-8E2C2CD3"
+        },
+        "verification_hash": "74757EE04F430F28",
+        "notarization_hash": "AD5A7D4ADB4F4D9C",
+        "digital_seal_code": "DSC-F7D52F6A",
+        "notary_certificate_number": "NCN-20250926-2083511A",
+        "blockchain_transaction_hash": "0x5b54be4cb57740c662070180ce4d175a"
+      }
+    },
+    "traces": {
+      "ledger_traces": {
+        "level_3": "L3-TRACE-D455CCF8",
+        "level_4": "L4-TRACE-96B9CABB",
+        "level_5": "L5-TRACE-72118949",
+        "downstream": "DS-TRACE-6BBAEAF0"
+      },
+      "hummingbird_traces": {
+        "level_1": "HB1-TRACE-6591A8D3",
+        "level_2": "HB2-TRACE-9E6DF491",
+        "level_3": "HB3-TRACE-93963B33",
+        "level_4": "HB4-TRACE-D2DF3FB4",
+        "level_5": "HB5-TRACE-C6214F2F",
+        "level_6": "HB6-TRACE-CB7A28B9"
+      },
+      "sniffsniff_traces": {
+        "level_1": "SS1-TRACE-4A5D605F",
+        "level_2": "SS2-TRACE-EFCBC9EB",
+        "level_3": "SS3-TRACE-FECBD341",
+        "level_4": "SS4-TRACE-FA56D66B",
+        "level_5": "SS5-TRACE-E1E7FD98",
+        "level_6": "SS6-TRACE-70F91BF6"
+      },
+      "user_entity_interaction_log": [
+        {
+          "interaction_id": "UEI-F8C6AD3B",
+          "user": "Bryan Maiden",
+          "action": "Settlement Authorization",
+          "timestamp": "2025-09-26T03:54:01.481820"
+        }
+      ]
+    },
+    "confirmations": {
+      "deposit_slip": "DS-WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+      "payment_slip": "PS-WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+      "branded_confirmation": "BC-WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3"
+    },
+    "assurance_anchors": {
+      "lick_notarisation": {
+        "lick_signature": "ZU4gBxKG9jkfWyGuRx/n...",
+        "benjii_confirmation": true,
+        "notarisation_timestamp": "2025-09-26T03:54:01.482142"
+      },
+      "lloyds_wrap_reference": "LWR-EB3F31FC",
+      "blockchain_anchor": {
+        "blockchain": "KoreNet",
+        "transaction_hash": "0x5b54be4cb57740c662070180ce4d175a",
+        "block_number": "BLOCK-B59B8A37"
+      },
+      "ull_anchor": {
+        "ull_reference": "ULL-BC-B4F4549A",
+        "anchor_timestamp": "2025-09-26T03:54:01.482478"
+      },
+      "qr_verification": {
+        "qr_code": "QR-DE35B77E",
+        "verification_url": "https://verify.korenet.cloud/SETTLEMENT-20250926035401-539F1413"
+      }
+    }
+  }
+}

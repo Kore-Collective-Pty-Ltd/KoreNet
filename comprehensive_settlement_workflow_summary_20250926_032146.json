@@ -1,0 +1,205 @@
+{
+  "workflow_id": "SETTLEMENT-20250926032145-51F6C794",
+  "timestamp": "2025-09-26T03:21:45.469444",
+  "wells_fargo_withdrawal": {
+    "transfer_id": "WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+    "amount": 2700000000.0,
+    "currency": "USD",
+    "source_vault": "wells-fargo-institutional-vault-10b",
+    "destination": "CZ GLOBAL INC",
+    "chase_account": "570179302",
+    "routing": "021000021",
+    "swift": "CHASUS33"
+  },
+  "phases": [
+    {
+      "phase": 1,
+      "name": "company_account_settlement_reconciliation",
+      "status": "completed",
+      "result": {
+        "command": "reconcile_company_account_settlement",
+        "withdrawal_id": "WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+        "amount": 2700000000.0,
+        "currency": "USD",
+        "reconciliation_type": "FULL_SETTLEMENT",
+        "workflow_id": "SETTLEMENT-20250926032145-51F6C794",
+        "status": "SUCCESS",
+        "output": "",
+        "error": null,
+        "timestamp": "2025-09-26T03:21:45.624759",
+        "company_ledger_entries": [
+          {
+            "entry_id": "CLE-239C00A7",
+            "account": "COMPANY-MAIN-LEDGER",
+            "debit_amount": 0.0,
+            "credit_amount": 2700000000.0,
+            "currency": "USD",
+            "description": "Wells Fargo vault withdrawal settlement - WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+            "timestamp": "2025-09-26T03:21:45.625876"
+          }
+        ],
+        "reconciliation_summary": {
+          "total_transactions": 1,
+          "reconciled_transactions": 1,
+          "unreconciled_transactions": 0,
+          "total_amount": 2700000000.0,
+          "reconciled_amount": 2700000000.0,
+          "variance": 0.0,
+          "is_reconciled": true
+        }
+      },
+      "timestamp": "2025-09-26T03:21:45.629283"
+    },
+    {
+      "phase": 2,
+      "name": "lick_signoff_and_release",
+      "status": "completed",
+      "result": {
+        "command": "lick_signoff_and_release",
+        "workflow_id": "SETTLEMENT-20250926032145-51F6C794",
+        "signature": "SuWsHCXOJ4b5P6OE8Eb7...",
+        "timestamp": "1758849705",
+        "authorization_level": "DUAL_SIGNATURE",
+        "release_type": "COMPREHENSIVE_SETTLEMENT",
+        "status": "SUCCESS",
+        "output": "",
+        "error": null,
+        "lick_release_id": "LICK-REL-B461183C",
+        "signoff_timestamp": "2025-09-26T03:21:45.991315",
+        "release_codes": {
+          "certificate_hash": "CD3EED7D473414F6",
+          "settlement_transaction_id": "WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
+          "release_id": "REL-788724D4",
+          "compliance_certificate_number": "CC-20250926-36882767",
+          "pid_codes": {
+            "primary": "PID-59AFFD47",
+            "secondary": "PID-C16C9141"
+          },
+          "verification_hash": "B6BA419095553E2D",
+          "notarization_hash": "F60BDC9D55B7ABD6",
+          "digital_seal_code": "DSC-4DAC4CCD",
+          "notary_certificate_number": "NCN-20250926-BF11CAAB",
+          "blockchain_transaction_hash": "0xf5a67ef7abb7a02a09ad3b2f601078af"
+        }
+      },
+      "timestamp": "2025-09-26T03:21:46.001432"
+    },
+    {
+      "phase": 3,
+      "name": "ull_broadcasting_and_reconciliation",
+      "status": "completed",
+      "result": {
+        "command": "ull_broadcasting_and_reconciliation",
+        "workflow_id": "SETTLEMENT-20250926032145-51F6C794",
+        "broadcast_type": "COMPREHENSIVE_SETTLEMENT",
+        "target_systems": "ALL",
+        "priority": "HIGH",
+        "status": "SUCCESS",
+        "output": "",
+        "error": null,
+        "broadcast_id": "ULL-BC-2E3DD735",
+        "broadcast_timestamp": "2025-09-26T03:21:46.078345",
+        "target_system_confirmations": {
+          "KoreNetwork": {
+            "status": "CONFIRMED",
+            "timestamp": "2025-09-26T03:21:46.080093"
+          },
+          "KorePulse": {
+            "status": "CONFIRMED",
+            "timestamp": "2025-09-26T03:21:46.080762"
+          },
+          "KoreGuard": {
+            "status": "CONFIRMED",
+            "timestamp": "2025-09-26T03:21:46.081344"
+          },
+          "KoreRouter": {
+            "status": "CONFIRMED",
+            "timestamp": "2025-09-26T03:21:46.082430"
+          },
+          "KoreSettlement": {
+            "status": "CONFIRMED",
+            "timestamp": "2025-09-26T03:21:46.083043"
+          },
+          "BALKC": {
+            "status": "CONFIRMED",
+            "timestamp": "2025-09-26T03:21:46.084854"
+          }
+        },
+        "reconciliation_summary": {
+          "total_systems": 6,
+          "confirmed_systems": 6,
+          "failed_systems": 0,
+          "reconciliation_status": "COMPLETE",
+          "all_systems_synchronized": true
+        }
+      },
+      "timestamp": "2025-09-26T03:21:46.087117"
+    },
+    {
+      "phase": 4,
+      "name": "iron_horse_available_balance_settlement",
+      "status": "completed",
+      "result": {
+        "command": "iron_horse_available_balance_settlement",
+        "workflow_id": "SETTLEMENT-20250926032145-51F6C794",
+        "settlement_type": "FINAL_BALANCE_CONFIRMATION",
+        "verification_level": "COMPREHENSIVE",
+        "amount": 2700000000.0,
+        "currency": "USD",
+        "status": "SUCCESS",
+        "output": "",
+        "error": null,
+        "iron_horse_id": "IH-E4801FB1",
+        "settlement_timestamp": "2025-09-26T03:21:46.165647",
+        "available_balance_verification": {
+          "pre_settlement_balance": 0.0,
+          "settlement_amount": 2700000000.0,
+          "post_settlement_balance": 2700000000.0,
+          "balance_variance": 0.0,
+          "verification_status": "VERIFIED",
+          "balance_confirmation": "CONFIRMED"
+        },
+        "company_ledger_integration": {
+          "ledger_entry_id": "CLE-IH-4F5D0CC7",
+          "ledger_account": "COMPANY-AVAILABLE-BALANCE",
+          "credit_amount": 2700000000.0,
+          "ledger_status": "POSTED",
+          "posting_timestamp": "2025-09-26T03:21:46.167541"
+        },
+        "iron_horse_confirmation": {
+          "settlement_confirmed": true,
+          "balance_reconciled": true,
+          "ledger_synchronized": true,
+          "final_settlement_status": "COMPLETE"
+        }
+      },
+      "timestamp": "2025-09-26T03:21:46.169458"
+    },
+    {
+      "phase": 5,
+      "name": "kip_report_generation",
+      "status": "completed",
+      "result": {
+        "command": "generate_comprehensive_kip_report",
+        "kip_report_id": "KIP-20250926-2A0797FC",
+        "workflow_id": "SETTLEMENT-20250926032145-51F6C794",
+        "report_file": "KIP_TRANSACTION_REPORT_PACK_20250926_032146.json",
+        "status": "SUCCESS",
+        "generation_timestamp": "2025-09-26T03:21:46.204095",
+        "report_sections_count": 8,
+        "total_traces": {
+          "ledger_traces": 4,
+          "hummingbird_traces": 6,
+          "sniffsniff_traces": 6
+        },
+        "compliance_items": {
+          "certificates": 1,
+          "approvals": 2
+        }
+      },
+      "timestamp": "2025-09-26T03:21:46.218251"
+    }
+  ],
+  "overall_status": "SUCCESS",
+  "completion_time": "2025-09-26T03:21:46.218990"
+}
