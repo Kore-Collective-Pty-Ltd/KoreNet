@@ -1,0 +1,133 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Common.Fabric.Services;
+using Common.Fabric.Models;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class TransactionDisplayController : ControllerBase
+    {
+        private readonly ILogger<TransactionDisplayController> _logger;
+        private readonly ITransactionDisplayService _displayService;
+
+        public TransactionDisplayController(
+            ILogger<TransactionDisplayController> logger,
+            ITransactionDisplayService displayService)
+        {
+            _logger = logger;
+            _displayService = displayService;
+        }
+
+        [HttpGet("{transactionId}")]
+        [AllowAnonymous]
+        public async Task<ActionResult<TransactionDisplay>> GetDisplay(string transactionId)
+        {
+            _logger.LogInformation("Getting transaction display for {TransactionId}", transactionId);
+
+            var display = await _displayService.GetDisplayAsync(transactionId);
+
+            if (display == null)
+            {
+                return NotFound(new { message = "Transaction display not found" });
+            }
+
+            return Ok(display);
+        }
+
+        [HttpGet("{transactionId}/swift-view")]
+        [AllowAnonymous]
+        public async Task<ActionResult<SwiftCompatibleTransactionView>> GetSwiftView(string transactionId)
+        {
+            _logger.LogInformation("Getting SWIFT-compatible view for {TransactionId}", transactionId);
+
+            var view = await _displayService.GetSwiftCompatibleViewAsync(transactionId);
+
+            return Ok(view);
+        }
+
+        [HttpPut("{transactionId}")]
+        [AllowAnonymous]
+        public async Task<ActionResult<TransactionDisplayResponse>> UpdateDisplay(
+            string transactionId,
+            [FromBody] TransactionDisplayUpdateRequest request)
+        {
+            _logger.LogInformation("Updating transaction display for {TransactionId}", transactionId);
+
+            request.TransactionId = transactionId;
+            var result = await _displayService.UpdateDisplayAsync(transactionId, request);
+
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
+        }
+
+        [HttpPost("{transactionId}/apply-swift-transparency")]
+        [AllowAnonymous]
+        public async Task<ActionResult<TransactionDisplayResponse>> ApplySwiftTransparency(string transactionId)
+        {
+            _logger.LogInformation("Applying SWIFT transparency patch to {TransactionId}", transactionId);
+
+            var result = await _displayService.ApplySwiftTransparencyPatchAsync(transactionId);
+
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            _logger.LogInformation("SWIFT transparency patch applied successfully to {TransactionId}", transactionId);
+
+            return Ok(result);
+        }
+
+        [HttpPost("{transactionId}/verify-integrity")]
+        [AllowAnonymous]
+        public async Task<ActionResult<object>> VerifyIntegrity(string transactionId)
+        {
+            _logger.LogInformation("Verifying display integrity for {TransactionId}", transactionId);
+
+            var isValid = await _displayService.VerifyDisplayIntegrityAsync(transactionId);
+
+            return Ok(new
+            {
+                transactionId,
+                verified = isValid,
+                timestamp = DateTime.UtcNow
+            });
+        }
+
+        [HttpPost("batch-apply-swift-transparency")]
+        [AllowAnonymous]
+        public async Task<ActionResult<object>> BatchApplySwiftTransparency([FromBody] List<string> transactionIds)
+        {
+            _logger.LogInformation("Batch applying SWIFT transparency to {Count} transactions", transactionIds.Count);
+
+            var results = new List<object>();
+
+            foreach (var txId in transactionIds)
+            {
+                var result = await _displayService.ApplySwiftTransparencyPatchAsync(txId);
+                results.Add(new
+                {
+                    transactionId = txId,
+                    success = result.Success,
+                    message = result.Message
+                });
+            }
+
+            var successCount = results.Count(r => ((dynamic)r).success);
+
+            return Ok(new
+            {
+                total = transactionIds.Count,
+                successful = successCount,
+                failed = transactionIds.Count - successCount,
+                results
+            });
+        }
+    }
+}
