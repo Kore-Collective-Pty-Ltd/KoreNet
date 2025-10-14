@@ -33,6 +33,7 @@ builder.Services.AddHttpClient<KoreIDIntegrationService>();
 builder.Services.AddScoped<AuditTrailService>();
 builder.Services.AddScoped<VaultManagementService>();
 builder.Services.AddScoped<KoreIDIntegrationService>();
+builder.Services.AddScoped<ICreditSyncVerificationService, CreditSyncVerificationService>();
 
 builder.Services.AddHostedService<BlockchainMonitorService>();
 builder.Services.AddHostedService<CreditProcessorService>();
