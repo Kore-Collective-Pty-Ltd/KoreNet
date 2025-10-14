@@ -1,0 +1,163 @@
+replicaCount: 3
+
+image:
+  repository: korenetsacr.azurecr.io/korevault-credit-reconciliation
+  pullPolicy: IfNotPresent
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+service:
+  type: ClusterIP
+  port: 80
+  grpcPort: 50051
+  targetPort: 80
+  grpcTargetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+  hosts:
+    - host: credit-recon.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - credit-recon.korenet.cloud
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 1000m
+    memory: 2Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+postgresql:
+  enabled: true
+  auth:
+    username: kore_user
+    password: secure_pass
+    database: koreops
+  primary:
+    persistence:
+      enabled: true
+      size: 100Gi
+  readReplicas:
+    replicaCount: 2
+    persistence:
+      enabled: true
+      size: 100Gi
+
+redis:
+  enabled: true
+  auth:
+    enabled: true
+    password: secure_pass
+  master:
+    persistence:
+      enabled: true
+      size: 10Gi
+
+rabbitmq:
+  enabled: true
+  auth:
+    username: kore_user
+    password: secure_pass
+  persistence:
+    enabled: true
+    size: 20Gi
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: BlockchainMonitor__Enabled
+    value: "true"
+  - name: CreditProcessor__AutoCredit
+    value: "true"
+  - name: Integration__KoreID__Enabled
+    value: "true"
+  - name: Integration__KoreNation__Enabled
+    value: "true"
+  - name: Integration__KoreNow__Enabled
+    value: "true"
+  - name: Integration__SentinelPersonas__Enabled
+    value: "true"
+  - name: Integration__SniffSniff__Enabled
+    value: "true"
+  - name: Integration__Hummingbird__Enabled
+    value: "true"
+  - name: Integration__KoreAI__Enabled
+    value: "true"
+  - name: Integration__DevinAI__Enabled
+    value: "true"
+  - name: Azure__EventGrid__Enabled
+    value: "true"
+  - name: Azure__SignalR__Enabled
+    value: "true"
+  - name: Azure__Fabric__Enabled
+    value: "true"
+  - name: Azure__AIFoundry__Enabled
+    value: "true"
+  - name: Azure__MachineLearning__Enabled
+    value: "true"
+  - name: Orchestration__CrossModuleIntegration
+    value: "true"
+  - name: Orchestration__ParallelProcessing
+    value: "20"
+  - name: Orchestration__ValidationLevel
+    value: "EXPERT"
+  - name: Orchestration__CertificationStandard
+    value: "WORLD_EXPERT"
+  - name: Orchestration__DeploymentAutomation
+    value: "MILITARY"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 80
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 80
+  initialDelaySeconds: 20
+  periodSeconds: 10
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - korevault-credit-reconciliation
+          topologyKey: kubernetes.io/hostname
