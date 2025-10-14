@@ -1,28 +1,25 @@
-FROM node:18-alpine
-
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 WORKDIR /app
-
-RUN apk add --no-cache \
-    python3 \
-    make \
-    g++ \
-    && rm -rf /var/cache/apk/*
-
-COPY package*.json ./
-RUN npm install --only=production && npm cache clean --force
-
-COPY . .
-
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S cryptohost -u 1001 -G nodejs && \
-    mkdir -p logs && \
-    chown -R cryptohost:nodejs logs
-
-USER cryptohost
-
 EXPOSE 8080
+EXPOSE 50051
 
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD node src/healthcheck.js
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["CryptoHostService.Module/CryptoHostService.Module.csproj", "CryptoHostService.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "CryptoHostService.Module/CryptoHostService.Module.csproj"
+COPY . .
+WORKDIR "/src/CryptoHostService.Module"
+RUN dotnet build "CryptoHostService.Module.csproj" -c Release -o /app/build
 
-CMD ["npm", "start"]
+FROM build AS publish
+RUN dotnet publish "CryptoHostService.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ORCHESTRATION_LEVEL=Military
+ENV CATEGORY=blockchain
+ENTRYPOINT ["dotnet", "CryptoHostService.Module.dll"]
