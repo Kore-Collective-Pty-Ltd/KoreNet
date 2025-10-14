@@ -1,0 +1,265 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using KoreNet.API.Services;
+using System.Security.Claims;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Produces("application/json")]
+    public class SsoAuthController : ControllerBase
+    {
+        private readonly IAzureAdSsoService _ssoService;
+        private readonly ISsoAuditLogService _auditLogService;
+        private readonly ILogger<SsoAuthController> _logger;
+        private readonly IConfiguration _configuration;
+
+        public SsoAuthController(
+            IAzureAdSsoService ssoService,
+            ISsoAuditLogService auditLogService,
+            ILogger<SsoAuthController> logger,
+            IConfiguration configuration)
+        {
+            _ssoService = ssoService;
+            _auditLogService = auditLogService;
+            _logger = logger;
+            _configuration = configuration;
+        }
+
+        [HttpGet("login")]
+        [AllowAnonymous]
+        public IActionResult Login([FromQuery] string? returnUrl = null)
+        {
+            var tenantId = _configuration["AzureAd:TenantId"] ?? "c44685be-fd01-4433-a3b6-c46d3e11b82c";
+            var clientId = _configuration["AzureAd:ClientId"] ?? "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288";
+            var redirectUri = _configuration["AzureAd:RedirectUri"] ?? $"{Request.Scheme}://{Request.Host}/api/ssoauth/callback";
+            
+            var state = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
+                System.Text.Json.JsonSerializer.Serialize(new { returnUrl = returnUrl ?? "/" })
+            ));
+            
+            var authUrl = $"https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/authorize?" +
+                         $"client_id={clientId}" +
+                         $"&response_type=code" +
+                         $"&redirect_uri={Uri.EscapeDataString(redirectUri)}" +
+                         $"&response_mode=query" +
+                         $"&scope=openid%20profile%20email%20User.Read" +
+                         $"&state={Uri.EscapeDataString(state)}";
+
+            _logger.LogInformation("Initiating Azure AD SSO login flow for redirect URI: {RedirectUri}", redirectUri);
+
+            return Ok(new
+            {
+                authorizationUrl = authUrl,
+                redirectUri = redirectUri
+            });
+        }
+
+        [HttpGet("callback")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Callback([FromQuery] string code, [FromQuery] string? state = null)
+        {
+            if (string.IsNullOrEmpty(code))
+            {
+                _logger.LogWarning("Azure AD callback received without authorization code");
+                return BadRequest(new { error = "Authorization code is required" });
+            }
+
+            try
+            {
+                var redirectUri = _configuration["AzureAd:RedirectUri"] ?? $"{Request.Scheme}://{Request.Host}/api/ssoauth/callback";
+                var result = await _ssoService.AuthenticateWithAzureAdAsync(code, redirectUri);
+
+                if (!result.Success)
+                {
+                    _logger.LogError("Azure AD authentication failed: {Error}", result.ErrorMessage);
+                    await _auditLogService.LogAuthenticationEventAsync(
+                        email: "unknown",
+                        eventType: "login_failed",
+                        success: false,
+                        errorMessage: result.ErrorMessage,
+                        ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"
+                    );
+
+                    return Unauthorized(new { error = result.ErrorMessage });
+                }
+
+                await _auditLogService.LogAuthenticationEventAsync(
+                    email: result.AzureUser?.Email ?? "unknown",
+                    eventType: "login_success",
+                    success: true,
+                    ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"
+                );
+
+                _logger.LogInformation("Azure AD SSO authentication successful for user: {Email}", result.AzureUser?.Email);
+
+                var returnUrl = "/";
+                if (!string.IsNullOrEmpty(state))
+                {
+                    try
+                    {
+                        var stateJson = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(state));
+                        var stateObj = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(stateJson);
+                        returnUrl = stateObj?.GetValueOrDefault("returnUrl") ?? "/";
+                    }
+                    catch { }
+                }
+
+                return Ok(new
+                {
+                    success = true,
+                    token = result.KoreNetToken,
+                    expiresAt = result.ExpiresAt,
+                    user = new
+                    {
+                        email = result.AzureUser?.Email,
+                        name = result.AzureUser?.Name,
+                        objectId = result.AzureUser?.ObjectId
+                    },
+                    returnUrl = returnUrl
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error during Azure AD callback processing");
+                return StatusCode(500, new { error = "An unexpected error occurred during authentication" });
+            }
+        }
+
+        [HttpPost("validate-token")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ValidateToken([FromBody] ValidateTokenRequest request)
+        {
+            if (string.IsNullOrEmpty(request.AzureToken))
+            {
+                return BadRequest(new { error = "Azure token is required" });
+            }
+
+            var result = await _ssoService.ValidateAzureAdTokenAsync(request.AzureToken);
+
+            if (!result.Success)
+            {
+                _logger.LogWarning("Azure AD token validation failed: {Error}", result.ErrorMessage);
+                return Unauthorized(new { error = result.ErrorMessage });
+            }
+
+            await _auditLogService.LogAuthenticationEventAsync(
+                email: result.AzureUser?.Email ?? "unknown",
+                eventType: "token_validation",
+                success: true,
+                ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"
+            );
+
+            return Ok(new
+            {
+                success = true,
+                token = result.KoreNetToken,
+                user = new
+                {
+                    email = result.AzureUser?.Email,
+                    name = result.AzureUser?.Name,
+                    objectId = result.AzureUser?.ObjectId
+                }
+            });
+        }
+
+        [HttpGet("profile")]
+        [Authorize]
+        public async Task<IActionResult> GetProfile()
+        {
+            var email = User.FindFirst(ClaimTypes.Email)?.Value ?? 
+                       User.FindFirst("email")?.Value ?? "";
+            
+            var name = User.FindFirst(ClaimTypes.Name)?.Value ?? 
+                      User.FindFirst("name")?.Value ?? "";
+            
+            var objectId = User.FindFirst("azure_oid")?.Value ?? "";
+            var authMethod = User.FindFirst("auth_method")?.Value ?? "";
+            
+            var roles = User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
+            if (!roles.Any())
+            {
+                var rolesClaimValue = User.FindFirst("roles")?.Value;
+                if (!string.IsNullOrEmpty(rolesClaimValue))
+                {
+                    roles = rolesClaimValue.Split(',').ToList();
+                }
+            }
+
+            var permissions = new
+            {
+                canStageTransfers = roles.Contains("stage.execute"),
+                canReleaseTransfers = roles.Contains("release.execute") || roles.Contains("release.conditional"),
+                requiresApproval = roles.Contains("release.conditional") && !roles.Contains("release.execute"),
+                canViewPdfs = roles.Contains("pdf.view"),
+                canReadVault = roles.Contains("korevault.read"),
+                canWriteVault = roles.Contains("korevault.write"),
+                canReadTransfers = roles.Contains("transfers.read"),
+                canWriteTransfers = roles.Contains("transfers.write"),
+                isSuperAdmin = roles.Contains("superadmin")
+            };
+
+            await _auditLogService.LogAuthenticationEventAsync(
+                email: email,
+                eventType: "profile_access",
+                success: true,
+                ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"
+            );
+
+            return Ok(new
+            {
+                email = email,
+                name = name,
+                objectId = objectId,
+                authenticationMethod = authMethod,
+                roles = roles,
+                permissions = permissions
+            });
+        }
+
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> Logout()
+        {
+            var email = User.FindFirst(ClaimTypes.Email)?.Value ?? 
+                       User.FindFirst("email")?.Value ?? "unknown";
+
+            await _auditLogService.LogAuthenticationEventAsync(
+                email: email,
+                eventType: "logout",
+                success: true,
+                ipAddress: HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"
+            );
+
+            _logger.LogInformation("User logged out: {Email}", email);
+
+            var tenantId = _configuration["AzureAd:TenantId"] ?? "c44685be-fd01-4433-a3b6-c46d3e11b82c";
+            var postLogoutRedirectUri = _configuration["AzureAd:PostLogoutRedirectUri"] ?? $"{Request.Scheme}://{Request.Host}";
+
+            return Ok(new
+            {
+                success = true,
+                logoutUrl = $"https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/logout?post_logout_redirect_uri={Uri.EscapeDataString(postLogoutRedirectUri)}"
+            });
+        }
+
+        [HttpGet("health")]
+        [AllowAnonymous]
+        public IActionResult Health()
+        {
+            return Ok(new
+            {
+                status = "healthy",
+                service = "Azure AD SSO",
+                timestamp = DateTime.UtcNow,
+                tenantConfigured = !string.IsNullOrEmpty(_configuration["AzureAd:TenantId"])
+            });
+        }
+    }
+
+    public class ValidateTokenRequest
+    {
+        public string AzureToken { get; set; } = "";
+    }
+}
