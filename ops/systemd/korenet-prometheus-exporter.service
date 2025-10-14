@@ -1,0 +1,17 @@
+[Unit]
+Description=KoreNet AutoHeal Prometheus Metrics Exporter
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/ubuntu/repos/KoreNet/ops
+ExecStart=/usr/bin/python3 /home/ubuntu/repos/KoreNet/ops/scripts/prometheus-exporter.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=korenet-prometheus-exporter
+
+[Install]
+WantedBy=multi-user.target

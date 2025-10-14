@@ -375,3 +375,27 @@ monitoring:
 
     severity: warning
 
+canary:
+
+  enabled: true
+
+  stepWeight: 10
+
+  analysis:
+
+    interval: 5m
+
+    threshold: 5
+
+  metrics:
+
+    successRateThreshold: 95
+
+    latencyThresholdMs: 1000
+
+  webhooks:
+
+    loadTest: http://flagger-loadtester.flagger-system/
+
+    testEndpoint: http://stripehook/health
+
