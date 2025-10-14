@@ -1,48 +1,43 @@
 using KorePulse.Module.Services;
 using Common.Fabric;
-using Fabric.Data;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Common.Fabric.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
+// Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
-builder.Services.AddFabricData(builder.Configuration);
+
+// Add gRPC
 builder.Services.AddGrpc();
 
-builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
-{
-    options.ListenAnyIP(5004, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-    });
-});
+// Add controllers
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
-builder.Services.AddScoped<PulseService>();
-builder.Services.AddScoped<KorePulse.Module.Services.IBankSideGrpcService, KorePulse.Module.Services.BankSideGrpcService>();
-builder.Services.AddSingleton<LickSigner>();
+// Add module services
+builder.Services.AddScoped<IKorePulseService, KorePulseService>();
 
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        var jwtSection = builder.Configuration.GetSection("JwtValidation");
-        var jwtOpts = jwtSection.Get<Common.Fabric.Auth.JwtValidationOptions>() ?? new Common.Fabric.Auth.JwtValidationOptions();
-        options.RequireHttpsMetadata = true;
-        options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
-    });
-builder.Services.AddAuthorization();
+// Add OpenTelemetry
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
 
 var app = builder.Build();
 
-app.UseRouting();
-app.UseAuthentication();
-app.UseAuthorization();
+// Configure HTTP pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
-app.MapGrpcService<PulseService>();
-app.MapGet("/", () => "KorePulse Module - Monitoring & Ingestion Service");
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KorePulse.Module" }));
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+app.MapGrpcService<KorePulseGrpcService>();
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KorePulse", version = "7.7.7" }));
 
 app.Run();

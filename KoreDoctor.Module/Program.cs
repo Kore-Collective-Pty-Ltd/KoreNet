@@ -1,47 +1,32 @@
 using KoreDoctor.Module.Services;
-using Common.Fabric.Audit;
-using Common.Fabric.Security;
-using KoreChain.Validators.Services;
-using KorePulse.Module.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
+using Common.Fabric;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
+// Add Common Fabric services
+builder.Services.AddCommonFabric(builder.Configuration);
+
+// Add gRPC
+builder.Services.AddGrpc();
+
+// Add controllers
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddScoped<ITreatmentProtocolService, TreatmentProtocolService>();
-builder.Services.AddScoped<IKoreDoctorDiagnosticService, KoreDoctorDiagnosticService>();
-builder.Services.AddScoped<KoreChain.Validators.Services.IValidatorCoordinatorService, KoreChain.Validators.Services.ValidatorCoordinatorService>();
-builder.Services.AddScoped<IAuditTrail, AuditTrail>();
-builder.Services.AddScoped<IEncryptionService, EncryptionService>();
-builder.Services.AddGrpc();
-builder.Services.AddSingleton<LickSigner>();
+// Add module services
+builder.Services.AddScoped<IKoreDoctorService, KoreDoctorService>();
 
-builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
-{
-    options.ListenAnyIP(5008, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-    });
-});
-
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        var jwtSection = builder.Configuration.GetSection("JwtValidation");
-        var jwtOpts = jwtSection.Get<Common.Fabric.Auth.JwtValidationOptions>() ?? new Common.Fabric.Auth.JwtValidationOptions();
-        options.RequireHttpsMetadata = true;
-        options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
-    });
-builder.Services.AddAuthorization();
+// Add OpenTelemetry
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
 
 var app = builder.Build();
 
+// Configure HTTP pipeline
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -49,26 +34,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGrpcService<KoreDoctorGrpcService>();
 
-app.MapGet("/health", () => new
-{
-    Status = "Healthy",
-    Service = "KoreDoctor.Module",
-    Timestamp = DateTime.UtcNow,
-    Version = "2.0.0",
-    Components = new
-    {
-        DiagnosticEngine = "Online",
-        TreatmentProtocol = "Online",
-        PharmacyVault = "Connected",
-        ImmuneSystem = "Active",
-        SurgicalAutofixer = "Ready",
-        RecoveryICU = "Standby",
-        GlobalCompliance = "Monitoring"
-    }
-});
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreDoctor", version = "7.7.7" }));
 
-app.Run();
+app.Run();
