@@ -13,10 +13,15 @@ spec:
       {{- include "korenet-api.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
       annotations:
+        {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- end }}
+        {{- if .Values.metrics.enabled }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ .Values.metrics.port }}"
+        prometheus.io/path: {{ .Values.metrics.path | quote }}
+        {{- end }}
       labels:
         {{- include "korenet-api.selectorLabels" . | nindent 8 }}
     spec:
@@ -71,6 +76,18 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: rabbitmq-connection-string
+            - name: Events__RabbitMq__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: rabbitmq-connection-string
+            - name: Events__RabbitMq__Exchange
+              value: "korenet.events"
+            - name: Events__Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: redis-connection-string
             - name: WiseBusiness__ApiToken
               valueFrom:
                 secretKeyRef:
@@ -81,6 +98,16 @@ spec:
                 secretKeyRef:
                   name: wise-business-secrets
                   key: wise-profile-id
+            - name: Storage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: storage-connection-string
+            - name: Idempotency__Blob__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: storage-connection-string
           livenessProbe:
             {{- toYaml .Values.livenessProbe | nindent 12 }}
           readinessProbe:
