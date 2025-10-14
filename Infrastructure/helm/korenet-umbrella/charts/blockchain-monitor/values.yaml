@@ -1,0 +1,148 @@
+enabled: true
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/blockchain-monitor
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: korenetsacr-secret
+
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: blockchain-monitor.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - blockchain-monitor.korenet.cloud
+
+ingressGrpc:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: blockchain-monitor-grpc.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - blockchain-monitor-grpc.korenet.cloud
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 2Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Production"
+  - name: ASPNETCORE_URLS
+    value: "http://+:8080"
+  - name: DATABASE_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: DATABASE_CONNECTION_STRING
+  - name: RABBITMQ_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: RABBITMQ_CONNECTION_STRING
+  - name: REDIS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: REDIS_CONNECTION_STRING
+  - name: ETHEREUM_INFURA_URL
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: ETHEREUM_INFURA_URL
+  - name: INFURA_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: INFURA_API_KEY
+  - name: TRON_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: TRON_API_KEY
+  - name: BITCOIN_NODE_URL
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: BITCOIN_NODE_URL
+  - name: BITCOIN_RPC_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: BITCOIN_RPC_USERNAME
+  - name: BITCOIN_RPC_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: BITCOIN_RPC_PASSWORD
+  - name: BSC_NODE_URL
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: BSC_NODE_URL
+        optional: true
+
+healthCheck:
+  liveness:
+    path: /health
+    port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 5
+  readiness:
+    path: /health
+    port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
