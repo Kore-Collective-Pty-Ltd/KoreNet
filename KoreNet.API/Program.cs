@@ -75,6 +75,8 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<Common.Fabric.Security.ILICKKeyService, Common.Fabric.Security.LICKKeyService>();
+builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
+builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
 builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
 builder.Services.AddScoped<Common.Fabric.Services.ITreasuryPidRegistrationService, Common.Fabric.Services.TreasuryPidRegistrationService>();
@@ -555,6 +557,9 @@ builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
 
+builder.Services.AddScoped<KoreNet.API.Services.IAzureAdSsoService, KoreNet.API.Services.AzureAdSsoService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISsoAuditLogService, KoreNet.API.Services.SsoAuditLogService>();
+
 builder.Services.AddScoped(provider =>
 {
     var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
@@ -778,6 +783,8 @@ app.Use(async (context, next) =>
 });
 
 app.UseHttpMetrics();
+
+app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
