@@ -15,7 +15,7 @@ public class KoreOpsService : IKoreOpsService
     private readonly ILickAuthenticationService _lickAuth;
     private readonly IRabbitMQService _rabbitMQ;
     private readonly Fabric.FabricClient _fabricClient;
-    
+
     public KoreOpsService(
         ILogger<KoreOpsService> logger,
         IVaultOrchestrationService vaultService,
@@ -33,23 +33,23 @@ public class KoreOpsService : IKoreOpsService
         _rabbitMQ = rabbitMQ;
         _fabricClient = fabricClient;
     }
-    
+
     public async Task<VaultOperationResponse> ExecuteVaultOperationAsync(VaultOperationRequest request)
     {
         var sw = Stopwatch.StartNew();
-        _logger.LogInformation("Executing vault operation: {Type} for vault {VaultId}", 
+        _logger.LogInformation("Executing vault operation: {Type} for vault {VaultId}",
             request.OperationType, request.VaultId);
-        
+
         try
         {
             if (!string.IsNullOrEmpty(request.LickSignature) && !string.IsNullOrEmpty(request.LickTimestamp))
             {
                 var isValid = await _lickAuth.ValidateSignatureAsync(
-                    request.LickSignature, 
+                    request.LickSignature,
                     request.LickTimestamp,
                     System.Text.Json.JsonSerializer.Serialize(request)
                 );
-                
+
                 if (!isValid)
                 {
                     _logger.LogWarning("LICK authentication failed for vault operation");
@@ -61,9 +61,9 @@ public class KoreOpsService : IKoreOpsService
                     };
                 }
             }
-            
+
             var result = await _vaultService.ExecuteOperationAsync(request);
-            
+
             await _rabbitMQ.PublishAsync("vault.operations", new
             {
                 OperationType = request.OperationType,
@@ -74,11 +74,11 @@ public class KoreOpsService : IKoreOpsService
                 TransactionId = result.TransactionId,
                 Timestamp = DateTime.UtcNow
             });
-            
+
             sw.Stop();
-            _logger.LogInformation("Vault operation completed in {ElapsedMs}ms: {Success}", 
+            _logger.LogInformation("Vault operation completed in {ElapsedMs}ms: {Success}",
                 sw.ElapsedMilliseconds, result.Success);
-            
+
             return result;
         }
         catch (Exception ex)
@@ -92,17 +92,17 @@ public class KoreOpsService : IKoreOpsService
             };
         }
     }
-    
+
     public async Task<PaymentResponse> ProcessPaymentAsync(PaymentRequest request)
     {
         var sw = Stopwatch.StartNew();
         _logger.LogInformation("Processing payment: {Amount} {Currency} from {From} to {To}",
             request.Amount, request.Currency, request.FromVaultId, request.ToAccountNumber);
-        
+
         try
         {
             var result = await _paymentService.ProcessPaymentAsync(request);
-            
+
             await _rabbitMQ.PublishAsync("payments.processed", new
             {
                 PaymentId = result.PaymentId,
@@ -112,11 +112,11 @@ public class KoreOpsService : IKoreOpsService
                 Success = result.Success,
                 ProcessedAt = result.ProcessedAt
             });
-            
+
             sw.Stop();
             _logger.LogInformation("Payment processed in {ElapsedMs}ms: {PaymentId}",
                 sw.ElapsedMilliseconds, result.PaymentId);
-            
+
             return result;
         }
         catch (Exception ex)
@@ -130,17 +130,17 @@ public class KoreOpsService : IKoreOpsService
             };
         }
     }
-    
+
     public async Task<BlockchainResponse> ExecuteBlockchainTransactionAsync(BlockchainRequest request)
     {
         var sw = Stopwatch.StartNew();
         _logger.LogInformation("Executing blockchain transaction on {Chain}: {Operation}",
             request.Chain, request.Operation);
-        
+
         try
         {
             var result = await _blockchainService.ExecuteTransactionAsync(request);
-            
+
             await _rabbitMQ.PublishAsync("blockchain.transactions", new
             {
                 Chain = request.Chain,
@@ -149,11 +149,11 @@ public class KoreOpsService : IKoreOpsService
                 Success = result.Success,
                 Timestamp = DateTime.UtcNow
             });
-            
+
             sw.Stop();
             _logger.LogInformation("Blockchain transaction completed in {ElapsedMs}ms: {TxHash}",
                 sw.ElapsedMilliseconds, result.TransactionHash);
-            
+
             return result;
         }
         catch (Exception ex)
@@ -166,11 +166,11 @@ public class KoreOpsService : IKoreOpsService
             };
         }
     }
-    
+
     public async Task<HealthStatusResponse> GetHealthStatusAsync()
     {
         var componentStatus = new Dictionary<string, string>();
-        
+
         try
         {
             try
@@ -182,19 +182,19 @@ public class KoreOpsService : IKoreOpsService
             {
                 componentStatus["Fabric_gRPC"] = "Unhealthy";
             }
-            
+
             componentStatus["RabbitMQ"] = _rabbitMQ.IsConnected() ? "Healthy" : "Unhealthy";
-            
+
             componentStatus["VaultService"] = "Healthy";
-            
+
             componentStatus["BlockchainService"] = "Healthy";
-            
+
             var isHealthy = componentStatus.Values.All(v => v == "Healthy");
-            
+
             return new HealthStatusResponse
             {
                 IsHealthy = isHealthy,
-                Version = "7.7.77.7.7",
+                Version = "7.7.7",
                 ComponentStatus = componentStatus,
                 Timestamp = DateTime.UtcNow
             };
@@ -205,21 +205,21 @@ public class KoreOpsService : IKoreOpsService
             return new HealthStatusResponse
             {
                 IsHealthy = false,
-                Version = "7.7.77.7.7",
+                Version = "7.7.7",
                 ComponentStatus = componentStatus,
                 Timestamp = DateTime.UtcNow
             };
         }
     }
-    
+
     public async Task<CrossModuleResponse> ExecuteCrossModuleOperationAsync(CrossModuleRequest request)
     {
         _logger.LogInformation("Executing cross-module operation across {ModuleCount} modules",
             request.TargetModules?.Length ?? 0);
-        
+
         var results = new Dictionary<string, object>();
         var failedModules = new List<string>();
-        
+
         try
         {
             if (request.TargetModules == null || request.TargetModules.Length == 0)
@@ -231,7 +231,7 @@ public class KoreOpsService : IKoreOpsService
                     FailedModules = new[] { "No target modules specified" }
                 };
             }
-            
+
             foreach (var module in request.TargetModules)
             {
                 try
@@ -262,7 +262,7 @@ public class KoreOpsService : IKoreOpsService
                     failedModules.Add(module);
                 }
             }
-            
+
             return new CrossModuleResponse
             {
                 Success = failedModules.Count == 0,
@@ -281,7 +281,7 @@ public class KoreOpsService : IKoreOpsService
             };
         }
     }
-    
+
     private async Task<object> ExecuteViaGrpcAsync(string module, string? operationType, Dictionary<string, object>? parameters)
     {
         await Task.Delay(10); // Placeholder
