@@ -1,0 +1,15 @@
+{
+  "BeneficiaryMappings": [
+    {
+      "Email": "bryan@korechain.cloud",
+      "StripeCustomerId": "cus_SjeU4HKCib9l5i",
+      "VaultId": "1560706447",
+      "AccountNumber": "1560706447",
+      "BranchCode": "470010",
+      "SwiftCode": "CABLZAJJ",
+      "AccountHolderName": "BW Maiden",
+      "BankName": "Capitec Bank",
+      "Currency": "USD"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "ExpiresAt": "2035-10-06 23:37:43 UTC",
+  "GeneratedAt": "2025-10-08 23:37:43 UTC",
+  "SuperAdminEmail": "bryan@korenet.cloud",
+  "ValidityDays": 3650,
+  "Instructions": [
+    "1. Import PFX certificates to your certificate store",
+    "2. Configure applications to use appropriate certificates",
+    "3. Store API keys securely in Key Vault",
+    "4. Set up MFA with the TOTP secret",
+    "5. Configure JWT signing with the JWT secret"
+  ],
+  "APIKeys": {
+    "MasterKey": "YmZiNzI3NTctYjkzZC00ODdhLTk0OWUtNDE4NWI5NTkzN2NiOjYzODk1NTYzNDYyMDE0MTk0Mw==",
+    "SystemKey": "ZDY5YmVkNjgtNjUxOS00ZDBkLWJlZjctYzhjYTIwOTI4NjdlOnN5c3RlbTo2Mzg5NTU2MzQ2MjA2NTM4ODI=",
+    "BankingKey": "MTcyNGRiZTItZDU1Ni00ZmVkLWJmZTMtNzg1MzA1ZWJhYjYwOmJhbmtpbmc6NjM4OTU1NjM0NjIwNjQ4NjY3",
+    "EmergencyKey": "MzQ0MWI3NjMtZTZiMi00ODhkLWJkN2QtZDljOWNmNjFhY2RmOmVtZXJnZW5jeTo2Mzg5NTU2MzQ2MjA2NTc4NTI="
+  },
+  "Secrets": {
+    "MFASecret": "3BulsMpI+zNNobT8ODmXxEklvSE=",
+    "JWTSecret": "GpkxU4+L1VHpvNVRJtRoaN1jGLuanpqruxlZ5WWG8AJKP1T1LtuOfTP6s2lRbvbi9REPq9fE+Z/1jkvJ+UarEg=="
+  },
+  "Certificates": [
+    {
+      "File": "korenet-superadmin-client-auth",
+      "Name": "Client Authentication",
+      "Usage": "Login and API access"
+    },
+    {
+      "File": "korenet-superadmin-code-signing",
+      "Name": "Code Signing",
+      "Usage": "Software and script signing"
+    },
+    {
+      "File": "korenet-superadmin-ssl-tls",
+      "Name": "SSL/TLS",
+      "Usage": "Secure communications"
+    },
+    {
+      "File": "korenet-superadmin-email-encryption",
+      "Name": "Email Encryption",
+      "Usage": "Secure email"
+    },
+    {
+      "File": "korenet-superadmin-document-signing",
+      "Name": "Document Signing",
+      "Usage": "Legal document signing"
+    },
+    {
+      "File": "korenet-superadmin-banking-api",
+      "Name": "Banking API",
+      "Usage": "Banking system access"
+    }
+  ]
+}
