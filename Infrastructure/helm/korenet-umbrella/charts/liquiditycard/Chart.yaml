@@ -1,9 +1,5 @@
 apiVersion: v2
 name: liquiditycard
-description: LiquidityCard Module for KoreNet UFG System
-type: application
+description: KoreNet liquiditycard service
 version: 7.7.7
 appVersion: "7.7.7"
-maintainers:
-  - name: Kore Collective
-    email: dev@korechain.cloud

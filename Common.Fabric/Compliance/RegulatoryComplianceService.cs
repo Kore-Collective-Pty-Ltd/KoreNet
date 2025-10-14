@@ -11,11 +11,15 @@ namespace Common.Fabric.Compliance
     {
         private readonly IAuditTrail _auditTrail;
         private readonly RegulatoryComplianceCertificates _certificates;
+        private readonly LinkedFundCertificates _linkedCertificates;
+        private readonly LinkedSSIReports _linkedSSIReports;
 
         public RegulatoryComplianceService(IAuditTrail auditTrail)
         {
             _auditTrail = auditTrail;
             _certificates = new RegulatoryComplianceCertificates();
+            _linkedCertificates = new LinkedFundCertificates();
+            _linkedSSIReports = new LinkedSSIReports();
         }
 
         public async Task<bool> ValidateJurisdictionComplianceAsync(JurisdictionType jurisdiction, string operationType, double amount, string vaultId)
@@ -200,6 +204,31 @@ namespace Common.Fabric.Compliance
                    $"/FICCERT/{_certificates.FicCompCertification}\n" +
                    $"/CBPCERT/{_certificates.CbpAuthCertification}\n" +
                    $"/STATUS/{_certificates.Status}";
+        }
+        
+        public LinkedFundCertificates GetLinkedFundCertificates()
+        {
+            return _linkedCertificates;
+        }
+        
+        public LinkedSSIReports GetLinkedSSIReports()
+        {
+            return _linkedSSIReports;
+        }
+        
+        public string GetComprehensiveCertificateSection()
+        {
+            return _linkedCertificates.GetAllCertificatesSection();
+        }
+        
+        public string GetComprehensiveSSISection()
+        {
+            return _linkedSSIReports.GetAllSSIReportsSection();
+        }
+        
+        public string GetMt103LinkedCertificatesSection()
+        {
+            return _linkedCertificates.GetMt103CertificatesSection();
         }
     }
 }
