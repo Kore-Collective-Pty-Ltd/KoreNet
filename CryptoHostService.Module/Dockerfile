@@ -8,7 +8,7 @@ RUN apk add --no-cache \
     g++ \
     && rm -rf /var/cache/apk/*
 
-COPY package*.json ./
+COPY package.json ./
 RUN npm install --only=production && npm cache clean --force
 
 COPY . .
