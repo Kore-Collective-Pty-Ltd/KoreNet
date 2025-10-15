@@ -9,10 +9,10 @@ import json
 from datetime import datetime
 import sys
 
-API_ENDPOINT = "http://korenet-korenet-api/api/Transfer/fnb-from-vault"
+API_ENDPOINT = "https://api.korenet.cloud/api/Transfer/fnb-from-vault"
 
 transfer_payload = {
-    "vaultId": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "vaultId": "fnb-zar-vault-main",
     "accountId": "63143136273",
     "amount": 500000.00,
     "currency": "ZAR",
@@ -20,7 +20,14 @@ transfer_payload = {
     "signers": ["general-benjii", "bryan-maiden"],
     "beneficiaryName": "BW MAIDEN",
     "beneficiaryBank": "FIRST NATIONAL BANK",
-    "branchCode": "250655"
+    "branchCode": "250655",
+    "certificates": {
+        "SARB": "c:/Users/bryan/Downloads/SARB_CERTIFICATE.pdf",
+        "DrDamba": "c:/Users/bryan/Downloads/DR_DAMBA_CERTIFICATE.pdf",
+        "FIC": "c:/Users/bryan/Downloads/FIC_CERTIFICATE.pdf",
+        "Compliance": "c:/Users/bryan/Downloads/COMPLIANCE_APPROVAL_CERTIFICATE.pdf",
+        "Signoff": "c:/Users/bryan/Downloads/DIGITAL_SIGNOFF_CERTIFICATE.pdf"
+    }
 }
 
 def execute_transfer():
@@ -31,13 +38,17 @@ def execute_transfer():
     print(f"Bank: {transfer_payload['beneficiaryBank']}")
     print(f"Account: {transfer_payload['accountId']} (Branch: {transfer_payload['branchCode']})")
     print(f"Amount: {transfer_payload['currency']} {transfer_payload['amount']:,.2f}")
-    print(f"Source: {transfer_payload['vaultId']}")
+    print(f"Source: {transfer_payload.get('vaultName', transfer_payload.get('vaultId', 'N/A'))}")
     print(f"Reference: {transfer_payload['reference']}")
     print(f"Signers: {', '.join(transfer_payload['signers'])}")
     print("=" * 80)
     print()
     
-    headers = {"Content-Type": "application/json"}
+    headers = {
+        "Content-Type": "application/json",
+        # Add your production Bearer token below
+        # "Authorization": "Bearer <YOUR_PROD_TOKEN>"
+    }
     
     print(f"📡 Sending request to: {API_ENDPOINT}")
     print()
@@ -102,6 +113,9 @@ if __name__ == "__main__":
     
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     result_file = f"FNB_500K_EMERGENCY_TRANSFER_FINAL_{timestamp}.json"
+    # Attach certificate references to result for audit
+    if isinstance(result, dict):
+        result["certificates"] = transfer_payload.get("certificates", {})
     with open(result_file, 'w') as f:
         json.dump(result, f, indent=2)
     
