@@ -9,6 +9,11 @@ builder.Services.AddGrpc();
 builder.Services.AddScoped<IKoreIdService, KoreIdService>();
 builder.Services.AddLogging();
 
+
+// Military-Grade Security
+builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
+builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
+
 var app = builder.Build();
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
