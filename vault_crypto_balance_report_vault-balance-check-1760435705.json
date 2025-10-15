@@ -1,0 +1,29 @@
+{
+  "operation_id": "vault-balance-check-1760435705",
+  "timestamp": "2025-10-14T11:55:11.093291",
+  "operation_type": "VAULT_CRYPTO_BALANCE_CHECK",
+  "blockchain_mode": "PRODUCTION",
+  "summary": {
+    "aggregated_balance_check": false,
+    "individual_balance_check": false,
+    "paired_wallet_check": false,
+    "total_usd_value": 0,
+    "vault_count": 0
+  },
+  "details": {
+    "aggregated_balances": {
+      "success": false,
+      "error": "API request failed: 404"
+    },
+    "individual_balances": {
+      "success": false,
+      "error": "Could not retrieve vault list"
+    },
+    "paired_wallets": {
+      "success": false,
+      "error": "API request failed: 404"
+    },
+    "api_connectivity": false
+  },
+  "status": "FAILED"
+}
