@@ -67,7 +67,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
   - name: ASPNETCORE_URLS
-    value: "http://+:8081"
+    value: "http://+:5018"
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
   - name: GrpcServices__FabricData
@@ -119,20 +119,22 @@ env:
     value: "true"
   - name: Notifications__MaxRetryAttempts
     value: "3"
+  - name: ConnectionStrings__RabbitMQ
+    value: "amqp://korenet:korenet-prod-rabbitmq@korenet-rabbitmq:5672/"
 
     value: "300"
 
 livenessProbe:
   httpGet:
     path: /health
-    port: 8081
+    port: 5018
   initialDelaySeconds: 15
   periodSeconds: 10
 
 readinessProbe:
   httpGet:
     path: /health
-    port: 8081
+    port: 5018
   initialDelaySeconds: 3
   periodSeconds: 5
 metrics:
