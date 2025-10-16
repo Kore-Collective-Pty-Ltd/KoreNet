@@ -1,8 +1,4 @@
-FROM python:3.11-slim
+FROM mcr.microsoft.com/powershell:latest
 WORKDIR /app
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . /app
-VOLUME ["/data"]
-ENTRYPOINT ["python", "scripts/generate_kip_reports.py"]
-CMD ["--output-dir", "/data", "--formats", "pdf,xlsx,csv,json"]
+COPY korenet_full_orchestration.ps1 ./
+ENTRYPOINT ["pwsh", "-File", "./korenet_full_orchestration.ps1"]

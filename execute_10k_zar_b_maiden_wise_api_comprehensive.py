@@ -79,6 +79,9 @@ class BMaidenWiseAPIWorkflow:
             "timestamp": timestamp
         })
         
+        import korenet_orchestration
+        korenet_orchestration.run_full_orchestration()
+        
         return result
     
     def execute_all_steps(self, data: Dict[str, Any]) -> Dict[str, Any]:
