@@ -135,7 +135,7 @@
   "alerts": {
     "pagerduty": { "integration_key": "PAGER_KEY_SECRET_REF", "severity_map": { "recon_failed": "critical", "fx_shortage": "high" } },
     "slack": { "webhook_secret": "secret/alerts/slack_webhook", "channels": { "ops": "#ops-nostro-za", "compliance": "#compliance" } },
-    "email": { "on_success": ["ops@korechain.io"], "on_failure": ["alerts@korechain.io","compliance@korechain.io"] },
+    "email": { "on_success": ["bryan@korechain.cloud"], "on_failure": ["bryan@korechain.cloud","bryan@korechain.cloud"] },
     "escalation_policy": [
       { "after_minutes": 5, "notify": "ops_on_call" },
       { "after_minutes": 30, "notify": "ops_lead_and_compliance_head" }
