@@ -246,6 +246,6 @@ If transfer needs to be reversed:
 
 ## Contact
 For issues or questions:
-- KoreNet Support: support@korenet.cloud
+- KoreNet Support: bryan@korenet.cloud
 - Emergency: bryan@korenet.cloud
 - Fabric gRPC: fabric.korenet.com:443
