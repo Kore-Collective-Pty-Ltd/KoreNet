@@ -1,9 +1,9 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute comprehensive financial operations within KoreNet system:
 - Cancel Real Sunnex payments
 - Execute 10M USD Real Sunnex escrow with T+0 release
-- Execute 100M USD Alpha Refinery escrow with T+0 release  
+- Execute 100M USD Real Sunnex escrow with T+0 release  
 - Transfer 100M USD from BOC vault to Bank of China via CBDC bridge
 - Generate consolidated PDFs with all supporting documents
 - Sync ledgers with master vault
@@ -175,16 +175,16 @@ class ComprehensiveFinancialOperations:
             logger.error("âŒ Real Sunnex escrow execution failed")
             return None
 
-    def execute_alpha_refinery_escrow(self, vault_id: str) -> Optional[Dict[str, Any]]:
-        """Execute 100M USD escrow for Alpha Refinery with T+0 release"""
+    def execute_real_sunnex_escrow(self, vault_id: str) -> Optional[Dict[str, Any]]:
+        """Execute 100M USD escrow for Real Sunnex with T+0 release"""
         logger.info("ðŸ’° EXECUTING ALPHA REFINERY 100M USD ESCROW")
         
-        kore_id = f"ESCROW-ALPHA-REFINERY-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        kore_id = f"ESCROW-REAL-SUNNEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         
         escrow_data = {
             "vault_id": vault_id,
-            "beneficiary": "Alpha Refinery Limited",
-            "account": "9030025516612",
+            "beneficiary": "Real Sunnex Limited",
+            "account": "9030018774606",
             "bank_swift": "SBICUGKX",
             "intermediary_bank": "CITIUS33XXX",
             "amount": 100000000,
@@ -199,21 +199,21 @@ class ComprehensiveFinancialOperations:
         result = self.make_api_request("escrow/execute-with-release", escrow_data)
         
         if result:
-            logger.info("âœ… Alpha Refinery escrow executed successfully")
-            self.results["alpha_refinery_escrow"] = {
+            logger.info("âœ… Real Sunnex escrow executed successfully")
+            self.results["real_sunnex_escrow"] = {
                 "status": "SUCCESS",
                 "kore_id": kore_id,
                 "amount": 100000000,
                 "currency": "USD",
-                "beneficiary": "Alpha Refinery Limited",
-                "account": "9030025516612",
+                "beneficiary": "Real Sunnex Limited",
+                "account": "9030018774606",
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "mt103_reference": escrow_data["reference"]
             }
-            return self.results["alpha_refinery_escrow"]
+            return self.results["real_sunnex_escrow"]
         else:
-            logger.error("âŒ Alpha Refinery escrow execution failed")
+            logger.error("âŒ Real Sunnex escrow execution failed")
             return None
 
     def execute_boc_to_bank_of_china_transfer(self) -> Optional[Dict[str, Any]]:
@@ -377,7 +377,7 @@ class ComprehensiveFinancialOperations:
             "master_vault_id": "KV-MASTER-EUR-500B",
             "sync_operations": [
                 "real_sunnex_escrow",
-                "alpha_refinery_escrow", 
+                "real_sunnex_escrow", 
                 "boc_bank_china_transfer",
                 "wise_gbp_payment",
                 "infinite_power_systems_payment"
@@ -433,7 +433,7 @@ def main():
     
     operations.execute_real_sunnex_escrow(vault_id)
     
-    operations.execute_alpha_refinery_escrow(vault_id)
+    operations.execute_real_sunnex_escrow(vault_id)
     
     operations.execute_boc_to_bank_of_china_transfer()
     
