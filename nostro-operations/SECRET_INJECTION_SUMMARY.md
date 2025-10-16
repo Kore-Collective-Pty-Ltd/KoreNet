@@ -144,7 +144,7 @@ For Kubernetes deployments, secrets are retrieved from Key Vault and stored as K
 **Used In:**
 - PagerDuty critical alerts
 - Slack channel notifications (#ops-nostro-za, #compliance)
-- Email alerts (ops@korechain.io, alerts@korechain.io, compliance@korechain.io)
+- Email alerts (bryan@korechain.cloud)
 
 ---
 

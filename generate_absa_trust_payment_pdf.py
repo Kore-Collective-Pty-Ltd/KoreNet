@@ -257,7 +257,7 @@ MARJORIE BINGHAM ATTORNEYS
         This document contains confidential attorney-client privileged information. Distribution 
         is restricted to authorized parties only. Any unauthorized disclosure is prohibited.
         
-        For verification or inquiries, contact: bryan@korecollective.co.za
+        For verification or inquiries, contact: bryan@korenet.cloud
         """
         
         elements.append(Paragraph(regulatory_text, self.normal_style))

@@ -61,7 +61,7 @@ def generate_hsbc_hk_3b_notarized_release_note():
     letterhead_data = [
         ["Address:", "Midrand, Gauteng, South Africa", "Date:", datetime.datetime.now().strftime("%d %B %Y")],
         ["Phone:", "+27 73 855 5959", "Time:", datetime.datetime.now().strftime("%H:%M:%S UTC")],
-        ["Email:", "bryan@korecollective.co.za", "Reference:", "HSBC-HK-3B-USD"],
+        ["Email:", "bryan@korenet.cloud", "Reference:", "HSBC-HK-3B-USD"],
         ["KoreID:", "10092501/hsbc-hk-3b-usd-transfer", "Amount:", "USD 3,000,009,999.00"]
     ]
     
