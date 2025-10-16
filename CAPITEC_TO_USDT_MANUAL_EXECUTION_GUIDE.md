@@ -188,7 +188,7 @@ Before executing withdrawal, verify:
 
 ## Emergency Contacts
 
-**KoreNet Support:** support@korenet.cloud  
+**KoreNet Support:** bryan@korenet.cloud  
 **Operations:** bryan@korechain.cloud  
 **OKX Support:** https://www.okx.com/support  
 

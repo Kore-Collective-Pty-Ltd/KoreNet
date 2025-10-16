@@ -66,7 +66,7 @@ This forensic investigation documents a sophisticated attempt to fabricate evide
 
 Git commit log shows:
 ```
-2025-10-08 02:00:05 +0200 Bryan Wayne Maiden <bryan@korecollective.co.za> fdgf
+2025-10-08 02:00:05 +0200 Bryan Wayne Maiden <bryan@korenet.cloud> fdgf
 ```
 
 Files committed:
@@ -277,7 +277,7 @@ All stages completed successfully:
 **Commit Details:**
 ```
 Date: 2025-10-08 02:00:05 +0200
-Author: Bryan Wayne Maiden <bryan@korecollective.co.za>
+Author: Bryan Wayne Maiden <bryan@korenet.cloud>
 Message: fdgf
 Files: adverse_media_fund_mirroring_analyzer.py, fnb_4b_maiden_forensic_analyzer.py
 ```
@@ -552,7 +552,7 @@ Files:
 
 **Output:**
 ```
-2025-10-08 02:00:05 +0200 Bryan Wayne Maiden <bryan@korecollective.co.za> fdgf
+2025-10-08 02:00:05 +0200 Bryan Wayne Maiden <bryan@korenet.cloud> fdgf
 ```
 
 ### 10.4 Search Evidence
