@@ -29,7 +29,7 @@ class AutomatedPaymentPDFService:
         self.pdf_output_dir = Path("payment_confirmations")
         self.pdf_output_dir.mkdir(exist_ok=True)
         
-        self.recipient_email = "bryan@korecollective.co.za"
+        self.recipient_email = "bryan@korenet.cloud"
         
     def setup_logging(self):
         """Setup logging for the automated service"""
@@ -566,7 +566,7 @@ def main():
     print("• Multi-signature validation documentation")
     print("• Quantum security and Lloyd's insurance information")
     print("• Professional formatting with KoreNet branding")
-    print("• Automatic delivery to bryan@korecollective.co.za")
+    print("• Automatic delivery to bryan@korenet.cloud")
     print()
     print("Service Status: ACTIVE")
     print(f"PDF Output Directory: {service.pdf_output_dir}")

@@ -345,7 +345,7 @@ def generate_comprehensive_documentation(operation_results):
         )
         
         story.append(Paragraph("Phone: +27 73 855 5959 | +27 71 233 7311", footer_style))
-        story.append(Paragraph("Email: bryan@korecollective.co.za", footer_style))
+        story.append(Paragraph("Email: bryan@korenet.cloud", footer_style))
         story.append(Paragraph("Website: www.korecollective.co.za", footer_style))
         story.append(Paragraph("Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa", footer_style))
         

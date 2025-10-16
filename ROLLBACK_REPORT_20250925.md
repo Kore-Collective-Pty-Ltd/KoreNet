@@ -98,7 +98,7 @@ AFTER ROLLBACK:
 
 ## 📞 Support Information
 
-- **Support Email**: support@korenet.cloud
+- **Support Email**: bryan@korenet.cloud
 - **Emergency Contact**: bryan@korenet.cloud
 - **Verification Portal**: https://verify.korenet.cloud
 - **API Status**: https://status.korenet.cloud

@@ -58,7 +58,7 @@ def generate_bper_notarized_release_note():
         ["Registration Number:", "2020/118214/07", "Date:", datetime.datetime.now().strftime("%d %B %Y")],
         ["Address:", "Midrand, Gauteng, South Africa", "Time:", datetime.datetime.now().strftime("%H:%M:%S UTC")],
         ["Phone:", "+27 73 855 5959", "Reference:", "BPER-STEFANO-25K-EUR"],
-        ["Email:", "bryan@korecollective.co.za", "KoreID:", "10092503/bper-italy-institutional-25k-eur"]
+        ["Email:", "bryan@korenet.cloud", "KoreID:", "10092503/bper-italy-institutional-25k-eur"]
     ]
     
     letterhead_table = Table(letterhead_data, colWidths=[1.5*inch, 2.5*inch, 1*inch, 2*inch])

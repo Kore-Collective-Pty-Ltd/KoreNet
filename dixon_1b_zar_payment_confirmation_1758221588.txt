@@ -74,5 +74,5 @@ settlement and full compliance verification.
 Digital Security: LICK HMAC, Digital Signature, Blockchain Anchor
 Verification URL: https://verify.korenet.cloud/DIXON-1B-ZAR-1758218126
 Legal Services: Confirmed and Completed
-Support: support@korenet.cloud
+Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
