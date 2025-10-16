@@ -460,7 +460,7 @@ Configure alerts for:
 ## Support
 
 For issues or questions:
-- Technical Support: support@korenet.cloud
+- Technical Support: bryan@korenet.cloud
 - Compliance Inquiries: compliance@korenet.cloud
 - Documentation: https://docs.korenet.cloud
 - API Reference: https://api.korenet.cloud/swagger
