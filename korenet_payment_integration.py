@@ -149,7 +149,7 @@ def main():
     print("• KoreID compliance and regulatory tracking")
     print("• Multi-signature validation documentation")
     print("• Quantum security and audit trail information")
-    print("• Automatic delivery to bryan@korecollective.co.za")
+    print("• Automatic delivery to bryan@korenet.cloud")
     print()
     
     print("Processing demo payment with automatic PDF generation...")
