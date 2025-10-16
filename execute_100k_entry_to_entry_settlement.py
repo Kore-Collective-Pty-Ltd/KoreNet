@@ -802,6 +802,9 @@ class EntryToEntrySettlement:
             
             logger.info(f"📄 Workflow results saved: {results_filename}")
             
+            import korenet_orchestration
+            korenet_orchestration.run_full_orchestration()
+            
             return self.settlement_results
             
         except Exception as e:
