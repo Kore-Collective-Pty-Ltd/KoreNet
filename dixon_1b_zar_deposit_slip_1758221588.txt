@@ -50,5 +50,5 @@ Dixon Attorneys for legal services with immediate settlement (T+0).
 
 Security Features: Watermark, Digital Signature, QR Code
 Verification: https://verify.korenet.cloud/DIXON-1B-ZAR-1758218126
-Support: support@korenet.cloud
+Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
