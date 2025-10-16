@@ -381,7 +381,7 @@ Institutional Financial Infrastructure
         
         print()
         print("All latest payments have been processed with comprehensive PDF documentation.")
-        print("PDFs are ready for delivery to bryan@korecollective.co.za")
+        print("PDFs are ready for delivery to bryan@korenet.cloud")
         print("=" * 100)
         
         return generated_pdfs

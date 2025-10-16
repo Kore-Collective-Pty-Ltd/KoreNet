@@ -96,7 +96,7 @@ IMPORTANT SECURITY NOTES:
 Production Environment Access:
 • API Endpoint: https://api.korenet.cloud
 • Documentation: https://docs.korenet.cloud
-• Support: support@korenet.cloud
+• Support: bryan@korenet.cloud
 
 Next Steps:
 1. Test your API access using the provided token
@@ -138,12 +138,12 @@ Error Details:
 
 Next Steps:
 1. Review the error message above
-2. Contact support if you need assistance: support@korenet.cloud
+2. Contact support if you need assistance: bryan@korenet.cloud
 3. Provide your Migration ID when contacting support
 4. You can retry the migration once the issue is resolved
 
 Support Information:
-• Email: support@korenet.cloud
+• Email: bryan@korenet.cloud
 • Documentation: https://docs.korenet.cloud
 • Status Page: https://status.korenet.cloud
 
