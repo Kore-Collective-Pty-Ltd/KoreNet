@@ -60,6 +60,15 @@ koretunnel:
 
 korevault.master:
   enabled: true
+  service:
+    type: ClusterIP
+    port: 80
+    grpcPort: 50051
+    signalrPort: 8080
+  serviceAccount:
+    create: true
+    automount: true
+    name: ""
 
 korenet:
   enabled: true
