@@ -1,0 +1,28 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+EXPOSE 80
+EXPOSE 443
+EXPOSE 50051
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["KoreVault.CreditReconciliation.csproj", "./"]
+RUN dotnet restore "KoreVault.CreditReconciliation.csproj"
+COPY . .
+RUN dotnet build "KoreVault.CreditReconciliation.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "KoreVault.CreditReconciliation.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+
+# Create logs directory
+RUN mkdir -p /app/logs && chmod 777 /app/logs
+
+# Set environment variables
+ENV ASPNETCORE_URLS=http://+:80;http://+:50051
+ENV ASPNETCORE_ENVIRONMENT=Production
+
+ENTRYPOINT ["dotnet", "KoreVault.CreditReconciliation.dll"]

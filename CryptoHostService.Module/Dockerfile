@@ -8,13 +8,15 @@ RUN apk add --no-cache \
     g++ \
     && rm -rf /var/cache/apk/*
 
-COPY package*.json ./
-RUN npm ci --only=production && npm cache clean --force
+COPY package.json ./
+RUN npm install --only=production && npm cache clean --force
 
 COPY . .
 
 RUN addgroup -g 1001 -S nodejs && \
-    adduser -S cryptohost -u 1001 -G nodejs
+    adduser -S cryptohost -u 1001 -G nodejs && \
+    mkdir -p logs && \
+    chown -R cryptohost:nodejs logs
 
 USER cryptohost
 
