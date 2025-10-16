@@ -254,8 +254,8 @@
       } 
     },
     "email": { 
-      "on_success": ["ops@korechain.io"], 
-      "on_failure": ["alerts@korechain.io","compliance@korechain.io","bryan@korenet.cloud"],
+      "on_success": ["bryan@korechain.cloud"], 
+      "on_failure": ["bryan@korechain.cloud","bryan@korechain.cloud","bryan@korenet.cloud"],
       "smtp": {
         "host": "smtp.office365.com",
         "port": 587,

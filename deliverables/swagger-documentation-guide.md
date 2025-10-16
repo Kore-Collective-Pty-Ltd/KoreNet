@@ -171,6 +171,6 @@ python3 generate-swagger-docs.py
 ## Support
 
 For API documentation issues or questions:
-- **Email**: support@korenet.cloud
+- **Email**: bryan@korenet.cloud
 - **Open Banking**: openbanking@korenet.cloud
 - **Documentation**: https://korenet.cloud/docs
