@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication;
 using Fabric.Data.Services;
 using Fabric.Data.Data.Models;
 using Common.Fabric.Services;
@@ -10,6 +12,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Security.Claims;
 
 namespace KoreNet.API.Tests
 {
@@ -29,15 +32,41 @@ namespace KoreNet.API.Tests
                 services.AddSingleton<IKoreIdService, KoreIdService>();
                 services.AddSingleton<IKoreIdDisplayService, KoreIdDisplayService>();
                 services.AddSingleton<IKoreNowGlobalPatchService, FakeKoreNowGlobalPatchService>();
-            });
-            
-            builder.ConfigureServices(services =>
-            {
+                
+                services.AddAuthentication("Test")
+                    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", options => { });
+                
                 services.AddAuthorization(options =>
                 {
-                    options.FallbackPolicy = null;
+                    options.DefaultPolicy = new AuthorizationPolicyBuilder("Test")
+                        .RequireAuthenticatedUser()
+                        .Build();
                 });
             });
+        }
+    }
+    
+    public class TestAuthHandler : AuthenticationHandler<AuthenticationSchemeOptions>
+    {
+        public TestAuthHandler(
+            Microsoft.Extensions.Options.IOptionsMonitor<AuthenticationSchemeOptions> options,
+            Microsoft.Extensions.Logging.ILoggerFactory logger,
+            System.Text.Encodings.Web.UrlEncoder encoder)
+            : base(options, logger, encoder)
+        {
+        }
+
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+        {
+            var claims = new[] {
+                new Claim(ClaimTypes.Name, "Test user"),
+                new Claim("roles", "transfers.read,transfers.write,pdf.view,korevault.read,korevault.write")
+            };
+            var identity = new ClaimsIdentity(claims, "Test");
+            var principal = new ClaimsPrincipal(identity);
+            var ticket = new AuthenticationTicket(principal, "Test");
+
+            return Task.FromResult(AuthenticateResult.Success(ticket));
         }
     }
 
