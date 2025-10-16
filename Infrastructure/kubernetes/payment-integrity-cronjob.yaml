@@ -5,18 +5,12 @@ metadata:
   namespace: korenet
 data:
   payment_integrity_check.sh: |
-    #!/bin/bash
-    set -euo pipefail
+    #!/bin/sh
+    set -eu
     
     API_BASE_URL="http://korenet-api.korenet.svc.cluster.local:8080"
     
-    EXPECTED=(
-        "/api/v1/payment/execute"
-        "/api/v1/payment/refund"
-        "/api/v1/payment/status"
-        "/api/v1/payment/settlement"
-        "/api/v1/payment/reconciliation"
-    )
+    EXPECTED="/api/v1/payment/execute /api/v1/payment/refund /api/v1/payment/status /api/v1/payment/settlement /api/v1/payment/reconciliation"
     
     log_info() {
         echo "[$(date '+%Y-%m-%d %H:%M:%S')] INFO: $*"
@@ -45,20 +39,25 @@ data:
     log_info "Payment Integrity Check started"
     
     all_healthy=true
-    missing_endpoints=()
+    missing_endpoints=""
+    total_endpoints=0
+    healthy_endpoints=0
     
-    for endpoint in "${EXPECTED[@]}"; do
+    for endpoint in $EXPECTED; do
+        total_endpoints=$((total_endpoints + 1))
         if ! check_endpoint "$endpoint"; then
             all_healthy=false
-            missing_endpoints+=("$endpoint")
+            missing_endpoints="$missing_endpoints $endpoint"
             log_error "Endpoint not responding: $endpoint"
+        else
+            healthy_endpoints=$((healthy_endpoints + 1))
         fi
     done
     
     if [ "$all_healthy" = true ]; then
-        log_info "✓ All payment endpoints healthy (${#EXPECTED[@]}/${#EXPECTED[@]})"
+        log_info "✓ All payment endpoints healthy ($healthy_endpoints/$total_endpoints)"
     else
-        log_error "✗ Missing payment endpoints: ${missing_endpoints[*]}"
+        log_error "✗ Missing payment endpoints:$missing_endpoints"
         exit 1
     fi
     
@@ -98,6 +97,7 @@ spec:
             image: curlimages/curl:latest
             command:
             - /bin/sh
+            - -c
             - /scripts/payment_integrity_check.sh
             volumeMounts:
             - name: scripts
