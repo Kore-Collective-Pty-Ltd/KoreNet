@@ -214,3 +214,53 @@ korepay:
 
 koreexplorer:
   enabled: true
+
+# Enhancement Services (v7.7.7)
+koreorchestrator:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/koreorchestrator
+    tag: "7.7.7"
+  
+extensions:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/extensions
+    tag: "7.7.7"
+
+integrations:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/integrations
+    tag: "7.7.7"
+
+monitoring:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/monitoring
+    tag: "7.7.7"
+
+validation:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/validation
+    tag: "7.7.7"
+
+smartcontracts:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/smartcontracts
+    tag: "7.7.7"
+
+azureaifoundry:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: korenetsacr.azurecr.io/azureaifoundry
+    tag: "7.7.7"
