@@ -67,5 +67,5 @@ payment with immediate settlement and full compliance verification.
 
 Digital Security: LICK HMAC, Digital Signature, Blockchain Anchor
 Verification URL: https://verify.korenet.cloud/EMIRATES-5M-USD-1758221590
-Support: support@korenet.cloud
+Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════

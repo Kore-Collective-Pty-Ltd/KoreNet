@@ -195,7 +195,7 @@ This document confirms the successful rollback of funds to the
 original FNB account 63172234460 with immediate settlement.
 
 Verification: https://verify.korenet.cloud/{rollback_data['rollback_id']}
-Support: support@korenet.cloud
+Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
 """
         

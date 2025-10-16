@@ -599,7 +599,7 @@ class ValeBridge30DayLedgerPDFGenerator:
             ["Authority:", "KoreVault Ledger System + Vale Bridge Engine"],
             ["Authorized Signatories:", "General Benjii, BW Maiden"],
             ["Compliance Contact:", "compliance@korenet.cloud"],
-            ["Technical Contact:", "support@korenet.cloud"],
+            ["Technical Contact:", "bryan@korenet.cloud"],
             ["Verification Contact:", "verify@korenet.cloud"],
             ["Document ID:", ledger_id],
             ["Generation Timestamp:", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")]
