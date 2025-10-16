@@ -28,6 +28,15 @@ namespace KoreNet.API.Tests
                 services.AddSingleton<IKoreGuidRegistryService, FakeKoreGuidRegistryService>();
                 services.AddSingleton<IKoreIdService, KoreIdService>();
                 services.AddSingleton<IKoreIdDisplayService, KoreIdDisplayService>();
+                services.AddSingleton<IKoreNowGlobalPatchService, FakeKoreNowGlobalPatchService>();
+            });
+            
+            builder.ConfigureServices(services =>
+            {
+                services.AddAuthorization(options =>
+                {
+                    options.FallbackPolicy = null;
+                });
             });
         }
     }
