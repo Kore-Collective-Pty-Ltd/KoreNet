@@ -391,7 +391,7 @@ Institutional Financial Infrastructure
         
         print()
         print("All additional PACS.008.001.08 payment confirmations have been processed.")
-        print("PDFs are ready for delivery to bryan@korecollective.co.za")
+        print("PDFs are ready for delivery to bryan@korenet.cloud")
         print("=" * 100)
         
         return generated_pdfs
@@ -793,7 +793,7 @@ Institutional Financial Infrastructure
         
         print()
         print("All additional PACS.008.001.08 payment confirmations have been processed.")
-        print("PDFs are ready for delivery to bryan@korecollective.co.za")
+        print("PDFs are ready for delivery to bryan@korenet.cloud")
         print("=" * 100)
         
         return generated_pdfs

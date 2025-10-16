@@ -684,7 +684,7 @@ payment with immediate settlement and full compliance verification.
 
 Digital Security: LICK HMAC, Digital Signature, Blockchain Anchor
 Verification URL: https://verify.korenet.cloud/{data['transferId']}
-Support: support@korenet.cloud
+Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
 """
         
