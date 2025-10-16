@@ -230,7 +230,7 @@ Trace: CAPITEC-USDT-1759663053
 
 ## Contact Information
 
-**Support:** support@korenet.cloud  
+**Support:** bryan@korenet.cloud  
 **Operations:** bryan@korechain.cloud  
 **Emergency:** blockchain@korenet.cloud  
 
