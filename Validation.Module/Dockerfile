@@ -1,0 +1,18 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+EXPOSE 5030
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["Validation.Module.csproj", "./"]
+RUN dotnet restore "./Validation.Module.csproj"
+COPY . .
+RUN dotnet build "Validation.Module.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "Validation.Module.csproj" -c Release -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "Validation.Module.dll"]
