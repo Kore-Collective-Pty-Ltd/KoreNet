@@ -296,7 +296,7 @@ Centralized logging via ELK stack:
 Alert channels:
 - **Slack**: `#ops-nostro-za`, `#compliance`, `#korenet-alerts`
 - **PagerDuty**: Critical alerts (recon_failed, swift_route_failed)
-- **Email**: alerts@korechain.io, compliance@korechain.io, bryan@korenet.cloud
+- **Email**: bryan@korechain.cloud
 
 Escalation policy:
 1. 5 minutes: ops_on_call
@@ -454,10 +454,7 @@ The script will:
 ## Support
 
 ### Contacts
-- **Operations**: ops@korechain.io
-- **Alerts**: alerts@korechain.io
-- **Compliance**: compliance@korechain.io
-- **Executive**: bryan@korenet.cloud
+- **All Operations, Alerts, Compliance, and Executive**: bryan@korechain.cloud
 
 ### Slack Channels
 - `#ops-nostro-za`: Operational updates
