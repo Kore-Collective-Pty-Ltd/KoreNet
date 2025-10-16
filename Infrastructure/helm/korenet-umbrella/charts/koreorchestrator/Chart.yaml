@@ -1,0 +1,9 @@
+apiVersion: v2
+name: koreorchestrator
+description: Kore Orchestrator - Comprehensive AI and Blockchain Orchestration System
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud
