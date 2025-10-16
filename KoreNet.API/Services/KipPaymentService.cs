@@ -29,7 +29,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                using var conn = GetConnection();
+                using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
 
                 var paymentId = $"KIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
@@ -106,7 +106,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                using var conn = GetConnection();
+                using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
 
                 var payment = await conn.QueryFirstOrDefaultAsync<dynamic>(@"
@@ -145,7 +145,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                using var conn = GetConnection();
+                using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
 
                 var payments = await conn.QueryAsync<dynamic>(@"
@@ -192,7 +192,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                using var conn = GetConnection();
+                using var conn = new NpgsqlConnection(_connectionString);
                 await conn.OpenAsync();
 
                 var payments = await conn.QueryAsync<dynamic>(@"
