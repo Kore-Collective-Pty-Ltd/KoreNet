@@ -315,7 +315,7 @@ Dixon Attorneys for legal services with immediate settlement (T+0).
 
 Security Features: Watermark, Digital Signature, QR Code
 Verification: https://verify.korenet.cloud/{self.transfer_data['transferId']}
-Support: support@korenet.cloud
+Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
 """
         
@@ -409,7 +409,7 @@ settlement and full compliance verification.
 Digital Security: LICK HMAC, Digital Signature, Blockchain Anchor
 Verification URL: https://verify.korenet.cloud/{self.transfer_data['transferId']}
 Legal Services: Confirmed and Completed
-Support: support@korenet.cloud
+Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
 """
         

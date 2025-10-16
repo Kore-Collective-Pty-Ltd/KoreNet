@@ -1121,7 +1121,7 @@ class FiveBillionUSDFoundationStarRedirect:
         story.append(Paragraph("BLOCKCHAIN ANCHOR", styles['CustomHeading']))
         anchor_hash = hashlib.sha256(f"anchor-{self.transfer_id}".encode()).hexdigest()
         story.append(Paragraph(f"<b>Blockchain Hash</b>: 0x{anchor_hash}", styles['CustomBody']))
-        story.append(Paragraph(f"<b>Explorer URL</b>: https://explorer.korechain.io/tx/0x{anchor_hash[:16]}", styles['CustomBody']))
+        story.append(Paragraph(f"<b>Explorer URL</b>: https://chain.korenet.cloud/tx/0x{anchor_hash[:16]}", styles['CustomBody']))
         story.append(Paragraph(f"<b>Block Height</b>: {abs(hash(self.transfer_id)) % 1000000}", styles['CustomBody']))
         story.append(Paragraph(f"<b>Timestamp</b>: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['CustomBody']))
         story.append(Spacer(1, 0.2*inch))
