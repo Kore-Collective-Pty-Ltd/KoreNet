@@ -1,0 +1,59 @@
+{
+  "timestamp": "2025-10-16T18:05:19.987481",
+  "execution_method": "direct_database_grpc",
+  "payments": [
+    {
+      "file": "/home/ubuntu/repos/KoreNet/URGENT_ABSA_Payment_Documentation_20250905_164145.json",
+      "success": false,
+      "error": "DB connection failed"
+    },
+    {
+      "file": "/home/ubuntu/repos/KoreNet/URGENT_ABSA_Payment_Documentation_20250905_163419.json",
+      "success": false,
+      "error": "DB connection failed"
+    },
+    {
+      "file": "/home/ubuntu/repos/KoreNet/kip_payment_100m_usd_bochk_mstar_20250925.json",
+      "success": false,
+      "error": "DB connection failed"
+    },
+    {
+      "file": "/home/ubuntu/repos/KoreNet/barclays_1b_gbp_certified_payment_1760380829.json",
+      "success": false,
+      "error": "DB connection failed"
+    },
+    {
+      "file": "/home/ubuntu/repos/KoreNet/emirates_50m_certified_payment_1760380827.json",
+      "success": false,
+      "error": "DB connection failed"
+    },
+    {
+      "file": "/home/ubuntu/repos/KoreNet/Shela_Moyo_10M_ZAR_KoreNow_Payment_20250912_051808.json",
+      "success": false,
+      "error": "DB connection failed"
+    },
+    {
+      "file": "/home/ubuntu/repos/KoreNet/kip_payment_docs/payment_summary_FNB-KIP-4K-20250924113603.json",
+      "success": false,
+      "error": "DB connection failed"
+    },
+    {
+      "file": "/home/ubuntu/repos/KoreNet/media_law_group_payment_result_20250815_175218.json",
+      "success": false,
+      "error": "DB connection failed"
+    },
+    {
+      "file": "/home/ubuntu/repos/KoreNet/Binance_USDT_10K_Payment_20250923_104303.json",
+      "success": false,
+      "error": "DB connection failed"
+    }
+  ],
+  "verification": {
+    "error": "DB connection failed"
+  },
+  "summary": {
+    "total": 9,
+    "succeeded": 0,
+    "failed": 9
+  }
+}
