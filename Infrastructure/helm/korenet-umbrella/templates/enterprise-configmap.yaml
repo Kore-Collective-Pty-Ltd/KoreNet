@@ -140,7 +140,7 @@ data:
   READINESS_PROBE_ENABLED: "true"
   LIVENESS_PROBE_ENABLED: "true"
   
-  KUBERNETES_NAMESPACE: "{{ .Values.global.namespace | default \"korenet\" }}"
+  KUBERNETES_NAMESPACE: {{ .Values.global.namespace | default "korenet" | quote }}
   DEPLOYMENT_VERSION: "7.7.7"
   
   ULL_ENABLED: "true"
