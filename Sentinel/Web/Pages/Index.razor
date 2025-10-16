@@ -1,0 +1,533 @@
+@page "/"
+@inject IJSRuntime JSRuntime
+@inject HttpClient HttpClient
+@using System.Text.Json
+
+<PageTitle>Sentinel Control Center</PageTitle>
+
+<div class="hero-section">
+    <h1 class="display-4">🛡️ Sentinel Control Center</h1>
+    <p class="lead">Advanced AI-Powered Infrastructure Orchestration</p>
+    
+    <div class="persona-grid">
+        <div class="persona-card bryan-fury">
+            <h3>Bryan Fury</h3>
+            <p>Lead Orchestrator</p>
+            <span class="status online">●</span>
+        </div>
+        
+        <div class="persona-card trickster">
+            <h3>The Trickster</h3>
+            <p>Chaos Engineer</p>
+            <span class="status online">●</span>
+        </div>
+        
+        <div class="persona-card lex">
+            <h3>Lex</h3>
+            <p>Compliance Guardian</p>
+            <span class="status online">●</span>
+        </div>
+        
+        <div class="persona-card scribe">
+            <h3>The Scribe</h3>
+            <p>Documentation Master</p>
+            <span class="status online">●</span>
+        </div>
+        
+        <div class="persona-card frontliners">
+            <h3>Frontliners</h3>
+            <p>Security Team</p>
+            <span class="status online">●</span>
+        </div>
+        
+        <div class="persona-card hardkore">
+            <h3>Hardkore Team</h3>
+            <p>Elite Operations</p>
+            <span class="status online">●</span>
+        </div>
+        
+        <div class="persona-card oracle">
+            <h3>Oracle</h3>
+            <p>Predictive Intelligence</p>
+            <span class="status online">●</span>
+        </div>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <h2>Quick Actions</h2>
+    <div class="action-grid">
+        <a href="/chat" class="action-card chat">
+            <h4>💬 AI Chat</h4>
+            <p>Interact with AI models</p>
+        </a>
+        
+        <a href="/deploy" class="action-card deploy">
+            <h4>🚀 Deploy</h4>
+            <p>Infrastructure deployment</p>
+        </a>
+        
+        <a href="/diagnostics" class="action-card diagnostics">
+            <h4>📊 Diagnostics</h4>
+            <p>System monitoring</p>
+        </a>
+        
+        <button class="action-card video" @onclick="GenerateIntroVideo" type="button">
+            <h4>🎬 Generate Video</h4>
+            <p>Sora AI video creation</p>
+        </button>
+        
+        <button class="action-card mobile" @onclick="DownloadLatestAPK" type="button">
+            <h4>📱 Download Mobile App</h4>
+            <p>Get the latest Sentinel mobile APK</p>
+        </button>
+        
+        <a href="/vip-registration" class="action-card vip">
+            <h4>🏆 VIP Registration</h4>
+            <p>Join KoreNet.VIP with enhanced privileges</p>
+        </a>
+    </div>
+</div>
+
+<div class="system-status">
+    <h2>System Status</h2>
+    <div class="status-grid">
+        <div class="status-item">
+            <span class="status-label">Kore.AI Watchdog</span>
+            <span class="status-indicator online">●</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">LICK Validation</span>
+            <span class="status-indicator online">●</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">SniffSniff Monitor</span>
+            <span class="status-indicator online">●</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">GPU Cluster</span>
+            <span class="status-indicator warning">●</span>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(currentVideoUrl))
+{
+    <div class="video-section">
+        <h2>Generated Video</h2>
+        <div class="video-container">
+            <video controls width="800" height="450">
+                <source src="@currentVideoUrl" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="video-actions">
+                <button class="btn btn-primary" @onclick="DownloadVideo">
+                    📥 Download Video
+                </button>
+            </div>
+        </div>
+    </div>
+}
+else if (!string.IsNullOrEmpty(currentJobId) && !isGeneratingVideo)
+{
+    <div class="video-section">
+        <h2>Video Ready</h2>
+        <p>Video generation completed but player not loaded. <button class="btn btn-secondary" @onclick="RefreshVideoPlayer">Refresh Player</button></p>
+    </div>
+}
+
+@if (isGeneratingVideo)
+{
+    <div class="video-generation-status">
+        <h3>🎬 Generating Video...</h3>
+        <p>Creating your 10-minute Sentinel personas introduction video. This may take a few minutes.</p>
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+}
+
+@code {
+    private string? currentVideoUrl;
+    private string? currentJobId;
+    private bool isGeneratingVideo = false;
+    private string latestAPKVersion = "1.0.0";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("console.log", "Sentinel Control Center initialized");
+            await LoadLatestAPKInfo();
+        }
+    }
+
+    private async Task LoadLatestAPKInfo()
+    {
+        try
+        {
+            var apiBaseUrl = HttpClient.BaseAddress?.ToString().TrimEnd('/') ?? "";
+            var response = await HttpClient.GetAsync($"{apiBaseUrl}/api/mobileapp/latest-apk");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var apkInfo = await response.Content.ReadFromJsonAsync<APKInfo>();
+                if (apkInfo != null)
+                {
+                    latestAPKVersion = apkInfo.Version;
+                    StateHasChanged();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("console.error", $"Error loading APK info: {ex.Message}");
+        }
+    }
+
+    private async Task DownloadLatestAPK()
+    {
+        try
+        {
+            var apiBaseUrl = HttpClient.BaseAddress?.ToString().TrimEnd('/') ?? "";
+            var response = await HttpClient.GetAsync($"{apiBaseUrl}/api/mobileapp/latest-apk");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var apkInfo = await response.Content.ReadFromJsonAsync<APKInfo>();
+                if (apkInfo != null)
+                {
+                    var downloadUrl = $"{apiBaseUrl}{apkInfo.DownloadUrl}";
+                    await JSRuntime.InvokeVoidAsync("window.open", downloadUrl, "_blank");
+                    await JSRuntime.InvokeVoidAsync("alert", $"Downloading Sentinel Mobile App v{apkInfo.Version}");
+                }
+            }
+            else
+            {
+                await JSRuntime.InvokeVoidAsync("alert", "APK not available. Please try again later.");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", $"Download error: {ex.Message}");
+        }
+    }
+
+    private async Task GenerateIntroVideo()
+    {
+        try
+        {
+            isGeneratingVideo = true;
+            StateHasChanged();
+            
+            await JSRuntime.InvokeVoidAsync("console.log", "Starting video generation request...");
+            
+            var apiBaseUrl = HttpClient.BaseAddress?.ToString().TrimEnd('/') ?? "";
+            var fullUrl = $"{apiBaseUrl}/api/chat/video/introduction";
+            
+            await JSRuntime.InvokeVoidAsync("console.log", $"Making request to: {fullUrl}");
+            
+            var response = await HttpClient.PostAsync(fullUrl, null);
+            
+            await JSRuntime.InvokeVoidAsync("console.log", $"Video generation response status: {response.StatusCode}");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var responseContent = await response.Content.ReadAsStringAsync();
+                await JSRuntime.InvokeVoidAsync("console.log", $"Response content: {responseContent}");
+                
+                var result = await response.Content.ReadFromJsonAsync<VideoGenerationResponse>();
+                currentJobId = result?.JobId;
+                
+                await JSRuntime.InvokeVoidAsync("console.log", $"Video generation started with job ID: {currentJobId}");
+                await JSRuntime.InvokeVoidAsync("alert", $"✅ Video generation started! Job ID: {currentJobId}");
+                
+                // Start polling for video completion
+                await PollVideoStatus();
+            }
+            else
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                await JSRuntime.InvokeVoidAsync("console.error", $"Video generation failed: {response.StatusCode} - {errorContent}");
+                await JSRuntime.InvokeVoidAsync("alert", $"❌ Video generation failed (Status: {response.StatusCode}): {errorContent}");
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("console.error", $"Video generation error: {ex.Message}");
+            await JSRuntime.InvokeVoidAsync("alert", $"❌ Error: {ex.Message}");
+        }
+        finally
+        {
+            isGeneratingVideo = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task PollVideoStatus()
+    {
+        if (string.IsNullOrEmpty(currentJobId)) 
+        {
+            await JSRuntime.InvokeVoidAsync("console.error", "No job ID available for polling");
+            return;
+        }
+        
+        await JSRuntime.InvokeVoidAsync("console.log", $"Starting video status polling for job: {currentJobId}");
+        
+        var apiBaseUrl = HttpClient.BaseAddress?.ToString().TrimEnd('/') ?? "http://localhost:5002";
+        
+        for (int i = 0; i < 30; i++)
+        {
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("console.log", $"Polling attempt {i + 1}/30 for job: {currentJobId}");
+                
+                var statusUrl = $"{apiBaseUrl}/api/chat/video/status/{currentJobId}";
+                await JSRuntime.InvokeVoidAsync("console.log", $"Status check URL: {statusUrl}");
+                
+                var response = await HttpClient.GetAsync(statusUrl);
+                await JSRuntime.InvokeVoidAsync("console.log", $"Status check response: {response.StatusCode}");
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync();
+                    await JSRuntime.InvokeVoidAsync("console.log", $"Status response content: {responseContent}");
+                    
+                    var status = JsonSerializer.Deserialize<VideoStatusResponse>(responseContent, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                    await JSRuntime.InvokeVoidAsync("console.log", $"Parsed status: {status?.Status}, VideoUrl: {status?.VideoUrl}");
+                    
+                    if (status?.Status == "Completed" && !string.IsNullOrEmpty(status.VideoUrl))
+                    {
+                        // Construct full URL from relative path
+                        var finalUrl = status.VideoUrl.StartsWith("http") ? status.VideoUrl : $"{apiBaseUrl}{status.VideoUrl}";
+                        
+                        await JSRuntime.InvokeVoidAsync("console.log", $"Video completed! Final URL: {finalUrl}");
+                        
+                        // Force UI update with InvokeAsync to ensure proper state management
+                        await InvokeAsync(() =>
+                        {
+                            currentVideoUrl = finalUrl;
+                            isGeneratingVideo = false;
+                            StateHasChanged();
+                        });
+                        
+                        await JSRuntime.InvokeVoidAsync("console.log", $"UI state updated - currentVideoUrl: {currentVideoUrl}, isGeneratingVideo: {isGeneratingVideo}");
+                        
+                        await JSRuntime.InvokeVoidAsync("alert", "🎬 Video generation completed! You can now view and download the video.");
+                        break;
+                    }
+                    else if (status?.Status == "Processing")
+                    {
+                        await JSRuntime.InvokeVoidAsync("console.log", "Video still processing...");
+                    }
+                    else
+                    {
+                        await JSRuntime.InvokeVoidAsync("console.log", $"Unexpected status: {status?.Status}");
+                    }
+                }
+                else
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    await JSRuntime.InvokeVoidAsync("console.error", $"Status check failed: {response.StatusCode} - {errorContent}");
+                }
+                
+                await Task.Delay(3000); // Reduced delay for faster updates
+            }
+            catch (Exception ex)
+            {
+                await JSRuntime.InvokeVoidAsync("console.error", $"Error polling video status: {ex.Message}");
+                break;
+            }
+        }
+        
+        await JSRuntime.InvokeVoidAsync("console.log", "Video status polling completed");
+    }
+
+    private async Task RefreshVideoPlayer()
+    {
+        if (!string.IsNullOrEmpty(currentJobId))
+        {
+            await PollVideoStatus();
+        }
+    }
+
+    private async Task DownloadVideo()
+    {
+        if (string.IsNullOrEmpty(currentJobId)) return;
+        
+        try
+        {
+            var apiBaseUrl = HttpClient.BaseAddress?.ToString().TrimEnd('/') ?? "";
+            var downloadUrl = $"{apiBaseUrl}/api/chat/video/download/{currentJobId}";
+            await JSRuntime.InvokeVoidAsync("console.log", $"Opening download URL: {downloadUrl}");
+            await JSRuntime.InvokeVoidAsync("window.open", downloadUrl, "_blank");
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("console.error", $"Download error: {ex.Message}");
+            await JSRuntime.InvokeVoidAsync("alert", $"❌ Download error: {ex.Message}");
+        }
+    }
+
+    public class VideoGenerationResponse
+    {
+        public string? JobId { get; set; }
+        public string? Status { get; set; }
+        public string? CheckStatusUrl { get; set; }
+    }
+
+    public class VideoStatusResponse
+    {
+        public string? JobId { get; set; }
+        public string? Status { get; set; }
+        public string? VideoUrl { get; set; }
+        public string? DownloadUrl { get; set; }
+    }
+
+    public class APKInfo
+    {
+        public string FileName { get; set; } = string.Empty;
+        public string DownloadUrl { get; set; } = string.Empty;
+        public string Version { get; set; } = string.Empty;
+        public long Size { get; set; }
+        public DateTime LastModified { get; set; }
+    }
+}
+
+<style>
+    .hero-section {
+        text-align: center;
+        padding: 2rem 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        margin-bottom: 2rem;
+        border-radius: 10px;
+    }
+
+    .persona-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+        padding: 0 2rem;
+    }
+
+    .persona-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+        border-radius: 8px;
+        position: relative;
+        backdrop-filter: blur(10px);
+    }
+
+    .status {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 1.2rem;
+    }
+
+    .status.online { color: #4CAF50; }
+    .status.warning { color: #FF9800; }
+
+    .quick-actions, .system-status {
+        margin: 2rem 0;
+    }
+
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .action-card {
+        padding: 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+        color: white;
+        transition: transform 0.2s;
+        cursor: pointer;
+    }
+
+    .action-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .action-card.chat { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .action-card.deploy { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .action-card.diagnostics { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    .action-card.video { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+    .action-card.mobile { background: linear-gradient(135deg, #ff9800, #ff5722); }
+    .action-card.vip { background: linear-gradient(135deg, #ffd700, #ffb347); }
+
+    .persona-card.oracle {
+        background: linear-gradient(135deg, #9c27b0, #673ab7);
+    }
+
+    .status-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+    .status-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .status-indicator.online { color: #4CAF50; }
+    .status-indicator.warning { color: #FF9800; }
+
+    .video-section {
+        margin: 2rem 0;
+        text-align: center;
+    }
+
+    .video-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .video-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .video-generation-status {
+        text-align: center;
+        margin: 2rem 0;
+        padding: 2rem;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-radius: 10px;
+    }
+
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+        margin-top: 1rem;
+    }
+
+    .btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+</style>
