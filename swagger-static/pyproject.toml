@@ -2,7 +2,7 @@
 name = "swagger-static"
 version = "2.0.0"
 description = "Static KoreNet API documentation server"
-authors = ["KoreNet Team <support@korenet.cloud>"]
+authors = ["KoreNet Team <bryan@korenet.cloud>"]
 
 [tool.poetry.dependencies]
 python = "^3.9"

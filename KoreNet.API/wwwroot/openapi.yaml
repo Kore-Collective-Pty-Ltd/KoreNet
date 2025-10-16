@@ -7,7 +7,7 @@ info:
   description: Banking + Crypto custody API for KoreNet (banking) and KoreVault (crypto/digital assets)
   contact:
     name: API Support
-    email: support@korenet.cloud
+    email: bryan@korenet.cloud
   license:
     name: Proprietary
     url: https://korenet.cloud/terms
