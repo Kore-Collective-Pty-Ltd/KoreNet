@@ -10,13 +10,13 @@
     "currency": "USD",
     "message_type": "MT103",
     "ordering_customer": "STANBIC UGANDA INSTITUTIONAL VAULT",
-    "beneficiary": "Alpha Refinery Limited",
-    "beneficiary_account": "9030025516612",
-    "beneficiary_address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
+    "beneficiary": "Real Sunnex Limited",
+    "beneficiary_account": "9030018774606",
+    "beneficiary_address": "Lugogo, Kampala",
     "operation_type": "T+0_IMMEDIATE_DRAWDOWN",
     "authorization": "LICK_APPROVED"
   },
-  "mt103_message": "\n:20:MT103-KORE-1753843401-71411AE4\n:23B:CRED\n:32A:250813USD25000000.00\n:50K:STANBIC UGANDA INSTITUTIONAL VAULT\nKAMPALA, UGANDA\n:52A:SBICUGKX\n:53B:CITIUS33XXX\n:59:/9030025516612\nAlpha Refinery Limited\nPlot 3A, Speke Road Lane, Lugogo, Kampala Uganda\n:70:T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION\nOPERATION ID: STANBIC-UGANDA-25M-002\nKOREID: 13082502/01140001-840j-0a24-03f1-00010fbfd5bd\nAUTHORIZATION: LICK-APPROVED\n:71A:OUR\n",
+  "mt103_message": "\n:20:MT103-KORE-1753843401-71411AE4\n:23B:CRED\n:32A:250813USD25000000.00\n:50K:STANBIC UGANDA INSTITUTIONAL VAULT\nKAMPALA, UGANDA\n:52A:SBICUGKX\n:53B:CITIUS33XXX\n:59:/9030018774606\nReal Sunnex Limited\nLugogo, Kampala\n:70:T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION\nOPERATION ID: STANBIC-UGANDA-25M-002\nKOREID: 13082502/01140001-840j-0a24-03f1-00010fbfd5bd\nAUTHORIZATION: LICK-APPROVED\n:71A:OUR\n",
   "routing_trace": [
     {
       "sequence": 1,
@@ -60,7 +60,7 @@
     },
     {
       "sequence": 5,
-      "bank_name": "Alpha Refinery Limited (Beneficiary)",
+      "bank_name": "Real Sunnex Limited (Beneficiary)",
       "swift_code": "BENEFICIARY",
       "country": "UG",
       "timestamp": "2025-08-13T22:08:40.278339+00:00",
@@ -105,7 +105,7 @@
     "settlement_currency": "USD",
     "settlement_time": "Same Day Value",
     "total_processing_time": "9.5 minutes",
-    "network_path": "KoreNet \u2192 SWIFT \u2192 Stanbic Uganda \u2192 Alpha Refinery",
+    "network_path": "KoreNet \u2192 SWIFT \u2192 Stanbic Uganda \u2192 Real Sunnex",
     "settlement_finality": "IRREVOCABLE",
     "vault_operation": "INSTITUTIONAL_DRAWDOWN"
   },
