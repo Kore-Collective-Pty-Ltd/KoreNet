@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
+WORKDIR /app
+EXPOSE 8080
+EXPOSE 50051
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["BlockchainMonitor.Module/BlockchainMonitor.Module.csproj", "BlockchainMonitor.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "BlockchainMonitor.Module/BlockchainMonitor.Module.csproj"
+COPY . .
+WORKDIR "/src/BlockchainMonitor.Module"
+RUN dotnet build "BlockchainMonitor.Module.csproj" -c Release -o /app/build
+
+FROM build AS publish
+RUN dotnet publish "BlockchainMonitor.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENTRYPOINT ["dotnet", "BlockchainMonitor.Module.dll"]

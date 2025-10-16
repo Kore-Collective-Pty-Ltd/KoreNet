@@ -28,9 +28,29 @@ using System.Net.Http;
 using System.Linq;
 using Common.Fabric.KoreChain;
 using System;
+using Prometheus;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource
+        .AddService("korenet-orchestration", serviceVersion: "7.7.7"))
+    .WithTracing(tracerProviderBuilder =>
+    {
+        tracerProviderBuilder
+            .AddSource("KoreNet.Orchestration")
+            .AddAspNetCoreInstrumentation()
+            // .AddHttpClientInstrumentation() // Commented out - missing OpenTelemetry.Instrumentation.Http package
+            .AddJaegerExporter(options =>
+            {
+                options.AgentHost = builder.Configuration["OpenTelemetry:JaegerHost"] ?? "localhost";
+                options.AgentPort = int.Parse(builder.Configuration["OpenTelemetry:JaegerPort"] ?? "6831");
+            });
+    });
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STRIPE_API_KEY")))
@@ -55,6 +75,8 @@ builder.Services.AddApplicationInsightsTelemetry();
 
 builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<Common.Fabric.Security.ILICKKeyService, Common.Fabric.Security.LICKKeyService>();
+builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
+builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 builder.Services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
 builder.Services.AddScoped<Common.Fabric.Compliance.IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
 builder.Services.AddScoped<Common.Fabric.Services.ITreasuryPidRegistrationService, Common.Fabric.Services.TreasuryPidRegistrationService>();
@@ -70,6 +92,15 @@ builder.Services.AddScoped<Common.Fabric.Services.ICardZoneService, Common.Fabri
 builder.Services.AddScoped<Common.Fabric.Services.IEscrowEngineService, Common.Fabric.Services.EscrowEngineService>();
 builder.Services.AddScoped<Common.Fabric.Services.IConfigMapVaultService, Common.Fabric.Services.ConfigMapVaultService>();
 builder.Services.AddScoped<Common.Fabric.Services.IConfigMapUpdateService, Common.Fabric.Services.ConfigMapUpdateService>();
+
+builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
+builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.ITreasuryRecipientService, KoreNet.API.Services.TreasuryRecipientService>();
+builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
+builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
+builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
@@ -258,6 +289,32 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IVaultHandler, VaultHandler>();
 builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService>();
+
+builder.Services.AddScoped<ICardsOrchestrationService, CardsOrchestrationService>();
+builder.Services.AddScoped<IPaymentsOrchestrationService, PaymentsOrchestrationService>();
+builder.Services.AddScoped<IVaultsOrchestrationService, VaultsOrchestrationService>();
+builder.Services.AddScoped<IBlockchainOrchestrationService, BlockchainOrchestrationService>();
+
+builder.Services.AddScoped<INotificationOrchestrationService, NotificationOrchestrationService>();
+builder.Services.AddScoped<ICrossModuleValidationService, CrossModuleValidationService>();
+builder.Services.AddScoped<IMonitoringIntegrationService, MonitoringIntegrationService>();
+
+builder.Services.AddScoped<IAITransactionIntelligenceService, AITransactionIntelligenceService>();
+builder.Services.AddScoped<ISystemHealthMonitoringService, SystemHealthMonitoringService>();
+builder.Services.AddScoped<IWebSocketIntegrationService, WebSocketIntegrationService>();
+builder.Services.AddScoped<IMultiBankOrchestrationService, MultiBankOrchestrationService>();
+builder.Services.AddScoped<IWorkflowEngineService, WorkflowEngineService>();
+builder.Services.AddScoped<IServiceMeshService, ServiceMeshService>();
+
+builder.Services.AddSingleton<IResiliencePolicyService, ResiliencePolicyService>();
+builder.Services.AddSingleton<IDistributedTracingService, DistributedTracingService>();
+builder.Services.AddScoped<IEventSourcingService, EventSourcingService>();
+builder.Services.AddScoped<ICqrsService, CqrsService>();
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+builder.Services.AddScoped<ISagaOrchestrationService, SagaOrchestrationService>();
+builder.Services.AddSingleton<IChaosEngineeringService, ChaosEngineeringService>();
+builder.Services.AddScoped<IDisasterResilienceOrchestrationService, DisasterResilienceOrchestrationService>();
+
 builder.Services.AddScoped<IIdentityHandler, IdentityHandler>();
 builder.Services.AddScoped<IBankRegistrationHandler, BankRegistrationHandler>();
 builder.Services.AddScoped<IMorrisonHandler, MorrisonHandler>();
@@ -299,6 +356,13 @@ builder.Services.AddHttpClient<KoreNet.API.Services.AbsaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreNowGlobalPatchService, KoreNet.API.Services.KoreNowGlobalPatchService>();
 builder.Services.AddScoped<Common.Fabric.Services.IKoreIdDisplayService, Common.Fabric.Services.KoreIdDisplayService>();
 builder.Services.AddScoped<Common.Fabric.Services.IDeploymentConfigurationService, Common.Fabric.Services.DeploymentConfigurationService>();
+
+builder.Services.AddSingleton<KoreNet.API.Services.EnterpriseOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.AdvancedOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.ValidationMonitoringService>();
+builder.Services.AddScoped<KoreNet.API.Services.ExpertFeaturesService>();
+builder.Services.AddScoped<KoreNet.API.Services.EnhancementsService>();
+builder.Services.AddSingleton<KoreNet.API.Services.WorldExpertService>();
 builder.Services.AddScoped<Common.Fabric.Services.IVaultBroadcastService, Common.Fabric.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Interfaces.IVaultBroadcastService, KoreNet.API.Services.VaultBroadcastService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultSetupIntegrationService, KoreNet.API.Services.VaultSetupIntegrationService>();
@@ -370,6 +434,21 @@ builder.Services.AddScoped<KoreNet.API.Services.IEmailNotificationService, KoreN
 builder.Services.AddScoped<KoreNet.API.Services.IWebhookService, KoreNet.API.Services.WebhookService>();
 builder.Services.AddHttpClient("WebhookClient");
 builder.Services.AddScoped<KoreNet.API.Services.IBatchMigrationService, KoreNet.API.Services.BatchMigrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAdvancedNotificationService, KoreNet.API.Services.AdvancedNotificationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.AdvancedNotificationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationRollbackService, KoreNet.API.Services.MigrationRollbackService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationComplianceDocumentService, KoreNet.API.Services.MigrationComplianceDocumentService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationCachingService, KoreNet.API.Services.MigrationCachingService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationRateLimitService, KoreNet.API.Services.MigrationRateLimitService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationAnalyticsService, KoreNet.API.Services.MigrationAnalyticsService>();
+builder.Services.AddScoped<KoreNet.API.Services.IWebhookManagementService, KoreNet.API.Services.WebhookManagementService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.WebhookManagementService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationSessionService, KoreNet.API.Services.MigrationSessionService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationOrchestrationService, KoreNet.API.Services.MigrationOrchestrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationMonitoringService, KoreNet.API.Services.MigrationMonitoringService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationValidationService, KoreNet.API.Services.MigrationValidationService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICrossModuleIntegrationService, KoreNet.API.Services.CrossModuleIntegrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.IMigrationDeploymentService, KoreNet.API.Services.MigrationDeploymentService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultIntegrationService, KoreNet.API.Services.VaultIntegrationService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IMigrationMetricsService, KoreNet.API.Services.MigrationMetricsService>();
 
@@ -477,6 +556,9 @@ builder.Services.AddHttpClient<Common.Fabric.Services.ReportingService>();
 builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
+
+builder.Services.AddScoped<KoreNet.API.Services.IAzureAdSsoService, KoreNet.API.Services.AzureAdSsoService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISsoAuditLogService, KoreNet.API.Services.SsoAuditLogService>();
 
 builder.Services.AddScoped(provider =>
 {
@@ -700,10 +782,15 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseHttpMetrics();
+
+app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers().RequireRateLimiting("ApiPolicy");
+app.MapMetrics("/metrics");
 
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
@@ -815,3 +902,4 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 app.Run();
 
 public partial class Program { }
+// Trigger rebuild with all 7 new controllers included

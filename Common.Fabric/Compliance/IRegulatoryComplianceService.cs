@@ -19,5 +19,10 @@ namespace Common.Fabric.Compliance
         RegulatoryComplianceCertificates GetRegulatoryComplianceCertificates();
         string GetCertificateSection();
         string GetMt103CertificateSection();
+        LinkedFundCertificates GetLinkedFundCertificates();
+        LinkedSSIReports GetLinkedSSIReports();
+        string GetComprehensiveCertificateSection();
+        string GetComprehensiveSSISection();
+        string GetMt103LinkedCertificatesSection();
     }
 }
