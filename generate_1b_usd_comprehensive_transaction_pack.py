@@ -86,7 +86,7 @@ class ComprehensiveTransactionPack1B:
             Paragraph("KORE COLLECTIVE PTY LTD", styles['KoreCollectiveTitle']),
             Paragraph("Shaping the Character of Africa and now the story is Ours", styles['Normal']),
             Spacer(1, 0.1*inch),
-            Paragraph("📧 bryan@korecollective.co.za | 📞 +27 73 855 5959", styles['Normal']),
+            Paragraph("📧 bryan@korenet.cloud | 📞 +27 73 855 5959", styles['Normal']),
             Paragraph("📍 Midrand, Gauteng, South Africa", styles['Normal']),
             Spacer(1, 0.3*inch)
         ]

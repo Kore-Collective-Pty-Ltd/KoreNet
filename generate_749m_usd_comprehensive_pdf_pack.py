@@ -929,7 +929,7 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
         
         <br/><br/><b>Contact Information:</b><br/>
         Kore Collective Treasury Operations<br/>
-        Email: bryan@korecollective.co.za<br/>
+        Email: bryan@korenet.cloud<br/>
         Phone: +27 73 855 5959<br/>
         
         <br/><b>Document Generated:</b> {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
@@ -969,7 +969,7 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
         story.append(Spacer(1, 0.5*inch))
         
         story.append(Paragraph("Phone: +27 73 855 5959 | +27 71 233 7311", self.styles['KoreFooter']))
-        story.append(Paragraph("Email: bryan@korecollective.co.za", self.styles['KoreFooter']))
+        story.append(Paragraph("Email: bryan@korenet.cloud", self.styles['KoreFooter']))
         story.append(Paragraph("Website: www.korecollective.co.za", self.styles['KoreFooter']))
         story.append(Spacer(1, 0.1*inch))
         story.append(Paragraph("Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa", self.styles['KoreFooter']))

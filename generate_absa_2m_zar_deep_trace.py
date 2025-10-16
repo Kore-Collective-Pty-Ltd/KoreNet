@@ -352,7 +352,7 @@ REF: KORENET-ABSA-URGENT-{date_str}_{time_str}-2MZAR
         This document contains confidential financial transaction information. Distribution 
         is restricted to authorized parties only. Any unauthorized disclosure is prohibited.
         
-        For verification or inquiries, contact: bryan@korecollective.co.za
+        For verification or inquiries, contact: bryan@korenet.cloud
         """
         
         elements.append(Paragraph(audit_text, self.normal_style))

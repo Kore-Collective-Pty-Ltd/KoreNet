@@ -58,7 +58,7 @@ def generate_hsbc_notarized_release_note():
         ["Registration Number:", "2020/118214/07", "Date:", datetime.datetime.now().strftime("%d %B %Y")],
         ["Address:", "Midrand, Gauteng, South Africa", "Time:", datetime.datetime.now().strftime("%H:%M:%S UTC")],
         ["Phone:", "+27 73 855 5959", "Reference:", "HSBC-HK-INSTITUTIONAL"],
-        ["Email:", "bryan@korecollective.co.za", "KoreID:", "10092501/hsbc-hk-50b-institutional-vault"]
+        ["Email:", "bryan@korenet.cloud", "KoreID:", "10092501/hsbc-hk-50b-institutional-vault"]
     ]
     
     letterhead_table = Table(letterhead_data, colWidths=[1.5*inch, 2.5*inch, 1*inch, 2*inch])
