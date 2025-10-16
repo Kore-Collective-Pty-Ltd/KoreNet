@@ -58,7 +58,7 @@ def generate_citibank_notarized_release_note():
         ["Registration Number:", "2020/118214/07", "Date:", datetime.datetime.now().strftime("%d %B %Y")],
         ["Address:", "Midrand, Gauteng, South Africa", "Time:", datetime.datetime.now().strftime("%H:%M:%S UTC")],
         ["Phone:", "+27 73 855 5959", "Reference:", "CITIBANK-NA-INSTITUTIONAL"],
-        ["Email:", "bryan@korecollective.co.za", "KoreID:", "16072503/03112345-citibank-na-1752709364-institutional"]
+        ["Email:", "bryan@korenet.cloud", "KoreID:", "16072503/03112345-citibank-na-1752709364-institutional"]
     ]
     
     letterhead_table = Table(letterhead_data, colWidths=[1.5*inch, 2.5*inch, 1*inch, 2*inch])

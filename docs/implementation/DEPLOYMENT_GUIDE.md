@@ -721,7 +721,7 @@ metadata:
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
-    email: admin@koregateway.com
+    email: bryan@korenet.cloud
     privateKeySecretRef:
       name: letsencrypt-prod
     solvers:
