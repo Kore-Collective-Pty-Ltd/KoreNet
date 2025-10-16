@@ -340,7 +340,7 @@ Document Hash: SHA-256 verified<br/>
             print(f"📄 {pdf}")
         print()
         print("All legal and trust account payments have been processed with comprehensive PDF documentation.")
-        print("PDFs are ready for delivery to bryan@korecollective.co.za")
+        print("PDFs are ready for delivery to bryan@korenet.cloud")
         print("=" * 100)
         
         return generated_pdfs
@@ -724,7 +724,7 @@ Document Hash: SHA-256 verified<br/>
             print(f"📄 {pdf}")
         print()
         print("All legal and trust account payments have been processed with comprehensive PDF documentation.")
-        print("PDFs are ready for delivery to bryan@korecollective.co.za")
+        print("PDFs are ready for delivery to bryan@korenet.cloud")
         print("=" * 100)
         
         return generated_pdfs

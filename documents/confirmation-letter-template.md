@@ -80,7 +80,7 @@ Where V_auth = 1 (Validated through multi-signature)
 
 ### CONTACT INFORMATION
 
-**Technical Support:** support@korenet.cloud  
+**Technical Support:** bryan@korenet.cloud  
 **Compliance Queries:** compliance@korenet.cloud  
 **Emergency Contact:** +44 20 7946 0958 (24/7)  
 
