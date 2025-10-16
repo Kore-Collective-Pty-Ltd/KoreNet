@@ -254,8 +254,8 @@ def main():
     print("\n2. Processing $255M USD payment...")
     payment_255m = processor.process_usd_payment(
         amount=255000000.00,
-        beneficiary_name="Alpha Refinery Limited",
-        account_number="9030025516612",
+        beneficiary_name="Real Sunnex Limited",
+        account_number="9030018774606",
         swift_code="SBICUGKX",
         bank_name="Stanbic Bank Uganda",
         reference="Ultra high-value USD transfer - 255M USD institutional funding"
