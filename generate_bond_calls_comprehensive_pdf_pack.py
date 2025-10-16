@@ -80,7 +80,7 @@ class BondCallComprehensivePDFGenerator:
         contact_info = """
         <b>Registration Number:</b> 2020/118214/07<br/>
         <b>Address:</b> 1 Kyalami Boulevard, Kyalami Business Park, Midrand, 1685<br/>
-        <b>Phone:</b> +27 73 855 5959 | <b>Email:</b> bryan@korecollective.co.za<br/>
+        <b>Phone:</b> +27 73 855 5959 | <b>Email:</b> bryan@korenet.cloud<br/>
         <b>Website:</b> www.korecollective.co.za
         """
         

@@ -74,5 +74,5 @@ and full compliance verification.
 
 Digital Security: LICK HMAC, Digital Signature, Blockchain Anchor
 Verification URL: https://verify.korenet.cloud/EMIRATES-9B-ZAR-USD-1759414393
-Support: support@korenet.cloud
+Support: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════

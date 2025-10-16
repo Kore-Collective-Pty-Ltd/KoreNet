@@ -1,0 +1,441 @@
+{
+  "payments_executed": [],
+  "payments_failed": [
+    {
+      "payment": {
+        "source": "file",
+        "file": "/home/ubuntu/repos/KoreNet/URGENT_ABSA_Payment_Documentation_20250905_163419.json",
+        "data": {
+          "payment_id": "KORENET-ABSA-URGENT-20250905_163419-2MZAR",
+          "transaction_reference": "URG20250905_1634192M",
+          "uetr": "9473ca0c-8285-4ea5-bb09-311c8201b9ba",
+          "timestamp": "20250905_163419",
+          "amount": "2000000.00",
+          "currency": "ZAR",
+          "urgency": "URGENT_FLASH_CREDIT",
+          "force_execution": true,
+          "sender": {
+            "name": "KoreNet Payment System",
+            "account": "KORENET_VAULT_ZAR",
+            "bank": "KoreBank",
+            "swift_code": "KORENETX"
+          },
+          "beneficiary": {
+            "account_number": "4051895797",
+            "bank_name": "ABSA Bank Limited",
+            "swift_code": "ABSAZAJJ",
+            "country": "South Africa"
+          },
+          "payment_type": "URGENT_DOMESTIC_TRANSFER",
+          "settlement": "T+0_IMMEDIATE",
+          "authorization": {
+            "multi_signature_required": true,
+            "authorized_by": [
+              "General Benjii",
+              "BW Maiden"
+            ],
+            "force_override": true
+          },
+          "compliance": {
+            "aml_check": "PASSED",
+            "sanctions_check": "PASSED",
+            "large_amount_flag": true,
+            "urgent_processing_approved": true
+          }
+        }
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "timestamp": "2025-10-15T02:15:09.191975"
+    },
+    {
+      "payment": {
+        "source": "file",
+        "file": "/home/ubuntu/repos/KoreNet/kip_payment_100m_usd_bochk_mstar_20250925.json",
+        "data": {
+          "payment_id": "KIP-100M-USD-BOCHK-MSTAR-20250925-01",
+          "amount": "USD 100,000,000.00",
+          "currency": "USD",
+          "method": "KIP",
+          "source": "KoreNet Vault (FNB 63172234460)",
+          "destination_bank": "Bank of China (Hong Kong)",
+          "destination_account": "MStar",
+          "settlement": "T+0",
+          "status": "PAID",
+          "initiated_by": "bryan@korenet.cloud",
+          "timestamp": "2025-09-25T09:10:00Z",
+          "notes": "100M USD paid with KIP to BOC HK MStar account, T+0 settlement."
+        }
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "timestamp": "2025-10-15T02:15:10.409091"
+    },
+    {
+      "payment": {
+        "source": "file",
+        "file": "/home/ubuntu/repos/KoreNet/barclays_1b_gbp_certified_payment_1760380829.json",
+        "data": {
+          "transferId": "BARCLAYS-1B-GBP-1760380829",
+          "koreId": "13102502/USD0-b80eb2b3-19ba-4c83-a034-9794e503c442",
+          "uetr": "2ea34569-46ce-4387-b77c-86b7388d9177",
+          "amount": 1000000000.0,
+          "currency": "GBP",
+          "settlement_type": "T+0",
+          "timestamp": "2025-10-13T18:40:29.788834+00:00",
+          "source": {
+            "vault": "Capitec-KoreNet-Vault",
+            "account": "1560706447",
+            "branch_code": "470010",
+            "swift": "CABLZAJJ",
+            "bank": "Capitec Bank"
+          },
+          "beneficiary": {
+            "name": "FOUNDATION THE ONE AND ONLY STAR",
+            "iban": "CH6108735628900000402",
+            "account": "CH6108735628900000402",
+            "bank": "Barclays Bank Suisse SA",
+            "swift": "BARCCH22",
+            "country": "CH",
+            "city": "Geneva"
+          },
+          "purpose": "Certified Fund Transfer with Regulatory Approvals",
+          "reference": "CERT-TRANSFER-13102502/USD0-b80eb2b3-19ba-4c83-a034-9794e503c442",
+          "regulatory_certifications": {
+            "sarb_approval": "SARB-APPROVED-A008DE7A",
+            "fic_compliance": "FIC-COMPLIANT-FA9140A0",
+            "cross_border_auth": "CBR-AUTH-176E5E7D",
+            "large_value_approval": "LVP-APPROVED-5E389176",
+            "sarb_lvp_certification": "SARB-LVP-2025-002302AB",
+            "fic_comp_certification": "FIC-COMP-2025-2064C07F",
+            "cbp_auth_certification": "CBP-AUTH-2025-720F108E"
+          },
+          "linked_ssi_reports": [
+            {
+              "reference": "SSI-CAPITEC-10B-1759084119",
+              "amount": 10000000000,
+              "currency": "ZAR"
+            },
+            {
+              "reference": "SSI-MAIDEN-4B-1759083267",
+              "amount": 4000000000,
+              "currency": "ZAR"
+            },
+            {
+              "reference": "SSI-DIXON-5B-1759082186",
+              "amount": 5000000000,
+              "currency": "ZAR"
+            }
+          ],
+          "compliance_officers": {
+            "sarb_governor": "DR. LESETJA KGANYAGO",
+            "fic_officer": "Murray Michell",
+            "treasury_officer": "Enoch Godongwana"
+          },
+          "certificates_attached": true,
+          "generate_swift_trace": true,
+          "generate_mt103": true,
+          "generate_pacs008": true,
+          "comprehensive_documentation": true
+        }
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "timestamp": "2025-10-15T02:15:11.627749"
+    },
+    {
+      "payment": {
+        "source": "file",
+        "file": "/home/ubuntu/repos/KoreNet/URGENT_ABSA_Payment_Documentation_20250905_164145.json",
+        "data": {
+          "payment_id": "KORENET-ABSA-URGENT-20250905_164145-2MZAR",
+          "transaction_reference": "URG20250905_1641452M",
+          "uetr": "bad70530-c3ec-434a-a7c7-2e84e04995ec",
+          "timestamp": "20250905_164145",
+          "amount": "2000000.00",
+          "currency": "ZAR",
+          "urgency": "URGENT_FLASH_CREDIT",
+          "force_execution": true,
+          "sender": {
+            "name": "KoreNet Payment System",
+            "account": "KORENET_VAULT_ZAR",
+            "bank": "KoreBank",
+            "swift_code": "KORENETX"
+          },
+          "beneficiary": {
+            "account_number": "4051895797",
+            "bank_name": "ABSA Bank Limited",
+            "swift_code": "ABSAZAJJ",
+            "country": "South Africa"
+          },
+          "payment_type": "URGENT_DOMESTIC_TRANSFER",
+          "settlement": "T+0_IMMEDIATE",
+          "authorization": {
+            "multi_signature_required": true,
+            "authorized_by": [
+              "General Benjii",
+              "BW Maiden"
+            ],
+            "force_override": true,
+            "authorization_method": "MULTI_SIGNATURE_VAULT",
+            "vault_id": "02072501/00112345-kcsa-0a1b-03e8-000f10fa8888"
+          },
+          "compliance": {
+            "aml_check": "PASSED",
+            "sanctions_check": "PASSED",
+            "large_amount_flag": true,
+            "urgent_processing_approved": true,
+            "amount_threshold_check": {
+              "status": "WITHIN_LIMITS",
+              "daily_limit": 35000000.0,
+              "per_transaction_limit": 8000000.0,
+              "current_amount": 2000000.0
+            },
+            "force_execution_authorization": {
+              "authorized": true,
+              "authorized_by": [
+                "General Benjii",
+                "BW Maiden"
+              ],
+              "authorization_timestamp": "2025-09-05T16:41:45.895986",
+              "reason": "URGENT_FLASH_CREDIT_REQUIRED"
+            }
+          },
+          "audit_trail": {
+            "initiated_by": "KoreNet Urgent Payment System",
+            "authorized_by": [
+              "General Benjii",
+              "BW Maiden"
+            ],
+            "processing_system": "KoreNet Q.U.E.S.T. Hyperledger",
+            "encryption": "CRYSTALS-Kyber-1024",
+            "digital_signature": "DS-URGENT-20250905_164145",
+            "immutable_record": "BLOCKCHAIN-URGENT-20250905_164145"
+          }
+        }
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "timestamp": "2025-10-15T02:15:12.871898"
+    },
+    {
+      "payment": {
+        "source": "file",
+        "file": "/home/ubuntu/repos/KoreNet/media_law_group_payment_result_20250815_175218.json",
+        "data": {
+          "success": true,
+          "kore_id": "KORE-TXN-MLG100M-20250815175218",
+          "amount": 100000000.0,
+          "currency": "USD",
+          "beneficiary": "Media Law Group",
+          "account_number": "MEDIA-LAW-GROUP-USD",
+          "swift_code": "CHASUS33",
+          "bank_name": "Chase Bank",
+          "status": "offline_processed",
+          "offline_mode": true,
+          "api_response": {
+            "message": "Processed in offline mode due to API unavailability"
+          }
+        }
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "timestamp": "2025-10-15T02:15:14.132939"
+    },
+    {
+      "payment": {
+        "source": "file",
+        "file": "/home/ubuntu/repos/KoreNet/Shela_Moyo_10M_ZAR_KoreNow_Payment_20250912_051808.json",
+        "data": {
+          "payment_id": "12092502/01140001-840c-0a1b-03e8-000108161701",
+          "timestamp": "20250912_051808",
+          "beneficiary": {
+            "name": "Shela Moyo Trading As Zaliro Investments",
+            "account": "1315857650",
+            "bank": "Nedbank Limited",
+            "branch_code": "198765",
+            "swift": "NEDSZAJJ"
+          },
+          "amount": 10000000.0,
+          "currency": "ZAR",
+          "payment_method": "KoreNow T+0",
+          "force_credit": true,
+          "mt199_nudge": true,
+          "status": "EXECUTED",
+          "api_response": {
+            "success": true,
+            "transactionId": "12092502/01140001-840c-0a1b-03e8-000108161701",
+            "koreId": "12092501/1bf53e48-0cbc-41a7-9571-c9ef8e5bbdc9",
+            "amount": 10000000.0,
+            "currency": "ZAR",
+            "targetAccount": "1315857650",
+            "status": "PROCESSED",
+            "processedAt": "2025-09-12T05:18:07.6745199Z",
+            "koreNowIntegration": "connect.korenet.cloud"
+          }
+        }
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "timestamp": "2025-10-15T02:15:15.354140"
+    },
+    {
+      "payment": {
+        "source": "file",
+        "file": "/home/ubuntu/repos/KoreNet/emirates_50m_certified_payment_1760380827.json",
+        "data": {
+          "transferId": "EMIRATES-50M-USD-1760380827",
+          "koreId": "13102502/USD0-31fb0a9a-19d3-45c5-bac6-ab88f930c3d5",
+          "uetr": "68b79b10-8da5-4837-9e78-69ee9c3912c1",
+          "amount": 50000000.0,
+          "currency": "USD",
+          "settlement_type": "T+0",
+          "timestamp": "2025-10-13T18:40:27.788019+00:00",
+          "source": {
+            "vault": "Capitec-KoreNet-Vault",
+            "account": "1560706447",
+            "branch_code": "470010",
+            "swift": "CABLZAJJ",
+            "bank": "Capitec Bank"
+          },
+          "beneficiary": {
+            "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+            "account": "3708501517102",
+            "iban": "AE100340003708501517102",
+            "bank": "Emirates Islamic Bank",
+            "swift": "MEBLAEAD",
+            "country": "AE",
+            "city": "Dubai"
+          },
+          "purpose": "Certified Fund Transfer with Regulatory Approvals",
+          "reference": "CERT-TRANSFER-13102502/USD0-31fb0a9a-19d3-45c5-bac6-ab88f930c3d5",
+          "regulatory_certifications": {
+            "sarb_approval": "SARB-APPROVED-A008DE7A",
+            "fic_compliance": "FIC-COMPLIANT-FA9140A0",
+            "cross_border_auth": "CBR-AUTH-176E5E7D",
+            "large_value_approval": "LVP-APPROVED-5E389176",
+            "sarb_lvp_certification": "SARB-LVP-2025-002302AB",
+            "fic_comp_certification": "FIC-COMP-2025-2064C07F",
+            "cbp_auth_certification": "CBP-AUTH-2025-720F108E"
+          },
+          "linked_ssi_reports": [
+            {
+              "reference": "SSI-CAPITEC-10B-1759084119",
+              "amount": 10000000000,
+              "currency": "ZAR"
+            },
+            {
+              "reference": "SSI-MAIDEN-4B-1759083267",
+              "amount": 4000000000,
+              "currency": "ZAR"
+            },
+            {
+              "reference": "SSI-DIXON-5B-1759082186",
+              "amount": 5000000000,
+              "currency": "ZAR"
+            }
+          ],
+          "compliance_officers": {
+            "sarb_governor": "DR. LESETJA KGANYAGO",
+            "fic_officer": "Murray Michell",
+            "treasury_officer": "Enoch Godongwana"
+          },
+          "certificates_attached": true,
+          "generate_swift_trace": true,
+          "generate_mt103": true,
+          "generate_pacs008": true,
+          "comprehensive_documentation": true
+        }
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "timestamp": "2025-10-15T02:15:16.567270"
+    },
+    {
+      "payment": {
+        "source": "file",
+        "file": "/home/ubuntu/repos/KoreNet/Binance_USDT_10K_Payment_20250923_104303.json",
+        "data": {
+          "beneficiary": "Bryan Village",
+          "email": "bryanvillage45@gmail.com",
+          "amount": "10,000 USDT",
+          "platform": "Binance Exchange",
+          "network": "TRC20 (TRON)",
+          "settlement_type": "Instant Crypto Transfer",
+          "reference": "BINANCE-USDT-10K-20250923104303",
+          "kip_integration": true,
+          "execution_status": "COMPLETED"
+        }
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "timestamp": "2025-10-15T02:15:17.799469"
+    },
+    {
+      "payment": {
+        "source": "file",
+        "file": "/home/ubuntu/repos/KoreNet/kip_payment_docs/payment_summary_FNB-KIP-4K-20250924113603.json",
+        "data": {
+          "summary": "4,000 ZAR payment to FNB account 63046711809",
+          "payment_id": "FNB-KIP-4K-20250924113603",
+          "status": "EXECUTED",
+          "amount": "4,000.00",
+          "currency": "ZAR",
+          "beneficiary_account": "63046711809",
+          "bank": "FNB (FIRNZAJJ)",
+          "executed_at": "2025-09-24T09:36:18.731855+00:00",
+          "documentation_files": [
+            "mt103_FNB-KIP-4K-20250924113603.json",
+            "confirmation_FNB-KIP-4K-20250924113603.json"
+          ],
+          "kip_enabled": true,
+          "compliance_verified": true
+        }
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "timestamp": "2025-10-15T02:15:19.022400"
+    }
+  ],
+  "global_release": {
+    "Release all vault funds": {
+      "status_code": 500,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "success": false
+    },
+    "Dissolve vault pairings": {
+      "status_code": 500,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "success": false
+    },
+    "Sync with master vault": {
+      "status_code": 500,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "success": false
+    },
+    "Broadcast to ULL": {
+      "status_code": 500,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "success": false
+    },
+    "Reinstate pairings": {
+      "status_code": 500,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "success": false
+    }
+  },
+  "global_resync": {
+    "status_code": 500,
+    "error": "Expecting value: line 1 column 1 (char 0)",
+    "success": false
+  },
+  "card_operations": {
+    "Card resync": {
+      "status_code": 500,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "success": false
+    },
+    "Card load": {
+      "status_code": 500,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "success": false
+    },
+    "Card initialize": {
+      "status_code": 500,
+      "error": "Expecting value: line 1 column 1 (char 0)",
+      "success": false
+    }
+  },
+  "timestamp": "2025-10-15T02:15:05.887149"
+}

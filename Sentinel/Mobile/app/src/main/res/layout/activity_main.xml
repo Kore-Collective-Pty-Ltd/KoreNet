@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#1a1a2e">
+
+    <TextView
+        android:id="@+id/headerTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="🔐 Sentinel SuperAdmin - FULL"
+        android:textSize="20sp"
+        android:textColor="#00ff41"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:padding="12dp"
+        android:background="#0f3460" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <TabHost
+            android:id="@+id/tabHost"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <TabWidget
+                    android:id="@android:id/tabs"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="#16213e" />
+
+                <FrameLayout
+                    android:id="@android:id/tabcontent"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1">
+                    <ScrollView android:id="@+id/tab1" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <Spinner android:id="@+id/personaSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <TextView android:id="@+id/personaInfoText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Data" android:textColor="#00ff41" android:background="#0f3460" android:padding="12dp" />
+                            <Button android:id="@+id/trainPersonaButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/activatePersonaButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <ScrollView android:id="@+id/tab2" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <Spinner android:id="@+id/vaultActionSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/vaultIdInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/executeVaultButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                            <TextView android:id="@+id/vaultStatsText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Data" android:textColor="#00ff41" android:background="#0f3460" android:padding="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <ScrollView android:id="@+id/tab3" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <Spinner android:id="@+id/paymentTypeSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/amountInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/currencyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/beneficiaryInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/executePaymentButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <ScrollView android:id="@+id/tab4" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <Spinner android:id="@+id/cryptoTypeSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/cryptoAddressInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/cryptoAmountInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/executeCryptoButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                            <TextView android:id="@+id/cryptoBalanceText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Data" android:textColor="#00ff41" android:background="#0f3460" android:padding="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <ScrollView android:id="@+id/tab5" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <Spinner android:id="@+id/cardActionSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/cardIdInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/cardAmountInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/executeCardButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                            <TextView android:id="@+id/cardInfoText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Data" android:textColor="#00ff41" android:background="#0f3460" android:padding="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <ScrollView android:id="@+id/tab6" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <Spinner android:id="@+id/bondActionSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/bondIdInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/bondAmountInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/executeBondButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                            <TextView android:id="@+id/bondPortfolioText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Data" android:textColor="#00ff41" android:background="#0f3460" android:padding="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <ScrollView android:id="@+id/tab7" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <Spinner android:id="@+id/modelSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/promptInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/sendChatButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                            <TextView android:id="@+id/chatOutput" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Data" android:textColor="#00ff41" android:background="#0f3460" android:padding="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <ScrollView android:id="@+id/tab8" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <Button android:id="@+id/deployBicepButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/deployHelmButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/runChaosButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/generateVideoButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <ScrollView android:id="@+id/tab9" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <Spinner android:id="@+id/triggerTypeSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/actionInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <EditText android:id="@+id/payloadInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Enter value" android:textColorHint="#888888" android:textColor="#ffffff" android:background="#16213e" android:padding="12dp" android:layout_marginBottom="12dp" />
+                            <Button android:id="@+id/sendTriggerButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Execute" android:backgroundTint="#e94560" android:textColor="#ffffff" android:layout_marginBottom="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <ScrollView android:id="@+id/tab10" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                            <TextView android:id="@+id/logTextView" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Data" android:textColor="#00ff41" android:background="#0f3460" android:padding="12dp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                </FrameLayout>
+            </LinearLayout>
+        </TabHost>
+    </HorizontalScrollView>
+</LinearLayout>
