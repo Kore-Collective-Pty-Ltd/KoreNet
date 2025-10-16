@@ -298,7 +298,7 @@ Status: TRANSMITTED
 
 **Kore Collective Pty Ltd**  
 Phone: +27 73 855 5959 | +27 71 233 7311  
-Email: bryan@korecollective.co.za  
+Email: bryan@korenet.cloud  
 Website: www.korecollective.co.za  
 Production System: api.korenet.cloud  
 

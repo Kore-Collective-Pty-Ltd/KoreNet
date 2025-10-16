@@ -774,7 +774,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
     Shaping the Character of Africa and now the story is Ours<br/>
     <br/>
     Phone: +27 73 855 5959 | +27 71 233 7311<br/>
-    Email: bryan@korecollective.co.za<br/>
+    Email: bryan@korenet.cloud<br/>
     Website: www.korecollective.co.za<br/>
     Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa<br/>
     <br/>
