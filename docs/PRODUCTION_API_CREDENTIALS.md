@@ -80,5 +80,5 @@ curl -H "Authorization: Bearer kn_prod_389071204_508486552_gustavo" \
 ---
 
 **🏛️ Regulatory Compliance:** SARB, FIC, FSCA, Treasury  
-**📞 Support:** support@korenet.cloud  
+**📞 Support:** bryan@korenet.cloud  
 **🔒 Security:** security@korenet.cloud

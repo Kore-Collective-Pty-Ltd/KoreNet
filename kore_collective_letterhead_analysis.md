@@ -14,7 +14,7 @@ Analysis of the official Kore Collective letterhead template (`Kore_Collective_T
 ### Footer Content
 - **Contact Information**:
   - Phone: +27 73 855 5959 | +27 71 233 7311
-  - Email: bryan@korecollective.co.za
+  - Email: bryan@korenet.cloud
   - Website: www.korecollective.co.za
 - **Physical Address**: 
   - 70 Kruger St, President Park AH
