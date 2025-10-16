@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Fabric.Data.Services;
 using Fabric.Data.Data.Models;
 using Common.Fabric.Services;
@@ -10,6 +11,7 @@ using KoreNet.API.Services;
 using KoreNet.API.Models;
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Security.Claims;
@@ -33,14 +35,34 @@ namespace KoreNet.API.Tests
                 services.AddSingleton<IKoreIdDisplayService, KoreIdDisplayService>();
                 services.AddSingleton<IKoreNowGlobalPatchService, FakeKoreNowGlobalPatchService>();
                 
-                services.AddAuthentication("Test")
-                    .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", options => { });
+                var authDescriptors = services.Where(d => 
+                    d.ServiceType == typeof(IAuthenticationService) ||
+                    d.ServiceType.Name.Contains("Authentication")).ToList();
+                foreach (var descriptor in authDescriptors)
+                {
+                    services.Remove(descriptor);
+                }
+                
+                services.AddAuthentication(options =>
+                {
+                    options.DefaultAuthenticateScheme = "Test";
+                    options.DefaultChallengeScheme = "Test";
+                    options.DefaultScheme = "Test";
+                })
+                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", options => { });
                 
                 services.AddAuthorization(options =>
                 {
                     options.DefaultPolicy = new AuthorizationPolicyBuilder("Test")
                         .RequireAuthenticatedUser()
                         .Build();
+                    options.FallbackPolicy = null;
+                    
+                    options.AddPolicy("TransfersRead", policy => policy.RequireAuthenticatedUser());
+                    options.AddPolicy("TransfersWrite", policy => policy.RequireAuthenticatedUser());
+                    options.AddPolicy("PdfView", policy => policy.RequireAuthenticatedUser());
+                    options.AddPolicy("KoreVaultRead", policy => policy.RequireAuthenticatedUser());
+                    options.AddPolicy("KoreVaultWrite", policy => policy.RequireAuthenticatedUser());
                 });
             });
         }
