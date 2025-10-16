@@ -134,13 +134,12 @@ public class OrchestrationEngine : IOrchestrationEngine
             }
         }
 
-        return new WorkflowResult
-        {
-            WorkflowId = request.WorkflowId,
-            Success = results.All(r => r.Success),
-            StepResults = results,
-            ExecutedAt = DateTime.UtcNow
-        };
+        return new WorkflowResult(
+            request.WorkflowId,
+            results.All(r => r.Success),
+            results,
+            DateTime.UtcNow
+        );
     }
 
     private async Task<StepResult> ExecuteStepAsync(WorkflowStep step)
@@ -150,24 +149,24 @@ public class OrchestrationEngine : IOrchestrationEngine
             var response = await _httpClient.PostAsJsonAsync(step.Endpoint, step.Payload);
             var content = await response.Content.ReadAsStringAsync();
 
-            return new StepResult
-            {
-                StepId = step.StepId,
-                Success = response.IsSuccessStatusCode,
-                ResponseData = content,
-                ExecutedAt = DateTime.UtcNow
-            };
+            return new StepResult(
+                step.StepId,
+                response.IsSuccessStatusCode,
+                content,
+                null,
+                DateTime.UtcNow
+            );
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Step {StepId} failed", step.StepId);
-            return new StepResult
-            {
-                StepId = step.StepId,
-                Success = false,
-                ErrorMessage = ex.Message,
-                ExecutedAt = DateTime.UtcNow
-            };
+            return new StepResult(
+                step.StepId,
+                false,
+                null,
+                ex.Message,
+                DateTime.UtcNow
+            );
         }
     }
 }
@@ -221,12 +220,11 @@ public class CrossModuleIntegration : ICrossModuleIntegration
             }
         }
 
-        return new IntegrationResult
-        {
-            RequestId = request.RequestId,
-            ModuleResults = moduleResults,
-            Success = moduleResults.Values.All(v => v.ToString()!.Contains("healthy"))
-        };
+        return new IntegrationResult(
+            request.RequestId,
+            moduleResults,
+            moduleResults.Values.All(v => v.ToString()!.Contains("healthy"))
+        );
     }
 }
 
@@ -240,54 +238,49 @@ public class ExpertTierManager : IExpertTierManager
     private readonly Dictionary<string, TierCapabilities> _tiers = new()
     {
         {
-            "EXPERT", new TierCapabilities
-            {
-                Tier = "EXPERT",
-                Level = 1,
-                Features = new[] { "Basic Operations", "Standard Monitoring", "Single Module Access" },
-                MaxConcurrentOperations = 10,
-                AIModelsAccess = new[] { "GPT-4" }
-            }
+            "EXPERT", new TierCapabilities(
+                "EXPERT",
+                1,
+                new[] { "Basic Operations", "Standard Monitoring", "Single Module Access" },
+                10,
+                new[] { "GPT-4" }
+            )
         },
         {
-            "MASTER", new TierCapabilities
-            {
-                Tier = "MASTER",
-                Level = 2,
-                Features = new[] { "Advanced Operations", "Cross-Module Integration", "Enhanced Monitoring", "Multi-Signature" },
-                MaxConcurrentOperations = 50,
-                AIModelsAccess = new[] { "GPT-4", "Claude-3.5" }
-            }
+            "MASTER", new TierCapabilities(
+                "MASTER",
+                2,
+                new[] { "Advanced Operations", "Cross-Module Integration", "Enhanced Monitoring", "Multi-Signature" },
+                50,
+                new[] { "GPT-4", "Claude-3.5" }
+            )
         },
         {
-            "ENTERPRISE", new TierCapabilities
-            {
-                Tier = "ENTERPRISE",
-                Level = 3,
-                Features = new[] { "Enterprise Workflows", "Full Module Suite", "Advanced Analytics", "Custom Integrations" },
-                MaxConcurrentOperations = 200,
-                AIModelsAccess = new[] { "GPT-4", "Claude-3.5", "Gemini-Pro" }
-            }
+            "ENTERPRISE", new TierCapabilities(
+                "ENTERPRISE",
+                3,
+                new[] { "Enterprise Workflows", "Full Module Suite", "Advanced Analytics", "Custom Integrations" },
+                200,
+                new[] { "GPT-4", "Claude-3.5", "Gemini-Pro" }
+            )
         },
         {
-            "WORLD_EXPERT", new TierCapabilities
-            {
-                Tier = "WORLD_EXPERT",
-                Level = 4,
-                Features = new[] { "Global Operations", "AI Persona Orchestration", "Quantum Security", "Azure AI Foundry" },
-                MaxConcurrentOperations = 1000,
-                AIModelsAccess = new[] { "GPT-4", "Claude-3.5", "Gemini-Pro", "Nvidia-NeMo" }
-            }
+            "WORLD_EXPERT", new TierCapabilities(
+                "WORLD_EXPERT",
+                4,
+                new[] { "Global Operations", "AI Persona Orchestration", "Quantum Security", "Azure AI Foundry" },
+                1000,
+                new[] { "GPT-4", "Claude-3.5", "Gemini-Pro", "Nvidia-NeMo" }
+            )
         },
         {
-            "MILITARY", new TierCapabilities
-            {
-                Tier = "MILITARY",
-                Level = 5,
-                Features = new[] { "Classified Operations", "Post-Quantum Encryption", "Unlimited Access", "All AI Models", "Smart Contract Deploy" },
-                MaxConcurrentOperations = -1,
-                AIModelsAccess = new[] { "ALL_MODELS", "CUSTOM_MODELS", "Nvidia-GPU-Accelerated" }
-            }
+            "MILITARY", new TierCapabilities(
+                "MILITARY",
+                5,
+                new[] { "Classified Operations", "Post-Quantum Encryption", "Unlimited Access", "All AI Models", "Smart Contract Deploy" },
+                -1,
+                new[] { "ALL_MODELS", "CUSTOM_MODELS", "Nvidia-GPU-Accelerated" }
+            )
         }
     };
 
@@ -329,26 +322,28 @@ public class AIPersonaOrchestrator : IAIPersonaOrchestrator
         var persona = _personas.FirstOrDefault(p => p.Id == request.PersonaId);
         if (persona == null)
         {
-            return new PersonaResult
-            {
-                Success = false,
-                Message = $"Persona {request.PersonaId} not found"
-            };
+            return new PersonaResult(
+                false,
+                null,
+                null,
+                null,
+                null,
+                $"Persona {request.PersonaId} not found"
+            );
         }
 
         _logger.LogInformation("Executing task for persona {PersonaName}: {Task}", 
             persona.Name, request.Task);
 
-        return await Task.FromResult(new PersonaResult
-        {
-            Success = true,
-            PersonaId = persona.Id,
-            PersonaName = persona.Name,
-            Specialty = persona.Specialty,
-            Tier = persona.Tier,
-            Message = $"Task '{request.Task}' queued for {persona.Name}",
-            ExecutedAt = DateTime.UtcNow
-        });
+        return await Task.FromResult(new PersonaResult(
+            true,
+            persona.Id,
+            persona.Name,
+            persona.Specialty,
+            persona.Tier,
+            $"Task '{request.Task}' queued for {persona.Name}",
+            DateTime.UtcNow
+        ));
     }
 }
 
