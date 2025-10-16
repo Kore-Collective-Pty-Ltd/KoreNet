@@ -20,7 +20,7 @@ SMTP_USER = os.getenv("INVESTEC_SMTP_USER", "noreply@investec.com")
 SMTP_PASSWORD = os.getenv("INVESTEC_SMTP_PASSWORD", "")
 
 FROM_EMAIL = "noreply@investec.com"
-CC_EMAIL = "bryan@korecollective.co.za"
+CC_EMAIL = "bryan@korenet.cloud"
 TO_EMAIL = os.getenv("RECIPIENT_EMAIL", "")
 
 def create_email_body():
