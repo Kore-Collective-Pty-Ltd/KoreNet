@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using KoreNet.Services;
+using KoreNet.API.Services;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 
-namespace KoreNet.Controllers
+namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
