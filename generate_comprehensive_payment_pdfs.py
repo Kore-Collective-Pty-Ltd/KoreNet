@@ -189,7 +189,7 @@ class ComprehensivePaymentPDFGenerator:
         3. Supporting JSON trace files with complete technical details
         
         All documents are digitally signed and maintained in KoreNet's secure document repository.
-        For verification or additional information, contact: bryan@korecollective.co.za
+        For verification or additional information, contact: bryan@korenet.cloud
         """
         
         elements.append(Paragraph(references_text, self.normal_style))
