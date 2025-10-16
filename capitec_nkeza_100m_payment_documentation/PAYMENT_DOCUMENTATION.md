@@ -162,7 +162,7 @@ Trace: CAPITEC-NKEZA-100M-1759664541
 
 ## Contact Information
 
-**Support:** support@korenet.cloud  
+**Support:** bryan@korenet.cloud  
 **Operations:** bryan@korechain.cloud  
 **Compliance:** compliance@korenet.cloud
 
