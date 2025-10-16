@@ -1,22 +1,22 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using KoreNet.Services;
+using KoreNet.API.Services;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 
-namespace KoreNet.Controllers
+namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     public class LickDissolutionController : ControllerBase
     {
         private readonly LickFundDissolutionService _dissolutionService;
-        private readonly ILickSignatureService _signatureService;
+        private readonly API.Services.ILickSignatureService _signatureService;
         private readonly ILogger<LickDissolutionController> _logger;
 
         public LickDissolutionController(
             LickFundDissolutionService dissolutionService,
-            ILickSignatureService signatureService,
+            API.Services.ILickSignatureService signatureService,
             ILogger<LickDissolutionController> logger)
         {
             _dissolutionService = dissolutionService;
@@ -128,7 +128,7 @@ namespace KoreNet.Controllers
         }
 
         [HttpPost("verify-lick-signature")]
-        public async Task<IActionResult> VerifyLickSignature([FromBody] VerificationRequest request)
+        public async Task<IActionResult> VerifyLickSignature([FromBody] LickVerificationRequest request)
         {
             try
             {
@@ -170,7 +170,7 @@ namespace KoreNet.Controllers
         public string AuthorizedBy { get; set; } = "General Benjii";
     }
 
-    public class VerificationRequest
+    public class LickVerificationRequest
     {
         public string Signature { get; set; }
         public string AuthorizedBy { get; set; } = "General Benjii";
