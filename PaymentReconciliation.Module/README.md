@@ -244,7 +244,7 @@ flake8 src/ tests/
 
 ## Support
 
-For issues or questions, contact the KoreNet team at support@korenet.cloud.
+For issues or questions, contact the KoreNet team at bryan@korenet.cloud.
 
 ## License
 
