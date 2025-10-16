@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 749M USD T+0 Flash Settlement Transfer
 From: Marjorie's Investec Nostro Account 50023258486
