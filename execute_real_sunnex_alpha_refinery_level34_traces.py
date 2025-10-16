@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KoreNet Real Sunnex & Alpha Refinery Level 3 & 4 Deep Ledger Traces with Force Settlement
+KoreNet Real Sunnex & Real Sunnex Level 3 & 4 Deep Ledger Traces with Force Settlement
 Implements MT199 nudge, force settlement, and comprehensive level 3/4 deep ledger analysis
 """
 
@@ -50,10 +50,10 @@ class RealSunnexAlphaRefineryLevel34Traces:
             "amount": 10000000.0  # 10M USD
         }
         
-        self.alpha_refinery_config = {
-            "account_holder": "Alpha Refinery Limited",
-            "account_number": "9030025516612",
-            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
+        self.real_sunnex_config = {
+            "account_holder": "Real Sunnex Limited",
+            "account_number": "9030018774606",
+            "address": "Lugogo, Kampala",
             "country": "UGANDA",
             "amount": 100000000.0  # 100M USD
         }
@@ -506,10 +506,10 @@ KORE_ID: {kore_id}""",
         logger.info(f"✅ {beneficiary_name} Processing Complete")
         return results
 
-    def generate_comprehensive_report(self, real_sunnex_results: Dict[str, Any], alpha_refinery_results: Dict[str, Any]) -> str:
+    def generate_comprehensive_report(self, real_sunnex_results: Dict[str, Any], real_sunnex_results: Dict[str, Any]) -> str:
         """Generate comprehensive operations report"""
         timestamp = datetime.datetime.now(datetime.timezone.utc)
-        filename = f"real_sunnex_alpha_refinery_level34_traces_report_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+        filename = f"real_sunnex_real_sunnex_level34_traces_report_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
         
         report = {
             "level34_traces_report": {
@@ -518,12 +518,12 @@ KORE_ID: {kore_id}""",
                 "bank_details": self.stanbic_config,
                 "operations_summary": {
                     "real_sunnex_operations": real_sunnex_results,
-                    "alpha_refinery_operations": alpha_refinery_results
+                    "real_sunnex_operations": real_sunnex_results
                 },
                 "financial_summary": {
                     "real_sunnex_amount": self.real_sunnex_config["amount"],
-                    "alpha_refinery_amount": self.alpha_refinery_config["amount"],
-                    "total_amount": self.real_sunnex_config["amount"] + self.alpha_refinery_config["amount"],
+                    "real_sunnex_amount": self.real_sunnex_config["amount"],
+                    "total_amount": self.real_sunnex_config["amount"] + self.real_sunnex_config["amount"],
                     "currency": "USD",
                     "settlement_type": "FORCE_SETTLEMENT_T0",
                     "bank": self.stanbic_config["bank_name"],
@@ -557,7 +557,7 @@ KORE_ID: {kore_id}""",
 
 def main():
     """Main execution function"""
-    logger.info("🚀 Starting Real Sunnex & Alpha Refinery Level 3/4 Deep Ledger Traces with Force Settlement")
+    logger.info("🚀 Starting Real Sunnex & Real Sunnex Level 3/4 Deep Ledger Traces with Force Settlement")
     
     processor = RealSunnexAlphaRefineryLevel34Traces()
     
@@ -568,25 +568,25 @@ def main():
         real_sunnex_results = processor.process_beneficiary(processor.real_sunnex_config, "real_sunnex")
         
         logger.info("=" * 80)
-        logger.info("PROCESSING ALPHA REFINERY LIMITED - 100M USD")
+        logger.info("PROCESSING REAL SUNNEX LIMITED - 100M USD")
         logger.info("=" * 80)
-        alpha_refinery_results = processor.process_beneficiary(processor.alpha_refinery_config, "alpha_refinery")
+        real_sunnex_results = processor.process_beneficiary(processor.real_sunnex_config, "real_sunnex")
         
         logger.info("=" * 80)
         logger.info("GENERATING COMPREHENSIVE REPORT")
         logger.info("=" * 80)
-        report_filename = processor.generate_comprehensive_report(real_sunnex_results, alpha_refinery_results)
+        report_filename = processor.generate_comprehensive_report(real_sunnex_results, real_sunnex_results)
         
         logger.info("🎉 Level 3/4 Deep Ledger Traces and Force Settlements Completed Successfully!")
-        logger.info(f"📊 Total Amount Processed: USD {(processor.real_sunnex_config['amount'] + processor.alpha_refinery_config['amount']):,.2f}")
+        logger.info(f"📊 Total Amount Processed: USD {(processor.real_sunnex_config['amount'] + processor.real_sunnex_config['amount']):,.2f}")
         logger.info(f"📄 Report Generated: {report_filename}")
         
         return {
             "success": True,
             "real_sunnex_results": real_sunnex_results,
-            "alpha_refinery_results": alpha_refinery_results,
+            "real_sunnex_results": real_sunnex_results,
             "report_filename": report_filename,
-            "total_amount": processor.real_sunnex_config['amount'] + processor.alpha_refinery_config['amount']
+            "total_amount": processor.real_sunnex_config['amount'] + processor.real_sunnex_config['amount']
         }
         
     except Exception as e:
@@ -599,7 +599,7 @@ def main():
 if __name__ == "__main__":
     result = main()
     if result["success"]:
-        print(f"\n✅ SUCCESS: Level 3/4 Deep Ledger Traces completed for Real Sunnex and Alpha Refinery")
+        print(f"\n✅ SUCCESS: Level 3/4 Deep Ledger Traces completed for Real Sunnex and Real Sunnex")
         print(f"💰 Total Amount: USD {result['total_amount']:,.2f}")
         print(f"📄 Report: {result['report_filename']}")
     else:

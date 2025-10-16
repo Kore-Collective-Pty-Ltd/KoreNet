@@ -322,9 +322,9 @@ def main():
             "transfer_name": "Stanbic Uganda Settlement",
             "amount": 25000000.00,
             "currency": "USD", 
-            "beneficiary": "Alpha Refinery Limited",
+            "beneficiary": "Real Sunnex Limited",
             "swift_code": "SBICUGKX",
-            "account": "9030025516612"
+            "account": "9030018774606"
         },
         {
             "transfer_name": "Equity Uganda Settlement",
