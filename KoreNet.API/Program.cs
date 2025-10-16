@@ -839,6 +839,26 @@ app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext contex
     }
 }).AllowAnonymous();
 
+app.MapGet("/", () =>
+{
+    var serviceName = Environment.GetEnvironmentVariable("SERVICE_NAME") ?? "KoreNet.API";
+    return Results.Ok(new
+    {
+        service = serviceName,
+        status = "operational",
+        version = "7.7.7",
+        timestamp = DateTime.UtcNow,
+        environment = app.Environment.EnvironmentName,
+        endpoints = new
+        {
+            health = "/health",
+            api = "/api",
+            swagger = "/swagger",
+            docs = "/docs/openapi"
+        }
+    });
+});
+
 app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
