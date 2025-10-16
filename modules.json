@@ -543,6 +543,46 @@
       "ingress": "rrr.korenet.cloud",
       "dockerfile": "Dockerfile.rrr",
       "current_version": "7.7.7"
+    },
+    {
+      "name": "quantumhandshake",
+      "container_name": "quantumhandshake-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "quantumhandshake.korenet.cloud",
+      "dockerfile": "QuantumHandshake.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "hummingbird",
+      "container_name": "hummingbird-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "hummingbird.korenet.cloud",
+      "dockerfile": "Hummingbird.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "watchdog",
+      "container_name": "watchdog-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "watchdog.korenet.cloud",
+      "dockerfile": "Watchdog.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "apikoremesh",
+      "container_name": "apikoremesh-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "apikoremesh.korenet.cloud",
+      "dockerfile": "ApiKoreMesh.Module/Dockerfile",
+      "current_version": "7.7.7"
+    },
+    {
+      "name": "globalmesh",
+      "container_name": "globalmesh-service",
+      "kubernetes_namespace": "korenet",
+      "ingress": "globalmesh.korenet.cloud",
+      "dockerfile": "GlobalMesh.Module/Dockerfile",
+      "current_version": "7.7.7"
     }
   ]
 }
