@@ -281,3 +281,13 @@ readinessProbe:
 
   failureThreshold: 3
 
+
+service:
+  type: ClusterIP
+  port: 80
+  grpcPort: 50051
+
+serviceAccount:
+  create: true
+  automount: true
+  name: ""

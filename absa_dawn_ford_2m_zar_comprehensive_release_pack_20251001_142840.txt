@@ -421,7 +421,7 @@ Document Verification:
 - Security Level: PROFESSIONAL_SERVICES
 
 Support Information:
-- Technical Support: support@korenet.cloud
+- Technical Support: bryan@korenet.cloud
 - Compliance Queries: compliance@korenet.cloud
 - Emergency Contact: emergency@korenet.cloud
 - Business Hours: 24/7 (Professional Services)

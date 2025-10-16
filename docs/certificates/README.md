@@ -191,7 +191,7 @@ Certificate updates or additions should be made in:
 ## Contact
 
 For certificate verification or inquiries:
-- **Primary**: support@korenet.cloud
+- **Primary**: bryan@korenet.cloud
 - **Emergency**: emergency@korenet.cloud
 - **Compliance**: compliance@korenet.cloud
 - **Technical**: technical@korenet.cloud

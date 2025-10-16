@@ -505,7 +505,7 @@ Revocation Authority: MULTI_SIGNATURE_REQUIRED
 Archive Period: PERMANENT_RETENTION
 
 Contact Information:
-- Primary: support@korenet.cloud
+- Primary: bryan@korenet.cloud
 - Emergency: emergency@korenet.cloud
 - Compliance: compliance@korenet.cloud
 - Technical: technical@korenet.cloud
