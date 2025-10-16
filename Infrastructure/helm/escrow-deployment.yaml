@@ -103,26 +103,26 @@ spec:
           value: "http://+:8080"
         - name: GRPC_PORT
           value: "50051"
-        - name: JWT_SECRET
+        - name: JWT__SecretKey
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: jwt-secret-key
-        - name: DB_PASSWORD
+              key: JWT__SecretKey
+        - name: ConnectionStrings__Fabric
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: postgres-password
-        - name: RABBITMQ_PASSWORD
+              key: database-connection-string
+        - name: RabbitMQ__ConnectionString
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: rabbitmq-password
-        - name: REDIS_PASSWORD
+              key: rabbitmq-url
+        - name: Redis__ConnectionString
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: redis-password
+              key: redis-url
         envFrom:
         - configMapRef:
             name: escrow-config
