@@ -1,0 +1,10 @@
+{
+  "MSTeamsNotifications": {
+    "Enabled": true,
+    "WebhookUrl": "https://outlook.office.com/webhook/korenet-notifications",
+    "Priority": 1,
+    "NotifyOnFailure": true,
+    "NotifyOnSuccess": true,
+    "NotifyOnWarning": true
+  }
+}
