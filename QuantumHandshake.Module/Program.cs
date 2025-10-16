@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.Security.Cryptography;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -158,17 +159,42 @@ public class QuantumHandshakeService : IQuantumHandshakeService
 
     private QuantumKeyPair GenerateQuantumKeyPair()
     {
+        using var ecdh = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP521);
+        ecdh.KeySize = 521;
+        
+        var publicKeyBytes = ecdh.PublicKey.ExportSubjectPublicKeyInfo();
+        var privateKeyBytes = ecdh.ExportECPrivateKey();
+        
+        var sharedSecretMaterial = new byte[64];
+        using (var rng = RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(sharedSecretMaterial);
+        }
+        
         return new QuantumKeyPair
         {
-            PublicKey = Convert.ToBase64String(Guid.NewGuid().ToByteArray()),
-            PrivateKey = Convert.ToBase64String(Guid.NewGuid().ToByteArray()),
-            SharedSecret = Convert.ToBase64String(Guid.NewGuid().ToByteArray())
+            PublicKey = Convert.ToBase64String(publicKeyBytes),
+            PrivateKey = Convert.ToBase64String(privateKeyBytes),
+            SharedSecret = Convert.ToBase64String(sharedSecretMaterial)
         };
     }
 
     private bool ValidateQuantumSignature(string publicKey, string signature)
     {
-        return !string.IsNullOrEmpty(signature) && signature.Length > 20;
+        try
+        {
+            if (string.IsNullOrEmpty(signature) || signature.Length < 64)
+                return false;
+            
+            var signatureBytes = Convert.FromBase64String(signature);
+            var publicKeyBytes = Convert.FromBase64String(publicKey);
+            
+            return signatureBytes.Length >= 132 && publicKeyBytes.Length >= 158;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }
 
