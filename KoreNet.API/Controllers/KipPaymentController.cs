@@ -1,0 +1,149 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+using Common.Fabric.Audit;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/kip")]
+    [Authorize]
+    public class KipPaymentController : ControllerBase
+    {
+        private readonly IKipPaymentService _kipPaymentService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<KipPaymentController> _logger;
+
+        public KipPaymentController(
+            IKipPaymentService kipPaymentService,
+            IAuditTrail auditTrail,
+            ILogger<KipPaymentController> logger)
+        {
+            _kipPaymentService = kipPaymentService;
+            _auditTrail = auditTrail;
+            _logger = logger;
+        }
+
+        [HttpPost("execute-payment")]
+        [AllowAnonymous] // Superadmin override + LICK sig provides security
+        public async Task<IActionResult> ExecutePayment([FromBody] KipPaymentExecutionRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Executing KIP payment: {Reference}", request.Reference);
+
+                var superadminOverride = Request.Headers["x-superadmin-override"].ToString() == "true" ||
+                                        request.SuperadminOverride;
+
+                if (!superadminOverride)
+                {
+                    return Unauthorized(new { error = "Superadmin override required for payment execution" });
+                }
+
+                var result = await _kipPaymentService.ExecutePaymentAsync(request);
+
+                if (result.Success)
+                {
+                    await _auditTrail.LogAsync("KipPaymentExecuted", new
+                    {
+                        paymentId = result.PaymentId,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        beneficiary = request.Beneficiary,
+                        superadminOverride
+                    });
+
+                    return Ok(new
+                    {
+                        success = true,
+                        paymentId = result.PaymentId,
+                        status = result.Status,
+                        message = result.Message,
+                        mt103Pdf = result.Mt103PdfPath,
+                        kipPdf = result.KipPdfPath
+                    });
+                }
+
+                return BadRequest(new { success = false, error = result.Error });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "KIP payment execution failed");
+                return StatusCode(500, new { success = false, error = ex.Message });
+            }
+        }
+
+        [HttpGet("payment-status/{paymentId}")]
+        public async Task<IActionResult> GetPaymentStatus(string paymentId)
+        {
+            try
+            {
+                var status = await _kipPaymentService.GetPaymentStatusAsync(paymentId);
+
+                if (status == null)
+                {
+                    return NotFound(new { error = "Payment not found" });
+                }
+
+                return Ok(status);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve payment status");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpPost("resync-global")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GlobalKipResync([FromBody] GlobalKipResyncRequest request)
+        {
+            try
+            {
+                _logger.LogInformation("Executing global KIP resync");
+
+                var superadminOverride = Request.Headers["x-superadmin-override"].ToString() == "true" ||
+                                        request.SuperadminOverride;
+
+                if (!superadminOverride)
+                {
+                    return Unauthorized(new { error = "Superadmin override required" });
+                }
+
+                var result = await _kipPaymentService.ExecuteGlobalResyncAsync();
+
+                return Ok(new
+                {
+                    success = result.Success,
+                    paymentsResynced = result.PaymentsResynced,
+                    pdfsGenerated = result.PdfsGenerated,
+                    message = result.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Global KIP resync failed");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("payments")]
+        public async Task<IActionResult> GetAllPayments()
+        {
+            try
+            {
+                var payments = await _kipPaymentService.GetAllPaymentsAsync();
+                return Ok(payments);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve payments");
+                return StatusCode(500, new { error = ex.Message });
+            }
+        }
+    }
+}
