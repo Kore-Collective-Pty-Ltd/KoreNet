@@ -2080,7 +2080,7 @@ namespace KoreNet.API.Handlers
                     return new TransferResult { Success = false, Error = "Insufficient vault balance" };
                 }
 
-                var wiseRequest = new Services.WiseBusinessTransferRequest
+                var wiseRequest = new WiseBusinessTransferRequest
                 {
                     VaultId = request.VaultId,
                     Amount = request.Amount,

@@ -1,10 +1,7 @@
 replicaCount: 1
 
-
-
 image:
   repository: korenetsacr.azurecr.io/korenet/api
-
   pullPolicy: Always
 
   tag: "7.7.7"
@@ -13,388 +10,272 @@ image:
 
   type: ClusterIP
 imagePullSecrets: []
-
 nameOverride: ""
-
 fullnameOverride: ""
 
-
-
 serviceAccount:
-
   create: true
-
   annotations: {}
-
   name: ""
-
-
 
 podAnnotations: {}
 
-
-
 podSecurityContext:
-
   fsGroup: 2000
 
-
-
 securityContext:
-
   capabilities:
-
     drop:
-
     - ALL
-
   readOnlyRootFilesystem: false
-
   runAsNonRoot: false
-
   runAsUser: 0
-
   allowPrivilegeEscalation: false
-
   seccompProfile:
-
     type: RuntimeDefault
 
-
-
 service:
-
   type: ClusterIP
-
   port: 80
-
-  targetPort: 8081
-
-
+  targetPort: 8080
 
 ingress:
-
   enabled: true
-
   className: "nginx"
-
   annotations:
-
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-
     nginx.ingress.kubernetes.io/rate-limit: "1000"
-
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-
     nginx.ingress.kubernetes.io/enable-http2: "true"
-
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
-
   hosts:
-
     - host: api.korenet.cloud
-
       paths:
-
         - path: /
-
           pathType: Prefix
-
     - host: hooks.korenet.cloud
-
       paths:
-
         - path: /
-
           pathType: Prefix
-
     - host: openbanking.korenet.cloud
-
       paths:
-
         - path: /
-
           pathType: Prefix
-
     - host: settlement.korenet.cloud
-
       paths:
-
         - path: /api/open-banking/webhooks
-
           pathType: Prefix
-
     - host: api.korecollective.co.za
-
       paths:
-
         - path: /
-
           pathType: Prefix
-
     - host: auth.korenet.cloud
-
       paths:
-
         - path: /
-
           pathType: Prefix
-
     - host: fabric.korenet.cloud
-
       paths:
-
         - path: /
-
           pathType: Prefix
-
   tls:
-
     - secretName: korenet-api-tls
-
       hosts:
-
         - api.korenet.cloud
-
         - hooks.korenet.cloud
-
         - openbanking.korenet.cloud
-
         - settlement.korenet.cloud
-
         - api.korecollective.co.za
-
         - auth.korenet.cloud
-
         - fabric.korenet.cloud
 
-
-
 resources:
-
   limits:
-
     cpu: 1000m
-
     memory: 1Gi
-
   requests:
-
     cpu: 500m
-
     memory: 512Mi
 
-
-
 autoscaling:
-
   enabled: true
-
   minReplicas: 1
-
   maxReplicas: 2
-
   targetCPUUtilizationPercentage: 70
-
   targetMemoryUtilizationPercentage: 80
-
-
 
 nodeSelector: {}
 
-
-
 tolerations: []
-
-
 
 affinity: {}
 
-
-
 env:
-
   - name: ASPNETCORE_ENVIRONMENT
-
     value: "Production"
-
+  - name: Orchestration__Cards__EnableValidation
+    value: "true"
+  - name: Orchestration__Cards__EnableCompliance
+    value: "true"
+  - name: Orchestration__Cards__EnableMonitoring
+    value: "true"
+  - name: Orchestration__Cards__EnableNotifications
+    value: "true"
+  - name: Orchestration__Payments__EnableValidation
+    value: "true"
+  - name: Orchestration__Payments__EnableCompliance
+    value: "true"
+  - name: Orchestration__Payments__EnableMonitoring
+    value: "true"
+  - name: Orchestration__Payments__EnableNotifications
+    value: "true"
+  - name: Orchestration__Payments__ApprovalWorkflowEnabled
+    value: "true"
+  - name: Orchestration__Vaults__EnableValidation
+    value: "true"
+  - name: Orchestration__Vaults__EnableCompliance
+    value: "true"
+  - name: Orchestration__Vaults__EnableMonitoring
+    value: "true"
+  - name: Orchestration__Vaults__EnableNotifications
+    value: "true"
+  - name: Orchestration__Blockchain__EnableMonitoring
+    value: "true"
+  - name: Orchestration__Blockchain__EnableNotifications
+    value: "true"
+  - name: Orchestration__Blockchain__RecordAllOperations
+    value: "true"
+  - name: Notifications__EnableThreeTierFailover
+    value: "true"
+  - name: Monitoring__Prometheus__Enabled
+    value: "true"
+  - name: Monitoring__Prometheus__MetricsEndpoint
+    value: "/metrics"
+  - name: Validation__CrossModule__Enabled
+    value: "true"
+  - name: Validation__CrossModule__ValidateKoreIds
+    value: "true"
+  - name: Validation__CrossModule__ValidateBalances
+    value: "true"
+  - name: Validation__CrossModule__ValidateLimits
+    value: "true"
+  - name: Validation__CrossModule__ValidateCompliance
+    value: "true"
   - name: ASPNETCORE_URLS
-
-    value: "http://0.0.0.0:8081"
-
+    value: "http://0.0.0.0:8080"
   - name: JWT__Issuer
-
     value: "korenet.cloud"
-
   - name: JWT__Audience
-
     value: "api.korenet.cloud"
 
-
-
   - name: WiseBusiness__BaseUrl
-
     value: "https://api.transferwise.com"
-
   - name: DEPLOY_NONCE
-
     value: "flash-20250830-230121"
 
+  - name: GrpcServices__FabricData
+    value: "http://fabric-data.korenet.svc.cluster.local:50051"
+  - name: MessageBus__Host
+    value: "rabbitmq.korenet.svc.cluster.local"
+  - name: MessageBus__Port
+    value: "5672"
+  - name: PolicyEngine__Enabled
+    value: "true"
+  - name: ComplianceCheck__Enabled
+    value: "true"
+  - name: AuditTrail__Enabled
+    value: "true"
+  - name: AuditTrail__LogLevel
+    value: "INFO"
+  - name: Orchestration__WorkflowEnabled
+    value: "true"
+  - name: Orchestration__MaxConcurrent
+    value: "10"
+  - name: Orchestration__TimeoutSeconds
+    value: "300"
 
 
   - name: ULL__Enabled
-
     value: "true"
-
   - name: ULL__DefaultSigmaQce
-
     value: "0.1"
-
   - name: ULL__BaselRiskWeights__CASH
-
     value: "0.0"
-
   - name: ULL__BaselRiskWeights__SOVEREIGN
-
     value: "0.0"
-
   - name: ULL__BaselRiskWeights__BANK
-
     value: "0.2"
-
   - name: ULL__BaselRiskWeights__CORPORATE
-
     value: "1.0"
-
   - name: ULL__BaselRiskWeights__RETAIL
-
     value: "0.75"
-
   - name: ULL__DecayLambdas__OVERNIGHT
-
     value: "0.9"
-
   - name: ULL__DecayLambdas__SHORT
-
     value: "0.7"
-
   - name: ULL__DecayLambdas__MEDIUM
-
     value: "0.4"
-
   - name: ULL__DecayLambdas__LONG
-
     value: "0.1"
-
 configMapRefs: []
-
 secretRefs:
-
   - korenet-secrets
 
-
-
 livenessProbe:
-
   httpGet:
-
     path: /health/live
-
-    port: 8081
-
+    port: 8080
   initialDelaySeconds: 15
-
   periodSeconds: 10
-
   timeoutSeconds: 5
-
   failureThreshold: 3
-
-
 
 readinessProbe:
-
   httpGet:
-
     path: /health/ready
-
-    port: 8081
-
+    port: 8080
   initialDelaySeconds: 3
-
   periodSeconds: 5
-
   timeoutSeconds: 3
-
   failureThreshold: 3
 
-
-
 persistence:
-
   enabled: false
-
   storageClass: ""
-
   accessMode: ReadWriteOnce
-
   size: 1Gi
 
-
-
 sentinel:
+  enabled: true
+  storageSize: 1Gi
 
-  enabled: false
-
+metrics:
+  enabled: true
+  path: "/metrics"
+  port: 8080
 
 
 networkPolicy:
-
   enabled: true
-
   ingress:
-
     - from:
-
         - namespaceSelector:
-
             matchLabels:
-
               name: ingress-nginx
-
       ports:
-
         - protocol: TCP
-
           port: 8081
-
   egress:
-
     - to:
-
         - namespaceSelector:
-
             matchLabels:
-
               name: korenet
-
       ports:
-
         - protocol: TCP
-
           port: 5001
-
         - protocol: TCP
-
           port: 5432
-
         - protocol: TCP
-
           port: 6379
-
         - protocol: TCP
-
           port: 5672
-
