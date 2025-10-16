@@ -70,7 +70,7 @@ def generate_fnb_notarized_release_note():
         ["Registration Number:", "2020/118214/07", "Date:", datetime.datetime.now().strftime("%d %B %Y")],
         ["Address:", "Midrand, Gauteng, South Africa", "Time:", datetime.datetime.now().strftime("%H:%M:%S UTC")],
         ["Phone:", "+27 73 855 5959", "Reference:", results['priority_vault']['reference']],
-        ["Email:", "bryan@korecollective.co.za", "KoreID:", results['priority_vault']['koreId']]
+        ["Email:", "bryan@korenet.cloud", "KoreID:", results['priority_vault']['koreId']]
     ]
     
     letterhead_table = Table(letterhead_data, colWidths=[1.5*inch, 2.5*inch, 1*inch, 2*inch])

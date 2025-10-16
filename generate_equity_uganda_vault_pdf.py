@@ -280,7 +280,7 @@ class EquityUgandaVaultPDFGenerator:
         - Escrow Facilities: Operational
         - Trust Account Support: Active
         
-        For verification of this document, contact: bryan@korecollective.co.za
+        For verification of this document, contact: bryan@korenet.cloud
         
         CONFIDENTIAL: This document contains sensitive financial information and should be handled accordingly.
         """
