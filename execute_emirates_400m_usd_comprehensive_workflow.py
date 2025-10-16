@@ -920,7 +920,7 @@ Blockchain Anchor: {uuid.uuid4().hex}
 ═══════════════════════════════════════════════════════════════
                  END OF PAYMENT CONFIRMATION
                     KORE COLLECTIVE PTY LTD
-                 For inquiries: support@korenet.cloud
+                 For inquiries: bryan@korenet.cloud
 ═══════════════════════════════════════════════════════════════
 """
         

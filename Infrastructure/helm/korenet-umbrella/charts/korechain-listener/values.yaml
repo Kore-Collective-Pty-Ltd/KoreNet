@@ -1,0 +1,68 @@
+replicaCount: 2
+
+image:
+  repository: korenetsacr.azurecr.io/korechain-listener
+  pullPolicy: IfNotPresent
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+service:
+  type: ClusterIP
+  port: 80
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: korechain-listener.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: korenetcloud
+      hosts:
+        - korechain-listener.korenet.cloud
+
+env:
+  - name: NETWORKS
+    value: "ethereum,tron,bsc,solana"
+  - name: TOKENS
+    value: "USDT,ETH,SOUL,WOK"
+  - name: CONFIRMATIONS
+    value: "12"
+  - name: POLL_INTERVAL
+    value: "10"
+  - name: BLOCKCHAIN_MODE
+    value: "PRODUCTION"
+  - name: LEDGER_SERVICE
+    value: "korevault-ledger:50051"
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 80
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 80
+  initialDelaySeconds: 10
+  periodSeconds: 5

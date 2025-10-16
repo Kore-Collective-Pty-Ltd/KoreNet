@@ -4,7 +4,7 @@
 *Status:* Implementation-Ready Specification
 *Date:* October 26, 2023 (Enhanced: September 22, 2025)
 *Author:* Kore Collective
-*Contact:* bryan@korecollective.co.za
+*Contact:* bryan@korenet.cloud
 *Enhancement Analysis:* Based on KoreNet Production Implementation
 
 ---
@@ -191,7 +191,7 @@ The KoreNet implementation demonstrates the practical viability of this architec
 ---
 
 *Phone:* +27 73 855 5959 | +27 71 233 7311  
-*Email:* bryan@korecollective.co.za  
+*Email:* bryan@korenet.cloud  
 *Website:* www.korecollective.co.za  
 *Production System:* api.korenet.cloud  
 *Documentation:* This specification is based on the production KoreNet system implementation

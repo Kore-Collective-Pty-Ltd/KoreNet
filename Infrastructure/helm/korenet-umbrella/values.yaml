@@ -109,3 +109,108 @@ ufg:
 cryptohostservice.module:
   enabled: true
 
+
+quantumhandshake:
+  enabled: true
+
+hummingbird:
+  enabled: true
+
+korenation:
+  enabled: true
+
+watchdog:
+  enabled: true
+
+apikoremesh:
+  enabled: true
+
+globalmesh:
+  enabled: true
+
+one.korenet:
+  enabled: true
+
+atomicswap:
+  enabled: true
+
+bitcoin-node:
+  enabled: true
+
+bitcoin-service:
+  enabled: true
+
+compliance:
+  enabled: true
+
+controlcenter:
+  enabled: true
+
+flashloan:
+  enabled: true
+
+flashmint:
+  enabled: true
+
+governance:
+  enabled: true
+
+isdo:
+  enabled: true
+
+keymanager:
+  enabled: true
+
+koreledger:
+  enabled: true
+
+korenow:
+  enabled: true
+
+quest:
+  enabled: true
+
+security:
+  enabled: true
+
+smartcontract:
+  enabled: true
+
+treasury:
+  enabled: true
+
+sentinel:
+  enabled: true
+
+monitoring:
+  enabled: true
+
+benjii:
+  enabled: true
+
+vip:
+  enabled: true
+
+admin:
+  enabled: true
+
+card:
+  enabled: true
+
+saharasands:
+  enabled: true
+
+rrr:
+  enabled: true
+
+paylockx:
+  enabled: true
+
+payblockx:
+  enabled: true
+
+korepay:
+  enabled: true
+
+koreexplorer:
+  enabled: true
