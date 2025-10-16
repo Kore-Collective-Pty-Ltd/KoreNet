@@ -47,3 +47,8 @@ autoscaling:
 env:
   ASPNETCORE_ENVIRONMENT: "Production"
   ASPNETCORE_URLS: "http://+:80;http://+:50051;http://+:8080"
+
+serviceAccount:
+  create: true
+  automount: true
+  name: ""
