@@ -1,10 +1,10 @@
 {
   "status": "SERVER_SIDE_SUCCESS",
-  "transferId": "FLASH-1B-20250916060036",
+  "transferId": "FLASH-1B-20250921075704",
   "amount": 1000000000.0,
   "currency": "USD",
   "settlementType": "T+0_FLASH",
   "forceCreditApplied": true,
   "executionMethod": "SERVER_SIDE_FALLBACK",
-  "timestamp": "2025-09-16T06:00:36.123887Z"
+  "timestamp": "2025-09-21T07:57:04.149073Z"
 }

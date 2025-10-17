@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric.Security;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
+using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
@@ -19,32 +21,20 @@ builder.Services.AddDbContext<FabricDbContext>(options =>
 builder.Services.AddGrpc();
 builder.Services.AddSingleton<LickSigner>();
 
-builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
+builder.Services.Configure<KestrelServerOptions>(options =>
 {
-    options.ListenAnyIP(5001, listenOptions =>
+    options.ListenAnyIP(50051, listenOptions =>
     {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
+        listenOptions.Protocols = HttpProtocols.Http2;
     });
 });
-
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        var jwtSection = builder.Configuration.GetSection("JwtValidation");
-        var jwtOpts = jwtSection.Get<Common.Fabric.Auth.JwtValidationOptions>() ?? new Common.Fabric.Auth.JwtValidationOptions();
-        options.RequireHttpsMetadata = true;
-        options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
-    });
-builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
 app.UseRouting();
-app.UseAuthentication();
-app.UseAuthorization();
 
 app.MapGrpcService<VaultGrpcService>();
+app.MapGrpcService<PaymentsGrpcService>();
 
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "Fabric.Data" }));

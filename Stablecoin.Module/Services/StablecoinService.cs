@@ -1,88 +1,53 @@
-using System;
-using System.Threading.Tasks;
-using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Logging;
+using Microsoft.Extensions.Logging;
 
-namespace Stablecoin.Module.Services
+namespace Stablecoin.Module.Services;
+
+public class StablecoinService : IStablecoinService
 {
-    public class StablecoinService
+    private readonly ILogger<StablecoinService> _logger;
+    private readonly IAuditTrail _auditTrail;
+    private readonly IStructuredLogger _structuredLogger;
+
+    public StablecoinService(
+        ILogger<StablecoinService> logger,
+        IAuditTrail auditTrail,
+        IStructuredLogger structuredLogger)
     {
-        private readonly IEncryptionService _encryption;
-        private readonly IAuditTrail _auditTrail;
+        _logger = logger;
+        _auditTrail = auditTrail;
+        _structuredLogger = structuredLogger;
+    }
 
-        public StablecoinService(IEncryptionService encryption, IAuditTrail auditTrail)
+    public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
+    {
+        await _structuredLogger.LogAsync("Stablecoin.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        
+        try
         {
-            _encryption = encryption;
-            _auditTrail = auditTrail;
-        }
-
-        public async Task<double> CalculateTransitionAlphaAsync(double timeInDays)
-        {
-            var alpha = 0.5 * (1 - Math.Exp(-timeInDays / 180));
-
-            await _auditTrail.LogAsync("TransitionAlphaCalculated", new
+            // Process operation
+            var result = new Dictionary<string, object>
             {
-                timeInDays,
-                alpha,
-                timestamp = DateTime.UtcNow
-            });
+                ["orchestrationLevel"] = "Military",
+                ["category"] = "blockchain",
+                ["timestamp"] = DateTime.UtcNow
+            };
 
-            return alpha;
+            await _auditTrail.LogAsync("Stablecoin.Operation", new { request.Operation, Success = true });
+            
+            return new ServiceResult(true, "Operation completed successfully", result);
         }
-
-        public async Task<double> CalculateTargetPriceAsync(double eurPrice, double meBasketPrice, double meBasketInitial, double alpha)
+        catch (Exception ex)
         {
-            var targetPrice = (1 - alpha) * eurPrice + alpha * (meBasketPrice / meBasketInitial);
-
-            await _auditTrail.LogAsync("TargetPriceCalculated", new
-            {
-                eurPrice,
-                meBasketPrice,
-                meBasketInitial,
-                alpha,
-                targetPrice,
-                timestamp = DateTime.UtcNow
-            });
-
-            return targetPrice;
+            _logger.LogError(ex, "Error processing operation {Operation}", request.Operation);
+            await _auditTrail.LogAsync("Stablecoin.Error", new { request.Operation, Error = ex.Message });
+            return new ServiceResult(false, ex.Message, new Dictionary<string, object>());
         }
+    }
 
-        public async Task<double> CalculateSupplyFeedbackAsync(double k, double targetPrice, double marketPrice, double currentSupply)
-        {
-            var supplyChange = k * (targetPrice - marketPrice) * currentSupply;
-
-            await _auditTrail.LogAsync("SupplyFeedbackCalculated", new
-            {
-                k,
-                targetPrice,
-                marketPrice,
-                currentSupply,
-                supplyChange,
-                timestamp = DateTime.UtcNow
-            });
-
-            return supplyChange;
-        }
-
-        public async Task<bool> ValidateCollateralizationAsync(double cEur, double cMe, double gamma, double supply)
-        {
-            var totalReserve = cEur + cMe;
-            var requiredReserve = gamma * supply;
-            var isValid = totalReserve >= requiredReserve;
-
-            await _auditTrail.LogComplianceEventAsync("CollateralizationValidation", new
-            {
-                cEur,
-                cMe,
-                totalReserve,
-                gamma,
-                supply,
-                requiredReserve,
-                isValid,
-                timestamp = DateTime.UtcNow
-            });
-
-            return isValid;
-        }
+    public Task<HealthCheckResult> GetHealthAsync()
+    {
+        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
     }
 }

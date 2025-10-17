@@ -6,7 +6,7 @@ using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreSettlement.Module.Services;
-using KoreSettlement.Module.Protos;
+using Kore.Settlement;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -423,7 +423,7 @@ namespace KoreNet.API.Controllers
             {
                 var userId = User.FindFirst("sub")?.Value ?? "system-automated";
 
-                if (request.BondAmount >= 500000000000)
+                if (request.BondAmount >= 500000000000m)
                 {
                     var requiredSigners = new[] { "General Benjii", "BW Maiden" };
                     var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
@@ -724,7 +724,7 @@ namespace KoreNet.API.Controllers
                     priority = request.Priority
                 });
 
-                if (request.Amount >= 50000000)
+                if (request.Amount >= 50000000m)
                 {
                     var requiredSigners = new[] { "Bryan Maiden", "General Benjii" };
                     var isValidSignature = await _transferHandler.ValidateMultiSignatureAsync(
@@ -1465,7 +1465,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                if (request.Amount < 150000000)
+                if (request.Amount < 150000000m)
                 {
                     return BadRequest(new { error = "Hamilton Reserve transfers require minimum 150M amount" });
                 }
@@ -1574,7 +1574,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                if (request.Amount < 150000000)
+                if (request.Amount < 150000000m)
                 {
                     return BadRequest(new { error = "Hamilton Reserve transfers require minimum 150M amount" });
                 }
@@ -1783,7 +1783,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var pairingId = await _transferHandler.PairBankAccountAsync(
-                    request.VaultId ?? Guid.Empty.ToString(),
+                    request.VaultId ?? string.Empty,
                     request.BankAccountId ?? request.AccountNumber,
                     request.BankName,
                     request.SwiftCode);
@@ -5050,7 +5050,7 @@ namespace KoreNet.API.Controllers
 
                 var transferId = _koreIdService.GenerateEntityKoreId();
 
-                var fnbTransferRequest = new Models.FnbFromVaultTransferRequest
+                var fnbTransferRequest = new FNBFromVaultTransferRequest
                 {
                     VaultId = fnbInstitutionalVaultId,
                     AccountId = "63143136273",
