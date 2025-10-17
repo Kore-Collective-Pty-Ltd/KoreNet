@@ -865,19 +865,19 @@ app.MapGet("/health", () => Results.Ok(new
     timestamp = DateTime.UtcNow,
     version = "7.7.7",
     environment = app.Environment.EnvironmentName
-}));
+})).AllowAnonymous();
 
 app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     timestamp = DateTime.UtcNow
-}));
+})).AllowAnonymous();
 
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     timestamp = DateTime.UtcNow
-}));
+})).AllowAnonymous();
 
 app.MapGet("/api/info", () => Results.Ok(new
 {
