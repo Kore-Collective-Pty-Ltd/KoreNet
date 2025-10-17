@@ -24,8 +24,8 @@ class AutomatedPaymentPDFService:
     def __init__(self):
         self.setup_logging()
         self.setup_styles()
-    # Prefer new env name KORE_VAULT_ENDPOINT, fall back to legacy KORENET_API_URL then production
-    self.api_base_url = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api/v1"
+        # Prefer new env name KORE_VAULT_ENDPOINT, fall back to legacy KORENET_API_URL then production
+        self.api_base_url = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api/v1"
         self.pdf_output_dir = Path("payment_confirmations")
         self.pdf_output_dir.mkdir(exist_ok=True)
         
