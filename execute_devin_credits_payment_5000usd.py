@@ -36,15 +36,21 @@ def canonicalize_json(payload_dict: Dict[str, Any]) -> str:
         return json.dumps(payload_dict, separators=(',', ':'), ensure_ascii=False).strip()
 
 
-def generate_lick_headers(payload_dict: Dict[str, Any]) -> Dict[str, str]:
+def generate_lick_headers_and_body(payload_dict: Dict[str, Any]) -> tuple:
     """
-    Generate LICK HMAC-SHA256 authentication headers matching LickHmac.cs implementation.
+    Generate LICK HMAC-SHA256 authentication headers and canonical body.
+    
+    CRITICAL: Returns both headers AND the exact canonical body string to send.
+    The caller MUST send this exact string, not re-serialize the dict, otherwise
+    the signature won't match!
     
     Algorithm (from Common.Fabric.Security.LickHmac.cs):
     1. Canonicalize JSON payload (compact, no spaces)
     2. Create message: canonical + "\n" + timestamp_milliseconds
     3. HMAC-SHA256 with key (Base64-decoded preferred, fallback to UTF-8)
     4. Return lowercase hex signature
+    
+    Returns: (headers_dict, canonical_body_string)
     """
     canonical = canonicalize_json(payload_dict)
     
@@ -61,11 +67,13 @@ def generate_lick_headers(payload_dict: Dict[str, Any]) -> Dict[str, str]:
     
     signature = signature_bytes.hex()
     
-    return {
+    headers = {
         "x-lick-ts": timestamp_ms,
         "x-lick-sig": signature,
         "Content-Type": "application/json"
     }
+    
+    return headers, canonical
 
 
 def step1_check_or_create_recipient() -> Dict[str, Any]:
@@ -88,12 +96,12 @@ def step1_check_or_create_recipient() -> Dict[str, Any]:
         })
     }
     
-    headers = generate_lick_headers(recipient_data)
+    headers, body = generate_lick_headers_and_body(recipient_data)
     
     response = requests.post(
         f"{API_BASE}/api/v1/treasury/recipients",
         headers=headers,
-        json=recipient_data,
+        data=body,
         verify=False
     )
     
@@ -123,12 +131,12 @@ def step2_create_reservation(recipient_code: str) -> Dict[str, Any]:
         })
     }
     
-    headers = generate_lick_headers(reservation_data)
+    headers, body = generate_lick_headers_and_body(reservation_data)
     
     response = requests.post(
         f"{API_BASE}/api/v1/treasury/reservations",
         headers=headers,
-        json=reservation_data,
+        data=body,
         verify=False
     )
     
@@ -161,12 +169,12 @@ def step3_create_transfer(reservation_id: str, recipient_code: str) -> Dict[str,
         })
     }
     
-    headers = generate_lick_headers(transfer_data)
+    headers, body = generate_lick_headers_and_body(transfer_data)
     
     response = requests.post(
         f"{API_BASE}/api/v1/treasury/transfers",
         headers=headers,
-        json=transfer_data,
+        data=body,
         verify=False
     )
     
@@ -185,12 +193,12 @@ def step4_commit_reservation(reservation_id: str) -> Dict[str, Any]:
     print("\n=== STEP 4: Commit Reservation ===")
     
     commit_data = {}
-    headers = generate_lick_headers(commit_data)
+    headers, body = generate_lick_headers_and_body(commit_data)
     
     response = requests.post(
         f"{API_BASE}/api/v1/treasury/reservations/{reservation_id}/commit",
         headers=headers,
-        json=commit_data,
+        data=body,
         verify=False
     )
     
