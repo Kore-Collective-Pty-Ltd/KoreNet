@@ -391,4 +391,16 @@ namespace KoreNet.API.Services
         public string TargetCurrency { get; set; } = string.Empty;
         public string Error { get; set; } = string.Empty;
     }
+
+    public class WiseBeneficiaryRequest
+    {
+        public string AccountHolder { get; set; } = string.Empty;
+        public string Iban { get; set; } = string.Empty;
+        public string SortCode { get; set; } = string.Empty;
+        public string AccountNumber { get; set; } = string.Empty;
+        public string SwiftBic { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+    }
 }

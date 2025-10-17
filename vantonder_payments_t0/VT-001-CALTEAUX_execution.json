@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "payment_id": "VT-001-CALTEAUX",
+  "kore_id": "KORE-TXN-VT-VT-001-CALTEAUX-20251017073544",
+  "beneficiary": "CALTEAUX & PARTNERS",
+  "amount": 11444009.0,
+  "currency": "ZAR",
+  "account": "10-0010-0745",
+  "bank": "ABSA",
+  "swift": "ABSAZAJJ",
+  "reference": "Van Tonder Trust",
+  "timestamp": "2025-10-17T07:35:44.046042+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "mt103_generated": true,
+  "pdf_generated": false,
+  "settlement_status": "pending_t0"
+}

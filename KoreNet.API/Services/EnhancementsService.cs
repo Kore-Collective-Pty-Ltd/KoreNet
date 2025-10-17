@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -259,11 +260,4 @@ namespace KoreNet.API.Services
         public string Category { get; set; }
     }
 
-    public class EnhancementResult
-    {
-        public bool Success { get; set; }
-        public List<string> AppliedEnhancements { get; set; }
-        public TimeSpan Duration { get; set; }
-        public string Error { get; set; }
-    }
 }
