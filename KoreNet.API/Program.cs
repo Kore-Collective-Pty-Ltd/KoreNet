@@ -390,7 +390,28 @@ builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 });
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>()
+    .ConfigurePrimaryHttpMessageHandler(() =>
+    {
+        var handler = new HttpClientHandler();
+        try
+        {
+            var certPemPath = "/etc/korenet/client-mtls/tls.crt";
+            var keyPemPath = "/etc/korenet/client-mtls/tls.key";
+            if (File.Exists(certPemPath) && File.Exists(keyPemPath))
+            {
+                var pemCert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPemFile(certPemPath, keyPemPath);
+                var pfxBytes = pemCert.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12);
+                var clientCert = new System.Security.Cryptography.X509Certificates.X509Certificate2(pfxBytes);
+                handler.ClientCertificates.Add(clientCert);
+                handler.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
+            }
+        }
+        catch
+        {
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
@@ -511,7 +532,28 @@ builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>()
+    .ConfigurePrimaryHttpMessageHandler(() =>
+    {
+        var handler = new HttpClientHandler();
+        try
+        {
+            var certPemPath = "/etc/korenet/client-mtls/tls.crt";
+            var keyPemPath = "/etc/korenet/client-mtls/tls.key";
+            if (File.Exists(certPemPath) && File.Exists(keyPemPath))
+            {
+                var pemCert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPemFile(certPemPath, keyPemPath);
+                var pfxBytes = pemCert.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12);
+                var clientCert = new System.Security.Cryptography.X509Certificates.X509Certificate2(pfxBytes);
+                handler.ClientCertificates.Add(clientCert);
+                handler.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
+            }
+        }
+        catch
+        {
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
