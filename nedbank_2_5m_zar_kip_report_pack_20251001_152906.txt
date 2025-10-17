@@ -1,6 +1,7 @@
-
+================================================================================================
                             NEDBANK 2.5M ZAR KIP REPORT PACK
                                KoreCollective Template
+================================================================================================
 
 SECTION 1: TRANSACTION CORE
 ------------------------------------------------------------------------------------------------
@@ -123,8 +124,8 @@ Vault Local IDs:
 - VLT_NEDBANK_2_5M_002: NEDBANK-SETTLEMENT-BRIDGE
 
 Vault Pairings:
-- INVESTEC-NOSTRO-MARJORIE-20B ↔ NEDBANK-SETTLEMENT-BRIDGE
-- Master Vault ↔ Settlement Vault
+- INVESTEC-NOSTRO-MARJORIE-20B → NEDBANK-SETTLEMENT-BRIDGE
+- Master Vault → Settlement Vault
 - Escrow Preservation: INVESTEC-20B-USD, BOC-20B-USD
 
 SECTION 4: COMPLIANCE & APPROVALS
@@ -210,7 +211,7 @@ Force Credit: APPLIED
 Value Date: 2025-10-01
 
 Branded Payment Confirmation:
-╔══════════════════════════════════════════════════════════════════════════════════════════════╗
+╔══════════════════════════════════════════════════════════════════════════════╗
 ║                                 NEDBANK LIMITED                                             ║
 ║                           KORENOW PAYMENT CONFIRMATION                                      ║
 ║                                                                                              ║
@@ -243,5 +244,7 @@ Confirmation Count: 12/12 CONFIRMED
 QR Verification Code:
 KORE-TXN-2-5M-NEDBANK-74426874-59332545
 
+================================================================================================
                               END OF KIP REPORT PACK
                            Generated: 2025-10-01 15:29:06 UTC
+================================================================================================

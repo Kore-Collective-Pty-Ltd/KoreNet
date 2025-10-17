@@ -430,8 +430,15 @@ class CapitecCardTopUp5MZAR:
         timestamp_str = datetime.now().strftime('%Y%m%d_%H%M%S')
         
         kip_report = f"""
+<<<<<<< HEAD
                     KIP REPORT PACK - CAPITEC CARD TOP-UP
                             5,000,000 ZAR LOAD
+=======
+================================================================================
+                    KIP REPORT PACK - CAPITEC CARD TOP-UP
+                            5,000,000 ZAR LOAD
+================================================================================
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 
 TRANSACTION CORE DETAILS
 ------------------------
@@ -510,7 +517,13 @@ HMAC Signature:         VERIFIED
 Blockchain Anchoring:   CONFIRMED
 QR Verification Code:   {uuid.uuid4().hex[:16].upper()}
 
+<<<<<<< HEAD
                         END OF KIP REPORT PACK
+=======
+================================================================================
+                        END OF KIP REPORT PACK
+================================================================================
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 """
         
         kip_filename = f"capitec_card_5m_zar_kip_report_pack_{timestamp_str}.txt"
@@ -520,8 +533,15 @@ QR Verification Code:   {uuid.uuid4().hex[:16].upper()}
         print(f"✅ KIP Report Pack generated: {kip_filename}")
         
         comprehensive_release = f"""
+<<<<<<< HEAD
               COMPREHENSIVE RELEASE PACKAGE - CAPITEC CARD TOP-UP
                             5,000,000 ZAR LOAD
+=======
+================================================================================
+              COMPREHENSIVE RELEASE PACKAGE - CAPITEC CARD TOP-UP
+                            5,000,000 ZAR LOAD
+================================================================================
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 
 PAYMENT CONFIRMATION
 --------------------
@@ -655,7 +675,13 @@ Timestamp:                          {self.timestamp.isoformat()}
 
 QR Verification Code:               {uuid.uuid4().hex[:16].upper()}
 
+<<<<<<< HEAD
                    END OF COMPREHENSIVE RELEASE PACKAGE
+=======
+================================================================================
+                   END OF COMPREHENSIVE RELEASE PACKAGE
+================================================================================
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 """
         
         release_filename = f"capitec_card_5m_zar_comprehensive_release_pack_{timestamp_str}.txt"

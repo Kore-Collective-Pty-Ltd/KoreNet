@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stripe
+  namespace: korenet-prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stripe
+  template:
+    metadata:
+      labels:
+        app: stripe
+    spec:
+      containers:
+      - name: stripe
+        image: stripe/stripe-api:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: STRIPE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: stripe-secrets
+              key: api-key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stripe
+  namespace: korenet-prod
+spec:
+  selector:
+    app: stripe
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: stripe
+  namespace: korenet-prod
+spec:
+  rules:
+  - host: stripe.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: stripe
+            port:
+              number: 80
