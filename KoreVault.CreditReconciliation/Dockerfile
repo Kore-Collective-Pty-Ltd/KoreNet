@@ -22,7 +22,7 @@ COPY --from=publish /app/publish .
 RUN mkdir -p /app/logs && chmod 777 /app/logs
 
 # Set environment variables
-ENV ASPNETCORE_URLS=http://+:80;http://+:50051
+ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 
 ENTRYPOINT ["dotnet", "KoreVault.CreditReconciliation.dll"]
