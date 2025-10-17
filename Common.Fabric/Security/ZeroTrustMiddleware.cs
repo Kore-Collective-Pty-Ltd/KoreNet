@@ -111,6 +111,12 @@ namespace Common.Fabric.Security
 
         private async Task<bool> ValidateContinuousAuthenticationAsync(HttpContext context, string requestId)
         {
+            if (context.Request.Path.StartsWithSegments("/health") ||
+                context.Request.Path.StartsWithSegments("/metrics"))
+            {
+                return true;
+            }
+
             var lastAuthTime = context.User.Claims
                 .FirstOrDefault(c => c.Type == "auth_time")
                 ?.Value;
