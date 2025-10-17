@@ -58,14 +58,22 @@ def generate_lick_headers_and_body(payload_dict: Dict[str, Any]) -> tuple:
     
     message = canonical + "\n" + timestamp_ms
     
-    try:
-        key_bytes = base64.b64decode(LICK_HMAC_SECRET)
-    except:
-        key_bytes = LICK_HMAC_SECRET.encode('utf-8')
+    key_bytes = LICK_HMAC_SECRET.encode('utf-8')
+    key_method = "utf8_encoded (forced to match server)"
     
     signature_bytes = hmac.new(key_bytes, message.encode('utf-8'), hashlib.sha256).digest()
     
     signature = signature_bytes.hex()
+    
+    print(f"\n[LICK DEBUG] Signature Generation:")
+    print(f"  Canonical body length: {len(canonical)} bytes")
+    print(f"  Canonical body preview: {canonical[:200]}...")
+    print(f"  Timestamp (ms): {timestamp_ms}")
+    print(f"  Key method: {key_method}")
+    print(f"  Key length: {len(key_bytes)} bytes")
+    print(f"  Message length: {len(message)} bytes")
+    print(f"  Signature (hex): {signature}")
+    print(f"  Headers: x-lick-ts={timestamp_ms}, x-lick-sig={signature[:32]}...")
     
     headers = {
         "x-lick-ts": timestamp_ms,
