@@ -159,9 +159,11 @@ class GlobalComprehensiveReleaseWorkflow:
         logger.info("📡 Fetching all payments via gRPC fabric services...")
         
         try:
-            os.environ["KIP_OUT_DIR"] = self.output_dir
-            os.environ["RESYNC_TRANSPORT"] = "grpc"
-            os.environ["FABRIC_GRPC_URL"] = "fabric.korenet.cloud:443"
+            subprocess_env = os.environ.copy()
+            subprocess_env["KIP_OUT_DIR"] = self.output_dir
+            subprocess_env["RESYNC_TRANSPORT"] = "grpc"
+            subprocess_env["FABRIC_GRPC_URL"] = "fabric.korenet.cloud:443"
+            subprocess_env["PYTHONPATH"] = "/home/ubuntu/repos/KoreNet"
             
             os.makedirs(self.output_dir, exist_ok=True)
             
@@ -171,8 +173,8 @@ class GlobalComprehensiveReleaseWorkflow:
                 "--out-dir", self.output_dir,
                 "--transport", "grpc",
                 "--grpc-url", "fabric.korenet.cloud:443",
-                "--list-only"  # Only fetch payment list, don't generate KIP packs yet
-            ], capture_output=True, text=True, cwd="/home/ubuntu/repos/KoreNet", timeout=60)
+                "--list-only"
+            ], capture_output=True, text=True, cwd="/home/ubuntu/repos/KoreNet", timeout=60, env=subprocess_env)
             
             if result.returncode == 0:
                 payments = []

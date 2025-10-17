@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,CAPITEC-ZAR-1092259E
+transaction_core,uetr,60b6c2e1-c7e6-4c8f-afd8-2ccc89989d44
+transaction_core,trn,PAY-20251002-0003
+transaction_core,amount,"ZAR 50,000,000.00"
+transaction_core,beneficiary,Domestic ZAR Beneficiary
+transaction_core,beneficiary_account,5555666677
+transaction_core,risk_classification,domestic
+vault_evidence,certificate_hash,CC-20251002-F6CB62
+vault_evidence,settlement_tx_id,KESF-20251002-C13912A9
+compliance,certificate,CC-20251002-F6CB62
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-TXN-AD89BDCD-67DC
+assurance,release_id,REL-20251002231127
+assurance,verification_hash,2922d98ce4d19076b8627e416fe89745e4a863cb90e1e0cc6dad2805613cf592
