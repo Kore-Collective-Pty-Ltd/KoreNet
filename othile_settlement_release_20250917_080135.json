@@ -1,0 +1,36 @@
+{
+  "document_type": "SETTLEMENT_RELEASE_BROADCAST",
+  "generation_timestamp": "2025-09-17T08:01:35.647374+00:00",
+  "kore_id": "KORE-OTHILE-UPDATE-1758096095",
+  "beneficiary_details": {
+    "name": "OTHELI LIMITED",
+    "account_number": "001215011007445",
+    "bank": "African Banking Corporation Ltd",
+    "swift": "ABCLKENA",
+    "country": "KE"
+  },
+  "release_procedure": {
+    "step_1": "Account number verification completed",
+    "step_2": "Vault synchronization initiated",
+    "step_3": "Settlement release authorized",
+    "step_4": "Broadcast to correspondent banks",
+    "step_5": "Final confirmation and documentation"
+  },
+  "broadcast_details": {
+    "primary_broadcast": "ABC Kenya Core Banking System",
+    "secondary_broadcast": "SWIFT Network (ABCLKENA)",
+    "tertiary_broadcast": "KoreNet Settlement Network",
+    "confirmation_required": true,
+    "broadcast_timestamp": "2025-09-17T08:01:35.647374+00:00"
+  },
+  "authorization": {
+    "authorized_by": "bryan@korechain.cloud",
+    "authorization_level": "ULTRA_CRITICAL",
+    "digital_signatures": [
+      "BW Maiden Governor",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ]
+  }
+}
