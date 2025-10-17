@@ -1,0 +1,35 @@
+{
+  "payment_confirmation": {
+    "koreid": "30092502/01140001-840c-0a1b-03e8-00010dad86ca",
+    "transaction_ref": "PAY-20250930-6D841EBE",
+    "uetr": "037c0cac-80f8-4a6b-aceb-cb81cac150db",
+    "amount": "ZAR 10,000.00",
+    "beneficiary": "BW MAIDEN",
+    "account": "63153136273",
+    "bank": "FIRST NATIONAL BANK",
+    "swift": "FIRNZAJJ",
+    "settlement_mode": "T+0",
+    "execution_status": "FAILED",
+    "timestamp": "2025-09-30T23:48:40.929525"
+  },
+  "mt103_equivalent": {
+    "field_20": "PAY-20250930-6D841EBE",
+    "field_32a": "250930ZAR10000,00",
+    "field_50k": "KORENET VAULT SYSTEM",
+    "field_59": "BW MAIDEN\n63153136273\nFIRST NATIONAL BANK",
+    "field_70": "PAYMENT REFERENCE\n30092502/01140001-840c-0a1b-03e8-00010dad86ca\n/ACK/REQUEST ACKNOWLEDGMENT",
+    "field_72": "/ACK/REQUEST ACKNOWLEDGMENT"
+  },
+  "execution_summary": {
+    "requested_amount": 10000.0,
+    "currency": "ZAR",
+    "execution_method": "PRODUCTION_JWT_AUTHENTICATED",
+    "endpoints_attempted": 3,
+    "mt199_nudge_sent": false,
+    "compliance_verified": true,
+    "digital_signatures": [
+      "Bryan Maiden - Payment Authorization",
+      "KoreNet Production System - Execution Authority"
+    ]
+  }
+}

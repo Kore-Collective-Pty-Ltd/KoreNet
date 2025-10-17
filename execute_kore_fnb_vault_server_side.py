@@ -183,13 +183,13 @@ def main():
             }
         },
         {
-            "name": "Pair BW Maiden FNB Account (63153136273)",
+            "name": "Pair BW Maiden FNB Account (63143136273)",
             "endpoint": "vault/pair-bank-account",
             "data": {
                 "vaultId": "KORE_FNB_VAULT",
                 "bankName": "FNB",
                 "swiftCode": "FIRNZAJJ",
-                "accountNumber": "63153136273",
+                "accountNumber": "63143136273",
                 "branchCode": "250655",
                 "accountHolder": "BW Maiden",
                 "currency": "ZAR",
@@ -395,12 +395,12 @@ def main():
         
         drawdown_operations = [
             {
-                "name": "10M ZAR T+0 Drawdown to BW Maiden (63153136273)",
+                "name": "10M ZAR T+0 Drawdown to BW Maiden (63143136273)",
                 "endpoint": "transfer/nostro-transfer",
                 "data": {
                     "fromVaultId": vault_id,
                     "toAccount": {
-                        "accountNumber": "63153136273",
+                        "accountNumber": "63143136273",
                         "accountHolder": "BW Maiden",
                         "bankName": "FNB",
                         "branchCode": "250655",
