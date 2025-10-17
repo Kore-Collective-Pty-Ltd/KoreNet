@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api
+  namespace: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet/ca-secret"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+spec:
+  rules:
+  - host: api.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-api
+            port:
+              name: https
+  tls:
+  - hosts:
+    - api.korenet.cloud
+    secretName: korenet-api-tls
