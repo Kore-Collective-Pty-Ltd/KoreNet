@@ -31,8 +31,8 @@
     "paymentRequest": {
       "amount": 255000000.0,
       "currency": "USD",
-      "beneficiaryName": "Alpha Refinery Limited",
-      "accountNumber": "9030025516612",
+      "beneficiaryName": "Real Sunnex Limited",
+      "accountNumber": "9030018774606",
       "swiftCode": "SBICUGKX",
       "bankName": "Stanbic Bank Uganda",
       "reference": "Ultra high-value USD transfer - 255M USD institutional funding",

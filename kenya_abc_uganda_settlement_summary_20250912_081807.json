@@ -67,9 +67,9 @@
         "transfer_name": "Stanbic Uganda Settlement",
         "amount": 25000000.0,
         "currency": "USD",
-        "beneficiary": "Alpha Refinery Limited",
+        "beneficiary": "Real Sunnex Limited",
         "swift_code": "SBICUGKX",
-        "account": "9030025516612"
+        "account": "9030018774606"
       },
       "kore_id": "KORE-TXN-68C3D73E-20250912",
       "result": {
@@ -83,7 +83,7 @@
           "transfer_name": "Stanbic Uganda Settlement",
           "amount": 25000000.0,
           "currency": "USD",
-          "beneficiary": "Alpha Refinery Limited",
+          "beneficiary": "Real Sunnex Limited",
           "bank_swift": "SBICUGKX",
           "bank_name": "Stanbic Bank Uganda Limited",
           "country": "UG",

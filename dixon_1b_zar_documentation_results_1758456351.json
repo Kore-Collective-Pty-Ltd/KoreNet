@@ -1,0 +1,14 @@
+{
+  "status": "SUCCESS",
+  "transferId": "DIXON-1B-ZAR-1758218126",
+  "koreId": "KORE-TXN-1EC8767A-735E",
+  "amount": 1000000000.0,
+  "currency": "ZAR",
+  "beneficiary": "DIXON ATTORNEYS",
+  "documentation": {
+    "kipReportPack": "dixon_1b_zar_kip_report_pack_1758456351.txt",
+    "depositSlip": "dixon_1b_zar_deposit_slip_1758456351.txt",
+    "paymentConfirmation": "dixon_1b_zar_payment_confirmation_1758456351.txt"
+  },
+  "timestamp": "2025-09-21T12:05:51.069425+00:00Z"
+}
