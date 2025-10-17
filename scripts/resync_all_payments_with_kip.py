@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import time
 import uuid
@@ -10,6 +11,9 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 from requests import Session
 from requests.exceptions import RequestException
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
 
 API_BASE_URL = os.getenv("KORE_VAULT_ENDPOINT") or os.getenv("KORENET_API_URL") or "https://api.korenet.cloud/api/v1"
