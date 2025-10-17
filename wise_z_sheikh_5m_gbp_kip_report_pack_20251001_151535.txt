@@ -51,6 +51,7 @@ SECTION 2: MESSAGING EVIDENCE
 ════════════════════════════════════════════════════════════════════════════════
 
 MT103 SWIFT CONFIRMATION
+================================================================================
 Sender:                 INVESTEC MARJORIE NOSTRO
 Receiver:               WISE PAYMENTS LIMITED
 SWIFT:                  TRWIGB2LXXX
@@ -106,6 +107,7 @@ MT103 COMPLETED - AWAITING ACKNOWLEDGMENT
 
 
 PACS.008 ISO 20022 PAYMENT MESSAGE
+================================================================================
 Message ID:             WISE-Z-SHEIKH-5M-GBP-RELEASE-1759331734
 Creation DateTime:      2025-10-01T15:15:34.381260+00:00
 Number of Transactions: 1
