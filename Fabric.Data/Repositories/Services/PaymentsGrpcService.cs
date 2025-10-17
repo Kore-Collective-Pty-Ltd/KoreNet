@@ -5,11 +5,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Grpc.Core;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using Fabric.Data.Protos.Payments;
 
 namespace Fabric.Data.Services
 {
+    [AllowAnonymous]
     public class PaymentsGrpcService : Payments.PaymentsBase
     {
         private readonly ILogger<PaymentsGrpcService> _logger;
