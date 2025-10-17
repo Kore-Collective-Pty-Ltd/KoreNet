@@ -579,7 +579,6 @@ builder.Services.AddScoped(provider =>
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
-        HttpVersion = HttpVersion.Version20,
         ThrowOperationCanceledOnCancellation = true
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
