@@ -14,7 +14,7 @@ import time
 from typing import Dict, Any
 
 API_BASE = "https://api.korenet.cloud"
-LICK_HMAC_SECRET = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1cB/8NpuRang="
+LICK_HMAC_SECRET = "GENERAL_BENJII_LICK_AUTH_2025"  # From appsettings.json (server uses config first, then env var fallback)
 
 PAYMENT_AMOUNT = 5000.00
 PAYMENT_CURRENCY = "USD"
@@ -26,50 +26,62 @@ PAYMENT_PURPOSE = "devin_credits_purchase"
 def canonicalize_json(payload_dict: Dict[str, Any]) -> str:
     """
     Canonicalize JSON payload to match LickHmac.Canonicalize() behavior.
-    Parses and re-serializes with compact formatting (no spaces, camelCase keys).
+    Parses and re-serializes with compact formatting.
+    
+    CRITICAL: C# JsonSerializer uses \u0022 for escaped quotes, not \". (important-comment)
+    We must match this behavior exactly for signature validation. (important-comment)
     """
     try:
         json_str = json.dumps(payload_dict, separators=(',', ':'), ensure_ascii=False)
         obj = json.loads(json_str)
-        return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
+        canonical = json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
+        canonical = canonical.replace('\\"', '\\u0022')
+        return canonical
     except:
-        return json.dumps(payload_dict, separators=(',', ':'), ensure_ascii=False).strip()
+        canonical = json.dumps(payload_dict, separators=(',', ':'), ensure_ascii=False).strip()
+        canonical = canonical.replace('\\"', '\\u0022')
+        return canonical
 
 
 def generate_lick_headers_and_body(payload_dict: Dict[str, Any]) -> tuple:
     """
-    Generate LICK HMAC-SHA256 authentication headers and canonical body.
+    Generate LICK HMAC-SHA256 authentication headers for a payload.
     
-    CRITICAL: Returns both headers AND the exact canonical body string to send.
-    The caller MUST send this exact string, not re-serialize the dict, otherwise
-    the signature won't match!
+    CRITICAL: The server will canonicalize the body we send, so we must:
+    1. Serialize payload to JSON (this is what we'll send as body)
+    2. Canonicalize that JSON to compute the signature
+    3. Send the ORIGINAL JSON (step 1), not the canonical (step 2)!
     
-    Algorithm (from Common.Fabric.Security.LickHmac.cs):
-    1. Canonicalize JSON payload (compact, no spaces)
-    2. Create message: canonical + "\n" + timestamp_milliseconds
-    3. HMAC-SHA256 with key (Base64-decoded preferred, fallback to UTF-8)
-    4. Return lowercase hex signature
+    Algorithm (from Common.Fabric.Security.LickHmac.cs and Program.cs middleware):
+    1. Serialize payload to JSON with compact format
+    2. Server receives this and canonicalizes it: canonical = LickHmac.Canonicalize(body)
+    3. Server creates message: canonical + "\n" + timestamp_milliseconds
+    4. Server computes HMAC-SHA256 with UTF-8 encoded key
+    5. Server compares with our signature
     
-    Returns: (headers_dict, canonical_body_string)
+    Returns: (headers_dict, original_body_string)
     """
+    original_body = json.dumps(payload_dict, separators=(',', ':'), ensure_ascii=False)
+    
     canonical = canonicalize_json(payload_dict)
     
     timestamp_ms = str(int(time.time() * 1000))
     
+    # Step 4: Create message and compute signature on the canonical
     message = canonical + "\n" + timestamp_ms
     
     key_bytes = LICK_HMAC_SECRET.encode('utf-8')
-    key_method = "utf8_encoded (forced to match server)"
     
     signature_bytes = hmac.new(key_bytes, message.encode('utf-8'), hashlib.sha256).digest()
     
     signature = signature_bytes.hex()
     
     print(f"\n[LICK DEBUG] Signature Generation:")
+    print(f"  Secret: {LICK_HMAC_SECRET}")
+    print(f"  Original body length: {len(original_body)} bytes")
     print(f"  Canonical body length: {len(canonical)} bytes")
-    print(f"  Canonical body preview: {canonical[:200]}...")
+    print(f"  Canonical preview: {canonical[:200]}...")
     print(f"  Timestamp (ms): {timestamp_ms}")
-    print(f"  Key method: {key_method}")
     print(f"  Key length: {len(key_bytes)} bytes")
     print(f"  Message length: {len(message)} bytes")
     print(f"  Signature (hex): {signature}")
@@ -81,7 +93,8 @@ def generate_lick_headers_and_body(payload_dict: Dict[str, Any]) -> tuple:
         "Content-Type": "application/json"
     }
     
-    return headers, canonical
+    # CRITICAL: Return ORIGINAL body, not canonical!
+    return headers, original_body
 
 
 def step1_check_or_create_recipient() -> Dict[str, Any]:
