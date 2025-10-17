@@ -1,10 +1,7 @@
 apiVersion: v2
 name: treasury
-description: KoreNet Treasury Management Module
+description: Treasury Module - Military-Grade Enterprise Integration
 type: application
 version: 7.7.7
 appVersion: "7.7.7"
-dependencies:
-  - name: common-fabric
-    version: "7.7.7"
-    repository: "file://../common-fabric"
+category: financial

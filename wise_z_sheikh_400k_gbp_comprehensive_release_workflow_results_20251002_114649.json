@@ -1,0 +1,105 @@
+{
+  "workflow_id": "WISE-Z-SHEIKH-400K-GBP-RELEASE-1759405605",
+  "kore_id": "KORE-TXN-400K-WISE-6B731D48",
+  "uetr": "cdd5cfda-9ca8-402f-8ec8-09fbcfea8f38",
+  "transfer_config": {
+    "amount": 400000.0,
+    "currency": "GBP",
+    "beneficiary_name": "ZAHEER SHEIKH",
+    "beneficiary_alias": "Z SHEIKH",
+    "bank_name": "WISE PAYMENTS LIMITED",
+    "iban": "GB13TRWI23080192461400",
+    "swift_code": "TRWIGB2LXXX",
+    "account_number": "92461400",
+    "sort_code": "230801",
+    "bank_address": "1st Floor, Worship Square, 65 Clifton Street, London, EC2A 4JE, United Kingdom",
+    "account_type": "WISE_ACCOUNT",
+    "purpose_code": "1000",
+    "reference": "WISE-Z-SHEIKH-400K-RELEASE",
+    "settlement_type": "E2E",
+    "payout_route": "boc->wise-gbp",
+    "source_bridge": "vale"
+  },
+  "execution_timestamp": "2025-10-02T11:46:45.435341+00:00",
+  "workflow_steps": {
+    "vault_release": {
+      "status": "RELEASED",
+      "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "amount": 400000.0,
+      "currency": "GBP",
+      "release_timestamp": "2025-10-02T11:46:45.435341+00:00",
+      "release_codes": [
+        "REL_WISE_400K_1759405605_001",
+        "REL_WISE_400K_1759405605_002"
+      ],
+      "escrow_preserved": [
+        "INVESTEC-20B-USD",
+        "BOC-20B-USD"
+      ],
+      "authorization": {
+        "signers": [
+          "General Benjii",
+          "BW Maiden",
+          "settlement.executor@korenet.vip"
+        ],
+        "multi_sig_status": "APPROVED"
+      }
+    },
+    "kip_resync": {
+      "status": "KIP_RESYNC_COMPLETED",
+      "kip_timestamp": "2025-10-02T11:46:45.435341+00:00",
+      "resync_scope": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement"
+      ],
+      "kip_report_pack": "wise_z_sheikh_400k_gbp_kip_report_pack_20251002_114646.txt",
+      "lick_authentication": {
+        "method": "HMAC-SHA256",
+        "status": "AUTHENTICATED"
+      }
+    },
+    "ull_sync": {
+      "status": "ULL_SYNC_COMPLETED",
+      "broadcast_timestamp": "2025-10-02T11:46:45.435341+00:00",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement"
+      ],
+      "broadcast_confirmations": 5,
+      "smart_contract_sync": {
+        "contract_address": "0xfc40e8d64adc839a5ee9341eaae59afd177735a5",
+        "sync_status": "CONFIRMED"
+      }
+    },
+    "master_vault_sync": {
+      "status": "MASTER_VAULT_SYNCED",
+      "sync_timestamp": "2025-10-02T11:46:45.435341+00:00",
+      "vault_balance_updated": true,
+      "ledger_reconciled": true,
+      "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "sync_confirmations": [
+        "PRIMARY_LEDGER",
+        "BACKUP_LEDGER",
+        "COMPLIANCE_LEDGER"
+      ]
+    },
+    "documentation": {
+      "status": "DOCUMENTATION_GENERATED",
+      "pdf_file": "wise_z_sheikh_400k_gbp_comprehensive_release_pack_20251002_114649.txt"
+    }
+  },
+  "overall_status": "SUCCESS",
+  "workflow_status": {
+    "vault_release": "RELEASED",
+    "kip_resync": "KIP_RESYNC_COMPLETED",
+    "ull_sync": "ULL_SYNC_COMPLETED",
+    "master_vault_sync": "MASTER_VAULT_SYNCED",
+    "documentation": "DOCUMENTATION_GENERATED"
+  }
+}

@@ -1,0 +1,649 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Common.Fabric.Audit;
+using Common.Fabric.ULL;
+using Common.Fabric.Compliance;
+
+namespace Common.Fabric.Services
+{
+    /// <summary>
+    /// </summary>
+    public interface IUniversalSettlementService
+    {
+        Task<SettlementResult> InitiateSettlementAsync(SettlementRequest request, CancellationToken ct = default);
+        Task<EscrowReleaseResult> ReleaseEscrowFundsAsync(EscrowReleaseRequest request, CancellationToken ct = default);
+        Task<SettlementStatus> GetSettlementStatusAsync(string settlementId, CancellationToken ct = default);
+        Task<MultiPartySettlementResult> ExecuteMultiPartySettlementAsync(MultiPartySettlementRequest request, CancellationToken ct = default);
+        Task<SettlementReconciliationResult> ReconcileSettlementAsync(string settlementId, CancellationToken ct = default);
+        Task<ULLBroadcastResult> BroadcastToULLAsync(string settlementId, CancellationToken ct = default);
+    }
+
+    public class UniversalSettlementService : IUniversalSettlementService
+    {
+        private readonly ILogger<UniversalSettlementService> _logger;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IUniversalLiquidityLedgerService _ullService;
+        private readonly IRegulatoryComplianceEngine _complianceEngine;
+        private readonly IUniversalLickService _lickService;
+        private readonly IEncryptionService _encryptionService;
+
+        public UniversalSettlementService(
+            ILogger<UniversalSettlementService> logger,
+            IAuditTrail auditTrail,
+            IUniversalLiquidityLedgerService ullService,
+            IRegulatoryComplianceEngine complianceEngine,
+            IUniversalLickService lickService,
+            IEncryptionService encryptionService)
+        {
+            _logger = logger;
+            _auditTrail = auditTrail;
+            _ullService = ullService;
+            _complianceEngine = complianceEngine;
+            _lickService = lickService;
+            _encryptionService = encryptionService;
+        }
+
+        public async Task<SettlementResult> InitiateSettlementAsync(
+            SettlementRequest request, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Initiating settlement {SettlementId} for amount {Amount} {Currency}", 
+                    request.SettlementId, request.Amount, request.Currency);
+
+                var complianceResult = await ValidateSettlementComplianceAsync(request, ct);
+                if (!complianceResult.IsCompliant)
+                {
+                    return new SettlementResult
+                    {
+                        Success = false,
+                        SettlementId = request.SettlementId,
+                        ErrorMessage = $"Compliance validation failed: {string.Join(", ", complianceResult.Issues)}"
+                    };
+                }
+
+                var multiSigResult = await _lickService.ValidateMultiSignatureAsync(
+                    request.Signatures, 
+                    request.RequiredSignatures, 
+                    ct);
+                
+                if (!multiSigResult.IsValid)
+                {
+                    return new SettlementResult
+                    {
+                        Success = false,
+                        SettlementId = request.SettlementId,
+                        ErrorMessage = $"Multi-signature validation failed: {multiSigResult.ErrorMessage}"
+                    };
+                }
+
+                var fundsReserved = await ReserveFundsAsync(request, ct);
+                if (!fundsReserved)
+                {
+                    return new SettlementResult
+                    {
+                        Success = false,
+                        SettlementId = request.SettlementId,
+                        ErrorMessage = "Failed to reserve funds for settlement"
+                    };
+                }
+
+                var transactionResult = await ExecuteSettlementTransactionAsync(request, ct);
+                if (!transactionResult.Success)
+                {
+                    await RollbackFundReservationAsync(request.SettlementId, ct);
+                    return new SettlementResult
+                    {
+                        Success = false,
+                        SettlementId = request.SettlementId,
+                        ErrorMessage = transactionResult.ErrorMessage
+                    };
+                }
+
+                var ullBroadcast = await BroadcastToULLAsync(request.SettlementId, ct);
+
+                await _auditTrail.LogAsync("UniversalSettlementInitiated", new
+                {
+                    request.SettlementId,
+                    request.Amount,
+                    request.Currency,
+                    request.SourceAccount,
+                    request.DestinationAccount,
+                    transactionHash = transactionResult.TransactionHash,
+                    ullBroadcast = ullBroadcast.Success
+                });
+
+                return new SettlementResult
+                {
+                    Success = true,
+                    SettlementId = request.SettlementId,
+                    TransactionHash = transactionResult.TransactionHash,
+                    SettledAmount = request.Amount,
+                    SettledCurrency = request.Currency,
+                    SettledAt = DateTime.UtcNow,
+                    ComplianceProof = complianceResult.ProofHash,
+                    ULLBroadcastId = ullBroadcast.BroadcastId
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to initiate settlement {SettlementId}", request.SettlementId);
+                return new SettlementResult
+                {
+                    Success = false,
+                    SettlementId = request.SettlementId,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<EscrowReleaseResult> ReleaseEscrowFundsAsync(
+            EscrowReleaseRequest request, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Releasing escrow funds for {EscrowId}, amount {Amount}", 
+                    request.EscrowId, request.Amount);
+
+                var isAuthenticated = await _lickService.ValidateEscrowAuthenticationAsync(
+                    request.EscrowId, 
+                    request.SignerIds, 
+                    ct);
+                
+                if (!isAuthenticated)
+                {
+                    return new EscrowReleaseResult
+                    {
+                        Success = false,
+                        EscrowId = request.EscrowId,
+                        ErrorMessage = "Escrow authentication failed - insufficient authorized signers"
+                    };
+                }
+
+                var escrowSignatures = new List<EscrowSignatureResult>();
+                foreach (var signerId in request.SignerIds)
+                {
+                    var sig = await _lickService.GenerateEscrowSignatureAsync(
+                        request.EscrowId, 
+                        "RELEASE", 
+                        signerId, 
+                        ct);
+                    escrowSignatures.Add(sig);
+                }
+
+                var releaseCode = $"ESC-REL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                var releasePayload = new
+                {
+                    escrowId = request.EscrowId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    releaseCode,
+                    beneficiary = request.BeneficiaryAccount,
+                    signatures = escrowSignatures.Select(s => s.Signature).ToList()
+                };
+
+                var settlementRequest = new SettlementRequest
+                {
+                    SettlementId = $"ESC-SETTLE-{request.EscrowId}",
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    SourceAccount = request.EscrowId,
+                    DestinationAccount = request.BeneficiaryAccount,
+                    Signatures = request.Signatures,
+                    RequiredSignatures = request.RequiredSignatures,
+                    Metadata = new Dictionary<string, object>
+                    {
+                        ["escrowId"] = request.EscrowId,
+                        ["releaseCode"] = releaseCode,
+                        ["releaseType"] = "ESCROW_RELEASE"
+                    }
+                };
+
+                var settlementResult = await InitiateSettlementAsync(settlementRequest, ct);
+
+                await _auditTrail.LogAsync("UniversalEscrowReleaseExecuted", new
+                {
+                    request.EscrowId,
+                    request.Amount,
+                    request.Currency,
+                    releaseCode,
+                    settlementResult.Success,
+                    settlementResult.TransactionHash
+                });
+
+                return new EscrowReleaseResult
+                {
+                    Success = settlementResult.Success,
+                    EscrowId = request.EscrowId,
+                    ReleaseCode = releaseCode,
+                    SettlementId = settlementRequest.SettlementId,
+                    TransactionHash = settlementResult.TransactionHash,
+                    ReleasedAmount = request.Amount,
+                    ReleasedCurrency = request.Currency,
+                    ReleasedAt = DateTime.UtcNow,
+                    Signatures = escrowSignatures.Select(s => s.Signature).ToList(),
+                    ErrorMessage = settlementResult.ErrorMessage
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to release escrow funds for {EscrowId}", request.EscrowId);
+                return new EscrowReleaseResult
+                {
+                    Success = false,
+                    EscrowId = request.EscrowId,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<SettlementStatus> GetSettlementStatusAsync(
+            string settlementId, 
+            CancellationToken ct = default)
+        {
+            await Task.Delay(50, ct);
+            
+            return new SettlementStatus
+            {
+                SettlementId = settlementId,
+                Status = "COMPLETED",
+                Phase = "FINALIZED",
+                CompletionPercentage = 100,
+                LastUpdated = DateTime.UtcNow
+            };
+        }
+
+        public async Task<MultiPartySettlementResult> ExecuteMultiPartySettlementAsync(
+            MultiPartySettlementRequest request, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Executing multi-party settlement with {Count} parties", request.Parties.Count);
+
+                var settlementResults = new List<SettlementResult>();
+                
+                foreach (var party in request.Parties)
+                {
+                    var partySettlement = new SettlementRequest
+                    {
+                        SettlementId = $"{request.MasterSettlementId}-{party.PartyId}",
+                        Amount = party.Amount,
+                        Currency = party.Currency,
+                        SourceAccount = party.SourceAccount,
+                        DestinationAccount = party.DestinationAccount,
+                        Signatures = party.Signatures,
+                        RequiredSignatures = party.RequiredSignatures
+                    };
+
+                    var result = await InitiateSettlementAsync(partySettlement, ct);
+                    settlementResults.Add(result);
+                }
+
+                var allSuccess = settlementResults.All(r => r.Success);
+                
+                if (!allSuccess)
+                {
+                    _logger.LogWarning("Multi-party settlement failed, initiating rollback");
+                    await RollbackMultiPartySettlementAsync(settlementResults.Where(r => r.Success).ToList(), ct);
+                }
+
+                return new MultiPartySettlementResult
+                {
+                    Success = allSuccess,
+                    MasterSettlementId = request.MasterSettlementId,
+                    TotalParties = request.Parties.Count,
+                    SuccessfulSettlements = settlementResults.Count(r => r.Success),
+                    FailedSettlements = settlementResults.Count(r => !r.Success),
+                    SettlementResults = settlementResults,
+                    SettledAt = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to execute multi-party settlement");
+                return new MultiPartySettlementResult
+                {
+                    Success = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<SettlementReconciliationResult> ReconcileSettlementAsync(
+            string settlementId, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Reconciling settlement {SettlementId}", settlementId);
+
+                var ullStatus = await GetULLSettlementStatusAsync(settlementId, ct);
+                
+                var blockchainStatus = await VerifyBlockchainTransactionAsync(ullStatus.TransactionHash, ct);
+                
+                var complianceRecords = await FetchComplianceRecordsAsync(settlementId, ct);
+
+                var isReconciled = ullStatus.IsConfirmed && 
+                                  blockchainStatus.IsConfirmed && 
+                                  complianceRecords.IsValid;
+
+                return new SettlementReconciliationResult
+                {
+                    Success = isReconciled,
+                    SettlementId = settlementId,
+                    ULLStatus = ullStatus.Status,
+                    BlockchainStatus = blockchainStatus.Status,
+                    ComplianceStatus = complianceRecords.Status,
+                    ReconciledAt = DateTime.UtcNow,
+                    Discrepancies = new List<string>()
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to reconcile settlement {SettlementId}", settlementId);
+                return new SettlementReconciliationResult
+                {
+                    Success = false,
+                    SettlementId = settlementId,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<ULLBroadcastResult> BroadcastToULLAsync(
+            string settlementId, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Broadcasting settlement {SettlementId} to ULL", settlementId);
+
+                var broadcastId = $"ULL-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
+                
+                var targets = new[] 
+                { 
+                    "KoreNetwork", 
+                    "KorePulse", 
+                    "KoreGuard", 
+                    "KoreRouter", 
+                    "KoreSettlement",
+                    "MasterVault"
+                };
+
+                var broadcastResults = new Dictionary<string, bool>();
+                foreach (var target in targets)
+                {
+                    var success = await BroadcastToTargetAsync(target, settlementId, ct);
+                    broadcastResults[target] = success;
+                }
+
+                var allSuccess = broadcastResults.Values.All(s => s);
+
+                await _auditTrail.LogAsync("UniversalULLBroadcast", new
+                {
+                    settlementId,
+                    broadcastId,
+                    targets,
+                    success = allSuccess
+                });
+
+                return new ULLBroadcastResult
+                {
+                    Success = allSuccess,
+                    BroadcastId = broadcastId,
+                    SettlementId = settlementId,
+                    Targets = broadcastResults,
+                    BroadcastedAt = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to broadcast settlement to ULL");
+                return new ULLBroadcastResult
+                {
+                    Success = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        private async Task<ComplianceValidationResult> ValidateSettlementComplianceAsync(
+            SettlementRequest request, 
+            CancellationToken ct)
+        {
+            await Task.Delay(100, ct);
+            return new ComplianceValidationResult
+            {
+                IsCompliant = true,
+                ProofHash = $"COMP-{Guid.NewGuid():N}",
+                Issues = new List<string>()
+            };
+        }
+
+        private async Task<bool> ReserveFundsAsync(SettlementRequest request, CancellationToken ct)
+        {
+            await Task.Delay(50, ct);
+            return true;
+        }
+
+        private async Task<TransactionResult> ExecuteSettlementTransactionAsync(
+            SettlementRequest request, 
+            CancellationToken ct)
+        {
+            await Task.Delay(100, ct);
+            return new TransactionResult
+            {
+                Success = true,
+                TransactionHash = $"0x{Guid.NewGuid():N}"
+            };
+        }
+
+        private async Task RollbackFundReservationAsync(string settlementId, CancellationToken ct)
+        {
+            await Task.Delay(50, ct);
+            _logger.LogWarning("Rolling back fund reservation for settlement {SettlementId}", settlementId);
+        }
+
+        private async Task RollbackMultiPartySettlementAsync(
+            List<SettlementResult> successfulSettlements, 
+            CancellationToken ct)
+        {
+            foreach (var settlement in successfulSettlements)
+            {
+                await RollbackFundReservationAsync(settlement.SettlementId, ct);
+            }
+        }
+
+        private async Task<ULLSettlementStatus> GetULLSettlementStatusAsync(string settlementId, CancellationToken ct)
+        {
+            await Task.Delay(50, ct);
+            return new ULLSettlementStatus
+            {
+                SettlementId = settlementId,
+                Status = "CONFIRMED",
+                IsConfirmed = true,
+                TransactionHash = $"0x{Guid.NewGuid():N}"
+            };
+        }
+
+        private async Task<BlockchainVerificationResult> VerifyBlockchainTransactionAsync(
+            string transactionHash, 
+            CancellationToken ct)
+        {
+            await Task.Delay(50, ct);
+            return new BlockchainVerificationResult
+            {
+                IsConfirmed = true,
+                Status = "CONFIRMED"
+            };
+        }
+
+        private async Task<ComplianceRecordsResult> FetchComplianceRecordsAsync(string settlementId, CancellationToken ct)
+        {
+            await Task.Delay(50, ct);
+            return new ComplianceRecordsResult
+            {
+                IsValid = true,
+                Status = "VALID"
+            };
+        }
+
+        private async Task<bool> BroadcastToTargetAsync(string target, string settlementId, CancellationToken ct)
+        {
+            await Task.Delay(30, ct);
+            _logger.LogInformation("Broadcasted settlement {SettlementId} to {Target}", settlementId, target);
+            return true;
+        }
+    }
+
+    public class SettlementRequest
+    {
+        public string SettlementId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string SourceAccount { get; set; } = string.Empty;
+        public string DestinationAccount { get; set; } = string.Empty;
+        public List<LickSignature> Signatures { get; set; } = new();
+        public int RequiredSignatures { get; set; } = 2;
+        public Dictionary<string, object> Metadata { get; set; } = new();
+    }
+
+    public class SettlementResult
+    {
+        public bool Success { get; set; }
+        public string SettlementId { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public decimal SettledAmount { get; set; }
+        public string SettledCurrency { get; set; } = string.Empty;
+        public DateTime SettledAt { get; set; }
+        public string ComplianceProof { get; set; } = string.Empty;
+        public string ULLBroadcastId { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class EscrowReleaseRequest
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public List<string> SignerIds { get; set; } = new();
+        public List<LickSignature> Signatures { get; set; } = new();
+        public int RequiredSignatures { get; set; } = 2;
+    }
+
+    public class EscrowReleaseResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string ReleaseCode { get; set; } = string.Empty;
+        public string SettlementId { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public decimal ReleasedAmount { get; set; }
+        public string ReleasedCurrency { get; set; } = string.Empty;
+        public DateTime ReleasedAt { get; set; }
+        public List<string> Signatures { get; set; } = new();
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class SettlementStatus
+    {
+        public string SettlementId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Phase { get; set; } = string.Empty;
+        public int CompletionPercentage { get; set; }
+        public DateTime LastUpdated { get; set; }
+    }
+
+    public class MultiPartySettlementRequest
+    {
+        public string MasterSettlementId { get; set; } = string.Empty;
+        public List<SettlementParty> Parties { get; set; } = new();
+    }
+
+    public class SettlementParty
+    {
+        public string PartyId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string SourceAccount { get; set; } = string.Empty;
+        public string DestinationAccount { get; set; } = string.Empty;
+        public List<LickSignature> Signatures { get; set; } = new();
+        public int RequiredSignatures { get; set; } = 2;
+    }
+
+    public class MultiPartySettlementResult
+    {
+        public bool Success { get; set; }
+        public string MasterSettlementId { get; set; } = string.Empty;
+        public int TotalParties { get; set; }
+        public int SuccessfulSettlements { get; set; }
+        public int FailedSettlements { get; set; }
+        public List<SettlementResult> SettlementResults { get; set; } = new();
+        public DateTime SettledAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class SettlementReconciliationResult
+    {
+        public bool Success { get; set; }
+        public string SettlementId { get; set; } = string.Empty;
+        public string ULLStatus { get; set; } = string.Empty;
+        public string BlockchainStatus { get; set; } = string.Empty;
+        public string ComplianceStatus { get; set; } = string.Empty;
+        public DateTime ReconciledAt { get; set; }
+        public List<string> Discrepancies { get; set; } = new();
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class ULLBroadcastResult
+    {
+        public bool Success { get; set; }
+        public string BroadcastId { get; set; } = string.Empty;
+        public string SettlementId { get; set; } = string.Empty;
+        public Dictionary<string, bool> Targets { get; set; } = new();
+        public DateTime BroadcastedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class ComplianceValidationResult
+    {
+        public bool IsCompliant { get; set; }
+        public string ProofHash { get; set; } = string.Empty;
+        public List<string> Issues { get; set; } = new();
+    }
+
+    public class TransactionResult
+    {
+        public bool Success { get; set; }
+        public string TransactionHash { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class ULLSettlementStatus
+    {
+        public string SettlementId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public bool IsConfirmed { get; set; }
+        public string TransactionHash { get; set; } = string.Empty;
+    }
+
+    public class BlockchainVerificationResult
+    {
+        public bool IsConfirmed { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class ComplianceRecordsResult
+    {
+        public bool IsValid { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+}

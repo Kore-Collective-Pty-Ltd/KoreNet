@@ -1,23 +1,25 @@
-FROM python:3.11-slim
-
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 WORKDIR /app
+EXPOSE 8080
+EXPOSE 50051
 
-RUN apt-get update && apt-get install -y \
-    gcc \
-    postgresql-client \
-    && rm -rf /var/lib/apt/lists/*
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+COPY ["PaymentReconciliation.Module/PaymentReconciliation.Module.csproj", "PaymentReconciliation.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+RUN dotnet restore "PaymentReconciliation.Module/PaymentReconciliation.Module.csproj"
+COPY . .
+WORKDIR "/src/PaymentReconciliation.Module"
+RUN dotnet build "PaymentReconciliation.Module.csproj" -c Release -o /app/build
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+FROM build AS publish
+RUN dotnet publish "PaymentReconciliation.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
-COPY src/ ./src/
-COPY scripts/ ./scripts/
-
-RUN mkdir -p logs
-
-ENV PYTHONUNBUFFERED=1
-ENV PYTHONPATH=/app/src
-
-EXPOSE 5000
-
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "4", "--timeout", "120", "--access-logfile", "-", "--error-logfile", "-", "src.app:app"]
+FROM base AS final
+WORKDIR /app
+COPY --from=publish /app/publish .
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ORCHESTRATION_LEVEL=Military
+ENV CATEGORY=financial
+ENTRYPOINT ["dotnet", "PaymentReconciliation.Module.dll"]

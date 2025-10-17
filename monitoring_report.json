@@ -1,0 +1,219 @@
+{
+  "report_type": "Stripe Webhook Monitoring Report",
+  "generated_at": "2025-10-12T07:21:44.584326",
+  "monitoring_enabled": true,
+  "environments": {
+    "sandbox": {
+      "total_health_checks": 1,
+      "latest_status": "unhealthy",
+      "metrics": {
+        "time_range_minutes": 60,
+        "total_samples": 5,
+        "metrics": {
+          "response_time_ms": {
+            "count": 1,
+            "min": 50.0,
+            "max": 50.0,
+            "avg": 50.0,
+            "latest": 50.0
+          },
+          "avg_response_time_ms": {
+            "count": 1,
+            "min": 50.0,
+            "max": 50.0,
+            "avg": 50.0,
+            "latest": 50.0
+          },
+          "availability_percent": {
+            "count": 1,
+            "min": 0.0,
+            "max": 0.0,
+            "avg": 0.0,
+            "latest": 0.0
+          },
+          "total_checks": {
+            "count": 1,
+            "min": 1.0,
+            "max": 1.0,
+            "avg": 1.0,
+            "latest": 1.0
+          },
+          "healthy_checks": {
+            "count": 1,
+            "min": 0.0,
+            "max": 0.0,
+            "avg": 0.0,
+            "latest": 0.0
+          }
+        }
+      }
+    },
+    "staging": {
+      "total_health_checks": 1,
+      "latest_status": "unhealthy",
+      "metrics": {
+        "time_range_minutes": 60,
+        "total_samples": 5,
+        "metrics": {
+          "response_time_ms": {
+            "count": 1,
+            "min": 26.0,
+            "max": 26.0,
+            "avg": 26.0,
+            "latest": 26.0
+          },
+          "avg_response_time_ms": {
+            "count": 1,
+            "min": 26.0,
+            "max": 26.0,
+            "avg": 26.0,
+            "latest": 26.0
+          },
+          "availability_percent": {
+            "count": 1,
+            "min": 0.0,
+            "max": 0.0,
+            "avg": 0.0,
+            "latest": 0.0
+          },
+          "total_checks": {
+            "count": 1,
+            "min": 1.0,
+            "max": 1.0,
+            "avg": 1.0,
+            "latest": 1.0
+          },
+          "healthy_checks": {
+            "count": 1,
+            "min": 0.0,
+            "max": 0.0,
+            "avg": 0.0,
+            "latest": 0.0
+          }
+        }
+      }
+    },
+    "production": {
+      "total_health_checks": 1,
+      "latest_status": "unhealthy",
+      "metrics": {
+        "time_range_minutes": 60,
+        "total_samples": 5,
+        "metrics": {
+          "response_time_ms": {
+            "count": 1,
+            "min": 177.0,
+            "max": 177.0,
+            "avg": 177.0,
+            "latest": 177.0
+          },
+          "avg_response_time_ms": {
+            "count": 1,
+            "min": 177.0,
+            "max": 177.0,
+            "avg": 177.0,
+            "latest": 177.0
+          },
+          "availability_percent": {
+            "count": 1,
+            "min": 0.0,
+            "max": 0.0,
+            "avg": 0.0,
+            "latest": 0.0
+          },
+          "total_checks": {
+            "count": 1,
+            "min": 1.0,
+            "max": 1.0,
+            "avg": 1.0,
+            "latest": 1.0
+          },
+          "healthy_checks": {
+            "count": 1,
+            "min": 0.0,
+            "max": 0.0,
+            "avg": 0.0,
+            "latest": 0.0
+          }
+        }
+      }
+    }
+  },
+  "alerts": {
+    "total": 2,
+    "active": 2,
+    "by_severity": {
+      "critical": 2,
+      "warning": 0,
+      "info": 0
+    },
+    "recent_alerts": [
+      {
+        "alert_id": "alert-production-error-rate-1760253704",
+        "severity": "critical",
+        "title": "High Error Rate in production",
+        "message": "Error rate (100.00%) exceeds threshold (5%)",
+        "environment": "production",
+        "triggered_at": "2025-10-12T07:21:44.173570",
+        "resolved_at": null,
+        "metadata": {
+          "error_rate": 100.0,
+          "threshold": 5
+        }
+      },
+      {
+        "alert_id": "alert-production-unhealthy-1760253704",
+        "severity": "critical",
+        "title": "Webhook Endpoint Unhealthy in production",
+        "message": "Health check failed for production environment",
+        "environment": "production",
+        "triggered_at": "2025-10-12T07:21:44.173727",
+        "resolved_at": null,
+        "metadata": {
+          "health_status": "unhealthy"
+        }
+      }
+    ]
+  },
+  "metrics_summary": {
+    "time_range_minutes": 60,
+    "total_samples": 15,
+    "metrics": {
+      "response_time_ms": {
+        "count": 3,
+        "min": 26.0,
+        "max": 177.0,
+        "avg": 84.33333333333333,
+        "latest": 177.0
+      },
+      "avg_response_time_ms": {
+        "count": 3,
+        "min": 26.0,
+        "max": 177.0,
+        "avg": 84.33333333333333,
+        "latest": 177.0
+      },
+      "availability_percent": {
+        "count": 3,
+        "min": 0.0,
+        "max": 0.0,
+        "avg": 0.0,
+        "latest": 0.0
+      },
+      "total_checks": {
+        "count": 3,
+        "min": 1.0,
+        "max": 1.0,
+        "avg": 1.0,
+        "latest": 1.0
+      },
+      "healthy_checks": {
+        "count": 3,
+        "min": 0.0,
+        "max": 0.0,
+        "avg": 0.0,
+        "latest": 0.0
+      }
+    }
+  }
+}
