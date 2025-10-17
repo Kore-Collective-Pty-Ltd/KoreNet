@@ -1,10 +1,10 @@
 {
-  "execution_timestamp": "2025-10-17T07:35:50.054543+00:00",
+  "execution_timestamp": "2025-10-17T07:56:30.424740+00:00",
   "total_payments": 12,
-  "successful_payments": 11,
-  "failed_payments": 1,
+  "successful_payments": 12,
+  "failed_payments": 0,
   "totals": {
-    "ZAR": "R 166,310,272.63",
+    "ZAR": "R 177,110,262.63",
     "USD": "$ 8,876,000.00"
   },
   "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -209,10 +209,22 @@
       "settlement_status": "pending_t0"
     },
     {
-      "status": "failed",
-      "reason": "missing_account_number",
+      "status": "completed",
       "payment_id": "VT-012-FOUCHE",
-      "beneficiary": "FOUCHE MOTORS"
+      "kore_id": "KORE-TXN-171025-012-ZA1-ZAR-7C467243",
+      "beneficiary": "FOUCHE MOTORS",
+      "amount": 10799990.0,
+      "currency": "ZAR",
+      "account": "62389128143",
+      "bank": "First National Bank",
+      "swift": "FIRNZAJJ",
+      "reference": "VanTonderTrust",
+      "timestamp": "2025-10-17T07:54:51.709928+00:00",
+      "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "source_account": "50023258486",
+      "mt103_generated": true,
+      "pdf_generated": false,
+      "settlement_status": "completed_t0"
     }
   ]
 }
