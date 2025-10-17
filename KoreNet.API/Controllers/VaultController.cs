@@ -28,6 +28,13 @@ namespace KoreNet.API.Controllers
             _deploymentConfigService = deploymentConfigService;
         }
 
+        [HttpGet("balance")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetDefaultBalance()
+        {
+            return Ok(new { balance = 0, vaultId = "default", message = "No vault specified" });
+        }
+
         [HttpGet("{vaultId}/balance")]
         public async Task<IActionResult> GetBalance(string vaultId)
         {
