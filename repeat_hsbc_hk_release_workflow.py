@@ -73,9 +73,17 @@ def repeat_hsbc_hk_payment_processing():
             "receiver_account": "747-215838-838",
             "receiver_name": "G'LAVIE ART CAPITAL LIMITED",
             "description": "16B USD Payment - Workflow Repeat"
+        },
+        {
+            "payment_id": f"HSBC_HK_15B_REPEAT_{timestamp}",
+            "amount": "USD 15,000,000,000.00",
+            "original_uetr": "A1B2C3D4-E5F6-7890-1234-56789ABCDEF0",
+            "new_uetr": f"{uuid.uuid4()}",
+            "receiver_account": "747-215838-838",
+            "receiver_name": "G'LAVIE ART CAPITAL LIMITED",
+            "description": "15B USD Payment - Workflow Repeat"
         }
     ]
-    
     return payments
 
 def apply_fresh_release_codes_to_payments(payments, release_codes):
@@ -146,6 +154,9 @@ def execute_hsbc_hk_release_workflow_repeat():
         }
     ]
     
+    # ...existing code...
+    import korenet_orchestration
+    korenet_orchestration.run_full_orchestration()
     return workflow_steps
 
 def main():

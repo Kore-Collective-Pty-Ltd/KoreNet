@@ -252,8 +252,15 @@ class Nedbank2_5MReleaseWorkflow:
     def generate_kip_report_pack(self) -> str:
         """Generate comprehensive KIP report pack using korecollective template"""
         return f"""
+<<<<<<< HEAD
                             NEDBANK 2.5M ZAR KIP REPORT PACK
                                KoreCollective Template
+=======
+================================================================================================
+                            NEDBANK 2.5M ZAR KIP REPORT PACK
+                               KoreCollective Template
+================================================================================================
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 
 SECTION 1: TRANSACTION CORE
 ------------------------------------------------------------------------------------------------
@@ -496,8 +503,15 @@ Confirmation Count: 12/12 CONFIRMED
 QR Verification Code:
 {self.kore_id}-{self.workflow_id[-8:]}
 
+<<<<<<< HEAD
                               END OF KIP REPORT PACK
                            Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC
+=======
+================================================================================================
+                              END OF KIP REPORT PACK
+                           Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC
+================================================================================================
+>>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
 """
 
     def generate_comprehensive_release_pdf(self) -> str:

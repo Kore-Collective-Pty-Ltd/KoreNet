@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forumpay
+  namespace: korenet-prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forumpay
+  template:
+    metadata:
+      labels:
+        app: forumpay
+    spec:
+      containers:
+      - name: forumpay
+        image: forumpay/api:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: FORUMPAY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: forumpay-secrets
+              key: api-key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: forumpay
+  namespace: korenet-prod
+spec:
+  selector:
+    app: forumpay
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: forumpay
+  namespace: korenet-prod
+spec:
+  rules:
+  - host: forumpay.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: forumpay
+            port:
+              number: 80
