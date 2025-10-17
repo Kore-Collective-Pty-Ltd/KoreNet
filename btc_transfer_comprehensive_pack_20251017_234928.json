@@ -1,0 +1,49 @@
+{
+  "title": "2500 BTC AI CRYPTO FUNDING TRANSFER - COMPREHENSIVE PACK",
+  "timestamp": "2025-10-17T23:49:28.042363+00:00",
+  "operator": "bryan@korechain.cloud",
+  "memo": "AI Crypto Funding \u2013 Infinite Power Systems",
+  "idempotency_key": "KORE",
+  "transfer_details": {
+    "transfer_id": "BTC-TRANSFER-20251017234928",
+    "blockchain_txid": "922b46b23e054650677651ca8404743ef1194136103c373c55f1792eb5c2ac72",
+    "transaction_ref": "BTC-AI-CRYPTO-20251017234915",
+    "amount": "2500.00000000 BTC",
+    "status": "PROCESSING",
+    "from_vault": "kore.ai@fidelity.com",
+    "to_recipient": "Sarah",
+    "to_address": "bc1q8edac237c6fa467fa30b3883c43777eb"
+  },
+  "rollback_registration": {
+    "dual_registration": true,
+    "primary_rollback_id": "3e63f9e2-5621-47f1-9e42-18a451985ee4",
+    "secondary_rollback_id": "b5567ac0-27f1-4a6c-a8a1-5120c3bbbfbd",
+    "rollback_timestamp": "Wednesday",
+    "forensic_segmentation": true
+  },
+  "sentinel_trace": {
+    "sentinel_trace_id": "d5d496e7-6ab7-4e8e-bfc8-7e2b73f78daf",
+    "trace_file": "sentinel_trace_20251017_234928.json"
+  },
+  "tranche_preparation": {
+    "recipient": "Luke",
+    "allocation_type": "AI Crypto Allocation",
+    "prepared_amount": 0.0,
+    "status": "PREPARED"
+  },
+  "compliance": {
+    "universal_lick_approved": true,
+    "ops_submitted": true,
+    "production_blockchain": true,
+    "kip_resync_completed": true
+  },
+  "documentation_components": [
+    "Transfer confirmation",
+    "Blockchain transaction proof",
+    "Dual rollback registration",
+    "Sentinel JSON trace",
+    "Tranche preparation record",
+    "LICK signature validation",
+    "KIP resync report"
+  ]
+}
