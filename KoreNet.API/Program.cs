@@ -773,8 +773,11 @@ app.Use(async (context, next) =>
             await context.Response.WriteAsync("LICK authentication failed");
             return;
         }
-        catch
+        catch (Exception ex)
         {
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "LICK authentication exception: {Message}", ex.Message);
+            logger.LogError("Exception StackTrace: {StackTrace}", ex.StackTrace);
             context.Response.StatusCode = 401;
             await context.Response.WriteAsync("LICK authentication error");
             return;
