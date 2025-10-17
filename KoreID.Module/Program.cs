@@ -1,24 +1,28 @@
 using KoreID.Module.Services;
 using Common.Fabric;
-using Fabric.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 
+// Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
-builder.Services.AddFabricData(builder.Configuration);
+
+// Add gRPC
 builder.Services.AddGrpc();
 
-builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(options =>
-{
-    options.ListenAnyIP(5005, listenOptions =>
-    {
-        listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
-    });
-});
+// Add controllers
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
-builder.Services.AddScoped<IdentityService>();
-builder.Services.AddScoped<KoreID.Module.Services.IDeploymentIntegrationService, KoreID.Module.Services.DeploymentIntegrationService>();
+// Add module services
+builder.Services.AddScoped<IKoreIDService, KoreIDService>();
+
+// Add OpenTelemetry
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
 
 
 // Military-Grade Security
@@ -27,8 +31,18 @@ builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, 
 
 var app = builder.Build();
 
-app.MapGrpcService<IdentityService>();
-app.MapGet("/", () => "KoreID Module - Identity & Authentication Service");
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KoreID.Module" }));
+// Configure HTTP pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+app.MapGrpcService<KoreIDGrpcService>();
+
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreID", version = "7.7.7" }));
 
 app.Run();
