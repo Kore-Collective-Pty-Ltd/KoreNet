@@ -6,7 +6,7 @@ using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreSettlement.Module.Services;
-using KoreSettlement.Module.Protos;
+using Kore.Settlement;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
