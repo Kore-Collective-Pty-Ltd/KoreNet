@@ -39,12 +39,23 @@ class PaymentsStub(object):
                 request_serializer=payments__pb2.ExecuteWiseGbpTransferRequest.SerializeToString,
                 response_deserializer=payments__pb2.ExecuteWiseGbpTransferResponse.FromString,
                 _registered_method=True)
+        self.ExecuteTreasuryTransfer = channel.unary_unary(
+                '/fabric.payments.v1.Payments/ExecuteTreasuryTransfer',
+                request_serializer=payments__pb2.ExecuteTreasuryTransferRequest.SerializeToString,
+                response_deserializer=payments__pb2.ExecuteTreasuryTransferResponse.FromString,
+                _registered_method=True)
 
 
 class PaymentsServicer(object):
     """Missing associated documentation comment in .proto file."""
 
     def ExecuteWiseGbpTransfer(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ExecuteTreasuryTransfer(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -57,6 +68,11 @@ def add_PaymentsServicer_to_server(servicer, server):
                     servicer.ExecuteWiseGbpTransfer,
                     request_deserializer=payments__pb2.ExecuteWiseGbpTransferRequest.FromString,
                     response_serializer=payments__pb2.ExecuteWiseGbpTransferResponse.SerializeToString,
+            ),
+            'ExecuteTreasuryTransfer': grpc.unary_unary_rpc_method_handler(
+                    servicer.ExecuteTreasuryTransfer,
+                    request_deserializer=payments__pb2.ExecuteTreasuryTransferRequest.FromString,
+                    response_serializer=payments__pb2.ExecuteTreasuryTransferResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -86,6 +102,33 @@ class Payments(object):
             '/fabric.payments.v1.Payments/ExecuteWiseGbpTransfer',
             payments__pb2.ExecuteWiseGbpTransferRequest.SerializeToString,
             payments__pb2.ExecuteWiseGbpTransferResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ExecuteTreasuryTransfer(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/fabric.payments.v1.Payments/ExecuteTreasuryTransfer',
+            payments__pb2.ExecuteTreasuryTransferRequest.SerializeToString,
+            payments__pb2.ExecuteTreasuryTransferResponse.FromString,
             options,
             channel_credentials,
             insecure,
