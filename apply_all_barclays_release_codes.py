@@ -137,6 +137,9 @@ def execute_barclays_vault_release_workflow():
         }
     ]
     
+    # ...existing code...
+    import korenet_orchestration
+    korenet_orchestration.run_full_orchestration()
     return workflow_steps
 
 def main():

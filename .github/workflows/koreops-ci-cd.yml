@@ -1,0 +1,45 @@
+name: koreops-ci-cd
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      on:
+      name: koreops-ci-cd
+      on:
+        push: {}
+        workflow_dispatch: {}
+
+        push: {}
+        workflow_dispatch: {}
+        run: npm ci
+      - name: Lint
+        run: npm run lint || true
+      - name: Run Tests
+        run: npm test --silent
+      - name: Build Docker Image
+        run: docker build -t registry.internal/koreops:${{ github.sha }} .
+      - name: Push Image
+        uses: docker/login-action@v2
+        with:
+          registry: registry.internal
+          username: ${{ secrets.DOCKER_USER }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      - name: Push
+        run: docker push registry.internal/koreops:${{ github.sha }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Kubeconfig
+        uses: azure/setup-kubectl@v3
+        with:
+          version: latest
+      - name: Deploy Helm
+        run: helm upgrade --install koreops ./helm-chart --set image.tag=${{ github.sha }}

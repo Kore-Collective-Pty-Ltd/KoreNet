@@ -1,0 +1,14 @@
+Name       Version ID                  Fix Versions
+---------- ------- ------------------- ------------
+fonttools  4.38.0  GHSA-6673-4983-2vx5 4.43.0
+pillow     9.5.0   PYSEC-2023-175      10.0.1
+pillow     9.5.0   PYSEC-2023-227      10.0.0
+pillow     9.5.0   GHSA-3f63-hfp8-52jq 10.2.0
+pillow     9.5.0   GHSA-j7hp-h8jx-5ppr 10.0.1
+pillow     9.5.0   GHSA-44wm-f244-xhp3 10.3.0
+pip        24.0    GHSA-4xh5-x5gv-qwph
+requests   2.31.0  GHSA-9wx4-h78v-vm56 2.32.0
+requests   2.31.0  GHSA-9hjg-9r4m-mvj7 2.32.4
+setuptools 40.6.2  PYSEC-2022-43012    65.5.1
+setuptools 40.6.2  PYSEC-2025-49       78.1.1
+urllib3    1.26.20 GHSA-pq67-6m6q-mj2v 2.5.0
