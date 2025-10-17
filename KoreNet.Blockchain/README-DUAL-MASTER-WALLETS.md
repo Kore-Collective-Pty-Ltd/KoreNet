@@ -50,6 +50,22 @@ npx hardhat run scripts/deploy-dual-master-wallets.js --network localhost
 npx hardhat run scripts/deploy-dual-master-wallets.js --network mainnet
 ```
 
+### Tron Mainnet Deployment
+```bash
+# Using Hardhat (may have compatibility issues)
+npm run deploy:dual-wallets:tron
+
+# Using Direct Tron API (recommended)
+npm run deploy:dual-wallets:tron-api
+```
+
+#### Tron Deployment Notes
+- Tron uses a different API structure than Ethereum-compatible networks
+- The `deploy:dual-wallets:tron-api` script uses direct HTTP calls to Tron's REST API
+- Production credentials are configured in KoreNet's appsettings.json
+- Contract addresses will be available after transaction confirmation on Tronscan
+- Minimum 1000 TRX balance recommended for contract deployments
+
 ### Deployment Output
 The deployment script will:
 1. Deploy Master Wallet #1 with 5B capacity
@@ -261,6 +277,12 @@ PRIVATE_KEY=your_private_key_without_0x
 
 # Etherscan verification
 ETHERSCAN_API_KEY=your_etherscan_api_key
+
+# Tron Deployment
+MASTER_WALLET_1_TRON_TX=...
+MASTER_WALLET_2_TRON_TX=...
+TRON_NETWORK=mainnet
+TRON_DEPLOYMENT_STATUS=completed
 ```
 
 ## File Structure
@@ -268,14 +290,16 @@ ETHERSCAN_API_KEY=your_etherscan_api_key
 ```
 KoreNet.Blockchain/
 ├── contracts/
-│   └── MasterWallet.sol              # Main contract
+│   └── MasterWallet.sol                    # Main contract
 ├── scripts/
-│   ├── deploy-dual-master-wallets.js # Deployment script
-│   ├── manage-dual-master-wallets.js # Management utilities
-│   └── test-dual-master-wallets.js   # Test suite
+│   ├── deploy-dual-master-wallets.js       # Deployment script
+│   ├── deploy-dual-master-wallets-tron.js  # Tron hardhat deployment
+│   ├── deploy-dual-master-wallets-tron-api.js # Tron API deployment
+│   ├── manage-dual-master-wallets.js       # Management utilities
+│   └── test-dual-master-wallets.js         # Test suite
 ├── server/services/
-│   └── WalletService.js              # Service integration
-└── README-DUAL-MASTER-WALLETS.md     # This documentation
+│   └── WalletService.js                    # Service integration
+└── README-DUAL-MASTER-WALLETS.md           # This documentation
 ```
 
 ## Support
