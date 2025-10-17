@@ -1482,7 +1482,7 @@ namespace KoreNet.API.Services
             var certificateNumber = $"CSB-{beneficiaryName.Replace(" ", "_").ToUpper()}-{bondId}";
             var issueDate = DateTime.UtcNow;
             var maturityDate = issueDate.AddYears(10);
-            var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+            var insurancePolicyId = Guid.NewGuid().ToString();
             var transferId = $"ABSA-{issueDate:yyyyMMdd}-{bondId[..8].ToUpper()}";
             var certificateHash = bondId.Replace("-", "")[..32];
             var absaVaultId = "12345678-1234-5678-9abc-123456789012";
@@ -1613,7 +1613,7 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
 
             string koreId;
 
-            koreId = _koreIdService.GenerateEntityKoreId();
+            koreId = Guid.NewGuid().ToString();
             var secureCode = certificateHash[..8].ToUpper();
             var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{bondAmount}|{currency}|{accountNumber}|{branchCode}|{swiftCode}|{insurancePolicyId}|{certificateHash}")));
@@ -1650,7 +1650,7 @@ Lookup: https://www.binance.com/
             var certificateNumber = $"CSB-{beneficiaryName.Replace(" ", "_").ToUpper()}-{bondId}";
             var issueDate = DateTime.UtcNow;
             var maturityDate = issueDate.AddYears(10);
-            var insurancePolicyId = _koreIdService.GenerateEntityKoreId();
+            var insurancePolicyId = Guid.NewGuid().ToString();
             var transferId = $"ABSA-{issueDate:yyyyMMdd}-{bondId[..8].ToUpper()}";
             var certificateHash = bondId.Replace("-", "")[..32];
             var absaVaultId = "12345678-1234-5678-9abc-123456789012";
@@ -1771,7 +1771,7 @@ This certificate serves as official documentation of a {bondAmount:C} {currency}
 **EXECUTION CONFIRMATION:** ✅ BOND ISSUED AND FUNDS TRANSFERRED
 **STATUS:** ACTIVE AND FULLY EXECUTED";
 
-            koreId = _koreIdService.GenerateEntityKoreId();
+            koreId = Guid.NewGuid().ToString();
             var secureCode = certificateHash[..8].ToUpper();
             var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{bondAmount}|{currency}|{accountNumber}|{branchCode}|{swiftCode}|{insurancePolicyId}|{certificateHash}")));
@@ -1808,7 +1808,7 @@ Lookup: https://www.binance.com/
             var certificateNumber = $"SUKUK-{beneficiaryName.Replace(" ", "_").ToUpper()}-{sukukId}";
             var issueDate = DateTime.UtcNow;
             var maturityDate = issueDate.AddYears(5);
-            var sukukPolicyId = _koreIdService.GenerateEntityKoreId();
+            var sukukPolicyId = Guid.NewGuid().ToString();
             var transferId = $"SUKUK-{issueDate:yyyyMMdd}-{sukukId[..8].ToUpper()}";
             var certificateHash = sukukId.Replace("-", "")[..32];
             var blockchainAddress = $"0x{sukukId.Replace("-", "")[..40]}";
@@ -1952,7 +1952,7 @@ This certificate represents a Sharia-compliant investment in {sukukAmount:C} {cu
             var certificateNumber = $"GC-{beneficiaryName.Replace(" ", "_").ToUpper()}-{certificateId}";
             var issueDate = DateTime.UtcNow;
             var maturityDate = issueDate.AddYears(50);
-            var goldPolicyId = _koreIdService.GenerateEntityKoreId();
+            var goldPolicyId = Guid.NewGuid().ToString();
             var blockchainAddress = $"0x{certificateId.Replace("-", "")[..40]}";
             var certificateHash = certificateId.Replace("-", "")[..32];
 
@@ -2044,7 +2044,7 @@ This certificate represents legal ownership of {goldAmount:N4} {goldUnit.ToUpper
             var certificateNumber = $"INF-{accountHolderName.Replace(" ", "_").ToUpper()}-{vaultId[..8]}";
             var issueDate = DateTime.UtcNow;
             var certificateHash = vaultId.Replace("-", "")[..32];
-            var infinityId = $"INF-{_koreIdService.GenerateEntityKoreId()}";
+            var infinityId = $"INF-{Guid.NewGuid().ToString()}";
 
             await _auditTrail.LogAsync("infinity_account_certificate_generated", new
             {

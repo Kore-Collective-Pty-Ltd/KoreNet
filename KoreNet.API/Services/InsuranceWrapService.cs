@@ -19,21 +19,18 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<InsuranceWrapService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
 
         public InsuranceWrapService(
             ILogger<InsuranceWrapService> logger, 
-            IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IAuditTrail auditTrail)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
         }
 
         public async Task<InsuranceWrapResult> TriggerSubrogationProcessAsync(SubrogationRequest request)
         {
-            var subrogationId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var subrogationId = Guid.NewGuid().ToString();
             
             await _auditTrail.LogAsync("InsuranceSubrogationTriggered", new 
             { 
