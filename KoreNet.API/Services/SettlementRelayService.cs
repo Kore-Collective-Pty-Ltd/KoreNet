@@ -245,10 +245,10 @@ namespace KoreNet.API.Services
 
                 return new SettlementStatus
                 {
-                    SettlementReference = settlementReference,
+                    // SettlementReference = settlementReference,
                     Status = "completed",
-                    LastUpdated = DateTime.UtcNow,
-                    Region = region
+                    // LastUpdated = DateTime.UtcNow,
+                    // Region = region
                 };
             }
             catch (Exception ex)

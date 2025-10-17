@@ -4,7 +4,7 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
-using KoreGuard.Module.Protos;
+// using KoreGuard.Module.Protos;
 
 namespace KoreNet.API.Controllers
 {
@@ -43,40 +43,32 @@ namespace KoreNet.API.Controllers
 
             var analysisRequest = new TransactionAnalysisRequest
             {
-                TransactionKoreId = request.TransferId,
-                Amount = (double)request.Amount,
+                TransactionId = request.TransferId,
+                Amount = request.Amount,
                 Currency = request.Currency,
-                UserKoreId = request.InitiatorKoreId,
-                CountryCode = "ZW",
-                Timestamp = DateTime.UtcNow.ToString("O")
+                AccountId = request.InitiatorKoreId,
+                TransactionDate = DateTime.UtcNow
             };
 
-            if (request.TransactionPatterns != null)
-            {
-                foreach (var pattern in request.TransactionPatterns)
-                {
-                    analysisRequest.TransactionPatterns.Add(pattern);
-                }
-            }
 
             var sniffSniffAnalysis = await _sniffSniffService.AnalyzeTransactionAsync(analysisRequest);
 
-            if (sniffSniffAnalysis.RequiresManualReview)
+            if (!sniffSniffAnalysis.IsValid || sniffSniffAnalysis.RiskScore > 0.7m)
             {
                 await _auditTrail.LogAsync("ZimbabweTransferBlocked", new
                 {
                     transferId = request.TransferId,
                     reason = "SniffSniff AI flagged for manual review",
-                    fraudScore = sniffSniffAnalysis.FraudScore,
-                    riskLevel = sniffSniffAnalysis.RiskLevel
+                    riskScore = sniffSniffAnalysis.RiskScore,
+                    analysis = sniffSniffAnalysis.Analysis
                 });
 
                 return BadRequest(new
                 {
                     success = false,
                     error = "Transaction blocked by SniffSniff AI - manual review required",
-                    fraudScore = sniffSniffAnalysis.FraudScore,
-                    riskLevel = sniffSniffAnalysis.RiskLevel
+                    riskScore = sniffSniffAnalysis.RiskScore,
+                    analysis = sniffSniffAnalysis.Analysis
                 });
             }
 
@@ -86,7 +78,7 @@ namespace KoreNet.API.Controllers
             {
                 transferId = request.TransferId,
                 result = result.Success,
-                sniffSniffScore = sniffSniffAnalysis.FraudScore
+                sniffSniffScore = sniffSniffAnalysis.RiskScore
             });
 
             return Ok(result);
@@ -105,26 +97,23 @@ namespace KoreNet.API.Controllers
 
             var analysisRequest = new TransactionAnalysisRequest
             {
-                TransactionKoreId = request.OperationId,
-                Amount = (double)request.Amount,
+                TransactionId = request.OperationId,
+                Amount = request.Amount,
                 Currency = request.Currency,
-                UserKoreId = request.InitiatorKoreId,
-                CountryCode = "ZW",
-                Timestamp = DateTime.UtcNow.ToString("O")
+                AccountId = request.InitiatorKoreId,
+                TransactionDate = DateTime.UtcNow
             };
 
-            analysisRequest.TransactionPatterns.Add("NOSTRO_OPERATION");
-            analysisRequest.TransactionPatterns.Add(request.OperationType);
 
             var sniffSniffAnalysis = await _sniffSniffService.AnalyzeTransactionAsync(analysisRequest);
 
-            if (sniffSniffAnalysis.FraudScore > 0.6)
+            if (sniffSniffAnalysis.RiskScore > 0.6m)
             {
                 return BadRequest(new
                 {
                     success = false,
                     error = "Nostro operation blocked by SniffSniff AI",
-                    fraudScore = sniffSniffAnalysis.FraudScore
+                    riskScore = sniffSniffAnalysis.RiskScore
                 });
             }
 
