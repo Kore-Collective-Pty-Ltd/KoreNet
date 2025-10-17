@@ -5050,7 +5050,7 @@ namespace KoreNet.API.Controllers
 
                 var transferId = _koreIdService.GenerateEntityKoreId();
 
-                var fnbTransferRequest = new Models.FnbFromVaultTransferRequest
+                var fnbTransferRequest = new FNBFromVaultTransferRequest
                 {
                     VaultId = fnbInstitutionalVaultId,
                     AccountId = "63143136273",
