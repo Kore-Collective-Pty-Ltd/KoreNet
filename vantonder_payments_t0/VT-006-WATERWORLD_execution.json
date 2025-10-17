@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "payment_id": "VT-006-WATERWORLD",
+  "kore_id": "KORE-TXN-VT-VT-006-WATERWORLD-20251017073546",
+  "beneficiary": "WATERWORLD PTY LTD",
+  "amount": 11900000.0,
+  "currency": "ZAR",
+  "account": "4084206181",
+  "bank": "ABSA",
+  "swift": "ABSAZAJJ",
+  "reference": "VanTonderTrust",
+  "timestamp": "2025-10-17T07:35:46.550063+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "mt103_generated": true,
+  "pdf_generated": false,
+  "settlement_status": "pending_t0"
+}
