@@ -114,14 +114,18 @@ class StripeWebhookInjector:
     def _create_webhook(self, api_key: str, url: str, events: List[str]) -> Optional[str]:
         """Create new Stripe webhook endpoint"""
         try:
+            data = {
+                "url": url,
+                "api_version": "2024-10-28.acacia"
+            }
+            data_tuples = [(k, v) for k, v in data.items()]
+            for event in events:
+                data_tuples.append(("enabled_events[]", event))
+            
             response = requests.post(
                 f"{self.stripe_api_base}/webhook_endpoints",
                 headers={"Authorization": f"Bearer {api_key}"},
-                data={
-                    "url": url,
-                    "enabled_events": events,
-                    "api_version": "2024-10-28.acacia"
-                },
+                data=data_tuples,
                 timeout=30
             )
             response.raise_for_status()
@@ -143,12 +147,14 @@ class StripeWebhookInjector:
     def _update_webhook(self, api_key: str, webhook_id: str, events: List[str]) -> Optional[str]:
         """Update existing Stripe webhook endpoint"""
         try:
+            data_tuples = []
+            for event in events:
+                data_tuples.append(("enabled_events[]", event))
+            
             response = requests.post(
                 f"{self.stripe_api_base}/webhook_endpoints/{webhook_id}",
                 headers={"Authorization": f"Bearer {api_key}"},
-                data={
-                    "enabled_events": events
-                },
+                data=data_tuples,
                 timeout=30
             )
             response.raise_for_status()

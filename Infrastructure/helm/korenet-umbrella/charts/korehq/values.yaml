@@ -95,6 +95,7 @@ env:
   - name: Orchestration__MaxConcurrent
     value: "10"
   - name: Orchestration__TimeoutSeconds
+    value: "300"
   - name: Monitoring__PrometheusEnabled
     value: "true"
   - name: Monitoring__MetricsPath
@@ -121,8 +122,6 @@ env:
     value: "3"
   - name: ConnectionStrings__RabbitMQ
     value: "amqp://korenet:korenet-prod-rabbitmq@korenet-rabbitmq:5672/"
-
-    value: "300"
 
 livenessProbe:
   httpGet:

@@ -1,0 +1,16 @@
+{
+  "account_number": "1051447178",
+  "bank_name": "Capitec Bank",
+  "balance": "900,000,000.00 ZAR",
+  "available_balance": "900,000,000.00 ZAR",
+  "fund_visibility": "visible",
+  "blanket_status": "lifted",
+  "screenshot_timestamp": "2025-09-27T17:08:25.924029Z",
+  "app_emulator": "capitec_mobile_banking",
+  "verification_status": "confirmed",
+  "recent_transactions": [
+    "R3B KIP Payment to Dixon Attorneys: -3,000,000,000.00 ZAR",
+    "R4B KIP Payment to BW Maiden: -4,000,000,000.00 ZAR",
+    "R5B KIP Payment to Dixon Attorneys: -5,000,000,000.00 ZAR"
+  ]
+}

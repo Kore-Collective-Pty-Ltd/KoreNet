@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 10M USD Equity Bank Uganda Transfer with MT199 Nudge and Force Credit
 Comprehensive implementation with full documentation pack generation

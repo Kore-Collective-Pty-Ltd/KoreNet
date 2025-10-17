@@ -1,0 +1,597 @@
+{
+  "execution_timestamp": "2025-09-27T23:47:18.076901",
+  "total_beneficiaries": 49,
+  "total_amount": 4383750000.0,
+  "successful_workflows": 0,
+  "failed_workflows": 49,
+  "workflow_results": [
+    {
+      "beneficiary": "Kuka Mining Logistics",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:40:17.406246",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dda90>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "MG Venture Capital (Pty) Ltd",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:40:17.408765",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786ddd10>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "MAL van der Walt Trust",
+      "vault_id": "absa-vault",
+      "start_time": "2025-09-27T23:40:17.408236",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/absa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786ddf90>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "JY Roux",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:40:17.409314",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dde50>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Kuka Mining Logistics",
+      "vault_id": "fnb-global-vault",
+      "start_time": "2025-09-27T23:40:17.407364",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-global-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786ddbd0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "BW Maiden",
+      "vault_id": "korenet-vault",
+      "start_time": "2025-09-27T23:40:17.405754",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/korenet-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7a8e52b0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "MAL van der Walt",
+      "vault_id": "absa-vault",
+      "start_time": "2025-09-27T23:40:17.406657",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/absa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dd810>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Kukabox West Africa",
+      "vault_id": "coris-bank-vault",
+      "start_time": "2025-09-27T23:40:17.407835",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/coris-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dd950>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "MPJ Grobler",
+      "vault_id": "capitec-vault",
+      "start_time": "2025-09-27T23:41:17.615177",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/capitec-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaab9d0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "DM Stevens",
+      "vault_id": "capitec-vault",
+      "start_time": "2025-09-27T23:41:17.614036",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/capitec-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dead0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "The Admin House (Pty) Ltd (E Joubert)",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:41:17.612061",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaaae90>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "RW Nhantsi",
+      "vault_id": "capitec-vault",
+      "start_time": "2025-09-27T23:41:17.614703",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/capitec-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaab750>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Grothink Capital (Pty) Ltd",
+      "vault_id": "capitec-business-vault",
+      "start_time": "2025-09-27T23:41:17.614408",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/capitec-business-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaabed0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "H Herman",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:41:17.614930",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaab610>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "B Snell",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:41:17.613668",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaab390>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "SVN Inc. Trust",
+      "vault_id": "absa-vault",
+      "start_time": "2025-09-27T23:41:17.615500",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/absa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaab890>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "MA Myburgh",
+      "vault_id": "nedbank-vault",
+      "start_time": "2025-09-27T23:42:17.638413",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/nedbank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaabd90>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "JSJ Labuschagne",
+      "vault_id": "absa-vault",
+      "start_time": "2025-09-27T23:42:17.726243",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/absa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dd590>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "L Lauw",
+      "vault_id": "standard-bank-vault",
+      "start_time": "2025-09-27T23:42:17.728069",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/standard-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dc7d0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "M Bergman",
+      "vault_id": "nedbank-vault",
+      "start_time": "2025-09-27T23:42:17.731389",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/nedbank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dc050>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "JH Diedericks",
+      "vault_id": "standard-bank-vault",
+      "start_time": "2025-09-27T23:42:17.682411",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/standard-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de990>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "MJ Yssel t/a Global Africa Entertainment",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:42:17.710292",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de850>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "MM Bruwer",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:42:17.728862",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dc690>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "JC Victor",
+      "vault_id": "capitec-vault",
+      "start_time": "2025-09-27T23:42:17.711888",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/capitec-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dd450>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "M Bergman Trust",
+      "vault_id": "bitcoin-wallet-vault",
+      "start_time": "2025-09-27T23:43:17.658427",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/bitcoin-wallet-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de5d0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Omni Fuel (Pty) Ltd",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:43:17.742397",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaabed0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "B2 Technologies (Pty) Ltd",
+      "vault_id": "capitec-business-vault",
+      "start_time": "2025-09-27T23:43:17.730820",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/capitec-business-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaabd90>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "MM Cloete",
+      "vault_id": "capitec-vault",
+      "start_time": "2025-09-27T23:43:17.740709",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/capitec-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaab390>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "M Janse van Vuuren",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:43:17.814334",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786ddbd0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "HO van der Merwe",
+      "vault_id": "discovery-bank-vault",
+      "start_time": "2025-09-27T23:43:17.815444",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/discovery-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dd590>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Z Botha",
+      "vault_id": "exodus-wallet-vault",
+      "start_time": "2025-09-27T23:43:17.785015",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/exodus-wallet-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaaae90>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Best Thought Training and Project 423 cc",
+      "vault_id": "absa-vault",
+      "start_time": "2025-09-27T23:43:17.814909",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/absa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dd1d0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Grid Petroleum (Pty) Ltd",
+      "vault_id": "absa-vault",
+      "start_time": "2025-09-27T23:44:17.761468",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/absa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de710>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "JG Neethling",
+      "vault_id": "standard-bank-vault",
+      "start_time": "2025-09-27T23:44:17.792234",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/standard-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de490>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "The Reference Point Mining (Pty) Ltd",
+      "vault_id": "absa-vault",
+      "start_time": "2025-09-27T23:44:17.790535",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/absa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dd950>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Sallas Film & TV (Pty) Ltd",
+      "vault_id": "capitec-business-vault",
+      "start_time": "2025-09-27T23:44:17.791822",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/capitec-business-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dead0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Amalgamated Chemicals Ltd",
+      "vault_id": "united-bank-for-africa-vault",
+      "start_time": "2025-09-27T23:44:17.888129",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/united-bank-for-africa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de0d0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "A Seymour-Smith",
+      "vault_id": "nedbank-vault",
+      "start_time": "2025-09-27T23:44:17.884815",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/nedbank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de350>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "T Warren",
+      "vault_id": "us-bank-vault",
+      "start_time": "2025-09-27T23:44:17.918217",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/us-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786dd6d0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "MW Sharpley",
+      "vault_id": "bank-of-windhoek-vault",
+      "start_time": "2025-09-27T23:44:17.887479",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/bank-of-windhoek-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786ddd10>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "DKLPM Trust Account",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:45:17.864868",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaaae90>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Reason18",
+      "vault_id": "absa-vault",
+      "start_time": "2025-09-27T23:45:17.895219",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/absa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaabed0>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "PL von Abo",
+      "vault_id": "standard-bank-vault",
+      "start_time": "2025-09-27T23:45:17.865702",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/standard-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaab390>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Rev Pieter Prozesky",
+      "vault_id": "standard-bank-vault",
+      "start_time": "2025-09-27T23:45:17.958317",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/standard-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de490>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Saffari Investment B",
+      "vault_id": "absa-vault",
+      "start_time": "2025-09-27T23:45:17.896924",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/absa-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaabc50>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "T Khan",
+      "vault_id": "standard-bank-vault",
+      "start_time": "2025-09-27T23:45:17.906356",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/standard-bank-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaab750>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "W Prozesky",
+      "vault_id": "fnb-vault",
+      "start_time": "2025-09-27T23:45:17.914232",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/fnb-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff7aaab890>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "Bitcoin Address",
+      "vault_id": "bitcoin-wallet-vault",
+      "start_time": "2025-09-27T23:45:17.991905",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/bitcoin-wallet-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de710>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    },
+    {
+      "beneficiary": "JA SMIT",
+      "vault_id": "capitec-vault",
+      "start_time": "2025-09-27T23:46:17.970324",
+      "steps": {
+        "fund_release": {
+          "success": false,
+          "error": "HTTPSConnectionPool(host='api.korenet.cloud', port=443): Max retries exceeded with url: /api/vault/capitec-vault/release-funds (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x7eff786de210>, 'Connection to api.korenet.cloud timed out. (connect timeout=60)'))"
+        }
+      },
+      "status": "FAILED_FUND_RELEASE"
+    }
+  ]
+}

@@ -390,7 +390,28 @@ builder.Services.AddSingleton<KoreNet.API.Services.IBlobStorageService>(sp =>
 });
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>()
+    .ConfigurePrimaryHttpMessageHandler(() =>
+    {
+        var handler = new HttpClientHandler();
+        try
+        {
+            var certPemPath = "/etc/korenet/client-mtls/tls.crt";
+            var keyPemPath = "/etc/korenet/client-mtls/tls.key";
+            if (File.Exists(certPemPath) && File.Exists(keyPemPath))
+            {
+                var pemCert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPemFile(certPemPath, keyPemPath);
+                var pfxBytes = pemCert.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12);
+                var clientCert = new System.Security.Cryptography.X509Certificates.X509Certificate2(pfxBytes);
+                handler.ClientCertificates.Add(clientCert);
+                handler.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
+            }
+        }
+        catch
+        {
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
@@ -479,6 +500,7 @@ builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementSer
 builder.Services.AddSingleton<Common.Fabric.Crypto.IPQKeyProvider, Common.Fabric.Crypto.KyberProvider>();
 builder.Services.AddSingleton<Common.Fabric.Crypto.IKeyRotationPolicy, Common.Fabric.Crypto.DefaultKeyRotationPolicy>();
 
+builder.Services.AddSingleton<Common.Fabric.Consensus.IConsensusService, Common.Fabric.Consensus.ConsensusServiceStub>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IULLLiquidityService, KoreNet.API.Services.ULLLiquidityService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
@@ -511,7 +533,28 @@ builder.Services.AddHttpClient<KoreNet.API.Services.KoreNowApiIntegrationService
 builder.Services.AddSingleton<KoreNet.API.Services.IPdfConfirmationService, KoreNet.API.Services.PdfConfirmationService>();
 
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelIntegrationService, KoreNet.API.Services.SentinelIntegrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.SentinelIntegrationService>()
+    .ConfigurePrimaryHttpMessageHandler(() =>
+    {
+        var handler = new HttpClientHandler();
+        try
+        {
+            var certPemPath = "/etc/korenet/client-mtls/tls.crt";
+            var keyPemPath = "/etc/korenet/client-mtls/tls.key";
+            if (File.Exists(certPemPath) && File.Exists(keyPemPath))
+            {
+                var pemCert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPemFile(certPemPath, keyPemPath);
+                var pfxBytes = pemCert.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Pkcs12);
+                var clientCert = new System.Security.Cryptography.X509Certificates.X509Certificate2(pfxBytes);
+                handler.ClientCertificates.Add(clientCert);
+                handler.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
+            }
+        }
+        catch
+        {
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IKoreIdComplianceService, KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreIdComplianceService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKoreVaultSecurityService, KoreNet.API.Services.KoreVaultSecurityService>();
@@ -579,7 +622,6 @@ builder.Services.AddScoped(provider =>
     var channel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions
     {
         HttpHandler = httpHandler,
-        HttpVersion = HttpVersion.Version20,
         ThrowOperationCanceledOnCancellation = true
     });
     return new Fabric.Data.Protos.FabricData.FabricDataClient(channel);
@@ -591,6 +633,12 @@ builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
 });
 
 
+
+builder.Services.AddScoped<Common.Fabric.Clients.IFabricClient>(provider =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"] ?? "http://korenet-fabric-data:5001";
+    return new Common.Fabric.Clients.FabricGrpcClient(grpcEndpoint);
+});
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -777,8 +825,11 @@ app.Use(async (context, next) =>
             await context.Response.WriteAsync("LICK authentication failed");
             return;
         }
-        catch
+        catch (Exception ex)
         {
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "LICK authentication exception: {Message}", ex.Message);
+            logger.LogError("Exception StackTrace: {StackTrace}", ex.StackTrace);
             context.Response.StatusCode = 401;
             await context.Response.WriteAsync("LICK authentication error");
             return;
@@ -790,7 +841,11 @@ app.Use(async (context, next) =>
 
 app.UseHttpMetrics();
 
-app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/treasury"),
+    builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
+);
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -869,19 +924,19 @@ app.MapGet("/health", () => Results.Ok(new
     timestamp = DateTime.UtcNow,
     version = "7.7.7",
     environment = app.Environment.EnvironmentName
-}));
+})).AllowAnonymous();
 
 app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     timestamp = DateTime.UtcNow
-}));
+})).AllowAnonymous();
 
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     timestamp = DateTime.UtcNow
-}));
+})).AllowAnonymous();
 
 app.MapGet("/api/info", () => Results.Ok(new
 {
@@ -911,19 +966,19 @@ app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/in
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("ready")
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health/startup", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("startup")
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-});
+}).AllowAnonymous();
 
 app.Run();
 

@@ -17,7 +17,6 @@ namespace KoreNet.API.Services
 
     public class BondManagementService : IBondManagementService
     {
-        private readonly IKoreIdService _koreIdService;
         private readonly IBinanceRegistryService _binanceRegistryService;
         private readonly ILloydsInsuranceService _lloydsInsuranceService;
         private readonly ICallableBondCertificateService _certificateService;
@@ -26,7 +25,6 @@ namespace KoreNet.API.Services
         private readonly ILogger<BondManagementService> _logger;
 
         public BondManagementService(
-            IKoreIdService koreIdService,
             IBinanceRegistryService binanceRegistryService,
             ILloydsInsuranceService lloydsInsuranceService,
             ICallableBondCertificateService certificateService,
@@ -34,7 +32,6 @@ namespace KoreNet.API.Services
             IAuditTrail auditTrail,
             ILogger<BondManagementService> logger)
         {
-            _koreIdService = koreIdService;
             _binanceRegistryService = binanceRegistryService;
             _lloydsInsuranceService = lloydsInsuranceService;
             _certificateService = certificateService;
@@ -47,8 +44,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var bondId = _koreIdService.GenerateEntityKoreId();
-                var vaultId = _koreIdService.GenerateEntityKoreId();
+                var bondId = Guid.NewGuid().ToString();
+                var vaultId = Guid.NewGuid().ToString();
 
                 var complianceValid = await ValidateComplianceAsync(bondId, "South Africa");
                 if (!complianceValid)
@@ -99,9 +96,9 @@ namespace KoreNet.API.Services
                     LloydsInsurance = lloydsInsurance
                 };
 
-                var certificateContent = await _certificateService.GenerateLWDixonFormatCertificateAsync(
+                var certificateResult = await _certificateService.GenerateLWDixonFormatCertificateAsync(
                     bondId, request.BondAmount, request.Currency, request.BeneficiaryName,
-                    "South African Banking System", "TBD", "TBD");
+                    "South African Banking System", "TBD", "TBD", "SBZAZAJJ");
 
                 await _auditTrail.LogAsync("callable_surety_bond_created", new
                 {
@@ -123,7 +120,7 @@ namespace KoreNet.API.Services
                     Success = true,
                     BondId = bondId,
                     VaultId = vaultId,
-                    CertificateContent = certificateContent,
+                    CertificateContent = certificateResult.CertificateDocument ?? "",
                     BinanceRegistry = binanceRegistry,
                     LloydsInsurance = lloydsInsurance,
                     DrawdownSchedule = request.DrawdownSchedule
@@ -144,8 +141,8 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var bondId = _koreIdService.GenerateEntityKoreId();
-                var vaultId = _koreIdService.GenerateEntityKoreId();
+                var bondId = Guid.NewGuid().ToString();
+                var vaultId = Guid.NewGuid().ToString();
 
                 var complianceValid = await ValidateComplianceAsync(bondId, "South Africa");
                 if (!complianceValid)
@@ -259,7 +256,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var resolutionId = _koreIdService.GenerateEntityKoreId();
+                var resolutionId = Guid.NewGuid().ToString();
                 
                 var resolution = new AssayerResolution
                 {

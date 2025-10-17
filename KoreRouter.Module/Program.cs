@@ -1,19 +1,48 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Common.Fabric.Services;
+using KoreRouter.Module.Services;
+using Common.Fabric;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
+// Add Common Fabric services
+builder.Services.AddCommonFabric(builder.Configuration);
+
+// Add gRPC
 builder.Services.AddGrpc();
-builder.Services.AddScoped<IKoreIdService, KoreIdService>();
-builder.Services.AddLogging();
+
+// Add controllers
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// Add module services
+builder.Services.AddScoped<IKoreRouterService, KoreRouterService>();
+
+// Add OpenTelemetry
+builder.Services.AddOpenTelemetry()
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter());
+
+
+// Military-Grade Security
+builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
+builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
 
 var app = builder.Build();
 
-var logger = app.Services.GetRequiredService<ILogger<Program>>();
-logger.LogInformation("KoreRouter Module starting...");
+// Configure HTTP pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
-app.MapGet("/health", () => "Healthy");
+app.UseHttpsRedirection();
+app.UseAuthorization();
+app.MapControllers();
+app.MapGrpcService<KoreRouterGrpcService>();
 
-await app.RunAsync();
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreRouter", version = "7.7.7" }));
+
+app.Run();

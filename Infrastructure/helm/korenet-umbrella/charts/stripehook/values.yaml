@@ -200,8 +200,6 @@ secretRefs:
 
   - korenet-secrets
 
-  - stripehook-secrets
-
 
 
 livenessProbe:

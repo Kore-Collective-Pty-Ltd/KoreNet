@@ -1,0 +1,95 @@
+{
+  "beneficiaries": [
+    {
+      "transaction_id": "AWANPROP-1B-20250917020640",
+      "uetr": "619A31C9-44A3-47D3-9421-18E68BFA5146",
+      "beneficiary_name": "AWAN PROPERTY INVESTMENTS",
+      "account_number": "63099748130",
+      "amount": 1000000000.00,
+      "currency": "ZAR",
+      "bank_name": "FIRST NATIONAL BANK",
+      "swift": "FIRNZAJJ",
+      "kore_id": "KORE-AWANPROP-1B-20250917",
+      "trn": "TRN-AWANPROP-1B-20250917",
+      "reference": "AWAN PROPERTY 1B ZAR INVESTMENT"
+    }
+  ],
+  "status": "COMPLETED_SUCCESS",
+  "settlement_mode": "T+0_IMMEDIATE",
+  "execution_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+  "vault_id": "awanprop-1b-vault-001",
+  "vault_source": "AWAN_PROPERTY_VAULT",
+  "vault_information": {
+    "vault_id": "awanprop-1b-vault-001",
+    "vault_local_bank_id": "250655",
+    "vault_aba_routing": "N/A",
+    "vault_swift_code": "FIRNZAJJ",
+    "vault_branch_code": "250655",
+    "bank_name": "First National Bank",
+    "certificate_type": "PROPERTY_INVESTMENT_VAULT",
+    "status": "ACTIVE",
+    "balance_before": "ZAR 2,000,000,000.00",
+    "balance_after": "ZAR 1,000,000,000.00",
+    "balance_hash": "awanprop_balance_hash_1b_20250917",
+    "certificate_reference": "FNB-CERT-AWANPROP-1B",
+    "certificate_hash": "cert_hash_awanprop_1b"
+  },
+  "settlement_details": {
+    "ledger_area": "INVESTMENT_ACCOUNT",
+    "bank_system": "FNB_CORE_BANKING",
+    "location_code": "250655",
+    "internal_reference": "FNB-INT-AWANPROP-1B",
+    "settlement_reference": "SETT-AWANPROP-1B",
+    "correspondent_bank": "STANDARD_BANK_SA",
+    "clearing_reference": "CLR-AWANPROP-1B",
+    "bank_trace_id": "FNB-TRACE-AWANPROP-1B"
+  },
+  "ledger_information": {
+    "last_entry_hash": "ledger_hash_awanprop_1b_entry_5",
+    "verification_status": "VERIFIED",
+    "entries_count": "5",
+    "verification_timestamp": "2025-09-17T02:06:40.000000+00:00Z"
+  },
+  "compliance_information": {
+    "aml_reference": "AML-REF-AWANPROP-1B",
+    "kyc_certificate_id": "KYC-CERT-AWANPROP-1B",
+    "sanctions_reference": "SANC-AWANPROP-1B",
+    "compliance_officer": "General Benjii",
+    "approval_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "certificate_hash": "compliance_hash_awanprop_1b"
+  },
+  "blockchain_anchoring": {
+    "anchor_hash": "blockchain_anchor_awanprop_1b_20250917",
+    "transaction_hash": "tx_hash_awanprop_1b"
+  },
+  "lloyds_wrap_information": {
+    "policy_number": "LLOYDS-AWANPROP-1B",
+    "secure_code": "SEC-AWAN-1B",
+    "policy_type": "PROPERTY_INVESTMENT_WRAP",
+    "status": "ACTIVE",
+    "verification_code": "VER-AWAN-1B"
+  },
+  "artifacts": {
+    "mt103": "SWIFT MT103 message for Awan Property 1B ZAR investment",
+    "pacs008": "PACS.008 ISO 20022 message for Awan Property transfer",
+    "pacs002_ack": "PACS.002 acknowledgment for Awan Property transfer",
+    "mt910_credit_advice": "MT910 credit advice for Awan Property FNB account",
+    "vault_certificates": "FNB property investment vault certificate for Awan Property",
+    "notifications_table": "System notifications for Awan Property 1B ZAR investment",
+    "ledgers_originator": "Originator ledger entries with hashes for Awan Property transfer",
+    "ledgers_receiver": "FNB receiver ledger entries with verification hashes",
+    "compliance_aml_kyc": "AML/KYC compliance documentation for Awan Property",
+    "release_codes": "Release codes and approval documentation for property investment",
+    "deposit_slip": "FNB deposit slip for Awan Property investment account",
+    "payment_confirmation": "Payment confirmation for Awan Property 1B ZAR",
+    "deep_ledger_traces_L3_L5": "Deep ledger traces L3-L5 for Awan Property transfer",
+    "hummingbird_sniff_traces_L1_L6": "Hummingbird and SniffSniff traces L1-L6",
+    "downstream_trace": "Downstream trace analysis for Awan Property transfer",
+    "lloyds_wrap": "Lloyd's wrap policy copy for Awan Property transfer",
+    "notarisation_lick_benji_bw": "Digital notarisation by LICK + Benjii for Awan Property",
+    "korechain_ull_anchor": "KoreChain ULL blockchain anchor for Awan Property transfer"
+  },
+  "ull_sync": "SYNCHRONIZED",
+  "investec_excluded": false,
+  "beneficiary_count": 1
+}
