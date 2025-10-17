@@ -149,12 +149,72 @@ CREATE TABLE IF NOT EXISTS "TreasuryPidCodes" (
     "CreatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS "TreasuryRecipients" (
+    "RecipientId" VARCHAR(50) PRIMARY KEY,
+    "RecipientCode" VARCHAR(50) NOT NULL,
+    "RecipientType" VARCHAR(100) NOT NULL,
+    "Name" VARCHAR(200) NOT NULL,
+    "ExternalReference" VARCHAR(200) NOT NULL,
+    "Provider" VARCHAR(100) NULL,
+    "AccountIdentifier" VARCHAR(200) NULL,
+    "Notes" VARCHAR(1000) NULL,
+    "KycStatus" VARCHAR(50) NOT NULL DEFAULT 'pending',
+    "Status" VARCHAR(50) NOT NULL DEFAULT 'active',
+    "Metadata" TEXT NULL,
+    "CreatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    "UpdatedAt" TIMESTAMPTZ NULL,
+    "CreatedBy" VARCHAR(100) NULL
+);
+
+CREATE TABLE IF NOT EXISTS "TreasuryReservations" (
+    "ReservationId" VARCHAR(50) PRIMARY KEY,
+    "VaultId" VARCHAR(50) NOT NULL,
+    "Amount" DECIMAL(18,2) NOT NULL,
+    "Currency" VARCHAR(10) NOT NULL,
+    "Status" VARCHAR(50) NOT NULL DEFAULT 'pending',
+    "Purpose" VARCHAR(200) NOT NULL,
+    "Reference" VARCHAR(100) NULL,
+    "Metadata" TEXT NULL,
+    "CreatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    "ReservedAt" TIMESTAMPTZ NULL,
+    "CompletedAt" TIMESTAMPTZ NULL,
+    "InitiatedBy" VARCHAR(100) NULL
+);
+
+CREATE TABLE IF NOT EXISTS "TreasuryTransfers" (
+    "TransferId" VARCHAR(50) PRIMARY KEY,
+    "FromVaultId" VARCHAR(50) NOT NULL,
+    "ToRecipientCode" VARCHAR(50) NOT NULL,
+    "ReservationId" VARCHAR(50) NULL,
+    "Amount" DECIMAL(18,2) NOT NULL,
+    "Currency" VARCHAR(10) NOT NULL,
+    "TransferType" VARCHAR(50) NOT NULL,
+    "Status" VARCHAR(50) NOT NULL DEFAULT 'processing',
+    "Provider" VARCHAR(100) NULL,
+    "Method" VARCHAR(100) NULL,
+    "DestinationDetails" TEXT NULL,
+    "Metadata" TEXT NULL,
+    "ProviderReference" VARCHAR(200) NULL,
+    "ErrorMessage" VARCHAR(1000) NULL,
+    "WebhookUrl" VARCHAR(200) NULL,
+    "CreatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    "CompletedAt" TIMESTAMPTZ NULL,
+    "InitiatedBy" VARCHAR(100) NULL
+);
+
 CREATE INDEX IF NOT EXISTS "IX_Vaults_KoreId" ON "Vaults"("KoreId");
 CREATE INDEX IF NOT EXISTS "IX_BankAccountPairings_KoreId" ON "BankAccountPairings"("KoreId");
 CREATE INDEX IF NOT EXISTS "IX_BankAccountPairings_VaultKoreId" ON "BankAccountPairings"("VaultKoreId");
 CREATE INDEX IF NOT EXISTS "IX_Identities_KoreId" ON "Identities"("KoreId");
 CREATE INDEX IF NOT EXISTS "IX_BankAccountPairings_VaultId" ON "BankAccountPairings"("VaultId");
 CREATE INDEX IF NOT EXISTS "IX_ULLSnapshots_Timestamp" ON "ULLSnapshots"("Timestamp");
+CREATE INDEX IF NOT EXISTS "IX_TreasuryRecipients_RecipientCode" ON "TreasuryRecipients"("RecipientCode");
+CREATE INDEX IF NOT EXISTS "IX_TreasuryRecipients_ExternalReference" ON "TreasuryRecipients"("ExternalReference");
+CREATE INDEX IF NOT EXISTS "IX_TreasuryReservations_VaultId" ON "TreasuryReservations"("VaultId");
+CREATE INDEX IF NOT EXISTS "IX_TreasuryReservations_Status" ON "TreasuryReservations"("Status");
+CREATE INDEX IF NOT EXISTS "IX_TreasuryTransfers_ReservationId" ON "TreasuryTransfers"("ReservationId");
+CREATE INDEX IF NOT EXISTS "IX_TreasuryTransfers_ToRecipientCode" ON "TreasuryTransfers"("ToRecipientCode");
+CREATE INDEX IF NOT EXISTS "IX_TreasuryTransfers_Status" ON "TreasuryTransfers"("Status");
 
 INSERT INTO "KoreCurrencies" ("CurrencyCode", "CurrencyName", "ExchangeRate", "IsActive")
 VALUES 
