@@ -1,0 +1,43 @@
+{
+  "execution_method": "gRPC Fabric Production",
+  "execution_timestamp": "2025-10-05T16:22:00.193445",
+  "payment_details": {
+    "amount": 19000000.0,
+    "currency": "USD",
+    "sender": {
+      "vault": "1560706447",
+      "bank": "Capitec Bank",
+      "swift": "CABLZAJJ"
+    },
+    "beneficiary": {
+      "name": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+      "account": "3708501517102",
+      "iban": "AE100340003708501517102",
+      "bank": "Emirates Islamic Bank (P.J.S.C)",
+      "location": "Dubai",
+      "swift": "MEBLAEADXXX"
+    }
+  },
+  "execution_result": {
+    "kore_id": "KORE-TXN-20251005162150-BC5032BA",
+    "amount": 19000000.0,
+    "currency": "USD",
+    "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "bank": "Emirates Islamic Bank (P.J.S.C)",
+    "status": "error",
+    "return_code": 1,
+    "output": null,
+    "error": "Failed to dial target host \"fabric.korenet.com:443\": context deadline exceeded\n",
+    "timestamp": "2025-10-05T16:22:00.193350",
+    "mode": "PRODUCTION",
+    "settlement": "T+0"
+  },
+  "production_mode": true,
+  "settlement_type": "T+0",
+  "corrections_applied": [
+    "Bank name corrected to Emirates Islamic Bank (P.J.S.C)",
+    "Disabled auto-processing (auto_approval, auto_clearing, auto_finalization set to False)",
+    "Enabled production mode",
+    "Enabled settlement-first process"
+  ]
+}
