@@ -786,7 +786,10 @@ app.Use(async (context, next) =>
 
 app.UseHttpMetrics();
 
-app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/health"),
+    builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
+);
 
 app.UseAuthentication();
 app.UseAuthorization();
