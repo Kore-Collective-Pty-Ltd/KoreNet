@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "payment_id": "VT-009-EPIPHANY",
+  "kore_id": "KORE-TXN-VT-VT-009-EPIPHANY-20251017073548",
+  "beneficiary": "E-PIPHANY",
+  "amount": 7000000.0,
+  "currency": "ZAR",
+  "account": "62870381961",
+  "bank": "First National Bank",
+  "swift": "FIRNZAJJ",
+  "reference": "VanTonderTrust",
+  "timestamp": "2025-10-17T07:35:48.052054+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "mt103_generated": true,
+  "pdf_generated": false,
+  "settlement_status": "pending_t0"
+}
