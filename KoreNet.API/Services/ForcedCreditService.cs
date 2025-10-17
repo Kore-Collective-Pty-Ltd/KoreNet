@@ -11,18 +11,15 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly ILogger<ForcedCreditService> _logger;
-        private readonly IKoreIdService _koreIdService;
 
         public ForcedCreditService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
-            ILogger<ForcedCreditService> logger,
-            IKoreIdService koreIdService)
+            ILogger<ForcedCreditService> logger)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _logger = logger;
-            _koreIdService = koreIdService;
         }
 
         public async Task<ForcedCreditResult> ExecuteForcedCreditAsync(ForcedCreditRequest request)
@@ -98,7 +95,7 @@ namespace KoreNet.API.Services
                 Currency = request.Currency,
                 Reason = request.Reason,
                 RegulatoryAuthCode = request.RegulatoryAuthorizationCode,
-                ExecutionReference = $"EMERGENCY_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..8]}",
+                ExecutionReference = $"EMERGENCY_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}",
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
@@ -187,7 +184,7 @@ namespace KoreNet.API.Services
 
             return new ExecutionResult
             {
-                Reference = $"FC_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{_koreIdService.GenerateTransactionKoreId()[..8]}",
+                Reference = $"FC_{request.Priority}_{DateTime.UtcNow:yyyyMMdd}_{Guid.NewGuid().ToString()[..8]}",
                 Status = "SETTLED",
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
