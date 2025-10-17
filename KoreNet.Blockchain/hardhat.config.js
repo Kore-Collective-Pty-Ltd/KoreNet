@@ -49,6 +49,24 @@ module.exports = {
       url: process.env.SEPOLIA_RPC_URL || "https://sepolia.infura.io/v3/YOUR-API-KEY",
       accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
       chainId: 11155111,
+    },
+    tron: {
+      url: process.env.TRON_RPC_URL || "https://api.trongrid.io",
+      accounts: process.env.TRON_PRIVATE_KEY ? [process.env.TRON_PRIVATE_KEY] : [],
+      chainId: 728126428,
+      gasPrice: 420000000000,
+      headers: {
+        "TRON-PRO-API-KEY": process.env.TRON_API_KEY || ""
+      }
+    },
+    "tron-shasta": {
+      url: process.env.TRON_SHASTA_RPC_URL || "https://api.shasta.trongrid.io",
+      accounts: process.env.TRON_PRIVATE_KEY ? [process.env.TRON_PRIVATE_KEY] : [],
+      chainId: 2494104990,
+      gasPrice: 420000000000,
+      headers: {
+        "TRON-PRO-API-KEY": process.env.TRON_API_KEY || ""
+      }
     }
   },
   etherscan: {
