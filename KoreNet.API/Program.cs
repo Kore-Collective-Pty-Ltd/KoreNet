@@ -865,19 +865,19 @@ app.MapGet("/health", () => Results.Ok(new
     timestamp = DateTime.UtcNow,
     version = "7.7.7",
     environment = app.Environment.EnvironmentName
-}));
+})).AllowAnonymous();
 
 app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     timestamp = DateTime.UtcNow
-}));
+})).AllowAnonymous();
 
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     timestamp = DateTime.UtcNow
-}));
+})).AllowAnonymous();
 
 app.MapGet("/api/info", () => Results.Ok(new
 {
@@ -907,19 +907,19 @@ app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/in
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("ready")
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health/startup", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("startup")
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-});
+}).AllowAnonymous();
 
 app.Run();
 
