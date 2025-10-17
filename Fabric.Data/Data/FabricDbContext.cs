@@ -134,6 +134,7 @@ namespace Fabric.Data.Data
                     "WeeklyLimit <= 10000000 AND DailyLimit <= 2000000"));
             model.Entity<ULLSnapshotEntity>(b =>
             {
+                b.HasKey(e => e.Id);
                 b.Property(p => p.UllValue).HasPrecision(38, 18);
                 b.Property(p => p.Aggregated).HasPrecision(38, 18);
             });
