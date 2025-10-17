@@ -1,0 +1,31 @@
+================================================================================
+2500 BTC TRANSFER AUTHORIZATION - KORE.SAI TO SARAH FIDELITY CRYPTO
+================================================================================
+
+Transfer ID: BTC-TRANSFER-20251017225639
+Blockchain TX ID: 083a9e5d4da8fc25352f4e80ea9fc957ee26b12206cf311878c9a849e1cab282
+Amount: 2500.00000000 BTC
+Status: PROCESSING
+
+SOURCE:
+  Vault: kore.sai@fidelity.com
+  Bank: Fidelity Institutional Services
+  SWIFT: FMRCZAJJ
+
+DESTINATION:
+  Account Holder: Sarah B Thompson
+  Fidelity Account: Z33400122
+  BTC Address: None
+  Bank: Fidelity (USD)
+
+APPROVALS:
+  Universal LICK Approval: ✅ SIGNED
+  Authorized By: Bryan Maiden, General Benjii, BW Maiden
+  Signature Type: Universal LICK HMAC-SHA256
+
+OPERATIONS SUBMISSION:
+  Status: ✅ SUBMITTED TO OPS
+  Timestamp: 2025-10-17T22:56:39.591759+00:00
+  Priority: HIGH
+
+================================================================================
