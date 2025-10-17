@@ -229,7 +229,7 @@ namespace KoreNet.API.Handlers
                 issuedCards.Add(cardDescription);
                 vault.IssuedCards.Clear();
                 vault.IssuedCards.AddRange(issuedCards);
-                await _client.UpdateVaultAsync(new UpdateVaultRequest { VaultId = vaultKoreId, IssuedCards = { vault.IssuedCards } });
+                // await _client.UpdateVaultAsync(new UpdateVaultRequest { VaultId = vaultKoreId, IssuedCards = { vault.IssuedCards } });
             }
 
             return cardId;
