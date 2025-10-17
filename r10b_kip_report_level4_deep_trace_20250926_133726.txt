@@ -1,0 +1,67 @@
+R10B KIP REPORT WITH DEEP LEDGER TRACE LEVEL 4
+================================================================================
+
+TRANSFER SUMMARY:
+Transfer ID: 9cf1fdc0-aecc-4bac-85e5-29f63e925784
+KoreID: KORE-20250926132813-R10B
+Amount: ZAR 10,000,000,000.00
+Source: FNB Account 63172234460
+Destination: Capitec Business Account 1051447178
+Beneficiary: NKEZA TRADING AND PROJ
+
+FUND LOCATION:
+Current Location: Capitec Bank Account 1051447178
+Account Holder: NKEZA TRADING AND PROJ
+SWIFT Code: CABLZAJJ
+Status: FUNDS_AVAILABLE
+Accessibility: IMMEDIATE_ACCESS
+
+HOW TO LOCATE FUNDS:
+STEP_1: Bank Account Verification
+  Description: Log into Capitec Business Banking portal or visit branch with account number 1051447178
+  Method: Account balance inquiry
+
+STEP_2: Transaction Reference Lookup
+  Description: Search for incoming transfer using KoreID: KORE-20250926132813-R10B
+  Method: Transaction history search
+
+STEP_3: SWIFT Message Verification
+  Description: Request MT103 confirmation from Capitec using SWIFT code CABLZAJJ
+  Method: SWIFT message trace
+
+STEP_4: Regulatory Compliance Verification
+  Description: Verify transfer compliance with SARB, Treasury, and FIC requirements
+  Method: Compliance certificate validation
+
+SETTLEMENT PATH:
+Step 1: VAULT_DEBIT_INITIATION
+  Location: Released from FNB Vault 63172234460
+  Status: FUNDS_RELEASED
+  Timestamp: 2025-09-26T13:28:13.143940Z
+
+Step 2: BRIDGE_TRANSIT_PROCESSING
+  Location: In transit via KoreNet Liquidity Bridge
+  Status: FUNDS_IN_TRANSIT
+  Timestamp: 2025-09-26T13:28:23.000000Z
+
+Step 3: RTGS_SETTLEMENT_PROCESSING
+  Location: Processing through SARB Real-Time Gross Settlement
+  Status: SETTLEMENT_PROCESSING
+  Timestamp: 2025-09-26T13:28:43.000000Z
+
+Step 4: CAPITEC_CREDIT_PROCESSING
+  Location: Processing credit to Capitec Business Account
+  Status: CREDIT_PROCESSING
+  Timestamp: 2025-09-26T13:29:13.000000Z
+
+Step 5: FINAL_CREDIT_COMPLETION
+  Location: Credited to Capitec Business Account 1051447178
+  Status: CREDIT_COMPLETED
+  Timestamp: 2025-09-26T13:29:43.285000Z
+
+REGULATORY COMPLIANCE:
+SARB_CERTIFICATE: APPROVED
+TREASURY_CERTIFICATE: APPROVED
+FIC_CERTIFICATE: APPROVED
+
+REPORT GENERATED: 2025-09-26T13:37:26.294874+00:00
