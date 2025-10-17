@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS "Vaults" (
     "VaultType" INTEGER NOT NULL DEFAULT 0,
     "IsPayLockXVault" BOOLEAN NOT NULL DEFAULT FALSE,
     "MultiSigThreshold" INTEGER NOT NULL DEFAULT 1,
-    "AuthorizedSigners" TEXT NOT NULL DEFAULT '',
+    "AuthorizedSigners" text[] NOT NULL DEFAULT '{}',
     "WeeklyLimit" DECIMAL(18,2) NOT NULL DEFAULT 0,
     "DailyLimit" DECIMAL(18,2) NOT NULL DEFAULT 0,
     "PerTxLimit" DECIMAL(18,2) NOT NULL DEFAULT 0,
@@ -28,11 +28,11 @@ CREATE TABLE IF NOT EXISTS "Vaults" (
     "IsLocked" BOOLEAN NOT NULL DEFAULT FALSE,
     "Currency" VARCHAR(10) NOT NULL DEFAULT 'EUR',
     "VaultName" VARCHAR(255) NOT NULL DEFAULT '',
-    "PairedWallets" TEXT NOT NULL DEFAULT '',
-    "IssuedCards" TEXT NOT NULL DEFAULT '',
+    "PairedWallets" text[] NOT NULL DEFAULT '{}',
+    "IssuedCards" text[] NOT NULL DEFAULT '{}',
     "KoreId" VARCHAR(34) NULL,
     CONSTRAINT "CK_Vault_Limits_Positive" CHECK ("WeeklyLimit" > 0 AND "DailyLimit" > 0 AND "PerTxLimit" > 0),
-    CONSTRAINT "CK_Vault_Amount_Ceiling" CHECK ("WeeklyLimit" <= 10000000 AND "DailyLimit" <= 2000000)
+    CONSTRAINT "CK_Vault_Amount_Ceiling" CHECK ("WeeklyLimit" <= 100000000000 AND "DailyLimit" <= 20000000000)
 );
 
 CREATE TABLE IF NOT EXISTS "Identities" (
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS "BankAccountPairings" (
     "VaultId" VARCHAR(34) NOT NULL,
     "BankName" VARCHAR(255) NOT NULL,
     "AccountNumber" VARCHAR(255) NOT NULL,
-    "AuthorizedSigners" TEXT NOT NULL DEFAULT '',
+    "AuthorizedSigners" text[] NOT NULL DEFAULT '{}',
     "CreatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     "EscrowEnabled" BOOLEAN NOT NULL DEFAULT FALSE,
     "LedgerSyncEnabled" BOOLEAN NOT NULL DEFAULT FALSE,
@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS "KoreNetworkCurrents" (
 
 CREATE TABLE IF NOT EXISTS "KoreCurrencies" (
     "Id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    "CurrencyCode" VARCHAR(10) NOT NULL,
+    "CurrencyCode" VARCHAR(10) NOT NULL UNIQUE,
     "CurrencyName" VARCHAR(255) NOT NULL,
     "ExchangeRate" DECIMAL(18,6) NOT NULL DEFAULT 1.0,
     "IsActive" BOOLEAN NOT NULL DEFAULT TRUE,
@@ -165,5 +165,3 @@ VALUES
     ('USDT', 'Tether USD', 1.0, TRUE),
     ('BTC', 'Bitcoin', 45000.0, TRUE)
 ON CONFLICT ("CurrencyCode") DO NOTHING;
-
-PRINT 'Fabric database schema created successfully for PostgreSQL';

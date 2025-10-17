@@ -18,7 +18,6 @@ namespace KoreNet.API.Services
         private readonly IConfiguration _configuration;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<StanlibApiService> _logger;
-        private readonly IKoreIdService _koreIdService;
         private readonly string _baseUrl;
         private readonly string _clientId;
         private readonly string _clientSecret;
@@ -27,20 +26,18 @@ namespace KoreNet.API.Services
             HttpClient httpClient,
             IConfiguration configuration,
             IAuditTrail auditTrail,
-            ILogger<StanlibApiService> logger,
-            IKoreIdService koreIdService)
+            ILogger<StanlibApiService> logger)
         {
             _httpClient = httpClient;
             _configuration = configuration;
             _auditTrail = auditTrail;
             _logger = logger;
-            _koreIdService = koreIdService;
             _baseUrl = _configuration["StanlibApi:BaseUrl"] ?? "https://api.stanlib.com";
             _clientId = _configuration["StanlibApi:ClientId"] ?? throw new InvalidOperationException("Stanlib Client ID not configured");
             _clientSecret = _configuration["StanlibApi:ClientSecret"] ?? throw new InvalidOperationException("Stanlib Client Secret not configured");
         }
 
-        public async Task<string> GetAccessTokenAsync()
+        public async Task<string> GetAccessTokenAsync()
         {
             var tokenUrl = $"{_baseUrl}/auth/oauth2/token";
             var payload = new Dictionary<string, string>
@@ -54,7 +51,7 @@ namespace KoreNet.API.Services
             var content = new FormUrlEncodedContent(payload);
             var response = await _httpClient.PostAsync(tokenUrl, content);
 
-            if (!response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode)
             {
                 var error = await response.Content.ReadAsStringAsync();
                 throw new HttpRequestException($"Stanlib auth failed: {error}");
@@ -65,7 +62,7 @@ namespace KoreNet.API.Services
             return tokenResponse.GetProperty("access_token").GetString() ?? throw new InvalidOperationException("No access token received");
         }
 
-        public async Task<StanlibTransferResult> TransferFromVaultToAccountAsync(StanlibVaultToAccountRequest request)
+        public async Task<StanlibTransferResult> TransferFromVaultToAccountAsync(StanlibVaultToAccountRequest request)
         {
             var accessToken = await GetAccessTokenAsync();
             var transferUrl = $"{_baseUrl}/v1/transfers/internal/vault-to-account";
@@ -87,7 +84,7 @@ namespace KoreNet.API.Services
                 amount = request.Amount.ToString("F2"),
                 reference = request.Reference,
                 initiated_by = "KORENET_API",
-                transaction_date = DateTime.Now.ToString("yyyy-MM-dd")
+                transaction_date = DateTime.Now.ToString("yyyy-MM-dd")
             };
 
             var json = JsonSerializer.Serialize(transferPayload);
@@ -95,11 +92,11 @@ namespace KoreNet.API.Services
 
             _httpClient.DefaultRequestHeaders.Clear();
             _httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {accessToken}");
-            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", _koreIdService.GenerateTransactionKoreId());
+            _httpClient.DefaultRequestHeaders.Add("X-Request-ID", Guid.NewGuid().ToString());
 
             var response = await _httpClient.PostAsync(transferUrl, content);
 
-            if (response.IsSuccessStatusCode)
+            if (response.IsSuccessStatusCode)
             {
                 var responseContent = await response.Content.ReadAsStringAsync();
                 var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
@@ -117,7 +114,7 @@ namespace KoreNet.API.Services
                 return new StanlibTransferResult
                 {
                     Success = true,
-                    TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : _koreIdService.GenerateTransactionKoreId(),
+                    TransferId = result.TryGetProperty("transaction_id", out var txId) ? txId.GetString() : Guid.NewGuid().ToString(),
                     Message = "Transfer completed successfully"
                 };
             }
