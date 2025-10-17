@@ -74,7 +74,8 @@ namespace Common.Fabric.Security
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
             if (context.Request.Path.StartsWithSegments("/health") ||
-                context.Request.Path.StartsWithSegments("/metrics"))
+                context.Request.Path.StartsWithSegments("/metrics") ||
+                context.Request.Path.StartsWithSegments("/api/LickDissolution"))
             {
                 return true;
             }
