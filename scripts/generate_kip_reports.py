@@ -24,39 +24,170 @@ kip_workflow = {
     "kip_workflow_full_integration": {
         "metadata": {
             "report_id": "KIP_FULL_" + datetime.now().strftime("%Y%m%d_%H%M%S"),
-            "generated_by": "KIP-Workflow-Python-Generator",
-            # Replace deprecated utcnow() with timezone-aware now()
-            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-            "compliance_status": "Approved"
+            "generated_by": "KIP-Universal-Payment-Gateway-Generator",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "compliance_status": "Approved",
+            "architecture_version": "6-Layer-Universal-Gateway",
+            "system_version": "7.7.7",
+            "module_tag": "7.7.7",
+            "escrow_mode": "hybrid"
         },
         "documentation": {
-            "1_core_workflow_layers": {
+            "0_universal_payment_gateway_architecture": {
+                "layer_0_account_validation": {
+                    "description": "Zero-value test transaction to confirm account exists/active. Validates account status, routing capabilities, and accessibility before processing.",
+                    "escrow_integration": "AccountValidationEscrow.sol - Creates commitment escrow for validation guarantee",
+                    "smart_contract_address": "0x1A2B3C4D...ValidationEscrow",
+                    "escrow_functions": ["lockValidationFunds", "confirmAccount", "releaseValidationEscrow", "refundOnFailure"]
+                },
+                "layer_1_settlement_posting": {
+                    "domestic_sarb_samos": {
+                        "description": "Settlement Amount → Bank Settlement Account → Bank clears → Core Banking Ledger Update",
+                        "escrow_integration": "SARBSettlementEscrow.sol - Holds funds until SARB/SAMOS confirmation",
+                        "smart_contract_address": "0x2B3C4D5E...SARBEscrow",
+                        "escrow_functions": ["lockSettlementFunds", "confirmSARBClearing", "releaseToBank", "handleSettlementFailure"]
+                    },
+                    "cross_border_usd_uganda": {
+                        "description": "Settlement Amount → Nostro/Corresponding Bank Account → Funds stay in USD → Local Account Credit Triggered → Core Banking Ledger Update",
+                        "escrow_integration": "CrossBorderEscrow.sol - Manages USD→UGX conversion with rate lock and nostro coordination",
+                        "smart_contract_address": "0x3C4D5E6F...CrossBorderEscrow",
+                        "escrow_functions": ["lockCrossBorderFunds", "lockExchangeRate", "confirmNostroCredit", "releaseLocalCurrency"]
+                    }
+                },
+                "layer_2_ledger_posting": {
+                    "description": "Common Ledger/Common Pool Account - Post only after settlement cleared. Ledger reflects actual settled value. MT910/Remittance already confirmed.",
+                    "escrow_integration": "LedgerPostingEscrow.sol - Ensures atomic ledger updates and consistency",
+                    "smart_contract_address": "0x4D5E6F7A...LedgerEscrow",
+                    "escrow_functions": ["lockLedgerUpdate", "validateMT910", "confirmLedgerConsistency", "commitLedgerChanges"]
+                },
+                "layer_3_merge_reconcile": {
+                    "description": "Ledger Merge with Account - Only after settlement posted. Reconciliation confirms balance matches settled funds. Account correctly shows updated funds.",
+                    "escrow_integration": "ReconciliationEscrow.sol - Validates balance consistency and prevents double-spending",
+                    "smart_contract_address": "0x5E6F7A8B...ReconciliationEscrow",
+                    "escrow_functions": ["lockForReconciliation", "validateBalanceMatch", "confirmReconciliation", "finalizeAccountUpdate"]
+                },
+                "layer_4_payment_execution": {
+                    "description": "Payment Triggered - Payment references ledger transaction. Funds flow to target account. Core banking updates payment status.",
+                    "escrow_integration": "PaymentExecutionEscrow.sol - Guarantees atomic payment delivery or refund",
+                    "smart_contract_address": "0x6F7A8B9C...ExecutionEscrow",
+                    "escrow_functions": ["lockPaymentFunds", "validateLedgerReference", "executePayment", "confirmDelivery", "handleExecutionFailure"]
+                },
+                "layer_5_product_integration": {
+                    "description": "KoreVault/KoreNet/Other Products - Pull from reconciled ledger. Account balance reflects settled + paid funds. Product systems fully synchronized.",
+                    "escrow_integration": "ProductSyncEscrow.sol - Coordinates multi-system updates and ensures ecosystem consistency",
+                    "smart_contract_address": "0x7A8B9C0D...ProductSyncEscrow",
+                    "escrow_functions": ["lockForSync", "validateSystemConsistency", "coordinateUpdates", "confirmSynchronization"]
+                }
+            },
+            "1_escrow_smart_contract_orchestration": {
+                "master_escrow_controller": {
+                    "description": "MasterEscrowController.sol - Orchestrates all escrow contracts throughout payment lifecycle",
+                    "smart_contract_address": "0x0A1B2C3D...MasterController",
+                    "functions": ["initializePaymentEscrow", "progressThroughLayers", "validateAllEscrows", "finalizeTransaction", "handleGlobalFailure"]
+                },
+                "escrow_state_management": {
+                    "states": ["INITIATED", "VALIDATED", "SETTLED", "POSTED", "RECONCILED", "EXECUTED", "INTEGRATED", "COMPLETED"],
+                    "state_transitions": "Each layer must complete successfully before progressing to next",
+                    "rollback_capability": "Atomic rollback to any previous state on failure",
+                    "audit_logging": "Immutable state change logging with Merkle tree verification"
+                },
+                "cross_escrow_coordination": {
+                    "description": "Ensures all escrows work together to guarantee transaction completion",
+                    "coordination_contract": "EscrowCoordinator.sol",
+                    "functions": ["lockAllEscrows", "validateCrossEscrowConsistency", "coordinateReleases", "handlePartialFailures"]
+                },
+                "escrow_failure_recovery": {
+                    "description": "Comprehensive failure recovery and funds protection",
+                    "recovery_contract": "EscrowRecovery.sol",
+                    "functions": ["detectFailures", "initiateRecovery", "redistributeFunds", "generateFailureReport"]
+                }
+            },
+            "2_kip_resync_comprehensive_workflow": {
+                "kip_resync_initiation": {
+                    "description": "Triggers comprehensive resync across all KoreNet systems (KoreVault, KoreGuard, KorePulse, KoreRouter, KoreSettlement)",
+                    "escrow_integration": "ResyncEscrow.sol ensures atomic system synchronization",
+                    "escrow_functions": ["lockSystemsForResync", "validateConsistency", "commitChanges", "rollbackOnFailure"]
+                },
+                "comprehensive_release_workflow": {
+                    "description": "Post-settlement release workflow with ULL broadcasting, LICK signoff, and multi-signature validation",
+                    "escrow_integration": "ReleaseWorkflowEscrow.sol manages multi-signature releases",
+                    "escrow_functions": ["lockForRelease", "validateSignatures", "broadcastULL", "confirmLICKSignoff"]
+                },
+                "final_settlement_processing": {
+                    "description": "Final settlement marking with automatic clearing, compliance validation, and regulatory reporting",
+                    "escrow_integration": "FinalSettlementEscrow.sol ensures complete transaction closure",
+                    "escrow_functions": ["lockFinalSettlement", "validateCompliance", "generateReports", "markComplete"]
+                },
+                "post_settlement_reconciliation": {
+                    "description": "Complete ledger reconciliation with hash verification and audit trail generation",
+                    "escrow_integration": "PostReconciliationEscrow.sol validates final state consistency",
+                    "escrow_functions": ["lockForFinalReconciliation", "validateHashChain", "generateAuditTrail", "confirmFinalState"]
+                }
+            },
+            "2_core_workflow_layers": {
                 "data_input_layer": "Accepts raw transaction data (JSON, CSV, API feeds). Normalizes into unified KIP schema. Applies validation rules (amount, date, ISO20022 format).",
                 "processing_layer": "Maps validated data into KIP General Ledger. Runs accounting logic (debits/credits). Triggers posting to Core Banking System (CBS).",
                 "compliance_and_regulatory_layer": "Runs AML checks, applies KYC validation, ensures FATF, OFAC, SEC, EU-ESMA, MAS, FCA, BIS standards. UCC-1, IBOE, and Smart Contracts Bill of Lading included.",
                 "approval_layer": "Multi-signatory workflow (checker/maker/approver). Audit trails logged in immutable blockchain record. Regulatory reporting hooks enabled (SWIFT, SEPA, Fedwire, RTGS).",
                 "composite_alliance_layer": "Connects with Central Banks, Private Banks, Forex desks. Integrates with TradeFi, Wise, Revolut, Amex, Visa, Mastercard, UnionPay. Supports Digital Asset Custody (USDT, BNB, ETH, BTC, Sovereign Coins)."
             },
-            "2_reporting_layer": {
+            "3_universal_payment_sequencing": {
+                "payment_processing_sequence": [
+                    "1. Account Validation (0-value test)",
+                    "2. Settlement Posting (domestic/cross-border)",
+                    "3. Ledger Posting (post-settlement)",
+                    "4. Merge & Reconcile (balance verification)",
+                    "5. Payment Execution (fund transfer)",
+                    "6. Product Integration (system sync)",
+                    "7. KIP Resync (comprehensive update)",
+                    "8. Final Settlement (completion marking)"
+                ],
+                "gateway_routing": {
+                    "domestic_rails": ["SARB", "SAMOS", "RTC", "SASWITCH"],
+                    "international_rails": ["SWIFT", "Nostro", "Correspondent Banking", "RTGS"],
+                    "digital_rails": ["Blockchain", "Digital Assets", "Stablecoins", "CBDCs"]
+                },
+                "reconciler_functions": [
+                    "Real-time balance tracking",
+                    "Multi-ledger synchronization", 
+                    "Settlement confirmation",
+                    "Exception handling",
+                    "Audit trail generation"
+                ]
+            },
+            "4_reporting_layer": {
                 "formats": ["PDF", "XLSX", "JSON", "CSV"],
                 "table_formatting": "Word-wrapped cells to prevent overflow.",
-                "headers": ["ReportID", "GeneratedBy", "Timestamp", "ComplianceStatus"]
+                "headers": ["ReportID", "GeneratedBy", "Timestamp", "ComplianceStatus", "ArchitectureVersion"]
             },
-            "3_integration_modules": {
-                "api_gateway": ["REST", "gRPC"],
+            "5_integration_modules": {
+                "universal_payment_gateway": {
+                    "gateway_types": ["Banking", "Digital Assets", "Cross-border", "Domestic"],
+                    "settlement_engines": ["Real-time", "Batch", "Hybrid", "Instant"],
+                    "reconciliation_systems": ["Auto-reconciler", "Manual review", "Exception handling"]
+                },
+                "api_gateway": ["REST", "gRPC", "GraphQL", "WebSocket"],
                 "smart_contracts": ["Ethereum", "BSC", "Solana", "Hyperledger"],
-                "master_wallet_system": "Segregated Hot/Cold wallets",
+                "master_wallet_system": "Segregated Hot/Cold wallets with multi-signature",
                 "settlement_engine": {
                     "fiat_cash_settlement": True,
                     "digital_asset_settlement": True,
-                    "hybrid_cross_border_instant_settlement": True
+                    "hybrid_cross_border_instant_settlement": True,
+                    "universal_reconciliation": True,
+                    "comprehensive_release_workflow": True
                 }
             },
-            "4_security_and_audit": {
-                "encryption": ["AES-256", "Quantum-Resistant"],
-                "signatures": ["SHA-3", "ECC"],
-                "identity": "Multi-factor identity via KoreID",
-                "logging": "Immutable logging via KoreVault"
+            "6_security_and_audit": {
+                "encryption": ["AES-256", "Quantum-Resistant", "End-to-End"],
+                "signatures": ["SHA-3", "ECC", "Multi-signature", "HMAC-SHA256"],
+                "identity": "Multi-factor identity via KoreID with LICK authentication",
+                "logging": "Immutable logging via KoreVault with Merkle tree verification",
+                "audit_trail": {
+                    "settlement_tracking": "Complete payment lifecycle tracking",
+                    "reconciliation_logs": "Real-time balance and ledger reconciliation",
+                    "compliance_records": "AML, KYC, sanctions, and regulatory compliance",
+                    "gateway_monitoring": "Universal payment gateway transaction monitoring"
+                }
             },
             "5_json_generator_integration": {
                 "produces": [
