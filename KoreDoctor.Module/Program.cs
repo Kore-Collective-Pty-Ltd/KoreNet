@@ -40,6 +40,11 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+
+// Military-Grade Security
+builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
+builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -49,6 +54,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

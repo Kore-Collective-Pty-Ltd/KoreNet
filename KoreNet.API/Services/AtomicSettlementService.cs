@@ -19,21 +19,18 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<AtomicSettlementService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
 
         public AtomicSettlementService(
             ILogger<AtomicSettlementService> logger, 
-            IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IAuditTrail auditTrail)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
         }
 
         public async Task<AtomicSettlementResult> ExecuteFedNowSettlementAsync(FedNowSettlementRequest request)
         {
-            var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var transactionId = Guid.NewGuid().ToString();
             
             await _auditTrail.LogAsync("FedNowSettlementInitiated", new 
             { 
@@ -60,7 +57,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteRippleNetSettlementAsync(RippleNetSettlementRequest request)
         {
-            var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var transactionId = Guid.NewGuid().ToString();
             
             await _auditTrail.LogAsync("RippleNetSettlementInitiated", new 
             { 
@@ -87,7 +84,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteCBDCRailsSettlementAsync(CBDCSettlementRequest request)
         {
-            var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var transactionId = Guid.NewGuid().ToString();
             
             await _auditTrail.LogAsync("CBDCRailsSettlementInitiated", new 
             { 
@@ -114,7 +111,7 @@ namespace KoreNet.API.Services
 
         public async Task<AtomicSettlementResult> ExecuteAtomicSettlementAsync(string settlementId, decimal obligeeAmount, decimal lenderAmount)
         {
-            var transactionId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            var transactionId = Guid.NewGuid().ToString();
             
             await _auditTrail.LogAsync("AtomicSettlementExecution", new 
             { 

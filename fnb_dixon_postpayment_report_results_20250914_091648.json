@@ -1,0 +1,9 @@
+{
+  "status": "error",
+  "error": "HTTP 500: LICK authentication error",
+  "authentication": {
+    "jwt": true,
+    "lick": false
+  },
+  "timestamp": "2025-09-14T09:16:48.546323+00:00Z"
+}

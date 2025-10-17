@@ -21,13 +21,11 @@ namespace KoreNet.API.Services
         public ApprovalWorkflowService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
-            IMessageBus messageBus,
-            IKoreIdService koreIdService)
+            IMessageBus messageBus)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _messageBus = messageBus;
-            _koreIdService = koreIdService;
             InitializeDefaultRules();
         }
 
@@ -39,7 +37,7 @@ namespace KoreNet.API.Services
 
             var approvalRequest = new ApprovalRequest
             {
-                PaymentId = _koreIdService.GenerateTransactionKoreId(),
+                PaymentId = Guid.NewGuid().ToString(),
                 PaymentType = "bank_transfer",
                 Amount = request.Amount,
                 Currency = request.Currency,
@@ -161,7 +159,7 @@ namespace KoreNet.API.Services
 
         public async Task<ApprovalRule> CreateApprovalRuleAsync(ApprovalRule rule)
         {
-            rule.RuleId = _koreIdService.GenerateEntityKoreId();
+            rule.RuleId = Guid.NewGuid().ToString();
             _approvalRules[rule.RuleId] = rule;
 
             await _auditTrail.LogAsync("ApprovalRuleCreated", new

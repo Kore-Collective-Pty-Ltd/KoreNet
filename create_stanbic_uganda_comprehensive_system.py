@@ -55,10 +55,10 @@ class StanbicUgandaComprehensiveSystem:
             "transaction_amount": 25000000.0
         }
         
-        self.alpha_refinery_config = {
-            "account_holder": "Alpha Refinery Limited", 
-            "account_number": "9030025516612",
-            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
+        self.real_sunnex_config = {
+            "account_holder": "Real Sunnex Limited", 
+            "account_number": "9030018774606",
+            "address": "Lugogo, Kampala",
             "country": "UGANDA",
             "transaction_amount": 25000000.0
         }
@@ -882,7 +882,7 @@ AUTHORIZATION: LICK-APPROVED
                 "vault_results": results.get('vaults', {}),
                 "account_pairings": {
                     "real_sunnex": self.real_sunnex_config,
-                    "alpha_refinery": self.alpha_refinery_config
+                    "real_sunnex": self.real_sunnex_config
                 },
                 "citibank_payment": results.get('citibank_payment', {}),
                 "pdf_documentation": results.get('pdf_files', []),
@@ -940,7 +940,7 @@ def main():
                 logger.info(f"✅ {vault_type.title()} Vault: {vault_result['vault_id']}")
                 logger.info(f"   Internal Bank ID: {vault_result['internal_bank_id']}")
         
-        for account_name, account_config in [('real_sunnex', system.real_sunnex_config), ('alpha_refinery', system.alpha_refinery_config)]:
+        for account_name, account_config in [('real_sunnex', system.real_sunnex_config), ('real_sunnex', system.real_sunnex_config)]:
             trace_result = system.create_deep_ledger_trace(account_config, results['vaults']['reserve'].get('vault_id', 'unknown'))
             results['traces'][account_name] = trace_result
             

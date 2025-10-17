@@ -6,6 +6,7 @@ using Common.Fabric.Services;
 using Common.Fabric.Audit;
 using Common.Fabric.Compliance;
 using KoreSettlement.Module.Services;
+using Kore.Settlement;
 using KoreGuard.Module.Services;
 using Microsoft.Extensions.Logging;
 
@@ -29,7 +30,6 @@ namespace KoreNet.API.Services
         private readonly IAiFraudDetectionService _fraudDetectionService;
         private readonly ICallableBondCertificateService _bondService;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<KoreTradexQFSService> _logger;
 
         public KoreTradexQFSService(
@@ -39,7 +39,6 @@ namespace KoreNet.API.Services
             IAiFraudDetectionService fraudDetectionService,
             ICallableBondCertificateService bondService,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService,
             ILogger<KoreTradexQFSService> logger)
         {
             _quantumService = quantumService;
@@ -48,13 +47,12 @@ namespace KoreNet.API.Services
             _fraudDetectionService = fraudDetectionService;
             _bondService = bondService;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
             _logger = logger;
         }
 
         public async Task<QuantumTransactionResult> ProcessQuantumTransactionAsync(QuantumTransactionRequest request)
         {
-            var transactionId = _koreIdService.GenerateTransactionKoreId();
+            var transactionId = Guid.NewGuid().ToString();
 
             await _auditTrail.LogAsync("QuantumTransactionStarted", new
             {
@@ -67,7 +65,7 @@ namespace KoreNet.API.Services
             var quantumMpcRequest = new QuantumMpcRequest
             {
                 SessionKoreId = transactionId,
-                SessionId = _koreIdService.GenerateEntityKoreId(),
+                SessionId = Guid.NewGuid().ToString(),
                 Participants = request.Participants,
                 ComputationType = "QUANTUM_FINANCIAL_TRANSACTION"
             };
@@ -157,7 +155,7 @@ namespace KoreNet.API.Services
             var quantumSecurityValidation = await ValidateQuantumSecurityAsync(request);
             var crossBorderCompliance = await ValidateCrossBorderComplianceAsync(request);
 
-            var settlementRequest = new KoreSettlement.Module.Protos.SettlementRequest
+            var settlementRequest = new SettlementRequest
             {
                 TransactionKoreId = bridgeId,
                 Amount = request.Amount,
@@ -198,7 +196,7 @@ namespace KoreNet.API.Services
 
         public async Task<SukukIssuanceResult> IssueSukukCertificateAsync(SukukIssuanceRequest request)
         {
-            var sukukId = _koreIdService.GenerateEntityKoreId();
+            var sukukId = Guid.NewGuid().ToString();
 
             await _auditTrail.LogAsync("SukukIssuanceStarted", new
             {
@@ -264,7 +262,7 @@ namespace KoreNet.API.Services
 
         public async Task<QuantumFinalityResult> CalculateQuantumFinalityAsync(QuantumFinalityRequest request)
         {
-            var finalityRequest = new KoreSettlement.Module.Protos.FinalityRequest
+            var finalityRequest = new FinalityRequest
             {
                 TransactionValue = request.TransactionValue,
                 ComplianceCostFactor = request.ComplianceCostFactor,

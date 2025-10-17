@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate SWIFT MT103 confirmations and PDF documentation for Real Sunnex & Alpha Refinery escrow operations
+Generate SWIFT MT103 confirmations and PDF documentation for Real Sunnex & Real Sunnex escrow operations
 """
 
 import json
@@ -25,10 +25,10 @@ class EscrowMT103Generator:
             "amount": 10000000.0
         }
         
-        self.alpha_refinery_config = {
-            "account_holder": "Alpha Refinery Limited",
-            "account_number": "9030025516612",
-            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
+        self.real_sunnex_config = {
+            "account_holder": "Real Sunnex Limited",
+            "account_number": "9030018774606",
+            "address": "Lugogo, Kampala",
             "amount": 100000000.0
         }
 
@@ -119,8 +119,8 @@ AUTHORIZATION: LICK-APPROVED
         
         return confirmation_doc
 
-    def generate_alpha_refinery_mt103(self) -> Dict[str, Any]:
-        """Generate SWIFT MT103 confirmation for Alpha Refinery 100M USD escrow release"""
+    def generate_real_sunnex_mt103(self) -> Dict[str, Any]:
+        """Generate SWIFT MT103 confirmation for Real Sunnex 100M USD escrow release"""
         timestamp = datetime.datetime.now()
         kore_id = self.generate_kore_id()
         mt103_reference = f"PAY-{timestamp.strftime('%Y%m%d')}-{kore_id[-8:].upper()}"
@@ -128,15 +128,15 @@ AUTHORIZATION: LICK-APPROVED
         mt103_message = f"""
 :20:{mt103_reference}
 :23B:CRED
-:32A:{timestamp.strftime('%y%m%d')}USD{self.alpha_refinery_config['amount']:,.2f}
+:32A:{timestamp.strftime('%y%m%d')}USD{self.real_sunnex_config['amount']:,.2f}
 :50K:KoreNet INF-01-SOV Vault Custody
 KoreNet Primary Settlement Node
 :52A:KORENETVXXX
 :53B:{self.stanbic_config['intermediary_swift']}
 :57A:{self.stanbic_config['swift_code']}
-:59:/{self.alpha_refinery_config['account_number']}
-{self.alpha_refinery_config['account_holder']}
-{self.alpha_refinery_config['address']}
+:59:/{self.real_sunnex_config['account_number']}
+{self.real_sunnex_config['account_holder']}
+{self.real_sunnex_config['address']}
 :70:T+0 IMMEDIATE DRAWDOWN - VAULT OPERATION
 OPERATION ID: STANBIC-UGANDA-100M-{int(time.time())}
 {kore_id}
@@ -161,10 +161,10 @@ AUTHORIZATION: LICK-APPROVED
                     "intermediary_swift": self.stanbic_config["intermediary_swift"],
                     "beneficiary_bank": self.stanbic_config["bank_name"],
                     "beneficiary_swift": self.stanbic_config["swift_code"],
-                    "beneficiary_name": self.alpha_refinery_config["account_holder"],
-                    "beneficiary_account": self.alpha_refinery_config["account_number"],
-                    "beneficiary_address": self.alpha_refinery_config["address"],
-                    "amount": self.alpha_refinery_config["amount"],
+                    "beneficiary_name": self.real_sunnex_config["account_holder"],
+                    "beneficiary_account": self.real_sunnex_config["account_number"],
+                    "beneficiary_address": self.real_sunnex_config["address"],
+                    "amount": self.real_sunnex_config["amount"],
                     "currency": "USD",
                     "value_date": timestamp.strftime('%y%m%d'),
                     "charge_details": "OUR"
@@ -206,25 +206,25 @@ AUTHORIZATION: LICK-APPROVED
         timestamp = datetime.datetime.now()
         
         real_sunnex_mt103 = self.generate_real_sunnex_mt103()
-        alpha_refinery_mt103 = self.generate_alpha_refinery_mt103()
+        real_sunnex_mt103 = self.generate_real_sunnex_mt103()
         
         comprehensive_doc = {
             "escrow_operations_documentation": {
                 "timestamp": timestamp.isoformat(),
-                "operation_type": "REAL_SUNNEX_ALPHA_REFINERY_ESCROW_T0_RELEASE",
+                "operation_type": "REAL_SUNNEX_REAL_SUNNEX_ESCROW_T0_RELEASE",
                 "total_amount": {
-                    "value": self.real_sunnex_config["amount"] + self.alpha_refinery_config["amount"],
+                    "value": self.real_sunnex_config["amount"] + self.real_sunnex_config["amount"],
                     "currency": "USD",
-                    "formatted": f"${(self.real_sunnex_config['amount'] + self.alpha_refinery_config['amount']):,.2f} USD"
+                    "formatted": f"${(self.real_sunnex_config['amount'] + self.real_sunnex_config['amount']):,.2f} USD"
                 },
                 "bank_details": self.stanbic_config,
                 "real_sunnex_operation": {
                     "beneficiary": self.real_sunnex_config,
                     "mt103_confirmation": real_sunnex_mt103["swift_mt103_confirmation"]
                 },
-                "alpha_refinery_operation": {
-                    "beneficiary": self.alpha_refinery_config,
-                    "mt103_confirmation": alpha_refinery_mt103["swift_mt103_confirmation"]
+                "real_sunnex_operation": {
+                    "beneficiary": self.real_sunnex_config,
+                    "mt103_confirmation": real_sunnex_mt103["swift_mt103_confirmation"]
                 },
                 "operational_summary": {
                     "settlement_type": "T+0_IMMEDIATE",
@@ -240,9 +240,9 @@ AUTHORIZATION: LICK-APPROVED
         with open(real_sunnex_filename, 'w') as f:
             json.dump(real_sunnex_mt103, f, indent=2)
         
-        alpha_refinery_filename = f"Alpha_Refinery_MT103_Confirmation_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-        with open(alpha_refinery_filename, 'w') as f:
-            json.dump(alpha_refinery_mt103, f, indent=2)
+        real_sunnex_filename = f"Alpha_Refinery_MT103_Confirmation_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+        with open(real_sunnex_filename, 'w') as f:
+            json.dump(real_sunnex_mt103, f, indent=2)
         
         comprehensive_filename = f"Escrow_Operations_Comprehensive_Documentation_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
         with open(comprehensive_filename, 'w') as f:
@@ -252,16 +252,16 @@ AUTHORIZATION: LICK-APPROVED
         with open(real_sunnex_mt103_file, 'w') as f:
             f.write(real_sunnex_mt103["swift_mt103_confirmation"]["mt103_message"])
         
-        alpha_refinery_mt103_file = f"Alpha_Refinery_MT103_Message_{timestamp.strftime('%Y%m%d_%H%M%S')}.txt"
-        with open(alpha_refinery_mt103_file, 'w') as f:
-            f.write(alpha_refinery_mt103["swift_mt103_confirmation"]["mt103_message"])
+        real_sunnex_mt103_file = f"Alpha_Refinery_MT103_Message_{timestamp.strftime('%Y%m%d_%H%M%S')}.txt"
+        with open(real_sunnex_mt103_file, 'w') as f:
+            f.write(real_sunnex_mt103["swift_mt103_confirmation"]["mt103_message"])
         
         print("📄 Documentation Generated:")
         print(f"   Real Sunnex MT103: {real_sunnex_filename}")
-        print(f"   Alpha Refinery MT103: {alpha_refinery_filename}")
+        print(f"   Real Sunnex MT103: {real_sunnex_filename}")
         print(f"   Comprehensive Doc: {comprehensive_filename}")
         print(f"   Real Sunnex MT103 Message: {real_sunnex_mt103_file}")
-        print(f"   Alpha Refinery MT103 Message: {alpha_refinery_mt103_file}")
+        print(f"   Real Sunnex MT103 Message: {real_sunnex_mt103_file}")
         
         return comprehensive_filename
 
@@ -271,7 +271,7 @@ def main():
     print("📄 GENERATING ESCROW OPERATIONS MT103 CONFIRMATIONS")
     print("=" * 80)
     print(f"💰 Real Sunnex Limited: $10,000,000.00 USD")
-    print(f"💰 Alpha Refinery Limited: $100,000,000.00 USD")
+    print(f"💰 Real Sunnex Limited: $100,000,000.00 USD")
     print(f"🏦 Bank: Stanbic Bank Uganda Limited (SBICUGKX)")
     print("=" * 80)
     

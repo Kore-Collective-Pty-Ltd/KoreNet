@@ -37,10 +37,10 @@
         "country": "UGANDA",
         "transaction_amount": 25000000.0
       },
-      "alpha_refinery": {
-        "account_holder": "Alpha Refinery Limited",
-        "account_number": "9030025516612",
-        "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
+      "real_sunnex": {
+        "account_holder": "Real Sunnex Limited",
+        "account_number": "9030018774606",
+        "address": "Lugogo, Kampala",
         "country": "UGANDA",
         "transaction_amount": 25000000.0
       }
@@ -58,12 +58,12 @@
       "stanbic_uganda_pdfs/sender_ledger_real_sunnex_limited_20250906_122915.pdf",
       "stanbic_uganda_pdfs/receiver_ledger_real_sunnex_limited_20250906_122915.pdf",
       "stanbic_uganda_pdfs/supporting_documents_real_sunnex_limited_20250906_122915.pdf",
-      "stanbic_uganda_pdfs/payment_slip_alpha_refinery_limited_20250906_122915.pdf",
-      "stanbic_uganda_pdfs/mt103_trace_alpha_refinery_limited_20250906_122915.pdf",
-      "stanbic_uganda_pdfs/ott_document_alpha_refinery_limited_20250906_122915.pdf",
-      "stanbic_uganda_pdfs/sender_ledger_alpha_refinery_limited_20250906_122915.pdf",
-      "stanbic_uganda_pdfs/receiver_ledger_alpha_refinery_limited_20250906_122915.pdf",
-      "stanbic_uganda_pdfs/supporting_documents_alpha_refinery_limited_20250906_122915.pdf"
+      "stanbic_uganda_pdfs/payment_slip_real_sunnex_limited_20250906_122915.pdf",
+      "stanbic_uganda_pdfs/mt103_trace_real_sunnex_limited_20250906_122915.pdf",
+      "stanbic_uganda_pdfs/ott_document_real_sunnex_limited_20250906_122915.pdf",
+      "stanbic_uganda_pdfs/sender_ledger_real_sunnex_limited_20250906_122915.pdf",
+      "stanbic_uganda_pdfs/receiver_ledger_real_sunnex_limited_20250906_122915.pdf",
+      "stanbic_uganda_pdfs/supporting_documents_real_sunnex_limited_20250906_122915.pdf"
     ],
     "summary": {
       "total_vaults_created": 0,

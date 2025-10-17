@@ -24,12 +24,19 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+
+// Military-Grade Security
+builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
+builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
+
 var app = builder.Build();
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
 logger.LogInformation("KoreOracle Module starting...");
 
 app.UseRouting();
+app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
