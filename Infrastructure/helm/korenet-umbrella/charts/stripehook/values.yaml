@@ -2,15 +2,13 @@
 
 replicaCount: 2
 
-stripehook:
-
 image:
 
   repository: korenetsacr.azurecr.io/stripehook
 
   pullPolicy: Always
 
-  tag: "7.7.7"
+  tag: "4.5.2"
 
 
 
@@ -99,7 +97,6 @@ ingress:
     nginx.ingress.kubernetes.io/rate-limit: "100"
 
     nginx.ingress.kubernetes.io/rate-limit-window: "1m"
-stripehook
     nginx.ingress.kubernetes.io/proxy-read-timeout: "5"
 
   hosts:
@@ -170,13 +167,13 @@ tolerations: []
 
 
 
-affinitystripehook
+affinity: {}
 
 
 
 env:
 
-  - name: ASPNETstripehookNT
+  - name: ASPNETCORE_ENVIRONMENT
 
     value: "Production"
 
@@ -330,7 +327,7 @@ metrics:
 
   enabled: true
 
-  path: /metrics
+  path: "/metrics"
 
   port: 3000
 
@@ -350,7 +347,7 @@ secret:
 
 
 
-env:
+envFromSecret:
 
   - name: STRIPE_WEBHOOK_SECRET
 
@@ -377,28 +374,4 @@ monitoring:
     for: 10m
 
     severity: warning
-
-canary:
-
-  enabled: true
-
-  stepWeight: 10
-
-  analysis:
-
-    interval: 5m
-
-    threshold: 5
-
-  metrics:
-
-    successRateThreshold: 95
-
-    latencyThresholdMs: 1000
-
-  webhooks:
-
-    loadTest: http://flagger-loadtester.flagger-system/
-
-    testEndpoint: http://stripehook/health
 
