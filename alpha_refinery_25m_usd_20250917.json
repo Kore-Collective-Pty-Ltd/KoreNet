@@ -1,0 +1,118 @@
+{
+  "beneficiaries": [
+    {
+      "transaction_id": "ALPHA-REFINERY-25M-USD-20250917020640",
+      "uetr": "619A31C9-44A3-47D3-9421-18E68BFA5150",
+      "beneficiary_name": "ALPHA REFINERY LIMITED",
+      "account_number": "9030025516612",
+      "amount": 25000000.00,
+      "currency": "USD",
+      "bank_name": "STANBIC BANK UGANDA LIMITED",
+      "swift": "SBICUGKX",
+      "kore_id": "KORE-ALPHA-REFINERY-25M-20250917",
+      "trn": "TRN-ALPHA-REFINERY-25M-20250917",
+      "reference": "ALPHA REFINERY LIMITED 25M USD STANBIC UGANDA TRANSFER",
+      "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda"
+    }
+  ],
+  "status": "COMPLETED_SUCCESS",
+  "settlement_mode": "T+0_IMMEDIATE",
+  "execution_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+  "vault_id": "stanbic-uganda-alpha-refinery-25m-vault-001",
+  "vault_source": "STANBIC_UGANDA_INSTITUTIONAL_VAULT",
+  "vault_information": {
+    "vault_id": "stanbic-uganda-alpha-refinery-25m-vault-001",
+    "vault_local_bank_id": "STANBIC-UGANDA-25M-001",
+    "vault_aba_routing": "N/A",
+    "vault_swift_code": "SBICUGKX",
+    "vault_branch_code": "001",
+    "bank_name": "Stanbic Bank Uganda Limited",
+    "certificate_type": "INSTITUTIONAL_VAULT",
+    "status": "ACTIVE",
+    "balance_before": "USD 125,000,000.00",
+    "balance_after": "USD 100,000,000.00",
+    "balance_hash": "stanbic_balance_hash_alpha_refinery_25m_20250917",
+    "certificate_reference": "STANBIC-CERT-ALPHA-REFINERY-25M",
+    "certificate_hash": "cert_hash_stanbic_alpha_refinery_25m"
+  },
+  "settlement_details": {
+    "ledger_area": "CORPORATE_ACCOUNT",
+    "bank_system": "STANBIC_CORE_BANKING",
+    "location_code": "STANBIC-UGANDA-25M-001",
+    "internal_reference": "STANBIC-INT-ALPHA-REFINERY-25M",
+    "settlement_reference": "SETT-ALPHA-REFINERY-25M",
+    "correspondent_bank": "CITIBANK_NEW_YORK",
+    "correspondent_swift": "CITIUS33XXX",
+    "clearing_reference": "CLR-ALPHA-REFINERY-25M",
+    "bank_trace_id": "STANBIC-TRACE-ALPHA-REFINERY-25M"
+  },
+  "ledger_information": {
+    "last_entry_hash": "ledger_hash_alpha_refinery_25m_entry_5",
+    "verification_status": "VERIFIED",
+    "entries_count": "5",
+    "verification_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "anchor_hash": "anchor_hash_alpha_refinery_25m_stanbic_uganda"
+  },
+  "compliance_information": {
+    "aml_reference": "AML-REF-ALPHA-REFINERY-25M",
+    "kyc_certificate_id": "KYC-CERT-ALPHA-REFINERY-25M",
+    "sanctions_reference": "SANC-ALPHA-REFINERY-25M",
+    "compliance_officer": "General Benjii",
+    "approval_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "certificate_hash": "compliance_hash_alpha_refinery_25m"
+  },
+  "blockchain_anchoring": {
+    "anchor_hash": "blockchain_anchor_alpha_refinery_25m_stanbic_20250917",
+    "transaction_hash": "tx_hash_alpha_refinery_25m_stanbic",
+    "verification_code": "VER-ALPHA-25M"
+  },
+  "lloyds_wrap_information": {
+    "policy_number": "LLOYDS-ALPHA-REFINERY-25M",
+    "secure_code": "SEC-AR-25M",
+    "policy_type": "INDUSTRIAL_REFINERY_TRANSFER_WRAP",
+    "status": "ACTIVE",
+    "verification_code": "VER-AR-25M"
+  },
+  "receiving_bank_tracking": {
+    "receiving_bank_name": "Stanbic Bank Uganda Limited",
+    "receiving_bank_swift": "SBICUGKX",
+    "receiving_bank_local_id": "STANBIC-UGANDA-25M-001",
+    "receiving_account_number": "9030025516612",
+    "receiving_account_name": "ALPHA REFINERY LIMITED",
+    "correspondent_chain": [
+      {
+        "bank_name": "Citibank New York",
+        "swift_code": "CITIUS33XXX",
+        "role": "correspondent_bank"
+      }
+    ],
+    "fund_location": {
+      "current_ledger": "CORPORATE_ACCOUNT_LEDGER",
+      "ledger_area": "STANBIC_UGANDA_CORPORATE",
+      "fund_status": "SETTLED_AND_AVAILABLE"
+    }
+  },
+  "artifacts": {
+    "mt103": "SWIFT MT103 message for Alpha Refinery 25M USD transfer to Stanbic Uganda",
+    "pacs008": "PACS.008 ISO 20022 message for Alpha Refinery transfer",
+    "pacs002_ack": "PACS.002 acknowledgment for Alpha Refinery transfer",
+    "mt910_credit_advice": "MT910 credit advice for Alpha Refinery Stanbic Uganda account",
+    "vault_certificates": "Stanbic Uganda vault certificate for Alpha Refinery Limited",
+    "notifications_table": "System notifications for Alpha Refinery 25M USD transfer",
+    "ledgers_originator": "Originator ledger entries with hashes for Alpha Refinery transfer",
+    "ledgers_receiver": "Stanbic Uganda receiver ledger entries with verification hashes",
+    "compliance_aml_kyc": "AML/KYC compliance documentation for Alpha Refinery",
+    "release_codes": "Release codes and approval documentation",
+    "deposit_slip": "Stanbic Uganda deposit slip for Alpha Refinery account",
+    "payment_confirmation": "Payment confirmation for Alpha Refinery 25M USD",
+    "deep_ledger_traces_L3_L5": "Deep ledger traces L3-L5 for Alpha Refinery transfer",
+    "hummingbird_sniff_traces_L1_L6": "Hummingbird and SniffSniff traces L1-L6",
+    "downstream_trace": "Downstream trace analysis for Alpha Refinery transfer",
+    "lloyds_wrap": "Lloyd's wrap policy copy for Alpha Refinery transfer",
+    "notarisation_lick_benji_bw": "Digital notarisation by LICK + Benjii for Alpha Refinery",
+    "korechain_ull_anchor": "KoreChain ULL blockchain anchor for Alpha Refinery transfer"
+  },
+  "ull_sync": "SYNCHRONIZED",
+  "investec_excluded": false,
+  "beneficiary_count": 1
+}
