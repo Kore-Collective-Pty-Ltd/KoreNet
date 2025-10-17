@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -238,13 +239,6 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class HealthCheckResult
-    {
-        public string MigrationId { get; set; } = string.Empty;
-        public string OverallStatus { get; set; } = string.Empty;
-        public List<HealthCheck> Checks { get; set; } = new();
-        public DateTime CheckedAt { get; set; }
-    }
 
     public class HealthCheck
     {
@@ -274,17 +268,4 @@ namespace KoreNet.API.Services
         CRITICAL
     }
 
-    public class MonitoringMetrics
-    {
-        public string MigrationId { get; set; } = string.Empty;
-        public double CpuUsagePercent { get; set; }
-        public long MemoryUsageMB { get; set; }
-        public int NetworkLatencyMs { get; set; }
-        public int DatabaseConnectionsActive { get; set; }
-        public double CacheHitRate { get; set; }
-        public int ActiveRequests { get; set; }
-        public int AverageResponseTimeMs { get; set; }
-        public double ErrorRate { get; set; }
-        public DateTime CollectedAt { get; set; }
-    }
 }

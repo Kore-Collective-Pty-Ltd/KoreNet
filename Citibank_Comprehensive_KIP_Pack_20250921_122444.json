@@ -1,0 +1,188 @@
+{
+  "kip_metadata": {
+    "report_type": "CATEGORY_COMPREHENSIVE_KIP_PACK",
+    "category": "Citibank",
+    "total_payments": 3,
+    "generated_at": "2025-09-21T12:24:44.298293",
+    "report_id": "CITIBANK-KIP-PACK-20250921_122444",
+    "compliance_level": "COMPREHENSIVE_9_SECTION_CATEGORY",
+    "resync_id": "CITIBANK-RESYNC-20250921122444"
+  },
+  "section_1_transaction_core": {
+    "category_summary": {
+      "category_name": "Citibank",
+      "total_payments": 3,
+      "total_value": {
+        "total_usd": "1,449,000,000 USD",
+        "total_zar": null,
+        "total_eur": null
+      },
+      "primary_swift": "CITIUS33",
+      "payment_types": [
+        "STANDARD_TRANSFER"
+      ]
+    },
+    "payments_detail": [
+      {
+        "name": "Citibank 749M USD Nostro Transfer",
+        "amount": "749,000,000 USD",
+        "account": "36001234567",
+        "swift": "CITIUS33",
+        "beneficiary": "Citibank N.A.",
+        "transaction_id": "Citibank-20250921122444-6fbbf977",
+        "status": "RESYNCED",
+        "kip_processed": true,
+        "executed_at": "2025-09-21T12:24:44.298214"
+      },
+      {
+        "name": "Citibank 200M USD Settlement",
+        "amount": "200,000,000 USD",
+        "account": "36001234567",
+        "swift": "CITIUS33",
+        "beneficiary": "Citibank N.A.",
+        "transaction_id": "Citibank-20250921122444-0d9e5f9e",
+        "status": "RESYNCED",
+        "kip_processed": true,
+        "executed_at": "2025-09-21T12:24:44.298229"
+      },
+      {
+        "name": "Citibank Banking Circle Comprehensive",
+        "amount": "500,000,000 USD",
+        "account": "36001234567",
+        "swift": "CITIUS33",
+        "beneficiary": "Citibank N.A.",
+        "transaction_id": "Citibank-20250921122444-cd0c8ef3",
+        "status": "RESYNCED",
+        "kip_processed": true,
+        "executed_at": "2025-09-21T12:24:44.298241"
+      }
+    ],
+    "category_status": "FULLY_RESYNCED",
+    "resync_timestamp": "2025-09-21T12:24:44.298193"
+  },
+  "section_2_messaging_evidence": {
+    "category_resync_reference": "CITIBANK-RESYNC-20250921122444",
+    "category_mt103_batch": "MT103-CITIBANK-20250921_122444",
+    "category_pacs008_batch": "PACS008-CITIBANK-20250921_122444",
+    "category_confirmation_batch": "CONF-CITIBANK-20250921_122444",
+    "swift_network_reference": "SWIFT-CITIBANK-20250921_122444"
+  },
+  "section_3_vault_evidence": {
+    "category_vault_sync": {
+      "sync_timestamp": "2025-09-21T12:24:44.298193",
+      "vault_category": "Citibank_INSTITUTIONAL_VAULT",
+      "sync_status": "COMPLETE"
+    },
+    "category_vault_certificates": [
+      "Citibank Institutional Vault Certificate",
+      "Citibank KIP Processing Certificate"
+    ],
+    "vault_pairing_evidence": {
+      "primary_vault": "Citibank Primary Vault",
+      "secondary_vault": "KoreNet Master Vault",
+      "pairing_timestamp": "2025-09-21T12:24:44.298193",
+      "pairing_status": "ACTIVE"
+    }
+  },
+  "section_4_compliance_approvals": {
+    "category_aml_screening": {
+      "status": "CLEARED",
+      "screening_id": "AML-CITIBANK-20250921_122444",
+      "risk_score": "LOW_TO_MEDIUM",
+      "sanctions_check": "PASSED"
+    },
+    "regulatory_approvals": [
+      {
+        "authority": "Federal Reserve (USA)",
+        "approval_reference": "FED-CITIBANK-20250921_122444",
+        "status": "APPROVED"
+      }
+    ],
+    "authorized_signatories": [
+      "General Benjii",
+      "BW Maiden",
+      "Kore Society Sovereign DAO Cooperative",
+      "Notary Public"
+    ]
+  },
+  "section_5_ledger_notifications": {
+    "category_ledger_sync": {
+      "category_gl_sync": "COMPLETE",
+      "category_notification_sync": "COMPLETE",
+      "timestamp": "2025-09-21T12:24:44.298193"
+    },
+    "system_notifications": [
+      {
+        "type": "CATEGORY_RESYNC_COMPLETE",
+        "recipient": "treasury@korenet.vip",
+        "timestamp": "2025-09-21T12:24:44.298193",
+        "message": "Citibank category with 3 payments resynced"
+      }
+    ]
+  },
+  "section_6_traces": {
+    "category_l3_trace": {
+      "trace_id": "L3-CITIBANK-20250921_122444",
+      "trace_coverage": "ALL_CATEGORY_PAYMENTS",
+      "trace_status": "COMPLETE"
+    },
+    "category_hummingbird_traces": {
+      "l1_hummingbird": "HB-L1-CITIBANK-20250921_122444",
+      "l2_hummingbird": "HB-L2-CITIBANK-20250921_122444",
+      "l3_hummingbird": "HB-L3-CITIBANK-20250921_122444"
+    },
+    "category_sniffsniff_traces": {
+      "l1_sniffsniff": "SS-L1-CITIBANK-20250921_122444",
+      "l2_sniffsniff": "SS-L2-CITIBANK-20250921_122444",
+      "l3_sniffsniff": "SS-L3-CITIBANK-20250921_122444"
+    }
+  },
+  "section_7_confirmations": {
+    "category_confirmation": {
+      "confirmation_id": "CITIBANK-CONF-20250921_122444",
+      "payments_confirmed": 3,
+      "confirmation_status": "COMPLETE"
+    }
+  },
+  "section_8_assurance_anchors": {
+    "lick_notarization": {
+      "notary_id": "LICK-NOT-CITIBANK-20250921_122444",
+      "notary_timestamp": "2025-09-21T12:24:44.298193",
+      "notarization_status": "COMPLETE"
+    },
+    "blockchain_anchor": {
+      "blockchain": "KoreChain",
+      "block_hash": "0x2f3468be7ee84fbea2def621fc2b28c6",
+      "anchor_timestamp": "2025-09-21T12:24:44.298193"
+    }
+  },
+  "section_9_protection_features": {
+    "anti_tampering": {
+      "hash_algorithm": "SHA-256",
+      "document_hash": "sha256:fda73d69d13c440dbe898305f4b6d2e2",
+      "integrity_status": "PROTECTED"
+    },
+    "digital_signatures": [
+      {
+        "signatory": "General Benjii",
+        "signature": "RSA-SIG-GB-CITIBANK-20250921_122444",
+        "timestamp": "2025-09-21T12:24:44.298193"
+      },
+      {
+        "signatory": "BW Maiden",
+        "signature": "RSA-SIG-BM-CITIBANK-20250921_122444",
+        "timestamp": "2025-09-21T12:24:44.298193"
+      },
+      {
+        "signatory": "Kore Society Sovereign DAO Cooperative",
+        "signature": "RSA-SIG-KSDC-CITIBANK-20250921_122444",
+        "timestamp": "2025-09-21T12:24:44.298193"
+      },
+      {
+        "signatory": "Notary Public",
+        "signature": "RSA-SIG-NP-CITIBANK-20250921_122444",
+        "timestamp": "2025-09-21T12:24:44.298193"
+      }
+    ]
+  }
+}

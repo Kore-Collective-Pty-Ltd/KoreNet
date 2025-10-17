@@ -25,13 +25,11 @@ namespace KoreNet.API.Services
 
     public sealed class PromissoryBondCertificateService : IPromissoryBondCertificateService
     {
-        private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
         private readonly IVerificationCacheService _verificationCache;
 
-        public PromissoryBondCertificateService(IKoreIdService koreIdService, IAuditTrail auditTrail, IVerificationCacheService verificationCache)
+        public PromissoryBondCertificateService(IAuditTrail auditTrail, IVerificationCacheService verificationCache)
         {
-            _koreIdService = koreIdService;
             _auditTrail = auditTrail;
             _verificationCache = verificationCache;
         }
@@ -54,7 +52,7 @@ namespace KoreNet.API.Services
         {
             var certificateNumber = $"PB-{beneficiaryName.Replace(" ", "_").ToUpper()}-{bondId}";
             var certificateHash = bondId.Replace("-", "")[..32];
-            var koreId = _koreIdService.GenerateEntityKoreId();
+            var koreId = Guid.NewGuid().ToString();
             var secureCode = certificateHash[..8].ToUpper();
             var verificationUrl = $"https://verify.korenet.cloud/bond/{koreId}";
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{amount}|{currency}|{accountNumber}|{routing}|{swift}|{issuer}|{certificateHash}")));

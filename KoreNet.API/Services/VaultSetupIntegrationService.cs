@@ -44,7 +44,6 @@ namespace KoreNet.API.Services
             _logger = logger;
             _deploymentConfigService = deploymentConfigService;
             _vaultBroadcastService = vaultBroadcastService;
-            _koreIdService = koreIdService;
             _koreNowApiService = koreNowApiService;
             _koreIdComplianceService = koreIdComplianceService;
             _koreVaultSecurityService = koreVaultSecurityService;
@@ -205,7 +204,7 @@ namespace KoreNet.API.Services
 
         public async Task<KrptGenerationResult> GenerateKrptForVaultSetupAsync(string vaultId, KoreNowDeploymentConfig config)
         {
-            var krptId = $"KRPT-{_koreIdService.GenerateEntityKoreId()}";
+            var krptId = $"KRPT-{Guid.NewGuid().ToString()}";
             
             var krptPayload = new
             {
@@ -356,4 +355,4 @@ namespace KoreNet.API.Services
         public string Action { get; set; } = string.Empty;
         public object Payload { get; set; }
     }
-}
+}

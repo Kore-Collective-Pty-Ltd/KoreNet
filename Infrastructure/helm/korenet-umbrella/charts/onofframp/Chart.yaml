@@ -1,5 +1,7 @@
 apiVersion: v2
 name: onofframp
-description: KoreNet onofframp service
+description: OnOffRamp Module - Military-Grade Enterprise Integration
+type: application
 version: 7.7.7
 appVersion: "7.7.7"
+category: financial
