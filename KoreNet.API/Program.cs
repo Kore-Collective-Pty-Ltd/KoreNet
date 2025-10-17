@@ -825,8 +825,11 @@ app.Use(async (context, next) =>
             await context.Response.WriteAsync("LICK authentication failed");
             return;
         }
-        catch
+        catch (Exception ex)
         {
+            var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "LICK authentication exception: {Message}", ex.Message);
+            logger.LogError("Exception StackTrace: {StackTrace}", ex.StackTrace);
             context.Response.StatusCode = 401;
             await context.Response.WriteAsync("LICK authentication error");
             return;
@@ -838,7 +841,11 @@ app.Use(async (context, next) =>
 
 app.UseHttpMetrics();
 
-app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/health") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/treasury"),
+    builder => builder.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>()
+);
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -959,19 +966,19 @@ app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/in
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("ready")
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health/startup", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains("startup")
-});
+}).AllowAnonymous();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-});
+}).AllowAnonymous();
 
 app.Run();
 

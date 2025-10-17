@@ -80,6 +80,13 @@ namespace Common.Fabric.Security
                 return true;
             }
 
+            var hasLickAuth = context.Request.Headers.ContainsKey("x-lick-ts") && 
+                              context.Request.Headers.ContainsKey("x-lick-sig");
+            if (hasLickAuth)
+            {
+                return true;
+            }
+
             var hasValidAuth = context.User?.Identity?.IsAuthenticated ?? false;
             if (!hasValidAuth)
             {
@@ -112,6 +119,19 @@ namespace Common.Fabric.Security
 
         private async Task<bool> ValidateContinuousAuthenticationAsync(HttpContext context, string requestId)
         {
+            if (context.Request.Path.StartsWithSegments("/health") ||
+                context.Request.Path.StartsWithSegments("/metrics"))
+            {
+                return true;
+            }
+
+            var hasLickAuth = context.Request.Headers.ContainsKey("x-lick-ts") && 
+                              context.Request.Headers.ContainsKey("x-lick-sig");
+            if (hasLickAuth)
+            {
+                return true;
+            }
+
             var lastAuthTime = context.User.Claims
                 .FirstOrDefault(c => c.Type == "auth_time")
                 ?.Value;
