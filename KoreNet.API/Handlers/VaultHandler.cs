@@ -221,17 +221,6 @@ namespace KoreNet.API.Handlers
                 pairedAt = DateTime.UtcNow
             });
 
-            // Enhancement: Update vault's IssuedCards array and persist
-            var vault = await _client.GetVaultAsync(new GetVaultRequest { VaultId = vaultKoreId });
-            if (vault.Found)
-            {
-                var issuedCards = vault.IssuedCards.ToList();
-                issuedCards.Add(cardDescription);
-                vault.IssuedCards.Clear();
-                vault.IssuedCards.AddRange(issuedCards);
-                await _client.UpdateVaultAsync(new UpdateVaultRequest { VaultId = vaultKoreId, IssuedCards = { vault.IssuedCards } });
-            }
-
             return cardId;
         }
 
