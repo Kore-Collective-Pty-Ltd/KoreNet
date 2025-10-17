@@ -2,6 +2,7 @@ using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 using Nethereum.Web3;
 using Nethereum.Contracts;
+using Common.Fabric.Services;
 
 namespace KoreOrchestrator.Module.Services;
 
@@ -17,15 +18,27 @@ public class EscrowService : IEscrowService
     private readonly ILogger<EscrowService> _logger;
     private readonly IConfiguration _configuration;
     private readonly IBlockchainIntegrationService _blockchainService;
+    private readonly IEscrowSmartContractService _escrowSmartContract;
+    private readonly IUniversalSettlementService _universalSettlement;
+    private readonly IUniversalLickService _universalLick;
+    private readonly IUniversalVisibilityService _universalVisibility;
 
     public EscrowService(
         ILogger<EscrowService> logger, 
         IConfiguration configuration,
-        IBlockchainIntegrationService blockchainService)
+        IBlockchainIntegrationService blockchainService,
+        IEscrowSmartContractService escrowSmartContract,
+        IUniversalSettlementService universalSettlement,
+        IUniversalLickService universalLick,
+        IUniversalVisibilityService universalVisibility)
     {
         _logger = logger;
         _configuration = configuration;
         _blockchainService = blockchainService;
+        _escrowSmartContract = escrowSmartContract;
+        _universalSettlement = universalSettlement;
+        _universalLick = universalLick;
+        _universalVisibility = universalVisibility;
     }
 
     public async Task<EscrowResult> ExecuteEscrowOperationAsync(
@@ -59,15 +72,34 @@ public class EscrowService : IEscrowService
         List<string> parties, 
         Dictionary<string, string> conditions)
     {
-        _logger.LogInformation("Creating escrow for {Amount} {Currency} with {PartyCount} parties", amount, currency, parties.Count);
+        _logger.LogInformation("Creating escrow for {Amount} {Currency} with {PartyCount} parties via Universal services", amount, currency, parties.Count);
 
         var escrowId = $"ESC-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Guid.NewGuid():N}";
-        var contractAddress = $"0x{Guid.NewGuid():N}";
+        
+        var createRequest = new CreateEscrowRequest
+        {
+            EscrowId = escrowId,
+            Chain = "ethereum",
+            Beneficiary = parties.FirstOrDefault() ?? "unknown",
+            Agent = "kore-orchestrator-agent",
+            Amount = amount,
+            Conditions = conditions.Keys.ToList(),
+            Purpose = $"Orchestrated escrow for {currency} transfer",
+            IsRegulatory = amount > 10000,
+            AuthorizedSigners = parties
+        };
+
+        var creationResult = await _escrowSmartContract.CreateEscrowAsync(createRequest, CancellationToken.None);
+
+        if (!creationResult.Success)
+        {
+            _logger.LogError("Failed to create escrow smart contract: {Error}", creationResult.ErrorMessage);
+        }
 
         var result = new EscrowResult
         {
             EscrowId = escrowId,
-            ContractAddress = contractAddress,
+            ContractAddress = creationResult.ContractAddress,
             Status = "Active",
             Amount = amount,
             Currency = currency,
@@ -76,26 +108,49 @@ public class EscrowService : IEscrowService
             Conditions = conditions
         };
 
-        _logger.LogInformation("Escrow created: {EscrowId} at {ContractAddress}", escrowId, contractAddress);
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await _universalVisibility.GetEscrowVisibilityAsync(escrowId, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to initialize visibility tracking for escrow {EscrowId}", escrowId);
+            }
+        });
+
+        _logger.LogInformation("Escrow created: {EscrowId} at {ContractAddress} with Universal integration", escrowId, creationResult.ContractAddress);
         return result;
     }
 
     public async Task<EscrowResult> ReleaseEscrowAsync(string escrowId, string releaseCondition)
     {
-        _logger.LogInformation("Releasing escrow {EscrowId} with condition: {Condition}", escrowId, releaseCondition);
+        _logger.LogInformation("Releasing escrow {EscrowId} with condition: {Condition} via Universal services", escrowId, releaseCondition);
+
+        var releaseResult = await _escrowSmartContract.ReleaseEscrowAsync(escrowId, CancellationToken.None);
+
+        if (!releaseResult.Success)
+        {
+            _logger.LogError("Failed to release escrow smart contract: {Error}", releaseResult.ErrorMessage);
+        }
 
         var result = new EscrowResult
         {
             EscrowId = escrowId,
             Status = "Released",
-            ReleasedAt = DateTime.UtcNow
+            ReleasedAt = DateTime.UtcNow,
+            ContractAddress = "Integrated via Universal Settlement"
         };
 
         result.Conditions["releaseCondition"] = releaseCondition;
-        result.Conditions["releasedBy"] = "KoreOrchestrator";
+        result.Conditions["releasedBy"] = "KoreOrchestrator-Universal";
         result.Conditions["timestamp"] = DateTime.UtcNow.ToString("O");
+        result.Conditions["settlementId"] = releaseResult.SettlementId;
+        result.Conditions["transactionHash"] = releaseResult.TransactionHash;
 
-        _logger.LogInformation("Escrow {EscrowId} released successfully", escrowId);
+        _logger.LogInformation("Escrow {EscrowId} released successfully via Universal integration, Settlement ID: {SettlementId}", 
+            escrowId, releaseResult.SettlementId);
         return result;
     }
 

@@ -23,17 +23,26 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly IElectronicSovereignCloudsService _escService;
+        private readonly IUniversalPaymentGatewayService _universalPaymentGateway;
+        private readonly IUniversalSettlementService _universalSettlement;
+        private readonly IUniversalPaymentReconcilerService _universalReconciler;
 
         public KorePayXService(
             ILogger<KorePayXService> logger,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
-            IElectronicSovereignCloudsService escService)
+            IElectronicSovereignCloudsService escService,
+            IUniversalPaymentGatewayService universalPaymentGateway,
+            IUniversalSettlementService universalSettlement,
+            IUniversalPaymentReconcilerService universalReconciler)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _escService = escService;
+            _universalPaymentGateway = universalPaymentGateway;
+            _universalSettlement = universalSettlement;
+            _universalReconciler = universalReconciler;
         }
 
         public async Task<CrossBorderPaymentResult> ProcessCrossBorderPaymentAsync(CrossBorderPaymentRequest request)
@@ -49,7 +58,7 @@ namespace KoreNet.API.Services
                 currency = request.Currency
             });
 
-            _logger.LogInformation("Processing cross-border payment {PaymentId} from {Source} to {Target} for {Amount} {Currency}", 
+            _logger.LogInformation("Processing cross-border payment {PaymentId} from {Source} to {Target} for {Amount} {Currency} via Universal services", 
                 paymentId, request.SourceCountry, request.TargetCountry, request.Amount, request.Currency);
 
             var sourceCompliance = await _escService.ValidateJurisdictionalComplianceAsync(request.SourceCountry, "CROSS_BORDER_PAYMENT");
@@ -75,14 +84,42 @@ namespace KoreNet.API.Services
                 Priority = request.Priority
             });
 
-            var ullRouting = await ProcessULLOptimizedRoutingAsync(request, routeOptimization);
+            var paymentChannel = MapRailToChannel(routeOptimization.OptimalRail);
+            var universalPaymentRequest = new UniversalPaymentRequest
+            {
+                PaymentId = paymentId,
+                Amount = request.Amount,
+                Currency = request.Currency,
+                SourceAccount = $"{request.SourceCountry}-SOURCE",
+                DestinationAccount = request.BeneficiaryAccount,
+                Channel = paymentChannel,
+                InitiatorId = "korepayx-orchestrator"
+            };
+
+            var gatewayResult = await _universalPaymentGateway.ProcessPaymentAsync(universalPaymentRequest, CancellationToken.None);
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(30));
+                    await _universalReconciler.ReconcilePaymentAsync(paymentId, CancellationToken.None);
+                    _logger.LogInformation("Payment {PaymentId} reconciled successfully", paymentId);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to reconcile payment {PaymentId}", paymentId);
+                }
+            });
+
+            var ullRouting = gatewayResult.RoutingPath ?? await ProcessULLOptimizedRoutingAsync(request, routeOptimization);
             var settlementTime = CalculateSettlementTime(routeOptimization.OptimalRail);
             var fees = CalculateCrossBorderFees(request.Amount, routeOptimization.OptimalRail);
 
             return new CrossBorderPaymentResult
             {
                 PaymentId = paymentId,
-                IsSuccessful = true,
+                IsSuccessful = gatewayResult.Success,
                 SourceCountry = request.SourceCountry,
                 TargetCountry = request.TargetCountry,
                 Amount = request.Amount,
@@ -91,7 +128,19 @@ namespace KoreNet.API.Services
                 SettlementTime = settlementTime,
                 Fees = fees,
                 ULLRouting = ullRouting,
-                ProcessedAt = DateTime.UtcNow
+                ProcessedAt = DateTime.UtcNow,
+                ErrorMessage = gatewayResult.ErrorMessage
+            };
+        }
+
+        private PaymentChannel MapRailToChannel(PaymentRail rail)
+        {
+            return rail.RailId switch
+            {
+                "SWIFT-MT103" => PaymentChannel.SWIFT,
+                "ULL-QUANTUM" => PaymentChannel.RTP,
+                "CBDC-BRIDGE" => PaymentChannel.CBDC,
+                _ => PaymentChannel.SWIFT
             };
         }
 
