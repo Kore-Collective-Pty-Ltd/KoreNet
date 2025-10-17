@@ -3,6 +3,8 @@ KoreNet — Universal Payment Gateway & Settlement System v7.7.7
 [![CI](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml/badge.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-7.7.7-blue.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/releases/tag/7.7.7)
 
+<!-- Repository access verified -->
+
 Overview
 --------
 KoreNet v7.7.7 is a comprehensive universal payment gateway and settlement system featuring a 6-layer payment processing architecture with optional escrow smart contract (ESC) integration. The system supports both legacy transaction completion and modern ESC-protected processing. Outputs supported: JSON, PDF, XLSX, CSV.
