@@ -1,0 +1,169 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using KoreNet.API.Services;
+using KoreNet.API.Models;
+using Common.Fabric.Audit;
+using Common.Fabric.Services;
+using System.ComponentModel.DataAnnotations;
+
+namespace KoreNet.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class TransactionProcessorController : ControllerBase
+    {
+        private readonly ITransactionProcessorService _processorService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ILogger<TransactionProcessorController> _logger;
+
+        public TransactionProcessorController(
+            ITransactionProcessorService processorService,
+            IAuditTrail auditTrail,
+            ILogger<TransactionProcessorController> logger)
+        {
+            _processorService = processorService;
+            _auditTrail = auditTrail;
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Process a batch of transactions through the KoreNet transaction flow
+        /// </summary>
+        [HttpPost("process-batch")]
+        [Authorize(Policy = "TransfersWrite")]
+        public async Task<IActionResult> ProcessTransactionBatch([FromBody] ProcessTransactionBatchRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("TransactionProcessor.ProcessBatch", 
+                    new { TransactionCount = request.Transactions?.Count ?? 0, request.DryRun });
+
+                var result = await _processorService.ProcessTransactionBatchAsync(request);
+
+                return Ok(new
+                {
+                    success = result.Success,
+                    processedCount = result.ProcessedCount,
+                    failedCount = result.FailedCount,
+                    settlementReport = result.SettlementReport,
+                    errors = result.Errors,
+                    processingId = result.ProcessingId
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to process transaction batch");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Process transactions from real KoreNet document formats
+        /// </summary>
+        [HttpPost("process-from-docs")]
+        [Authorize(Policy = "TransfersWrite")]
+        public async Task<IActionResult> ProcessFromDocuments([FromBody] ProcessFromDocumentsRequest request)
+        {
+            try
+            {
+                await _auditTrail.LogAsync("TransactionProcessor.ProcessFromDocs", 
+                    new { DocumentCount = request.DocumentPaths?.Count ?? 0, request.DryRun });
+
+                var result = await _processorService.ProcessFromDocumentsAsync(request);
+
+                return Ok(new
+                {
+                    success = result.Success,
+                    extractedCount = result.ExtractedCount,
+                    processedCount = result.ProcessedCount,
+                    failedCount = result.FailedCount,
+                    settlementReport = result.SettlementReport,
+                    errors = result.Errors,
+                    processingId = result.ProcessingId
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to process transactions from documents");
+                return BadRequest(new { success = false, error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Get processing status and results
+        /// </summary>
+        [HttpGet("status/{processingId}")]
+        [Authorize(Policy = "TransfersRead")]
+        public async Task<IActionResult> GetProcessingStatus([FromRoute] string processingId)
+        {
+            try
+            {
+                var status = await _processorService.GetProcessingStatusAsync(processingId);
+                
+                if (status == null)
+                {
+                    return NotFound(new { error = "Processing session not found" });
+                }
+
+                return Ok(status);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get processing status for {ProcessingId}", processingId);
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Get settlement report for a processing session
+        /// </summary>
+        [HttpGet("settlement-report/{processingId}")]
+        [Authorize(Policy = "TransfersRead")]
+        public async Task<IActionResult> GetSettlementReport([FromRoute] string processingId)
+        {
+            try
+            {
+                var report = await _processorService.GetSettlementReportAsync(processingId);
+                
+                if (report == null)
+                {
+                    return NotFound(new { error = "Settlement report not found" });
+                }
+
+                return Ok(report);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to get settlement report for {ProcessingId}", processingId);
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Webhook endpoint for external transaction events
+        /// </summary>
+        [HttpPost("webhook/transaction-event")]
+        [AllowAnonymous]
+        public async Task<IActionResult> TransactionEventWebhook([FromBody] TransactionEventWebhookRequest request)
+        {
+            try
+            {
+                // Validate LICK authentication if present
+                if (HttpContext.Items.ContainsKey("LICKAuthenticated") && 
+                    (bool)HttpContext.Items["LICKAuthenticated"])
+                {
+                    await _processorService.HandleTransactionEventAsync(request);
+                    return Ok(new { success = true, message = "Event processed" });
+                }
+
+                return Unauthorized(new { error = "LICK authentication required" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to process transaction event webhook");
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+    }
+}
