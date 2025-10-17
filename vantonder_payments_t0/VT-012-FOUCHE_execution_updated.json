@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "payment_id": "VT-012-FOUCHE",
+  "kore_id": "KORE-TXN-171025-012-ZA1-ZAR-7C467243",
+  "beneficiary": "FOUCHE MOTORS",
+  "amount": 10799990.0,
+  "currency": "ZAR",
+  "account": "62389128143",
+  "bank": "First National Bank",
+  "swift": "FIRNZAJJ",
+  "reference": "VanTonderTrust",
+  "timestamp": "2025-10-17T07:54:51.709928+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "mt103_generated": true,
+  "pdf_generated": false,
+  "settlement_status": "completed_t0"
+}
