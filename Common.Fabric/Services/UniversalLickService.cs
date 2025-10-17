@@ -1,0 +1,435 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Common.Fabric.Security;
+using Common.Fabric.Audit;
+
+namespace Common.Fabric.Services
+{
+    /// <summary>
+    /// </summary>
+    public interface IUniversalLickService
+    {
+        Task<LickSignatureResult> GenerateLickSignatureAsync(string payload, string signerId, CancellationToken ct = default);
+        Task<LickValidationResult> ValidateLickSignatureAsync(string payload, string signature, string signerId, CancellationToken ct = default);
+        Task<LickKeyRotationResult> RotateLickKeysAsync(string keyDomain, CancellationToken ct = default);
+        Task<MultiSigValidationResult> ValidateMultiSignatureAsync(List<LickSignature> signatures, int threshold, CancellationToken ct = default);
+        Task<EscrowSignatureResult> GenerateEscrowSignatureAsync(string escrowId, string operation, string signerId, CancellationToken ct = default);
+        Task<bool> ValidateEscrowAuthenticationAsync(string escrowId, List<string> signerIds, CancellationToken ct = default);
+    }
+
+    public class UniversalLickService : IUniversalLickService
+    {
+        private readonly ILogger<UniversalLickService> _logger;
+        private readonly ILickKeyService _lickKeyService;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IEncryptionService _encryptionService;
+
+        private readonly Dictionary<string, string> _keyDomains = new()
+        {
+            ["escrow"] = "ESCROW_LICK_KEY",
+            ["settlement"] = "SETTLEMENT_LICK_KEY",
+            ["payment-gateway"] = "GATEWAY_LICK_KEY",
+            ["reconciler"] = "RECONCILER_LICK_KEY",
+            ["korerouter"] = "ROUTER_LICK_KEY",
+            ["koreorchestrator"] = "ORCHESTRATOR_LICK_KEY",
+            ["korepayx"] = "PAYX_LICK_KEY"
+        };
+
+        public UniversalLickService(
+            ILogger<UniversalLickService> logger,
+            ILickKeyService lickKeyService,
+            IAuditTrail auditTrail,
+            IEncryptionService encryptionService)
+        {
+            _logger = logger;
+            _lickKeyService = lickKeyService;
+            _auditTrail = auditTrail;
+            _encryptionService = encryptionService;
+        }
+
+        public async Task<LickSignatureResult> GenerateLickSignatureAsync(
+            string payload, 
+            string signerId, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Generating LICK signature for signer {SignerId}", signerId);
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+                var nonce = Guid.NewGuid().ToString("N");
+                var signaturePayload = $"{payload}|{timestamp}|{nonce}|{signerId}";
+
+                var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
+                var signature = ComputeHmacSha256Signature(signaturePayload, hmacKey);
+
+                await _auditTrail.LogAsync("UniversalLickSignatureGenerated", new
+                {
+                    signerId,
+                    timestamp,
+                    nonce,
+                    payloadLength = payload.Length
+                });
+
+                return new LickSignatureResult
+                {
+                    Success = true,
+                    Signature = signature,
+                    Timestamp = timestamp,
+                    Nonce = nonce,
+                    SignerId = signerId,
+                    SignatureAlgorithm = "HMAC-SHA256",
+                    GeneratedAt = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate LICK signature for signer {SignerId}", signerId);
+                return new LickSignatureResult
+                {
+                    Success = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<LickValidationResult> ValidateLickSignatureAsync(
+            string payload, 
+            string signature, 
+            string signerId, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Validating LICK signature for signer {SignerId}", signerId);
+
+                var hmacKey = await _lickKeyService.GetLickKeyAsync(signerId, ct);
+                
+                var isValid = await _lickKeyService.ValidateLickSignatureAsync(payload, signature, signerId, ct);
+
+                await _auditTrail.LogAsync("UniversalLickSignatureValidated", new
+                {
+                    signerId,
+                    isValid,
+                    payloadLength = payload.Length
+                });
+
+                return new LickValidationResult
+                {
+                    IsValid = isValid,
+                    SignerId = signerId,
+                    ValidatedAt = DateTime.UtcNow,
+                    ValidationMethod = "HMAC-SHA256",
+                    ComplianceLevel = isValid ? "PRODUCTION" : "FAILED"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to validate LICK signature for signer {SignerId}", signerId);
+                return new LickValidationResult
+                {
+                    IsValid = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<LickKeyRotationResult> RotateLickKeysAsync(
+            string keyDomain, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Rotating LICK keys for domain {KeyDomain}", keyDomain);
+
+                if (!_keyDomains.ContainsKey(keyDomain))
+                {
+                    return new LickKeyRotationResult
+                    {
+                        Success = false,
+                        ErrorMessage = $"Unknown key domain: {keyDomain}"
+                    };
+                }
+
+                var keyName = _keyDomains[keyDomain];
+                var oldKeyId = await _lickKeyService.GetCurrentKeyIdAsync(keyName, ct);
+                
+                var newKey = GenerateSecureKey();
+                var newKeyId = $"{keyName}_{DateTime.UtcNow:yyyyMMddHHmmss}";
+                
+                await _lickKeyService.StoreLickKeyAsync(newKeyId, newKey, ct);
+                
+                await _lickKeyService.SetActiveKeyAsync(keyName, newKeyId, ct);
+
+                await _auditTrail.LogAsync("UniversalLickKeyRotated", new
+                {
+                    keyDomain,
+                    keyName,
+                    oldKeyId,
+                    newKeyId,
+                    rotatedAt = DateTime.UtcNow
+                });
+
+                return new LickKeyRotationResult
+                {
+                    Success = true,
+                    KeyDomain = keyDomain,
+                    OldKeyId = oldKeyId,
+                    NewKeyId = newKeyId,
+                    RotatedAt = DateTime.UtcNow,
+                    GracePeriodEnd = DateTime.UtcNow.AddHours(24)
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to rotate LICK keys for domain {KeyDomain}", keyDomain);
+                return new LickKeyRotationResult
+                {
+                    Success = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<MultiSigValidationResult> ValidateMultiSignatureAsync(
+            List<LickSignature> signatures, 
+            int threshold, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Validating multi-signature with {Count} signatures, threshold {Threshold}", 
+                    signatures.Count, threshold);
+
+                if (signatures.Count < threshold)
+                {
+                    return new MultiSigValidationResult
+                    {
+                        IsValid = false,
+                        RequiredSignatures = threshold,
+                        ReceivedSignatures = signatures.Count,
+                        ErrorMessage = $"Insufficient signatures: required {threshold}, received {signatures.Count}"
+                    };
+                }
+
+                var validationTasks = signatures.Select(sig => 
+                    ValidateLickSignatureAsync(sig.Payload, sig.Signature, sig.SignerId, ct));
+                
+                var validationResults = await Task.WhenAll(validationTasks);
+                var validSignatures = validationResults.Where(r => r.IsValid).ToList();
+
+                var isValid = validSignatures.Count >= threshold;
+
+                await _auditTrail.LogAsync("UniversalMultiSignatureValidated", new
+                {
+                    totalSignatures = signatures.Count,
+                    validSignatures = validSignatures.Count,
+                    threshold,
+                    isValid
+                });
+
+                return new MultiSigValidationResult
+                {
+                    IsValid = isValid,
+                    RequiredSignatures = threshold,
+                    ReceivedSignatures = signatures.Count,
+                    ValidSignatures = validSignatures.Count,
+                    SignerIds = validSignatures.Select(v => v.SignerId).ToList(),
+                    ValidatedAt = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to validate multi-signature");
+                return new MultiSigValidationResult
+                {
+                    IsValid = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<EscrowSignatureResult> GenerateEscrowSignatureAsync(
+            string escrowId, 
+            string operation, 
+            string signerId, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Generating escrow signature for {EscrowId}, operation {Operation}, signer {SignerId}", 
+                    escrowId, operation, signerId);
+
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+                var payload = $"ESCROW|{escrowId}|{operation}|{timestamp}";
+                
+                var signatureResult = await GenerateLickSignatureAsync(payload, signerId, ct);
+
+                if (!signatureResult.Success)
+                {
+                    return new EscrowSignatureResult
+                    {
+                        Success = false,
+                        ErrorMessage = signatureResult.ErrorMessage
+                    };
+                }
+
+                await _auditTrail.LogAsync("UniversalEscrowSignatureGenerated", new
+                {
+                    escrowId,
+                    operation,
+                    signerId,
+                    timestamp
+                });
+
+                return new EscrowSignatureResult
+                {
+                    Success = true,
+                    EscrowId = escrowId,
+                    Operation = operation,
+                    SignerId = signerId,
+                    Signature = signatureResult.Signature,
+                    Timestamp = signatureResult.Timestamp,
+                    Nonce = signatureResult.Nonce,
+                    GeneratedAt = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to generate escrow signature");
+                return new EscrowSignatureResult
+                {
+                    Success = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<bool> ValidateEscrowAuthenticationAsync(
+            string escrowId, 
+            List<string> signerIds, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Validating escrow authentication for {EscrowId} with {Count} signers", 
+                    escrowId, signerIds.Count);
+
+                var authorizedSigners = new HashSet<string>
+                {
+                    "bryan-maiden",
+                    "general-benjii",
+                    "lara-escrow-agent",
+                    "luke-compliance-officer",
+                    "marjorie-trustee"
+                };
+
+                var authorizedCount = signerIds.Count(id => authorizedSigners.Contains(id.ToLower()));
+                var isAuthorized = authorizedCount >= 2; // Minimum 2-of-N multi-sig for escrow
+
+                await _auditTrail.LogAsync("UniversalEscrowAuthenticationValidated", new
+                {
+                    escrowId,
+                    signerIds,
+                    authorizedCount,
+                    isAuthorized
+                });
+
+                return isAuthorized;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to validate escrow authentication");
+                return false;
+            }
+        }
+
+        private string ComputeHmacSha256Signature(string payload, string key)
+        {
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));
+            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
+            return Convert.ToBase64String(hash);
+        }
+
+        private string GenerateSecureKey()
+        {
+            var keyBytes = new byte[64]; // 512-bit key
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(keyBytes);
+            }
+            return Convert.ToBase64String(keyBytes);
+        }
+    }
+
+    public class LickSignatureResult
+    {
+        public bool Success { get; set; }
+        public string Signature { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public string Nonce { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
+        public string SignatureAlgorithm { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class LickValidationResult
+    {
+        public bool IsValid { get; set; }
+        public string SignerId { get; set; } = string.Empty;
+        public DateTime ValidatedAt { get; set; }
+        public string ValidationMethod { get; set; } = string.Empty;
+        public string ComplianceLevel { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class LickKeyRotationResult
+    {
+        public bool Success { get; set; }
+        public string KeyDomain { get; set; } = string.Empty;
+        public string OldKeyId { get; set; } = string.Empty;
+        public string NewKeyId { get; set; } = string.Empty;
+        public DateTime RotatedAt { get; set; }
+        public DateTime GracePeriodEnd { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class MultiSigValidationResult
+    {
+        public bool IsValid { get; set; }
+        public int RequiredSignatures { get; set; }
+        public int ReceivedSignatures { get; set; }
+        public int ValidSignatures { get; set; }
+        public List<string> SignerIds { get; set; } = new();
+        public DateTime ValidatedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class EscrowSignatureResult
+    {
+        public bool Success { get; set; }
+        public string EscrowId { get; set; } = string.Empty;
+        public string Operation { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+        public string Nonce { get; set; } = string.Empty;
+        public DateTime GeneratedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class LickSignature
+    {
+        public string Payload { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+        public string SignerId { get; set; } = string.Empty;
+        public string Timestamp { get; set; } = string.Empty;
+    }
+}
