@@ -123,11 +123,11 @@ def release_ugandan_payments():
             "description": "Real Sunnex 25M USD Payment"
         },
         {
-            "beneficiary": "Alpha Refinery Limited", 
-            "account_number": "9030025516612",
+            "beneficiary": "Real Sunnex Limited", 
+            "account_number": "9030018774606",
             "amount": "25,000,000.00",
-            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda",
-            "description": "Alpha Refinery 25M USD Payment"
+            "address": "Lugogo, Kampala",
+            "description": "Real Sunnex 25M USD Payment"
         }
     ]
     
@@ -226,7 +226,7 @@ def generate_comprehensive_operations_summary():
                     "total_amount": "USD 50,000,000.00",
                     "payments": [
                         {"beneficiary": "Real Sunnex Limited", "amount": "USD 25,000,000.00", "status": "RELEASED"},
-                        {"beneficiary": "Alpha Refinery Limited", "amount": "USD 25,000,000.00", "status": "RELEASED"}
+                        {"beneficiary": "Real Sunnex Limited", "amount": "USD 25,000,000.00", "status": "RELEASED"}
                     ]
                 }
             ],
