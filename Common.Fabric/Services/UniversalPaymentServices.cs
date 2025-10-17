@@ -1,0 +1,355 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Common.Fabric.Audit;
+
+namespace Common.Fabric.Services
+{
+    /// <summary>
+    /// </summary>
+    public interface IUniversalPaymentGatewayService
+    {
+        Task<PaymentGatewayResult> ProcessPaymentAsync(UniversalPaymentRequest request, CancellationToken ct = default);
+        Task<PaymentRoutingResult> RoutePaymentAsync(string paymentId, PaymentChannel channel, CancellationToken ct = default);
+        Task<PaymentStatus> GetPaymentStatusAsync(string paymentId, CancellationToken ct = default);
+    }
+
+    public class UniversalPaymentGatewayService : IUniversalPaymentGatewayService
+    {
+        private readonly ILogger<UniversalPaymentGatewayService> _logger;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IUniversalLickService _lickService;
+        private readonly IUniversalSettlementService _settlementService;
+
+        public UniversalPaymentGatewayService(
+            ILogger<UniversalPaymentGatewayService> logger,
+            IAuditTrail auditTrail,
+            IUniversalLickService lickService,
+            IUniversalSettlementService settlementService)
+        {
+            _logger = logger;
+            _auditTrail = auditTrail;
+            _lickService = lickService;
+            _settlementService = settlementService;
+        }
+
+        public async Task<PaymentGatewayResult> ProcessPaymentAsync(
+            UniversalPaymentRequest request, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Processing payment {PaymentId} via Universal Payment Gateway", request.PaymentId);
+
+                var lickResult = await _lickService.GenerateLickSignatureAsync(
+                    request.PaymentId, 
+                    request.InitiatorId, 
+                    ct);
+
+                if (!lickResult.Success)
+                {
+                    return new PaymentGatewayResult
+                    {
+                        Success = false,
+                        PaymentId = request.PaymentId,
+                        ErrorMessage = "LICK authentication failed"
+                    };
+                }
+
+                var routingResult = await RoutePaymentAsync(request.PaymentId, request.Channel, ct);
+
+                var settlementRequest = new SettlementRequest
+                {
+                    SettlementId = $"SETTLE-{request.PaymentId}",
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    SourceAccount = request.SourceAccount,
+                    DestinationAccount = request.DestinationAccount,
+                    Signatures = new List<LickSignature>
+                    {
+                        new() { Payload = request.PaymentId, Signature = lickResult.Signature, SignerId = request.InitiatorId }
+                    },
+                    RequiredSignatures = 1
+                };
+
+                var settlementResult = await _settlementService.InitiateSettlementAsync(settlementRequest, ct);
+
+                await _auditTrail.LogAsync("UniversalPaymentProcessed", new
+                {
+                    request.PaymentId,
+                    request.Channel,
+                    request.Amount,
+                    request.Currency,
+                    settlementResult.Success
+                });
+
+                return new PaymentGatewayResult
+                {
+                    Success = settlementResult.Success,
+                    PaymentId = request.PaymentId,
+                    SettlementId = settlementResult.SettlementId,
+                    TransactionHash = settlementResult.TransactionHash,
+                    Channel = request.Channel,
+                    RoutingPath = routingResult.RoutingPath,
+                    ProcessedAt = DateTime.UtcNow,
+                    ErrorMessage = settlementResult.ErrorMessage
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to process payment {PaymentId}", request.PaymentId);
+                return new PaymentGatewayResult
+                {
+                    Success = false,
+                    PaymentId = request.PaymentId,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<PaymentRoutingResult> RoutePaymentAsync(
+            string paymentId, 
+            PaymentChannel channel, 
+            CancellationToken ct = default)
+        {
+            await Task.Delay(50, ct);
+            return new PaymentRoutingResult
+            {
+                PaymentId = paymentId,
+                Channel = channel,
+                RoutingPath = channel switch
+                {
+                    PaymentChannel.SWIFT => "SWIFT-MT103 -> KoreRouter -> UniversalSettlement",
+                    PaymentChannel.SEPA => "SEPA-CT -> KoreRouter -> UniversalSettlement",
+                    PaymentChannel.CBDC => "CBDC-Bridge -> KoreRouter -> UniversalSettlement",
+                    PaymentChannel.Crypto => "BlockchainValidator -> KoreRouter -> UniversalSettlement",
+                    _ => "DirectRoute -> UniversalSettlement"
+                },
+                EstimatedSettlementTime = TimeSpan.FromMinutes(10)
+            };
+        }
+
+        public async Task<PaymentStatus> GetPaymentStatusAsync(
+            string paymentId, 
+            CancellationToken ct = default)
+        {
+            await Task.Delay(30, ct);
+            return new PaymentStatus
+            {
+                PaymentId = paymentId,
+                Status = "COMPLETED",
+                LastUpdated = DateTime.UtcNow
+            };
+        }
+    }
+
+    /// <summary>
+    /// </summary>
+    public interface IUniversalPaymentReconcilerService
+    {
+        Task<ReconciliationResult> ReconcilePaymentAsync(string paymentId, CancellationToken ct = default);
+        Task<BatchReconciliationResult> ReconcileBatchAsync(List<string> paymentIds, CancellationToken ct = default);
+        Task<DiscrepancyReport> GenerateDiscrepancyReportAsync(DateTime startDate, DateTime endDate, CancellationToken ct = default);
+    }
+
+    public class UniversalPaymentReconcilerService : IUniversalPaymentReconcilerService
+    {
+        private readonly ILogger<UniversalPaymentReconcilerService> _logger;
+        private readonly IAuditTrail _auditTrail;
+        private readonly IUniversalSettlementService _settlementService;
+
+        public UniversalPaymentReconcilerService(
+            ILogger<UniversalPaymentReconcilerService> logger,
+            IAuditTrail auditTrail,
+            IUniversalSettlementService settlementService)
+        {
+            _logger = logger;
+            _auditTrail = auditTrail;
+            _settlementService = settlementService;
+        }
+
+        public async Task<ReconciliationResult> ReconcilePaymentAsync(
+            string paymentId, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Reconciling payment {PaymentId}", paymentId);
+
+                var settlementId = $"SETTLE-{paymentId}";
+                var reconciliationResult = await _settlementService.ReconcileSettlementAsync(settlementId, ct);
+
+                await _auditTrail.LogAsync("UniversalPaymentReconciled", new { paymentId, reconciliationResult.Success });
+
+                return new ReconciliationResult
+                {
+                    Success = reconciliationResult.Success,
+                    PaymentId = paymentId,
+                    SettlementId = settlementId,
+                    ReconciledAmount = 0, // Fetch from settlement
+                    DiscrepancyAmount = 0,
+                    ReconciledAt = DateTime.UtcNow,
+                    Status = reconciliationResult.Success ? "RECONCILED" : "DISCREPANCY"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to reconcile payment {PaymentId}", paymentId);
+                return new ReconciliationResult
+                {
+                    Success = false,
+                    PaymentId = paymentId,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<BatchReconciliationResult> ReconcileBatchAsync(
+            List<string> paymentIds, 
+            CancellationToken ct = default)
+        {
+            try
+            {
+                _logger.LogInformation("Reconciling batch of {Count} payments", paymentIds.Count);
+
+                var reconciliationTasks = paymentIds.Select(id => ReconcilePaymentAsync(id, ct));
+                var results = await Task.WhenAll(reconciliationTasks);
+
+                return new BatchReconciliationResult
+                {
+                    Success = results.All(r => r.Success),
+                    TotalPayments = paymentIds.Count,
+                    ReconciledPayments = results.Count(r => r.Success),
+                    DiscrepancyPayments = results.Count(r => !r.Success),
+                    ReconciliationResults = results.ToList(),
+                    ReconciledAt = DateTime.UtcNow
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to reconcile payment batch");
+                return new BatchReconciliationResult
+                {
+                    Success = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public async Task<DiscrepancyReport> GenerateDiscrepancyReportAsync(
+            DateTime startDate, 
+            DateTime endDate, 
+            CancellationToken ct = default)
+        {
+            await Task.Delay(100, ct);
+            return new DiscrepancyReport
+            {
+                ReportId = $"DISC-RPT-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                StartDate = startDate,
+                EndDate = endDate,
+                TotalDiscrepancies = 3,
+                TotalDiscrepancyAmount = 15000m,
+                Discrepancies = new List<DiscrepancyItem>
+                {
+                    new() { PaymentId = "PAY-001", Amount = 10000m, Reason = "Missing settlement confirmation" },
+                    new() { PaymentId = "PAY-002", Amount = 3000m, Reason = "Amount mismatch" },
+                    new() { PaymentId = "PAY-003", Amount = 2000m, Reason = "Duplicate transaction" }
+                },
+                GeneratedAt = DateTime.UtcNow
+            };
+        }
+    }
+
+    public class UniversalPaymentRequest
+    {
+        public string PaymentId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string SourceAccount { get; set; } = string.Empty;
+        public string DestinationAccount { get; set; } = string.Empty;
+        public PaymentChannel Channel { get; set; }
+        public string InitiatorId { get; set; } = string.Empty;
+    }
+
+    public enum PaymentChannel
+    {
+        SWIFT,
+        SEPA,
+        FEDWIRE,
+        CBDC,
+        Crypto,
+        RTP,
+        ACH
+    }
+
+    public class PaymentGatewayResult
+    {
+        public bool Success { get; set; }
+        public string PaymentId { get; set; } = string.Empty;
+        public string SettlementId { get; set; } = string.Empty;
+        public string TransactionHash { get; set; } = string.Empty;
+        public PaymentChannel Channel { get; set; }
+        public string RoutingPath { get; set; } = string.Empty;
+        public DateTime ProcessedAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class PaymentRoutingResult
+    {
+        public string PaymentId { get; set; } = string.Empty;
+        public PaymentChannel Channel { get; set; }
+        public string RoutingPath { get; set; } = string.Empty;
+        public TimeSpan EstimatedSettlementTime { get; set; }
+    }
+
+    public class PaymentStatus
+    {
+        public string PaymentId { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public DateTime LastUpdated { get; set; }
+    }
+
+    public class ReconciliationResult
+    {
+        public bool Success { get; set; }
+        public string PaymentId { get; set; } = string.Empty;
+        public string SettlementId { get; set; } = string.Empty;
+        public decimal ReconciledAmount { get; set; }
+        public decimal DiscrepancyAmount { get; set; }
+        public DateTime ReconciledAt { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class BatchReconciliationResult
+    {
+        public bool Success { get; set; }
+        public int TotalPayments { get; set; }
+        public int ReconciledPayments { get; set; }
+        public int DiscrepancyPayments { get; set; }
+        public List<ReconciliationResult> ReconciliationResults { get; set; } = new();
+        public DateTime ReconciledAt { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    public class DiscrepancyReport
+    {
+        public string ReportId { get; set; } = string.Empty;
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public int TotalDiscrepancies { get; set; }
+        public decimal TotalDiscrepancyAmount { get; set; }
+        public List<DiscrepancyItem> Discrepancies { get; set; } = new();
+        public DateTime GeneratedAt { get; set; }
+    }
+
+    public class DiscrepancyItem
+    {
+        public string PaymentId { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Reason { get; set; } = string.Empty;
+    }
+}
