@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 5M USD Flash Settlement from JP Morgan Institutional Vault to Fidelity Account
 - Create Fidelity institutional vault with 10B USD + 2500 BTC balance

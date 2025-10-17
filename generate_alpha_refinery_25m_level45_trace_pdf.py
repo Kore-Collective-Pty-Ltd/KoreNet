@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate Alpha Refinery 25M USD Level 4/5 Deep Ledger Trace PDF with UETR and TRN
+Generate Real Sunnex 25M USD Level 4/5 Deep Ledger Trace PDF with UETR and TRN
 Comprehensive trace documentation for Stanbic Uganda payment
 """
 
@@ -16,24 +16,24 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
 class AlphaRefinery25MLevel45TraceGenerator:
     def __init__(self):
-        self.alpha_refinery_config = {
-            "beneficiary": "Alpha Refinery Limited",
-            "account_number": "9030025516612",
+        self.real_sunnex_config = {
+            "beneficiary": "Real Sunnex Limited",
+            "account_number": "9030018774606",
             "bank_name": "Stanbic Bank Uganda Limited",
             "swift_code": "SBICUGKX",
             "intermediary_bank": "Citibank New York",
             "intermediary_swift": "CITIUS33XXX",
             "amount": 25000000.00,
             "currency": "USD",
-            "address": "Plot 3A, Speke Road Lane, Lugogo, Kampala Uganda"
+            "address": "Lugogo, Kampala"
         }
         
     def load_trace_data(self) -> dict:
         """Load existing trace data and adapt for 25M payment"""
         try:
-            with open("real_sunnex_alpha_refinery_level34_traces_report_20250910_071407.json", 'r') as f:
+            with open("real_sunnex_real_sunnex_level34_traces_report_20250910_071407.json", 'r') as f:
                 report_data = json.load(f)
-                alpha_data = report_data["level34_traces_report"]["operations_summary"]["alpha_refinery_operations"]
+                alpha_data = report_data["level34_traces_report"]["operations_summary"]["real_sunnex_operations"]
                 
                 alpha_data["amount"] = 25000000.00
                 alpha_data["level4_trace"]["trace_data"]["amount"] = 25000000.00
@@ -43,9 +43,9 @@ class AlphaRefinery25MLevel45TraceGenerator:
             return self.generate_fallback_data()
     
     def load_25m_historical_data(self) -> dict:
-        """Load historical 25M Alpha Refinery trace data"""
+        """Load historical 25M Real Sunnex trace data"""
         try:
-            with open("stanbic_uganda_alpha_refinery_25M_trace_20250813_215910.json", 'r') as f:
+            with open("stanbic_uganda_real_sunnex_25M_trace_20250813_215910.json", 'r') as f:
                 return json.load(f)
         except FileNotFoundError:
             return {}
@@ -56,9 +56,9 @@ class AlphaRefinery25MLevel45TraceGenerator:
         kore_id = f"KORE-ALPHA25M-{int(time.time()):x}-{timestamp.strftime('%Y%m%d')}"
         
         return {
-            "beneficiary": self.alpha_refinery_config["beneficiary"],
-            "account_number": self.alpha_refinery_config["account_number"],
-            "amount": self.alpha_refinery_config["amount"],
+            "beneficiary": self.real_sunnex_config["beneficiary"],
+            "account_number": self.real_sunnex_config["account_number"],
+            "amount": self.real_sunnex_config["amount"],
             "currency": "USD",
             "kore_id": kore_id,
             "level4_trace": {
@@ -82,9 +82,9 @@ class AlphaRefinery25MLevel45TraceGenerator:
         return {
             "trace_level": 5,
             "trace_type": "QUANTUM_RESISTANT_DEEP_LEDGER_ANALYTICS",
-            "beneficiary": self.alpha_refinery_config["beneficiary"],
-            "account_number": self.alpha_refinery_config["account_number"],
-            "amount": self.alpha_refinery_config["amount"],
+            "beneficiary": self.real_sunnex_config["beneficiary"],
+            "account_number": self.real_sunnex_config["account_number"],
+            "amount": self.real_sunnex_config["amount"],
             "currency": "USD",
             "kore_id": kore_id,
             "timestamp": timestamp.isoformat(),
@@ -188,7 +188,7 @@ class AlphaRefinery25MLevel45TraceGenerator:
     def generate_pdf_documentation(self) -> str:
         """Generate comprehensive PDF with Level 4/5 traces and UETR/TRN"""
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        pdf_filename = f"ALPHA_REFINERY_25M_LEVEL45_TRACE_UETR_TRN_{timestamp}.pdf"
+        pdf_filename = f"REAL_SUNNEX_25M_LEVEL45_TRACE_UETR_TRN_{timestamp}.pdf"
         
         doc = SimpleDocTemplate(pdf_filename, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
         styles = getSampleStyleSheet()
@@ -269,14 +269,14 @@ class AlphaRefinery25MLevel45TraceGenerator:
         story.append(Paragraph("PAYMENT DETAILS", section_style))
         payment_data = [
             ["Detail", "Value"],
-            ["Beneficiary", self.alpha_refinery_config["beneficiary"]],
-            ["Account Number", self.alpha_refinery_config["account_number"]],
-            ["Bank", self.alpha_refinery_config["bank_name"]],
-            ["SWIFT Code", self.alpha_refinery_config["swift_code"]],
-            ["Amount", f"USD {self.alpha_refinery_config['amount']:,.2f}"],
-            ["Currency", self.alpha_refinery_config["currency"]],
-            ["Address", self.alpha_refinery_config["address"]],
-            ["Intermediary Bank", self.alpha_refinery_config["intermediary_bank"]]
+            ["Beneficiary", self.real_sunnex_config["beneficiary"]],
+            ["Account Number", self.real_sunnex_config["account_number"]],
+            ["Bank", self.real_sunnex_config["bank_name"]],
+            ["SWIFT Code", self.real_sunnex_config["swift_code"]],
+            ["Amount", f"USD {self.real_sunnex_config['amount']:,.2f}"],
+            ["Currency", self.real_sunnex_config["currency"]],
+            ["Address", self.real_sunnex_config["address"]],
+            ["Intermediary Bank", self.real_sunnex_config["intermediary_bank"]]
         ]
         
         payment_table = Table(payment_data, colWidths=[3*inch, 3.5*inch])
@@ -414,10 +414,10 @@ class AlphaRefinery25MLevel45TraceGenerator:
 def main():
     generator = AlphaRefinery25MLevel45TraceGenerator()
     pdf_filename = generator.generate_pdf_documentation()
-    print(f"✅ Alpha Refinery 25M USD Level 4/5 Deep Ledger Trace PDF generated: {pdf_filename}")
+    print(f"✅ Real Sunnex 25M USD Level 4/5 Deep Ledger Trace PDF generated: {pdf_filename}")
     print(f"💰 Amount: USD 25,000,000.00")
-    print(f"🏦 Beneficiary: Alpha Refinery Limited")
-    print(f"📍 Account: 9030025516612 at Stanbic Uganda (SBICUGKX)")
+    print(f"🏦 Beneficiary: Real Sunnex Limited")
+    print(f"📍 Account: 9030018774606 at Stanbic Uganda (SBICUGKX)")
     print(f"📊 Documentation: Level 4 & Level 5 Deep Ledger Traces with UETR/TRN")
     return pdf_filename
 
