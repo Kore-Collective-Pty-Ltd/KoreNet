@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet/api
+  repository: korenetsacr.azurecr.io/paylockx-frontend
   pullPolicy: Always
   tag: "7.7.7"
 
@@ -28,7 +28,7 @@ ingress:
         - path: /
           pathType: Prefix
   tls:
-    - secretName: korenet-api-tls
+    - secretName: korenetcloud
       hosts:
         - monitor.korenet.cloud
 
