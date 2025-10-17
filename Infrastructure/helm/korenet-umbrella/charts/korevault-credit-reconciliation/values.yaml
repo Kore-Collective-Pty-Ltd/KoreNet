@@ -10,13 +10,13 @@ imagePullSecrets:
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 service:
   type: ClusterIP
   port: 80
   grpcPort: 50051
-  targetPort: 80
+  targetPort: 8080
   grpcTargetPort: 50051
 
 ingress:
@@ -92,34 +92,89 @@ env:
     value: "Production"
   - name: BlockchainMonitor__Enabled
     value: "true"
+  - name: BlockchainMonitor__Providers__ETH
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: ETH_PROVIDER
+  - name: BlockchainMonitor__Providers__BNB
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: BNB_PROVIDER
   - name: CreditProcessor__AutoCredit
     value: "true"
   - name: Integration__KoreID__Enabled
     value: "true"
+  - name: Integration__KoreID__BaseUrl
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: KOREID_BASE_URL
   - name: Integration__KoreNation__Enabled
     value: "true"
+  - name: Integration__KoreNation__BaseUrl
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: KORENATION_BASE_URL
   - name: Integration__KoreNow__Enabled
     value: "true"
+  - name: Integration__KoreNow__BaseUrl
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: KORENOW_BASE_URL
   - name: Integration__SentinelPersonas__Enabled
     value: "true"
+  - name: Integration__SentinelPersonas__BaseUrl
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: SENTINEL_BASE_URL
   - name: Integration__SniffSniff__Enabled
     value: "true"
+  - name: Integration__SniffSniff__BaseUrl
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: SNIFFSNIFF_BASE_URL
   - name: Integration__Hummingbird__Enabled
     value: "true"
+  - name: Integration__Hummingbird__BaseUrl
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: HUMMINGBIRD_BASE_URL
   - name: Integration__KoreAI__Enabled
     value: "true"
   - name: Integration__DevinAI__Enabled
     value: "true"
   - name: Azure__EventGrid__Enabled
     value: "true"
+  - name: Azure__EventGrid__TopicEndpoint
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: AZURE_EVENTGRID_ENDPOINT
   - name: Azure__SignalR__Enabled
     value: "true"
   - name: Azure__Fabric__Enabled
     value: "true"
   - name: Azure__AIFoundry__Enabled
     value: "true"
+  - name: Azure__AIFoundry__ProjectName
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: AZURE_AI_FOUNDRY_PROJECT
   - name: Azure__MachineLearning__Enabled
     value: "true"
+  - name: Azure__MachineLearning__WorkspaceName
+    valueFrom:
+      configMapKeyRef:
+        name: korevault-integration-config
+        key: AZURE_ML_WORKSPACE
   - name: Orchestration__CrossModuleIntegration
     value: "true"
   - name: Orchestration__ParallelProcessing

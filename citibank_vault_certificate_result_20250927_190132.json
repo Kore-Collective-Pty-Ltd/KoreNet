@@ -1,0 +1,39 @@
+{
+  "citibank_vault_certificate": {
+    "certificate_id": "VAULT-CERT-20250927190132-0D6057A3",
+    "kore_id": "KORE-VAULT-20250927190132-6B08E287",
+    "timestamp": "2025-09-27T19:01:32.354597+00:00",
+    "vault_type": "Correspondent Banking Vault",
+    "primary_bank": "Citibank N.A.",
+    "swift_code": "CITIUS33XXX",
+    "certificate_filename": "CITIBANK_VAULT_CERTIFICATE_KIP_WITHDRAWAL_1B_USD_20250927_190132.pdf",
+    "vault_status": "ACTIVE - PRODUCTION",
+    "authorization_level": "ENHANCED",
+    "recent_transaction": {
+      "transaction_id": "KORE-KIP-20250927184210-3A280DB5",
+      "amount": "1,000,000,000.00 USD",
+      "beneficiary": "Pappas",
+      "status": "COMPLETED - FULLY VISIBLE"
+    },
+    "vault_relationships": {
+      "paired_accounts": [
+        "Investec Nostro Account 1100603830181"
+      ],
+      "escrow_accounts": "None - Direct Settlement",
+      "associated_wallets": [
+        "KoreNet Production Wallet"
+      ],
+      "vault_dependencies": [
+        "Master Vault Sync Required"
+      ],
+      "ull_integration": "Universal Ledger Layer Enabled"
+    },
+    "digital_signatures": {
+      "primary_authority": "General Benjii",
+      "secondary_authority": "BW Maiden",
+      "system_authority": "settlement.executor@korenet.vip",
+      "kore_society_authority": "Kore Society Sovereign DAO Cooperative"
+    },
+    "status": "CERTIFICATE_GENERATED"
+  }
+}

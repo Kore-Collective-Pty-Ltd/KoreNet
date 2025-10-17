@@ -1,3 +1,4 @@
+using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -169,12 +170,6 @@ namespace KoreNet.API.Services
         }
     }
 
-    public class ValidationResult
-    {
-        public bool IsValid { get; set; }
-        public List<string> Errors { get; set; }
-        public Dictionary<string, object> Metadata { get; set; }
-    }
 
     public class BusinessRule
     {

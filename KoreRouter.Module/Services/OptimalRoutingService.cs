@@ -24,17 +24,26 @@ namespace KoreRouter.Module.Services
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
+        private readonly IUniversalPaymentGatewayService _universalPaymentGateway;
+        private readonly IUniversalSettlementService _universalSettlement;
+        private readonly IUniversalVisibilityService _universalVisibility;
 
         public OptimalRoutingService(
             ILogger<OptimalRoutingService> logger,
             IKoreIdService koreIdService,
             IAuditTrail auditTrail,
-            IEncryptionService encryption)
+            IEncryptionService encryption,
+            IUniversalPaymentGatewayService universalPaymentGateway,
+            IUniversalSettlementService universalSettlement,
+            IUniversalVisibilityService universalVisibility)
         {
             _logger = logger;
             _koreIdService = koreIdService;
             _auditTrail = auditTrail;
             _encryption = encryption;
+            _universalPaymentGateway = universalPaymentGateway;
+            _universalSettlement = universalSettlement;
+            _universalVisibility = universalVisibility;
         }
 
         public async Task<RouteResponse> FindOptimalRouteAsync(RouteRequest request)
@@ -60,6 +69,20 @@ namespace KoreRouter.Module.Services
 
             response.Steps.AddRange(optimalRoute.Steps);
 
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    var channel = MapRailToPaymentChannel(optimalRoute.RailType);
+                    await _universalPaymentGateway.RoutePaymentAsync(request.KoreId, channel, CancellationToken.None);
+                    _logger.LogInformation("Payment routed via Universal Gateway for {KoreId}", request.KoreId);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to route payment via Universal Gateway for {KoreId}", request.KoreId);
+                }
+            });
+
             await _auditTrail.LogAsync("RouteSelected", new 
             { 
                 routeKoreId = response.KoreId,
@@ -69,6 +92,18 @@ namespace KoreRouter.Module.Services
             });
 
             return response;
+        }
+
+        private PaymentChannel MapRailToPaymentChannel(string railType)
+        {
+            return railType switch
+            {
+                "SWIFT" => PaymentChannel.SWIFT,
+                "FEDWIRE" => PaymentChannel.FEDWIRE,
+                "SEPA" => PaymentChannel.SEPA,
+                "BLOCKCHAIN" => PaymentChannel.Crypto,
+                _ => PaymentChannel.RTP
+            };
         }
 
         public async Task<CostResponse> CalculateTransactionCostAsync(CostRequest request)

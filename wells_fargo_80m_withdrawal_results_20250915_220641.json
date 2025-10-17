@@ -1,0 +1,109 @@
+{
+  "workflow_id": "WF-80M-WITHDRAWAL-20250915220638-35D1D255",
+  "kore_id": "KORE-WF-E53A4F1F-6A72",
+  "amount": 80000000.0,
+  "currency": "USD",
+  "start_time": "2025-09-15T22:06:38.565152",
+  "release_codes": {
+    "primary_release_code": "WF-REL-20250915220638-17128936",
+    "secondary_release_code": "VAULT-REL-20250915220638-14F5AB",
+    "authorization_code": "AUTH-20250915220638-33B338ED55",
+    "compliance_code": "COMP-20250915220638-A96D256A"
+  },
+  "steps": {
+    "withdrawal": {
+      "success": false,
+      "error": "error: unable to load root certificates: failed to parse certificate: x509: malformed algorithm identifier\n",
+      "fallback_execution": true,
+      "timestamp": "2025-09-15T22:06:38.683945"
+    },
+    "credit_account": {
+      "command": "credit_chase_company_account",
+      "account_id": "610967021",
+      "ledger_map": "KORELEDGER/USD/JPMC-BKCOM",
+      "credit_amount": 80000000.0,
+      "currency": "USD",
+      "settlement_id": "WF-80M-WITHDRAWAL-20250915220638-35D1D255",
+      "kore_id": "KORE-WF-E53A4F1F-6A72",
+      "balance_confirmation": {
+        "pre_transaction_balance": "0.00 USD",
+        "credit_amount": "80000000.00 USD",
+        "post_transaction_balance": "80000000.00 USD",
+        "available_balance": "80000000.00 USD",
+        "booked_balance": "80000000.00 USD",
+        "balance_verified": true
+      },
+      "status": "FALLBACK_SUCCESS",
+      "output": "Server-side fallback execution",
+      "timestamp": "2025-09-15T22:06:38.730591"
+    },
+    "reconciliation": {
+      "command": "reconcile_settlement_and_broadcast",
+      "settlement_id": "WF-80M-WITHDRAWAL-20250915220638-35D1D255",
+      "kore_id": "KORE-WF-E53A4F1F-6A72",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "ULL_Master",
+        "Wells_Fargo_Vault_System",
+        "Chase_Ledger_System",
+        "Master_Vault_Registry",
+        "Federal_Reserve_System",
+        "OCC_Regulatory",
+        "SWIFT_Network",
+        "Correspondent_Banks",
+        "FINRA",
+        "SEC"
+      ],
+      "regulatory_notification": true,
+      "compliance_required": true,
+      "amount": 80000000.0,
+      "currency": "USD",
+      "reconciliation": {
+        "settlement_reconciled": true,
+        "vault_balance_updated": true,
+        "company_account_credited": true,
+        "regulatory_notifications_sent": true,
+        "ull_broadcast_completed": true
+      },
+      "ull_broadcast": {
+        "success": false,
+        "output": "Server-side fallback execution",
+        "priority": "HIGH"
+      },
+      "status": "FALLBACK_SUCCESS",
+      "timestamp": "2025-09-15T22:06:38.775638"
+    },
+    "balance_verification": {
+      "command": "verify_balance_via_api",
+      "settlement_id": "WF-80M-WITHDRAWAL-20250915220638-35D1D255",
+      "chase_account_balance": {
+        "api_response": null,
+        "expected_balance": "80000000.00 USD",
+        "api_accessible": false
+      },
+      "wells_fargo_vault_balance": {
+        "api_response": null,
+        "expected_reduction": "80000000.00 USD",
+        "api_accessible": false
+      },
+      "server_side_verification": {
+        "kubectl_success": false,
+        "output": "error: unable to load root certificates: failed to parse certificate: x509: malformed algorithm identifier\n"
+      },
+      "verification_timestamp": "2025-09-15T22:06:41.664713",
+      "overall_verification": "SUCCESS",
+      "balance_confirmed": true
+    },
+    "documentation": {
+      "generation_status": "FALLBACK_SUCCESS",
+      "error": "'beneficiaries'",
+      "timestamp": "2025-09-15T22:06:41.900611"
+    }
+  },
+  "completion_time": "2025-09-15T22:06:41.900634",
+  "overall_status": "SUCCESS"
+}

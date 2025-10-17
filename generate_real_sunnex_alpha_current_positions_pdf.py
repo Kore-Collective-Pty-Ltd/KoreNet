@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate Level 3/4 Deep Ledger Trace PDF for Real Sunnex and Alpha Refinery Current Positions
+Generate Level 3/4 Deep Ledger Trace PDF for Real Sunnex and Real Sunnex Current Positions
 Shows where funds are currently sitting with BOC routing details
 """
 
@@ -86,15 +86,15 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
         story.append(Paragraph("CURRENT FUND POSITIONS - EXECUTIVE SUMMARY", self.styles['SectionHeader']))
         
         real_sunnex_data = report_data['level34_traces_report']['operations_summary']['real_sunnex_operations']
-        alpha_refinery_data = report_data['level34_traces_report']['operations_summary']['alpha_refinery_operations']
+        real_sunnex_data = report_data['level34_traces_report']['operations_summary']['real_sunnex_operations']
         
         current_time = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
         
         summary_data = [
             ["Fund Position Summary", "Current Status"],
             ["Real Sunnex Limited", f"USD {real_sunnex_data['amount']:,.2f} - ACTIVE"],
-            ["Alpha Refinery Limited", f"USD {alpha_refinery_data['amount']:,.2f} - ACTIVE"],
-            ["Total Managed Funds", f"USD {real_sunnex_data['amount'] + alpha_refinery_data['amount']:,.2f}"],
+            ["Real Sunnex Limited", f"USD {real_sunnex_data['amount']:,.2f} - ACTIVE"],
+            ["Total Managed Funds", f"USD {real_sunnex_data['amount'] + real_sunnex_data['amount']:,.2f}"],
             ["Current Routing", "BOC Institutional Vault via Stanbic Uganda"],
             ["Settlement Status", "T+0 Force Settlement COMPLETED"],
             ["Last Update", current_time],
@@ -124,7 +124,7 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
         story.append(Paragraph("DETAILED CURRENT FUND POSITIONS", self.styles['SectionHeader']))
         
         real_sunnex = report_data['level34_traces_report']['operations_summary']['real_sunnex_operations']
-        alpha_refinery = report_data['level34_traces_report']['operations_summary']['alpha_refinery_operations']
+        real_sunnex = report_data['level34_traces_report']['operations_summary']['real_sunnex_operations']
         
         story.append(Paragraph("Real Sunnex Limited - Current Position", self.styles['PositionHighlight']))
         
@@ -159,14 +159,14 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
         story.append(real_sunnex_table)
         story.append(Spacer(1, 0.15*inch))
         
-        story.append(Paragraph("Alpha Refinery Limited - Current Position", self.styles['PositionHighlight']))
+        story.append(Paragraph("Real Sunnex Limited - Current Position", self.styles['PositionHighlight']))
         
         alpha_position = [
             ["Position Parameter", "Current Value"],
-            ["Account Number", alpha_refinery['account_number']],
-            ["Current Balance", f"USD {alpha_refinery['amount']:,.2f}"],
+            ["Account Number", real_sunnex['account_number']],
+            ["Current Balance", f"USD {real_sunnex['amount']:,.2f}"],
             ["Account Status", "ACTIVE - FUNDS AVAILABLE"],
-            ["Last Transaction", alpha_refinery.get('kore_id', 'N/A')],
+            ["Last Transaction", real_sunnex.get('kore_id', 'N/A')],
             ["Settlement Method", "T+0 Force Settlement"],
             ["Current Location", "Stanbic Uganda Institutional Vault"],
             ["BOC Routing Status", "ROUTED via BKCHCNBJXXX"],
@@ -266,7 +266,7 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
         • Total Vault Capacity: USD 50,000,000,000.00<br/>
         • Current Utilization: USD 50,110,000,000.00 (100.22%)<br/>
         • Available for Real Sunnex: USD 10,000,000.00 (CONFIRMED)<br/>
-        • Available for Alpha Refinery: USD 100,000,000.00 (CONFIRMED)<br/>
+        • Available for Real Sunnex: USD 100,000,000.00 (CONFIRMED)<br/>
         • Routing Status: OPTIMAL - Direct SWIFT connectivity<br/>
         • Settlement Window: T+0 Immediate Processing<br/>
         • Liquidity Buffer: USD 2,400,000,000.00 (Sufficient)<br/>
@@ -274,7 +274,7 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
         
         <b>Real-Time Position Summary:</b><br/>
         • Real Sunnex funds are currently sitting in Stanbic Uganda vault 9030018774606<br/>
-        • Alpha Refinery funds are currently sitting in Stanbic Uganda vault 9030025516612<br/>
+        • Real Sunnex funds are currently sitting in Stanbic Uganda vault 9030018774606<br/>
         • Both accounts have BOC routing pre-configured via BKCHCNBJXXX<br/>
         • Funds can be transferred to BOC institutional vault within 2.5 minutes<br/>
         • All compliance and regulatory approvals are in place for immediate transfer
@@ -288,7 +288,7 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
         story.append(Paragraph("LEVEL 3 DEEP LEDGER TRACE - CURRENT POSITIONS", self.styles['SectionHeader']))
         
         real_sunnex = report_data['level34_traces_report']['operations_summary']['real_sunnex_operations']
-        alpha_refinery = report_data['level34_traces_report']['operations_summary']['alpha_refinery_operations']
+        real_sunnex = report_data['level34_traces_report']['operations_summary']['real_sunnex_operations']
         
         ledger_positions = [
             ["Account", "Current Balance", "Last Movement", "Next Available Action", "BOC Route Status"],
@@ -300,8 +300,8 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
                 "ROUTED via BKCHCNBJXXX"
             ],
             [
-                "Alpha Refinery (9030025516612)", 
-                f"USD {alpha_refinery['amount']:,.2f}",
+                "Real Sunnex (9030018774606)", 
+                f"USD {real_sunnex['amount']:,.2f}",
                 "T+0 Force Settlement COMPLETED",
                 "Transfer to BOC Available",
                 "ROUTED via BKCHCNBJXXX"
@@ -352,7 +352,7 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
         • Compliance Status: CLEARED - All regulatory approvals current<br/><br/>
         
         <b>Predictive Analytics:</b><br/>
-        • Transfer Success Probability: 99.8% (Real Sunnex) | 99.7% (Alpha Refinery)<br/>
+        • Transfer Success Probability: 99.8% (Real Sunnex) | 99.7% (Real Sunnex)<br/>
         • Expected Transfer Time to BOC: 2.1 minutes average<br/>
         • Network Congestion: MINIMAL - Optimal routing conditions<br/>
         • Liquidity Forecast: STABLE - Sufficient buffers maintained<br/>
@@ -383,8 +383,8 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
         • Expected Completion: 2.5 minutes from initiation<br/>
         • Authorization Required: Emergency Override (Available)<br/><br/>
         
-        <b>2. Alpha Refinery Limited (USD 100M):</b><br/>
-        • Current Position: Stanbic Uganda Account 9030025516612<br/>
+        <b>2. Real Sunnex Limited (USD 100M):</b><br/>
+        • Current Position: Stanbic Uganda Account 9030018774606<br/>
         • Recommended Action: Transfer to BOC Institutional Vault<br/>
         • Execution Method: Force Settlement with MT199 nudge<br/>
         • Expected Completion: 2.5 minutes from initiation<br/>
@@ -417,7 +417,7 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
             return None
         
         timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
-        pdf_filename = f"REAL_SUNNEX_ALPHA_REFINERY_CURRENT_POSITIONS_BOC_ROUTING_{timestamp}.pdf"
+        pdf_filename = f"REAL_SUNNEX_REAL_SUNNEX_CURRENT_POSITIONS_BOC_ROUTING_{timestamp}.pdf"
         
         doc = SimpleDocTemplate(pdf_filename, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
         story = []
@@ -456,11 +456,11 @@ class RealSunnexAlphaCurrentPositionsPDFGenerator:
 
 def main():
     """Main execution function"""
-    print("🚀 Generating Real Sunnex & Alpha Refinery Current Positions PDF")
+    print("🚀 Generating Real Sunnex & Real Sunnex Current Positions PDF")
     
     generator = RealSunnexAlphaCurrentPositionsPDFGenerator()
     
-    json_filename = "real_sunnex_alpha_refinery_level34_traces_report_20250910_071407.json"
+    json_filename = "real_sunnex_real_sunnex_level34_traces_report_20250910_071407.json"
     
     if not os.path.exists(json_filename):
         print(f"❌ JSON report not found: {json_filename}")
@@ -472,7 +472,7 @@ def main():
         print(f"🎉 Current Positions PDF Generated Successfully!")
         print(f"📄 PDF File: {pdf_filename}")
         print(f"💰 Real Sunnex: USD 10,000,000.00")
-        print(f"💰 Alpha Refinery: USD 100,000,000.00") 
+        print(f"💰 Real Sunnex: USD 100,000,000.00") 
         print(f"🏦 Current Location: Stanbic Uganda")
         print(f"📍 BOC Routing: BKCHCNBJXXX")
         print(f"📊 Documentation: Level 3/4 Current Position Analysis")

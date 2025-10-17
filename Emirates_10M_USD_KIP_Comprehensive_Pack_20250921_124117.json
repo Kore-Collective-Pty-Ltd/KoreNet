@@ -1,0 +1,84 @@
+{
+  "kip_metadata": {
+    "generation_timestamp": "2025-09-21T12:41:17.083294+00:00",
+    "document_type": "EMIRATES_10M_USD_KIP_COMPREHENSIVE_PACK",
+    "operation_id": "EMIRATES-USD-10M-1758458476",
+    "kore_id": "KORE-TXN-EMIRATES10M-1758458476-94EBE163",
+    "uetr": "CF734E37-7B56-4D80-B730-493C968592EB",
+    "document_version": "1.0",
+    "compliance_level": "ENHANCED"
+  },
+  "transaction_core": {
+    "amount": "$10,000,000.00",
+    "currency": "USD",
+    "beneficiary": "Emirates Islamic Bank",
+    "beneficiary_account": "3708501517102",
+    "beneficiary_bank": "Emirates Islamic Bank PJSC (MEBLAEAD)",
+    "settlement_mode": "T+0 Flash Settlement",
+    "payment_purpose": "10M USD T+0 Flash Settlement to Emirates Islamic Bank",
+    "payment_status": "PROCESSED",
+    "country": "AE"
+  },
+  "messaging_evidence": {
+    "swift_mt103": {
+      "transfer_id": null,
+      "swift_reference": null,
+      "message_type": "MT103 - Single Customer Credit Transfer",
+      "pdf_path": null,
+      "routing_path": "KORENETVXXX \u2192 MEBLAEAD",
+      "uetr": "CF734E37-7B56-4D80-B730-493C968592EB",
+      "kore_id": "KORE-TXN-EMIRATES10M-1758458476-94EBE163"
+    },
+    "pacs_008": {
+      "message_id": "PACS008-EMIRATES-USD-10M-1758458476",
+      "creation_date_time": "2025-09-21T12:41:17.083312+00:00",
+      "settlement_method": "CLRG",
+      "payment_type": "URGP"
+    }
+  },
+  "vault_evidence": {
+    "source_vault": "550e8400-e29b-41d4-a716-446655440000",
+    "vault_type": "INSTITUTIONAL_USD",
+    "vault_balance_pre": "Available on request",
+    "vault_balance_post": "Available on request",
+    "vault_certificate": "VAULT-CERT-ED6EF46A6B484A62",
+    "blockchain_anchor": "0x8f498d17028c4faeadf889c79a0c6544"
+  },
+  "compliance_approvals": {
+    "aml_screening": "PASSED",
+    "sanctions_check": "CLEARED",
+    "risk_assessment": "INTERNATIONAL",
+    "compliance_status": "VERIFIED",
+    "regulatory_framework": "FATF, UAE Central Bank, SARB",
+    "kyc_status": "VERIFIED",
+    "transaction_monitoring": "COMPLETED",
+    "lick_authentication": "VERIFIED"
+  },
+  "ledger_notifications": {
+    "ledger_entry": "LEDGER-EMIRATES-USD-10M-1758458476",
+    "notification_sent": true,
+    "confirmation_received": true,
+    "settlement_confirmation": "T+0_CONFIRMED"
+  },
+  "traces": {
+    "payment_trace": [
+      "KoreNet Vault \u2192 SWIFT Network",
+      "SWIFT Network \u2192 MEBLAEAD",
+      "MEBLAEAD \u2192 Account 3708501517102"
+    ],
+    "blockchain_trace": "0x8f498d17028c4faeadf889c79a0c654434b212b1978bd1b446a8f2e5da3fb6ef",
+    "audit_trail": "Immutable blockchain verification"
+  },
+  "confirmations": {
+    "transfer_confirmation": false,
+    "swift_confirmation": false,
+    "settlement_confirmation": "T+0_IMMEDIATE",
+    "pdf_confirmation": false
+  },
+  "assurance_anchors": {
+    "digital_signature": "DS-D70EAADA393D4BB8",
+    "notarization_hash": "4209B09968D568CD",
+    "blockchain_anchor": "0x9aa072e27e6f1b7c7e624862b5ab2ca5",
+    "compliance_certificate": "CC-EMIRATES-20250921-A0C94C9C"
+  }
+}

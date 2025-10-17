@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Common.Fabric.Audit;
-using KoreGuard.Module.Protos;
+// using KoreGuard.Module.Protos;
 
 namespace KoreNet.API.Controllers
 {
@@ -64,27 +64,24 @@ namespace KoreNet.API.Controllers
 
             var analysisRequest = new TransactionAnalysisRequest
             {
-                TransactionKoreId = request.RequestId,
-                Amount = (double)request.TotalAmount,
+                TransactionId = request.RequestId,
+                Amount = request.TotalAmount,
                 Currency = request.Currency,
-                UserKoreId = request.InitiatorKoreId,
-                CountryCode = request.OriginCountry,
-                Timestamp = DateTime.UtcNow.ToString("O")
+                AccountId = request.InitiatorKoreId,
+                TransactionDate = DateTime.UtcNow
             };
 
-            analysisRequest.TransactionPatterns.Add("FORCED_CREDIT");
-            analysisRequest.TransactionPatterns.Add(request.Priority);
 
             var sniffSniffAnalysis = await _sniffSniffService.AnalyzeTransactionAsync(analysisRequest);
 
-            if (sniffSniffAnalysis.RequiresManualReview)
+            if (!sniffSniffAnalysis.IsValid || sniffSniffAnalysis.RiskScore > 0.7m)
             {
                 await _auditTrail.LogAsync("ForcedCreditFlagged", new
                 {
                     requestId = request.RequestId,
-                    fraudScore = sniffSniffAnalysis.FraudScore,
-                    riskLevel = sniffSniffAnalysis.RiskLevel,
-                    detectedPatterns = sniffSniffAnalysis.DetectedPatterns
+                    fraudScore = sniffSniffAnalysis.RiskScore,
+                    analysis = sniffSniffAnalysis.Analysis,
+                    detectedPatterns = sniffSniffAnalysis.Flags
                 });
 
                 return BadRequest(new
@@ -102,7 +99,7 @@ namespace KoreNet.API.Controllers
                 requestId = request.RequestId,
                 success = result.Success,
                 executedAmount = result.ExecutedAmount,
-                sniffSniffScore = sniffSniffAnalysis.FraudScore
+                sniffSniffScore = sniffSniffAnalysis.RiskScore
             });
 
             return Ok(result);

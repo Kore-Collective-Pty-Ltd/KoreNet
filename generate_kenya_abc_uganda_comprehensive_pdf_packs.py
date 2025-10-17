@@ -77,7 +77,7 @@ def create_executive_summary_section():
     
     <b>Settlement Overview:</b><br/>
     • Kenya ABC Bank (ABCLKENA): $50,000,000.00 USD to Otheli Limited<br/>
-    • Stanbic Uganda (SBICUGKX): $25,000,000.00 USD to Alpha Refinery Limited<br/>
+    • Stanbic Uganda (SBICUGKX): $25,000,000.00 USD to Real Sunnex Limited<br/>
     • Equity Uganda (EQBLUGA): $10,000,000.00 USD to LENS ADVOCATES<br/>
     
     <b>Total Settlement Value:</b> $85,000,000.00 USD<br/>

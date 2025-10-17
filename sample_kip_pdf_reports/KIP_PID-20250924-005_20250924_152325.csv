@@ -1,0 +1,18 @@
+section,key,value
+transaction_core,pid,PID-20250924-005
+transaction_core,uetr,UETR-20250924152325-005
+transaction_core,trn,TRN-20250924-005
+transaction_core,amount,"EUR 750,000.00"
+transaction_core,beneficiary,Standard Bank of South Africa
+transaction_core,beneficiary_account,1111222233
+transaction_core,risk_classification,domestic
+vault_evidence,certificate_hash,CC-20250924-1CC3C7
+vault_evidence,settlement_tx_id,KESF-20250924-3264C2C1
+compliance,certificate,CC-20250924-1CC3C7
+compliance,status,PASSED
+ledgers,sender_gl,debit applied
+ledgers,receiver_gl,credit applied
+confirmations,wire_confirmation,generated
+confirmations,remittance_id,KORE-20250924-005
+assurance,release_id,REL-20250924152325
+assurance,verification_hash,068d6b031c60c0fe82db5346f0c8cbada918e0badb4195f53f27693ec3e59f20
