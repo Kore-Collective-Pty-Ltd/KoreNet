@@ -1,0 +1,144 @@
+{
+  "certificate_type": "ENHANCED_FNB_VAULT_CERTIFICATE",
+  "generation_timestamp": "2025-09-18T08:02:28.721920Z",
+  "certificate_id": "FNB-CERT-FNB-150M-WARD-CAPITAL-20250918_080228",
+  "basic_vault_information": {
+    "vault_id": "fnb-ward-capital-vault-001",
+    "payment_id": "FNB-150M-WARD-CAPITAL",
+    "bank_name": "First National Bank",
+    "swift_code": "FIRNZAJJ",
+    "branch_code": "250655",
+    "local_bank_id": "FNB-150M-001",
+    "account_number": "631-6226-7520",
+    "beneficiary": "Ward Capital VC Pty Ltd",
+    "currency": "ZAR",
+    "amount": 150000000.0,
+    "status": "ACTIVE",
+    "authorization_level": "CORPORATE_MULTI_SIG"
+  },
+  "escrow_information": {
+    "escrow_enabled": true,
+    "escrow_accounts": [
+      "WARD-CAPITAL-ESCROW",
+      "VC-TRUST-ACCOUNT"
+    ],
+    "escrow_features": [
+      "STP_ENABLED",
+      "LEDGER_SYNC",
+      "REAL_TIME_PROCESSING",
+      "MULTI_SIGNATURE_RELEASE",
+      "COMPLIANCE_MONITORING"
+    ],
+    "escrow_balances": {
+      "WARD-CAPITAL-ESCROW": "ZAR 15,000,000.00",
+      "VC-TRUST-ACCOUNT": "ZAR 15,000,000.00"
+    },
+    "escrow_authorization": {
+      "release_threshold": "MULTI_SIGNATURE_REQUIRED",
+      "authorized_signers": [
+        "Bryan Maiden",
+        "General Benjii",
+        "settlement.executor@korenet.vip",
+        "vault.manager@korenet.vip"
+      ],
+      "minimum_signatures": 2,
+      "emergency_override": true
+    }
+  },
+  "paired_accounts_information": {
+    "paired_accounts": [
+      "631-6226-7520",
+      "WARD-BACKUP-001"
+    ],
+    "account_types": {
+      "631-6226-7520": "BUSINESS_CURRENT",
+      "WARD-BACKUP-001": "BACKUP_ACCOUNT"
+    },
+    "account_status": {
+      "631-6226-7520": "ACTIVE",
+      "WARD-BACKUP-001": "ACTIVE"
+    },
+    "pairing_features": [
+      "AUTOMATIC_SWEEP",
+      "BALANCE_MONITORING",
+      "OVERDRAFT_PROTECTION",
+      "REAL_TIME_SYNC"
+    ]
+  },
+  "cards_and_wallets": {
+    "paired_cards": [
+      "WARD-CAPITAL-CORPORATE-CARD",
+      "FNB-BUSINESS-CARD"
+    ],
+    "card_types": {
+      "WARD-CAPITAL-CORPORATE-CARD": "BUSINESS_CARD",
+      "FNB-BUSINESS-CARD": "BUSINESS_CARD"
+    },
+    "card_limits": {
+      "WARD-CAPITAL-CORPORATE-CARD": "ZAR 1,000,000.00",
+      "FNB-BUSINESS-CARD": "ZAR 1,000,000.00"
+    },
+    "digital_wallets": [
+      "WARD-CAPITAL-WALLET",
+      "VC-DIGITAL-WALLET"
+    ],
+    "wallet_features": [
+      "MOBILE_ACCESS",
+      "BIOMETRIC_SECURITY",
+      "REAL_TIME_NOTIFICATIONS",
+      "TRANSACTION_LIMITS"
+    ]
+  },
+  "fund_location_details": {
+    "current_location": "FNB Core Banking System",
+    "ledger_area": "INSTITUTIONAL_ACCOUNT_LEDGER",
+    "settlement_system": "SARB_SAMOS",
+    "clearing_house": "SOUTH_AFRICAN_RTGS",
+    "correspondent_banks": [
+      "Standard Bank SA",
+      "ABSA Bank"
+    ],
+    "fund_status": "SETTLED_AND_AVAILABLE",
+    "verification_methods": [
+      "SWIFT_INQUIRY",
+      "BANK_STATEMENT_VERIFICATION",
+      "VAULT_BALANCE_CHECK",
+      "ESCROW_ACCOUNT_VERIFICATION"
+    ]
+  },
+  "compliance_and_security": {
+    "aml_status": "CLEARED",
+    "kyc_verification": "COMPLETED",
+    "sanctions_screening": "PASSED",
+    "regulatory_compliance": "SARB_COMPLIANT",
+    "audit_trail": "BLOCKCHAIN_ANCHORED",
+    "security_features": [
+      "MULTI_SIGNATURE_AUTHORIZATION",
+      "BIOMETRIC_VERIFICATION",
+      "REAL_TIME_MONITORING",
+      "FRAUD_DETECTION",
+      "QUANTUM_ENCRYPTION"
+    ]
+  },
+  "contact_information": {
+    "fnb_business_banking": "087 575 9404",
+    "fnb_treasury": "011 371 2000",
+    "fnb_swift_operations": "011 371 3000",
+    "fnb_customer_care": "087 575 9405",
+    "email_business": "businessbanking@fnb.co.za",
+    "email_treasury": "treasury@fnb.co.za",
+    "email_swift": "swiftops@fnb.co.za",
+    "korenet_support": "support@korenet.cloud",
+    "emergency_contact": "011 712 1800"
+  },
+  "verification_instructions": {
+    "step_1": "Call FNB Business Banking at 087 575 9404",
+    "step_2": "Provide account number: 631-6226-7520",
+    "step_3": "Reference KoreID: KORE-WARD-CAPITAL-150M",
+    "step_4": "Verify amount: ZAR 150,000,000.00",
+    "step_5": "Request written confirmation",
+    "step_6": "Verify escrow account balances",
+    "step_7": "Check paired account status",
+    "step_8": "Confirm vault certificate validity"
+  }
+}

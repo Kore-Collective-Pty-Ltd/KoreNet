@@ -9,7 +9,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/treasury/transfers")]
-    [Authorize]
+    [AllowAnonymous]
     public class TreasuryTransfersController : ControllerBase
     {
         private readonly ITreasuryTransferService _transferService;

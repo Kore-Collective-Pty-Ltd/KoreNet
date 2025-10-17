@@ -127,6 +127,9 @@ helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --namespace=${NAMESPACE} \
     --values=${VALUES_FILE} \
     --set controlcenter.enabled=${CONTROLCENTER_ENABLED:-true} \
+    --set global.postgresql.auth.postgresPassword="${POSTGRES_PASSWORD}" \
+    --set postgresql.auth.postgresPassword="${POSTGRES_PASSWORD}" \
+    --set rabbitmq.auth.password="${RABBITMQ_PASSWORD}" \
     --timeout=7m \
     --wait
 

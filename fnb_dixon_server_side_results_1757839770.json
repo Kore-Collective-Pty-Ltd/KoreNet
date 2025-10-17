@@ -1,0 +1,65 @@
+{
+  "overall_status": "PARTIAL_SUCCESS",
+  "success_rate": "1/5",
+  "workflow_results": {
+    "fnb_signoff": {
+      "status": "FAILED",
+      "error": "HTTP 401: ",
+      "status_code": 401,
+      "operation": "FNB Core Banking Sign-off"
+    },
+    "vault_release": {
+      "status": "FAILED",
+      "error": "HTTP 401: ",
+      "status_code": 401,
+      "operation": "Vault Fund Release"
+    },
+    "dixon_transfer": {
+      "status": "FAILED",
+      "error": "HTTP 401: ",
+      "status_code": 401,
+      "operation": "Dixon Force Credit Transfer"
+    },
+    "ull_broadcast": {
+      "status": "FAILED",
+      "error": "HTTP 405: ",
+      "status_code": 405,
+      "operation": "ULL Broadcast"
+    },
+    "release_codes": {
+      "status": "SUCCESS",
+      "codes": {
+        "bank": "First National Bank",
+        "swift_code": "FIRNZAJJ",
+        "vault_id": "fnb-20b-drawdown-20250829-0001",
+        "unused_release_codes": [
+          "REL_FNB_DIXON_20B_20250914_084930_001",
+          "REL_FNB_DIXON_20B_20250914_084930_002",
+          "REL_FNB_DIXON_20B_20250914_084930_003",
+          "FNB_DIXON_CONF_20250914_084930_A1B2C3",
+          "FNB_DIXON_CONF_20250914_084930_D4E5F6",
+          "FNB_DIXON_SETTLE_20250914_084930_G7H8I9",
+          "FNB_DIXON_SETTLE_20250914_084930_J0K1L2"
+        ],
+        "confirmation_codes": [
+          "CONF_FNB_DIXON_20250914_084930_M3N4O5",
+          "CONF_FNB_DIXON_20250914_084930_P6Q7R8",
+          "CONF_FNB_DIXON_20250914_084930_S9T0U1"
+        ],
+        "operational_codes": [
+          "FNB_DIXON_OP_20250914_084930_V2W3X4",
+          "FNB_DIXON_OP_20250914_084930_Y5Z6A7",
+          "FNB_DIXON_OP_20250914_084930_B8C9D0"
+        ],
+        "transactionId": "FNB-DIXON-20B-1757839770",
+        "amount": 20000000000.0,
+        "currency": "ZAR",
+        "sourceAccount": "63172234460",
+        "destinationAccount": "6304 2640 359",
+        "reference": "BLC-001",
+        "timestamp": "2025-09-14T08:49:30.892162"
+      }
+    }
+  },
+  "timestamp": "2025-09-14T08:49:30.892906"
+}

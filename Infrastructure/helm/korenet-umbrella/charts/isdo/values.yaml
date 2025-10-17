@@ -123,3 +123,7 @@ ingress:
     - secretName: korenet-api-tls
       hosts:
         - isdo.korenet.cloud
+metrics:
+  enabled: true
+  port: 9090
+  path: /metrics

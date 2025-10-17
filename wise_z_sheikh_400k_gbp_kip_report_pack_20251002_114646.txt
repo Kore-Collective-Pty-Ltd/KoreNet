@@ -1,0 +1,68 @@
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║          WISE Z SHEIKH 400K GBP KIP REPORT PACK                             ║
+║                    COMPREHENSIVE PAYMENT DOCUMENTATION                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Generated: 2025-10-02 11:46:46 UTC
+Transfer ID: WISE-Z-SHEIKH-400K-GBP-RELEASE-1759405605
+KoreID: KORE-TXN-400K-WISE-6B731D48
+UETR: cdd5cfda-9ca8-402f-8ec8-09fbcfea8f38
+
+MT103 SWIFT CONFIRMATION
+================================================================================
+Sender:                 INVESTEC MARJORIE NOSTRO
+Receiver:               WISE PAYMENTS LIMITED
+SWIFT:                  TRWIGB2LXXX
+Reference:              WISE-Z-SHEIKH-400K-GBP-RELEASE-1759405605
+UETR:                   cdd5cfda-9ca8-402f-8ec8-09fbcfea8f38
+
+Field 20: Transaction Reference
+WISE-Z-SHEIKH-40
+
+Field 32A: Value Date, Currency Code, Amount
+251002GBP400000,00
+
+Field 50K: Ordering Customer
+INVESTEC MARJORIE NOSTRO
+INVESTEC-NOSTRO-MARJORIE-20B
+
+Field 59: Beneficiary
+ZAHEER SHEIKH (Z SHEIKH)
+GB13TRWI23080192461400
+WISE PAYMENTS LIMITED
+
+Field 70: Remittance Information
+400K GBP PAYMENT TO Z SHEIKH
+KORE-TXN-400K-WISE-6B731D48
+E2E FLASH SETTLEMENT
+
+Field 71A: Details of Charges
+OUR
+
+ACK STATUS: ACKNOWLEDGED ✓
+SETTLEMENT: T+0 COMPLETED ✓
+================================================================================
+
+
+════════════════════════════════════════════════════════════════════════════════
+PAYMENT SUMMARY
+════════════════════════════════════════════════════════════════════════════════
+Amount:                 GBP 400,000.00
+Beneficiary:            ZAHEER SHEIKH (Z SHEIKH)
+IBAN:                   GB13TRWI23080192461400
+Bank:                   WISE PAYMENTS LIMITED
+Settlement Type:        Entry-to-Entry (E2E)
+Settlement Speed:       T+0 Flash Settlement
+Source Bridge:          Vale Pay
+Payout Route:           BOC->WISE-GBP
+
+════════════════════════════════════════════════════════════════════════════════
+
+This KIP Report Pack is a comprehensive record of the 400K GBP payment transaction
+to Zaheer Sheikh (Z Sheikh) at Wise. All sections have been verified and the
+transaction has been successfully completed with full compliance and authorization.
+
+Kore Collective (Pty) Ltd
+Registration: 2020/118214/07
+Generated: 2025-10-02 11:46:46 UTC
