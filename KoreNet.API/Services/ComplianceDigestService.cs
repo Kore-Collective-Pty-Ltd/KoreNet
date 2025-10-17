@@ -21,7 +21,6 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<ComplianceDigestService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
         private readonly IKoreIdDisplayService _koreIdDisplayService;
         private readonly IKoreVaultMasterService _masterService;
         private readonly VaultGrpcService _vaultGrpcService;
@@ -31,7 +30,6 @@ namespace KoreNet.API.Services
         public ComplianceDigestService(
             ILogger<ComplianceDigestService> logger,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService,
             IKoreIdDisplayService koreIdDisplayService,
             IKoreVaultMasterService masterService,
             VaultGrpcService vaultGrpcService,
@@ -39,7 +37,6 @@ namespace KoreNet.API.Services
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
             _koreIdDisplayService = koreIdDisplayService;
             _masterService = masterService;
             _vaultGrpcService = vaultGrpcService;
@@ -48,7 +45,7 @@ namespace KoreNet.API.Services
 
         public async Task<ComplianceDigestResult> GenerateComplianceDigestAsync()
         {
-            var digestId = _koreIdService.GenerateEntityKoreId();
+            var digestId = Guid.NewGuid().ToString();
             var timestamp = DateTime.UtcNow;
 
             var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
@@ -124,7 +121,7 @@ namespace KoreNet.API.Services
 
                 var complianceRequest = new KoreVault.Master.Models.ComplianceRequest
                 {
-                    TransactionId = _koreIdService.GenerateTransactionKoreId(),
+                    TransactionId = Guid.NewGuid().ToString(),
                     Amount = 1000000, // Standard compliance check amount
                     Jurisdiction = institutionalMappings.ContainsKey(vaultId) ? institutionalMappings[vaultId].Jurisdiction : "ZA"
                 };
@@ -165,7 +162,7 @@ namespace KoreNet.API.Services
                     return null;
 
                 var mapping = institutionalMappings[vaultId];
-                var pairingId = _koreIdService.GenerateEntityKoreId();
+                var pairingId = Guid.NewGuid().ToString();
 
                 await Task.Delay(50);
 
@@ -205,7 +202,7 @@ namespace KoreNet.API.Services
             var currency = GetVaultCurrency(vaultName);
             var koreId = await _koreIdDisplayService.GenerateKoreIdDisplayAsync("01", null, currency);
 
-            if (!_koreIdService.ValidateKoreId(koreId))
+            if (string.IsNullOrEmpty(koreId) || koreId.Length < 10)
             {
                 _logger.LogWarning($"Generated invalid KoreId for vault {vaultName}: {koreId}");
                 return await _koreIdDisplayService.GenerateKoreIdDisplayAsync("01", null, "USD");
