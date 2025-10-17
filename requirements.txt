@@ -14,6 +14,12 @@ black==24.3.0
 isort==5.12.0
 pre-commit==3.4.0
 python-dotenv==1.0.0
+SQLAlchemy==2.0.36
+# Optional DB drivers (install as needed):
+# psycopg[binary]==3.2.2    # PostgreSQL
+# mysqlclient==2.2.4        # MySQL/MariaDB (requires build tools)
+# pymssql==2.3.2            # SQL Server (or use ODBC driver)
+# pyodbc==5.2.0             # SQL Server via ODBC
 requests
 
 # SYMBOLIC System Dependencies - SA Financial Compliance

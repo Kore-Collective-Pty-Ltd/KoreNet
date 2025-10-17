@@ -1,10 +1,11 @@
-KoreNet — KIP Workflow Report Generator
+KoreNet — Universal Payment Gateway & Settlement System v7.7.7
 
 [![CI](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml/badge.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-7.7.7-blue.svg)](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/releases/tag/7.7.7)
 
 Overview
 --------
-This repository contains a small Python utility to generate KIP workflow documentation reports from an in-memory JSON payload. Outputs supported: JSON, PDF, XLSX, CSV.
+KoreNet v7.7.7 is a comprehensive universal payment gateway and settlement system featuring a 6-layer payment processing architecture with optional escrow smart contract (ESC) integration. The system supports both legacy transaction completion and modern ESC-protected processing. Outputs supported: JSON, PDF, XLSX, CSV.
 
 Key files
 ---------
@@ -75,6 +76,92 @@ CI
 - KorePulse polling: `F_p = max(F_min, ln(T_24h + 1)/α)`
 - Stablecoin transition: `α(t) = 0.5 * (1 - e^(-t/180))`
 
+## Payment Processing Architecture
+
+KoreNet implements a 6-layer payment processing architecture that ensures secure, compliant, and auditable transaction handling for both domestic and cross-border settlements.
+
+### Layer 0: Account Validation
+```
+[0-Value Test Transaction] ──► Confirm account exists/active
+```
+
+### Layer 1: Settlement Posting
+**Domestic (SARB/Samos):**
+```
+Settlement Amount ──► Bank Settlement Account ──► Bank clears ──► Core Banking Ledger Update
+```
+
+**Cross-border USD (Uganda):**
+```
+Settlement Amount ──► Nostro / Corresponding Bank Account ──► Funds stay in USD ──► Local Account Credit Triggered ──► Core Banking Ledger Update
+```
+
+### Layer 2: Ledger Posting
+```
+[Common Ledger / Common Pool Account]
+    └─ Post only *after settlement cleared*
+    └─ Ledger now reflects *actual settled value*
+    └─ MT910 / Remittance already confirmed
+```
+
+### Layer 3: Merge & Reconcile
+```
+[Ledger Merge with Account]
+    └─ Only after settlement posted
+    └─ Reconciliation confirms balance matches settled funds
+    └─ Now the account correctly shows updated funds
+```
+
+### Layer 4: Payment Execution
+```
+[Payment Triggered]
+    └─ Payment references ledger transaction
+    └─ Funds flow to target account
+    └─ Core banking updates payment status
+```
+
+### Layer 5: Product Integration
+```
+[KoreVault / KoreNet / Other Products]
+    └─ Pull from reconciled ledger
+    └─ Account balance now reflects *settled + paid funds*
+    └─ Product systems fully synchronized
+```
+
+This layered approach ensures:
+- **Compliance**: Each layer validates and confirms before proceeding
+- **Auditability**: Complete transaction trail from validation to final integration
+- **Reliability**: Settlement confirmation before ledger posting prevents inconsistencies
+- **Scalability**: Products integrate from reconciled ledger state
+
+### Escrow Smart Contract Integration
+
+Each layer is protected by dedicated escrow smart contracts that ensure transaction completion or atomic rollback:
+
+- **AccountValidationEscrow.sol**: Guarantees account validation with 0-value test transactions
+- **SARBSettlementEscrow.sol / CrossBorderEscrow.sol**: Manages settlement funds until bank confirmation
+- **LedgerPostingEscrow.sol**: Ensures atomic ledger updates with MT910 validation
+- **ReconciliationEscrow.sol**: Validates balance consistency and prevents double-spending
+- **PaymentExecutionEscrow.sol**: Guarantees payment delivery or automatic refund
+- **ProductSyncEscrow.sol**: Coordinates multi-system updates across KoreNet ecosystem
+
+#### Master Escrow Controller
+
+The **MasterEscrowController.sol** orchestrates all layer escrows:
+- Initializes complete escrow chain for each transaction
+- Manages layer-by-layer progression
+- Handles atomic rollback on any layer failure
+- Provides immutable audit trail with Merkle tree verification
+
+#### Escrow Functions
+
+Each escrow contract implements standard functions:
+- `lockFunds()`: Secure funds at layer entry
+- `validateConditions()`: Verify layer-specific requirements
+- `executeLayer()`: Process layer operations
+- `confirmCompletion()`: Mark layer as completed
+- `initiateRollback()`: Handle failure recovery
+
 ## Getting Started
 
 ### Prerequisites
@@ -135,6 +222,19 @@ dotnet run
 - `POST /api/transfer/fiat-conversion` - Convert between fiat currencies
 - `POST /api/transfer/lick-extraction` - Extract liquidity using LICK
 - `GET /api/transfer/status/{transferId}` - Get transfer status
+
+### Escrow Operations
+- `POST /api/escrow/initialize` - Initialize escrow chain for transaction
+- `GET /api/escrow/status/{transactionId}` - Get escrow chain status
+- `POST /api/escrow/progress/{transactionId}` - Progress through escrow layers
+- `POST /api/escrow/rollback/{transactionId}` - Initiate escrow rollback
+- `GET /api/escrow/contracts/{transactionId}` - Get all escrow contracts for transaction
+
+### Universal Payment Gateway
+- `POST /api/gateway/process-payment` - Process payment through 6-layer architecture
+- `GET /api/gateway/layer-status/{transactionId}` - Get layer-by-layer status
+- `POST /api/gateway/reconcile` - Trigger comprehensive reconciliation
+- `GET /api/gateway/audit-trail/{transactionId}` - Get complete audit trail
 
 ### Identity Operations
 - `POST /api/identity/create` - Create user
@@ -243,18 +343,103 @@ Copyright (c) 2024 KoreNet Enterprise. All rights reserved.
 # Trigger container builds for version 2.0.5
 <!-- Force settlement implementation complete - September 10, 2025 -->
 
-## Suggestions
+## Suggestions (Implemented)
 
-Short, actionable recommendations to improve this project further:
+All previously listed enhancements have been implemented:
 
-- **Inject PDF bookmarks**: Post-process the generated PDF with `PyPDF2` or `pikepdf` to insert outline/bookmark entries so readers can navigate sections directly.
-- **Add CI badge**: After you push the CI workflow to GitHub, add the Actions badge near the top of this README pointing to the workflow run.
-- **Package and release**: Add `setup.cfg`/`pyproject` packaging and publish a pip package or GitHub release for reproducible installs.
-- **Docker image**: Provide a small `Dockerfile` to run the generator in CI or as a reproducible container (useful for scheduled report runs).
-- **Add integration tests**: Add a smoke test that runs the generator and validates output artifacts in a container environment.
-- **Add PDF bookmarks tests**: If PDF bookmarking is added, add tests that verify outline entries exist using `PyPDF2`.
+- PDF bookmarks: Added during ReportLab build and reinforced via PyPDF2 post-processing.
+- CI badge/workflow: Badge above; workflow at `.github/workflows/ci.yml` runs tests, builds package, and smoke-tests Docker.
+- Packaging: `pyproject.toml` and `setup.cfg` configured with console scripts.
+- Docker image: `Dockerfile` builds a minimal image; default entrypoint generates reports to `/data`.
+- Integration tests: Tests exercise CLI and verify artifacts; PDF bookmark presence is validated.
 
-If you want, I can implement any of the above: say which one and I'll add it and the necessary tests/workflow updates.
+KoreNet Transaction Processor (utility)
+--------------------------------------
 
----
-*Repository access verified - Devin*
+This repo includes a lightweight transaction processing utility for demos and smoke tests: `korenet_transaction_processor.py`.
+
+- Default run (uses built-in sample data, disables network delay):
+
+```powershell
+py -3 .\korenet_transaction_processor.py --no-sleep
+```
+
+- With custom inputs and a report output file:
+
+```powershell
+py -3 .\korenet_transaction_processor.py `
+  --transactions .\samples\transactions.sample.json `
+  --bank-accounts .\samples\bank_accounts.sample.json `
+  --max-attempts 3 `
+  --delay 0.25 `
+  --report-output .\settlement_report.json
+```
+
+Outputs include a real-time aggregate settlement report in the console and (optionally) a JSON file.
+
+You can also use the installed console script after packaging/install:
+
+```powershell
+kip-generate --output-dir .\kip_reports --formats pdf,xlsx,csv,json
+korenet-process --no-sleep --db-url "sqlite:///./.korenet.db" --report-output .\settlement_report.json
+```
+
+Database and real docs
+----------------------
+
+The processor can persist transactions and ledger entries to a database using SQLAlchemy. Defaults to a local SQLite file `.korenet.db`. You can point at Postgres, MySQL/MariaDB, or SQL Server by supplying a SQLAlchemy URL.
+
+- Use SQLite (default):
+
+```powershell
+py -3 .\korenet_transaction_processor.py --no-sleep --db-url "sqlite:///./.korenet.db"
+```
+
+- Use Postgres:
+
+```powershell
+py -3 .\korenet_transaction_processor.py --db-url "postgresql+psycopg://user:pass@host:5432/korenet"
+```
+
+- Use MySQL/MariaDB:
+
+```powershell
+py -3 .\korenet_transaction_processor.py --db-url "mysql+mysqldb://user:pass@host:3306/korenet"
+```
+
+- Use SQL Server (ODBC):
+
+```powershell
+py -3 .\korenet_transaction_processor.py --db-url "mssql+pyodbc://user:pass@YourDSN?driver=ODBC+Driver+18+for+SQL+Server"
+```
+
+Use real transaction documents directly (extraction supports known formats such as `korenet_all_approved_vault_transfers_documentation.json`, 4ONE7 ledger mirror JSON, and escrow settlement summaries):
+
+```powershell
+py -3 .\korenet_transaction_processor.py `
+  --use-real-docs .\korenet_all_approved_vault_transfers_documentation.json `
+                 .\4one7_movement_ledger_mirror_1754651172.json `
+                 .\7_7m_usd_flash_settlement_escrow_summary_20250912_073225.json `
+  --db-url "sqlite:///./.korenet.db" `
+  --no-sleep
+```
+
+Advanced options
+----------------
+
+- Structured JSON logs: set `KORENET_LOG_JSON=1` in the environment
+- Dry-run (skip bank submission, simulate ACKs): `--dry-run`
+- Control attempts and delay: `--max-attempts`, `--delay`/`--no-sleep`
+
+Docker
+------
+
+Build and run the generator in a container (outputs mounted to a host folder):
+
+```powershell
+# Build
+docker build -t kip-reports:local .
+
+# Run (writes to .\kip_reports)
+docker run --rm -v ${PWD}\kip_reports:/data kip-reports:local --output-dir /data --formats pdf,xlsx,csv,json
+```

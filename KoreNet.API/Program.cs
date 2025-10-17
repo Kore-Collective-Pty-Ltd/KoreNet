@@ -251,6 +251,8 @@ builder.Services.AddSwaggerGen(c =>
             return new[] { "Open Banking" };
         if (api.ActionDescriptor.RouteValues["controller"] == "Transfer")
             return new[] { "Transfers" };
+        if (api.ActionDescriptor.RouteValues["controller"] == "TransactionProcessor")
+            return new[] { "Transaction Processing" };
         if (api.ActionDescriptor.RouteValues["controller"] == "Vault")
             return new[] { "Vault Management" };
         if (api.ActionDescriptor.RouteValues["controller"] == "Approval")
@@ -559,8 +561,10 @@ builder.Services.AddHttpClient<Common.Fabric.Services.CardZoneService>();
 
 builder.Services.AddScoped<KoreSettlement.Module.Services.IRealTimeSettlementService, KoreSettlement.Module.Services.RealTimeSettlementService>();
 
-builder.Services.AddScoped<KoreNet.API.Services.IAzureAdSsoService, KoreNet.API.Services.AzureAdSsoService>();
-builder.Services.AddScoped<KoreNet.API.Services.ISsoAuditLogService, KoreNet.API.Services.SsoAuditLogService>();
+// Transaction Processor Services
+builder.Services.AddScoped<KoreNet.API.Services.ITransactionProcessorService, KoreNet.API.Services.TransactionProcessorService>();
+builder.Services.AddScoped<KoreNet.API.Messaging.TransactionEventHandler>();
+builder.Services.AddHostedService<KoreNet.API.Services.TransactionEventListenerService>();
 
 builder.Services.AddScoped(provider =>
 {
