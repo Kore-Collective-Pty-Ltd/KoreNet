@@ -331,14 +331,6 @@ namespace KoreNet.API.Services
         public List<string> Jurisdictions { get; set; } = new();
     }
 
-    public class ComplianceValidationResult
-    {
-        public string TransactionId { get; set; } = string.Empty;
-        public bool IsCompliant { get; set; }
-        public List<JurisdictionResult> JurisdictionResults { get; set; } = new();
-        public double ComplianceScore { get; set; }
-        public string Timestamp { get; set; } = string.Empty;
-    }
 
     public class JurisdictionResult
     {
