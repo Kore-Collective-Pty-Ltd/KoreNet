@@ -20,6 +20,11 @@ builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServe
 builder.Services.AddScoped<IdentityService>();
 builder.Services.AddScoped<KoreID.Module.Services.IDeploymentIntegrationService, KoreID.Module.Services.DeploymentIntegrationService>();
 
+
+// Military-Grade Security
+builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
+builder.Services.AddSingleton<Common.Fabric.Security.IIntrusionDetectionSystem, Common.Fabric.Security.IntrusionDetectionSystem>();
+
 var app = builder.Build();
 
 app.MapGrpcService<IdentityService>();
