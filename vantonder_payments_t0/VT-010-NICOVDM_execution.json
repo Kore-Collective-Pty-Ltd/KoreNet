@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "payment_id": "VT-010-NICOVDM",
+  "kore_id": "KORE-TXN-VT-VT-010-NICOVDM-20251017073548",
+  "beneficiary": "NICO VAN DER MEULEN",
+  "amount": 15000000.0,
+  "currency": "ZAR",
+  "account": "19846214483",
+  "bank": "Nedbank",
+  "swift": "NEDSZAJJ",
+  "reference": "VanTonderTrust",
+  "timestamp": "2025-10-17T07:35:48.552690+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "mt103_generated": true,
+  "pdf_generated": false,
+  "settlement_status": "pending_t0"
+}

@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "payment_id": "VT-005-CORNE",
+  "kore_id": "KORE-TXN-VT-VT-005-CORNE-20251017073546",
+  "beneficiary": "CORNE VAN TONDER",
+  "amount": 50000000.0,
+  "currency": "ZAR",
+  "account": "63013337539",
+  "bank": "First National Bank",
+  "swift": "FIRNZAJJ",
+  "reference": "KoreNet_Maiden",
+  "timestamp": "2025-10-17T07:35:46.049390+00:00",
+  "source_vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "source_account": "50023258486",
+  "mt103_generated": true,
+  "pdf_generated": false,
+  "settlement_status": "pending_t0"
+}
