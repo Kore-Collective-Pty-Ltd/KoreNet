@@ -1,0 +1,109 @@
+{
+  "step1": {
+    "status": "SUCCESS",
+    "step": "vault_release",
+    "data": {
+      "vault": "Investec-Marjorie-Nostro",
+      "amount": 1000000000.0,
+      "currency": "GBP",
+      "purpose": "Barclays 1B GBP Transfer",
+      "releaseType": "COMPREHENSIVE",
+      "status": "RELEASED"
+    }
+  },
+  "step2": {
+    "status": "SUCCESS",
+    "step": "release_codes",
+    "data": {
+      "codes": [
+        "RC-B9325C86",
+        "RC-0AD1BD91",
+        "RC-9FD5994C",
+        "RC-7B0F5DFB",
+        "RC-09828137"
+      ],
+      "authentication": "LICK HMAC-SHA256",
+      "timestamp": "2025-10-02T14:28:36.394508+00:00Z"
+    }
+  },
+  "step3": {
+    "status": "SUCCESS",
+    "step": "credit_account",
+    "data": {
+      "beneficiary": "FOUNDATION THE ONE AND ONLY STAR",
+      "account": "CH6108735628900000402",
+      "amount": 1000000000.0,
+      "currency": "GBP",
+      "creditStatus": "COMPLETED",
+      "valueDate": "2025-10-02"
+    }
+  },
+  "step4": {
+    "status": "SUCCESS",
+    "step": "reconciliation",
+    "data": {
+      "expectedAmount": 1000000000.0,
+      "creditedAmount": 1000000000.0,
+      "variance": 0,
+      "reconciliationStatus": "MATCHED",
+      "timestamp": "2025-10-02T14:28:36.394508+00:00Z"
+    }
+  },
+  "step5": {
+    "status": "SUCCESS",
+    "step": "ull_broadcast",
+    "data": {
+      "transactionHash": "0xee48b0bcd62d4a058e3bf4747f511942",
+      "blockNumber": 12345678,
+      "confirmations": 12,
+      "broadcastStatus": "CONFIRMED"
+    }
+  },
+  "step6": {
+    "status": "SUCCESS",
+    "step": "escrow_conclusion",
+    "data": {
+      "escrowId": "ESC-292614AEE638",
+      "status": "CONCLUDED",
+      "settlementCompleted": true,
+      "timestamp": "2025-10-02T14:28:36.394508+00:00Z"
+    }
+  },
+  "step7": {
+    "status": "SUCCESS",
+    "step": "balance_verification",
+    "data": {
+      "accountNumber": "CH6108735628900000402",
+      "availableBalance": 1000000000.0,
+      "currency": "GBP",
+      "balanceVerified": true,
+      "verificationTime": "2025-10-02T14:28:36.394918+00:00Z",
+      "settlementCompleted": true
+    }
+  },
+  "step8": {
+    "status": "SUCCESS",
+    "step": "raw_mt103_pacs008",
+    "filename": "barclays_1b_gbp_raw_mt103_pacs008_1759415316.txt"
+  },
+  "step9": {
+    "status": "SUCCESS",
+    "step": "kip_report",
+    "filename": "barclays_1b_gbp_kip_report_pack_1759415316.txt"
+  },
+  "step10": {
+    "status": "SUCCESS",
+    "step": "deposit_slip",
+    "filename": "barclays_1b_gbp_deposit_slip_1759415316.txt"
+  },
+  "step11": {
+    "status": "SUCCESS",
+    "step": "payment_confirmation",
+    "filename": "barclays_1b_gbp_payment_confirmation_1759415316.txt"
+  },
+  "status": "SUCCESS",
+  "transferId": "BARC-1B-GBP-RELEASE-1759415316",
+  "koreId": "KORE-TXN-1B-BARC-21540E23",
+  "uetr": "aea96c5f-b311-4966-b986-8384fbbed739",
+  "timestamp": "2025-10-02T14:28:36.394508+00:00Z"
+}

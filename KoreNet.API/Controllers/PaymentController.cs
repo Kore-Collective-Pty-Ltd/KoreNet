@@ -68,7 +68,7 @@ namespace KoreNet.API.Controllers
                     cardId,
                     amount = request.Amount,
                     merchant = request.Merchant,
-                    authorized = request.Amount <= 10000,
+                    authorized = request.Amount <= 10000.0,
                     authCode = _koreIdService.GenerateTransactionKoreId().Substring(0, 6).ToUpper(),
                     timestamp = DateTime.UtcNow,
                     provider = "Morrison (Ultra Test Environment)"

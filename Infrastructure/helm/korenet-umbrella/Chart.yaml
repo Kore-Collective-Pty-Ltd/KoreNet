@@ -144,3 +144,31 @@ dependencies:
     version: 7.7.7
     repository: "file://./charts/cryptohostservice.module"
     condition: cryptohostservice.module.enabled
+  - name: koreorchestrator
+    version: 7.7.7
+    repository: "file://../koreorchestrator"
+    condition: koreorchestrator.enabled
+  - name: extensions
+    version: 7.7.7
+    repository: "file://../extensions"
+    condition: extensions.enabled
+  - name: integrations
+    version: 7.7.7
+    repository: "file://../integrations"
+    condition: integrations.enabled
+  - name: monitoring
+    version: 7.7.7
+    repository: "file://../monitoring"
+    condition: monitoring.enabled
+  - name: validation
+    version: 7.7.7
+    repository: "file://../validation"
+    condition: validation.enabled
+  - name: smartcontracts
+    version: 7.7.7
+    repository: "file://../smartcontracts"
+    condition: smartcontracts.enabled
+  - name: azureaifoundry
+    version: 7.7.7
+    repository: "file://../azureaifoundry"
+    condition: azureaifoundry.enabled

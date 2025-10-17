@@ -14,23 +14,20 @@ namespace KoreNet.API.Handlers
         private readonly IBankAccountPairingRepository _bankAccountRepository;
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdService _koreIdService;
 
         public BankRegistrationHandler(
             Fabric.Data.Protos.FabricData.FabricDataClient client,
             IBankAccountPairingRepository bankAccountRepository,
             IRegulatoryComplianceService complianceService,
-            IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IAuditTrail auditTrail)
         {
             _client = client;
             _bankAccountRepository = bankAccountRepository;
             _complianceService = complianceService;
             _auditTrail = auditTrail;
-            _koreIdService = koreIdService;
         }
 
-        public async Task<string> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, string regulatoryComplianceLevel)
+        public async Task<string> CreateInstitutionalVaultAsync(string ownerId, double initialBalance, string vaultType, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, string regulatoryComplianceLevel)
         {
             await _auditTrail.LogAsync("CreateInstitutionalVault", new { ownerId, vaultType, jurisdiction, initialBalance, multiSigThreshold, weeklyLimit });
 
@@ -53,7 +50,7 @@ namespace KoreNet.API.Handlers
             return response.VaultId;
         }
 
-        public async Task<object> CreateSovereignVaultAsync(string ownerId, double initialBalance, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, bool generateCallableBond)
+        public async Task<object> CreateSovereignVaultAsync(string ownerId, double initialBalance, string jurisdiction, int multiSigThreshold, string[] authorizedSigners, double weeklyLimit, bool generateCallableBond)
         {
             await _auditTrail.LogAsync("CreateSovereignVault", new { ownerId, jurisdiction, initialBalance, multiSigThreshold, weeklyLimit, generateCallableBond });
 
@@ -80,21 +77,21 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        public async Task<string> RegisterBankAccountAsync(string vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
+        public async Task<string> RegisterBankAccountAsync(string vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
         {
             await _auditTrail.LogAsync("RegisterBankAccount", new { vaultId, bankName, swiftCode, jurisdiction });
 
-            if (!await _bankAccountRepository.ValidateSwiftCodeAsync(swiftCode))
+            if (!await _bankAccountRepository.ValidateSwiftCodeAsync(swiftCode))
                 throw new Exception("Invalid SWIFT code format");
 
-            if (!string.IsNullOrEmpty(routingNumber) && !await _bankAccountRepository.ValidateRoutingNumberAsync(routingNumber))
+            if (!string.IsNullOrEmpty(routingNumber) && !await _bankAccountRepository.ValidateRoutingNumberAsync(routingNumber))
                 throw new Exception("Invalid routing number format");
 
             var jurisdictionEnum = Enum.Parse<JurisdictionType>(jurisdiction, true);
 
             var pairing = new BankAccountPairing
             {
-                Id = _koreIdService.GenerateEntityKoreId(),
+                Id = Guid.NewGuid().ToString(),
                 VaultId = vaultId,
                 BankName = bankName,
                 SwiftCode = swiftCode,
@@ -112,7 +109,7 @@ namespace KoreNet.API.Handlers
             return createdPairing.Id;
         }
 
-        public async Task<object> ValidateJurisdictionComplianceAsync(string vaultId, string jurisdiction, string operationType, double amount)
+        public async Task<object> ValidateJurisdictionComplianceAsync(string vaultId, string jurisdiction, string operationType, double amount)
         {
             await _auditTrail.LogAsync("ValidateJurisdictionCompliance", new { vaultId, jurisdiction, operationType, amount });
 
@@ -128,7 +125,7 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        public async Task<object> GenerateCallableInsuranceBondAsync(string vaultId, string jurisdiction, double vaultBalance)
+        public async Task<object> GenerateCallableInsuranceBondAsync(string vaultId, string jurisdiction, double vaultBalance)
         {
             await _auditTrail.LogAsync("GenerateCallableInsuranceBond", new { vaultId, jurisdiction, vaultBalance });
 
@@ -153,7 +150,7 @@ namespace KoreNet.API.Handlers
             };
         }
 
-        public async Task<string> RegisterGlobalCollateralAccountAsync(string vaultId, string accountHolderName, string accountNumber, string collateralType, bool enableInfinityFeatures, bool enableMoneyCreation, bool enableGoldCertificates)
+        public async Task<string> RegisterGlobalCollateralAccountAsync(string vaultId, string accountHolderName, string accountNumber, string collateralType, bool enableInfinityFeatures, bool enableMoneyCreation, bool enableGoldCertificates)
         {
             try
             {
@@ -168,7 +165,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new BankAccountPairing
                 {
-                    Id = _koreIdService.GenerateEntityKoreId(),
+                    Id = Guid.NewGuid().ToString(),
                     VaultId = vaultId,
                     BankName = "Global Collateral Bank",
                     AccountNumber = accountNumber,
@@ -208,7 +205,7 @@ namespace KoreNet.API.Handlers
             }
         }
 
-        public async Task<string> RegisterNostroAccountAsync(string vaultId, string bankName, string nostroAccountNumber, string swiftCode, string correspondentBank, bool enableSTP, bool enableLedgerSync)
+        public async Task<string> RegisterNostroAccountAsync(string vaultId, string bankName, string nostroAccountNumber, string swiftCode, string correspondentBank, bool enableSTP, bool enableLedgerSync)
         {
             try
             {
@@ -224,7 +221,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new BankAccountPairing
                 {
-                    Id = _koreIdService.GenerateEntityKoreId(),
+                    Id = Guid.NewGuid().ToString(),
                     VaultId = vaultId,
                     BankName = bankName,
                     AccountNumber = nostroAccountNumber,

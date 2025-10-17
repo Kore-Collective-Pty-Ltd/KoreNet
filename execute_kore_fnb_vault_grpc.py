@@ -196,7 +196,7 @@ def register_fnb_accounts_grpc(vault_id):
     accounts = [
         {
             "name": "BW Maiden",
-            "accountNumber": "63153136273",
+            "accountNumber": "63143136273",
             "branchCode": "250655",
             "bankName": "FNB",
             "swiftBic": "FIRNZAJJ"

@@ -1,0 +1,95 @@
+{
+  "beneficiaries": [
+    {
+      "transaction_id": "20B-FNB-20250917020640",
+      "uetr": "619A31C9-44A3-47D3-9421-18E68BFA5145",
+      "beneficiary_name": "FNB INSTITUTIONAL ACCOUNT",
+      "account_number": "63143136273",
+      "amount": 20000000000.00,
+      "currency": "ZAR",
+      "bank_name": "FIRST NATIONAL BANK",
+      "swift": "FIRNZAJJ",
+      "kore_id": "KORE-20B-FNB-20250917",
+      "trn": "TRN-20B-FNB-20250917",
+      "reference": "20B ZAR FNB INSTITUTIONAL DRAWDOWN"
+    }
+  ],
+  "status": "COMPLETED_SUCCESS",
+  "settlement_mode": "T+0_IMMEDIATE",
+  "execution_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+  "vault_id": "fnb-20b-vault-001",
+  "vault_source": "FNB_20B_LIQUIDITY_VAULT",
+  "vault_information": {
+    "vault_id": "fnb-20b-vault-001",
+    "vault_local_bank_id": "250655",
+    "vault_aba_routing": "N/A",
+    "vault_swift_code": "FIRNZAJJ",
+    "vault_branch_code": "250655",
+    "bank_name": "First National Bank",
+    "certificate_type": "ULTRA_HIGH_VALUE_VAULT",
+    "status": "ACTIVE",
+    "balance_before": "ZAR 50,000,000,000.00",
+    "balance_after": "ZAR 30,000,000,000.00",
+    "balance_hash": "fnb_balance_hash_20b_20250917",
+    "certificate_reference": "FNB-CERT-20B",
+    "certificate_hash": "cert_hash_fnb_20b"
+  },
+  "settlement_details": {
+    "ledger_area": "INSTITUTIONAL_ACCOUNT",
+    "bank_system": "FNB_CORE_BANKING",
+    "location_code": "250655",
+    "internal_reference": "FNB-INT-20B",
+    "settlement_reference": "SETT-FNB-20B",
+    "correspondent_bank": "STANDARD_BANK_SA",
+    "clearing_reference": "CLR-FNB-20B",
+    "bank_trace_id": "FNB-TRACE-20B"
+  },
+  "ledger_information": {
+    "last_entry_hash": "ledger_hash_fnb_20b_entry_5",
+    "verification_status": "VERIFIED",
+    "entries_count": "5",
+    "verification_timestamp": "2025-09-17T02:06:40.000000+00:00Z"
+  },
+  "compliance_information": {
+    "aml_reference": "AML-REF-FNB-20B",
+    "kyc_certificate_id": "KYC-CERT-FNB-20B",
+    "sanctions_reference": "SANC-FNB-20B",
+    "compliance_officer": "General Benjii",
+    "approval_timestamp": "2025-09-17T02:06:40.000000+00:00Z",
+    "certificate_hash": "compliance_hash_fnb_20b"
+  },
+  "blockchain_anchoring": {
+    "anchor_hash": "blockchain_anchor_fnb_20b_20250917",
+    "transaction_hash": "tx_hash_fnb_20b"
+  },
+  "lloyds_wrap_information": {
+    "policy_number": "LLOYDS-FNB-20B",
+    "secure_code": "SEC-FNB-20B",
+    "policy_type": "ULTRA_HIGH_VALUE_TRANSFER_WRAP",
+    "status": "ACTIVE",
+    "verification_code": "VER-FNB-20B"
+  },
+  "artifacts": {
+    "mt103": "SWIFT MT103 message for FNB 20B ZAR institutional drawdown",
+    "pacs008": "PACS.008 ISO 20022 message for FNB 20B transfer",
+    "pacs002_ack": "PACS.002 acknowledgment for FNB 20B transfer",
+    "mt910_credit_advice": "MT910 credit advice for FNB 20B account",
+    "vault_certificates": "FNB ultra high value vault certificate for 20B",
+    "notifications_table": "System notifications for FNB 20B ZAR drawdown",
+    "ledgers_originator": "Originator ledger entries with hashes for FNB 20B transfer",
+    "ledgers_receiver": "FNB receiver ledger entries with verification hashes",
+    "compliance_aml_kyc": "AML/KYC compliance documentation for FNB 20B",
+    "release_codes": "Release codes and approval documentation for 20B drawdown",
+    "deposit_slip": "FNB deposit slip for 20B institutional account",
+    "payment_confirmation": "Payment confirmation for FNB 20B ZAR",
+    "deep_ledger_traces_L3_L5": "Deep ledger traces L3-L5 for FNB 20B transfer",
+    "hummingbird_sniff_traces_L1_L6": "Hummingbird and SniffSniff traces L1-L6",
+    "downstream_trace": "Downstream trace analysis for FNB 20B transfer",
+    "lloyds_wrap": "Lloyd's wrap policy copy for FNB 20B transfer",
+    "notarisation_lick_benji_bw": "Digital notarisation by LICK + Benjii for FNB 20B",
+    "korechain_ull_anchor": "KoreChain ULL blockchain anchor for FNB 20B transfer"
+  },
+  "ull_sync": "SYNCHRONIZED",
+  "investec_excluded": true,
+  "beneficiary_count": 1
+}
