@@ -251,16 +251,6 @@ namespace Common.Fabric.Services
             return DateTime.UtcNow - timestamp > maxAge;
         }
 
-        public string GenerateSpecialKoreId(string specialType, string idType)
-        {
-            return GenerateKoreIdDisplay(idType, null, "USD");
-        }
-
-        public string GenerateCertificateKoreId()
-        {
-            return GenerateKoreId(KoreIdType.AssetRegistry);
-        }
-
         private string GenerateRandomAlphanumeric(int length)
         {
             const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
