@@ -62,11 +62,21 @@ spec:
       labels:
         app: bitcoin-core
     spec:
-      nodeSelector:
-        agentpool: mainpool
       containers:
       - name: bitcoin-core
         image: ruimarinho/bitcoin-core:23.0
+        command: ["bitcoind"]
+        args:
+        - "-server=1"
+        - "-txindex=1"
+        - "-rpcuser=bryanadmin"
+        - "-rpcpassword=S!exy123!@#"
+        - "-rpcallowip=0.0.0.0/0"
+        - "-rpcbind=0.0.0.0"
+        - "-rpcport=8332"
+        - "-dbcache=4096"
+        - "-maxmempool=1024"
+        - "-maxconnections=125"
         ports:
         - containerPort: 8332
           name: rpc
@@ -76,20 +86,14 @@ spec:
           protocol: TCP
         resources:
           requests:
-            memory: "16Gi"
-            cpu: "4000m"
+            memory: "4Gi"
+            cpu: "1000m"
           limits:
-            memory: "32Gi"
-            cpu: "8000m"
+            memory: "8Gi"
+            cpu: "2000m"
         volumeMounts:
         - name: bitcoin-data
           mountPath: /home/bitcoin/.bitcoin
-        - name: bitcoin-config
-          mountPath: /home/bitcoin/.bitcoin/bitcoin.conf
-          subPath: bitcoin.conf
-        env:
-        - name: BITCOIN_DATA
-          value: "/home/bitcoin/.bitcoin"
         livenessProbe:
           exec:
             command:
@@ -116,9 +120,6 @@ spec:
       - name: bitcoin-data
         persistentVolumeClaim:
           claimName: bitcoin-data
-      - name: bitcoin-config
-        configMap:
-          name: bitcoin-config
 ---
 apiVersion: v1
 kind: Service
