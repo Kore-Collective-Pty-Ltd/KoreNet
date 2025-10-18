@@ -71,15 +71,15 @@ env:
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
   - name: GrpcServices__FabricData
-    value: "http://fabric-data.korenet.svc.cluster.local:50051"
+    value: "http://fabric-data.default.svc.cluster.local:50051"
   - name: MessageBus__Host
-    value: "rabbitmq.korenet.svc.cluster.local"
+    value: "rabbitmq.default.svc.cluster.local"
   - name: MessageBus__Port
     value: "5672"
   - name: MessageBus__Username
     value: "korenet"
   - name: Redis__Host
-    value: "redis-master.korenet.svc.cluster.local"
+    value: "redis-master.default.svc.cluster.local"
   - name: Redis__Port
     value: "6379"
   - name: PolicyEngine__Enabled
@@ -121,7 +121,7 @@ env:
   - name: Notifications__MaxRetryAttempts
     value: "3"
   - name: ConnectionStrings__RabbitMQ
-    value: "amqp://korenet:korenet-prod-rabbitmq@korenet-rabbitmq:5672/"
+    value: "amqp://korenet:korenet-prod-rabbitmq@korenet-rabbitmq.default.svc.cluster.local:5672/"
 
 livenessProbe:
   httpGet:
