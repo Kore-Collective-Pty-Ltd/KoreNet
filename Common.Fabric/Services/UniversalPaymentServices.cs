@@ -330,7 +330,7 @@ namespace Common.Fabric.Services
         public int TotalPayments { get; set; }
         public int ReconciledPayments { get; set; }
         public int DiscrepancyPayments { get; set; }
-        public List<ReconciliationResult> ReconciliationResults { get; set; } = new();
+        public List<PaymentReconciliationResult> ReconciliationResults { get; set; } = new();
         public DateTime ReconciledAt { get; set; }
         public string ErrorMessage { get; set; } = string.Empty;
     }
