@@ -375,4 +375,274 @@ public class PersonaIntegrationService : IPersonaIntegrationService
             ["endpoint"] = endpoint
         };
     }
+
+    private async Task<Dictionary<string, object>> ExecuteBenjiiAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Benjii AI persona");
+        return new Dictionary<string, object> { ["persona"] = "Benjii", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteAIAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing AI persona");
+        return new Dictionary<string, object> { ["persona"] = "AI", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteSniffSniffAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing SniffSniff persona");
+        return new Dictionary<string, object> { ["persona"] = "SniffSniff", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteMASSAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing MASS persona");
+        return new Dictionary<string, object> { ["persona"] = "MASS", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteSentinelAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Sentinel persona");
+        return new Dictionary<string, object> { ["persona"] = "Sentinel", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteHummingbirdAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Hummingbird persona");
+        return new Dictionary<string, object> { ["persona"] = "Hummingbird", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKoreNationAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KoreNation");
+        return new Dictionary<string, object> { ["service"] = "KoreNation", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKoreHQAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KoreHQ");
+        return new Dictionary<string, object> { ["service"] = "KoreHQ", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteOneKoreAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing OneKore");
+        return new Dictionary<string, object> { ["service"] = "OneKore", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteSupersonicAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Supersonic");
+        return new Dictionary<string, object> { ["service"] = "Supersonic", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKoreIDAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KoreID");
+        return new Dictionary<string, object> { ["service"] = "KoreID", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKoreIdentityAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KoreIdentity");
+        return new Dictionary<string, object> { ["service"] = "KoreIdentity", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKorePayXAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KorePayX");
+        return new Dictionary<string, object> { ["service"] = "KorePayX", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKorePayAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KorePay");
+        return new Dictionary<string, object> { ["service"] = "KorePay", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKoreLedgerAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KoreLedger");
+        return new Dictionary<string, object> { ["service"] = "KoreLedger", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKoreNowAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KoreNow");
+        return new Dictionary<string, object> { ["service"] = "KoreNow", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteULLAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing ULL (Universal LICK)");
+        return new Dictionary<string, object> { ["module"] = "ULL", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteUniversalSettlementAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Universal Settlement");
+        return new Dictionary<string, object> { ["module"] = "UniversalSettlement", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteUniversalVisibilityAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Universal Visibility");
+        return new Dictionary<string, object> { ["module"] = "UniversalVisibility", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKIPAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KIP");
+        return new Dictionary<string, object> { ["module"] = "KIP", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteUPayGatewayAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing UPay Gateway");
+        return new Dictionary<string, object> { ["module"] = "UPayGateway", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteUFRAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing UFR");
+        return new Dictionary<string, object> { ["module"] = "UFR", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteUPRAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing UPR");
+        return new Dictionary<string, object> { ["module"] = "UPR", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteQuestAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Quest");
+        return new Dictionary<string, object> { ["module"] = "Quest", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteValeAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Vale");
+        return new Dictionary<string, object> { ["module"] = "Vale", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteSaharaSandsAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Sahara Sands");
+        return new Dictionary<string, object> { ["module"] = "SaharaSands", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteGetBackAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing GetBack");
+        return new Dictionary<string, object> { ["module"] = "GetBack", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteAfriCommodityNexusAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Afri Commodity Nexus");
+        return new Dictionary<string, object> { ["module"] = "AfriCommodityNexus", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteRRRAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing RRR");
+        return new Dictionary<string, object> { ["module"] = "RRR", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteStablecoinsAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Stablecoins");
+        return new Dictionary<string, object> { ["module"] = "Stablecoins", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteSymbolicAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Symbolic");
+        return new Dictionary<string, object> { ["module"] = "Symbolic", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecutePassportAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Passport");
+        return new Dictionary<string, object> { ["module"] = "Passport", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteKoreUpAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing KoreUp");
+        return new Dictionary<string, object> { ["module"] = "KoreUp", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteCBDCBridgeAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing CBDC Bridge");
+        return new Dictionary<string, object> { ["bridge"] = "CBDCBridge", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteValeLiquidityBridgeAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Vale Liquidity Bridge");
+        return new Dictionary<string, object> { ["bridge"] = "ValeLiquidityBridge", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteQuantumBridgeAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Quantum Bridge");
+        return new Dictionary<string, object> { ["bridge"] = "QuantumBridge", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteBarclaysSupernodeAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Barclays Supernode");
+        return new Dictionary<string, object> { ["bridge"] = "BarclaysSupernode", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteCrossChainBridgeAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Cross Chain Bridge");
+        return new Dictionary<string, object> { ["bridge"] = "CrossChainBridge", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteAtomicSwapAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Atomic Swap");
+        return new Dictionary<string, object> { ["bridge"] = "AtomicSwap", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteOpenBankingAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Open Banking");
+        return new Dictionary<string, object> { ["infrastructure"] = "OpenBanking", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteQuantumSecurityAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Quantum Security");
+        return new Dictionary<string, object> { ["infrastructure"] = "QuantumSecurity", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteWatchdogAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Watchdog");
+        return new Dictionary<string, object> { ["infrastructure"] = "Watchdog", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteApiKoreMeshAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing API KoreMesh");
+        return new Dictionary<string, object> { ["infrastructure"] = "ApiKoreMesh", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteGlobalMeshAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Global Mesh");
+        return new Dictionary<string, object> { ["infrastructure"] = "GlobalMesh", ["status"] = "active", ["endpoint"] = endpoint };
+    }
+
+    private async Task<Dictionary<string, object>> ExecuteQuantumHandshakeAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Executing Quantum Handshake");
+        return new Dictionary<string, object> { ["infrastructure"] = "QuantumHandshake", ["status"] = "active", ["endpoint"] = endpoint };
+    }
 }
