@@ -1,10 +1,17 @@
 using System;
+using Common.Fabric.Models;
 using System.Collections.Generic;
+using Common.Fabric.Models;
 using System.Numerics;
+using Common.Fabric.Models;
 using System.Threading;
+using Common.Fabric.Models;
 using System.Threading.Tasks;
+using Common.Fabric.Models;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Models;
 using Common.Fabric.Audit;
+using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
 {
@@ -382,17 +389,6 @@ namespace Common.Fabric.Services
         public List<string> AuthorizedSigners { get; set; } = new();
     }
 
-    public class EscrowCreationResult
-    {
-        public bool Success { get; set; }
-        public string EscrowId { get; set; } = string.Empty;
-        public string Chain { get; set; } = string.Empty;
-        public string ContractAddress { get; set; } = string.Empty;
-        public string TransactionHash { get; set; } = string.Empty;
-        public List<string> ConditionHashes { get; set; } = new();
-        public DateTime CreatedAt { get; set; }
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
 
     public class EscrowFundingResult
     {
@@ -404,16 +400,6 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-    public class EscrowConditionResult
-    {
-        public bool Success { get; set; }
-        public string EscrowId { get; set; } = string.Empty;
-        public string ConditionHash { get; set; } = string.Empty;
-        public string TransactionHash { get; set; } = string.Empty;
-        public DateTime VerifiedAt { get; set; }
-        public string NewState { get; set; } = string.Empty;
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
 
     public class EscrowComplianceResult
     {
@@ -426,16 +412,6 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-    public class EscrowReleaseResult
-    {
-        public bool Success { get; set; }
-        public string EscrowId { get; set; } = string.Empty;
-        public string TransactionHash { get; set; } = string.Empty;
-        public string SettlementId { get; set; } = string.Empty;
-        public DateTime ReleasedAt { get; set; }
-        public string NewState { get; set; } = string.Empty;
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
 
     public class EscrowDetails
     {

@@ -1,10 +1,17 @@
 using System;
+using Common.Fabric.Models;
 using System.Collections.Generic;
+using Common.Fabric.Models;
 using System.Linq;
+using Common.Fabric.Models;
 using System.Threading;
+using Common.Fabric.Models;
 using System.Threading.Tasks;
+using Common.Fabric.Models;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Models;
 using Common.Fabric.Audit;
+using Common.Fabric.Models;
 
 namespace Common.Fabric.Services
 {
@@ -312,17 +319,6 @@ namespace Common.Fabric.Services
         public DateTime LastUpdated { get; set; }
     }
 
-    public class ReconciliationResult
-    {
-        public bool Success { get; set; }
-        public string PaymentId { get; set; } = string.Empty;
-        public string SettlementId { get; set; } = string.Empty;
-        public decimal ReconciledAmount { get; set; }
-        public decimal DiscrepancyAmount { get; set; }
-        public DateTime ReconciledAt { get; set; }
-        public string Status { get; set; } = string.Empty;
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
 
     public class BatchReconciliationResult
     {
