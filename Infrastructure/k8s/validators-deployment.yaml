@@ -37,6 +37,24 @@ spec:
           value: "PRODUCTION"
         - name: KORECHAIN_ENDPOINT
           value: "http://korechain.korenet.svc.cluster.local:8080"
+        - name: SUPERSONIC_ENABLED
+          value: "true"
+        - name: SUPERSONIC_PARALLEL_VALIDATION
+          value: "true"
+        - name: SUPERSONIC_BATCH_SIZE
+          value: "1000"
+        - name: SUPERSONIC_CACHE_ENABLED
+          value: "true"
+        - name: SUPERSONIC_COMPRESSION
+          value: "true"
+        - name: KORESAFE_WALLET_ENABLED
+          value: "true"
+        - name: KORESAFE_ENDPOINT
+          value: "http://koresafe-wallet-service.koresafe-wallets.svc.cluster.local:8080"
+        - name: VALE_INTEGRATION_ENABLED
+          value: "true"
+        - name: VALE_ENDPOINT
+          value: "http://vale-network-integration.koresafe-wallets.svc.cluster.local:8080"
         resources:
           requests:
             cpu: "500m"
