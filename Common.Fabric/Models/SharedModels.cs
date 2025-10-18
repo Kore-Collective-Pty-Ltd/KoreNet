@@ -130,16 +130,8 @@ namespace Common.Fabric.Models
         public string BlockchainStatus { get; set; } = string.Empty;
         public string ComplianceStatus { get; set; } = string.Empty;
         public DateTime ReconciledAt { get; set; }
-        public List<SettlementDiscrepancy> Discrepancies { get; set; } = new();
+        public List<Services.SettlementDiscrepancy> Discrepancies { get; set; } = new();
         public string ErrorMessage { get; set; } = string.Empty;
-    }
-
-    public class SettlementDiscrepancy
-    {
-        public string SettlementId { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public string ExpectedStatus { get; set; } = string.Empty;
-        public string Reason { get; set; } = string.Empty;
     }
 
     public class LickSignature
