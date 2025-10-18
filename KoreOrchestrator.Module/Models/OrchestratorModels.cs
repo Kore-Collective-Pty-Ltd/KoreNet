@@ -14,6 +14,13 @@ public enum AccessLevel
 
 public enum PersonaType
 {
+    Benjii,
+    AI,
+    SniffSniff,
+    MASS,
+    Sentinel,
+    Hummingbird,
+    
     KoreDoctor,
     KoreOracle,
     KorePulse,
@@ -22,10 +29,54 @@ public enum PersonaType
     KoreGuard,
     KoreSettlement,
     KoreBridge,
-    Morrison,
-    KoreMesh,
+    KoreNation,
+    KoreHQ,
+    OneKore,
+    Supersonic,
+    KoreID,
+    KoreIdentity,
+    KorePayX,
+    KorePay,
+    KoreLedger,
+    KoreNow,
     KoreTunnel,
-    KoreVaultDAO
+    KoreMesh,
+    KoreVaultDAO,
+    
+    ULL,
+    UniversalSettlement,
+    UniversalVisibility,
+    KIP,
+    UPayGateway,
+    UFR,
+    UPR,
+    
+    Quest,
+    Vale,
+    SaharaSands,
+    GetBack,
+    AfriCommodityNexus,
+    RRR,
+    Stablecoins,
+    
+    Symbolic,
+    Passport,
+    KoreUp,
+    Morrison,
+    
+    CBDCBridge,
+    ValeLiquidityBridge,
+    QuantumBridge,
+    BarclaysSupernode,
+    CrossChainBridge,
+    AtomicSwap,
+    
+    OpenBanking,
+    QuantumSecurity,
+    Watchdog,
+    ApiKoreMesh,
+    GlobalMesh,
+    QuantumHandshake
 }
 
 public class OrchestrationRequest

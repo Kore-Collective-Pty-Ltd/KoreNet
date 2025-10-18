@@ -1,4 +1,5 @@
 using System;
+using Common.Fabric.Models;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -405,12 +406,6 @@ namespace Common.Fabric.Services
         public List<string> BlockchainAnchors { get; set; } = new();
     }
 
-    public class EscrowCondition
-    {
-        public string ConditionId { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-    }
 
     public class EscrowEvent
     {

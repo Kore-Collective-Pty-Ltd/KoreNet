@@ -1,4 +1,5 @@
 using System;
+using Common.Fabric.Models;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -425,11 +426,4 @@ namespace Common.Fabric.Services
         public string ErrorMessage { get; set; } = string.Empty;
     }
 
-    public class LickSignature
-    {
-        public string Payload { get; set; } = string.Empty;
-        public string Signature { get; set; } = string.Empty;
-        public string SignerId { get; set; } = string.Empty;
-        public string Timestamp { get; set; } = string.Empty;
-    }
 }

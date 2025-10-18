@@ -780,13 +780,14 @@ app.Use(async (context, next) =>
             logger.LogInformation($"Timestamp: {lickTs}");
             logger.LogInformation($"Client signature: {lickSig}");
             
-            var secret = context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"]
-                         ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+            var secret = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                         ?? context.RequestServices.GetRequiredService<IConfiguration>()["LICK:HmacKey"];
+            
             if (string.IsNullOrWhiteSpace(secret))
             {
-                logger.LogError("LICK secret not configured");
+                logger.LogError("LICK HMAC key not configured. Set KORE_LICK_HMAC_KEY environment variable.");
                 context.Response.StatusCode = 500;
-                await context.Response.WriteAsync("LICK authentication error");
+                await context.Response.WriteAsync("LICK authentication error: HMAC key not configured");
                 return;
             }
             
