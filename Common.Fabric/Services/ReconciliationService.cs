@@ -78,7 +78,7 @@ namespace Common.Fabric.Services
 
                 result.ReconciledTransactions = reconciledCount;
                 result.UnreconciledTransactions = result.TotalTransactions - reconciledCount;
-                result.Discrepancies = discrepancies.Select(d => $"{d.Type}: {d.Description}").ToList();
+                result.Discrepancies = discrepancies;
                 result.IsReconciled = discrepancies.Count == 0;
 
                 await _auditTrail.LogAsync("reconciliation_completed", new
