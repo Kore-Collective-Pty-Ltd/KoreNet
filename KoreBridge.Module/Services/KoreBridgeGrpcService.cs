@@ -2,7 +2,7 @@ using Grpc.Core;
 
 namespace KoreBridge.Module.Services;
 
-public class KoreBridgeGrpcService : KoreBridgeService.KoreBridgeServiceBase
+public class KoreBridgeGrpcService : KoreBridge.Module.KoreBridgeService.KoreBridgeServiceBase
 {
     private readonly IKoreBridgeService _service;
 
