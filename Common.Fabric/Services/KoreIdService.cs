@@ -22,8 +22,6 @@ namespace Common.Fabric.Services
         string ExtractTimestampFromKoreId(string koreId);
         string GenerateKoreIdWithCustomPrefix(string prefix);
         bool IsKoreIdExpired(string koreId, TimeSpan maxAge);
-        string GenerateSpecialKoreId(string specialType, string idType);
-        string GenerateCertificateKoreId();
     }
 
     public class KoreIdService : IKoreIdService
