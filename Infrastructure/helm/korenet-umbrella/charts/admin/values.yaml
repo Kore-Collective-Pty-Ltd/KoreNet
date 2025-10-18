@@ -90,7 +90,7 @@ env:
   - name: BLOCKCHAIN_MODE
     value: "PRODUCTION"
   - name: ConnectionStrings__DefaultConnection
-    value: "Host=postgresql;Port=5432;Database=korenet;Username=postgres;Password=changeme"
+    value: "Host=postgres.default.svc.cluster.local;Port=5432;Database=korenet;Username=postgres;Password=changeme"
   - name: ConnectionStrings__RabbitMQ
     valueFrom:
       secretKeyRef:

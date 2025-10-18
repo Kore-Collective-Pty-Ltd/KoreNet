@@ -24,13 +24,16 @@ spec:
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
         - name: http
-          containerPort: 8080
+          containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
         - name: grpc
-          containerPort: 50051
+          containerPort: {{ .Values.service.grpcTargetPort }}
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
+          {{- range $key, $value := .Values.env }}
+          - name: {{ $key }}
+            value: {{ $value | quote }}
+          {{- end }}
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
         livenessProbe:

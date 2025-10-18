@@ -1,4 +1,5 @@
 using System;
+using Common.Fabric.Models;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -312,17 +313,6 @@ namespace Common.Fabric.Services
         public DateTime LastUpdated { get; set; }
     }
 
-    public class ReconciliationResult
-    {
-        public bool Success { get; set; }
-        public string PaymentId { get; set; } = string.Empty;
-        public string SettlementId { get; set; } = string.Empty;
-        public decimal ReconciledAmount { get; set; }
-        public decimal DiscrepancyAmount { get; set; }
-        public DateTime ReconciledAt { get; set; }
-        public string Status { get; set; } = string.Empty;
-        public string ErrorMessage { get; set; } = string.Empty;
-    }
 
     public class BatchReconciliationResult
     {
