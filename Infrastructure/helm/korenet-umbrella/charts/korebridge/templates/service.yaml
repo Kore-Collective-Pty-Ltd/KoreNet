@@ -7,12 +7,12 @@ metadata:
 spec:
   type: {{ .Values.service.type }}
   ports:
-  - port: {{ .Values.service.http.port }}
-    targetPort: http
+  - port: {{ .Values.service.port }}
+    targetPort: {{ .Values.service.targetPort }}
     protocol: TCP
     name: http
-  - port: {{ .Values.service.grpc.port }}
-    targetPort: grpc
+  - port: {{ .Values.service.grpcPort }}
+    targetPort: {{ .Values.service.grpcTargetPort }}
     protocol: TCP
     name: grpc
   selector:
