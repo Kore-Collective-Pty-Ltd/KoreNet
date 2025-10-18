@@ -1,0 +1,31 @@
+{
+  "idempotency_key": "KORE-BTC-OVEX-PROD-20251018145246",
+  "timestamp": "2025-10-18T14:52:47.672649+00:00",
+  "mode": "PRODUCTION",
+  "source": {
+    "vault": "Sohar Bank Vault",
+    "bryan_wallet": "bc1qp4urfte2hfeg4655naweg5dntegjn8ukuxtzlw",
+    "sarah_wallet": "bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav"
+  },
+  "destination": {
+    "exchange": "OVEX",
+    "address": "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS",
+    "email": "bryan@korecollective.co.za"
+  },
+  "allocation": {
+    "bryan_contribution": 25.0,
+    "sarah_contribution": 25.0,
+    "total": 50.0
+  },
+  "transactions": [],
+  "vault_releases": {
+    "bryan": {
+      "error": "Vault release failed: 403"
+    },
+    "sarah": {
+      "error": "Vault release failed: 403"
+    }
+  },
+  "status": "FAILED",
+  "operator": "bryan@korechain.cloud"
+}
