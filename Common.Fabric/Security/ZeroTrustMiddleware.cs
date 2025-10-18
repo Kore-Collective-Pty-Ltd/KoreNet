@@ -80,6 +80,18 @@ namespace Common.Fabric.Security
                 return true;
             }
 
+            var hasClientCertBypass = context.User?.Claims?.Any(c => 
+                c.Type == "zero_trust_bypass" && c.Value == "true") ?? false;
+            if (hasClientCertBypass)
+            {
+                await _security.LogSecurityEventAsync(
+                    "ZeroTrust_Bypassed_ClientCert",
+                    $"RequestId: {requestId}, Client cert auth with zero-trust bypass",
+                    SecurityLevel.Info
+                );
+                return true;
+            }
+
             var hasLickAuth = context.Request.Headers.ContainsKey("x-lick-ts") && 
                               context.Request.Headers.ContainsKey("x-lick-sig");
             if (hasLickAuth)
@@ -121,6 +133,13 @@ namespace Common.Fabric.Security
         {
             if (context.Request.Path.StartsWithSegments("/health") ||
                 context.Request.Path.StartsWithSegments("/metrics"))
+            {
+                return true;
+            }
+
+            var hasClientCertBypass = context.User?.Claims?.Any(c => 
+                c.Type == "zero_trust_bypass" && c.Value == "true") ?? false;
+            if (hasClientCertBypass)
             {
                 return true;
             }
