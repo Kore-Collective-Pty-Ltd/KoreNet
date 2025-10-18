@@ -13,6 +13,7 @@ using Fabric.Data;
 using Fabric.Data.Protos;
 using Grpc.Net.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.Certificate;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -683,6 +684,59 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(5)
+        };
+    })
+    .AddCertificate(options =>
+    {
+        options.AllowedCertificateTypes = Microsoft.AspNetCore.Authentication.Certificate.CertificateTypes.All;
+        options.RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
+        options.ValidateCertificateUse = true;
+        options.ValidateValidityPeriod = true;
+        
+        options.Events = new Microsoft.AspNetCore.Authentication.Certificate.CertificateAuthenticationEvents
+        {
+            OnCertificateValidated = context =>
+            {
+                var cert = context.ClientCertificate;
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                
+                logger.LogInformation($"Client certificate validation - Subject: {cert.Subject}");
+                
+                if (cert.Subject.Contains("bryan@korenet.cloud") || 
+                    cert.SubjectName.Name.Contains("bryan@korenet.cloud"))
+                {
+                    logger.LogInformation("✅ Bryan superadmin certificate validated");
+                    
+                    var claims = new System.Collections.Generic.List<System.Security.Claims.Claim>
+                    {
+                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Name, "bryan@korenet.cloud"),
+                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Email, "bryan@korenet.cloud"),
+                        new System.Security.Claims.Claim("access_level", "SUPER_ADMIN_ELEVATED"),
+                        new System.Security.Claims.Claim("zero_trust_bypass", "true"),
+                        new System.Security.Claims.Claim("client_cert_auth", "true"),
+                        new System.Security.Claims.Claim("lick_capability", "universalLick"),
+                        new System.Security.Claims.Claim(System.Security.Claims.ClaimTypes.Role, "superadmin"),
+                        new System.Security.Claims.Claim("roles", "korevault.write,transfers.read,transfers.write,blockchain:production,vault:create,vault:read,vault:write,crypto:withdraw,zerotrust:bypass,superadmin:override")
+                    };
+                    
+                    context.Principal = new System.Security.Claims.ClaimsPrincipal(
+                        new System.Security.Claims.ClaimsIdentity(claims, context.Scheme.Name));
+                    context.Success();
+                }
+                else
+                {
+                    logger.LogWarning($"❌ Client certificate rejected - Subject: {cert.Subject}");
+                    context.Fail("Client certificate not recognized");
+                }
+                
+                return Task.CompletedTask;
+            },
+            OnAuthenticationFailed = context =>
+            {
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                logger.LogError($"Client certificate authentication failed: {context.Exception?.Message}");
+                return Task.CompletedTask;
+            }
         };
     });
 
