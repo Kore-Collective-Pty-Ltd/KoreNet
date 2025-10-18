@@ -34,8 +34,11 @@ namespace Common.Fabric.Security
         public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string signerId, CancellationToken ct = default)
         {
             var key = await GetLickKeyAsync(signerId, ct);
-            var expectedSignature = LickHmac.GenerateSignature(payload, key);
-            return signature == expectedSignature;
+            var keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            var canonical = LickHmac.Canonicalize(payload);
+            var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
+            return LickHmac.EqualsSig(expectedSignature, signature);
         }
 
         public async Task<string> GetCurrentKeyIdAsync(string keyName, CancellationToken ct = default)
